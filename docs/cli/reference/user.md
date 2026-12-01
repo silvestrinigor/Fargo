@@ -101,6 +101,26 @@ Commands:
   
                                            Examples:
                                              fargo user remove-password-expiration 00000000-0000-0000-0000-000000000004
+  events                                   List user events as a table.
+  
+                                           User events are the history of what happened to users:
+                                           created, edited, activated, deactivated, permissions changed, user groups changed, partitions changed, password reset, or password expiration changed.
+                                           An edit lists the names of the fields that changed, never their values.
+                                           The events belong to their user and are deleted with it, so there is no deletion event.
+                                           Results can be filtered by user, event type, actor, and time period.
+                                           Requires the "read user events" permission; only events of users you
+                                           can access are returned.
+  
+                                           By default the list is paged interactively: a page of entries is shown
+                                           and you can press 'n' for the next page, 'p' for the previous page, or
+                                           'q' to quit (press Enter after the key). Passing --page or --limit
+                                           switches to a single, non-interactive fetch of exactly that page.
+  
+                                           Examples:
+                                             fargo user events
+                                             fargo user events --user 11111111-1111-1111-1111-111111111111
+                                             fargo user events --type 2 --actor 22222222-2222-2222-2222-222222222222
+                                             fargo user events --sort -occurredat --limit 20
   delete <guid>                            Delete a user by GUID.
   
                                            Examples:
@@ -420,6 +440,51 @@ Arguments:
   <guid>  The user GUID.
 
 Options:
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo user events`
+
+```text
+Description:
+  List user events as a table.
+  
+  User events are the history of what happened to users:
+  created, edited, activated, deactivated, permissions changed, user groups changed, partitions changed, password reset, or password expiration changed.
+  An edit lists the names of the fields that changed, never their values.
+  The events belong to their user and are deleted with it, so there is no deletion event.
+  Results can be filtered by user, event type, actor, and time period.
+  Requires the "read user events" permission; only events of users you
+  can access are returned.
+  
+  By default the list is paged interactively: a page of entries is shown
+  and you can press 'n' for the next page, 'p' for the previous page, or
+  'q' to quit (press Enter after the key). Passing --page or --limit
+  switches to a single, non-interactive fetch of exactly that page.
+  
+  Examples:
+    fargo user events
+    fargo user events --user 11111111-1111-1111-1111-111111111111
+    fargo user events --type 2 --actor 22222222-2222-2222-2222-222222222222
+    fargo user events --sort -occurredat --limit 20
+
+Usage:
+  fargo user events [options]
+
+Options:
+  --user <user>          Only show events of this user GUID.
+  --type <type>          Only show events of this type id (see 'fargo metadata user-event-types').
+  --actor <actor>        Only show events caused by this actor GUID. Events keep the actor GUID after the actor is deleted.
+  --from <from>          Only show events at or after this instant (ISO 8601 UTC).
+  --to <to>              Only show events at or before this instant (ISO 8601 UTC).
+  --page <page>          Page number to retrieve (starts at 1). Disables interactive paging.
+  --limit <limit>        Maximum number of events per page. Disables interactive paging.
+  --sort <sort>          Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, usereventtype, userguid. Default: occurredat.
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help         Show help and usage information

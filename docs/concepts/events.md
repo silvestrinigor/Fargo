@@ -1,12 +1,17 @@
 # Events
 
 An **event** is a record of something that happened, kept as history. Fargo has
-events for the stock of event-tracked articles and for articles themselves.
+events for the stock of event-tracked articles, and for articles, users, user groups,
+service accounts and partitions themselves.
 
 | Events | Path | What they record | Permission |
 | --- | --- | --- | --- |
 | Item events | `/item-events`, `/articles/{articleGuid}/item-events` | Stock entering, moving between and leaving containers. See [Articles and Items](articles-and-items.md). | Read item events |
 | Article events | `/article-events` | An article was created, edited, activated, deactivated, or had its partitions changed. | Read article events |
+| User events | `/user-events` | A user was created, edited, activated, deactivated, had its permissions, user groups or partitions changed, had its password reset, or had its password expiration changed. | Read user events |
+| User group events | `/user-group-events` | A user group was created, edited, activated, deactivated, or had its permissions, partitions or parent changed. | Read user group events |
+| Service account events | `/service-account-events` | A service account was created, edited, activated, deactivated, had its permissions or partitions changed, or had its secret rotated. | Read service account events |
+| Partition events | `/partition-events` | A partition was created, edited, or moved under another parent. | Read partition events |
 
 ## Rules every event follows
 
@@ -44,3 +49,26 @@ catalog.
 
 An article event is not an audit log. An audit log belongs to the actor and goes
 with it; an event belongs to the article and goes with it.
+
+## User, user group, service account and partition events
+
+These follow the same rules as article events: an edit lists the names of the
+changed fields (for example `nameid`, `firstName` or `description`), never their
+values, and setting the active state an entity already has records nothing.
+Passwords, password hashes and client secrets are never recorded; a password reset
+or a secret rotation is recorded only as having happened.
+
+| Events | Types |
+| --- | --- |
+| User events | Created, Edited, Activated, Deactivated, PermissionsChanged, UserGroupsChanged, PartitionsChanged, PasswordReset, PasswordExpirationChanged |
+| User group events | Created, Edited, Activated, Deactivated, PermissionsChanged, PartitionsChanged, ParentChanged |
+| Service account events | Created, Edited, Activated, Deactivated, PermissionsChanged, PartitionsChanged, SecretRotated |
+| Partition events | Created, Edited, ParentChanged |
+
+Changing who belongs to a group is recorded on each user, as UserGroupsChanged,
+not on the group. Setting or removing a group's parent records ParentChanged;
+setting the parent it already has, or removing a parent it does not have, records
+nothing. A partition event is visible when you have access to that partition; the
+others when you have access to a partition of the user, group or service account.
+The types are available from the `user-event-types`, `user-group-event-types`,
+`service-account-event-types` and `partition-event-types` metadata catalogs.

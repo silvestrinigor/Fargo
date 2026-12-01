@@ -38,3 +38,11 @@ Risk: existing users and groups hold no read permission. Adding a hard check loc
 ## Depends on
 
 Nothing, but do it before plan 16/17 so the new event queries use the same permission naming.
+
+## Outcome
+
+Done. The values ended up as `ReadArticle = 48`, `ReadItem = 49`, `ReadUser = 50`, `ReadUserGroup = 51` and
+`ReadPartition = 52`, because 46 and 47 went to `ActivateArticle` and `ReadArticleEvents` first. A user reads their
+own profile without `ReadUser`. Step 2 was narrowed on purpose: the migration
+`AddUserGroupServiceAccountPartitionEvents` grants the new action types (46 to 56) only to the Administrators group
+and the admin user. Other existing users and groups get nothing and must be granted read permissions by hand.

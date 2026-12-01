@@ -47,3 +47,10 @@ Order: partition, user group, user, service account (smallest to largest surface
 ## Depends on
 
 Plan 16.
+
+## Outcome
+
+Done. Tables `user_events`, `user_group_events`, `service_account_events` and `partition_events`, each deleted with
+its owner (a trigger removes the `events` base row). Read permissions `ReadUserEvents = 53`, `ReadUserGroupEvents = 54`,
+`ReadServiceAccountEvents = 55`, `ReadPartitionEvents = 56`. Endpoints `/user-events`, `/user-group-events`,
+`/service-account-events` and `/partition-events`; CLI `fargo <group> events`; MCP `fargo_<entity>_events_list`.

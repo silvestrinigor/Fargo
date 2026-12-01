@@ -33,7 +33,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 01 | time-provider | all_date_time_info_using_time_provider | Done. |
 | 02 | audit-logs-sort-and-default-order | audit_logs_query_order_by_descending_by_default, audit_logs_query_should_have_sort_param_option | Done. Merged. |
 | 03 | paged-result-sort-information | paged_result_should_have_sort_information | Done. |
-| 04 | read-action-types | read_entities_action_types | Valid. Needs a migration for existing roles. |
+| 04 | read-action-types | read_entities_action_types | Done. The migration grants the new permissions to admin only. |
 | 05 | item-events-append-only | item_events_append_only | Done: verified, tested, documented. |
 | **Phase 2: audit log v2 (ship as one migration)** | | | |
 | 06 | audit-logs-actor-related | audit_logs_are_actor_related | Done: docs fixed. |
@@ -49,7 +49,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | **Phase 4: entity events** | | | |
 | 15 | article-active-inactive | article_inactive_implementation | Done. |
 | 16 | events-framework-and-article-events | article_events | Done. |
-| 17 | user-usergroup-serviceaccount-partition-events | user_events, user_group_events, service_account_events, partition_events | Valid. Same pattern as plan 16. |
+| 17 | user-usergroup-serviceaccount-partition-events | user_events, user_group_events, service_account_events, partition_events | Done. |
 | **Phase 5: settings, retention, outbox** | | | |
 | 18 | settings-and-events-retention | events_retation_period | Valid, but retention can corrupt stock. See the plan. |
 | 19 | audit-logs-retention | audit_logs_retention_period | Valid. Reuses plan 18. |
