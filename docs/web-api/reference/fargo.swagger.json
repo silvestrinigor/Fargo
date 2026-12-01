@@ -927,6 +927,78 @@
         }
       }
     },
+    "/v1/article-events": {
+      "get": {
+        "tags": [
+          "ArticleEvents"
+        ],
+        "summary": "Gets article events",
+        "description": "Retrieves a paginated list of article events (created, edited, activated, deactivated, partitions changed) of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, articleeventtype or articleguid, prefixed with - for descending. Article events belong to their article and are deleted with it, so there is no deletion event. Requires the ReadArticleEvents permission.",
+        "operationId": "GetArticleEvents",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "articleGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "eventType",
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "actorGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "periodStart",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "periodEnd",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PagedResultOfArticleEventDto"
+            }
+          }
+        }
+      }
+    },
     "/v1/users/{userGuid}": {
       "get": {
         "tags": [
@@ -2458,6 +2530,30 @@
         }
       }
     },
+    "/v1/metadata/article-event-types": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the article event types",
+        "description": "Gets the article event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetArticleEventTypes",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CatalogEntryDto"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/metadata/error-types": {
       "get": {
         "tags": [
@@ -3598,6 +3694,49 @@
         }
       }
     },
+    "ArticleEventDto": {
+      "type": "object",
+      "required": [
+        "guid",
+        "articleGuid",
+        "actorGuid",
+        "eventType",
+        "occurredAt",
+        "changedFields"
+      ],
+      "properties": {
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "articleGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actorGuid": {
+          "type": "string",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "format": "uuid"
+        },
+        "eventType": {
+          "$ref": "#/definitions/ArticleEventType"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "changedFields": {
+          "type": "array",
+          "description": "For an edit, the names of the fields that changed, never their values. Empty for every other type.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ArticleEventType": {
+      "type": "integer"
+    },
     "ArticleInventoryDto": {
       "type": "object",
       "required": [
@@ -4142,6 +4281,54 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/ArticleDto"
+          }
+        },
+        "totalCount": {
+          "description": "Matches across all pages, ignoring pagination.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "page": {
+          "description": "1-based.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "limit": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "totalPages": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "hasNextPage": {
+          "type": "boolean"
+        },
+        "hasPreviousPage": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PagedResultOfArticleEventDto": {
+      "type": "object",
+      "required": [
+        "items",
+        "totalCount",
+        "page",
+        "limit"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ArticleEventDto"
           }
         },
         "totalCount": {
@@ -5503,6 +5690,9 @@
     },
     {
       "name": "ItemEvents"
+    },
+    {
+      "name": "ArticleEvents"
     },
     {
       "name": "Users"

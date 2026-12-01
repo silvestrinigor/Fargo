@@ -3,6 +3,7 @@ using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Articles;
 
@@ -15,7 +16,9 @@ public sealed record ArticleSetActiveCommand(Guid ArticleGuid, bool IsActive) : 
 public sealed class ArticleSetActiveCommandHandler(
     ActorResolver actorService,
     IArticleRepository articleRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IArticleEventRepository articleEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<ArticleSetActiveCommand>
 {
     public async Task HandleAsync(
@@ -32,13 +35,25 @@ public sealed class ArticleSetActiveCommandHandler(
 
         actor.ThrowIfAccessDenied(article);
 
+        // Setting the state the article already has changes nothing, so it records nothing.
+        if (article.IsActive == command.IsActive)
+        {
+            return;
+        }
+
+        var occurredAt = timeProvider.GetUtcNow();
+
         if (command.IsActive)
         {
             article.Activate();
+
+            articleEventRepository.Add(ArticleEvent.NewActivatedEvent(article, occurredAt, actor.Guid));
         }
         else
         {
             article.Deactivate();
+
+            articleEventRepository.Add(ArticleEvent.NewDeactivatedEvent(article, occurredAt, actor.Guid));
         }
     }
 }

@@ -66,6 +66,75 @@ public static class ArticleTools
             result?.Sort);
     }
 
+    [McpServerTool(Name = "fargo_article_events_list")]
+    [Description("List article events: the history of what happened to articles (created, edited, activated, deactivated, partitions changed), optionally filtered by article, event type, actor, and time period. An edit lists the names of the changed fields, never their values. Each event carries the GUID of the actor that caused it (the system actor when no user or service account did). Article events belong to their article and are deleted with it, so there is no deletion event. Requires the ReadArticleEvents permission; only events of articles accessible to the caller are returned.")]
+    public static async Task<ListResult<ArticleEventSummary>> ListArticleEventsAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("Only return events of this article GUID.")] Guid? articleGuid = null,
+        [Description("Only return events of this type id (see fargo_metadata_get, catalog 'article-event-types').")] int? eventType = null,
+        [Description("Only return events caused by this actor GUID. Events keep the actor GUID after the actor is deleted.")] Guid? actorGuid = null,
+        [Description("Only return events that occurred at or after this instant (ISO 8601 UTC).")] DateTimeOffset? periodStart = null,
+        [Description("Only return events that occurred at or before this instant (ISO 8601 UTC).")] DateTimeOffset? periodEnd = null,
+        [Description("Page number to retrieve, starting at 1.")] int? page = null,
+        [Description("Maximum number of events to return per page.")] int? limit = null,
+        [Description("Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, articleeventtype, articleguid. Default: occurredat.")] string? sort = null,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var result = await client.V1.ArticleEvents.GetAsync(request =>
+        {
+            if (articleGuid.HasValue)
+            {
+                request.QueryParameters.ArticleGuid = articleGuid.Value;
+            }
+
+            if (eventType.HasValue)
+            {
+                request.QueryParameters.EventType = eventType.Value;
+            }
+
+            if (actorGuid.HasValue)
+            {
+                request.QueryParameters.ActorGuid = actorGuid.Value;
+            }
+
+            if (periodStart.HasValue)
+            {
+                request.QueryParameters.PeriodStart = periodStart.Value;
+            }
+
+            if (periodEnd.HasValue)
+            {
+                request.QueryParameters.PeriodEnd = periodEnd.Value;
+            }
+
+            if (page.HasValue)
+            {
+                request.QueryParameters.Page = page.Value;
+            }
+
+            if (limit.HasValue)
+            {
+                request.QueryParameters.Limit = limit.Value;
+            }
+
+            if (!string.IsNullOrWhiteSpace(sort))
+            {
+                request.QueryParameters.Sort = sort;
+            }
+        }, cancellationToken);
+
+        return ListResult<ArticleEventSummary>.From(
+            result?.Items?.Select(e => e.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
+    }
+
     [McpServerTool(Name = "fargo_articles_get")]
     [Description("Get a single article by its GUID.")]
     public static async Task<ArticleSummary?> GetArticleAsync(

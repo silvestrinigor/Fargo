@@ -28,6 +28,7 @@ public enum MetadataCatalog
     SupplyOrderStatuses = 9,
     ErrorTypes = 10,
     AuditSourceTypes = 11,
+    ArticleEventTypes = 12,
 }
 
 public sealed record CatalogQuery(MetadataCatalog Catalog) : IQuery<IReadOnlyList<CatalogEntryDto>>;
@@ -52,6 +53,7 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.SupplyOrderStatuses] = Describe<SupplyOrderStatus>(),
             [MetadataCatalog.ErrorTypes] = Describe<FargoErrorType>(),
             [MetadataCatalog.AuditSourceTypes] = Describe<AuditSourceType>(),
+            [MetadataCatalog.ArticleEventTypes] = Describe<ArticleEventType>(),
         };
 
     public Task<IReadOnlyList<CatalogEntryDto>> HandleAsync(CatalogQuery query, CancellationToken cancellationToken = default)

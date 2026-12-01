@@ -126,5 +126,10 @@ public enum ActionType
     /// <summary>
     /// Activates or deactivates an article.
     /// </summary>
-    ActivateArticle = 46
+    ActivateArticle = 46,
+
+    /// <summary>
+    /// Reads the history of events of the articles the actor can access.
+    /// </summary>
+    ReadArticleEvents = 47
 }

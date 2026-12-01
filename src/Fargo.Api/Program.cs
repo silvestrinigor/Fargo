@@ -80,6 +80,7 @@ app.MapFargoArticle();
 app.MapFargoItem();
 
 app.MapFargoItemEvent();
+app.MapFargoArticleEvent();
 
 app.MapFargoUser();
 

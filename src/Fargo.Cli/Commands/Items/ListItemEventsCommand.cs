@@ -43,7 +43,7 @@ public sealed class ListItemEventsCommand : Command
 
         var typeOption = new Option<int?>("--type")
         {
-            Description = "Only show events of this type (1 = moviment)."
+            Description = "Only show events of this type (1 = moviment, 2 = creation, 3 = deletion)."
         };
 
         var fromOption = new Option<DateTimeOffset?>("--from")
@@ -71,7 +71,8 @@ public sealed class ListItemEventsCommand : Command
             Description = "Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, articleguid. Default: occurredat."
         };
 
-        Add(articleOption);        Add(typeOption);
+        Add(articleOption);
+        Add(typeOption);
         Add(actorOption);
         Add(fromOption);
         Add(toOption);

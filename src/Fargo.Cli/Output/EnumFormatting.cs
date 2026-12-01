@@ -97,6 +97,18 @@ public enum AuditSourceType
 }
 
 /// <summary>
+/// Mirrors the server's ArticleEventType enum.
+/// </summary>
+public enum ArticleEventType
+{
+    Created = 1,
+    Edited = 2,
+    Activated = 3,
+    Deactivated = 4,
+    PartitionsChanged = 5,
+}
+
+/// <summary>
 /// Mirrors the server's EntityType enum.
 /// </summary>
 public enum EntityType
@@ -161,6 +173,7 @@ public enum ActionType
     ChangeArticlePartitions = 44,
     ChangeItemPartitions = 45,
     ActivateArticle = 46,
+    ReadArticleEvents = 47,
 }
 
 /// <summary>

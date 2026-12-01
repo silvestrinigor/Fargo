@@ -21,6 +21,14 @@ public static class ToolResults
         dto.UnitValueScore,
         dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray());
 
+    public static ArticleEventSummary ToSummary(this ArticleEventDto dto) => new(
+        dto.Guid,
+        dto.ArticleGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
+
     public static PartitionSummary ToSummary(this PartitionDto dto) => new(
         dto.Guid,
         dto.Name,
@@ -125,6 +133,14 @@ public sealed record ArticleSummary(
     bool? IsActive,
     int? UnitValueScore,
     Guid[]? Partitions);
+
+public sealed record ArticleEventSummary(
+    Guid? Guid,
+    Guid? ArticleGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    string[]? ChangedFields);
 
 public sealed record PartitionSummary(
     Guid? Guid,

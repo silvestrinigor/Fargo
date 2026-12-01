@@ -19,6 +19,7 @@ public static class ArticleServiceCollectionExtensions
         .AddFargoQueryHandler<ArticleByGuidQuery, ArticleDto?, ArticleQueryHandler>()
         .AddFargoQueryHandler<ArticleByBarcodeQuery, ArticleDto?, ArticleQueryHandler>()
         .AddFargoQueryHandler<ArticlesQuery, PagedResult<ArticleDto>, ArticlesQueryHandler>()
+        .AddFargoQueryHandler<ArticleEventsQuery, PagedResult<ArticleEventDto>, ArticleEventsQueryHandler>()
         .AddFargoQueryHandler<ArticleInventoryByGuidQuery, ArticleInventoryDto?, ArticleInventoryQueryHandler>();
     }
 }

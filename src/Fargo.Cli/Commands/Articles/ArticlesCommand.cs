@@ -20,5 +20,6 @@ public sealed class ArticlesCommand : Command
         Add(new UpdateArticleByBarcodeCommand(client));
         Add(new SetArticleActiveCommand(client));
         Add(new SetArticlePartitionsCommand(client));
+        Add(new ListArticleEventsCommand(client));
     }
 }

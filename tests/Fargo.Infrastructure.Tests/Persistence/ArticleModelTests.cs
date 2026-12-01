@@ -66,4 +66,22 @@ public class ArticleModelTests
             model.FindEntityType(typeof(ItemEvent))!.GetForeignKeys(),
             fk => fk.Properties.Any(p => p.Name == nameof(Event.ActorGuid)));
     }
+
+    [Fact]
+    public void ArticleEvents_AreDeletedWithTheirArticle()
+    {
+        var foreignKey = RelationalModel().FindEntityType(typeof(ArticleEvent))!
+            .GetForeignKeys()
+            .Single(fk => fk.PrincipalEntityType.ClrType == typeof(Article));
+
+        Assert.Equal(DeleteBehavior.Cascade, foreignKey.DeleteBehavior);
+    }
+
+    [Fact]
+    public void ArticleEvents_ChangedFieldsIsATextArray()
+    {
+        var property = RelationalModel().FindEntityType(typeof(ArticleEvent))!.FindProperty(nameof(ArticleEvent.ChangedFields))!;
+
+        Assert.Equal("text[]", property.GetColumnType());
+    }
 }

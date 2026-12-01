@@ -9,6 +9,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
 
@@ -20,13 +21,16 @@ public class ArticleUpdateCommandHandlerTests
     private readonly IArticleRepository articleRepository = Substitute.For<IArticleRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly TestCurrentActor currentActor = new();
+    private readonly IArticleEventRepository articleEventRepository = Substitute.For<IArticleEventRepository>();
 
     private ArticleUpdateCommandHandler CreateHandler()
         => new(
             ActorTestFactory.Resolver(userRepository),
             new ArticleService(articleRepository),
             articleRepository,
-            currentActor);
+            currentActor,
+            articleEventRepository,
+            TimeProvider.System);
 
     [Fact]
     public async Task HandleAsync_WhenValid_ShouldUpdateArticleAndAuditAndSave()
@@ -157,5 +161,31 @@ public class ArticleUpdateCommandHandlerTests
 
         await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(
             new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto(UnitValueScore: 0))));
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldRecordAnEditedEventNamingOnlyTheChangedFields()
+    {
+        var article = ConfigureArticle();
+
+        await CreateHandler().HandleAsync(new ArticleUpdateCommand(
+            article.Guid,
+            new ArticleUpdateDto(Name: new Name("Renamed"), UnitValueScore: 4, RemoveShelfLife: true)));
+
+        articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e =>
+            e!.ArticleGuid == article.Guid
+            && e.ArticleEventType == ArticleEventType.Edited
+            && e.ActorGuid == currentActor.Guid
+            && e.ChangedFields.SequenceEqual(new[] { "name", "shelfLife", "unitValueScore" })));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenNothingChanges_ShouldRecordNoEvent()
+    {
+        var article = ConfigureArticle();
+
+        await CreateHandler().HandleAsync(new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto()));
+
+        articleEventRepository.DidNotReceive().Add(Arg.Any<ArticleEvent>());
     }
 }

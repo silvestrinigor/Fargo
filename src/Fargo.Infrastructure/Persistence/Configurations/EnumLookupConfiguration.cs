@@ -22,6 +22,7 @@ internal static class EnumLookupConfiguration
         .HasEnumLookup<EntityType>("entity_types")
         .HasEnumLookup<EventType>("event_types")
         .HasEnumLookup<ItemEventType>("item_event_types")
+        .HasEnumLookup<ArticleEventType>("article_event_types")
         .HasEnumLookup<ActorType>("actor_types")
         .HasEnumLookup<ArticleType>("article_types")
         .HasEnumLookup<ArticleTrackingMode>("article_tracking_modes")
@@ -33,6 +34,7 @@ internal static class EnumLookupConfiguration
         modelBuilder.Entity<Entity>().HasEnumForeignKey(x => x.EntityType);
         modelBuilder.Entity<Event>().HasEnumForeignKey(x => x.EventType);
         modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.ItemEventType);
+        modelBuilder.Entity<ArticleEvent>().HasEnumForeignKey(x => x.ArticleEventType);
         modelBuilder.Entity<Actor>().HasEnumForeignKey(x => x.ActorType);
         modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.AuditLogType);
         modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.SourceType);

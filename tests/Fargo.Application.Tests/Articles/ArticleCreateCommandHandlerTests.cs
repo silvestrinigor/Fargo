@@ -9,6 +9,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Events;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Informations;
 using NSubstitute;
@@ -23,6 +24,7 @@ public class ArticleCreateCommandHandlerTests
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly TestCurrentActor currentActor = new();
+    private readonly IArticleEventRepository articleEventRepository = Substitute.For<IArticleEventRepository>();
 
     private ArticleCreateCommandHandler CreateHandler()
         => new(
@@ -30,7 +32,9 @@ public class ArticleCreateCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
             partitionRepository,
-            currentActor);
+            currentActor,
+            articleEventRepository,
+            TimeProvider.System);
 
     private static ArticleCreateCommand DefaultCommand()
         => new(new ArticleCreateDto(new Name("Widget")));
@@ -252,5 +256,18 @@ public class ArticleCreateCommandHandlerTests
             new ArticleCreateCommand(new ArticleCreateDto(new Name("Widget"), UnitValueScore: 11))));
 
         articleRepository.DidNotReceive().Add(Arg.Any<Article>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldRecordACreatedEventWithTheCaller()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+
+        var result = await CreateHandler().HandleAsync(DefaultCommand());
+
+        articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e =>
+            e!.ArticleGuid == result
+            && e.ArticleEventType == ArticleEventType.Created
+            && e.ActorGuid == currentActor.Guid));
     }
 }

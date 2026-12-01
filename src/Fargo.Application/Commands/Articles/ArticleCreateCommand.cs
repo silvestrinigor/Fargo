@@ -5,6 +5,7 @@ using Fargo.Application.Dtos.Articles;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Events;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Informations;
 using UnitsNet;
@@ -19,8 +20,10 @@ public sealed class ArticleCreateCommandHandler(
     ArticleService articleService, ActorResolver actorService,
     IArticleRepository articleRepository,
     IPartitionRepository partitionRepository,
-    ICurrentActor currentActor
-    ) : ICommandHandler<ArticleCreateCommand, Guid>
+    ICurrentActor currentActor,
+    IArticleEventRepository articleEventRepository,
+    TimeProvider timeProvider
+) : ICommandHandler<ArticleCreateCommand, Guid>
 {
     public async Task<Guid> HandleAsync(ArticleCreateCommand command, CancellationToken cancellationToken = default)
     {
@@ -181,6 +184,8 @@ public sealed class ArticleCreateCommandHandler(
         }
 
         articleRepository.Add(article);
+
+        articleEventRepository.Add(ArticleEvent.NewCreatedEvent(article, timeProvider.GetUtcNow(), actor.Guid));
 
         return article.Guid;
     }

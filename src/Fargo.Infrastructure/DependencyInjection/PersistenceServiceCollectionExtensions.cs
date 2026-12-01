@@ -63,6 +63,8 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IItemRepository, ItemRepository>()
         .AddScoped<IItemQueryRepository, ItemRepository>()
         .AddScoped<IItemEventRepository, ItemEventRepository>()
+        .AddScoped<IArticleEventRepository, ArticleEventRepository>()
+        .AddScoped<IArticleEventQueryRepository, ArticleEventRepository>()
         .AddScoped<IItemEventQueryRepository, ItemEventRepository>()
         .AddScoped<IUserRepository, UserRepository>()
         .AddScoped<IUserQueryRepository, UserRepository>()

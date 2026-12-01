@@ -7,6 +7,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Events;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Informations;
 using NSubstitute;
@@ -19,13 +20,16 @@ public class ArticleSetPartitionsCommandHandlerTests
     private readonly IArticleRepository articleRepository = Substitute.For<IArticleRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly TestCurrentActor currentActor = new();
+    private readonly IArticleEventRepository articleEventRepository = Substitute.For<IArticleEventRepository>();
 
     private ArticleSetPartitionsCommandHandler CreateHandler()
         => new(
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
             partitionRepository,
-            currentActor);
+            currentActor,
+            articleEventRepository,
+            TimeProvider.System);
 
     private static Article NewTarget()
         => Article.NewArticle(new Name("Widget"));
@@ -167,5 +171,22 @@ public class ArticleSetPartitionsCommandHandlerTests
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new ArticleSetPartitionsCommand(
                 target.Guid, new PartitionMembershipsChangeDto(PartitionsToAdd: [Guid.NewGuid()]))));
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldRecordAPartitionsChangedEvent()
+    {
+        var toAdd = Existing(NewPartition("to-add"));
+        ActorCanReach(toAdd);
+        var target = NewTarget();
+        Existing(target);
+
+        await CreateHandler().HandleAsync(new ArticleSetPartitionsCommand(
+            target.Guid, new PartitionMembershipsChangeDto(PartitionsToAdd: [toAdd.Guid])));
+
+        articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e =>
+            e!.ArticleGuid == target.Guid
+            && e.ArticleEventType == ArticleEventType.PartitionsChanged
+            && e.ActorGuid == currentActor.Guid));
     }
 }
