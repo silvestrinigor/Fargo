@@ -77,9 +77,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 - **`item events append-only` is already true.** No endpoint updates or deletes an event. The CLI command
   `fargo item event delete` and the MCP tool `fargo_item_events_delete` record a *deletion event*; they do not
   delete an event. Their names are confusing; rename the help text.
-- **`ReadAuditLogs` is never enforced.** The audit log queries only apply the actor visibility scope; no handler calls
-  `ThrowIfPermissionDenied(ActionType.ReadAuditLogs)`. The docs said otherwise and now state the real behavior.
-  Decide whether to enforce it (it locks out actors that have no grant, so it needs the permission migration of plan 04).
+- **`ReadAuditLogs` was never enforced.** It is now checked by both audit log queries (develop only, no API version bump).
 - **Event retention can break stock.** Event-tracked stock is computed by summing `item_events`
   (`ItemRepository.GetEventInventoryInfoByGuidAsync`, `ArticleRepository.GetEventInventoryInfoByGuidAsync`).
   Deleting old events changes today's stock. Plan 18 requires a compaction step.

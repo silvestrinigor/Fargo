@@ -38,7 +38,7 @@ public static class AuditLogEndpointRouteBuilderExtension
         .MapGet("/{auditLogGuid:guid}", GetSingleAuditLogAsync)
         .WithName("GetAuditLog")
         .WithSummary("Gets a single audit log")
-        .WithDescription("Retrieves a single audit log by its unique identifier, including its metadata.")
+        .WithDescription("Retrieves a single audit log by its unique identifier, including its metadata. Requires the ReadAuditLogs permission; returns 404 when the audit log belongs to an actor the caller cannot access.")
         .Produces<AuditLogDto>(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status404NotFound);
 
@@ -67,7 +67,7 @@ public static class AuditLogEndpointRouteBuilderExtension
         .MapGet("/", GetManyAuditLogAsync)
         .WithName("GetAuditLogs")
         .WithSummary("Gets multiple audit logs")
-        .WithDescription("Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Audit logs belong to the actor that executed the command and are deleted with that actor.")
+        .WithDescription("Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.")
         .Produces<PagedResult<AuditLogDto>>(StatusCodes.Status200OK);
 
         return builder;

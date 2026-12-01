@@ -17,6 +17,9 @@ public sealed record AuditLogsQuery(
     Sort? Sort = null
 ) : IQuery<PagedResult<AuditLogDto>>;
 
+/// <remarks>
+/// Requires <see cref="ActionType.ReadAuditLogs"/>, and only returns audit logs of actors the caller can access.
+/// </remarks>
 public sealed class AuditLogsQueryHandler(
     ActorResolver actorResolver,
     IAuditLogQueryRepository auditLogQueryRepository,
@@ -26,6 +29,8 @@ public sealed class AuditLogsQueryHandler(
     public async Task<PagedResult<AuditLogDto>> HandleAsync(AuditLogsQuery query, CancellationToken cancellationToken = default)
     {
         var actor = await actorResolver.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+
+        actor.ThrowIfPermissionDenied(ActionType.ReadAuditLogs);
 
         var accessScope = actor.ToAuditLogAccessScope();
 

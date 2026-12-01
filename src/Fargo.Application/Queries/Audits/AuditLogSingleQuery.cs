@@ -8,6 +8,9 @@ namespace Fargo.Application.Queries.Audits;
 
 public sealed record AuditLogSingleQuery(Guid AuditLogGuid) : IQuery<AuditLogDto?>;
 
+/// <remarks>
+/// Requires <see cref="ActionType.ReadAuditLogs"/>. Null when the audit log does not exist or belongs to an actor the caller cannot access.
+/// </remarks>
 public sealed class AuditLogSingleQueryHandler(
     ActorResolver actorResolver,
     IAuditLogQueryRepository auditLogQueryRepository,
@@ -17,6 +20,8 @@ public sealed class AuditLogSingleQueryHandler(
     public async Task<AuditLogDto?> HandleAsync(AuditLogSingleQuery query, CancellationToken cancellationToken = default)
     {
         var actor = await actorResolver.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+
+        actor.ThrowIfPermissionDenied(ActionType.ReadAuditLogs);
 
         var auditLog = await auditLogQueryRepository.GetInfoByGuidAsync(
             query.AuditLogGuid,

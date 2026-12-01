@@ -56,10 +56,10 @@ have no access to.
 
 ## Reading audit logs
 
-Reading audit logs is limited by the visibility rule above, so results contain
-only the audit logs of actors the reader can access. The "read audit logs"
-[permission](permissions.md) exists, but the server does not check it today, so it
-does not change what a reader sees.
+Reading audit logs requires the dedicated **read audit logs**
+[permission](permissions.md); it is not implied by any edit right. Without it the
+request is rejected. With it, the visibility rule above still applies, so results
+contain only the audit logs of actors the reader can access.
 
 Audit logs can be listed and filtered by actor, by actor type, and by time
 period. They are returned newest first by default, and the list can be sorted by

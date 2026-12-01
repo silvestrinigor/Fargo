@@ -9,7 +9,7 @@ namespace Fargo.Mcp.Tools;
 public static class AuditLogTools
 {
     [McpServerTool(Name = "fargo_auditlogs_list")]
-    [Description("List audit log entries, newest first by default, optionally filtered by actor and time period. Audit logs belong to the actor that executed the command and are deleted with it.")]
+    [Description("List audit log entries, newest first by default, optionally filtered by actor and time period. Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command and are deleted with it.")]
     public static async Task<IReadOnlyList<AuditLogSummary>> ListAuditLogsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -66,7 +66,7 @@ public static class AuditLogTools
     }
 
     [McpServerTool(Name = "fargo_auditlogs_get")]
-    [Description("Get a single audit log entry by its GUID.")]
+    [Description("Get a single audit log entry by its GUID. Requires the ReadAuditLogs permission.")]
     public static async Task<AuditLogSummary?> GetAuditLogAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,

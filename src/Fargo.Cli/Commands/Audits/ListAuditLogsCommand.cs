@@ -13,6 +13,7 @@ public sealed class ListAuditLogsCommand : Command
 
             Each row shows who (actor) executed which command, and when. Audit logs
             belong to the actor that executed the command and are deleted with it.
+            Requires the "read audit logs" permission.
 
             By default the list is paged interactively: a page of entries is shown
             and you can press 'n' for the next page, 'p' for the previous page, or

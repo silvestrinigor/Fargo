@@ -26,8 +26,7 @@ Original: `audit_logs_are_actor_related.txt`. Verdict: the code already follows 
 
 ## Finding
 
-`ReadAuditLogs` is never checked: `AuditLogsQueryHandler` and `AuditLogSingleQueryHandler` only apply the actor scope. The docs now say so.
-Enforcing it is a separate decision (see plan 04).
+`ReadAuditLogs` was never checked. Both audit log query handlers now require it.
 
 ## Depends on
 

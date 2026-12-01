@@ -34,7 +34,7 @@ namespace Fargo.Client.V1.AuditLogs.Item
         {
         }
         /// <summary>
-        /// Retrieves a single audit log by its unique identifier, including its metadata.
+        /// Retrieves a single audit log by its unique identifier, including its metadata. Requires the ReadAuditLogs permission; returns 404 when the audit log belongs to an actor the caller cannot access.
         /// </summary>
         /// <returns>A <see cref="global::Fargo.Client.Models.AuditLogDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace Fargo.Client.V1.AuditLogs.Item
             return await RequestAdapter.SendAsync<global::Fargo.Client.Models.AuditLogDto>(requestInfo, global::Fargo.Client.Models.AuditLogDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieves a single audit log by its unique identifier, including its metadata.
+        /// Retrieves a single audit log by its unique identifier, including its metadata. Requires the ReadAuditLogs permission; returns 404 when the audit log belongs to an actor the caller cannot access.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
