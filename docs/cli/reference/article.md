@@ -151,6 +151,26 @@ Commands:
                                Examples:
                                  fargo article set-partitions 11111111-1111-1111-1111-111111111111 --add 00000000-0000-0000-0000-000000000002
                                  fargo article set-partitions 11111111-1111-1111-1111-111111111111 --add 00000000-0000-0000-0000-000000000002 --remove 00000000-0000-0000-0000-000000000005
+  events                       List article events as a table.
+  
+                               Article events are the history of what happened to articles: created,
+                               edited, activated, deactivated, or partitions changed. An edit lists the
+                               names of the fields that changed, never their values. The events belong to
+                               their article and are deleted with it, so there is no deletion event.
+                               Results can be filtered by article, event type, actor, and time period.
+                               Requires the "read article events" permission; only events of articles you
+                               can access are returned.
+  
+                               By default the list is paged interactively: a page of entries is shown
+                               and you can press 'n' for the next page, 'p' for the previous page, or
+                               'q' to quit (press Enter after the key). Passing --page or --limit
+                               switches to a single, non-interactive fetch of exactly that page.
+  
+                               Examples:
+                                 fargo article events
+                                 fargo article events --article 11111111-1111-1111-1111-111111111111
+                                 fargo article events --type 2 --actor 22222222-2222-2222-2222-222222222222
+                                 fargo article events --sort -occurredat --limit 20
 
 ```
 
@@ -521,6 +541,51 @@ Arguments:
 Options:
   --add <add>            Partition GUIDs to add (space-separated).
   --remove <remove>      Partition GUIDs to remove (space-separated).
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo article events`
+
+```text
+Description:
+  List article events as a table.
+  
+  Article events are the history of what happened to articles: created,
+  edited, activated, deactivated, or partitions changed. An edit lists the
+  names of the fields that changed, never their values. The events belong to
+  their article and are deleted with it, so there is no deletion event.
+  Results can be filtered by article, event type, actor, and time period.
+  Requires the "read article events" permission; only events of articles you
+  can access are returned.
+  
+  By default the list is paged interactively: a page of entries is shown
+  and you can press 'n' for the next page, 'p' for the previous page, or
+  'q' to quit (press Enter after the key). Passing --page or --limit
+  switches to a single, non-interactive fetch of exactly that page.
+  
+  Examples:
+    fargo article events
+    fargo article events --article 11111111-1111-1111-1111-111111111111
+    fargo article events --type 2 --actor 22222222-2222-2222-2222-222222222222
+    fargo article events --sort -occurredat --limit 20
+
+Usage:
+  fargo article events [options]
+
+Options:
+  --article <article>    Only show events of this article GUID.
+  --type <type>          Only show events of this type id (see 'fargo metadata article-event-types').
+  --actor <actor>        Only show events caused by this actor GUID. Events keep the actor GUID after the actor is deleted.
+  --from <from>          Only show events at or after this instant (ISO 8601 UTC).
+  --to <to>              Only show events at or before this instant (ISO 8601 UTC).
+  --page <page>          Page number to retrieve (starts at 1). Disables interactive paging.
+  --limit <limit>        Maximum number of events per page. Disables interactive paging.
+  --sort <sort>          Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, articleeventtype, articleguid. Default: occurredat.
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help         Show help and usage information

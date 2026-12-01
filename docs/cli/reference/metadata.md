@@ -59,6 +59,10 @@ Commands:
   
                           Examples:
                             fargo metadata audit-source-types
+  article-event-types     List the article event types.
+  
+                          Examples:
+                            fargo metadata article-event-types
   error-types             List the error types.
   
                           Examples:
@@ -182,6 +186,27 @@ Description:
 
 Usage:
   fargo metadata article-tracking-modes [options]
+
+Options:
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo metadata article-event-types`
+
+```text
+Description:
+  List the article event types.
+  
+  Examples:
+    fargo metadata article-event-types
+
+Usage:
+  fargo metadata article-event-types [options]
 
 Options:
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.

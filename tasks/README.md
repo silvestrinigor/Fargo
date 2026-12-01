@@ -48,7 +48,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 14 | actor-information-in-events | actor_information_in_events | Done. |
 | **Phase 4: entity events** | | | |
 | 15 | article-active-inactive | article_inactive_implementation | Done. |
-| 16 | events-framework-and-article-events | article_events | Valid. Defines the pattern for the next plan. |
+| 16 | events-framework-and-article-events | article_events | Done. |
 | 17 | user-usergroup-serviceaccount-partition-events | user_events, user_group_events, service_account_events, partition_events | Valid. Same pattern as plan 16. |
 | **Phase 5: settings, retention, outbox** | | | |
 | 18 | settings-and-events-retention | events_retation_period | Valid, but retention can corrupt stock. See the plan. |

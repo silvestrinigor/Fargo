@@ -78,4 +78,7 @@ permission for the action *and* have partition access to the data it touches.
   how access is composed.
 - [Permissions](permissions.md) — the actions an actor may perform and how
   direct and inherited grants combine.
-- [Audit Logs](audit-logs.md) — what is recorded and how audit visibility\n  follows the actor.
+- [Events](events.md) — the history of stock and article changes, owned by the entity
+  they describe.
+- [Audit Logs](audit-logs.md) — what is recorded and how audit visibility
+  follows the actor.
