@@ -27,14 +27,15 @@ internal static class EnumLookupConfiguration
         .HasEnumLookup<ArticleTrackingMode>("article_tracking_modes")
         .HasEnumLookup<SupplyOrderStatus>("supply_order_statuses")
         .HasEnumLookup<AuditLogType>("audit_log_types")
+        .HasEnumLookup<AuditSourceType>("audit_source_types")
         .HasEnumLookup<ActionType>("action_types");
 
         modelBuilder.Entity<Entity>().HasEnumForeignKey(x => x.EntityType);
         modelBuilder.Entity<Event>().HasEnumForeignKey(x => x.EventType);
         modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.ItemEventType);
         modelBuilder.Entity<Actor>().HasEnumForeignKey(x => x.ActorType);
-        modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.ActorType);
         modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.AuditLogType);
+        modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.SourceType);
         modelBuilder.Entity<Article>().HasEnumForeignKey(x => x.ArticleType);
         modelBuilder.Entity<Article>().HasEnumForeignKey(x => x.TrackingMode);
         modelBuilder.Entity<SupplyOrder>().HasEnumForeignKey(x => x.Status);

@@ -5,6 +5,7 @@ using Fargo.Client.V1.Metadata.ActorTypes;
 using Fargo.Client.V1.Metadata.ArticleTrackingModes;
 using Fargo.Client.V1.Metadata.ArticleTypes;
 using Fargo.Client.V1.Metadata.AuditLogTypes;
+using Fargo.Client.V1.Metadata.AuditSourceTypes;
 using Fargo.Client.V1.Metadata.BarcodeFormats;
 using Fargo.Client.V1.Metadata.EntityTypes;
 using Fargo.Client.V1.Metadata.ErrorTypes;
@@ -48,6 +49,11 @@ namespace Fargo.Client.V1.Metadata
         public global::Fargo.Client.V1.Metadata.AuditLogTypes.AuditLogTypesRequestBuilder AuditLogTypes
         {
             get => new global::Fargo.Client.V1.Metadata.AuditLogTypes.AuditLogTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The auditSourceTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.AuditSourceTypes.AuditSourceTypesRequestBuilder AuditSourceTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.AuditSourceTypes.AuditSourceTypesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The barcodeFormats property</summary>
         public global::Fargo.Client.V1.Metadata.BarcodeFormats.BarcodeFormatsRequestBuilder BarcodeFormats

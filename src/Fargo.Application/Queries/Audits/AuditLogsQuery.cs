@@ -3,6 +3,7 @@ using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Audits;
 using Fargo.Application.Persistence.Repositories;
+using Fargo.Core.Audits;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 
@@ -12,6 +13,8 @@ public sealed record AuditLogsQuery(
     Pagination WithPagination,
     Guid? ActorGuid = null,
     ActorType? ActorType = null,
+    AuditLogType? AuditLogType = null,
+    AuditSourceType? SourceType = null,
     DateTimeOffset? PeriodStart = null,
     DateTimeOffset? PeriodEnd = null,
     Sort? Sort = null
@@ -39,6 +42,8 @@ public sealed class AuditLogsQueryHandler(
             accessScope,
             query.ActorGuid,
             query.ActorType,
+            query.AuditLogType,
+            query.SourceType,
             query.PeriodStart,
             query.PeriodEnd,
             query.Sort,

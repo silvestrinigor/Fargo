@@ -2207,7 +2207,7 @@
           "AuditLogs"
         ],
         "summary": "Gets multiple audit logs",
-        "description": "Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.",
+        "description": "Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Filter by actor, actor type, audit log type (one per command, see the audit-log-types metadata), source type and time period. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.",
         "operationId": "GetAuditLogs",
         "parameters": [
           {
@@ -2242,6 +2242,20 @@
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/ActorType"
+            }
+          },
+          {
+            "name": "auditLogType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AuditLogType"
+            }
+          },
+          {
+            "name": "sourceType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AuditSourceType"
             }
           },
           {
@@ -2490,6 +2504,31 @@
         "summary": "Gets the supply order statuses",
         "description": "Gets the supply order statuses as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
         "operationId": "GetSupplyOrderStatuses",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metadata/audit-source-types": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the audit source types",
+        "description": "Gets the audit source types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetAuditSourceTypes",
         "responses": {
           "200": {
             "description": "OK",
@@ -3910,9 +3949,10 @@
         "required": [
           "guid",
           "actorGuid",
-          "actorType",
           "auditLogType",
-          "commandName",
+          "sourceType",
+          "ipAddress",
+          "isLlmRequest",
           "occurredAt",
           "metadata"
         ],
@@ -3926,14 +3966,22 @@
             "type": "string",
             "format": "uuid"
           },
-          "actorType": {
-            "$ref": "#/components/schemas/ActorType"
-          },
           "auditLogType": {
             "$ref": "#/components/schemas/AuditLogType"
           },
-          "commandName": {
-            "type": "string"
+          "sourceType": {
+            "$ref": "#/components/schemas/AuditSourceType"
+          },
+          "ipAddress": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "`null` when the origin was unknown or the command did not come from a network request."
+          },
+          "isLlmRequest": {
+            "type": "boolean",
+            "description": "Whether the caller declared that an LLM agent made the request. A hint, not proof."
           },
           "occurredAt": {
             "type": "string",
@@ -3946,7 +3994,10 @@
       },
       "AuditLogType": {
         "type": "integer",
-        "description": "Coarse family of a command; the exact command is in string AuditLog.CommandName."
+        "description": "The command an audit log records, one member per audited command. The member is named after the command\r\nwithout its Command suffix."
+      },
+      "AuditSourceType": {
+        "type": "integer"
       },
       "CatalogEntryDto": {
         "required": [

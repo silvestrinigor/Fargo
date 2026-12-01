@@ -43,6 +43,8 @@ public sealed class AuditLogRepository(FargoDbContext context) : IAuditLogReposi
         AuditLogAccessScope accessScope,
         Guid? actorGuid = null,
         ActorType? actorType = null,
+        AuditLogType? auditLogType = null,
+        AuditSourceType? sourceType = null,
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
         Sort? sort = null,
@@ -57,7 +59,19 @@ public sealed class AuditLogRepository(FargoDbContext context) : IAuditLogReposi
 
         if (actorType is not null)
         {
-            queryFiltered = queryFiltered.Where(a => a.ActorType == actorType);
+            // The type of the actor is not stored on the audit log; it comes from the actor.
+            queryFiltered = queryFiltered.Where(a =>
+                context.Actors.Any(actor => actor.Guid == a.ActorGuid && actor.ActorType == actorType));
+        }
+
+        if (auditLogType is not null)
+        {
+            queryFiltered = queryFiltered.Where(a => a.AuditLogType == auditLogType);
+        }
+
+        if (sourceType is not null)
+        {
+            queryFiltered = queryFiltered.Where(a => a.SourceType == sourceType);
         }
 
         if (periodStart is not null)

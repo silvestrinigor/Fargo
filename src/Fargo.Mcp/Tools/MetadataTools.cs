@@ -10,7 +10,7 @@ public static class MetadataTools
 {
     private const string Catalogs =
         "entity-types, audit-log-types, action-types, actor-types, article-types, article-tracking-modes, "
-        + "barcode-formats, item-event-types, supply-order-statuses, error-types";
+        + "barcode-formats, item-event-types, supply-order-statuses, audit-source-types, error-types";
 
     [McpServerTool(Name = "fargo_metadata_get")]
     [Description("List the numeric codes (id) and names the API uses for an enumeration. Use it to translate codes such as entity types, audit log types or permissions.")]
@@ -35,6 +35,7 @@ public static class MetadataTools
             "barcode-formats" => await m.BarcodeFormats.GetAsync(cancellationToken: cancellationToken),
             "item-event-types" => await m.ItemEventTypes.GetAsync(cancellationToken: cancellationToken),
             "supply-order-statuses" => await m.SupplyOrderStatuses.GetAsync(cancellationToken: cancellationToken),
+            "audit-source-types" => await m.AuditSourceTypes.GetAsync(cancellationToken: cancellationToken),
             "error-types" => await m.ErrorTypes.GetAsync(cancellationToken: cancellationToken),
             _ => throw new ArgumentException($"Unknown catalog '{catalog}'. Use one of: {Catalogs}.", nameof(catalog)),
         };

@@ -17,6 +17,8 @@ public static class AuditLogTools
         [Description("Maximum number of audit log entries to return per page.")] int? limit = null,
         [Description("Only return entries for the actor with this GUID.")] Guid? actorGuid = null,
         [Description("Only return entries for this actor type id (see fargo_metadata_get, catalog 'actor-types').")] int? actorType = null,
+        [Description("Only return entries of this audit log type id; there is one per command (see fargo_metadata_get, catalog 'audit-log-types').")] int? auditLogType = null,
+        [Description("Only return entries from this source type id (see fargo_metadata_get, catalog 'audit-source-types').")] int? sourceType = null,
         [Description("Only return entries that occurred at or after this UTC timestamp (ISO 8601).")] DateTimeOffset? periodStart = null,
         [Description("Only return entries that occurred at or before this UTC timestamp (ISO 8601).")] DateTimeOffset? periodEnd = null,
         [Description("Sort field, optionally prefixed with '-' for descending (e.g. occurredat, -actorguid). Fields: occurredat, actorguid, auditlogtype. Default: -occurredat.")] string? sort = null,
@@ -49,6 +51,16 @@ public static class AuditLogTools
             if (actorType.HasValue)
             {
                 request.QueryParameters.ActorType = actorType.Value;
+            }
+
+            if (auditLogType.HasValue)
+            {
+                request.QueryParameters.AuditLogType = auditLogType.Value;
+            }
+
+            if (sourceType.HasValue)
+            {
+                request.QueryParameters.SourceType = sourceType.Value;
             }
 
             if (periodStart.HasValue)

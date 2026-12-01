@@ -3,6 +3,7 @@ using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Audits;
 using Fargo.Application.Queries.Audits;
+using Fargo.Core.Audits;
 using Fargo.Core.Entities.Actors;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -67,7 +68,7 @@ public static class AuditLogEndpointRouteBuilderExtension
         .MapGet("/", GetManyAuditLogAsync)
         .WithName("GetAuditLogs")
         .WithSummary("Gets multiple audit logs")
-        .WithDescription("Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.")
+        .WithDescription("Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Filter by actor, actor type, audit log type (one per command, see the audit-log-types metadata), source type and time period. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.")
         .Produces<PagedResult<AuditLogDto>>(StatusCodes.Status200OK);
 
         return builder;
@@ -77,6 +78,8 @@ public static class AuditLogEndpointRouteBuilderExtension
         Page? page, Limit? limit,
         Guid? actorGuid,
         ActorType? actorType,
+        AuditLogType? auditLogType,
+        AuditSourceType? sourceType,
         DateTimeOffset? periodStart,
         DateTimeOffset? periodEnd,
         Sort? sort,
@@ -85,7 +88,7 @@ public static class AuditLogEndpointRouteBuilderExtension
     {
         var withPagination = new Pagination(page ?? Page.FirstPage, limit ?? Limit.MaxLimit);
 
-        var query = new AuditLogsQuery(withPagination, actorGuid, actorType, periodStart, periodEnd, sort);
+        var query = new AuditLogsQuery(withPagination, actorGuid, actorType, auditLogType, sourceType, periodStart, periodEnd, sort);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 

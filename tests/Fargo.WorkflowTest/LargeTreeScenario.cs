@@ -836,8 +836,7 @@ internal sealed class LargeTreeScenario(
             cfg.QueryParameters.Limit = 1000;
         }, cancellationToken);
         var partitionCreates = windowLogs?.Items?
-            .Count(l => l.AuditLogType == AuditLogTypes.EntityCreated
-                && l.CommandName == "PartitionCreateCommand") ?? 0;
+            .Count(l => l.AuditLogType == AuditLogTypes.PartitionCreate) ?? 0;
         _check.That(partitionCreates >= _partitions.Count,
             $"audit log records at least {_partitions.Count} partition creations " +
             $"(saw {partitionCreates})");
@@ -848,15 +847,13 @@ internal sealed class LargeTreeScenario(
         if (trackedUser is not null)
         {
             _check.That(
-                windowLogs?.Items?.Any(l => l.AuditLogType == AuditLogTypes.EntityUpdated
-                    && l.CommandName == "UserUpdateCommand") == true,
+                windowLogs?.Items?.Any(l => l.AuditLogType == AuditLogTypes.UserUpdate) == true,
                 "audit log records a user update");
         }
 
         // 9d. The users we deleted must appear as deletions.
         var userDeletes = windowLogs?.Items?
-            .Count(l => l.AuditLogType == AuditLogTypes.EntityDeleted
-                && l.CommandName == "UserDeleteCommand") ?? 0;
+            .Count(l => l.AuditLogType == AuditLogTypes.UserDelete) ?? 0;
         _check.That(userDeletes >= 1,
             $"audit log records user deletions (saw {userDeletes})");
 
@@ -893,9 +890,9 @@ internal sealed class LargeTreeScenario(
             _check.Equal(entryGuid, single?.Guid, "a single audit entry is retrievable by GUID");
         }
 
-        // 9g. Item-event recording leaves an ItemEventRecorded audit trail.
+        // 9g. Item-event recording leaves an ItemEventCreate audit trail.
         var itemEventEntries = windowLogs?.Items?
-            .Count(l => l.AuditLogType == AuditLogTypes.ItemEventRecorded) ?? 0;
+            .Count(l => l.AuditLogType == AuditLogTypes.ItemEventCreate) ?? 0;
         Log.Info($"ItemEvent audit entries: {itemEventEntries}");
 
         // 9h. Replaying an item creation with the same Idempotency-Key returns the first result.

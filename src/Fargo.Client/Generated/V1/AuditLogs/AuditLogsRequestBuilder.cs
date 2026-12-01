@@ -48,7 +48,7 @@ namespace Fargo.Client.V1.AuditLogs
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public AuditLogsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/audit-logs{?actorGuid*,actorType*,limit*,page*,periodEnd*,periodStart*,sort*}", pathParameters)
+        public AuditLogsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/audit-logs{?actorGuid*,actorType*,auditLogType*,limit*,page*,periodEnd*,periodStart*,sort*,sourceType*}", pathParameters)
         {
         }
         /// <summary>
@@ -56,11 +56,11 @@ namespace Fargo.Client.V1.AuditLogs
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public AuditLogsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/audit-logs{?actorGuid*,actorType*,limit*,page*,periodEnd*,periodStart*,sort*}", rawUrl)
+        public AuditLogsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/audit-logs{?actorGuid*,actorType*,auditLogType*,limit*,page*,periodEnd*,periodStart*,sort*,sourceType*}", rawUrl)
         {
         }
         /// <summary>
-        /// Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.
+        /// Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Filter by actor, actor type, audit log type (one per command, see the audit-log-types metadata), source type and time period. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.
         /// </summary>
         /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfAuditLogDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -78,7 +78,7 @@ namespace Fargo.Client.V1.AuditLogs
             return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfAuditLogDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfAuditLogDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.
+        /// Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Filter by actor, actor type, audit log type (one per command, see the audit-log-types metadata), source type and time period. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -106,7 +106,7 @@ namespace Fargo.Client.V1.AuditLogs
             return new global::Fargo.Client.V1.AuditLogs.AuditLogsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.
+        /// Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Filter by actor, actor type, audit log type (one per command, see the audit-log-types metadata), source type and time period. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class AuditLogsRequestBuilderGetQueryParameters 
@@ -118,6 +118,10 @@ namespace Fargo.Client.V1.AuditLogs
             #pragma warning disable CS1591
             [QueryParameter("actorType")]
             public int? ActorType { get; set; }
+            #pragma warning restore CS1591
+            #pragma warning disable CS1591
+            [QueryParameter("auditLogType")]
+            public int? AuditLogType { get; set; }
             #pragma warning restore CS1591
             #pragma warning disable CS1591
             [QueryParameter("limit")]
@@ -148,6 +152,10 @@ namespace Fargo.Client.V1.AuditLogs
             public string Sort { get; set; }
             #pragma warning restore CS1591
 #endif
+            #pragma warning disable CS1591
+            [QueryParameter("sourceType")]
+            public int? SourceType { get; set; }
+            #pragma warning restore CS1591
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

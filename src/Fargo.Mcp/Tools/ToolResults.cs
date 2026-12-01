@@ -65,9 +65,10 @@ public static class ToolResults
     public static AuditLogSummary ToSummary(this AuditLogDto dto) => new(
         dto.Guid,
         dto.ActorGuid,
-        dto.ActorType,
         dto.AuditLogType,
-        dto.CommandName,
+        dto.SourceType,
+        dto.IpAddress,
+        dto.IsLlmRequest,
         dto.OccurredAt,
         dto.Metadata?.AdditionalData is { Count: > 0 } data
             ? data.ToDictionary(kv => kv.Key, kv => UntypedToPlain(kv.Value))
@@ -172,9 +173,10 @@ public sealed record UserGroupSummary(
 public sealed record AuditLogSummary(
     Guid? Guid,
     Guid? ActorGuid,
-    int? ActorType,
     int? AuditLogType,
-    string? CommandName,
+    int? SourceType,
+    string? IpAddress,
+    bool? IsLlmRequest,
     DateTimeOffset? OccurredAt,
     IReadOnlyDictionary<string, object?>? Metadata);
 

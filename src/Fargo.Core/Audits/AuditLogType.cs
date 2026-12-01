@@ -1,39 +1,90 @@
 namespace Fargo.Core.Audits;
 
 /// <summary>
-/// Coarse family of a command; the exact command is in <see cref="AuditLog.CommandName"/>.
+/// The command an audit log records, one member per audited command. The member is named after the command
+/// without its Command suffix.
 /// </summary>
+/// <remarks>
+/// Values are stored in the database and in the <c>audit_log_types</c> reference table, so they are append-only.
+/// Each area has its own hundred.
+/// </remarks>
 public enum AuditLogType
 {
-    EntityCreated = 1,
+    /// <summary>
+    /// An audit log written before types were one per command, whose command no longer exists.
+    /// </summary>
+    Legacy = 99,
 
-    EntityUpdated = 2,
+    // Articles
+    ArticleCreate = 101,
+    ArticleUpdate = 102,
+    ArticleSetActive = 103,
+    ArticleSetPartitions = 104,
+    ArticleDelete = 105,
 
-    EntityDeleted = 3,
+    // Items
+    ItemCreate = 201,
+    ItemSetPartitions = 202,
+    ItemSetLocation = 203,
+    ItemRemoveFromContainer = 204,
+    ItemDelete = 205,
+    ItemEventCreate = 206,
 
-    ItemEventRecorded = 4,
+    // Partitions
+    PartitionCreate = 301,
+    PartitionUpdate = 302,
+    PartitionSetParent = 303,
+    PartitionDelete = 304,
 
-    Authenticated = 5,
+    // Users
+    UserCreate = 401,
+    UserUpdate = 402,
+    UserSetActive = 403,
+    UserSetPermissions = 404,
+    UserSetUserGroups = 405,
+    UserSetPartitions = 406,
+    UserResetPassword = 407,
+    UserSetPasswordExpiration = 408,
+    UserRemovePasswordExpiration = 409,
+    UserDelete = 410,
 
-    LoggedOut = 6,
+    // User groups
+    UserGroupCreate = 501,
+    UserGroupUpdate = 502,
+    UserGroupSetActive = 503,
+    UserGroupSetPermissions = 504,
+    UserGroupSetPartitions = 505,
+    UserGroupSetParent = 506,
+    UserGroupRemoveParent = 507,
+    UserGroupDelete = 508,
 
-    TokenRefreshed = 7,
+    // Service accounts
+    ServiceAccountCreate = 601,
+    ServiceAccountUpdate = 602,
+    ServiceAccountSetActive = 603,
+    ServiceAccountSetPermissions = 604,
+    ServiceAccountSetPartitions = 605,
+    ServiceAccountDelete = 606,
+    ServiceAccountRotateSecret = 607,
 
-    ServiceTokenIssued = 8,
+    // Identity
+    IdentityLogin = 701,
+    IdentityLogout = 702,
+    IdentityRefresh = 703,
+    IdentityPasswordChange = 704,
+    ServiceToken = 705,
 
-    PasswordChanged = 9,
+    // System
+    InitializeSystem = 801,
 
-    ServiceAccountSecretRotated = 10,
-
-    SystemInitialized = 11,
-
-    SupplyOrderPlaced = 12,
-
-    SupplyOrderReceived = 13,
-
-    SupplyOrderCancelled = 14,
-
-    SupplyOrderClosed = 15,
-
-    PermissionsChanged = 16,
+    // Supply orders
+    SupplyOrderCreate = 901,
+    SupplyOrderAddLine = 902,
+    SupplyOrderChangeLineQuantity = 903,
+    SupplyOrderRemoveLine = 904,
+    SupplyOrderSetReceivingContainer = 905,
+    SupplyOrderPlace = 906,
+    SupplyOrderReceive = 907,
+    SupplyOrderCancel = 908,
+    SupplyOrderClose = 909,
 }

@@ -51,19 +51,19 @@ internal static class EntityTypes
 /// </summary>
 internal static class AuditLogTypes
 {
-    public const int EntityCreated = 1;
-    public const int EntityUpdated = 2;
-    public const int EntityDeleted = 3;
-    public const int ItemEventRecorded = 4;
-    public const int PermissionsChanged = 16;
+    public const int PartitionCreate = 301;
+    public const int UserUpdate = 402;
+    public const int UserDelete = 410;
+    public const int ItemEventCreate = 206;
+    public const int UserSetPermissions = 404;
 
     public static string Name(int? code) => code switch
     {
-        EntityCreated => "EntityCreated",
-        EntityUpdated => "EntityUpdated",
-        EntityDeleted => "EntityDeleted",
-        ItemEventRecorded => "ItemEventRecorded",
-        PermissionsChanged => "PermissionsChanged",
+        PartitionCreate => "PartitionCreate",
+        UserUpdate => "UserUpdate",
+        UserDelete => "UserDelete",
+        ItemEventCreate => "ItemEventCreate",
+        UserSetPermissions => "UserSetPermissions",
         null => "(none)",
         _ => $"AuditLogType({code})",
     };

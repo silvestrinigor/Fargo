@@ -14,22 +14,22 @@ namespace Fargo.Client.Models
     {
         /// <summary>The actorGuid property</summary>
         public Guid? ActorGuid { get; set; }
-        /// <summary>The actorType property</summary>
-        public int? ActorType { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Coarse family of a command; the exact command is in string AuditLog.CommandName.</summary>
+        /// <summary>The command an audit log records, one member per audited command. The member is named after the commandwithout its Command suffix.</summary>
         public int? AuditLogType { get; set; }
-        /// <summary>The commandName property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? CommandName { get; set; }
-#nullable restore
-#else
-        public string CommandName { get; set; }
-#endif
         /// <summary>The guid property</summary>
         public Guid? Guid { get; set; }
+        /// <summary>`null` when the origin was unknown or the command did not come from a network request.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? IpAddress { get; set; }
+#nullable restore
+#else
+        public string IpAddress { get; set; }
+#endif
+        /// <summary>Whether the caller declared that an LLM agent made the request. A hint, not proof.</summary>
+        public bool? IsLlmRequest { get; set; }
         /// <summary>The metadata property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -40,6 +40,8 @@ namespace Fargo.Client.Models
 #endif
         /// <summary>The occurredAt property</summary>
         public DateTimeOffset? OccurredAt { get; set; }
+        /// <summary>The sourceType property</summary>
+        public int? SourceType { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.AuditLogDto"/> and sets the default values.
         /// </summary>
@@ -66,12 +68,13 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "actorGuid", n => { ActorGuid = n.GetGuidValue(); } },
-                { "actorType", n => { ActorType = n.GetIntValue(); } },
                 { "auditLogType", n => { AuditLogType = n.GetIntValue(); } },
-                { "commandName", n => { CommandName = n.GetStringValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
+                { "ipAddress", n => { IpAddress = n.GetStringValue(); } },
+                { "isLlmRequest", n => { IsLlmRequest = n.GetBoolValue(); } },
                 { "metadata", n => { Metadata = n.GetObjectValue<global::Fargo.Client.Models.AuditLogDto_metadata>(global::Fargo.Client.Models.AuditLogDto_metadata.CreateFromDiscriminatorValue); } },
                 { "occurredAt", n => { OccurredAt = n.GetDateTimeOffsetValue(); } },
+                { "sourceType", n => { SourceType = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -82,12 +85,13 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteGuidValue("actorGuid", ActorGuid);
-            writer.WriteIntValue("actorType", ActorType);
             writer.WriteIntValue("auditLogType", AuditLogType);
-            writer.WriteStringValue("commandName", CommandName);
             writer.WriteGuidValue("guid", Guid);
+            writer.WriteStringValue("ipAddress", IpAddress);
+            writer.WriteBoolValue("isLlmRequest", IsLlmRequest);
             writer.WriteObjectValue<global::Fargo.Client.Models.AuditLogDto_metadata>("metadata", Metadata);
             writer.WriteDateTimeOffsetValue("occurredAt", OccurredAt);
+            writer.WriteIntValue("sourceType", SourceType);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

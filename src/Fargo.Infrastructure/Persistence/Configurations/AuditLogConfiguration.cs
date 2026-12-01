@@ -28,6 +28,10 @@ public sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         .OnDelete(DeleteBehavior.Cascade);
 
         builder
+        .Property(x => x.IpAddress)
+        .HasColumnType("inet");
+
+        builder
         .Property(x => x.Metadata)
         .HasConversion(new AuditMetadataValueConverter())
         .HasColumnType("jsonb");

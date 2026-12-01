@@ -1,6 +1,7 @@
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Audits;
 using Fargo.Application.Queries.Audits;
+using Fargo.Core.Audits;
 using Fargo.Core.Entities.Actors;
 
 namespace Fargo.Application.Persistence.Repositories;
@@ -25,6 +26,8 @@ public interface IAuditLogQueryRepository
         AuditLogAccessScope accessScope,
         Guid? actorGuid = null,
         ActorType? actorType = null,
+        AuditLogType? auditLogType = null,
+        AuditSourceType? sourceType = null,
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
         Sort? sort = null,

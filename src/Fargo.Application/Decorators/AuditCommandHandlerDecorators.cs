@@ -1,6 +1,7 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Auditing;
 using Fargo.Application.Common.Actors;
+using Fargo.Application.Common.Requests;
 using Fargo.Core.Audits;
 
 namespace Fargo.Application.Decorators;
@@ -20,7 +21,8 @@ internal static class AuditCommandHandlerDecorator
         TCommand command,
         ICurrentActor? currentActor,
         IAuditLogRepository auditLogRepository,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IRequestContext? requestContext)
         where TCommand : ICommand
     {
         // System commands (the outbox relay) are not actions of an actor.
@@ -36,11 +38,12 @@ internal static class AuditCommandHandlerDecorator
 
         var auditLog = AuditLog.ForCommand(
             currentActor.Guid,
-            currentActor.ActorType,
             AuditLogTypeResolver.Resolve(typeof(TCommand)),
-            typeof(TCommand).Name,
             CommandAuditMetadataSerializer.Serialize(command!),
-            timeProvider.GetUtcNow());
+            timeProvider.GetUtcNow(),
+            requestContext?.SourceType ?? AuditSourceType.System,
+            requestContext?.IpAddress,
+            requestContext?.IsLlmRequest ?? false);
 
         auditLogRepository.Add(auditLog);
     }
@@ -50,14 +53,15 @@ public sealed class AuditCommandHandlerDecorator<TCommand>(
     ICommandHandler<TCommand> inner,
     ICurrentActor? currentActor,
     IAuditLogRepository auditLogRepository,
-    TimeProvider timeProvider) : ICommandHandler<TCommand>
+    TimeProvider timeProvider,
+    IRequestContext? requestContext = null) : ICommandHandler<TCommand>
     where TCommand : ICommand
 {
     public async Task HandleAsync(TCommand command, CancellationToken cancellationToken = default)
     {
         await inner.HandleAsync(command, cancellationToken);
 
-        AuditCommandHandlerDecorator.Record(command, currentActor, auditLogRepository, timeProvider);
+        AuditCommandHandlerDecorator.Record(command, currentActor, auditLogRepository, timeProvider, requestContext);
     }
 }
 
@@ -65,14 +69,15 @@ public sealed class AuditCommandHandlerDecorator<TCommand, TResponse>(
     ICommandHandler<TCommand, TResponse> inner,
     ICurrentActor? currentActor,
     IAuditLogRepository auditLogRepository,
-    TimeProvider timeProvider) : ICommandHandler<TCommand, TResponse>
+    TimeProvider timeProvider,
+    IRequestContext? requestContext = null) : ICommandHandler<TCommand, TResponse>
     where TCommand : ICommand<TResponse>
 {
     public async Task<TResponse> HandleAsync(TCommand command, CancellationToken cancellationToken = default)
     {
         var response = await inner.HandleAsync(command, cancellationToken);
 
-        AuditCommandHandlerDecorator.Record(command, currentActor, auditLogRepository, timeProvider);
+        AuditCommandHandlerDecorator.Record(command, currentActor, auditLogRepository, timeProvider, requestContext);
 
         return response;
     }

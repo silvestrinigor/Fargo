@@ -4,6 +4,7 @@ using Fargo.Application.Dtos.Audits;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Application.Queries.Audits;
 using Fargo.Application.Tests.Common;
+using Fargo.Core.Audits;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using NSubstitute;
@@ -44,6 +45,8 @@ public class AuditLogQueryHandlerTests
                 Arg.Any<AuditLogAccessScope>(),
                 Arg.Any<Guid?>(),
                 Arg.Any<ActorType?>(),
+                Arg.Any<AuditLogType?>(),
+                Arg.Any<AuditSourceType?>(),
                 Arg.Any<DateTimeOffset?>(),
                 Arg.Any<DateTimeOffset?>(),
                 Arg.Any<Sort?>(),
@@ -59,6 +62,8 @@ public class AuditLogQueryHandlerTests
             Arg.Is<AuditLogAccessScope>(s => s.SelfActorGuid == currentActor.Guid),
             Arg.Any<Guid?>(),
             Arg.Any<ActorType?>(),
+            Arg.Any<AuditLogType?>(),
+            Arg.Any<AuditSourceType?>(),
             Arg.Any<DateTimeOffset?>(),
             Arg.Any<DateTimeOffset?>(),
             sort,
