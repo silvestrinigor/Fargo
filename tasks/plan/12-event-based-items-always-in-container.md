@@ -40,6 +40,13 @@ Original: `item_event_based_dont_exist_outiside_container.txt`. Verdict: valid, 
    nulls the container guid on delete.
 7. Docs: `docs/concepts/articles-and-items.md`, `docs/server/domain-model.md`.
 
+## Finding while implementing
+
+The event inventory SQL (`ArticleRepository`, `ItemRepository`) counted only `Moviment` events, so creations and deletions did not change stock,
+and a receipt could only be recorded as a movement from no container. With that rule enforced, no way to add stock would have been left,
+so every event type now counts, and the article total counts only containers that still exist. Creations and deletions recorded before
+this change, including supply order receipts, now appear in the totals.
+
 ## Tests
 
 - Each factory rejects a missing container; entity-based factories still allow it.

@@ -37,11 +37,15 @@ Changes made outside the change tracker (raw SQL, `ExecuteUpdate`,
 Stock changes are stored in one table, **`item_events`** (joined to the `events`
 base table that holds `occurred_at`). Each row is a movement of a `quantity` (a
 `Scalar` persisted as `double precision`) from an origin container to a
-destination container (`from_item_container_guid` / `to_item_container_guid`),
-each with a `*_no_container` flag that preserves whether the event originally had
-no container on that side, since the FK is set to `NULL` if the container is
-deleted. The event type says what a missing side means: a creation has no origin,
-a deletion has no destination. Indexed by `article_guid`, `item_guid`, `occurred_at`,
+destination container (`from_item_container_guid` / `to_item_container_guid`).
+The container guids are plain values, not foreign keys, so an event keeps naming a
+container after that container is deleted. A creation has no origin, a deletion has no
+destination, and a movement has both. Event-tracked stock always lives in a container,
+so the API requires the container of a creation, a deletion and both sides of a
+movement; the stock inside a deleted container is out of the system. Events recorded
+before that rule can have no origin or destination where it now requires one, and are
+kept as history. Where a container was deleted before the guids stopped being cleared,
+the guid is `NULL`. Indexed by `article_guid`, `item_guid`, both container guids, `occurred_at`,
 and by article and time together to support point-in-time inventory.
 
 `item_events.article_guid` is a foreign key to the article with **cascade delete**:
@@ -60,8 +64,7 @@ tracking have the system actor `00000000-0000-0000-0000-000000000005`.
   item's GUID and the quantity is 1. It is deliberately not a foreign key, so the
   events outlive the item. Deleting a container deletes the items inside it with
   a cascading foreign key, so the delete command first records a deletion for each
-  contained item. Those events keep no reference to the deleted container, only
-  the `from_no_container = false` flag.
+  contained item. Each of those events names the parent container the item had.
 ### Reference tables
 
 Every enum stored in a column has a **reference table** with `id` and `name`,
@@ -109,10 +112,12 @@ Read queries apply the actor's partition access as a filter and project directly
 to DTOs, so reads never over-fetch or leak entities the actor cannot see.
 
 Inventory for event-tracked articles is computed with raw recursive SQL
-(movement rows of `item_events`, for event-tracked articles) as the **net of signed
+(every row of `item_events` of an event-tracked article, whatever its type) as the **net of signed
 quantities** — quantity moved into a container minus quantity moved out —
 optionally bounded by an `occurred_at <= at` instant and expanded over the live
-container subtree. The article and container inventory query handlers branch on
+container subtree. A creation only has a destination and a deletion only an origin, so
+creations add stock and deletions remove it. Only containers that still exist count: the stock
+inside a deleted container is out of the system. The article and container inventory query handlers branch on
 the article's tracking mode and merge entity-based counts with event-based net
 quantities per article.
 

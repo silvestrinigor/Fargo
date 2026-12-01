@@ -43,8 +43,8 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | **Phase 3: event model** | | | |
 | 10 | events-entity-related | event_are_entity_related | Done: `/articles/{guid}/item-events` and `/item-events`. |
 | 11 | article-deletion-removes-events | article_deletion_removes_all_item_events_... | Done. |
-| 12 | event-based-items-always-in-container | item_event_based_dont_exist_outiside_container | Valid. Breaks null-container events and supply orders. |
-| 13 | item-events-remove-container-fks | remove_item_events_from_to_container_relation | Valid. Do it after plan 12. |
+| 12 | event-based-items-always-in-container | item_event_based_dont_exist_outiside_container | Done. |
+| 13 | item-events-remove-container-fks | remove_item_events_from_to_container_relation | Done. |
 | 14 | actor-information-in-events | actor_information_in_events | Done. |
 | **Phase 4: entity events** | | | |
 | 15 | article-active-inactive | article_inactive_implementation | Done. |

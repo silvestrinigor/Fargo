@@ -72,8 +72,8 @@ maintain) complete information for each one.
 ### Event tracking
 
 With **event tracking**, no per-unit items exist at all. Instead, stock is
-recorded as a stream of **movement events**, each describing that a *quantity* of
-the article moved between containers (or into/out of stock). The current stock is
+recorded as a stream of **events**, each describing that a *quantity* of the
+article entered a container, moved between containers, or left a container. The current stock is
 *derived* from those events rather than stored as rows.
 
 Use event tracking when tracking each unit individually is impractical or
@@ -88,17 +88,27 @@ unnecessary, for example:
   movements, is so large that creating and moving one item row per unit would be
   impractical. Recording an aggregate quantity per event is far cheaper.
 
-A movement event carries a positive **quantity**, an optional **origin**
-container, an optional **destination** container, and the **instant** it
-occurred (which may be back-dated, e.g. when importing historical data). A
-movement with only a destination is a *receipt* into stock; one with only an
-origin is a *dispatch* out of stock; one with both is a *transfer*.
+Event-tracked stock always lives in a container. There are three kinds of event,
+and each carries a positive **quantity** and the **instant** it occurred (which
+may be back-dated, e.g. when importing historical data):
 
-Besides movements, event-tracked stock also records **creation** and
-**deletion** events — the event-based counterpart of adding or removing stock.
+- A **creation** adds stock to a **container** (its destination).
+- A **movement** moves stock from one container (the origin) to another (the
+  destination); both are required, and they must differ.
+- A **deletion** takes stock out of a **container** (its origin). The stock is then
+  out of the system. Moving stock to "no container" is not possible: record a
+  deletion instead.
+
 Because event-based stock is not unit-tracked, these are not tied to an item
-identity: a single creation or deletion carries a **quantity** and an optional
-**container**, so one event can cover many units at once.
+identity, so one event can cover many units at once. The stock inside a
+container that is deleted is out of the system too, and no longer counts in any
+inventory. Events recorded before this rule, with no
+container on a side where one is now required, stay as history.
+
+All three kinds count toward the inventory: a creation adds its quantity to its
+container, a deletion subtracts it, and a movement does both. (Earlier versions
+counted only movements, so creations and deletions recorded back then, including
+goods received against a supply order, now appear in the totals.)
 
 All item events are recorded the same way: a `POST` to
 **`/articles/{articleGuid}/item-events`** whose
