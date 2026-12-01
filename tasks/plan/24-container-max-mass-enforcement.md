@@ -61,3 +61,16 @@ direct-children check now and switch it to plan 25's `ContainerMetrics` when tha
 ## Depends on
 
 Plan 22 (units in grams) for the SQL sum; the in-memory sum works before it. Blocks plans 25 and 26.
+
+## Outcome
+
+Done, opt-in as decided, with the direct-contents check summed in memory (plan 22 can move it to SQL in grams).
+
+- `EnforceMaxMass` on `ItemCreateDto`, `ItemSetLocationDto`, `ItemEventCreateDto` and `SupplyOrderReceiveDto`.
+  CLI `--enforce-max-mass` on `item create`, `item move`, `item event create` and `item event move`; MCP
+  `enforceMaxMass` on the matching tools. There is no supply order CLI or MCP command to extend.
+- Concurrency: instead of bumping the container's `xmin`, an enforced placement takes a transaction-scoped advisory
+  lock on the container's capacity, so a concurrent enforced placement waits instead of failing with a concurrency
+  error. Item create became a transactional command for it.
+- Unknown masses are reported in the error message only (a successful request has no warning channel).
+- Not verified: `ContainerMassPersistenceTests` needs Postgres.

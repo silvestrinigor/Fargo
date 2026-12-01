@@ -157,6 +157,30 @@ A few rules keep the hierarchy sane:
 - An item cannot be placed inside one of its own descendants (that would create
   a cycle).
 
+### Maximum mass
+
+A container article can have a **maximum mass**. It is **not enforced by
+default**: an item, a move or stock can make a container heavier than its
+maximum, and the container is then simply over-full. A request that should
+respect it says so with `enforceMaxMass: true` (CLI: `--enforce-max-mass`), on
+item create, item move, item event create and move, and supply order receive.
+The request is then refused with `400 Bad Request` when the container would end
+up over its maximum, and the error names the container, its maximum and the
+projected mass.
+
+How the mass is counted:
+
+- An item counts as the mass of its article. A container that is moved counts
+  as its own mass plus everything inside it, at any depth.
+- Event-tracked stock counts as its quantity times the article's mass.
+- Only what is **directly** inside the destination is counted, each with its own
+  mass: the contents of the containers already inside it are not.
+- An article without a mass counts as zero, and the error says how many such
+  items or articles were counted.
+
+Two enforced requests into the same container cannot both pass on the same
+contents: each takes a lock on that container's capacity until it commits.
+Requests without the flag never wait for it.
 ## Movement and history
 
 Whenever an item changes containers, the move is recorded. Fargo keeps a

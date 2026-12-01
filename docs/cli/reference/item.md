@@ -40,6 +40,7 @@ Commands:
                                 Examples:
                                   fargo item create --article 11111111-1111-1111-1111-111111111111
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222
+                                  fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222 --enforce-max-mass
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --idempotency-key 3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091
   set-partitions <guid>         Change the partitions of an item.
   
@@ -53,9 +54,12 @@ Commands:
   
                                 This is a separate operation from update and requires its own permission.
                                 To move stock of an event-tracked article, use 'item event move' instead.
+                                With --enforce-max-mass the move is refused when the destination would
+                                exceed its maximum mass; a moved container weighs everything inside it.
   
                                 Examples:
                                   fargo item move 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333
+                                  fargo item move 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333 --enforce-max-mass
   remove-from-container <guid>  Remove an item from its current container.
   
                                 This is a separate operation from update and requires its own permission.
@@ -160,6 +164,7 @@ Description:
   Examples:
     fargo item create --article 11111111-1111-1111-1111-111111111111
     fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222
+    fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222 --enforce-max-mass
     fargo item create --article 11111111-1111-1111-1111-111111111111 --idempotency-key 3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091
 
 Usage:
@@ -169,6 +174,7 @@ Options:
   --article <article>                  GUID of the article this item is an instance of.
   --container <container>              GUID of the parent container item.
   --partitions <partitions>            Partition GUIDs to associate (space-separated).
+  --enforce-max-mass                   Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
   --idempotency-key <idempotency-key>  A GUID that makes the request safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.
   --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
@@ -216,9 +222,12 @@ Description:
   
   This is a separate operation from update and requires its own permission.
   To move stock of an event-tracked article, use 'item event move' instead.
+  With --enforce-max-mass the move is refused when the destination would
+  exceed its maximum mass; a moved container weighs everything inside it.
   
   Examples:
     fargo item move 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333
+    fargo item move 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333 --enforce-max-mass
 
 Usage:
   fargo item move <guid> [options]
@@ -228,6 +237,7 @@ Arguments:
 
 Options:
   --to <to> (REQUIRED)   GUID of the destination container item.
+  --enforce-max-mass     Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help         Show help and usage information
