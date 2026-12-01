@@ -34,7 +34,7 @@ namespace Fargo.Client.V1.Articles.Item.ItemEvents
         {
         }
         /// <summary>
-        /// Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission and access to the article.
+        /// Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission and access to the article.
         /// </summary>
         /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfItemEventDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace Fargo.Client.V1.Articles.Item.ItemEvents
             return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfItemEventDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfItemEventDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock (optionally at a container). Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.
+        /// Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.
         /// </summary>
         /// <returns>A <see cref="Guid"/></returns>
         /// <param name="body">The request body</param>
@@ -72,7 +72,7 @@ namespace Fargo.Client.V1.Articles.Item.ItemEvents
             return await RequestAdapter.SendPrimitiveAsync<Guid?>(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission and access to the article.
+        /// Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission and access to the article.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -91,7 +91,7 @@ namespace Fargo.Client.V1.Articles.Item.ItemEvents
             return requestInfo;
         }
         /// <summary>
-        /// Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock (optionally at a container). Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.
+        /// Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
@@ -122,7 +122,7 @@ namespace Fargo.Client.V1.Articles.Item.ItemEvents
             return new global::Fargo.Client.V1.Articles.Item.ItemEvents.ItemEventsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission and access to the article.
+        /// Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission and access to the article.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ItemEventsRequestBuilderGetQueryParameters 

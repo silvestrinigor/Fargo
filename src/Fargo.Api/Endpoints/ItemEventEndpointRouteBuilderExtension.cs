@@ -60,7 +60,7 @@ public static class ItemEventEndpointRouteBuilderExtension
         .MapGet("/", GetManyItemEventsAsync)
         .WithName("GetItemEvents")
         .WithSummary("Gets item events across articles")
-        .WithDescription("Retrieves a paginated list of item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission.")
+        .WithDescription("Retrieves a paginated list of item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission.")
         .Produces<PagedResult<ItemEventDto>>(StatusCodes.Status200OK);
 
         return builder;
@@ -85,7 +85,7 @@ public static class ItemEventEndpointRouteBuilderExtension
         .MapGet("/", GetManyArticleItemEventsAsync)
         .WithName("GetArticleItemEvents")
         .WithSummary("Gets the item events of an article")
-        .WithDescription("Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission and access to the article.")
+        .WithDescription("Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission and access to the article.")
         .Produces<PagedResult<ItemEventDto>>(StatusCodes.Status200OK);
 
         return builder;
@@ -135,7 +135,7 @@ public static class ItemEventEndpointRouteBuilderExtension
         .MapPost("/", CreateItemEvent)
         .WithName("CreateItemEvent")
         .WithSummary("Records an item event of an article")
-        .WithDescription("Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock (optionally at a container). Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.")
+        .WithDescription("Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.")
         .Produces<Guid>(StatusCodes.Status200OK)
         .ProducesIdempotencyErrors();
 

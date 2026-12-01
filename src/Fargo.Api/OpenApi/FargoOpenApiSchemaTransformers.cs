@@ -13,6 +13,46 @@ namespace Fargo.Api.OpenApi;
 public static class FargoOpenApiSchemaTransformers
 {
     /// <summary>
+    /// Replaces a nullable property that references an integer schema (a nullable enum, such as <c>EventType?</c>) with
+    /// a plain nullable integer. The generator writes it as <c>oneOf: [null, $ref]</c>, which Kiota turns into an empty
+    /// object class instead of an integer; every other enum already reaches clients as an integer.
+    /// </summary>
+    public static void InlineNullableIntegerReferences(OpenApiDocument document)
+    {
+        if (document.Components?.Schemas is not { } schemas)
+        {
+            return;
+        }
+
+        foreach (var component in schemas.Values)
+        {
+            if (component is not OpenApiSchema { Properties: { } properties })
+            {
+                continue;
+            }
+
+            foreach (var (name, property) in properties.ToList())
+            {
+                if (property is not OpenApiSchema { OneOf: { Count: 2 } oneOf } wrapper
+                    || !oneOf.Any(s => s.Type == JsonSchemaType.Null)
+                    || oneOf.OfType<OpenApiSchemaReference>().SingleOrDefault() is not { } reference
+                    || reference.Reference.Id is not { } id
+                    || !schemas.TryGetValue(id, out var target)
+                    || target.Type != JsonSchemaType.Integer)
+                {
+                    continue;
+                }
+
+                properties[name] = new OpenApiSchema
+                {
+                    Type = JsonSchemaType.Integer | JsonSchemaType.Null,
+                    Description = reference.Description ?? wrapper.Description ?? target.Description,
+                };
+            }
+        }
+    }
+
+    /// <summary>
     /// Unwraps <see cref="Nullable{T}"/> first, so <c>Name</c> and <c>Name?</c> resolve to the same rules.
     /// </summary>
     public static void ApplyFargoTypes(OpenApiSchema schema, Type? jsonTypeInfo)

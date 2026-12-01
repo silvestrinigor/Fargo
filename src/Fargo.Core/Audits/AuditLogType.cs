@@ -76,6 +76,7 @@ public enum AuditLogType
 
     // System
     InitializeSystem = 801,
+    SettingSet = 802,
 
     // Supply orders
     SupplyOrderCreate = 901,

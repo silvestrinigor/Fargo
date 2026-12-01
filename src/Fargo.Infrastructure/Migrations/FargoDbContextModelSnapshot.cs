@@ -688,6 +688,43 @@ namespace Fargo.Infrastructure.Migrations
                     b.UseTptMappingStrategy();
                 });
 
+            modelBuilder.Entity("Fargo.Core.Events.ItemEventCompaction", b =>
+                {
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("guid");
+
+                    b.Property<Guid>("ArticleGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("article_guid");
+
+                    b.Property<long>("CompactedEventCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("compacted_event_count");
+
+                    b.Property<DateTimeOffset>("CompactedThrough")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("compacted_through");
+
+                    b.Property<DateTimeOffset>("PerformedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("performed_at");
+
+                    b.Property<long>("RetentionPeriod")
+                        .HasColumnType("bigint")
+                        .HasColumnName("retention_period");
+
+                    b.HasKey("Guid")
+                        .HasName("pk_item_event_compactions");
+
+                    b.HasIndex("ArticleGuid")
+                        .IsUnique()
+                        .HasDatabaseName("ix_item_event_compactions_article_guid");
+
+                    b.ToTable("item_event_compactions", (string)null);
+                });
+
             modelBuilder.Entity("Fargo.Core.Identity.Authentication.AuthenticationAttempt", b =>
                 {
                     b.Property<Guid>("Guid")
@@ -758,6 +795,52 @@ namespace Fargo.Infrastructure.Migrations
                         .HasDatabaseName("ix_refresh_tokens_user_guid");
 
                     b.ToTable("refresh_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("Fargo.Core.Settings.Setting", b =>
+                {
+                    b.Property<Guid>("Guid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("guid");
+
+                    b.Property<short>("Key")
+                        .HasColumnType("smallint")
+                        .HasColumnName("key");
+
+                    b.Property<int?>("Scope")
+                        .HasColumnType("integer")
+                        .HasColumnName("scope");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UpdatedByActorGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by_actor_guid");
+
+                    b.Property<long>("Value")
+                        .HasColumnType("bigint")
+                        .HasColumnName("value");
+
+                    b.HasKey("Guid")
+                        .HasName("pk_settings");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_settings_key_general")
+                        .HasFilter("scope IS NULL");
+
+                    b.HasIndex("Scope")
+                        .HasDatabaseName("ix_settings_scope");
+
+                    b.HasIndex("Key", "Scope")
+                        .IsUnique()
+                        .HasDatabaseName("ix_settings_key_scope")
+                        .HasFilter("scope IS NOT NULL");
+
+                    b.ToTable("settings", (string)null);
                 });
 
             modelBuilder.Entity("Fargo.Infrastructure.Persistence.AuthorizationStamp", b =>
@@ -1078,6 +1161,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 801,
                             Name = "InitializeSystem"
+                        },
+                        new
+                        {
+                            Id = 802,
+                            Name = "SettingSet"
                         },
                         new
                         {
@@ -1466,6 +1554,16 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 56,
                             Name = "ReadPartitionEvents"
+                        },
+                        new
+                        {
+                            Id = 57,
+                            Name = "ReadSettings"
+                        },
+                        new
+                        {
+                            Id = 58,
+                            Name = "EditSettings"
                         });
                 });
 
@@ -1833,6 +1931,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)3,
                             Name = "Deletion"
+                        },
+                        new
+                        {
+                            Id = (short)4,
+                            Name = "OpeningBalance"
                         });
                 });
 
@@ -2059,6 +2162,40 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)7,
                             Name = "ParentChanged"
+                        });
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Settings.SettingKey>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_setting_keys");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_setting_keys_name");
+
+                    b.ToTable("setting_keys", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "EventRetention"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "AuditLogRetention"
                         });
                 });
 
@@ -2928,6 +3065,18 @@ namespace Fargo.Infrastructure.Migrations
                         .HasConstraintName("fk_events_event_types_event_type");
                 });
 
+            modelBuilder.Entity("Fargo.Core.Events.ItemEventCompaction", b =>
+                {
+                    b.HasOne("Fargo.Core.Entities.Articles.Article", "Article")
+                        .WithMany()
+                        .HasForeignKey("ArticleGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_item_event_compactions_articles_article_guid");
+
+                    b.Navigation("Article");
+                });
+
             modelBuilder.Entity("Fargo.Core.Identity.Tokens.RefreshToken", b =>
                 {
                     b.HasOne("Fargo.Core.Entities.Actors.Users.User", null)
@@ -2936,6 +3085,22 @@ namespace Fargo.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_refresh_tokens_users_user_guid");
+                });
+
+            modelBuilder.Entity("Fargo.Core.Settings.Setting", b =>
+                {
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Settings.SettingKey>", null)
+                        .WithMany()
+                        .HasForeignKey("Key")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_settings_setting_keys_key");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.EventType>", null)
+                        .WithMany()
+                        .HasForeignKey("Scope")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_settings_event_types_scope");
                 });
 
             modelBuilder.Entity("Fargo.Infrastructure.Persistence.Entities.ItemParentContainerHistoryPostgresTemporal", b =>

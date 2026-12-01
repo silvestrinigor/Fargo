@@ -8,6 +8,7 @@ using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.SupplyOrders;
 using Fargo.Core.Events;
+using Fargo.Core.Settings;
 
 namespace Fargo.Application.Queries.Metadata;
 
@@ -33,6 +34,8 @@ public enum MetadataCatalog
     UserGroupEventTypes = 14,
     ServiceAccountEventTypes = 15,
     PartitionEventTypes = 16,
+    SettingKeys = 17,
+    EventTypes = 18,
 }
 
 public sealed record CatalogQuery(MetadataCatalog Catalog) : IQuery<IReadOnlyList<CatalogEntryDto>>;
@@ -62,6 +65,8 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.UserGroupEventTypes] = Describe<UserGroupEventType>(),
             [MetadataCatalog.ServiceAccountEventTypes] = Describe<ServiceAccountEventType>(),
             [MetadataCatalog.PartitionEventTypes] = Describe<PartitionEventType>(),
+            [MetadataCatalog.SettingKeys] = Describe<SettingKey>(),
+            [MetadataCatalog.EventTypes] = Describe<EventType>(),
         };
 
     public Task<IReadOnlyList<CatalogEntryDto>> HandleAsync(CatalogQuery query, CancellationToken cancellationToken = default)

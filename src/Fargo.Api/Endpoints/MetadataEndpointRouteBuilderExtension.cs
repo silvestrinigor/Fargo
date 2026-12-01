@@ -26,6 +26,8 @@ public static class MetadataEndpointRouteBuilderExtension
         group.MapCatalog("/user-group-event-types", "GetUserGroupEventTypes", "Gets the user group event types", MetadataCatalog.UserGroupEventTypes);
         group.MapCatalog("/service-account-event-types", "GetServiceAccountEventTypes", "Gets the service account event types", MetadataCatalog.ServiceAccountEventTypes);
         group.MapCatalog("/partition-event-types", "GetPartitionEventTypes", "Gets the partition event types", MetadataCatalog.PartitionEventTypes);
+        group.MapCatalog("/setting-keys", "GetSettingKeys", "Gets the setting keys", MetadataCatalog.SettingKeys);
+        group.MapCatalog("/event-types", "GetEventTypes", "Gets the event types, the scopes of an event retention", MetadataCatalog.EventTypes);
         group.MapCatalog("/error-types", "GetErrorTypes", "Gets the error types", MetadataCatalog.ErrorTypes);
     }
 

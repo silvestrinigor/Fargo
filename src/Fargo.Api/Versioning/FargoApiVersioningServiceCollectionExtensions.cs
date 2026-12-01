@@ -60,6 +60,13 @@ public static class FargoApiVersioningServiceCollectionExtensions
 
             return Task.CompletedTask;
         });
+
+        options.AddDocumentTransformer((document, _, _) =>
+        {
+            FargoOpenApiSchemaTransformers.InlineNullableIntegerReferences(document);
+
+            return Task.CompletedTask;
+        });
     }
 }
 

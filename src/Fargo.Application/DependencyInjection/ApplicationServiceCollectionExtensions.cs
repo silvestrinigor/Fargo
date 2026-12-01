@@ -32,6 +32,7 @@ public static class ApplicationServiceCollectionExtensions
         .AddFargoMetadataApplication()
         .AddFargoSupplyOrderApplication()
         .AddFargoOutboxApplication()
+        .AddFargoSettingApplication()
         .AddFargoIdempotencyApplication();
 
         private IServiceCollection AddFargoDomainServices()

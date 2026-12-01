@@ -110,11 +110,12 @@ public class ItemEvent : Event
         ActorGuid = actorGuid;
     }
 
-    // For an item: the article is not loaded, only its identifier is needed.
+    // For an item, and for an opening balance: the article is not loaded, only its identifier is needed.
     private ItemEvent(
-        Guid itemGuid,
+        Guid? itemGuid,
         Guid articleGuid,
         ItemEventType eventType,
+        Scalar quantity,
         Guid? fromContainerGuid,
         Guid? toContainerGuid,
         DateTimeOffset occurredAt,
@@ -131,7 +132,7 @@ public class ItemEvent : Event
         OccurredAt = occurredAt;
         ActorGuid = actorGuid;
 
-        Quantity = Scalar.FromAmount(1);
+        Quantity = quantity;
 
         FromItemContainerGuid = fromContainerGuid;
 
@@ -248,6 +249,7 @@ public class ItemEvent : Event
             item.Guid,
             item.ArticleGuid,
             ItemEventType.Creation,
+            Scalar.FromAmount(1),
             fromContainerGuid: null,
             toContainerGuid: item.ParentItemContainerGuid,
             occurredAt,
@@ -269,6 +271,7 @@ public class ItemEvent : Event
             item.Guid,
             item.ArticleGuid,
             ItemEventType.Moviment,
+            Scalar.FromAmount(1),
             fromContainerGuid,
             toContainerGuid: item.ParentItemContainerGuid,
             occurredAt,
@@ -286,6 +289,7 @@ public class ItemEvent : Event
             item.Guid,
             item.ArticleGuid,
             ItemEventType.Deletion,
+            Scalar.FromAmount(1),
             fromContainerGuid: item.ParentItemContainerGuid,
             toContainerGuid: null,
             occurredAt,
@@ -305,10 +309,46 @@ public class ItemEvent : Event
             itemGuid,
             articleGuid,
             ItemEventType.Deletion,
+            Scalar.FromAmount(1),
             fromContainerGuid: parentContainerGuid,
             toContainerGuid: null,
             occurredAt,
             actorGuid);
+
+    /// <summary>
+    /// Records the net stock of <paramref name="containerGuid"/> that replaced the older events of the article when
+    /// event retention compacted them. A positive net enters the container; a negative net, which means the stock was
+    /// already inconsistent, leaves it, so the sum of the events stays exact.
+    /// </summary>
+    /// <remarks>
+    /// It is dated at the cutoff of the compaction and caused by the system actor. The compaction it belongs to is the
+    /// <see cref="ItemEventCompaction"/> of the article.
+    /// </remarks>
+    /// <exception cref="FargoCoreException">The net is zero or not a finite number.</exception>
+    public static ItemEvent NewOpeningBalanceEvent(
+        Guid articleGuid,
+        Guid containerGuid,
+        double net,
+        DateTimeOffset compactedThrough)
+    {
+        if (net == 0 || !double.IsFinite(net))
+        {
+            throw new FargoCoreException(
+                "An opening balance needs a non-zero, finite net quantity.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        return new ItemEvent(
+            itemGuid: null,
+            articleGuid,
+            ItemEventType.OpeningBalance,
+            Scalar.FromAmount(Math.Abs(net)),
+            fromContainerGuid: net < 0 ? containerGuid : null,
+            toContainerGuid: net > 0 ? containerGuid : null,
+            compactedThrough,
+            FargoCoreWellKnowGuids.SystemActorGuid);
+    }
+
     private static void ThrowIfNotContainer(Item? container)
     {
         if (container is not null && container.Article.ArticleType != ArticleType.Container)

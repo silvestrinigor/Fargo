@@ -11,4 +11,29 @@ internal static partial class MaintenanceLog
         Level = LogLevel.Warning,
         Message = "Purging published outbox messages failed; trying again at the next interval.")]
     public static partial void OutboxPurgeFailed(this ILogger logger, Exception exception);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Event retention failed; trying again at the next interval.")]
+    public static partial void EventRetentionFailed(this ILogger logger, Exception exception);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Compacting the stock events of article {ArticleGuid} failed; trying again at the next interval.")]
+    public static partial void StockCompactionFailed(this ILogger logger, Exception exception, Guid articleGuid);
+
+    [LoggerMessage(
+        Level = LogLevel.Debug,
+        Message = "Event retention skipped: another instance is running it.")]
+    public static partial void EventRetentionSkipped(this ILogger logger);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Audit log retention failed; trying again at the next interval.")]
+    public static partial void AuditLogRetentionFailed(this ILogger logger, Exception exception);
+
+    [LoggerMessage(
+        Level = LogLevel.Debug,
+        Message = "Audit log retention skipped: another instance is running it.")]
+    public static partial void AuditLogRetentionSkipped(this ILogger logger);
 }

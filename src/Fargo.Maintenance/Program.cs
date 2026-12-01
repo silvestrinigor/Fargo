@@ -28,6 +28,22 @@ builder.Services
 
 builder.Services.AddHostedService<OutboxPurgeService>();
 
+builder.Services
+.AddOptions<EventRetentionOptions>()
+.Bind(builder.Configuration.GetSection(EventRetentionOptions.SectionName))
+.ValidateDataAnnotations()
+.ValidateOnStart();
+
+builder.Services.AddHostedService<EventRetentionService>();
+
+builder.Services
+.AddOptions<AuditLogRetentionOptions>()
+.Bind(builder.Configuration.GetSection(AuditLogRetentionOptions.SectionName))
+.ValidateDataAnnotations()
+.ValidateOnStart();
+
+builder.Services.AddHostedService<AuditLogRetentionService>();
+
 var host = builder.Build();
 
 host.Run();

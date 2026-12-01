@@ -4,6 +4,7 @@ using Fargo.Application.Commands.Initialization;
 using Fargo.Application.Commands.Items;
 using Fargo.Application.Commands.Partitions;
 using Fargo.Application.Commands.ServiceAccounts;
+using Fargo.Application.Commands.Settings;
 using Fargo.Application.Commands.SupplyOrders;
 using Fargo.Application.Commands.UserGroups;
 using Fargo.Application.Commands.Users;
@@ -80,6 +81,7 @@ public static class AuditLogTypeResolver
 
         // System
         [typeof(InitializeSystemCommand)] = AuditLogType.InitializeSystem,
+        [typeof(SettingSetCommand)] = AuditLogType.SettingSet,
 
         // Supply orders
         [typeof(SupplyOrderCreateCommand)] = AuditLogType.SupplyOrderCreate,

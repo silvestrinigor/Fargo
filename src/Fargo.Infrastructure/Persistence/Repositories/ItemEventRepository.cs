@@ -72,7 +72,23 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
             .WithPagination(pagination)
             .ToListAsync(cancellationToken);
 
-        var items = itemEvents.Select(e => e.ToDto()).ToList();
+        // An opening balance says why it exists through the compaction of its article.
+        var compactedArticles = itemEvents
+            .Where(e => e.ItemEventType == ItemEventType.OpeningBalance)
+            .Select(e => e.ArticleGuid)
+            .Distinct()
+            .ToList();
+
+        var compactions = compactedArticles.Count == 0
+            ? []
+            : await context.ItemEventCompactions
+                .AsNoTracking()
+                .Where(c => compactedArticles.Contains(c.ArticleGuid))
+                .ToDictionaryAsync(c => c.ArticleGuid, c => c.ToDto(), cancellationToken);
+
+        var items = itemEvents
+            .Select(e => e.ToDto(compactions.GetValueOrDefault(e.ArticleGuid)))
+            .ToList();
 
         return new PagedResult<ItemEventDto>(
             items,

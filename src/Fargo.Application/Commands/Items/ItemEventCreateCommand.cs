@@ -2,6 +2,7 @@ using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Items;
+using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
@@ -10,18 +11,24 @@ using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Items;
 
+/// <remarks>
+/// Implements <see cref="ITransactionalCommand"/>: the shared stock lock of the article is held until the commit, so a
+/// retention run cannot compact the article between the horizon check and the insert.
+/// </remarks>
 public sealed record ItemEventCreateCommand(Guid ArticleGuid, ItemEventCreateDto Create, Guid? IdempotencyKey = null)
-    : ICommand<Guid>, IIdempotentCommand;
+    : ICommand<Guid>, IIdempotentCommand, ITransactionalCommand;
 
 /// <remarks>
 /// Only valid for an event-tracked article; entity-tracked articles record stock through their
-/// individual <see cref="Item"/> instances.
+/// individual <see cref="Item"/> instances. The event cannot be dated before the stock history horizon of the article,
+/// the cutoff of its latest compaction, because those events were replaced by opening balances.
 /// </remarks>
 public sealed class ItemEventCreateCommandHandler(
     ActorResolver actorService,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
+    IItemStockHistoryRepository stockHistoryRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemEventCreateCommand, Guid>
@@ -41,6 +48,18 @@ public sealed class ItemEventCreateCommandHandler(
         actor.ThrowIfAccessDenied(article);
 
         var occurredAt = create.OccurredAt ?? timeProvider.GetUtcNow();
+
+        // Shared: stock writers do not wait for each other, only for a compaction of the same article. The horizon is
+        // read after the lock, so a compaction that committed first is seen.
+        await stockHistoryRepository.AcquireArticleStockLockAsync(article.Guid, exclusive: false, cancellationToken);
+
+        if (await stockHistoryRepository.GetHorizonAsync(article.Guid, cancellationToken) is { } horizon && occurredAt < horizon)
+        {
+            throw new FargoApplicationException(
+                $"The event cannot be dated before {horizon:O}, the stock history horizon of article '{article.Guid}': "
+                + "older stock events were compacted into opening balances by event retention.",
+                FargoErrorType.InvalidOperation);
+        }
 
         // Event-tracked stock always lives in a container: a creation needs a destination, a deletion an origin,
         // and a movement both. Other domain invariants (event-tracked article, positive quantity, container

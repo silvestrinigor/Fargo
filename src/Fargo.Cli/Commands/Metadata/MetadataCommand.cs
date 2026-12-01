@@ -27,6 +27,8 @@ public sealed class MetadataCommand : Command
         Add(Catalog("user-group-event-types", "List the user group event types.", ct => m.UserGroupEventTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("service-account-event-types", "List the service account event types.", ct => m.ServiceAccountEventTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("partition-event-types", "List the partition event types.", ct => m.PartitionEventTypes.GetAsync(cancellationToken: ct)));
+        Add(Catalog("setting-keys", "List the setting keys.", ct => m.SettingKeys.GetAsync(cancellationToken: ct)));
+        Add(Catalog("event-types", "List the event types, the scopes of an event retention.", ct => m.EventTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("error-types", "List the error types.", ct => m.ErrorTypes.GetAsync(cancellationToken: ct)));
     }
 

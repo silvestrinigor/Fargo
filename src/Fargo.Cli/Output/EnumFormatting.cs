@@ -75,6 +75,7 @@ public enum AuditLogType
     IdentityPasswordChange = 704,
     ServiceToken = 705,
     InitializeSystem = 801,
+    SettingSet = 802,
     SupplyOrderCreate = 901,
     SupplyOrderAddLine = 902,
     SupplyOrderChangeLineQuantity = 903,
@@ -237,6 +238,8 @@ public enum ActionType
     ReadUserGroupEvents = 54,
     ReadServiceAccountEvents = 55,
     ReadPartitionEvents = 56,
+    ReadSettings = 57,
+    EditSettings = 58,
 }
 
 /// <summary>
@@ -247,6 +250,29 @@ public enum ItemEventType
     Moviment = 1,
     Creation = 2,
     Deletion = 3,
+    OpeningBalance = 4,
+}
+
+/// <summary>
+/// Mirrors the server's EventType enum, the scopes of an event retention.
+/// </summary>
+public enum EventType
+{
+    Item = 0,
+    Article = 1,
+    User = 2,
+    UserGroup = 3,
+    ServiceAccount = 4,
+    Partition = 5,
+}
+
+/// <summary>
+/// Mirrors the server's SettingKey enum.
+/// </summary>
+public enum SettingKey
+{
+    EventRetention = 1,
+    AuditLogRetention = 2,
 }
 
 /// <summary>

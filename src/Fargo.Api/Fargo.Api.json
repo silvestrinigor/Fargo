@@ -801,7 +801,7 @@
           "ItemEvents"
         ],
         "summary": "Gets item events across articles",
-        "description": "Retrieves a paginated list of item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission.",
+        "description": "Retrieves a paginated list of item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission.",
         "operationId": "GetItemEvents",
         "parameters": [
           {
@@ -890,7 +890,7 @@
           "ItemEvents"
         ],
         "summary": "Gets the item events of an article",
-        "description": "Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission and access to the article.",
+        "description": "Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission and access to the article.",
         "operationId": "GetArticleItemEvents",
         "parameters": [
           {
@@ -978,7 +978,7 @@
           "ItemEvents"
         ],
         "summary": "Records an item event of an article",
-        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock (optionally at a container). Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.",
+        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.",
         "operationId": "CreateItemEvent",
         "parameters": [
           {
@@ -1474,6 +1474,75 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/settings": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Gets the settings",
+        "description": "Lists the settings that are set, optionally only those of one key. A key with no entry is off. EventRetention can have a general value (no scope) and one value per event type (scope); the scoped value wins. AuditLogRetention takes no scope. Values are durations. Requires the ReadSettings permission.",
+        "operationId": "GetSettings",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SettingKey"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SettingDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/settings/{key}": {
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Sets or clears a setting",
+        "description": "Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSettings permission. The change is audited.",
+        "operationId": "SetSetting",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SettingKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingSetDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -3223,6 +3292,56 @@
         }
       }
     },
+    "/v1/metadata/setting-keys": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the setting keys",
+        "description": "Gets the setting keys as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetSettingKeys",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metadata/event-types": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the event types, the scopes of an event retention",
+        "description": "Gets the event types, the scopes of an event retention as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetEventTypes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/metadata/error-types": {
       "get": {
         "tags": [
@@ -4749,6 +4868,9 @@
         "type": "string",
         "description": "A free text of at most int Description.MaxLength characters; unlike Name, it may be empty."
       },
+      "EventType": {
+        "type": "integer"
+      },
       "FirstName": {
         "maxLength": 50,
         "minLength": 1,
@@ -4918,6 +5040,41 @@
           }
         }
       },
+      "ItemEventCompactionDto": {
+        "required": [
+          "compactedThrough",
+          "compactedEventCount",
+          "retentionPeriod",
+          "performedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "compactedThrough": {
+            "type": "string",
+            "description": "The stock history horizon of the article: the opening balance replaces every stock event before it, and stock at an\r\nearlier instant is no longer known.",
+            "format": "date-time"
+          },
+          "compactedEventCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many stock events the opening balances of the article replace.",
+            "format": "int64"
+          },
+          "retentionPeriod": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": "string",
+            "description": "The event retention the latest compaction used."
+          },
+          "performedAt": {
+            "type": "string",
+            "description": "When the latest compaction ran.",
+            "format": "date-time"
+          }
+        }
+      },
       "ItemEventCreateDto": {
         "required": [
           "eventType",
@@ -5025,6 +5182,17 @@
             ],
             "description": "`null` when the event has no destination: a deletion, an item that is loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
             "format": "uuid"
+          },
+          "compaction": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "For an ItemEventType.OpeningBalance, why it exists: the compaction that replaced the older stock events\r\nof the article with it. `null` for every other type.",
+                "$ref": "#/components/schemas/ItemEventCompactionDto"
+              }
+            ]
           }
         }
       },
@@ -6531,6 +6699,70 @@
         },
         "description": "Unlike a user login, no refresh token is returned: the service re-exchanges its client\r\ncredentials when the access token nears expiry."
       },
+      "SettingDto": {
+        "required": [
+          "key",
+          "scope",
+          "value",
+          "updatedAt",
+          "updatedByActorGuid"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/SettingKey"
+          },
+          "scope": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The kind of event an event retention applies to, or `null` for the general value."
+          },
+          "value": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedByActorGuid": {
+            "type": "string",
+            "description": "The actor that set the value. Not a link: the actor may have been deleted since.",
+            "format": "uuid"
+          }
+        }
+      },
+      "SettingKey": {
+        "type": "integer",
+        "description": "The settings an administrator can change at run time. Every value is a duration."
+      },
+      "SettingSetDto": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "For an event retention, the kind of event it applies to. Omit it for the general value. Other keys take no scope."
+          },
+          "value": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "How long to keep the data, between 1 and 36500 days. `null` turns the setting off, so the data is\r\nkept forever (or, for a scoped event retention, the general value applies again)."
+          },
+          "acknowledgeDataLoss": {
+            "type": "boolean",
+            "description": "Must be `true` when data older than the new value exists, because the next retention run deletes it\r\n(stock events are compacted into opening balances, so their detail is lost but not the stock).",
+            "default": false
+          }
+        }
+      },
       "Sort": {
         "type": "object",
         "properties": {
@@ -7268,6 +7500,9 @@
     },
     {
       "name": "PartitionEvents"
+    },
+    {
+      "name": "Settings"
     },
     {
       "name": "Users"

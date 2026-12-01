@@ -162,6 +162,9 @@ public sealed class ListItemEventsCommand : Command
             .Column("FROM", e => e.FromItemContainerGuid?.ToString())
             .Column("TO", e => e.ToItemContainerGuid?.ToString())
             .Column("OCCURRED AT", e => e.OccurredAt?.ToString("u"))
+            .Column("COMPACTED", e => e.Compaction is { } c
+                ? $"{c.CompactedEventCount} events before {c.CompactedThrough:u}"
+                : null)
             .EmptyMessage("No item events found.")
             .Write(items);
     }

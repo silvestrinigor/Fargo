@@ -158,5 +158,9 @@ public enum ActionType
 
     ReadServiceAccountEvents = 55,
 
-    ReadPartitionEvents = 56
+    ReadPartitionEvents = 56,
+
+    ReadSettings = 57,
+
+    EditSettings = 58
 }

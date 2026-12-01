@@ -7,6 +7,7 @@ using Fargo.Cli.Commands.Metadata;
 using Fargo.Cli.Commands.Partitions;
 using Fargo.Cli.Commands.Realtime;
 using Fargo.Cli.Commands.ServiceAccounts;
+using Fargo.Cli.Commands.Settings;
 using Fargo.Cli.Commands.UserGroups;
 using Fargo.Cli.Commands.Users;
 using Fargo.Cli.Configurations;
@@ -71,6 +72,7 @@ public static class CommandFactory
             new UsersCommand(client),
             new ServiceAccountsCommand(client),
             new AuditLogsCommand(client),
+            new SettingsCommand(client),
             new MetadataCommand(client),
             new RealtimeCommand(configurationStore, tokenRefresher, tokenStore),
         };

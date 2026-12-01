@@ -11,6 +11,7 @@ using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Events;
 using Fargo.Core.Identity.Authentication;
 using Fargo.Core.Identity.Tokens;
+using Fargo.Core.Settings;
 using Fargo.Infrastructure.Outbox;
 using Fargo.Infrastructure.Persistence;
 using Fargo.Infrastructure.Persistence.Repositories;
@@ -88,7 +89,10 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IServiceAccountQueryRepository, ServiceAccountRepository>()
         .AddScoped<ISupplyOrderRepository, SupplyOrderRepository>()
         .AddScoped<ISupplyOrderQueryRepository, SupplyOrderRepository>()
-        .AddScoped<IIdempotencyRecordRepository, IdempotencyRecordRepository>();
+        .AddScoped<IIdempotencyRecordRepository, IdempotencyRecordRepository>()
+        .AddScoped<ISettingRepository, SettingRepository>()
+        .AddScoped<IItemStockHistoryRepository, ItemStockHistoryRepository>()
+        .AddScoped<IRetentionRepository, RetentionRepository>();
 
         private IServiceCollection AddFargoOutboxRepository() =>
             services.AddScoped<IOutboxRepository, OutboxRepository>();

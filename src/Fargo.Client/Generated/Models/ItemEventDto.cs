@@ -18,6 +18,14 @@ namespace Fargo.Client.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The articleGuid property</summary>
         public Guid? ArticleGuid { get; set; }
+        /// <summary>The compaction property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.ItemEventCompactionDto? Compaction { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.ItemEventCompactionDto Compaction { get; set; }
+#endif
         /// <summary>The eventType property</summary>
         public int? EventType { get; set; }
         /// <summary>`null` when the event has no origin: a creation, an item that was loose, or an event recorded        before event-tracked stock had to be in a container. The container may have been deleted since.</summary>
@@ -65,6 +73,7 @@ namespace Fargo.Client.Models
             {
                 { "actorGuid", n => { ActorGuid = n.GetGuidValue(); } },
                 { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
+                { "compaction", n => { Compaction = n.GetObjectValue<global::Fargo.Client.Models.ItemEventCompactionDto>(global::Fargo.Client.Models.ItemEventCompactionDto.CreateFromDiscriminatorValue); } },
                 { "eventType", n => { EventType = n.GetIntValue(); } },
                 { "fromItemContainerGuid", n => { FromItemContainerGuid = n.GetGuidValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
@@ -83,6 +92,7 @@ namespace Fargo.Client.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteGuidValue("actorGuid", ActorGuid);
             writer.WriteGuidValue("articleGuid", ArticleGuid);
+            writer.WriteObjectValue<global::Fargo.Client.Models.ItemEventCompactionDto>("compaction", Compaction);
             writer.WriteIntValue("eventType", EventType);
             writer.WriteGuidValue("fromItemContainerGuid", FromItemContainerGuid);
             writer.WriteGuidValue("guid", Guid);

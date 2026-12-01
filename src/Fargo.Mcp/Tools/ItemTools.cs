@@ -206,7 +206,7 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_item_events_move")]
-    [Description("Record a movement event: a quantity of an event-tracked article moved from one container to another. Event-tracked stock always lives in a container, so both containers are required; to take stock out of a container for good, record a deletion event. Events are append-only: they are never edited or deleted. Returns the recorded event's GUID.")]
+    [Description("Record a movement event: a quantity of an event-tracked article moved from one container to another. Event-tracked stock always lives in a container, so both containers are required; to take stock out of a container for good, record a deletion event. Events are append-only: they are never edited or deleted through the API. An event cannot be dated before the stock history horizon of the article (the cutoff of event retention). Returns the recorded event's GUID.")]
     public static async Task<string> MoveItemAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -235,7 +235,7 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_item_events_create")]
-    [Description("Record a creation event: a quantity of an event-tracked article that entered stock inside a container (required). Event-based stock is not unit-tracked, so a single event can create many units at once. Events are append-only: they are never edited or deleted. Returns the recorded event's GUID.")]
+    [Description("Record a creation event: a quantity of an event-tracked article that entered stock inside a container (required). Event-based stock is not unit-tracked, so a single event can create many units at once. Events are append-only: they are never edited or deleted through the API. An event cannot be dated before the stock history horizon of the article (the cutoff of event retention). Returns the recorded event's GUID.")]
     public static async Task<string> CreateItemEventAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,

@@ -3,6 +3,7 @@ using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Items;
 using Fargo.Application.Persistence;
+using Fargo.Application.Persistence.Repositories;
 using Fargo.Application.Tests.Common;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
@@ -24,6 +25,7 @@ public class ItemEventCreateCommandHandlerTests
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
     private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
+    private readonly IItemStockHistoryRepository stockHistory = Substitute.For<IItemStockHistoryRepository>();
     private readonly TestCurrentActor currentActor = new();
     private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 5, 6, 7, 8, 9, TimeSpan.Zero));
 
@@ -33,6 +35,7 @@ public class ItemEventCreateCommandHandlerTests
             articleRepository,
             itemRepository,
             itemEventRepository,
+            stockHistory,
             currentActor,
             clock);
 
@@ -219,5 +222,61 @@ public class ItemEventCreateCommandHandlerTests
             new ItemEventCreateDto(ItemEventType.Creation, Qty(1), ItemContainerGuid: container.Guid)));
 
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e!.ActorGuid == currentActor.Guid));
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldTakeTheSharedStockLockOfTheArticle()
+    {
+        var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
+
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid, new ItemEventCreateDto(ItemEventType.Creation, Qty(1), ItemContainerGuid: container.Guid)));
+
+        await stockHistory.Received(1).AcquireArticleStockLockAsync(article.Guid, false, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenDatedBeforeTheStockHistoryHorizon_ShouldRejectAndRecordNothing()
+    {
+        var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
+        var horizon = clock.GetUtcNow().AddDays(-30);
+        stockHistory.GetHorizonAsync(article.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<DateTimeOffset?>(horizon));
+
+        await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid,
+            new ItemEventCreateDto(ItemEventType.Creation, Qty(1), ItemContainerGuid: container.Guid, OccurredAt: horizon.AddTicks(-1)))));
+
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenDatedAtTheStockHistoryHorizon_ShouldRecord()
+    {
+        var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
+        var horizon = clock.GetUtcNow().AddDays(-30);
+        stockHistory.GetHorizonAsync(article.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<DateTimeOffset?>(horizon));
+
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid,
+            new ItemEventCreateDto(ItemEventType.Creation, Qty(1), ItemContainerGuid: container.Guid, OccurredAt: horizon)));
+
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e!.OccurredAt == horizon));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenAskedForAnOpeningBalance_ShouldReject()
+    {
+        var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
+
+        await Assert.ThrowsAnyAsync<Exception>(() => CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid, new ItemEventCreateDto(ItemEventType.OpeningBalance, Qty(1), ItemContainerGuid: container.Guid))));
+
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
     }
 }

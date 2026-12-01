@@ -153,7 +153,12 @@ public static class ToolResults
         dto.ItemGuid,
         dto.Quantity?.Double,
         dto.FromItemContainerGuid,
-        dto.ToItemContainerGuid);
+        dto.ToItemContainerGuid,
+        dto.Compaction is { } compaction
+            ? new ItemEventCompactionSummary(compaction.CompactedThrough, compaction.CompactedEventCount, compaction.RetentionPeriod, compaction.PerformedAt)
+            : null);
+
+    public static SettingSummary ToSummary(this SettingDto dto) => new(dto.Key, dto.Scope, dto.Value, dto.UpdatedAt, dto.UpdatedByActorGuid);
 }
 
 public sealed record ArticleSummary(
@@ -281,4 +286,21 @@ public sealed record ItemEventSummary(
     Guid? ItemGuid,
     double? Quantity,
     Guid? FromItemContainerGuid,
-    Guid? ToItemContainerGuid);
+    Guid? ToItemContainerGuid,
+    ItemEventCompactionSummary? Compaction);
+
+/// <summary>
+/// Why an opening balance exists: event retention replaced the older stock events of the article with it.
+/// </summary>
+public sealed record ItemEventCompactionSummary(
+    DateTimeOffset? CompactedThrough,
+    long? CompactedEventCount,
+    string? RetentionPeriod,
+    DateTimeOffset? PerformedAt);
+
+public sealed record SettingSummary(
+    int? Key,
+    int? Scope,
+    string? Value,
+    DateTimeOffset? UpdatedAt,
+    Guid? UpdatedByActorGuid);

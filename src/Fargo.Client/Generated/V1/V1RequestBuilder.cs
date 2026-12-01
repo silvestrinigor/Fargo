@@ -11,6 +11,7 @@ using Fargo.Client.V1.PartitionEvents;
 using Fargo.Client.V1.Partitions;
 using Fargo.Client.V1.ServiceAccountEvents;
 using Fargo.Client.V1.ServiceAccounts;
+using Fargo.Client.V1.Settings;
 using Fargo.Client.V1.SupplyOrders;
 using Fargo.Client.V1.UserEvents;
 using Fargo.Client.V1.UserGroupEvents;
@@ -84,6 +85,11 @@ namespace Fargo.Client.V1
         public global::Fargo.Client.V1.ServiceAccounts.ServiceAccountsRequestBuilder ServiceAccounts
         {
             get => new global::Fargo.Client.V1.ServiceAccounts.ServiceAccountsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The settings property</summary>
+        public global::Fargo.Client.V1.Settings.SettingsRequestBuilder Settings
+        {
+            get => new global::Fargo.Client.V1.Settings.SettingsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The supplyOrders property</summary>
         public global::Fargo.Client.V1.SupplyOrders.SupplyOrdersRequestBuilder SupplyOrders

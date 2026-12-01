@@ -12,6 +12,7 @@ using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.SupplyOrders;
 using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Events;
+using Fargo.Core.Settings;
 using Fargo.Core.Identity.Authentication;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Identity.Tokens;
@@ -72,6 +73,8 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
     public DbSet<AuthorizationStamp> AuthorizationStamps { get; set; }
 
     public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; }
+    public DbSet<ItemEventCompaction> ItemEventCompactions { get; set; }
+    public DbSet<Setting> Settings { get; set; }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -183,6 +186,8 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new IdempotencyRecordConfiguration())
         .ApplyConfiguration(new ActorPermissionConfiguration())
         .ApplyConfiguration(new UserGroupPermissionConfiguration())
+        .ApplyConfiguration(new ItemEventCompactionConfiguration())
+        .ApplyConfiguration(new SettingConfiguration())
         .ApplyEnumLookups();
 
         // Optimistic concurrency: map the PostgreSQL xmin system column as a

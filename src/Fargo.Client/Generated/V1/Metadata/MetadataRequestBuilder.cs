@@ -10,9 +10,11 @@ using Fargo.Client.V1.Metadata.AuditSourceTypes;
 using Fargo.Client.V1.Metadata.BarcodeFormats;
 using Fargo.Client.V1.Metadata.EntityTypes;
 using Fargo.Client.V1.Metadata.ErrorTypes;
+using Fargo.Client.V1.Metadata.EventTypes;
 using Fargo.Client.V1.Metadata.ItemEventTypes;
 using Fargo.Client.V1.Metadata.PartitionEventTypes;
 using Fargo.Client.V1.Metadata.ServiceAccountEventTypes;
+using Fargo.Client.V1.Metadata.SettingKeys;
 using Fargo.Client.V1.Metadata.SupplyOrderStatuses;
 using Fargo.Client.V1.Metadata.UserEventTypes;
 using Fargo.Client.V1.Metadata.UserGroupEventTypes;
@@ -80,6 +82,11 @@ namespace Fargo.Client.V1.Metadata
         {
             get => new global::Fargo.Client.V1.Metadata.ErrorTypes.ErrorTypesRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The eventTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.EventTypes.EventTypesRequestBuilder EventTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.EventTypes.EventTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The itemEventTypes property</summary>
         public global::Fargo.Client.V1.Metadata.ItemEventTypes.ItemEventTypesRequestBuilder ItemEventTypes
         {
@@ -94,6 +101,11 @@ namespace Fargo.Client.V1.Metadata
         public global::Fargo.Client.V1.Metadata.ServiceAccountEventTypes.ServiceAccountEventTypesRequestBuilder ServiceAccountEventTypes
         {
             get => new global::Fargo.Client.V1.Metadata.ServiceAccountEventTypes.ServiceAccountEventTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The settingKeys property</summary>
+        public global::Fargo.Client.V1.Metadata.SettingKeys.SettingKeysRequestBuilder SettingKeys
+        {
+            get => new global::Fargo.Client.V1.Metadata.SettingKeys.SettingKeysRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The supplyOrderStatuses property</summary>
         public global::Fargo.Client.V1.Metadata.SupplyOrderStatuses.SupplyOrderStatusesRequestBuilder SupplyOrderStatuses

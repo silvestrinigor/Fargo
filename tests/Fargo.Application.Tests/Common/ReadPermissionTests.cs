@@ -60,7 +60,7 @@ public class ReadPermissionTests
                 .HandleAsync(new ArticleByGuidQuery(guid)),
             "article-by-barcode" => new ArticleQueryHandler(resolver, articles, currentActor)
                 .HandleAsync(new ArticleByBarcodeQuery(new Fargo.Core.Barcodes.Barcode())),
-            "article-inventory" => new ArticleInventoryQueryHandler(resolver, articles, currentActor)
+            "article-inventory" => new ArticleInventoryQueryHandler(resolver, articles, Substitute.For<IItemStockHistoryRepository>(), currentActor)
                 .HandleAsync(new ArticleInventoryByGuidQuery(guid)),
             "articles" => new ArticlesQueryHandler(resolver, articles, currentActor)
                 .HandleAsync(new ArticlesQuery(FirstPage)),
@@ -72,7 +72,7 @@ public class ReadPermissionTests
                 .HandleAsync(new ItemLocationQuery(guid)),
             "item-moviments" => new ItemMovimentsQueryHandler(resolver, items, currentActor)
                 .HandleAsync(new ItemMovimentsQuery(guid)),
-            "container-inventory" => new ItemContainerInventoryQueryHandler(resolver, items, itemEntities, currentActor)
+            "container-inventory" => new ItemContainerInventoryQueryHandler(resolver, items, itemEntities, Substitute.For<IItemStockHistoryRepository>(), currentActor)
                 .HandleAsync(new ItemContainerInventoryByGuidQuery(guid)),
             "user" => new UserSingleQueryHandler(resolver, users, currentActor)
                 .HandleAsync(new UserSingleQuery(guid)),

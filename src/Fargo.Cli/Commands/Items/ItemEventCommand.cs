@@ -6,7 +6,7 @@ namespace Fargo.Cli.Commands.Items;
 public sealed class ItemEventCommand : Command
 {
     public ItemEventCommand(FargoApiClient client)
-        : base("event", "Record and query item events - stock changes for event-tracked articles. Events are append-only: they are never edited or deleted.")
+        : base("event", "Record and query item events - stock changes for event-tracked articles. Events are append-only: the API never edits or deletes them; only event retention, when set, compacts old ones into opening balances.")
     {
         Add(new ListItemEventsCommand(client));
         Add(new CreateItemEventCommand(client));

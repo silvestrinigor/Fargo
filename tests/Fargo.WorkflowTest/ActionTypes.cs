@@ -64,6 +64,8 @@ internal static class ActionTypes
     public const int ReadUserGroupEvents = 54;
     public const int ReadServiceAccountEvents = 55;
     public const int ReadPartitionEvents = 56;
+    public const int ReadSettings = 57;
+    public const int EditSettings = 58;
 
     public static string Name(int code) => code switch
     {
@@ -123,6 +125,8 @@ internal static class ActionTypes
         ReadUserGroupEvents => "ReadUserGroupEvents",
         ReadServiceAccountEvents => "ReadServiceAccountEvents",
         ReadPartitionEvents => "ReadPartitionEvents",
+        ReadSettings => "ReadSettings",
+        EditSettings => "EditSettings",
         _ => $"Action({code})",
     };
 }

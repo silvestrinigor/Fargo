@@ -85,6 +85,7 @@ app.MapFargoUserEvent();
 app.MapFargoUserGroupEvent();
 app.MapFargoServiceAccountEvent();
 app.MapFargoPartitionEvent();
+app.MapFargoSetting();
 
 app.MapFargoUser();
 
