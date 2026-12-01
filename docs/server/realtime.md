@@ -5,7 +5,8 @@ instead of polling the list endpoints. The push carries no entity data: the
 client reads the entity again through the REST API, which applies the actor's
 permissions and partition access to that read.
 
-Today only **articles** produce events (`created`, `edited`, `deleted`).
+Articles, items, users, user groups, service accounts and partitions produce
+events.
 
 ## Architecture
 
@@ -14,7 +15,7 @@ command commits ──► outbox row (same transaction)
                       │
                       ▼
           Fargo.OutboxRelay ──► RabbitMQ topic exchange "fargo.events"
-                                          │  routing key article.*
+                                          │  routing key #       
                                           ▼
                               Fargo.Realtime (one queue per instance)
                                           │  partition check per connection
@@ -30,15 +31,15 @@ command commits ──► outbox row (same transaction)
   broker dependency. Restarting or scaling the API does not drop connections, and
   if the real-time service is down, REST keeps working.
 - **One queue per instance.** Each instance declares its own exclusive,
-  auto-delete, server-named queue bound to `article.*`. Every instance receives
+  auto-delete, server-named queue bound to `#` (every event). Every instance receives
   every event and sends it to its own connections, so no SignalR backplane (such
   as Redis) is needed to run several instances.
 
 ## The event message
 
-The service consumes the article events described in
+The service consumes every integration event described in
 [Integration Events](integration-events.md#the-message). What matters here:
-each event carries `partitionGuids`, every partition the article belonged to
+each event carries `partitionGuids`, every partition the entity belonged to
 before or after the change, so the service can decide who may see it without
 reading the database. Messages of an unknown schema version are dropped.
 
@@ -48,7 +49,7 @@ When a client connects, the hub resolves the actor with `ActorResolver`. That
 gives the same partition access, expanded down the partition tree, that the API
 uses. The hub keeps that access with the connection. An event goes to a
 connection only when the actor can access **at least one** of the event's
-partitions. This is the same rule the API applies to article reads.
+partitions. This is the same rule the API applies to reads of the entity.
 
 An event with no partitions reaches nobody. This is deliberately stricter than
 `SecurityPrincipal.HasAccess`, which allows entities without partitions, so a
@@ -83,7 +84,15 @@ Access is kept current in three ways:
 }
 ```
 
-`changeType` is `created`, `edited` or `deleted`.
+`entityType` is `article`, `item`, `user`, `user-group`, `service-account` or
+`partition`. `changeType` is:
+
+| Value | When |
+| --- | --- |
+| `created` | A `.created` event. |
+| `deleted` | A `.deleted` event. |
+| `edited` | Any other change: an edit, an activation, a move, a permission or partition change, and so on. |
+| `stock-changed` | An item event of an event-tracked article. The entity is the article: read its inventory again. |
 
 ### .NET client (`Fargo.Client.Realtime`)
 
@@ -201,10 +210,10 @@ connection strings.
 
 | Piece | Location |
 |---|---|
-| Message contract | `Fargo.Application/IntegrationEvents/ArticleEvents.cs`, `IntegrationEventJson.cs` |
-| Handler abstraction | `Fargo.Application/IntegrationEvents/IArticleEventHandler.cs` |
-| Partitions in the message | `Fargo.Infrastructure/Outbox/OutboxSaveChangesInterceptor.cs` |
-| Broker consumer | `Fargo.Infrastructure/Messaging/RabbitMqArticleEventConsumer.cs` |
+| Message contract | `Fargo.Application/IntegrationEvents/IntegrationEventMessage.cs`, `IntegrationEventTypes.cs`, `IntegrationEventJson.cs` |
+| Handler abstraction | `Fargo.Application/IntegrationEvents/IIntegrationEventHandler.cs` |
+| Events and partitions in the message | `Fargo.Infrastructure/Outbox/IntegrationEventDetector.cs`, `OutboxSaveChangesInterceptor.cs` |
+| Broker consumer | `Fargo.Infrastructure/Messaging/RabbitMqIntegrationEventConsumer.cs` |
 | Hub, routing, access refresh | `Fargo.Realtime` (`Hubs/`, `Notifications/`, `Connections/`, `Services/`) |
 | Hub wire contract | `Fargo.Realtime.Contracts` |
 | .NET client | `Fargo.Client.Realtime` |
@@ -213,8 +222,6 @@ connection strings.
 
 ## Not done yet
 
-- **Events for other entities** (items, partitions, and so on). Each needs its
-  own events in the outbox interceptor.
 - **CORS.** Browser clients on another origin need it configured, or a reverse
   proxy that serves `/hubs/*` from the same origin as the app.
 - **Pushing access changes.** Once events are published for changes to an

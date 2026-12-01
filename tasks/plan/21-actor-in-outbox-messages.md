@@ -31,3 +31,9 @@ filter by actor ("only messages from actor X").
 ## Depends on
 
 Plan 14. Done together with plan 20.
+
+## Outcome
+
+Done with plan 20 (schema version 3). The actor of a stored event comes from the event itself; for a deletion the
+interceptor reads the authenticated caller through `IHttpContextAccessor` and falls back to the system actor.
+`outbox_messages.actor_guid` is indexed and backfilled with the system actor.

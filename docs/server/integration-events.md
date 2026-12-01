@@ -1,14 +1,14 @@
 # Integration Events
 
-When an article changes, Fargo publishes an **integration event** to a RabbitMQ
-topic exchange, so other systems can react without polling the API. The
-[real-time service](realtime.md) is one such consumer. This page explains how
-events are produced, how they reach the broker, and the contract consumers can
-rely on.
+Every stored event (see [Events](../concepts/events.md)) is also published as an
+**integration event** to a RabbitMQ topic exchange, so other systems can react
+without polling the API. Deleting an entity, which leaves no stored event, is
+published too. The [real-time service](realtime.md) is one such consumer. This
+page explains how events are produced, how they reach the broker, and the
+contract consumers can rely on.
 
-Today only **articles** produce events: `article.created`, `article.edited` and
-`article.deleted`.
-
+Articles, items, users, user groups, service accounts and partitions produce
+events.
 ## From a change to the broker
 
 ```mermaid
@@ -26,7 +26,7 @@ flowchart LR
 ```
 
 1. **The outbox.** A save-changes interceptor (`OutboxSaveChangesInterceptor`)
-   adds a row to `outbox_messages` for every article event of the save, in the
+   adds a row to `outbox_messages` for every integration event of the save, in the
    same transaction as the change. A change that rolls back produces no event,
    and a committed change can't lose its event.
 2. **The relay.** `Fargo.OutboxRelay` claims the oldest unpublished rows with
@@ -43,53 +43,99 @@ flowchart LR
 
 ## What produces an event
 
-| Change in the save | Event |
+| Change in the save | Event type |
 | --- | --- |
-| An article is added | `article.created` |
-| An article is deleted | `article.deleted` |
-| An article, or one of its parts, is modified, added or deleted | `article.edited` |
+| A stored event is added | ``<entity>.<type>`` in kebab case, for example ``article.created``, ``article.partitions-changed``, ``user.password-reset``, ``user-group.parent-changed``, ``service-account.secret-rotated``, ``partition.edited`` |
+| An item event is added | ``item.created``, ``item.moved`` or ``item.deleted`` |
+| An article, user, service account, user group or partition is deleted | ``<entity>.deleted`` |
 
-An article's parts are its barcode, dimension, variation, pack, kit components,
-container, allowed container articles and partitions. Each article produces at
-most one event per save: a created or deleted article reports only that, even
-when its parts changed with it.
+The event types of each entity are the stored event types, listed in the
+``*-event-types`` metadata catalogs. One stored event produces one integration
+event, with the same guid, so a consumer can find it in the API history
+(``/v1/article-events``, ``/v1/item-events`` and so on).
 
-Changes made outside the EF Core change tracker (raw SQL, `ExecuteUpdate`,
-`ExecuteDelete`) produce no event.
+- **No stored event, no integration event.** A change that records no stored event
+  publishes nothing. Changes made outside the EF Core change tracker (raw SQL,
+  ``ExecuteUpdate``, ``ExecuteDelete``) are not seen either.
+- **Deletions** have no stored event, because the events go with the entity, so
+  the save of the deletion produces ``<entity>.deleted``. Deleting an item records
+  an item deletion event, which produces ``item.deleted``.
+- **Opening balances** written by [event retention](operations.md#retention) are
+  not published: compaction changes no stock.
+
+## Turning events off
+
+Every event is published unless the ``OutboxEvents:DisabledEventTypes`` setting of
+the API lists it. Entries are exact event types (``item.moved``) or every event of
+an entity (``item.*``). Item events can be frequent for event-tracked stock, so
+they are the likely candidates. A disabled event is never written to the outbox,
+so enabling it again does not send the past ones.
+
+```json
+{
+  "OutboxEvents": {
+    "DisabledEventTypes": ["item.*"]
+  }
+}
+```
 
 ## The message
 
-Article events have schema version **2**:
+Messages have schema version **3**, the same format for every entity:
 
 ```json
 {
   "eventId": "6f1c2b3a-0000-7000-8000-000000000001",
   "eventType": "article.edited",
   "occurredAt": "2026-11-06T14:03:22+00:00",
-  "articleGuid": "a3e9d1c2-0000-4000-8000-000000000002",
-  "partitionGuids": ["10000000-0000-4000-8000-000000000001"]
+  "actorGuid": "7a1c0000-0000-4000-8000-0000000000ac",
+  "entityType": "article",
+  "entityGuid": "a3e9d1c2-0000-4000-8000-000000000002",
+  "partitionGuids": ["10000000-0000-4000-8000-000000000001"],
+  "data": { "changedFields": ["name"] }
 }
 ```
 
 | Field | Meaning |
 | --- | --- |
-| `eventId` | Unique per event. Use it to discard duplicates. |
-| `eventType` | The routing key: `article.created`, `article.edited` or `article.deleted`. |
-| `occurredAt` | When the change was saved, in UTC. |
-| `articleGuid` | The article that changed. Read its current state through the API; a deleted article has none. |
-| `partitionGuids` | Every partition the article belonged to **before or after** the change. |
+| ``eventId`` | The guid of the stored event; a new guid for a deletion. Use it to discard duplicates. |
+| ``eventType`` | The routing key, see above. |
+| ``occurredAt`` | When the stored event happened, in UTC (an item event can be back-dated), or when the deletion was saved. |
+| ``actorGuid`` | The actor that caused the change: the actor of the stored event, or the caller for a deletion. The system actor (``00000000-0000-0000-0000-000000000005``) when no user or service account did. |
+| ``entityType`` | ``article``, ``item``, ``user``, ``user-group``, ``service-account`` or ``partition``. |
+| ``entityGuid`` | The entity that changed. Read its current state through the API; a deleted entity has none. |
+| ``partitionGuids`` | Every partition the entity belonged to **before or after** the change. |
+| ``data`` | Details, or ``null``. An edit has ``changedFields`` (names only, never values). An item event has ``articleGuid``, ``itemGuid``, ``quantity``, ``fromItemContainerGuid`` and ``toItemContainerGuid``. |
 
-The message identifies what changed, not its new state. `partitionGuids` lets a
+An item event of an **event-tracked** article has no item, so its ``entityType`` is
+``article`` and its ``entityGuid`` is the article; ``data.itemGuid`` is ``null``. An
+item event of an entity-tracked item names the item.
+
+The message identifies what changed, not its new state. ``partitionGuids`` lets a
 consumer decide who may learn about the change without reading the database: an
 actor may see the event only when it can access at least one of these
 partitions. Because it includes the partitions from before the change, the
-actors that just lost access are told too.
+actors that just lost access are told too. The partitions are those of the
+entity, except that item events use the article's partitions (the same rule as
+reading item events) and a partition's events use the partition itself.
 
-The AMQP message properties carry the envelope: `message-id` is the event id,
-`type` is the event type, the content type is `application/json`, and the
-`schema-version` header holds the version. Version 2 added `partitionGuids`;
-consumers must drop messages of a version they don't know instead of guessing.
+The AMQP message properties carry the envelope: ``message-id`` is the event id,
+``type`` is the event type, the content type is ``application/json``, the
+``schema-version`` header holds the version and the ``actor-guid`` header holds the
+actor. The actor is not in the routing key: a guid there would need one binding
+per actor. To receive only one actor's events, filter on the header or the body
+in the consumer, or bind a headers exchange. Consumers must drop messages of a
+version they don't know instead of guessing.
 
+### Version history
+
+| Version | Change |
+| --- | --- |
+| 2 | Added ``partitionGuids`` to article events. |
+| 3 | One format for every entity: added ``actorGuid``, ``entityType``, ``entityGuid`` (replacing ``articleGuid``) and ``data``. Article events now mirror the stored article events, so an edit of an article part that records no stored event publishes nothing, and ``article.activated``, ``article.deactivated`` and ``article.partitions-changed`` are new. |
+
+Messages still in the outbox when the server is upgraded keep their version 2
+body and header, so a version 3 consumer drops them.
 ## Delivery guarantees
 
 - **At least once.** If the relay stops after the broker accepted a message but
@@ -104,12 +150,13 @@ consumers must drop messages of a version they don't know instead of guessing.
 
 ## Consuming events
 
-Bind a queue to `fargo.events` with the routing keys you need, for example
-`article.*` for every article event. The real-time service does this with
-`RabbitMqArticleEventConsumer` (`Fargo.Infrastructure/Messaging`), which hands
-each message to an `IArticleEventHandler`. A host that wants to react to events
-can reuse it by registering its own handler with `AddFargoArticleEventConsumer`.
-
+Bind a queue to ``fargo.events`` with the routing keys you need, for example
+``article.*`` for every article event, ``*.deleted`` for every deletion, or ``#`` for
+everything. The real-time service binds ``#`` with
+``RabbitMqIntegrationEventConsumer`` (``Fargo.Infrastructure/Messaging``), which
+hands each message to an ``IIntegrationEventHandler``. A host that wants to react
+to events can reuse it by registering its own handler with
+``AddFargoIntegrationEventConsumer``.
 ## Configuration
 
 | Section | Key | Default | Meaning |
@@ -121,6 +168,7 @@ can reuse it by registering its own handler with `AddFargoArticleEventConsumer`.
 | `Outbox` | `MaxRetryDelay` | `00:01:00` | The longest wait after failures; the wait doubles from `PollInterval`. |
 | `Maintenance:Outbox` | `Retention` | `7.00:00:00` | How long published rows are kept before `Fargo.Maintenance` purges them. |
 | `Maintenance:Outbox` | `PurgeInterval` | `01:00:00` | How often `Fargo.Maintenance` runs the purge. |
+| `OutboxEvents` | `DisabledEventTypes` | empty | Event types the API does not publish, see [Turning events off](#turning-events-off). |
 
 The broker connection string is named `fargo-rabbitmq`. Under Aspire it is
 supplied automatically.

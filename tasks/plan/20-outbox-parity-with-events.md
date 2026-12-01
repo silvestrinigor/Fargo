@@ -58,3 +58,17 @@ mechanism with a general one.
 ## Depends on
 
 Plans 14, 16, 17, 18, 21 (do 21 together with this one).
+
+## Outcome
+
+Done, with these differences from the plan:
+
+- The per-event switches are configuration (`OutboxEvents:DisabledEventTypes`, exact types or `entity.*`), not a
+  setting. The settings model holds durations only, and a run-time switch needs a cache invalidated across hosts; a
+  setting can replace the option later without changing the message.
+- `ArticleEventDetector` is gone. Article messages now mirror the stored article events, so `article.activated`,
+  `article.deactivated` and `article.partitions-changed` are new, and only changes that record an event publish.
+- Item events of event-tracked stock name the article as the entity (they have no item); entity-tracked item events
+  name the item. Opening balances are not published.
+- The real-time service binds every routing key and maps every entity, with a new `stock-changed` change type.
+- Not verified: the RabbitMQ and Postgres tests (Docker unavailable).

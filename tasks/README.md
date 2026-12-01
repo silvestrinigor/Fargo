@@ -53,8 +53,8 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | **Phase 5: settings, retention, outbox** | | | |
 | 18 | settings-and-events-retention | events_retation_period | Done. Stock events are compacted into opening balances. |
 | 19 | audit-logs-retention | audit_logs_retention_period | Done. |
-| 20 | outbox-parity-with-events | outbox_events_should_be_similar_to_the_entity_events | Valid. Replaces the article-only detector. |
-| 21 | actor-in-outbox-messages | add_actor_guid_information_in_outbox_messages | Valid. Schema bump. |
+| 20 | outbox-parity-with-events | outbox_events_should_be_similar_to_the_entity_events | Done. |
+| 21 | actor-in-outbox-messages | add_actor_guid_information_in_outbox_messages | Done. |
 | **Phase 6: units and capacity** | | | |
 | 22 | defined-unit-types | defined_mass_unit_types, defined_length_unit_types | Valid. Must come before capacity math. |
 | 23 | article-unit-relative-value | article_unit_relative_value | Done. |
