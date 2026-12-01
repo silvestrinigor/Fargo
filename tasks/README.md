@@ -32,7 +32,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | **Phase 1: small independent fixes** | | | |
 | 01 | time-provider | all_date_time_info_using_time_provider | Done. |
 | 02 | audit-logs-sort-and-default-order | audit_logs_query_order_by_descending_by_default, audit_logs_query_should_have_sort_param_option | Done. Merged. |
-| 03 | paged-result-sort-information | paged_result_should_have_sort_information | Valid. Breaking client change. |
+| 03 | paged-result-sort-information | paged_result_should_have_sort_information | Done. |
 | 04 | read-action-types | read_entities_action_types | Valid. Needs a migration for existing roles. |
 | 05 | item-events-append-only | item_events_append_only | Done: verified, tested, documented. |
 | **Phase 2: audit log v2 (ship as one migration)** | | | |
@@ -47,7 +47,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 13 | item-events-remove-container-fks | remove_item_events_from_to_container_relation | Valid. Do it after plan 12. |
 | 14 | actor-information-in-events | actor_information_in_events | Valid. |
 | **Phase 4: entity events** | | | |
-| 15 | article-active-inactive | article_inactive_implementation | Valid. Do it before article events. |
+| 15 | article-active-inactive | article_inactive_implementation | Done. |
 | 16 | events-framework-and-article-events | article_events | Valid. Defines the pattern for the next plan. |
 | 17 | user-usergroup-serviceaccount-partition-events | user_events, user_group_events, service_account_events, partition_events | Valid. Same pattern as plan 16. |
 | **Phase 5: settings, retention, outbox** | | | |
@@ -57,7 +57,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 21 | actor-in-outbox-messages | add_actor_guid_information_in_outbox_messages | Valid. Schema bump. |
 | **Phase 6: units and capacity** | | | |
 | 22 | defined-unit-types | defined_mass_unit_types, defined_length_unit_types | Valid. Must come before capacity math. |
-| 23 | article-unit-relative-value | article_unit_relative_value | Valid. Independent, small. |
+| 23 | article-unit-relative-value | article_unit_relative_value | Done. |
 | 24 | container-max-mass-enforcement | (new, from FEATURE-GAPS quick wins) | `MaxMass` is never enforced. |
 | 25 | container-usage-information | container_usage_information | Valid. Simplify the task table. |
 | 26 | container-capacity-events | container_capacity_change_event_and_outbox_message | Valid. Depends on 16, 20, 25. |

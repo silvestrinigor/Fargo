@@ -97,6 +97,7 @@ Commands:
                                    --pack-from 11111111-1111-1111-1111-111111111111 --pack-quantity 6
                                  fargo article create --name "Blue Widget" \
                                    --variation-from 11111111-1111-1111-1111-111111111111
+                                 fargo article create --name "Widget" --unit-value-score 7
                                  fargo article create --name "Widget" --barcode-ean13 1234567890128
                                  fargo article create --name "Bulk sand" --tracking-mode event
   delete <guid>                Delete an article by GUID.
@@ -129,6 +130,19 @@ Commands:
                                Examples:
                                  fargo article update-by-barcode 1234567890128:ean13 --name "New name"
                                  fargo article update-by-barcode 1234567890128:ean13 --mass 3kg --remove-shelf-life
+  set-active <guid> <active>   Activate or deactivate an article.
+  
+                               An inactive article cannot get new items or new stock events, cannot be the
+                               source of a variation, pack or kit, and cannot be added to a container's
+                               allowed articles or to a supply order. Its existing items and stock stay and
+                               can still be moved and deleted.
+  
+                               This is a separate operation from update and requires the ActivateArticle
+                               permission.
+  
+                               Examples:
+                                 fargo article set-active 11111111-1111-1111-1111-111111111111 false
+                                 fargo article set-active 11111111-1111-1111-1111-111111111111 true
   set-partitions <guid>        Change the partitions of an article.
   
                                This is a separate operation from update and requires the ChangeArticlePartitions
@@ -324,6 +338,7 @@ Description:
       --pack-from 11111111-1111-1111-1111-111111111111 --pack-quantity 6
     fargo article create --name "Blue Widget" \
       --variation-from 11111111-1111-1111-1111-111111111111
+    fargo article create --name "Widget" --unit-value-score 7
     fargo article create --name "Widget" --barcode-ean13 1234567890128
     fargo article create --name "Bulk sand" --tracking-mode event
 
@@ -334,6 +349,7 @@ Options:
   --name <name> (REQUIRED)                   Name of the article.
   --description <description>                Optional description of the article.
   --shelf-life <shelf-life>                  Optional shelf life (e.g. an ISO-8601 duration like 'P30D').
+  --unit-value-score <unit-value-score>      Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion you choose), not a priority.
   --color <color>                            Optional color of the article (e.g. a hex code like '#FF0000').
   --mass <mass>                              Optional mass as value+unit, e.g. '2.5kg'.
   --length-x <length-x>                      Optional dimension along X as value+unit, e.g. '10cm'.
@@ -380,25 +396,27 @@ Arguments:
   <guid>  The article GUID.
 
 Options:
-  --name <name>                    New name for the article.
-  --description <description>      New description. Leaves the existing value unchanged when omitted.
-  --shelf-life <shelf-life>        New shelf life (e.g. 'P30D'). Leaves the existing value unchanged when omitted.
-  --remove-shelf-life              Clear the existing shelf life. Takes precedence over --shelf-life.
-  --mass <mass>                    New mass as value+unit, e.g. '2.5kg'. Leaves the existing value unchanged when omitted.
-  --remove-mass                    Clear the existing mass. Takes precedence over --mass.
-  --length-x <length-x>            New dimension along X as value+unit, e.g. '10cm'.
-  --length-y <length-y>            New dimension along Y as value+unit, e.g. '5cm'.
-  --length-z <length-z>            New dimension along Z as value+unit, e.g. '2cm'.
-  --remove-length-x                Clear the existing X dimension. Takes precedence over --length-x.
-  --remove-length-y                Clear the existing Y dimension. Takes precedence over --length-y.
-  --remove-length-z                Clear the existing Z dimension. Takes precedence over --length-z.
-  --barcode-ean13 <barcode-ean13>  New EAN-13 barcode. Leaves the existing barcode unchanged when omitted.
-  --remove-barcode                 Clear the existing EAN-13 barcode. Takes precedence over --barcode-ean13.
-  --username <username>            Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>            Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help                   Show help and usage information
-  --server <server>                The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose                    Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --name <name>                          New name for the article.
+  --description <description>            New description. Leaves the existing value unchanged when omitted.
+  --shelf-life <shelf-life>              New shelf life (e.g. 'P30D'). Leaves the existing value unchanged when omitted.
+  --remove-shelf-life                    Clear the existing shelf life. Takes precedence over --shelf-life.
+  --unit-value-score <unit-value-score>  New relative value of one unit, from 1 to 10. Leaves the existing value unchanged when omitted.
+  --remove-unit-value-score              Clear the existing unit value score. Takes precedence over --unit-value-score.
+  --mass <mass>                          New mass as value+unit, e.g. '2.5kg'. Leaves the existing value unchanged when omitted.
+  --remove-mass                          Clear the existing mass. Takes precedence over --mass.
+  --length-x <length-x>                  New dimension along X as value+unit, e.g. '10cm'.
+  --length-y <length-y>                  New dimension along Y as value+unit, e.g. '5cm'.
+  --length-z <length-z>                  New dimension along Z as value+unit, e.g. '2cm'.
+  --remove-length-x                      Clear the existing X dimension. Takes precedence over --length-x.
+  --remove-length-y                      Clear the existing Y dimension. Takes precedence over --length-y.
+  --remove-length-z                      Clear the existing Z dimension. Takes precedence over --length-z.
+  --barcode-ean13 <barcode-ean13>        New EAN-13 barcode. Leaves the existing barcode unchanged when omitted.
+  --remove-barcode                       Clear the existing EAN-13 barcode. Takes precedence over --barcode-ean13.
+  --username <username>                  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>                  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help                         Show help and usage information
+  --server <server>                      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose                          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -423,25 +441,61 @@ Arguments:
   <barcode>  The barcode in {value}:{type} format (e.g. 1234567890128:ean13).
 
 Options:
-  --name <name>                    New name for the article.
-  --description <description>      New description. Leaves the existing value unchanged when omitted.
-  --shelf-life <shelf-life>        New shelf life (e.g. 'P30D'). Leaves the existing value unchanged when omitted.
-  --remove-shelf-life              Clear the existing shelf life. Takes precedence over --shelf-life.
-  --mass <mass>                    New mass as value+unit, e.g. '2.5kg'. Leaves the existing value unchanged when omitted.
-  --remove-mass                    Clear the existing mass. Takes precedence over --mass.
-  --length-x <length-x>            New dimension along X as value+unit, e.g. '10cm'.
-  --length-y <length-y>            New dimension along Y as value+unit, e.g. '5cm'.
-  --length-z <length-z>            New dimension along Z as value+unit, e.g. '2cm'.
-  --remove-length-x                Clear the existing X dimension. Takes precedence over --length-x.
-  --remove-length-y                Clear the existing Y dimension. Takes precedence over --length-y.
-  --remove-length-z                Clear the existing Z dimension. Takes precedence over --length-z.
-  --barcode-ean13 <barcode-ean13>  New EAN-13 barcode. Leaves the existing barcode unchanged when omitted.
-  --remove-barcode                 Clear the existing EAN-13 barcode. Takes precedence over --barcode-ean13.
-  --username <username>            Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>            Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help                   Show help and usage information
-  --server <server>                The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose                    Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --name <name>                          New name for the article.
+  --description <description>            New description. Leaves the existing value unchanged when omitted.
+  --shelf-life <shelf-life>              New shelf life (e.g. 'P30D'). Leaves the existing value unchanged when omitted.
+  --remove-shelf-life                    Clear the existing shelf life. Takes precedence over --shelf-life.
+  --unit-value-score <unit-value-score>  New relative value of one unit, from 1 to 10. Leaves the existing value unchanged when omitted.
+  --remove-unit-value-score              Clear the existing unit value score. Takes precedence over --unit-value-score.
+  --mass <mass>                          New mass as value+unit, e.g. '2.5kg'. Leaves the existing value unchanged when omitted.
+  --remove-mass                          Clear the existing mass. Takes precedence over --mass.
+  --length-x <length-x>                  New dimension along X as value+unit, e.g. '10cm'.
+  --length-y <length-y>                  New dimension along Y as value+unit, e.g. '5cm'.
+  --length-z <length-z>                  New dimension along Z as value+unit, e.g. '2cm'.
+  --remove-length-x                      Clear the existing X dimension. Takes precedence over --length-x.
+  --remove-length-y                      Clear the existing Y dimension. Takes precedence over --length-y.
+  --remove-length-z                      Clear the existing Z dimension. Takes precedence over --length-z.
+  --barcode-ean13 <barcode-ean13>        New EAN-13 barcode. Leaves the existing barcode unchanged when omitted.
+  --remove-barcode                       Clear the existing EAN-13 barcode. Takes precedence over --barcode-ean13.
+  --username <username>                  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>                  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help                         Show help and usage information
+  --server <server>                      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose                          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo article set-active`
+
+```text
+Description:
+  Activate or deactivate an article.
+  
+  An inactive article cannot get new items or new stock events, cannot be the
+  source of a variation, pack or kit, and cannot be added to a container's
+  allowed articles or to a supply order. Its existing items and stock stay and
+  can still be moved and deleted.
+  
+  This is a separate operation from update and requires the ActivateArticle
+  permission.
+  
+  Examples:
+    fargo article set-active 11111111-1111-1111-1111-111111111111 false
+    fargo article set-active 11111111-1111-1111-1111-111111111111 true
+
+Usage:
+  fargo article set-active <guid> [<active>] [options]
+
+Arguments:
+  <guid>    The article GUID.
+  <active>  true to activate, false to deactivate.
+
+Options:
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 

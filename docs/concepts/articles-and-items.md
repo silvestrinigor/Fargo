@@ -7,7 +7,7 @@ is the single most important distinction in the catalog.
 
 An **article** is a product definition: the description shared by every unit of
 that product. It carries attributes such as a name and description, optional
-barcodes, physical dimensions, mass, color, and shelf life. An article does not
+barcodes, physical dimensions, mass, color, shelf life, and an optional unit value score. An article does not
 represent anything physical on a shelf — it is the template.
 
 Articles come in a few **types**, which capture how one article relates to
@@ -24,6 +24,24 @@ others:
 Variations, packs, and kits reference the article(s) they are built from, which
 lets the catalog express relationships between products without duplicating
 their definitions.
+
+### Active and inactive articles
+
+An article is **active** by default. Deactivating it (an operation that needs its
+own *activate article* permission) stops new use of the definition: an inactive
+article cannot get new items or new stock events, cannot be the source of a
+variation, pack, or kit, and cannot be added to a container's allowed articles or
+to a supply order. Items and stock that already exist stay and can still be moved
+and deleted, so the stock can be drained. Reactivating the article lifts the
+restrictions.
+
+### Unit value score
+
+An article can carry a **unit value score**, a whole number from 1 to 10 that
+states the relative value of one unit of the article. It is abstract: it can
+reflect money or any criterion you choose, and it is not an operational
+priority. It is empty by default and can be set, changed, or cleared when the
+article is edited.
 
 ## Items — the physical units
 
