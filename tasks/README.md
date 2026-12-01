@@ -51,7 +51,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 16 | events-framework-and-article-events | article_events | Done. |
 | 17 | user-usergroup-serviceaccount-partition-events | user_events, user_group_events, service_account_events, partition_events | Done. |
 | **Phase 5: settings, retention, outbox** | | | |
-| 18 | settings-and-events-retention | events_retation_period | Valid, but retention can corrupt stock. See the plan. |
+| 18 | settings-and-events-retention | events_retation_period | Valid. Compacts stock events into opening balances; see the plan. |
 | 19 | audit-logs-retention | audit_logs_retention_period | Valid. Reuses plan 18. |
 | 20 | outbox-parity-with-events | outbox_events_should_be_similar_to_the_entity_events | Valid. Replaces the article-only detector. |
 | 21 | actor-in-outbox-messages | add_actor_guid_information_in_outbox_messages | Valid. Schema bump. |
@@ -101,8 +101,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
    item, which outlives nothing but its article, so "article item event" is accurate but long.
 2. **Plan 12:** how to treat existing rows whose origin or destination is null. Recommended: leave history as is,
    enforce the rule only for new events.
-3. **Plan 18:** retention for event-tracked stock events. Recommended: compact into an opening-balance event, never
-   a plain delete.
+3. **Plan 18:** decided: compact into `OpeningBalance` events with a compaction record, never a plain delete.
 4. **Plan 28:** synchronous lost/found in one transaction (recommended) or the background operation from the task.
 5. **Plan 27:** what "area" means. Recommended: footprint of the base face, `X * Y` of the article dimension.
 
