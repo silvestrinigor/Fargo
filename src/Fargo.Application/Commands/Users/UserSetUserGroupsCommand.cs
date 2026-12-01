@@ -6,6 +6,7 @@ using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Users;
 
@@ -19,7 +20,9 @@ public sealed class UserSetUserGroupsCommandHandler(
     ActorResolver actorService,
     IUserRepository userRepository,
     IUserGroupRepository userGroupRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserEventRepository userEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserSetUserGroupsCommand>
 {
     public async Task HandleAsync(
@@ -61,5 +64,7 @@ public sealed class UserSetUserGroupsCommandHandler(
 
             user.RemoveUserGroup(userGroup.Guid);
         }
+
+        userEventRepository.Add(UserEvent.NewUserGroupsChangedEvent(user.Actor, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

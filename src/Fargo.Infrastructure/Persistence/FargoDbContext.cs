@@ -39,6 +39,14 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
 
     public DbSet<ArticleEvent> ArticleEvents { get; set; }
 
+    public DbSet<UserEvent> UserEvents { get; set; }
+
+    public DbSet<UserGroupEvent> UserGroupEvents { get; set; }
+
+    public DbSet<ServiceAccountEvent> ServiceAccountEvents { get; set; }
+
+    public DbSet<PartitionEvent> PartitionEvents { get; set; }
+
     public DbSet<User> Users { get; set; }
 
     public DbSet<Actor> Actors { get; set; }
@@ -163,6 +171,10 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new ServiceAccountConfiguration())
         .ApplyConfiguration(new ItemEventConfiguration())
         .ApplyConfiguration(new ArticleEventConfiguration())
+        .ApplyConfiguration(new UserEventConfiguration())
+        .ApplyConfiguration(new UserGroupEventConfiguration())
+        .ApplyConfiguration(new ServiceAccountEventConfiguration())
+        .ApplyConfiguration(new PartitionEventConfiguration())
         .ApplyConfiguration(new SupplyOrderConfiguration())
         .ApplyConfiguration(new SupplyOrderLineConfiguration())
         .ApplyConfiguration(new SupplyOrderPartitionConfiguration())

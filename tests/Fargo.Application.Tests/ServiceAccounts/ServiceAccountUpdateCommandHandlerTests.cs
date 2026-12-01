@@ -1,3 +1,4 @@
+using Fargo.Core.Events;
 using Fargo.Application.Commands.ServiceAccounts;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -15,6 +16,7 @@ namespace Fargo.Application.Tests.ServiceAccounts;
 
 public class ServiceAccountUpdateCommandHandlerTests
 {
+    private readonly IServiceAccountEventRepository serviceAccountEventRepository = Substitute.For<IServiceAccountEventRepository>();
     private readonly IServiceAccountRepository serviceAccountRepository = Substitute.For<IServiceAccountRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly TestCurrentActor currentActor = new();
@@ -23,7 +25,9 @@ public class ServiceAccountUpdateCommandHandlerTests
         => new(
             ActorTestFactory.Resolver(userRepository, serviceAccountRepository),
             serviceAccountRepository,
-            currentActor);
+            currentActor,
+            serviceAccountEventRepository,
+            TimeProvider.System);
 
     private static ServiceAccount ExistingAccount()
         => Actor.NewServiceAccount(new Nameid("svc"), new PasswordHash("hash")).ServiceAccount!;

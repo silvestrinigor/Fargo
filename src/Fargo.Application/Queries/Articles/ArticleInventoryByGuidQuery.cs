@@ -28,6 +28,8 @@ public sealed class ArticleInventoryQueryHandler(
     {
         var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
+        actor.ThrowIfPermissionDenied(ActionType.ReadArticle);
+
         // Resolving the tracking mode also serves as the existence/access check:
         // a null result means the article does not exist (or is not accessible)
         // within the actor's partitions.

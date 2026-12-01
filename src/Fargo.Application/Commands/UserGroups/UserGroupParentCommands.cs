@@ -3,6 +3,7 @@ using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.UserGroups;
 
@@ -21,7 +22,9 @@ public sealed class UserGroupSetParentCommandHandler(
     ActorResolver actorService,
     UserGroupService userGroupService,
     IUserGroupRepository userGroupRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserGroupEventRepository userGroupEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserGroupSetParentCommand>
 {
     // The command is transactional, so the registration layer wraps this handler in the
@@ -63,6 +66,8 @@ public sealed class UserGroupSetParentCommandHandler(
         await userGroupService.ValidateParentUserGroupAssignmentHierarchyAsync(parentUserGroup, userGroup, cancellationToken);
 
         userGroup.SetParentUserGroup(parentUserGroup);
+
+        userGroupEventRepository.Add(UserGroupEvent.NewParentChangedEvent(userGroup, timeProvider.GetUtcNow(), actor.Guid));
     }
 }
 
@@ -74,7 +79,9 @@ public sealed record UserGroupRemoveParentCommand(Guid UserGroupGuid) : ICommand
 public sealed class UserGroupRemoveParentCommandHandler(
     ActorResolver actorService,
     IUserGroupRepository userGroupRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserGroupEventRepository userGroupEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserGroupRemoveParentCommand>
 {
     public async Task HandleAsync(
@@ -97,5 +104,7 @@ public sealed class UserGroupRemoveParentCommandHandler(
         }
 
         userGroup.RemoveFromParentUserGroup();
+
+        userGroupEventRepository.Add(UserGroupEvent.NewParentChangedEvent(userGroup, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

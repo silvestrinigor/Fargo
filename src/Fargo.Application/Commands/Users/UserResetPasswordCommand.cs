@@ -7,6 +7,7 @@ using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Identity.Credentials;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Users;
 
@@ -22,7 +23,8 @@ public sealed class UserResetPasswordCommandHandler(
     IUserRepository userRepository,
     IPasswordHasher passwordHasher,
     ICurrentActor currentActor,
-    TimeProvider timeProvider
+    TimeProvider timeProvider,
+    IUserEventRepository userEventRepository
 ) : ICommandHandler<UserResetPasswordCommand>
 {
     public async Task HandleAsync(
@@ -49,5 +51,7 @@ public sealed class UserResetPasswordCommandHandler(
         user.Authentication.SetPasswordHash(passwordHasher.Hash(command.Reset.Password));
 
         user.Authentication.MarkPasswordChangeAsRequired(timeProvider.GetUtcNow());
+
+        userEventRepository.Add(UserEvent.NewPasswordResetEvent(user.Actor, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

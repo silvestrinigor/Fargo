@@ -3,6 +3,7 @@ using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.UserGroups;
 
@@ -11,7 +12,9 @@ public sealed record UserGroupSetActiveCommand(Guid UserGroupGuid, bool IsActive
 public sealed class UserGroupSetActiveCommandHandler(
     ActorResolver actorService,
     IUserGroupRepository userGroupRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserGroupEventRepository userGroupEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserGroupSetActiveCommand>
 {
     public async Task HandleAsync(
@@ -28,13 +31,23 @@ public sealed class UserGroupSetActiveCommandHandler(
 
         actor.ThrowIfAccessDenied(userGroup);
 
+        // Setting the state the group already has changes nothing, so it records nothing.
+        if (userGroup.IsActive == command.IsActive)
+        {
+            return;
+        }
+
         if (command.IsActive)
         {
             userGroup.Activate();
+
+            userGroupEventRepository.Add(UserGroupEvent.NewActivatedEvent(userGroup, timeProvider.GetUtcNow(), actor.Guid));
         }
         else
         {
             userGroup.Deactivate();
+
+            userGroupEventRepository.Add(UserGroupEvent.NewDeactivatedEvent(userGroup, timeProvider.GetUtcNow(), actor.Guid));
         }
     }
 }

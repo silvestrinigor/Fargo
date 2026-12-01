@@ -1,3 +1,4 @@
+using Fargo.Core.Events;
 using Fargo.Application.Commands.UserGroups;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -15,6 +16,7 @@ namespace Fargo.Application.Tests.UserGroups;
 
 public class UserGroupSetPartitionsCommandHandlerTests
 {
+    private readonly IUserGroupEventRepository userGroupEventRepository = Substitute.For<IUserGroupEventRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IUserGroupRepository userGroupRepository = Substitute.For<IUserGroupRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
@@ -25,7 +27,9 @@ public class UserGroupSetPartitionsCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             userGroupRepository,
             partitionRepository,
-            currentActor);
+            currentActor,
+            userGroupEventRepository,
+            TimeProvider.System);
 
     private static UserGroup NewGroup()
         => UserGroup.CreateUserGroup(new Nameid("editors"));

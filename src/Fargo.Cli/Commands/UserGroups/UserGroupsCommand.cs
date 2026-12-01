@@ -18,6 +18,7 @@ public sealed class UserGroupsCommand : Command
         Add(new SetUserGroupPartitionsCommand(client));
         Add(new SetUserGroupParentCommand(client));
         Add(new RemoveUserGroupParentCommand(client));
+        Add(new ListUserGroupEventsCommand(client));
         Add(new DeleteUserGroupCommand(client));
     }
 }

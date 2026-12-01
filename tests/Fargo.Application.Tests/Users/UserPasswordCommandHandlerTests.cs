@@ -1,3 +1,4 @@
+using Fargo.Core.Events;
 using Fargo.Application.Commands.Users;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -13,6 +14,7 @@ namespace Fargo.Application.Tests.Users;
 
 public class UserPasswordCommandHandlerTests
 {
+    private readonly IUserEventRepository userEventRepository = Substitute.For<IUserEventRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IPasswordHasher passwordHasher = Substitute.For<IPasswordHasher>();
     private readonly TestCurrentActor currentActor = new();
@@ -28,13 +30,18 @@ public class UserPasswordCommandHandlerTests
             userRepository,
             passwordHasher,
             actor ?? currentActor,
-            TimeProvider.System);
+            TimeProvider.System,
+            userEventRepository);
 
     private UserSetPasswordExpirationCommandHandler CreateSetExpirationHandler()
-        => new(ActorTestFactory.Resolver(userRepository), userRepository, currentActor);
+        => new(ActorTestFactory.Resolver(userRepository), userRepository, currentActor,
+            userEventRepository,
+            TimeProvider.System);
 
     private UserRemovePasswordExpirationCommandHandler CreateRemoveExpirationHandler()
-        => new(ActorTestFactory.Resolver(userRepository), userRepository, currentActor);
+        => new(ActorTestFactory.Resolver(userRepository), userRepository, currentActor,
+            userEventRepository,
+            TimeProvider.System);
 
     private static User NewTarget()
         => Actor.NewUser(new Nameid("target")).User!;

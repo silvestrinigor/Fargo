@@ -23,6 +23,10 @@ internal static class EnumLookupConfiguration
         .HasEnumLookup<EventType>("event_types")
         .HasEnumLookup<ItemEventType>("item_event_types")
         .HasEnumLookup<ArticleEventType>("article_event_types")
+        .HasEnumLookup<UserEventType>("user_event_types")
+        .HasEnumLookup<UserGroupEventType>("user_group_event_types")
+        .HasEnumLookup<ServiceAccountEventType>("service_account_event_types")
+        .HasEnumLookup<PartitionEventType>("partition_event_types")
         .HasEnumLookup<ActorType>("actor_types")
         .HasEnumLookup<ArticleType>("article_types")
         .HasEnumLookup<ArticleTrackingMode>("article_tracking_modes")
@@ -35,6 +39,10 @@ internal static class EnumLookupConfiguration
         modelBuilder.Entity<Event>().HasEnumForeignKey(x => x.EventType);
         modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.ItemEventType);
         modelBuilder.Entity<ArticleEvent>().HasEnumForeignKey(x => x.ArticleEventType);
+        modelBuilder.Entity<UserEvent>().HasEnumForeignKey(x => x.UserEventType);
+        modelBuilder.Entity<UserGroupEvent>().HasEnumForeignKey(x => x.UserGroupEventType);
+        modelBuilder.Entity<ServiceAccountEvent>().HasEnumForeignKey(x => x.ServiceAccountEventType);
+        modelBuilder.Entity<PartitionEvent>().HasEnumForeignKey(x => x.PartitionEventType);
         modelBuilder.Entity<Actor>().HasEnumForeignKey(x => x.ActorType);
         modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.AuditLogType);
         modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.SourceType);

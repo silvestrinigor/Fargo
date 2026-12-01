@@ -131,5 +131,32 @@ public enum ActionType
     /// <summary>
     /// Reads the history of events of the articles the actor can access.
     /// </summary>
-    ReadArticleEvents = 47
+    ReadArticleEvents = 47,
+
+    /// <summary>
+    /// Reads articles, their inventory and their barcodes.
+    /// </summary>
+    ReadArticle = 48,
+
+    /// <summary>
+    /// Reads items, their location, their movements and the inventory of containers.
+    /// </summary>
+    ReadItem = 49,
+
+    /// <summary>
+    /// Reads other users. A user can always read itself.
+    /// </summary>
+    ReadUser = 50,
+
+    ReadUserGroup = 51,
+
+    ReadPartition = 52,
+
+    ReadUserEvents = 53,
+
+    ReadUserGroupEvents = 54,
+
+    ReadServiceAccountEvents = 55,
+
+    ReadPartitionEvents = 56
 }

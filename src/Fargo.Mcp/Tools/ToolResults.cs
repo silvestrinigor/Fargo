@@ -29,6 +29,38 @@ public static class ToolResults
         dto.OccurredAt,
         dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
 
+    public static UserEventSummary ToSummary(this UserEventDto dto) => new(
+        dto.Guid,
+        dto.UserGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
+
+    public static UserGroupEventSummary ToSummary(this UserGroupEventDto dto) => new(
+        dto.Guid,
+        dto.UserGroupGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
+
+    public static ServiceAccountEventSummary ToSummary(this ServiceAccountEventDto dto) => new(
+        dto.Guid,
+        dto.ServiceAccountGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
+
+    public static PartitionEventSummary ToSummary(this PartitionEventDto dto) => new(
+        dto.Guid,
+        dto.PartitionGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
+
     public static PartitionSummary ToSummary(this PartitionDto dto) => new(
         dto.Guid,
         dto.Name,
@@ -137,6 +169,38 @@ public sealed record ArticleSummary(
 public sealed record ArticleEventSummary(
     Guid? Guid,
     Guid? ArticleGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    string[]? ChangedFields);
+
+public sealed record UserEventSummary(
+    Guid? Guid,
+    Guid? UserGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    string[]? ChangedFields);
+
+public sealed record UserGroupEventSummary(
+    Guid? Guid,
+    Guid? UserGroupGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    string[]? ChangedFields);
+
+public sealed record ServiceAccountEventSummary(
+    Guid? Guid,
+    Guid? ServiceAccountGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    string[]? ChangedFields);
+
+public sealed record PartitionEventSummary(
+    Guid? Guid,
+    Guid? PartitionGuid,
     Guid? ActorGuid,
     int? EventType,
     DateTimeOffset? OccurredAt,

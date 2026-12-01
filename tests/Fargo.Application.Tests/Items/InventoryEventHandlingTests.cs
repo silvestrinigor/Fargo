@@ -1,3 +1,4 @@
+using Fargo.Core.Entities.Actors;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Dtos.Items;
 using Fargo.Application.Persistence.Repositories;
@@ -21,7 +22,7 @@ public class InventoryEventHandlingTests
     [Fact]
     public async Task ContainerInventory_ShouldMergeEntityAndEventCounts()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadArticle, ActionType.ReadItem]);
 
         var itemQueryRepository = Substitute.For<IItemQueryRepository>();
         var itemRepository = Substitute.For<IItemRepository>();
@@ -65,7 +66,7 @@ public class InventoryEventHandlingTests
     [Fact]
     public async Task ArticleInventory_WhenEventTracked_ShouldUseEventQuery()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadArticle, ActionType.ReadItem]);
 
         var articleRepository = Substitute.For<IArticleQueryRepository>();
         var article = Guid.NewGuid();
@@ -93,7 +94,7 @@ public class InventoryEventHandlingTests
     [Fact]
     public async Task ArticleInventory_WhenEntityTracked_ShouldUseItemQuery()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadArticle, ActionType.ReadItem]);
 
         var articleRepository = Substitute.For<IArticleQueryRepository>();
         var article = Guid.NewGuid();
@@ -121,7 +122,7 @@ public class InventoryEventHandlingTests
     [Fact]
     public async Task ArticleInventory_WhenArticleMissing_ShouldReturnNull()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadArticle, ActionType.ReadItem]);
 
         var articleRepository = Substitute.For<IArticleQueryRepository>();
         var article = Guid.NewGuid();

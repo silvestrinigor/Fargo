@@ -1,3 +1,4 @@
+using Fargo.Core.Events;
 using Fargo.Application.Commands.Users;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -13,6 +14,7 @@ namespace Fargo.Application.Tests.Users;
 
 public class UserSetPermissionsCommandHandlerTests
 {
+    private readonly IUserEventRepository userEventRepository = Substitute.For<IUserEventRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly TestCurrentActor currentActor = new();
 
@@ -20,7 +22,9 @@ public class UserSetPermissionsCommandHandlerTests
         => new(
             ActorTestFactory.Resolver(userRepository),
             userRepository,
-            actor ?? currentActor);
+            actor ?? currentActor,
+            userEventRepository,
+            TimeProvider.System);
 
     private void Existing(User user)
         => userRepository.GetByGuidAsync(user.ActorGuid, Arg.Any<CancellationToken>())

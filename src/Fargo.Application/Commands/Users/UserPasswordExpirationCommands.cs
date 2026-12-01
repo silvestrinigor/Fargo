@@ -6,6 +6,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Users;
 
@@ -18,7 +19,9 @@ public sealed record UserSetPasswordExpirationCommand(Guid UserGuid, PasswordExp
 public sealed class UserSetPasswordExpirationCommandHandler(
     ActorResolver actorService,
     IUserRepository userRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserEventRepository userEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserSetPasswordExpirationCommand>
 {
     public async Task HandleAsync(
@@ -43,6 +46,8 @@ public sealed class UserSetPasswordExpirationCommandHandler(
         actor.ThrowIfAccessDenied(user.Actor);
 
         user.Authentication.DefaultPasswordExpirationPeriod = command.Expiration.ExpirationPeriod;
+
+        userEventRepository.Add(UserEvent.NewPasswordExpirationChangedEvent(user.Actor, timeProvider.GetUtcNow(), actor.Guid));
     }
 }
 
@@ -54,7 +59,9 @@ public sealed record UserRemovePasswordExpirationCommand(Guid UserGuid) : IComma
 public sealed class UserRemovePasswordExpirationCommandHandler(
     ActorResolver actorService,
     IUserRepository userRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserEventRepository userEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserRemovePasswordExpirationCommand>
 {
     public async Task HandleAsync(
@@ -71,6 +78,13 @@ public sealed class UserRemovePasswordExpirationCommandHandler(
 
         actor.ThrowIfAccessDenied(user.Actor);
 
+        if (user.Authentication.DefaultPasswordExpirationPeriod is null)
+        {
+            return;
+        }
+
         user.Authentication.DefaultPasswordExpirationPeriod = null;
+
+        userEventRepository.Add(UserEvent.NewPasswordExpirationChangedEvent(user.Actor, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

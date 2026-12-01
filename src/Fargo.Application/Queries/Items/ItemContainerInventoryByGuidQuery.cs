@@ -30,6 +30,8 @@ public sealed class ItemContainerInventoryQueryHandler(
     {
         var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
+        actor.ThrowIfPermissionDenied(ActionType.ReadItem);
+
         var itemExist = await itemQueryRepository.ExistByGuidAsync(query.ItemContainerGuid, actor.PartitionAccessGuids, cancellationToken);
 
         if (itemExist is false)

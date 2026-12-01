@@ -22,6 +22,10 @@ public static class MetadataEndpointRouteBuilderExtension
         group.MapCatalog("/supply-order-statuses", "GetSupplyOrderStatuses", "Gets the supply order statuses", MetadataCatalog.SupplyOrderStatuses);
         group.MapCatalog("/audit-source-types", "GetAuditSourceTypes", "Gets the audit source types", MetadataCatalog.AuditSourceTypes);
         group.MapCatalog("/article-event-types", "GetArticleEventTypes", "Gets the article event types", MetadataCatalog.ArticleEventTypes);
+        group.MapCatalog("/user-event-types", "GetUserEventTypes", "Gets the user event types", MetadataCatalog.UserEventTypes);
+        group.MapCatalog("/user-group-event-types", "GetUserGroupEventTypes", "Gets the user group event types", MetadataCatalog.UserGroupEventTypes);
+        group.MapCatalog("/service-account-event-types", "GetServiceAccountEventTypes", "Gets the service account event types", MetadataCatalog.ServiceAccountEventTypes);
+        group.MapCatalog("/partition-event-types", "GetPartitionEventTypes", "Gets the partition event types", MetadataCatalog.PartitionEventTypes);
         group.MapCatalog("/error-types", "GetErrorTypes", "Gets the error types", MetadataCatalog.ErrorTypes);
     }
 

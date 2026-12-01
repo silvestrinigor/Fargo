@@ -29,6 +29,10 @@ public enum MetadataCatalog
     ErrorTypes = 10,
     AuditSourceTypes = 11,
     ArticleEventTypes = 12,
+    UserEventTypes = 13,
+    UserGroupEventTypes = 14,
+    ServiceAccountEventTypes = 15,
+    PartitionEventTypes = 16,
 }
 
 public sealed record CatalogQuery(MetadataCatalog Catalog) : IQuery<IReadOnlyList<CatalogEntryDto>>;
@@ -54,6 +58,10 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.ErrorTypes] = Describe<FargoErrorType>(),
             [MetadataCatalog.AuditSourceTypes] = Describe<AuditSourceType>(),
             [MetadataCatalog.ArticleEventTypes] = Describe<ArticleEventType>(),
+            [MetadataCatalog.UserEventTypes] = Describe<UserEventType>(),
+            [MetadataCatalog.UserGroupEventTypes] = Describe<UserGroupEventType>(),
+            [MetadataCatalog.ServiceAccountEventTypes] = Describe<ServiceAccountEventType>(),
+            [MetadataCatalog.PartitionEventTypes] = Describe<PartitionEventType>(),
         };
 
     public Task<IReadOnlyList<CatalogEntryDto>> HandleAsync(CatalogQuery query, CancellationToken cancellationToken = default)

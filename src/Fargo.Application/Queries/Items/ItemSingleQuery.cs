@@ -18,6 +18,8 @@ public sealed class ItemSingleQueryHandler(
     {
         var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
+        actor.ThrowIfPermissionDenied(ActionType.ReadItem);
+
         var item = await itemRepository.GetInfoByGuidAsync(
             query.ItemGuid,
             actor.PartitionAccessGuids,

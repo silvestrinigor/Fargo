@@ -6,6 +6,7 @@ using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Informations;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.UserGroups;
 
@@ -16,7 +17,9 @@ public sealed class UserGroupCreateCommandHandler(
     UserGroupService userGroupService,
     IUserGroupRepository userGroupRepository,
     IPartitionRepository partitionRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserGroupEventRepository userGroupEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserGroupCreateCommand, Guid>
 {
     public async Task<Guid> HandleAsync(
@@ -104,6 +107,8 @@ public sealed class UserGroupCreateCommandHandler(
         }
 
         userGroupRepository.Add(userGroup);
+
+        userGroupEventRepository.Add(UserGroupEvent.NewCreatedEvent(userGroup, timeProvider.GetUtcNow(), actor.Guid));
 
         return userGroup.Guid;
     }

@@ -37,6 +37,8 @@ public sealed class ArticleQueryHandler(
     {
         var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
+        actor.ThrowIfPermissionDenied(ActionType.ReadArticle);
+
         return await lookup(articleRepository, actor.PartitionAccessGuids, cancellationToken);
     }
 }

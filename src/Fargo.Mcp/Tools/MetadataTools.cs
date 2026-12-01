@@ -10,7 +10,7 @@ public static class MetadataTools
 {
     private const string Catalogs =
         "entity-types, audit-log-types, action-types, actor-types, article-types, article-tracking-modes, "
-        + "barcode-formats, item-event-types, supply-order-statuses, audit-source-types, article-event-types, error-types";
+        + "barcode-formats, item-event-types, supply-order-statuses, audit-source-types, article-event-types, user-event-types, user-group-event-types, service-account-event-types, partition-event-types, error-types";
 
     [McpServerTool(Name = "fargo_metadata_get")]
     [Description("List the numeric codes (id) and names the API uses for an enumeration. Use it to translate codes such as entity types, audit log types or permissions.")]
@@ -37,6 +37,10 @@ public static class MetadataTools
             "supply-order-statuses" => await m.SupplyOrderStatuses.GetAsync(cancellationToken: cancellationToken),
             "audit-source-types" => await m.AuditSourceTypes.GetAsync(cancellationToken: cancellationToken),
             "article-event-types" => await m.ArticleEventTypes.GetAsync(cancellationToken: cancellationToken),
+            "user-event-types" => await m.UserEventTypes.GetAsync(cancellationToken: cancellationToken),
+            "user-group-event-types" => await m.UserGroupEventTypes.GetAsync(cancellationToken: cancellationToken),
+            "service-account-event-types" => await m.ServiceAccountEventTypes.GetAsync(cancellationToken: cancellationToken),
+            "partition-event-types" => await m.PartitionEventTypes.GetAsync(cancellationToken: cancellationToken),
             "error-types" => await m.ErrorTypes.GetAsync(cancellationToken: cancellationToken),
             _ => throw new ArgumentException($"Unknown catalog '{catalog}'. Use one of: {Catalogs}.", nameof(catalog)),
         };

@@ -16,6 +16,7 @@ public sealed class ServiceAccountsCommand : Command
         Add(new SetServiceAccountPermissionsCommand(client));
         Add(new SetServiceAccountPartitionsCommand(client));
         Add(new RotateServiceAccountSecretCommand(client));
+        Add(new ListServiceAccountEventsCommand(client));
         Add(new DeleteServiceAccountCommand(client));
     }
 }

@@ -1,3 +1,4 @@
+using Fargo.Core.Events;
 using Fargo.Application.Commands.ServiceAccounts;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -14,6 +15,7 @@ namespace Fargo.Application.Tests.ServiceAccounts;
 
 public class ServiceAccountCreateCommandHandlerTests
 {
+    private readonly IServiceAccountEventRepository serviceAccountEventRepository = Substitute.For<IServiceAccountEventRepository>();
     private readonly IServiceAccountRepository serviceAccountRepository = Substitute.For<IServiceAccountRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly IClientSecretGenerator secretGenerator = Substitute.For<IClientSecretGenerator>();
@@ -34,7 +36,9 @@ public class ServiceAccountCreateCommandHandlerTests
             partitionRepository,
             secretGenerator,
             passwordHasher,
-            currentActor);
+            currentActor,
+            serviceAccountEventRepository,
+            TimeProvider.System);
 
     [Fact]
     public async Task HandleAsync_WhenValid_ShouldAddAccountAndAudit()

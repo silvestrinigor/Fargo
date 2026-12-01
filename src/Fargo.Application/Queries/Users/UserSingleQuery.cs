@@ -21,6 +21,12 @@ public sealed class UserSingleQueryHandler(
 
         ActorNotFoundFargoApplicationException.ThrowIfNull(actor, currentActor.Guid, currentActor.ActorType);
 
+        // Reading your own profile needs no read permission.
+        if (query.UserGuid != actor.Guid)
+        {
+            actor.ThrowIfPermissionDenied(ActionType.ReadUser);
+        }
+
         var user = await userRepository.GetInfoByGuidAsync(
             query.UserGuid,
             actor.PartitionAccessGuids,

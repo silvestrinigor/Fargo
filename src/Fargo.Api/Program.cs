@@ -81,6 +81,10 @@ app.MapFargoItem();
 
 app.MapFargoItemEvent();
 app.MapFargoArticleEvent();
+app.MapFargoUserEvent();
+app.MapFargoUserGroupEvent();
+app.MapFargoServiceAccountEvent();
+app.MapFargoPartitionEvent();
 
 app.MapFargoUser();
 

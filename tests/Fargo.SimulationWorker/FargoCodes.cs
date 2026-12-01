@@ -29,4 +29,6 @@ internal static class FargoCodes
     public const int MoveItem = 34;
     public const int ReadAuditLogs = 18;
     public const int ReadItemEvents = 19;
+    public const int ReadArticle = 48;
+    public const int ReadItem = 49;
 }

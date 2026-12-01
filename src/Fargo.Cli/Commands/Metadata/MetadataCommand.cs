@@ -23,6 +23,10 @@ public sealed class MetadataCommand : Command
         Add(Catalog("supply-order-statuses", "List the supply order statuses.", ct => m.SupplyOrderStatuses.GetAsync(cancellationToken: ct)));
         Add(Catalog("audit-source-types", "List the audit source types.", ct => m.AuditSourceTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("article-event-types", "List the article event types.", ct => m.ArticleEventTypes.GetAsync(cancellationToken: ct)));
+        Add(Catalog("user-event-types", "List the user event types.", ct => m.UserEventTypes.GetAsync(cancellationToken: ct)));
+        Add(Catalog("user-group-event-types", "List the user group event types.", ct => m.UserGroupEventTypes.GetAsync(cancellationToken: ct)));
+        Add(Catalog("service-account-event-types", "List the service account event types.", ct => m.ServiceAccountEventTypes.GetAsync(cancellationToken: ct)));
+        Add(Catalog("partition-event-types", "List the partition event types.", ct => m.PartitionEventTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("error-types", "List the error types.", ct => m.ErrorTypes.GetAsync(cancellationToken: ct)));
     }
 

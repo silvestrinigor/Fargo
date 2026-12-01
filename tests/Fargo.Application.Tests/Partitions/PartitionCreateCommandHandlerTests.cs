@@ -1,3 +1,4 @@
+using Fargo.Core.Events;
 using Fargo.Application.Commands.Partitions;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -15,6 +16,7 @@ namespace Fargo.Application.Tests.Partitions;
 
 public class PartitionCreateCommandHandlerTests
 {
+    private readonly IPartitionEventRepository partitionEventRepository = Substitute.For<IPartitionEventRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
@@ -24,7 +26,9 @@ public class PartitionCreateCommandHandlerTests
         => new(
             ActorTestFactory.Resolver(userRepository),
             partitionRepository,
-            currentActor);
+            currentActor,
+            partitionEventRepository,
+            TimeProvider.System);
 
     private static Partition GlobalPartition()
         => Partition.CreateGlobalPartition(new Name("Global"));

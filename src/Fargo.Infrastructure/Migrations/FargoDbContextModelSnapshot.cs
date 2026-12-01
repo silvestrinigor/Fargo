@@ -1421,6 +1421,51 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 47,
                             Name = "ReadArticleEvents"
+                        },
+                        new
+                        {
+                            Id = 48,
+                            Name = "ReadArticle"
+                        },
+                        new
+                        {
+                            Id = 49,
+                            Name = "ReadItem"
+                        },
+                        new
+                        {
+                            Id = 50,
+                            Name = "ReadUser"
+                        },
+                        new
+                        {
+                            Id = 51,
+                            Name = "ReadUserGroup"
+                        },
+                        new
+                        {
+                            Id = 52,
+                            Name = "ReadPartition"
+                        },
+                        new
+                        {
+                            Id = 53,
+                            Name = "ReadUserEvents"
+                        },
+                        new
+                        {
+                            Id = 54,
+                            Name = "ReadUserGroupEvents"
+                        },
+                        new
+                        {
+                            Id = 55,
+                            Name = "ReadServiceAccountEvents"
+                        },
+                        new
+                        {
+                            Id = 56,
+                            Name = "ReadPartitionEvents"
                         });
                 });
 
@@ -1729,6 +1774,26 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 1,
                             Name = "Article"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "User"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "UserGroup"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "ServiceAccount"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Partition"
                         });
                 });
 
@@ -1768,6 +1833,232 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)3,
                             Name = "Deletion"
+                        });
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.PartitionEventType>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_partition_event_types");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_partition_event_types_name");
+
+                    b.ToTable("partition_event_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "Created"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "Edited"
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            Name = "ParentChanged"
+                        });
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.ServiceAccountEventType>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_service_account_event_types");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_service_account_event_types_name");
+
+                    b.ToTable("service_account_event_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "Created"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "Edited"
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            Name = "Activated"
+                        },
+                        new
+                        {
+                            Id = (short)4,
+                            Name = "Deactivated"
+                        },
+                        new
+                        {
+                            Id = (short)5,
+                            Name = "PermissionsChanged"
+                        },
+                        new
+                        {
+                            Id = (short)6,
+                            Name = "PartitionsChanged"
+                        },
+                        new
+                        {
+                            Id = (short)7,
+                            Name = "SecretRotated"
+                        });
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.UserEventType>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_event_types");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_event_types_name");
+
+                    b.ToTable("user_event_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "Created"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "Edited"
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            Name = "Activated"
+                        },
+                        new
+                        {
+                            Id = (short)4,
+                            Name = "Deactivated"
+                        },
+                        new
+                        {
+                            Id = (short)5,
+                            Name = "PermissionsChanged"
+                        },
+                        new
+                        {
+                            Id = (short)6,
+                            Name = "UserGroupsChanged"
+                        },
+                        new
+                        {
+                            Id = (short)7,
+                            Name = "PartitionsChanged"
+                        },
+                        new
+                        {
+                            Id = (short)8,
+                            Name = "PasswordReset"
+                        },
+                        new
+                        {
+                            Id = (short)9,
+                            Name = "PasswordExpirationChanged"
+                        });
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.UserGroupEventType>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_group_event_types");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_group_event_types_name");
+
+                    b.ToTable("user_group_event_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "Created"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "Edited"
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            Name = "Activated"
+                        },
+                        new
+                        {
+                            Id = (short)4,
+                            Name = "Deactivated"
+                        },
+                        new
+                        {
+                            Id = (short)5,
+                            Name = "PermissionsChanged"
+                        },
+                        new
+                        {
+                            Id = (short)6,
+                            Name = "PartitionsChanged"
+                        },
+                        new
+                        {
+                            Id = (short)7,
+                            Name = "ParentChanged"
                         });
                 });
 
@@ -2036,7 +2327,7 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("article_guid");
 
-                    b.Property<string[]>("ChangedFields")
+                    b.PrimitiveCollection<string[]>("ChangedFields")
                         .IsRequired()
                         .HasColumnType("text[]")
                         .HasColumnName("changed_fields");
@@ -2094,6 +2385,110 @@ namespace Fargo.Infrastructure.Migrations
                         .HasDatabaseName("ix_item_events_to_item_container_guid");
 
                     b.ToTable("item_events", (string)null);
+                });
+
+            modelBuilder.Entity("Fargo.Core.Events.PartitionEvent", b =>
+                {
+                    b.HasBaseType("Fargo.Core.Events.Event");
+
+                    b.PrimitiveCollection<string[]>("ChangedFields")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("changed_fields");
+
+                    b.Property<short>("PartitionEventType")
+                        .HasColumnType("smallint")
+                        .HasColumnName("partition_event_type");
+
+                    b.Property<Guid>("PartitionGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("partition_guid");
+
+                    b.HasIndex("PartitionEventType")
+                        .HasDatabaseName("ix_partition_events_partition_event_type");
+
+                    b.HasIndex("PartitionGuid")
+                        .HasDatabaseName("ix_partition_events_partition_guid");
+
+                    b.ToTable("partition_events", (string)null);
+                });
+
+            modelBuilder.Entity("Fargo.Core.Events.ServiceAccountEvent", b =>
+                {
+                    b.HasBaseType("Fargo.Core.Events.Event");
+
+                    b.PrimitiveCollection<string[]>("ChangedFields")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("changed_fields");
+
+                    b.Property<short>("ServiceAccountEventType")
+                        .HasColumnType("smallint")
+                        .HasColumnName("service_account_event_type");
+
+                    b.Property<Guid>("ServiceAccountGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("service_account_guid");
+
+                    b.HasIndex("ServiceAccountEventType")
+                        .HasDatabaseName("ix_service_account_events_service_account_event_type");
+
+                    b.HasIndex("ServiceAccountGuid")
+                        .HasDatabaseName("ix_service_account_events_service_account_guid");
+
+                    b.ToTable("service_account_events", (string)null);
+                });
+
+            modelBuilder.Entity("Fargo.Core.Events.UserEvent", b =>
+                {
+                    b.HasBaseType("Fargo.Core.Events.Event");
+
+                    b.PrimitiveCollection<string[]>("ChangedFields")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("changed_fields");
+
+                    b.Property<short>("UserEventType")
+                        .HasColumnType("smallint")
+                        .HasColumnName("user_event_type");
+
+                    b.Property<Guid>("UserGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_guid");
+
+                    b.HasIndex("UserEventType")
+                        .HasDatabaseName("ix_user_events_user_event_type");
+
+                    b.HasIndex("UserGuid")
+                        .HasDatabaseName("ix_user_events_user_guid");
+
+                    b.ToTable("user_events", (string)null);
+                });
+
+            modelBuilder.Entity("Fargo.Core.Events.UserGroupEvent", b =>
+                {
+                    b.HasBaseType("Fargo.Core.Events.Event");
+
+                    b.PrimitiveCollection<string[]>("ChangedFields")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("changed_fields");
+
+                    b.Property<short>("UserGroupEventType")
+                        .HasColumnType("smallint")
+                        .HasColumnName("user_group_event_type");
+
+                    b.Property<Guid>("UserGroupGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_group_guid");
+
+                    b.HasIndex("UserGroupEventType")
+                        .HasDatabaseName("ix_user_group_events_user_group_event_type");
+
+                    b.HasIndex("UserGroupGuid")
+                        .HasDatabaseName("ix_user_group_events_user_group_guid");
+
+                    b.ToTable("user_group_events", (string)null);
                 });
 
             modelBuilder.Entity("Fargo.Application.Idempotency.IdempotencyRecord", b =>
@@ -2742,6 +3137,110 @@ namespace Fargo.Infrastructure.Migrations
                         .HasConstraintName("fk_item_events_item_event_types_item_event_type");
 
                     b.Navigation("Article");
+                });
+
+            modelBuilder.Entity("Fargo.Core.Events.PartitionEvent", b =>
+                {
+                    b.HasOne("Fargo.Core.Events.Event", null)
+                        .WithOne()
+                        .HasForeignKey("Fargo.Core.Events.PartitionEvent", "Guid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_partition_events_events_guid");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.PartitionEventType>", null)
+                        .WithMany()
+                        .HasForeignKey("PartitionEventType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_partition_events_partition_event_types_partition_event_type");
+
+                    b.HasOne("Fargo.Core.Entities.Partitions.Partition", "Partition")
+                        .WithMany()
+                        .HasForeignKey("PartitionGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_partition_events_partitions_partition_guid");
+
+                    b.Navigation("Partition");
+                });
+
+            modelBuilder.Entity("Fargo.Core.Events.ServiceAccountEvent", b =>
+                {
+                    b.HasOne("Fargo.Core.Events.Event", null)
+                        .WithOne()
+                        .HasForeignKey("Fargo.Core.Events.ServiceAccountEvent", "Guid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_service_account_events_events_guid");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.ServiceAccountEventType>", null)
+                        .WithMany()
+                        .HasForeignKey("ServiceAccountEventType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_service_account_events_service_account_event_types_service_");
+
+                    b.HasOne("Fargo.Core.Entities.Actors.Actor", "TargetActor")
+                        .WithMany()
+                        .HasForeignKey("ServiceAccountGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_service_account_events_actors_service_account_guid");
+
+                    b.Navigation("TargetActor");
+                });
+
+            modelBuilder.Entity("Fargo.Core.Events.UserEvent", b =>
+                {
+                    b.HasOne("Fargo.Core.Events.Event", null)
+                        .WithOne()
+                        .HasForeignKey("Fargo.Core.Events.UserEvent", "Guid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_events_events_guid");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.UserEventType>", null)
+                        .WithMany()
+                        .HasForeignKey("UserEventType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_events_user_event_types_user_event_type");
+
+                    b.HasOne("Fargo.Core.Entities.Actors.Actor", "TargetActor")
+                        .WithMany()
+                        .HasForeignKey("UserGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_events_actors_user_guid");
+
+                    b.Navigation("TargetActor");
+                });
+
+            modelBuilder.Entity("Fargo.Core.Events.UserGroupEvent", b =>
+                {
+                    b.HasOne("Fargo.Core.Events.Event", null)
+                        .WithOne()
+                        .HasForeignKey("Fargo.Core.Events.UserGroupEvent", "Guid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_group_events_events_guid");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.UserGroupEventType>", null)
+                        .WithMany()
+                        .HasForeignKey("UserGroupEventType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_group_events_user_group_event_types_user_group_event_t");
+
+                    b.HasOne("Fargo.Core.Entities.UserGroups.UserGroup", "UserGroup")
+                        .WithMany()
+                        .HasForeignKey("UserGroupGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_group_events_user_groups_user_group_guid");
+
+                    b.Navigation("UserGroup");
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.Actors.Users.User", b =>

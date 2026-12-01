@@ -7,9 +7,13 @@ using Fargo.Client.V1.Identity;
 using Fargo.Client.V1.ItemEvents;
 using Fargo.Client.V1.Items;
 using Fargo.Client.V1.Metadata;
+using Fargo.Client.V1.PartitionEvents;
 using Fargo.Client.V1.Partitions;
+using Fargo.Client.V1.ServiceAccountEvents;
 using Fargo.Client.V1.ServiceAccounts;
 using Fargo.Client.V1.SupplyOrders;
+using Fargo.Client.V1.UserEvents;
+using Fargo.Client.V1.UserGroupEvents;
 using Fargo.Client.V1.UserGroups;
 using Fargo.Client.V1.Users;
 using Microsoft.Kiota.Abstractions.Extensions;
@@ -61,10 +65,20 @@ namespace Fargo.Client.V1
         {
             get => new global::Fargo.Client.V1.Metadata.MetadataRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The partitionEvents property</summary>
+        public global::Fargo.Client.V1.PartitionEvents.PartitionEventsRequestBuilder PartitionEvents
+        {
+            get => new global::Fargo.Client.V1.PartitionEvents.PartitionEventsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The partitions property</summary>
         public global::Fargo.Client.V1.Partitions.PartitionsRequestBuilder Partitions
         {
             get => new global::Fargo.Client.V1.Partitions.PartitionsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The serviceAccountEvents property</summary>
+        public global::Fargo.Client.V1.ServiceAccountEvents.ServiceAccountEventsRequestBuilder ServiceAccountEvents
+        {
+            get => new global::Fargo.Client.V1.ServiceAccountEvents.ServiceAccountEventsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The serviceAccounts property</summary>
         public global::Fargo.Client.V1.ServiceAccounts.ServiceAccountsRequestBuilder ServiceAccounts
@@ -75,6 +89,16 @@ namespace Fargo.Client.V1
         public global::Fargo.Client.V1.SupplyOrders.SupplyOrdersRequestBuilder SupplyOrders
         {
             get => new global::Fargo.Client.V1.SupplyOrders.SupplyOrdersRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The userEvents property</summary>
+        public global::Fargo.Client.V1.UserEvents.UserEventsRequestBuilder UserEvents
+        {
+            get => new global::Fargo.Client.V1.UserEvents.UserEventsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The userGroupEvents property</summary>
+        public global::Fargo.Client.V1.UserGroupEvents.UserGroupEventsRequestBuilder UserGroupEvents
+        {
+            get => new global::Fargo.Client.V1.UserGroupEvents.UserGroupEventsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The userGroups property</summary>
         public global::Fargo.Client.V1.UserGroups.UserGroupsRequestBuilder UserGroups

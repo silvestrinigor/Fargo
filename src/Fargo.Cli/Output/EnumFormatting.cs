@@ -109,6 +109,60 @@ public enum ArticleEventType
 }
 
 /// <summary>
+/// Mirrors the server's UserEventType enum.
+/// </summary>
+public enum UserEventType
+{
+    Created = 1,
+    Edited = 2,
+    Activated = 3,
+    Deactivated = 4,
+    PermissionsChanged = 5,
+    UserGroupsChanged = 6,
+    PartitionsChanged = 7,
+    PasswordReset = 8,
+    PasswordExpirationChanged = 9,
+}
+
+/// <summary>
+/// Mirrors the server's UserGroupEventType enum.
+/// </summary>
+public enum UserGroupEventType
+{
+    Created = 1,
+    Edited = 2,
+    Activated = 3,
+    Deactivated = 4,
+    PermissionsChanged = 5,
+    PartitionsChanged = 6,
+    ParentChanged = 7,
+}
+
+/// <summary>
+/// Mirrors the server's ServiceAccountEventType enum.
+/// </summary>
+public enum ServiceAccountEventType
+{
+    Created = 1,
+    Edited = 2,
+    Activated = 3,
+    Deactivated = 4,
+    PermissionsChanged = 5,
+    PartitionsChanged = 6,
+    SecretRotated = 7,
+}
+
+/// <summary>
+/// Mirrors the server's PartitionEventType enum.
+/// </summary>
+public enum PartitionEventType
+{
+    Created = 1,
+    Edited = 2,
+    ParentChanged = 3,
+}
+
+/// <summary>
 /// Mirrors the server's EntityType enum.
 /// </summary>
 public enum EntityType
@@ -174,6 +228,15 @@ public enum ActionType
     ChangeItemPartitions = 45,
     ActivateArticle = 46,
     ReadArticleEvents = 47,
+    ReadArticle = 48,
+    ReadItem = 49,
+    ReadUser = 50,
+    ReadUserGroup = 51,
+    ReadPartition = 52,
+    ReadUserEvents = 53,
+    ReadUserGroupEvents = 54,
+    ReadServiceAccountEvents = 55,
+    ReadPartitionEvents = 56,
 }
 
 /// <summary>

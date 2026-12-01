@@ -999,6 +999,294 @@
         }
       }
     },
+    "/v1/user-events": {
+      "get": {
+        "tags": [
+          "UserEvents"
+        ],
+        "summary": "Gets user events",
+        "description": "Retrieves a paginated list of user events (created, edited, activated, deactivated, permissions changed, user groups changed, partitions changed, password reset, password expiration changed) of every user the caller can access, optionally filtered by user, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, usereventtype or userguid, prefixed with - for descending. User events belong to their user and are deleted with it, so there is no deletion event. Requires the ReadUserEvents permission.",
+        "operationId": "GetUserEvents",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "userGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "eventType",
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "actorGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "periodStart",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "periodEnd",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PagedResultOfUserEventDto"
+            }
+          }
+        }
+      }
+    },
+    "/v1/user-group-events": {
+      "get": {
+        "tags": [
+          "UserGroupEvents"
+        ],
+        "summary": "Gets user group events",
+        "description": "Retrieves a paginated list of user group events (created, edited, activated, deactivated, permissions changed, partitions changed, parent changed) of every user group the caller can access, optionally filtered by user group, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, usergroupeventtype or usergroupguid, prefixed with - for descending. User group events belong to their user group and are deleted with it, so there is no deletion event. Requires the ReadUserGroupEvents permission.",
+        "operationId": "GetUserGroupEvents",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "userGroupGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "eventType",
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "actorGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "periodStart",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "periodEnd",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PagedResultOfUserGroupEventDto"
+            }
+          }
+        }
+      }
+    },
+    "/v1/service-account-events": {
+      "get": {
+        "tags": [
+          "ServiceAccountEvents"
+        ],
+        "summary": "Gets service account events",
+        "description": "Retrieves a paginated list of service account events (created, edited, activated, deactivated, permissions changed, partitions changed, secret rotated) of every service account the caller can access, optionally filtered by service account, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, serviceaccounteventtype or serviceaccountguid, prefixed with - for descending. Service account events belong to their service account and are deleted with it, so there is no deletion event. Requires the ReadServiceAccountEvents permission.",
+        "operationId": "GetServiceAccountEvents",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "serviceAccountGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "eventType",
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "actorGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "periodStart",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "periodEnd",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PagedResultOfServiceAccountEventDto"
+            }
+          }
+        }
+      }
+    },
+    "/v1/partition-events": {
+      "get": {
+        "tags": [
+          "PartitionEvents"
+        ],
+        "summary": "Gets partition events",
+        "description": "Retrieves a paginated list of partition events (created, edited, parent changed) of every partition the caller can access, optionally filtered by partition, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, partitioneventtype or partitionguid, prefixed with - for descending. Partition events belong to their partition and are deleted with it, so there is no deletion event. Requires the ReadPartitionEvents permission.",
+        "operationId": "GetPartitionEvents",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "partitionGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "eventType",
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "actorGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "periodStart",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "periodEnd",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PagedResultOfPartitionEventDto"
+            }
+          }
+        }
+      }
+    },
     "/v1/users/{userGuid}": {
       "get": {
         "tags": [
@@ -2538,6 +2826,102 @@
         "summary": "Gets the article event types",
         "description": "Gets the article event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
         "operationId": "GetArticleEventTypes",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CatalogEntryDto"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metadata/user-event-types": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the user event types",
+        "description": "Gets the user event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetUserEventTypes",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CatalogEntryDto"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metadata/user-group-event-types": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the user group event types",
+        "description": "Gets the user group event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetUserGroupEventTypes",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CatalogEntryDto"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metadata/service-account-event-types": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the service account event types",
+        "description": "Gets the service account event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetServiceAccountEventTypes",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CatalogEntryDto"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metadata/partition-event-types": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the partition event types",
+        "description": "Gets the partition event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetPartitionEventTypes",
         "produces": [
           "application/json"
         ],
@@ -4556,6 +4940,54 @@
         }
       }
     },
+    "PagedResultOfPartitionEventDto": {
+      "type": "object",
+      "required": [
+        "items",
+        "totalCount",
+        "page",
+        "limit"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PartitionEventDto"
+          }
+        },
+        "totalCount": {
+          "description": "Matches across all pages, ignoring pagination.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "page": {
+          "description": "1-based.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "limit": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "totalPages": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "hasNextPage": {
+          "type": "boolean"
+        },
+        "hasPreviousPage": {
+          "type": "boolean"
+        }
+      }
+    },
     "PagedResultOfServiceAccountDto": {
       "type": "object",
       "required": [
@@ -4569,6 +5001,54 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/ServiceAccountDto"
+          }
+        },
+        "totalCount": {
+          "description": "Matches across all pages, ignoring pagination.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "page": {
+          "description": "1-based.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "limit": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "totalPages": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "hasNextPage": {
+          "type": "boolean"
+        },
+        "hasPreviousPage": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PagedResultOfServiceAccountEventDto": {
+      "type": "object",
+      "required": [
+        "items",
+        "totalCount",
+        "page",
+        "limit"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ServiceAccountEventDto"
           }
         },
         "totalCount": {
@@ -4700,6 +5180,54 @@
         }
       }
     },
+    "PagedResultOfUserEventDto": {
+      "type": "object",
+      "required": [
+        "items",
+        "totalCount",
+        "page",
+        "limit"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserEventDto"
+          }
+        },
+        "totalCount": {
+          "description": "Matches across all pages, ignoring pagination.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "page": {
+          "description": "1-based.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "limit": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "totalPages": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "hasNextPage": {
+          "type": "boolean"
+        },
+        "hasPreviousPage": {
+          "type": "boolean"
+        }
+      }
+    },
     "PagedResultOfUserGroupDto": {
       "type": "object",
       "required": [
@@ -4713,6 +5241,54 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/UserGroupDto"
+          }
+        },
+        "totalCount": {
+          "description": "Matches across all pages, ignoring pagination.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "page": {
+          "description": "1-based.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "limit": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "totalPages": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "hasNextPage": {
+          "type": "boolean"
+        },
+        "hasPreviousPage": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PagedResultOfUserGroupEventDto": {
+      "type": "object",
+      "required": [
+        "items",
+        "totalCount",
+        "page",
+        "limit"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserGroupEventDto"
           }
         },
         "totalCount": {
@@ -4822,6 +5398,49 @@
           "x-nullable": true
         }
       }
+    },
+    "PartitionEventDto": {
+      "type": "object",
+      "required": [
+        "guid",
+        "partitionGuid",
+        "actorGuid",
+        "eventType",
+        "occurredAt",
+        "changedFields"
+      ],
+      "properties": {
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "partitionGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actorGuid": {
+          "type": "string",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "format": "uuid"
+        },
+        "eventType": {
+          "$ref": "#/definitions/PartitionEventType"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "changedFields": {
+          "type": "array",
+          "description": "For an edit, the names of the fields that changed, never their values. Empty for every other type.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "PartitionEventType": {
+      "type": "integer"
     },
     "PartitionMembershipsChangeDto": {
       "type": "object",
@@ -5067,6 +5686,49 @@
           }
         }
       }
+    },
+    "ServiceAccountEventDto": {
+      "type": "object",
+      "required": [
+        "guid",
+        "serviceAccountGuid",
+        "actorGuid",
+        "eventType",
+        "occurredAt",
+        "changedFields"
+      ],
+      "properties": {
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "serviceAccountGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actorGuid": {
+          "type": "string",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "format": "uuid"
+        },
+        "eventType": {
+          "$ref": "#/definitions/ServiceAccountEventType"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "changedFields": {
+          "type": "array",
+          "description": "For an edit, the names of the fields that changed, never their values. Empty for every other type.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ServiceAccountEventType": {
+      "type": "integer"
     },
     "ServiceAccountUpdateDto": {
       "type": "object",
@@ -5514,6 +6176,49 @@
         }
       }
     },
+    "UserEventDto": {
+      "type": "object",
+      "required": [
+        "guid",
+        "userGuid",
+        "actorGuid",
+        "eventType",
+        "occurredAt",
+        "changedFields"
+      ],
+      "properties": {
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "userGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actorGuid": {
+          "type": "string",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "format": "uuid"
+        },
+        "eventType": {
+          "$ref": "#/definitions/UserEventType"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "changedFields": {
+          "type": "array",
+          "description": "For an edit, the names of the fields that changed, never their values. Empty for every other type.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "UserEventType": {
+      "type": "integer"
+    },
     "UserGroupCreateDto": {
       "type": "object",
       "required": [
@@ -5618,6 +6323,49 @@
         }
       }
     },
+    "UserGroupEventDto": {
+      "type": "object",
+      "required": [
+        "guid",
+        "userGroupGuid",
+        "actorGuid",
+        "eventType",
+        "occurredAt",
+        "changedFields"
+      ],
+      "properties": {
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "userGroupGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actorGuid": {
+          "type": "string",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "format": "uuid"
+        },
+        "eventType": {
+          "$ref": "#/definitions/UserGroupEventType"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "changedFields": {
+          "type": "array",
+          "description": "For an edit, the names of the fields that changed, never their values. Empty for every other type.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "UserGroupEventType": {
+      "type": "integer"
+    },
     "UserGroupsChangeDto": {
       "type": "object",
       "description": "Request body of the dedicated user-group membership endpoint. At least one group must be given,\r\nand none may be in both lists.",
@@ -5693,6 +6441,18 @@
     },
     {
       "name": "ArticleEvents"
+    },
+    {
+      "name": "UserEvents"
+    },
+    {
+      "name": "UserGroupEvents"
+    },
+    {
+      "name": "ServiceAccountEvents"
+    },
+    {
+      "name": "PartitionEvents"
     },
     {
       "name": "Users"

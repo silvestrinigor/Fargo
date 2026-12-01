@@ -1,3 +1,4 @@
+using Fargo.Core.Events;
 using Fargo.Application.Commands.UserGroups;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -13,6 +14,7 @@ namespace Fargo.Application.Tests.UserGroups;
 
 public class UserGroupParentCommandHandlerTests
 {
+    private readonly IUserGroupEventRepository userGroupEventRepository = Substitute.For<IUserGroupEventRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IUserGroupRepository userGroupRepository = Substitute.For<IUserGroupRepository>();
     private readonly TestCurrentActor currentActor = new();
@@ -22,10 +24,14 @@ public class UserGroupParentCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             new UserGroupService(userGroupRepository),
             userGroupRepository,
-            currentActor);
+            currentActor,
+            userGroupEventRepository,
+            TimeProvider.System);
 
     private UserGroupRemoveParentCommandHandler CreateRemoveHandler()
-        => new(ActorTestFactory.Resolver(userRepository), userGroupRepository, currentActor);
+        => new(ActorTestFactory.Resolver(userRepository), userGroupRepository, currentActor,
+            userGroupEventRepository,
+            TimeProvider.System);
 
     private static UserGroup NewGroup(string name, params ActionType[] permissions)
     {

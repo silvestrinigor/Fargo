@@ -171,11 +171,11 @@ internal sealed class LargeTreeScenario(
         // A rotating catalogue of permission bundles so groups differ meaningfully.
         int[][] bundles =
         [
-            [ActionTypes.CreateArticle, ActionTypes.EditArticle, ActionTypes.CreateItem, ActionTypes.EditItem],
-            [ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.DeleteItem],
-            [ActionTypes.CreateArticle, ActionTypes.DeleteArticle],
+            [ActionTypes.ReadArticle, ActionTypes.ReadItem, ActionTypes.CreateArticle, ActionTypes.EditArticle, ActionTypes.CreateItem, ActionTypes.EditItem],
+            [ActionTypes.ReadItem, ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.DeleteItem],
+            [ActionTypes.ReadArticle, ActionTypes.CreateArticle, ActionTypes.DeleteArticle],
             [ActionTypes.ReadAuditLogs, ActionTypes.ReadItemEvents],
-            [ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.ReadItemEvents],
+            [ActionTypes.ReadItem, ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.ReadItemEvents],
         ];
 
         // Scope each group to a leaf-ish partition so access tests have real reach.

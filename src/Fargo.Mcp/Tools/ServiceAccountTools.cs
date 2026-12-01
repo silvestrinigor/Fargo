@@ -212,4 +212,73 @@ public static class ServiceAccountTools
 
         return $"Service account '{serviceAccountGuid}' deleted.";
     }
+
+    [McpServerTool(Name = "fargo_service_account_events_list")]
+    [Description("List service account events: the history of what happened to service accounts (created, edited, activated, deactivated, permissions changed, partitions changed, secret rotated), optionally filtered by service account, event type, actor, and time period. An edit lists the names of the changed fields, never their values. Each event carries the GUID of the actor that caused it (the system actor when no user or service account did). The events belong to their service account and are deleted with it, so there is no deletion event. Requires the ReadServiceAccountEvents permission; only events of service accounts accessible to the caller are returned.")]
+    public static async Task<ListResult<ServiceAccountEventSummary>> ListServiceAccountEventsAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("Only return events of this service account GUID.")] Guid? serviceAccountGuid = null,
+        [Description("Only return events of this type id (see fargo_metadata_get, catalog 'service-account-event-types').")] int? eventType = null,
+        [Description("Only return events caused by this actor GUID. Events keep the actor GUID after the actor is deleted.")] Guid? actorGuid = null,
+        [Description("Only return events that occurred at or after this instant (ISO 8601 UTC).")] DateTimeOffset? periodStart = null,
+        [Description("Only return events that occurred at or before this instant (ISO 8601 UTC).")] DateTimeOffset? periodEnd = null,
+        [Description("Page number to retrieve, starting at 1.")] int? page = null,
+        [Description("Maximum number of events to return per page.")] int? limit = null,
+        [Description("Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, serviceaccounteventtype, serviceaccountguid. Default: occurredat.")] string? sort = null,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var result = await client.V1.ServiceAccountEvents.GetAsync(request =>
+        {
+            if (serviceAccountGuid.HasValue)
+            {
+                request.QueryParameters.ServiceAccountGuid = serviceAccountGuid.Value;
+            }
+
+            if (eventType.HasValue)
+            {
+                request.QueryParameters.EventType = eventType.Value;
+            }
+
+            if (actorGuid.HasValue)
+            {
+                request.QueryParameters.ActorGuid = actorGuid.Value;
+            }
+
+            if (periodStart.HasValue)
+            {
+                request.QueryParameters.PeriodStart = periodStart.Value;
+            }
+
+            if (periodEnd.HasValue)
+            {
+                request.QueryParameters.PeriodEnd = periodEnd.Value;
+            }
+
+            if (page.HasValue)
+            {
+                request.QueryParameters.Page = page.Value;
+            }
+
+            if (limit.HasValue)
+            {
+                request.QueryParameters.Limit = limit.Value;
+            }
+
+            if (!string.IsNullOrWhiteSpace(sort))
+            {
+                request.QueryParameters.Sort = sort;
+            }
+        }, cancellationToken);
+
+        return ListResult<ServiceAccountEventSummary>.From(
+            result?.Items?.Select(e => e.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
+    }
 }

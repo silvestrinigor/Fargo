@@ -6,6 +6,7 @@ using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.ServiceAccounts;
 
@@ -15,7 +16,9 @@ public sealed class ServiceAccountSetPartitionsCommandHandler(
     ActorResolver actorService,
     IServiceAccountRepository serviceAccountRepository,
     IPartitionRepository partitionRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IServiceAccountEventRepository serviceAccountEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<ServiceAccountSetPartitionsCommand>
 {
     public async Task HandleAsync(
@@ -42,5 +45,7 @@ public sealed class ServiceAccountSetPartitionsCommandHandler(
             account.Actor.AddPartitionAccess,
             account.Actor.RemovePartitionAccess,
             cancellationToken);
+
+        serviceAccountEventRepository.Add(ServiceAccountEvent.NewPartitionsChangedEvent(account.Actor, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

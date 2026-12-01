@@ -1,3 +1,4 @@
+using Fargo.Core.Entities.Actors;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Dtos.Items;
 using Fargo.Application.Persistence.Repositories;
@@ -26,7 +27,7 @@ public class ItemLocationQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenAtIsNull_ShouldQueryCurrentLocationAndReturnChain()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadItem]);
         var itemGuid = Guid.NewGuid();
         IReadOnlyCollection<ItemDto> chain = [SampleItem(), SampleItem()];
         itemRepository
@@ -46,7 +47,7 @@ public class ItemLocationQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenAtIsProvided_ShouldQueryHistoricalLocationAndReturnChain()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadItem]);
         var itemGuid = Guid.NewGuid();
         var at = DateTimeOffset.UtcNow.AddDays(-1);
         IReadOnlyCollection<ItemDto> chain = [SampleItem()];
@@ -75,7 +76,7 @@ public class ItemLocationQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenNoLocationFound_ShouldReturnEmptyCollection()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadItem]);
         var itemGuid = Guid.NewGuid();
         IReadOnlyCollection<ItemDto> empty = [];
         itemRepository

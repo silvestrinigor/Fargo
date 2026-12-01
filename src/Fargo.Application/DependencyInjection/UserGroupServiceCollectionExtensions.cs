@@ -20,6 +20,7 @@ public static class UserGroupServiceCollectionExtensions
         .AddFargoCommandHandler<UserGroupRemoveParentCommand, UserGroupRemoveParentCommandHandler>()
         .AddFargoCommandHandler<UserGroupDeleteCommand, UserGroupDeleteCommandHandler>()
         .AddFargoQueryHandler<UserGroupSingleQuery, UserGroupDto?, UserGroupSingleQueryHandler>()
-        .AddFargoQueryHandler<UserGroupsQuery, PagedResult<UserGroupDto>, UserGroupsQueryHandler>();
+        .AddFargoQueryHandler<UserGroupsQuery, PagedResult<UserGroupDto>, UserGroupsQueryHandler>()
+        .AddFargoQueryHandler<UserGroupEventsQuery, PagedResult<UserGroupEventDto>, UserGroupEventsQueryHandler>();
     }
 }

@@ -1,3 +1,4 @@
+using Fargo.Core.Events;
 using Fargo.Application.Commands.Users;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -14,6 +15,7 @@ namespace Fargo.Application.Tests.Users;
 
 public class UserSetUserGroupsCommandHandlerTests
 {
+    private readonly IUserEventRepository userEventRepository = Substitute.For<IUserEventRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IUserGroupRepository userGroupRepository = Substitute.For<IUserGroupRepository>();
     private readonly TestCurrentActor currentActor = new();
@@ -23,7 +25,9 @@ public class UserSetUserGroupsCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             userRepository,
             userGroupRepository,
-            currentActor);
+            currentActor,
+            userEventRepository,
+            TimeProvider.System);
 
     private static User NewTarget()
         => Actor.NewUser(new Nameid("target")).User!;

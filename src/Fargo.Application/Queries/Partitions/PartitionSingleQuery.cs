@@ -23,6 +23,8 @@ public sealed class PartitionSingleQueryHandler(
 
         ActorNotFoundFargoApplicationException.ThrowIfNull(actor, currentActor.Guid, currentActor.ActorType);
 
+        actor.ThrowIfPermissionDenied(ActionType.ReadPartition);
+
         var partition = await partitionRepository.GetInfoByGuid(
             query.PartitionGuid,
             childOfAnyOfThesePartitions: actor.PartitionAccessGuids,
