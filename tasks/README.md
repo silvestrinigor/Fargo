@@ -56,7 +56,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 20 | outbox-parity-with-events | outbox_events_should_be_similar_to_the_entity_events | Done. |
 | 21 | actor-in-outbox-messages | add_actor_guid_information_in_outbox_messages | Done. |
 | **Phase 6: units and capacity** | | | |
-| 22 | defined-unit-types | defined_mass_unit_types, defined_length_unit_types | Valid. Must come before capacity math. |
+| 22 | defined-unit-types | defined_mass_unit_types, defined_length_unit_types | Valid. Decided: unit abbreviations as strings in the API, enum numbers only in the database. |
 | 23 | article-unit-relative-value | article_unit_relative_value | Done. |
 | 24 | container-max-mass-enforcement | (new, from FEATURE-GAPS quick wins) | Done. Opt-in per request (`enforceMaxMass`). |
 | 25 | container-usage-information | container_usage_information | Valid. Simplify the task table. |

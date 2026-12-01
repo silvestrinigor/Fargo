@@ -12,43 +12,83 @@ Do it before any capacity math (plans 24 to 27).
 - Request and database depend on UnitsNet shapes. The task wants a defined list, two columns, no UnitsNet in the
   request or database, UnitsNet still usable in code.
 
+## Decision: units are strings in the API, numbers only in the database
+
+Decided: the API keeps sending and receiving unit **abbreviations as strings**, in requests and in responses, as it
+does today:
+
+```json
+{ "mass": { "value": 2.5, "unit": "kg" } }
+```
+
+The numeric enum is used only in the database (the `<name>_unit smallint` column and its lookup table) and in code. It
+does not appear in any request or response, CLI output or MCP result for now. What changes for clients is that only the
+defined units are accepted, and responses always use the one canonical abbreviation of each unit.
+
 ## Design
 
-- Enums owned by Fargo: `MassUnit { Milligram=1, Gram=2, Kilogram=3, Tonne=4, Ounce=5, Pound=6 }` and
-  `LengthUnit { Millimeter=1, Centimeter=2, Meter=3, Inch=4, Foot=5 }`. Keep the list short, since enum values are
-  append-only (confirm the units you need before merging). Lookup tables `unit_mass_types` and `unit_length_types` through `EnumLookup`, as the task
-  names them. Expose with `MetadataCatalog.MassUnitTypes` / `LengthUnitTypes` (`GET /metadata/...`).
+- Enums owned by Fargo, each member with one canonical abbreviation:
+
+  | `MassUnit` | Abbreviation | `LengthUnit` | Abbreviation |
+  | --- | --- | --- | --- |
+  | `Milligram = 1` | `mg` | `Millimeter = 1` | `mm` |
+  | `Gram = 2` | `g` | `Centimeter = 2` | `cm` |
+  | `Kilogram = 3` | `kg` | `Meter = 3` | `m` |
+  | `Tonne = 4` | `t` | `Inch = 4` | `in` |
+  | `Ounce = 5` | `oz` | `Foot = 5` | `ft` |
+  | `Pound = 6` | `lb` | | |
+
+  Enum values are append-only, so keep the list short and confirm it before merging. The abbreviation map lives in
+  Core next to the enums (`MassUnits.Abbreviation(unit)` / `MassUnits.TryParse("kg", out unit)`), so the API, the
+  CLI, the MCP and the migration all use the same table.
+- Parsing: exact abbreviations from the table, case-insensitive (`KG` is accepted, `kg` is written back). Anything else,
+  including other UnitsNet abbreviations such as `µg` or `st`, is rejected with 400 and a message listing the allowed
+  units. No numeric unit is accepted in JSON.
+- Lookup tables `unit_mass_types` and `unit_length_types` through `EnumLookup`, as the task names them. Their `name`
+  column holds the enum name; add an `abbreviation` column so the database can be read without the code.
+- Metadata: `GET /metadata/mass-units` and `GET /metadata/length-units` list the allowed units for clients. Because the
+  API speaks abbreviations, these entries must show the abbreviation (for example `{ "id": 3, "name": "Kilogram",
+  "abbreviation": "kg" }`), not only the id; add the field to the catalog entry only for these two catalogs, or give
+  them their own small DTO.
 - Value objects in Core: `MassQuantity(double Value, MassUnit Unit)` and `LengthQuantity(...)` with `ToUnitsNet()`
-  and `FromUnitsNet()` helpers (`Fargo.Core` may keep the UnitsNet reference). Domain logic (density, volume) converts
-  to UnitsNet internally. Validation: finite, > 0 where required, unit defined (`Enum.IsDefined`).
+  and `FromUnitsNet()` helpers (`Fargo.Core` may keep the UnitsNet reference). Domain logic (density, volume, plan 24's
+  mass sums) converts to UnitsNet internally. Validation: finite, > 0 where required, unit defined (`Enum.IsDefined`).
 - Database: replace each jsonb column with two columns, `<name>_value double precision` and `<name>_unit smallint`
-  FK to the lookup table. Affected columns: article mass, three dimension axes, container max mass. Also
-  consider `ArticleKitComponent`/supply order quantities: those are `Scalar`, not units, leave them.
+  FK to the lookup table. Affected columns: article mass, three dimension axes, container max mass. `Scalar`
+  quantities (kit components, supply order lines) have no unit and stay as they are.
 - Base-unit column for queries: add generated columns `mass_in_grams` and `length_in_millimeters`
-  (`GENERATED ALWAYS AS (value * factor(unit)) STORED`, factor via a `CASE`). Plan 25 relies on `mass_in_grams`.
-  Index it only if plan 25 needs it.
+  (`GENERATED ALWAYS AS (value * factor(unit)) STORED`, factor via a `CASE`). Plan 25 relies on `mass_in_grams`, and
+  plan 24's in-memory sum can move to SQL with it. Index it only if plan 25 needs it.
 
 ## Steps
 
-1. Core: enums, quantity value objects, adapt `Article.SetMass`, `ArticleDimension.SetDimensions`,
-   `ArticleContainer.SetMaxMass`. Keep behavior (reject zero/negative).
-2. Application: DTOs and commands use `MassQuantity`/`LengthQuantity` records:
-   `{ "value": 2.5, "unit": 3 }` (numeric enum, like other enums in the API, or string names; follow the existing
-   enum JSON convention and check `FargoOpenApiSchemaTransformers`). Remove the UnitsNet JSON converters from the API.
-3. Infrastructure: new value converters/owned types (`OwnedNavigation` with `ComplexProperty`, EF 8+), delete the two
-   JSON converters, migration with data copy:
-   parse the old jsonb, map the abbreviation to the new enum (`g`, `kg`, `mg`, `t`, `oz`, `lb`, `mm`, `cm`, `m`, `in`, `ft`),
-   fail the migration loudly on an unknown abbreviation after listing it. Back up first.
-4. Clients: regenerate; CLI options like `--mass 2.5kg` keep working through a parser to `MassQuantity`; the CLI/MCP
-   help lists the allowed units from the catalog.
-5. Docs: `docs/concepts/articles-and-items.md`, REST reference (`unit` becomes an enum), CLI reference.
+1. Core: enums, the abbreviation table with `TryParse`/`Abbreviation`, quantity value objects; adapt
+   `Article.SetMetrics`, `ArticleDimension`, `ArticleContainer.SetMaxMass`. Keep behavior (reject zero/negative).
+2. API: rewrite `Fargo.Api/JsonConverters/MassJsonConverter` and `LengthJsonConverter` to read and write
+   `MassQuantity`/`LengthQuantity` through the abbreviation table instead of `UnitParser`. The wire shape stays
+   `{ "value": number, "unit": string }`. `DensityJsonConverter` writes a mass per volume: check which units it uses and
+   keep it consistent (string abbreviations). In OpenAPI, describe `unit` as a string with an `enum` of the allowed
+   abbreviations (`FargoOpenApiSchemaTransformers`), so Kiota clients and the reference show the list.
+3. Infrastructure: value converters or complex properties (EF 8+) for the two columns; delete the two jsonb value
+   converters in `Persistence/ValueConverters`; migration with data copy: parse the old jsonb, map the abbreviation to
+   the new enum with the same table (plus the UnitsNet spellings found in the data, such as `kgs` if any), and fail the
+   migration loudly on an unknown abbreviation after listing the offending rows. Back up first.
+4. Clients: regenerate. Kiota keeps `unit` a string, so the CLI keeps `--mass 2.5kg` style input and prints
+   `2.5 kg`; it validates against the same list and the help shows it (from `fargo metadata mass-units`). MCP tools
+   keep taking and returning `unit` as a string and list the allowed values in their descriptions.
+5. Docs: `docs/concepts/articles-and-items.md` (the allowed units and that responses use the canonical abbreviation),
+   REST reference, CLI reference.
 
 ## Tests
 
-- Round trip every unit; unknown or zero rejected; conversion factors equal UnitsNet for each pair.
-- Migration test with rows in each legacy unit.
-- JSON contract test for requests.
+- Round trip every unit through JSON: the request abbreviation (any case) comes back canonical.
+- Unknown units, numeric units, zero and negative values are rejected with 400.
+- Conversion factors equal UnitsNet for each pair.
+- The stored row has the numeric unit; no response contains a number for `unit`.
+- Migration test with rows in each legacy unit, and one with an unknown unit that fails.
+- JSON contract test for requests and responses.
 
 ## Depends on
 
-Nothing, but it is a breaking API change. Blocks plans 24, 25, 26, 27.
+Nothing. The wire shape does not change, but it is still a breaking change for callers that send units outside the
+list. Blocks plans 25, 26, 27, and lets plan 24 sum masses in SQL.
