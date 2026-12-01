@@ -92,3 +92,21 @@ defined units are accepted, and responses always use the one canonical abbreviat
 
 Nothing. The wire shape does not change, but it is still a breaking change for callers that send units outside the
 list. Blocks plans 25, 26, 27, and lets plan 24 sum masses in SQL.
+
+## Outcome
+
+Done, with the API keeping unit abbreviations as strings. Differences from the design above:
+
+- The enums are `MassUnitType` and `LengthUnitType` (`Fargo.Core.Units`), to avoid clashing with UnitsNet's
+  `MassUnit`/`LengthUnit`. The table is `MeasurementUnits`.
+- No `MassQuantity`/`LengthQuantity` value objects: the domain keeps exposing UnitsNet `Mass`/`Length`, backed by
+  private value and unit fields that EF maps to the two columns. Setting a unit outside the table throws, so only the
+  defined units can be stored. This kept every command, DTO and calculation unchanged.
+- The lookup tables have no `abbreviation` column (`EnumLookup` holds id and name only); the abbreviation lives in
+  `MeasurementUnits`.
+- `GET /v1/metadata/mass-units` and `/length-units` return `{ abbreviation, name }` with no number, since the API
+  never uses the numbers. CLI and MCP list the units in their help text; they do not call the catalog.
+- OpenAPI describes the allowed units in the `unit` description rather than an `enum`: with `enum` Kiota generated
+  one enum type per property, so clients would no longer send a string.
+- Plan 24's contents mass now reads the generated `mass_in_grams` column.
+- Not verified: `DefinedMeasurementUnitsMigrationTests` needs Postgres.

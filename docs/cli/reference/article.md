@@ -371,15 +371,15 @@ Options:
   --shelf-life <shelf-life>                  Optional shelf life (e.g. an ISO-8601 duration like 'P30D').
   --unit-value-score <unit-value-score>      Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion you choose), not a priority.
   --color <color>                            Optional color of the article (e.g. a hex code like '#FF0000').
-  --mass <mass>                              Optional mass as value+unit, e.g. '2.5kg'.
-  --length-x <length-x>                      Optional dimension along X as value+unit, e.g. '10cm'.
-  --length-y <length-y>                      Optional dimension along Y as value+unit, e.g. '5cm'.
-  --length-z <length-z>                      Optional dimension along Z as value+unit, e.g. '2cm'.
+  --mass <mass>                              Optional mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case).
+  --length-x <length-x>                      Optional dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case).
+  --length-y <length-y>                      Optional dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case).
+  --length-z <length-z>                      Optional dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case).
   --variation-from <variation-from>          GUID of the source article this variation is created from. Implies the article is a variation.
   --pack-from <pack-from>                    GUID of the source article this pack is composed of. Implies the article is a pack.
   --pack-quantity <pack-quantity>            Quantity of the source article contained in the pack. Implies the article is a pack.
   --is-container                             Create the article as a container.
-  --container-max-mass <container-max-mass>  Maximum mass the container can hold, as value+unit, e.g. '25kg'. Implies the article is a container.
+  --container-max-mass <container-max-mass>  Maximum mass the container can hold, as value+unit, e.g. '25kg'. Units: mg, g, kg, t, oz, lb (any case). Implies the article is a container.
   --allowed-article <allowed-article>        Article allowed inside the container as '<article-guid>' or '<article-guid>:<max-quantity>'. Repeat the option for multiple allowed articles. When one or more are given, only those articles may be inserted into the container. The maximum quantity is optional and may only be set for an entity-tracked article. Implies the article is a container.
   --barcode-ean13 <barcode-ean13>            Optional EAN-13 barcode to assign to the article.
   --tracking-mode <tracking-mode>            How the article's stock is tracked: 'entity' (each unit is an individual item; the default) or 'event' (aggregate quantities recorded as movement events). Container articles are always entity-tracked.
@@ -422,11 +422,11 @@ Options:
   --remove-shelf-life                    Clear the existing shelf life. Takes precedence over --shelf-life.
   --unit-value-score <unit-value-score>  New relative value of one unit, from 1 to 10. Leaves the existing value unchanged when omitted.
   --remove-unit-value-score              Clear the existing unit value score. Takes precedence over --unit-value-score.
-  --mass <mass>                          New mass as value+unit, e.g. '2.5kg'. Leaves the existing value unchanged when omitted.
+  --mass <mass>                          New mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case). Leaves the existing value unchanged when omitted.
   --remove-mass                          Clear the existing mass. Takes precedence over --mass.
-  --length-x <length-x>                  New dimension along X as value+unit, e.g. '10cm'.
-  --length-y <length-y>                  New dimension along Y as value+unit, e.g. '5cm'.
-  --length-z <length-z>                  New dimension along Z as value+unit, e.g. '2cm'.
+  --length-x <length-x>                  New dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case).
+  --length-y <length-y>                  New dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case).
+  --length-z <length-z>                  New dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case).
   --remove-length-x                      Clear the existing X dimension. Takes precedence over --length-x.
   --remove-length-y                      Clear the existing Y dimension. Takes precedence over --length-y.
   --remove-length-z                      Clear the existing Z dimension. Takes precedence over --length-z.
@@ -467,11 +467,11 @@ Options:
   --remove-shelf-life                    Clear the existing shelf life. Takes precedence over --shelf-life.
   --unit-value-score <unit-value-score>  New relative value of one unit, from 1 to 10. Leaves the existing value unchanged when omitted.
   --remove-unit-value-score              Clear the existing unit value score. Takes precedence over --unit-value-score.
-  --mass <mass>                          New mass as value+unit, e.g. '2.5kg'. Leaves the existing value unchanged when omitted.
+  --mass <mass>                          New mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case). Leaves the existing value unchanged when omitted.
   --remove-mass                          Clear the existing mass. Takes precedence over --mass.
-  --length-x <length-x>                  New dimension along X as value+unit, e.g. '10cm'.
-  --length-y <length-y>                  New dimension along Y as value+unit, e.g. '5cm'.
-  --length-z <length-z>                  New dimension along Z as value+unit, e.g. '2cm'.
+  --length-x <length-x>                  New dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case).
+  --length-y <length-y>                  New dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case).
+  --length-z <length-z>                  New dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case).
   --remove-length-x                      Clear the existing X dimension. Takes precedence over --length-x.
   --remove-length-y                      Clear the existing Y dimension. Takes precedence over --length-y.
   --remove-length-z                      Clear the existing Z dimension. Takes precedence over --length-z.

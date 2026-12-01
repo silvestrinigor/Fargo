@@ -10,6 +10,30 @@ that product. It carries attributes such as a name and description, optional
 barcodes, physical dimensions, mass, color, shelf life, and an optional unit value score. An article does not
 represent anything physical on a shelf — it is the template.
 
+### Mass and dimensions
+
+An article's mass, its three dimensions and a container's maximum mass are each a
+number with a unit:
+
+```json
+{ "mass": { "value": 2.5, "unit": "kg" } }
+```
+
+Only these units are accepted, as their abbreviation, in any case:
+
+| Mass | | Length | |
+| --- | --- | --- | --- |
+| `mg` | milligram | `mm` | millimeter |
+| `g` | gram | `cm` | centimeter |
+| `kg` | kilogram | `m` | meter |
+| `t` | tonne | `in` | inch |
+| `oz` | ounce | `ft` | foot |
+| `lb` | pound | | |
+
+Any other unit, or a unit given as a number, is rejected with `400 Bad Request`.
+The value is kept in the unit it was given in, and responses always write the
+unit in the spelling above (`KG` comes back as `kg`). The lists are also
+available from `GET /v1/metadata/mass-units` and `GET /v1/metadata/length-units`.
 Articles come in a few **types**, which capture how one article relates to
 others:
 

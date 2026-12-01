@@ -87,7 +87,10 @@ partitions, or if any of its partitions is one the actor can access.
 Validated value objects wrap primitive data so invalid values cannot exist in
 the domain: `Name`, `Description`, `Nameid`, `FirstName`, `LastName`. Physical
 quantities use [UnitsNet](https://github.com/angularsen/UnitsNet) types such as
-`Mass` and `Length`.
+`Mass` and `Length` in code, restricted to the units in `MeasurementUnits`. They are stored as
+a value column and a unit column (`MassUnitType`, `LengthUnitType`, with the `unit_mass_types`/
+`unit_length_types` reference tables), plus a generated column in grams or millimeters
+for queries. The unit numbers are only stored; the API uses the abbreviations.
 
 ## Audit logs
 
