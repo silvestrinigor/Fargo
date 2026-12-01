@@ -78,7 +78,7 @@ namespace Fargo.Client.V1.Items
             return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfItemDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfItemDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Creates a new item with optional partitions. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request.
+        /// Creates a new item with optional partitions. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container&apos;s maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article&apos;s mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).
         /// </summary>
         /// <returns>A <see cref="Guid"/></returns>
         /// <param name="body">The request body</param>
@@ -117,7 +117,7 @@ namespace Fargo.Client.V1.Items
             return requestInfo;
         }
         /// <summary>
-        /// Creates a new item with optional partitions. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request.
+        /// Creates a new item with optional partitions. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container&apos;s maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article&apos;s mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

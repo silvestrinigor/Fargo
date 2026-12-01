@@ -1,3 +1,4 @@
+using UnitsNet;
 using Fargo.Application.Commands.Items;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -167,5 +168,34 @@ public class ItemSetLocationCommandHandlerTests
             () => CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, parentContainer.Guid)));
 
         Assert.Null(item.ParentItemContainerGuid);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxMass_ShouldWeighAMovedContainerWithItsContents()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.MoveItem]);
+        var crate = Item.CreateItem(Article.NewArticleContainer(new Name("Crate")));
+        crate.Article.SetMetrics(Mass.FromKilograms(1), null, null, null);
+        Existing(crate);
+        var shelf = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf"), Mass.FromKilograms(10)));
+        Existing(shelf);
+        itemRepository.GetContainedDescendantGuidsAsync(crate.Guid, false, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([]));
+        itemRepository.GetContentsMassAsync(crate.Guid, true, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(9.5), 0)));
+        itemRepository.GetContentsMassAsync(shelf.Guid, false, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(ContentsMass.Zero));
+
+        // 1 kg of crate plus 9.5 kg inside it is more than the 10 kg shelf.
+        await Assert.ThrowsAsync<FargoCoreException>(
+            () => CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, shelf.Guid, EnforceMaxMass: true)));
+
+        Assert.Null(crate.ParentItemContainerGuid);
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+
+        // Without the flag the same move is allowed.
+        await CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, shelf.Guid));
+
+        Assert.Equal(shelf.Guid, crate.ParentItemContainerGuid);
     }
 }

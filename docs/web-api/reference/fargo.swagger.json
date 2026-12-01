@@ -449,7 +449,7 @@
           "Items"
         ],
         "summary": "Places an item inside a container",
-        "description": "Sets the parent container of the item, recording a movement. Placing an item in the container it is already in does nothing. Requires the MoveItem permission, which is separate from the edit permission.",
+        "description": "Sets the parent container of the item, recording a movement. Placing an item in the container it is already in does nothing. Requires the MoveItem permission, which is separate from the edit permission. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).",
         "operationId": "SetItemLocation",
         "consumes": [
           "application/json"
@@ -645,7 +645,7 @@
           "Items"
         ],
         "summary": "Creates a new item",
-        "description": "Creates a new item with optional partitions. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request.",
+        "description": "Creates a new item with optional partitions. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).",
         "operationId": "CreateItem",
         "consumes": [
           "application/json"
@@ -876,7 +876,7 @@
           "ItemEvents"
         ],
         "summary": "Records an item event of an article",
-        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.",
+        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).",
         "operationId": "CreateItemEvent",
         "consumes": [
           "application/json"
@@ -3669,7 +3669,7 @@
           "SupplyOrders"
         ],
         "summary": "Receives goods against a supply order",
-        "description": "Receives the given quantities, effecting the stock change into the order's receiving container and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt.",
+        "description": "Receives the given quantities, effecting the stock change into the order's receiving container and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).",
         "operationId": "ReceiveSupplyOrder",
         "consumes": [
           "application/json"
@@ -4567,6 +4567,11 @@
             "format": "uuid"
           },
           "x-nullable": true
+        },
+        "enforceMaxMass": {
+          "type": "boolean",
+          "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\r\nrequest succeeds even when the container ends up over its maximum.",
+          "default": false
         }
       }
     },
@@ -4672,6 +4677,11 @@
           "description": "UTC. `null` makes the server record the current instant.",
           "format": "date-time",
           "x-nullable": true
+        },
+        "enforceMaxMass": {
+          "type": "boolean",
+          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the\r\nquantity times the article's mass). Off by default.",
+          "default": false
         }
       }
     },
@@ -4769,6 +4779,11 @@
         "parentItemContainerGuid": {
           "type": "string",
           "format": "uuid"
+        },
+        "enforceMaxMass": {
+          "type": "boolean",
+          "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\r\nrequest succeeds even when the container ends up over its maximum.",
+          "default": false
         }
       }
     },
@@ -6168,6 +6183,11 @@
           "items": {
             "$ref": "#/definitions/SupplyOrderReceiveLineDto"
           }
+        },
+        "enforceMaxMass": {
+          "type": "boolean",
+          "description": "Reject the receipt when the receiving container would exceed its maximum mass with every line received. Off by\r\ndefault.",
+          "default": false
         }
       }
     },

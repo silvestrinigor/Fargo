@@ -11,11 +11,13 @@ namespace Fargo.Application.Commands.Items;
 /// <remarks>
 /// Implements <see cref="ITransactionalCommand"/>: the handler takes a containment advisory lock on
 /// the move path that must be held until commit. Placing an item in the container it is already in
-/// does nothing and records no movement.
+/// does nothing and records no movement. With <paramref name="EnforceMaxMass"/>, the move is rejected when the
+/// destination would exceed its maximum mass; a moved container weighs its own mass plus everything inside it.
 /// </remarks>
 public sealed record ItemSetLocationCommand(
     Guid ItemGuid,
-    Guid ParentItemContainerGuid
+    Guid ParentItemContainerGuid,
+    bool EnforceMaxMass = false
 ) : ITransactionalCommand;
 
 public sealed class ItemSetLocationCommandHandler(
@@ -75,6 +77,14 @@ public sealed class ItemSetLocationCommandHandler(
         }
 
         await itemService.ValidateAllowedInContainerAsync(parentItemContainer, item, cancellationToken);
+
+        if (command.EnforceMaxMass)
+        {
+            await itemRepository.AcquireContainerCapacityLockAsync(parentItemContainer.Guid, cancellationToken);
+
+            await itemService.ValidateMassCapacityAsync(
+                parentItemContainer, await itemService.GetPlacedMassAsync(item, cancellationToken), cancellationToken);
+        }
 
         var previousParentGuid = item.ParentItemContainerGuid;
 

@@ -28,6 +28,7 @@ public sealed record SupplyOrderReceiveCommand(
 ) : ITransactionalCommand, IIdempotentCommand;
 
 public sealed class SupplyOrderReceiveCommandHandler(
+    ItemService itemService,
     ActorResolver actorService,
     ISupplyOrderRepository supplyOrderRepository,
     IItemRepository itemRepository,
@@ -61,6 +62,20 @@ public sealed class SupplyOrderReceiveCommandHandler(
             ?? throw new FargoApplicationException(
                 "The order has no receiving container, so its stock cannot be received. Set one while the order is a draft.",
                 FargoErrorType.InvalidOperation);
+
+        if (command.Receive.EnforceMaxMass)
+        {
+            // Every line goes into the same container, so it is checked once with their sum. Lines that are not on the
+            // order are rejected below.
+            var received = receiveLines
+                .Select(line => (Line: line, OrderLine: order.Lines.SingleOrDefault(l => l.ArticleGuid == line.ArticleGuid)))
+                .Where(pair => pair.OrderLine is not null)
+                .Aggregate(ContentsMass.Zero, (sum, pair) => sum + ItemService.MassOf(pair.OrderLine!.Article, pair.Line.Quantity.Value));
+
+            await itemRepository.AcquireContainerCapacityLockAsync(container.Guid, cancellationToken);
+
+            await itemService.ValidateMassCapacityAsync(container, received, cancellationToken);
+        }
 
         foreach (var receiveLine in receiveLines)
         {

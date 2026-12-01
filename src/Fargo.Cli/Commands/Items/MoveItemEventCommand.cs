@@ -14,7 +14,9 @@ public sealed class MoveItemEventCommand : Command
 
             Event-tracked stock always lives in a container, so both --from and --to
             are required. To take stock out of a container for good, record a deletion
-            event (fargo item event delete). Prints the recorded event's GUID.
+            event (fargo item event delete). With --enforce-max-mass the movement is
+            refused when --to would exceed its maximum mass. Prints the recorded
+            event's GUID.
 
             Example:
               # Transfer 5 units between containers
@@ -57,6 +59,9 @@ public sealed class MoveItemEventCommand : Command
         var idempotencyKey = new IdempotencyKeyOption();
 
         Add(atOption);
+
+        var enforceMaxMassOption = EnforceMaxMassOption.Create();
+        Add(enforceMaxMassOption);
         Add(idempotencyKey.Option);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -73,7 +78,8 @@ public sealed class MoveItemEventCommand : Command
                 Quantity = new Scalar { Double = quantity },
                 FromItemContainerGuid = from,
                 ToItemContainerGuid = to,
-                OccurredAt = at
+                OccurredAt = at,
+                EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption)
             };
 
             var guid = await client.V1.Articles[article!.Value.ToString()].ItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);

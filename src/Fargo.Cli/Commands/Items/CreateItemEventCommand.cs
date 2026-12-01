@@ -14,7 +14,9 @@ public sealed class CreateItemEventCommand : Command
 
             Event-tracked stock always lives in a container, so --container is
             required. Event-based stock is not unit-tracked, so a single event can
-            create many units at once. Prints the recorded event's GUID.
+            create many units at once. With --enforce-max-mass the event is refused
+            when the container would exceed its maximum mass (quantity times the
+            article's mass). Prints the recorded event's GUID.
 
             Example:
               fargo item event create --article 11111111-1111-1111-1111-111111111111 --quantity 100 --container 22222222-2222-2222-2222-222222222222
@@ -49,6 +51,9 @@ public sealed class CreateItemEventCommand : Command
         var idempotencyKey = new IdempotencyKeyOption();
 
         Add(atOption);
+
+        var enforceMaxMassOption = EnforceMaxMassOption.Create();
+        Add(enforceMaxMassOption);
         Add(idempotencyKey.Option);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -63,7 +68,8 @@ public sealed class CreateItemEventCommand : Command
                 EventType = (int)ItemEventType.Creation,
                 Quantity = new Scalar { Double = quantity },
                 ItemContainerGuid = container,
-                OccurredAt = at
+                OccurredAt = at,
+                EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption)
             };
 
             var guid = await client.V1.Articles[article!.Value.ToString()].ItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);

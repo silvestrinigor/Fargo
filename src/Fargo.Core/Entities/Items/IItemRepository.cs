@@ -33,6 +33,27 @@ public interface IItemRepository
         Guid articleGuid,
         CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The mass of what is inside a container: the items placed in it and the event-tracked stock recorded in it.
+    /// With <paramref name="includeDescendants"/>, also what is inside its nested containers. The container itself is
+    /// not counted.
+    /// </summary>
+    /// <remarks>
+    /// Each item counts as the mass of its article, and event-tracked stock as its net quantity times the article's
+    /// mass (a negative net counts as zero). Items and articles without a mass count as zero and are counted in
+    /// <see cref="ContentsMass.UnknownMassCount"/>.
+    /// </remarks>
+    Task<ContentsMass> GetContentsMassAsync(
+        Guid itemContainerGuid,
+        bool includeDescendants,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Takes a transaction-scoped lock on the mass capacity of one container, so two placements that check its
+    /// maximum mass cannot both pass on the same contents. It must be called inside a transaction.
+    /// </summary>
+    Task AcquireContainerCapacityLockAsync(Guid itemContainerGuid, CancellationToken cancellationToken = default);
+
     /// <remarks>
     /// Not persisted until the unit of work completes.
     /// </remarks>

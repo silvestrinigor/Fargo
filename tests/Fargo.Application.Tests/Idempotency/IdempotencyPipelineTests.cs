@@ -45,6 +45,11 @@ public class IdempotencyPipelineTests
             .ExecuteInTransactionAsync(Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>())
             .Returns(call => call.Arg<Func<CancellationToken, Task>>()!(CancellationToken.None));
 
+        // Item create is transactional and returns the new guid.
+        unitOfWork
+            .ExecuteInTransactionAsync(Arg.Any<Func<CancellationToken, Task<Guid>>>(), Arg.Any<CancellationToken>())
+            .Returns(call => call.Arg<Func<CancellationToken, Task<Guid>>>()!(CancellationToken.None));
+
         var services = new ServiceCollection();
         services.AddSingleton(unitOfWork);
         services.AddSingleton(auditLogRepository);

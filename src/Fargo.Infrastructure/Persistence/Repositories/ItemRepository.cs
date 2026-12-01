@@ -84,6 +84,65 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
     // takes the lock only when moving a (non-fixed) container item; leaf-item moves never contend.
     private const long ContainmentLockKey = 0x_7A60_C017_A10C_1701;
 
+    // The class key of the two-key advisory lock form, with the container guid hashed as the second key, so it never
+    // collides with ContainmentLockKey (single-key form). Two containers with the same hash only wait for each other.
+    private const int ContainerCapacityLockClass = 0x7A60_CA9A;
+
+    public async Task AcquireContainerCapacityLockAsync(Guid itemContainerGuid, CancellationToken cancellationToken = default)
+    {
+        // Transaction-scoped: released when the surrounding transaction ends, so callers are transactional commands.
+        FormattableString query = $"SELECT pg_advisory_xact_lock({ContainerCapacityLockClass}, hashtext({itemContainerGuid}::text))";
+
+        await context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+    }
+
+    public async Task<ContentsMass> GetContentsMassAsync(
+        Guid itemContainerGuid,
+        bool includeDescendants,
+        CancellationToken cancellationToken = default)
+    {
+        IReadOnlyCollection<Guid> containers = includeDescendants
+            ? await GetContainedDescendantGuidsAsync(itemContainerGuid, includeRoot: true, cancellationToken)
+            : [itemContainerGuid];
+
+        var itemMasses = await context.Items
+            .AsNoTracking()
+            .Where(i => i.ParentItemContainerGuid != null && containers.Contains(i.ParentItemContainerGuid.Value))
+            .Select(i => i.Article.Mass)
+            .ToListAsync(cancellationToken);
+
+        var total = ContentsMass.Zero;
+
+        foreach (var mass in itemMasses)
+        {
+            total += mass is { } known ? new ContentsMass(known, 0) : new ContentsMass(UnitsNet.Mass.Zero, 1);
+        }
+
+        // Event-tracked stock, net per article in the same containers.
+        var stock = await GetEventInventoryInfoByGuidAsync(
+            itemContainerGuid, null, includeDescendants, null, cancellationToken);
+
+        var stockArticles = stock.Where(s => s.TotalCount > 0).Select(s => s.ArticleGuid).ToList();
+
+        if (stockArticles.Count > 0)
+        {
+            var unitMasses = await context.Articles
+                .AsNoTracking()
+                .Where(a => stockArticles.Contains(a.Guid))
+                .Select(a => new { a.Guid, a.Mass })
+                .ToDictionaryAsync(a => a.Guid, a => a.Mass, cancellationToken);
+
+            foreach (var line in stock.Where(s => s.TotalCount > 0))
+            {
+                total += unitMasses.GetValueOrDefault(line.ArticleGuid) is { } unitMass
+                    ? new ContentsMass(unitMass * line.TotalCount, 0)
+                    : new ContentsMass(UnitsNet.Mass.Zero, 1);
+            }
+        }
+
+        return total;
+    }
+
     public async Task AcquireContainmentLockAsync(CancellationToken cancellationToken = default)
     {
         // Transaction-scoped advisory lock: released when the surrounding transaction ends, so it must run

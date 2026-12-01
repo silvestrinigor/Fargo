@@ -244,4 +244,57 @@ public class ItemCreateCommandHandlerTests
                  && e.ToItemContainerGuid == parentContainer.Guid
                  && e.ToItemContainerGuid != null));
     }
+
+    private (Article Article, Item Container) MassSetup(double articleKg, double maxKg, double holdsKg)
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Anvil"));
+        article.SetMetrics(Mass.FromKilograms(articleKg), null, null, null);
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Article?>(article));
+
+        var container = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf"), Mass.FromKilograms(maxKg)));
+        itemRepository.GetByGuidAsync(container.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Item?>(container));
+        itemRepository.GetContentsMassAsync(container.Guid, false, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(holdsKg), 0)));
+
+        return (article, container);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithoutEnforceMaxMass_ShouldOverfillWithoutChecking()
+    {
+        var (article, container) = MassSetup(articleKg: 50, maxKg: 10, holdsKg: 9);
+
+        await CreateHandler().HandleAsync(
+            new ItemCreateCommand(new ItemCreateDto(article.Guid, ParentItemContainerGuid: container.Guid)));
+
+        itemRepository.Received(1).Add(Arg.Any<Item>());
+        await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
+        await itemRepository.DidNotReceiveWithAnyArgs().AcquireContainerCapacityLockAsync(default);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxMass_WhenOverTheMaximum_ShouldRejectAndAddNothing()
+    {
+        var (article, container) = MassSetup(articleKg: 2, maxKg: 10, holdsKg: 9);
+
+        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ParentItemContainerGuid: container.Guid, EnforceMaxMass: true))));
+
+        itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+        await itemRepository.Received(1).AcquireContainerCapacityLockAsync(container.Guid, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxMass_WhenItFits_ShouldCreate()
+    {
+        var (article, container) = MassSetup(articleKg: 1, maxKg: 10, holdsKg: 9);
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ParentItemContainerGuid: container.Guid, EnforceMaxMass: true)));
+
+        itemRepository.Received(1).Add(Arg.Any<Item>());
+    }
 }

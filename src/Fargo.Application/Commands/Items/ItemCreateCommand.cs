@@ -10,8 +10,12 @@ using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Items;
 
+/// <remarks>
+/// Implements <see cref="ITransactionalCommand"/>: with <see cref="ItemCreateDto.EnforceMaxMass"/>, the capacity lock of
+/// the container is held until the commit.
+/// </remarks>
 public sealed record ItemCreateCommand(ItemCreateDto Create, Guid? IdempotencyKey = null)
-    : ICommand<Guid>, IIdempotentCommand;
+    : ICommand<Guid>, IIdempotentCommand, ITransactionalCommand;
 
 public sealed class ItemCreateCommandHandler(
     ItemService itemService,
@@ -49,6 +53,14 @@ public sealed class ItemCreateCommandHandler(
             actor.ThrowIfAccessDenied(parentItemContainer);
 
             await itemService.ValidateAllowedInContainerAsync(parentItemContainer, item, cancellationToken);
+
+            if (command.Create.EnforceMaxMass)
+            {
+                await itemRepository.AcquireContainerCapacityLockAsync(parentItemContainer.Guid, cancellationToken);
+
+                await itemService.ValidateMassCapacityAsync(
+                    parentItemContainer, ItemService.MassOf(article, 1), cancellationToken);
+            }
 
             item.PlaceInsideContainer(parentItemContainer);
         }

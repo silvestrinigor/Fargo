@@ -1,4 +1,6 @@
 using Fargo.Core.Common;
+using Fargo.Core.Entities.Articles;
+using UnitsNet;
 
 namespace Fargo.Core.Entities.Items;
 
@@ -88,6 +90,76 @@ public sealed class ItemService(IItemRepository itemRepository)
         {
             throw new FargoCoreException(
                 $"Item '{memberItem.Guid}' cannot be placed inside container '{parentContainerItem.Guid}' because it would exceed the maximum allowed quantity ({maxQuantity.Value}) of article '{memberItem.ArticleGuid}' for the container.",
+                FargoErrorType.InvalidOperation);
+        }
+    }
+
+    /// <summary>
+    /// The mass that placing <paramref name="memberItem"/> adds to a container: its article's mass and, for a container,
+    /// everything inside it at any depth.
+    /// </summary>
+    public async Task<ContentsMass> GetPlacedMassAsync(Item memberItem, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(memberItem);
+
+        var own = MassOf(memberItem.Article, 1);
+
+        if (memberItem.Article.ArticleType != ArticleType.Container)
+        {
+            return own;
+        }
+
+        return own + await itemRepository.GetContentsMassAsync(memberItem.Guid, includeDescendants: true, cancellationToken);
+    }
+
+    /// <summary>
+    /// The mass of <paramref name="quantity"/> units of <paramref name="article"/>, zero (and reported) when the
+    /// article has no mass.
+    /// </summary>
+    public static ContentsMass MassOf(Article article, double quantity)
+    {
+        ArgumentNullException.ThrowIfNull(article);
+
+        return article.Mass is { } unitMass
+            ? new ContentsMass(unitMass * Math.Max(quantity, 0), 0)
+            : new ContentsMass(Mass.Zero, 1);
+    }
+
+    /// <summary>
+    /// Checks that <paramref name="added"/> fits in the container's maximum mass, on top of what is directly inside it.
+    /// Does nothing when the container has no maximum mass.
+    /// </summary>
+    /// <remarks>
+    /// Only the direct contents of the container are counted, each with its own mass: the contents of containers
+    /// already inside it are not. Take <see cref="IItemRepository.AcquireContainerCapacityLockAsync"/> first, so a
+    /// concurrent placement cannot pass on the same contents.
+    /// </remarks>
+    /// <exception cref="FargoCoreException">The container would exceed its maximum mass.</exception>
+    public async Task ValidateMassCapacityAsync(
+        Item parentContainerItem,
+        ContentsMass added,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(parentContainerItem);
+        ArgumentNullException.ThrowIfNull(added);
+
+        if (parentContainerItem.Article.Container?.MaxMass is not { } maxMass)
+        {
+            return;
+        }
+
+        var current = await itemRepository.GetContentsMassAsync(parentContainerItem.Guid, includeDescendants: false, cancellationToken);
+
+        var projected = current + added;
+
+        if (projected.Total > maxMass)
+        {
+            var unknown = projected.UnknownMassCount == 0
+                ? string.Empty
+                : $" {projected.UnknownMassCount} of the items or articles have no mass and count as zero.";
+
+            throw new FargoCoreException(
+                $"Container '{parentContainerItem.Guid}' would hold {projected.Total.ToUnit(maxMass.Unit)}, more than its maximum mass of {maxMass}.{unknown}",
                 FargoErrorType.InvalidOperation);
         }
     }

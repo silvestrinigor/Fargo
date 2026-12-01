@@ -16,6 +16,8 @@ namespace Fargo.Client.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The articleGuid property</summary>
         public Guid? ArticleGuid { get; set; }
+        /// <summary>Reject the request when the destination container would exceed its maximum mass. Off by default: without it therequest succeeds even when the container ends up over its maximum.</summary>
+        public bool? EnforceMaxMass { get; set; }
         /// <summary>The parentItemContainerGuid property</summary>
         public Guid? ParentItemContainerGuid { get; set; }
         /// <summary>The partitionsToAdd property</summary>
@@ -32,6 +34,7 @@ namespace Fargo.Client.Models
         public ItemCreateDto()
         {
             AdditionalData = new Dictionary<string, object>();
+            EnforceMaxMass = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -52,6 +55,7 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
+                { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
                 { "parentItemContainerGuid", n => { ParentItemContainerGuid = n.GetGuidValue(); } },
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
             };
@@ -64,6 +68,7 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteGuidValue("articleGuid", ArticleGuid);
+            writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
             writer.WriteGuidValue("parentItemContainerGuid", ParentItemContainerGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);
             writer.WriteAdditionalData(AdditionalData);

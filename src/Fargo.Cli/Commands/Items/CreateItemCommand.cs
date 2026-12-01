@@ -14,6 +14,7 @@ public sealed class CreateItemCommand : Command
             Examples:
               fargo item create --article 11111111-1111-1111-1111-111111111111
               fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222
+              fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222 --enforce-max-mass
               fargo item create --article 11111111-1111-1111-1111-111111111111 --idempotency-key 3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091
             """)
     {
@@ -38,6 +39,9 @@ public sealed class CreateItemCommand : Command
         Add(articleOption);
         Add(containerOption);
         Add(partitionsOption);
+
+        var enforceMaxMassOption = EnforceMaxMassOption.Create();
+        Add(enforceMaxMassOption);
         Add(idempotencyKey.Option);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -50,7 +54,8 @@ public sealed class CreateItemCommand : Command
             {
                 ArticleGuid = article,
                 ParentItemContainerGuid = container,
-                PartitionsToAdd = partitions?.Select(g => (Guid?)g).ToList()
+                PartitionsToAdd = partitions?.Select(g => (Guid?)g).ToList(),
+                EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption)
             };
 
             var guid = await client.V1.Items.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);

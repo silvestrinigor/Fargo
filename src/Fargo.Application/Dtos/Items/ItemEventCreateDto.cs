@@ -18,11 +18,16 @@ namespace Fargo.Application.Dtos.Items;
 /// <param name="OccurredAt">
 /// UTC. <see langword="null"/> makes the server record the current instant.
 /// </param>
+/// <param name="EnforceMaxMass">
+/// For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the
+/// quantity times the article's mass). Off by default.
+/// </param>
 public sealed record ItemEventCreateDto(
     ItemEventType EventType,
     Scalar Quantity,
     Guid? FromItemContainerGuid = null,
     Guid? ToItemContainerGuid = null,
     Guid? ItemContainerGuid = null,
-    DateTimeOffset? OccurredAt = null
+    DateTimeOffset? OccurredAt = null,
+    bool EnforceMaxMass = false
 );

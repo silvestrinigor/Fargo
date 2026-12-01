@@ -84,6 +84,7 @@ public static class ItemTools
         [Description("The GUID of the article this item is an instance of.")] Guid articleGuid,
         [Description("The GUID of the parent item container this item is placed in, if any.")] Guid? parentItemContainerGuid = null,
         [Description("The GUIDs of the partitions to add the item to.")] Guid[]? partitionsToAdd = null,
+        [Description("Reject the call when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.")] bool enforceMaxMass = false,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -93,7 +94,8 @@ public static class ItemTools
         {
             ArticleGuid = articleGuid,
             ParentItemContainerGuid = parentItemContainerGuid,
-            PartitionsToAdd = partitionsToAdd?.Select(g => (Guid?)g).ToList()
+            PartitionsToAdd = partitionsToAdd?.Select(g => (Guid?)g).ToList(),
+            EnforceMaxMass = enforceMaxMass
         };
 
         return await client.V1.Items.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
@@ -143,12 +145,13 @@ public static class ItemTools
         FargoAuthenticator authenticator,
         [Description("The GUID of the item to move.")] Guid itemGuid,
         [Description("The GUID of the destination container item.")] Guid parentItemContainerGuid,
+        [Description("Reject the move when the destination would exceed its maximum mass; a moved container weighs everything inside it. Off by default.")] bool enforceMaxMass = false,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
         await client.V1.Items[itemGuid].Location.PutAsync(
-            new ItemSetLocationDto { ParentItemContainerGuid = parentItemContainerGuid },
+            new ItemSetLocationDto { ParentItemContainerGuid = parentItemContainerGuid, EnforceMaxMass = enforceMaxMass },
             cancellationToken: cancellationToken);
 
         return $"Item '{itemGuid}' moved into container '{parentItemContainerGuid}'.";
@@ -215,6 +218,7 @@ public static class ItemTools
         [Description("The GUID of the container the quantity leaves.")] Guid fromItemContainerGuid,
         [Description("The GUID of the container the quantity enters.")] Guid toItemContainerGuid,
         [Description("Optional instant (ISO 8601 UTC) at which the movement occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
+        [Description("Reject the movement when the destination container would exceed its maximum mass (quantity times the article's mass). Off by default.")] bool enforceMaxMass = false,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -226,7 +230,8 @@ public static class ItemTools
             Quantity = new Scalar { Double = quantity },
             FromItemContainerGuid = fromItemContainerGuid,
             ToItemContainerGuid = toItemContainerGuid,
-            OccurredAt = occurredAt
+            OccurredAt = occurredAt,
+            EnforceMaxMass = enforceMaxMass
         };
 
         var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
@@ -243,6 +248,7 @@ public static class ItemTools
         [Description("The strictly positive quantity created.")] double quantity,
         [Description("The GUID of the container the quantity was created in.")] Guid itemContainerGuid,
         [Description("Optional instant (ISO 8601 UTC) at which the creation occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
+        [Description("Reject the creation when the container would exceed its maximum mass (quantity times the article's mass). Off by default.")] bool enforceMaxMass = false,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -253,7 +259,8 @@ public static class ItemTools
             EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ItemEventTypes.GetAsync, "Creation", cancellationToken),
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
-            OccurredAt = occurredAt
+            OccurredAt = occurredAt,
+            EnforceMaxMass = enforceMaxMass
         };
 
         var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);

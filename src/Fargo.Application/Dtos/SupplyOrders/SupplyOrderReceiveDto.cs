@@ -11,6 +11,11 @@ public sealed record SupplyOrderReceiveLineDto(
 /// <summary>
 /// Goods are placed into the order's receiving container.
 /// </summary>
+/// <param name="EnforceMaxMass">
+/// Reject the receipt when the receiving container would exceed its maximum mass with every line received. Off by
+/// default.
+/// </param>
 public sealed record SupplyOrderReceiveDto(
-    IReadOnlyCollection<SupplyOrderReceiveLineDto> Lines
+    IReadOnlyCollection<SupplyOrderReceiveLineDto> Lines,
+    bool EnforceMaxMass = false
 );

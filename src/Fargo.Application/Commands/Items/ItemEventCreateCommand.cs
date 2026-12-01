@@ -24,6 +24,7 @@ public sealed record ItemEventCreateCommand(Guid ArticleGuid, ItemEventCreateDto
 /// the cutoff of its latest compaction, because those events were replaced by opening balances.
 /// </remarks>
 public sealed class ItemEventCreateCommandHandler(
+    ItemService itemService,
     ActorResolver actorService,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
@@ -88,6 +89,19 @@ public sealed class ItemEventCreateCommandHandler(
             _ => throw new FargoCoreException(
                 $"Unsupported item event type '{create.EventType}'.", FargoErrorType.InvalidOperation),
         };
+
+        // Stock that enters a container (a creation or a movement) can be checked against the container's maximum mass.
+        if (create.EnforceMaxMass && itemEvent.ToItemContainerGuid is { } destinationGuid)
+        {
+            var destination = await itemRepository.GetByGuidAsync(destinationGuid, cancellationToken);
+
+            EntityNotFoundFargoApplicationException.ThrowIfNull(destination, destinationGuid);
+
+            await itemRepository.AcquireContainerCapacityLockAsync(destinationGuid, cancellationToken);
+
+            await itemService.ValidateMassCapacityAsync(
+                destination, ItemService.MassOf(article, create.Quantity.Value), cancellationToken);
+        }
 
         itemEventRepository.Add(itemEvent);
 

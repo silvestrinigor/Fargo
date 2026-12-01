@@ -13,9 +13,12 @@ public sealed class MoveItemCommand : Command
 
             This is a separate operation from update and requires its own permission.
             To move stock of an event-tracked article, use 'item event move' instead.
+            With --enforce-max-mass the move is refused when the destination would
+            exceed its maximum mass; a moved container weighs everything inside it.
 
             Examples:
               fargo item move 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333
+              fargo item move 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333 --enforce-max-mass
             """)
     {
         var guidArgument = new Argument<Guid>("guid")
@@ -32,13 +35,16 @@ public sealed class MoveItemCommand : Command
         Add(guidArgument);
         Add(toOption);
 
+        var enforceMaxMassOption = EnforceMaxMassOption.Create();
+        Add(enforceMaxMassOption);
+
         SetAction(async (parseResult, cancellationToken) =>
         {
             var guid = parseResult.GetValue(guidArgument);
             var to = parseResult.GetValue(toOption);
 
             await client.V1.Items[guid].Location.PutAsync(
-                new ItemSetLocationDto { ParentItemContainerGuid = to },
+                new ItemSetLocationDto { ParentItemContainerGuid = to, EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption) },
                 cancellationToken: cancellationToken);
 
             StatusWriter.Success("Item moved.", ("GUID", guid.ToString()), ("Container", to.ToString()));

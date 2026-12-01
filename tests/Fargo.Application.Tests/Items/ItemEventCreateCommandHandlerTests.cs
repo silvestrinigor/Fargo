@@ -31,6 +31,7 @@ public class ItemEventCreateCommandHandlerTests
 
     private ItemEventCreateCommandHandler CreateHandler()
         => new(
+            new ItemService(itemRepository),
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
             itemRepository,
@@ -278,5 +279,43 @@ public class ItemEventCreateCommandHandlerTests
             article.Guid, new ItemEventCreateDto(ItemEventType.OpeningBalance, Qty(1), ItemContainerGuid: container.Guid))));
 
         itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxMass_ShouldCheckQuantityTimesUnitMassAgainstTheDestination()
+    {
+        var article = ConfigureEventArticle();
+        article.SetMetrics(Mass.FromKilograms(2), null, null, null);
+        var silo = Item.CreateItem(Article.NewArticleContainer(new Name("Silo"), Mass.FromKilograms(100)));
+        itemRepository.GetByGuidAsync(silo.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(silo));
+        itemRepository.GetContentsMassAsync(silo.Guid, false, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(60), 0)));
+
+        // 25 units of 2 kg is 50 kg, on top of 60 kg, over 100 kg.
+        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid,
+            new ItemEventCreateDto(ItemEventType.Creation, Qty(25), ItemContainerGuid: silo.Guid, EnforceMaxMass: true))));
+
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+
+        // 20 units is 40 kg, exactly the room left.
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid,
+            new ItemEventCreateDto(ItemEventType.Creation, Qty(20), ItemContainerGuid: silo.Guid, EnforceMaxMass: true)));
+
+        itemEventRepository.Received(1).Add(Arg.Any<ItemEvent>());
+        await itemRepository.Received(2).AcquireContainerCapacityLockAsync(silo.Guid, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithoutEnforceMaxMass_ShouldNotWeighAnything()
+    {
+        var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
+
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid, new ItemEventCreateDto(ItemEventType.Creation, Qty(1_000_000), ItemContainerGuid: container.Guid)));
+
+        await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
     }
 }
