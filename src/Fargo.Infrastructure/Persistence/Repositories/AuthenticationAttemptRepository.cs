@@ -14,17 +14,17 @@ public class AuthenticationAttemptRepository(FargoDbContext context) : IAuthenti
     {
         var ipAndActorFailCount = await context.AuthenticationAttempts
         .Where(x => x.IpAddress == ipAddress && x.ActorIdentifier == actorIdentifier && x.Successful == false)
-        .Where(x => periodStart == null || x.OccuredAt >= periodStart)
+        .Where(x => periodStart == null || x.OccurredAt >= periodStart)
         .CountAsync(cancellationToken);
 
         var actorFailCount = await context.AuthenticationAttempts
         .Where(x => x.ActorIdentifier == actorIdentifier && x.Successful == false)
-        .Where(x => periodStart == null || x.OccuredAt >= periodStart)
+        .Where(x => periodStart == null || x.OccurredAt >= periodStart)
         .CountAsync(cancellationToken);
 
         var ipFailCount = await context.AuthenticationAttempts
         .Where(x => x.IpAddress == ipAddress && x.Successful == false)
-        .Where(x => periodStart == null || x.OccuredAt >= periodStart)
+        .Where(x => periodStart == null || x.OccurredAt >= periodStart)
         .CountAsync(cancellationToken);
 
         return new AuthenticationAttemptCountInformation(
@@ -38,7 +38,7 @@ public class AuthenticationAttemptRepository(FargoDbContext context) : IAuthenti
     {
         return context.AuthenticationAttempts
         .Where(x => x.IpAddress == ipAddress && x.ActorIdentifier == userIdentifier && x.Successful == false)
-        .OrderByDescending(x => x.OccuredAt)
+        .OrderByDescending(x => x.OccurredAt)
         .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -46,7 +46,7 @@ public class AuthenticationAttemptRepository(FargoDbContext context) : IAuthenti
     {
         return context.AuthenticationAttempts
         .Where(x => x.IpAddress == ipAddress && x.ActorIdentifier == userIdentifier && x.Successful == true)
-        .OrderByDescending(x => x.OccuredAt)
+        .OrderByDescending(x => x.OccurredAt)
         .FirstOrDefaultAsync(cancellationToken);
     }
 }

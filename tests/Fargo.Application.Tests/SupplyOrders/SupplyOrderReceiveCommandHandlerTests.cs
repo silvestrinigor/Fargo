@@ -30,19 +30,20 @@ public class SupplyOrderReceiveCommandHandlerTests
             supplyOrderRepository,
             itemRepository,
             itemEventRepository,
-            currentActor);
+            currentActor,
+            TimeProvider.System);
 
     private static Scalar Qty(double value) => value.Amount();
 
     private SupplyOrder PlacedOrder(Article article, Scalar ordered, Item? container = null)
     {
-        var order = SupplyOrder.NewSupplyOrder(new Name("PO-1"));
+        var order = SupplyOrder.NewSupplyOrder(new Name("PO-1"), TimeProvider.System.GetUtcNow());
         order.AddLine(article, ordered);
         if (container is not null)
         {
             order.SetReceivingContainer(container);
         }
-        order.Place();
+        order.Place(TimeProvider.System.GetUtcNow());
         supplyOrderRepository.GetByGuidAsync(order.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<SupplyOrder?>(order));
         return order;

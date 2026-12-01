@@ -200,7 +200,7 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_item_events_move")]
-    [Description("Record a movement event: a quantity of an event-tracked article moved between containers (or into/out of no container). Provide a destination for a receipt, an origin for a dispatch, or both for a transfer. Returns the recorded event's GUID.")]
+    [Description("Record a movement event: a quantity of an event-tracked article moved between containers (or into/out of no container). Provide a destination for a receipt, an origin for a dispatch, or both for a transfer. Events are append-only: they are never edited or deleted. Returns the recorded event's GUID.")]
     public static async Task<string> MoveItemAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -208,7 +208,7 @@ public static class ItemTools
         [Description("The strictly positive quantity moved.")] double quantity,
         [Description("The GUID of the origin container. Omit for a receipt from outside any container.")] Guid? fromItemContainerGuid = null,
         [Description("The GUID of the destination container. Omit for a dispatch to outside any container.")] Guid? toItemContainerGuid = null,
-        [Description("Optional instant (ISO 8601 UTC) at which the movement occurred. Defaults to now.")] DateTimeOffset? occuredAt = null,
+        [Description("Optional instant (ISO 8601 UTC) at which the movement occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -221,7 +221,7 @@ public static class ItemTools
             Quantity = new Scalar { Double = quantity },
             FromItemContainerGuid = fromItemContainerGuid,
             ToItemContainerGuid = toItemContainerGuid,
-            OccuredAt = occuredAt
+            OccurredAt = occurredAt
         };
 
         var guid = await client.V1.Item.Events.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
@@ -230,14 +230,14 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_item_events_create")]
-    [Description("Record a creation event: a quantity of an event-tracked article that entered stock, optionally at a container. Event-based stock is not unit-tracked, so a single event can create many units at once. Returns the recorded event's GUID.")]
+    [Description("Record a creation event: a quantity of an event-tracked article that entered stock, optionally at a container. Event-based stock is not unit-tracked, so a single event can create many units at once. Events are append-only: they are never edited or deleted. Returns the recorded event's GUID.")]
     public static async Task<string> CreateItemEventAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The GUID of the event-tracked article.")] Guid articleGuid,
         [Description("The strictly positive quantity created.")] double quantity,
         [Description("The GUID of the container the quantity was created in. Omit for outside any container.")] Guid? itemContainerGuid = null,
-        [Description("Optional instant (ISO 8601 UTC) at which the creation occurred. Defaults to now.")] DateTimeOffset? occuredAt = null,
+        [Description("Optional instant (ISO 8601 UTC) at which the creation occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -249,7 +249,7 @@ public static class ItemTools
             ArticleGuid = articleGuid,
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
-            OccuredAt = occuredAt
+            OccurredAt = occurredAt
         };
 
         var guid = await client.V1.Item.Events.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
@@ -258,14 +258,14 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_item_events_delete")]
-    [Description("Record a deletion event: a quantity of an event-tracked article that left stock, optionally from a container. Event-based stock is not unit-tracked, so you describe how much left and from where rather than an item GUID. Returns the recorded event's GUID.")]
+    [Description("Record a deletion event: a quantity of an event-tracked article that left stock, optionally from a container. Event-based stock is not unit-tracked, so you describe how much left and from where rather than an item GUID. This records that stock left; it does not delete an event, because events are append-only. Returns the recorded event's GUID.")]
     public static async Task<string> DeleteItemEventAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The GUID of the event-tracked article.")] Guid articleGuid,
         [Description("The strictly positive quantity deleted.")] double quantity,
         [Description("The GUID of the container the quantity was deleted from. Omit for outside any container.")] Guid? itemContainerGuid = null,
-        [Description("Optional instant (ISO 8601 UTC) at which the deletion occurred. Defaults to now.")] DateTimeOffset? occuredAt = null,
+        [Description("Optional instant (ISO 8601 UTC) at which the deletion occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -277,7 +277,7 @@ public static class ItemTools
             ArticleGuid = articleGuid,
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
-            OccuredAt = occuredAt
+            OccurredAt = occurredAt
         };
 
         var guid = await client.V1.Item.Events.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
@@ -296,12 +296,18 @@ public static class ItemTools
         [Description("Only return events that occurred at or before this instant (ISO 8601 UTC).")] DateTimeOffset? periodEnd = null,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
         [Description("Maximum number of events to return per page.")] int? limit = null,
+        [Description("Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, articleguid. Default: occurredat.")] string? sort = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
         var result = await client.V1.Item.Events.GetAsync(request =>
         {
+            if (!string.IsNullOrWhiteSpace(sort))
+            {
+                request.QueryParameters.Sort = sort;
+            }
+
             if (articleGuid.HasValue)
             {
                 request.QueryParameters.ArticleGuid = articleGuid.Value;

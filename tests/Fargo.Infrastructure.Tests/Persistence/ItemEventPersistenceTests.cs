@@ -17,6 +17,8 @@ namespace Fargo.Infrastructure.Tests.Persistence;
 /// </summary>
 public class ItemEventPersistenceTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
+    private static readonly DateTimeOffset Instant = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
     public async Task InitializeAsync()
     {
         await using var context = postgres.CreateContext();
@@ -35,7 +37,7 @@ public class ItemEventPersistenceTests(PostgresFixture postgres) : IClassFixture
         => await context.ItemEvents
             .AsNoTracking()
             .Where(e => e.ItemGuid == itemGuid)
-            .OrderBy(e => e.OccuredAt)
+            .OrderBy(e => e.OccurredAt)
             .ToListAsync();
 
     private static (Article Widget, Article Box) NewArticles(FargoDbContext context)
@@ -58,15 +60,15 @@ public class ItemEventPersistenceTests(PostgresFixture postgres) : IClassFixture
         var item = Item.CreateItem(widget);
         item.PlaceInsideContainer(first);
         context.Items.AddRange(first, second, item);
-        context.ItemEvents.Add(ItemEvent.NewItemCreatedEvent(item));
+        context.ItemEvents.Add(ItemEvent.NewItemCreatedEvent(item, Instant));
         await context.SaveChangesAsync();
 
         var previousParentGuid = item.ParentItemContainerGuid;
         item.PlaceInsideContainer(second);
-        context.ItemEvents.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid));
+        context.ItemEvents.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid, Instant));
         await context.SaveChangesAsync();
 
-        context.ItemEvents.Add(ItemEvent.NewItemDeletedEvent(item));
+        context.ItemEvents.Add(ItemEvent.NewItemDeletedEvent(item, Instant));
         context.Items.Remove(item);
         await context.SaveChangesAsync();
 
@@ -110,10 +112,10 @@ public class ItemEventPersistenceTests(PostgresFixture postgres) : IClassFixture
 
         foreach (var containedItem in contained)
         {
-            context.ItemEvents.Add(ItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid));
+            context.ItemEvents.Add(ItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, Instant));
         }
 
-        context.ItemEvents.Add(ItemEvent.NewItemDeletedEvent(trackedOuter!));
+        context.ItemEvents.Add(ItemEvent.NewItemDeletedEvent(trackedOuter!, Instant));
         context.Items.Remove(trackedOuter!);
         await context.SaveChangesAsync();
 
@@ -142,12 +144,12 @@ public class ItemEventPersistenceTests(PostgresFixture postgres) : IClassFixture
         var item = Item.CreateItem(widget);
         item.PlaceInsideContainer(first);
         context.Items.AddRange(first, second, item);
-        context.ItemEvents.Add(ItemEvent.NewItemCreatedEvent(item));
+        context.ItemEvents.Add(ItemEvent.NewItemCreatedEvent(item, Instant));
         await context.SaveChangesAsync();
 
         var previousParentGuid = item.ParentItemContainerGuid;
         item.PlaceInsideContainer(second);
-        context.ItemEvents.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid));
+        context.ItemEvents.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid, Instant));
         await context.SaveChangesAsync();
 
         var moviments = await new ItemRepository(context)

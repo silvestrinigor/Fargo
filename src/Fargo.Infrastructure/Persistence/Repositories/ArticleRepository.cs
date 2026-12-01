@@ -389,7 +389,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             WHERE moviment.article_guid = {articleGuid}
               AND moviment.item_guid IS NULL
               AND moviment.item_event_type = {(short)ItemEventType.Moviment}
-              AND event.occured_at <= {upperBound}
+              AND event.occurred_at <= {upperBound}
             """;
 
             var allNet = await context.Database
@@ -436,7 +436,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         WHERE moviment.article_guid = {articleGuid}
           AND moviment.item_guid IS NULL
           AND moviment.item_event_type = {(short)ItemEventType.Moviment}
-          AND event.occured_at <= {upperBound}
+          AND event.occurred_at <= {upperBound}
         """;
 
         var net = await context.Database

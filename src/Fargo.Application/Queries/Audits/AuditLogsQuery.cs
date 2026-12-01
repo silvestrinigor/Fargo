@@ -13,7 +13,8 @@ public sealed record AuditLogsQuery(
     Guid? ActorGuid = null,
     ActorType? ActorType = null,
     DateTimeOffset? PeriodStart = null,
-    DateTimeOffset? PeriodEnd = null
+    DateTimeOffset? PeriodEnd = null,
+    Sort? Sort = null
 ) : IQuery<PagedResult<AuditLogDto>>;
 
 public sealed class AuditLogsQueryHandler(
@@ -28,13 +29,14 @@ public sealed class AuditLogsQueryHandler(
 
         var accessScope = actor.ToAuditLogAccessScope();
 
-        var result = await auditLogQueryRepository.GetManyInfoOrderedByOccurredAtAsync(
+        var result = await auditLogQueryRepository.GetManyInfoAsync(
             query.WithPagination,
             accessScope,
             query.ActorGuid,
             query.ActorType,
             query.PeriodStart,
             query.PeriodEnd,
+            query.Sort,
             cancellationToken
         );
 

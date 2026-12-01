@@ -21,8 +21,8 @@ public sealed class EventConfiguration : IEntityTypeConfiguration<Event>
 
         builder.HasIndex(x => x.EventType);
 
-        // OccuredAt lives on the base table, so point-in-time queries that order
+        // OccurredAt lives on the base table, so point-in-time queries that order
         // or range by it are supported here.
-        builder.HasIndex(x => x.OccuredAt);
+        builder.HasIndex(x => x.OccurredAt);
     }
 }

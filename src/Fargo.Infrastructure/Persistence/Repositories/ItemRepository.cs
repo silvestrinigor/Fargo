@@ -326,7 +326,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         .Where(e => e.ItemGuid == itemGuid
             && (e.ItemEventType == ItemEventType.Moviment
                 || (e.ItemEventType == ItemEventType.Creation && !e.ToNoContainer)))
-        .OrderBy(e => e.OccuredAt)
+        .OrderBy(e => e.OccurredAt)
         .ToListAsync(cancellationToken);
 
         return [.. itemEvents.Select(e => e.ToMovimentDto())];
@@ -491,7 +491,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             ON event.guid = moviment.guid
         WHERE moviment.item_guid IS NULL
           AND moviment.item_event_type = {(short)ItemEventType.Moviment}
-          AND event.occured_at <= {upperBound}
+          AND event.occurred_at <= {upperBound}
           AND (
                 moviment.to_item_container_guid IN (SELECT guid FROM container_set)
              OR moviment.from_item_container_guid IN (SELECT guid FROM container_set)

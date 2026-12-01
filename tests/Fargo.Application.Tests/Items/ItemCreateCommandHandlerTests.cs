@@ -35,7 +35,8 @@ public class ItemCreateCommandHandlerTests
             itemEventRepository,
             articleRepository,
             partitionRepository,
-            currentActor);
+            currentActor,
+            TimeProvider.System);
 
     [Fact]
     public async Task HandleAsync_WhenValid_ShouldAddItemAndAuditAndSave()

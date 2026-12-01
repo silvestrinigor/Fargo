@@ -13,7 +13,8 @@ public sealed record ItemEventsQuery(
     Guid? ArticleGuid = null,
     ItemEventType? EventType = null,
     DateTimeOffset? PeriodStart = null,
-    DateTimeOffset? PeriodEnd = null
+    DateTimeOffset? PeriodEnd = null,
+    Sort? Sort = null
 ) : IQuery<PagedResult<ItemEventDto>>;
 
 /// <remarks>
@@ -32,13 +33,14 @@ public sealed class ItemEventsQueryHandler(
 
         actor.ThrowIfPermissionDenied(ActionType.ReadItemEvents);
 
-        var result = await itemEventQueryRepository.GetManyInfoOrderedByOccuredAtAsync(
+        var result = await itemEventQueryRepository.GetManyInfoAsync(
             query.WithPagination,
             actor.PartitionAccessGuids,
             query.ArticleGuid,
             query.EventType,
             query.PeriodStart,
             query.PeriodEnd,
+            query.Sort,
             cancellationToken
         );
 

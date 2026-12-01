@@ -34,7 +34,8 @@ public static class HandlerRegistrationExtensions
                         new AuditCommandHandlerDecorator<TCommand>(
                             sp.GetRequiredService<THandler>(),
                             sp.GetService<ICurrentActor>(),
-                            sp.GetRequiredService<IAuditLogRepository>()),
+                            sp.GetRequiredService<IAuditLogRepository>(),
+                            sp.GetRequiredService<TimeProvider>()),
                         sp),
                     sp.GetRequiredService<IUnitOfWork>()),
                 sp.GetService<ICurrentActor>(),
@@ -55,7 +56,8 @@ public static class HandlerRegistrationExtensions
                         new AuditCommandHandlerDecorator<TCommand, TResponse>(
                             sp.GetRequiredService<THandler>(),
                             sp.GetService<ICurrentActor>(),
-                            sp.GetRequiredService<IAuditLogRepository>()),
+                            sp.GetRequiredService<IAuditLogRepository>(),
+                            sp.GetRequiredService<TimeProvider>()),
                         sp),
                     sp.GetRequiredService<IUnitOfWork>()),
                 sp.GetService<ICurrentActor>(),

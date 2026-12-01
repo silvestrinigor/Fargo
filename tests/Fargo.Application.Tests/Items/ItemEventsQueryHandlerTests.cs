@@ -36,13 +36,14 @@ public class ItemEventsQueryHandlerTests
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(query));
 
-        await itemEventQueryRepository.DidNotReceive().GetManyInfoOrderedByOccuredAtAsync(
+        await itemEventQueryRepository.DidNotReceive().GetManyInfoAsync(
             Arg.Any<Pagination>(),
             Arg.Any<IReadOnlyCollection<Guid>?>(),
             Arg.Any<Guid?>(),
             Arg.Any<ItemEventType?>(),
             Arg.Any<DateTimeOffset?>(),
             Arg.Any<DateTimeOffset?>(),
+            Arg.Any<Sort?>(),
             Arg.Any<CancellationToken>());
     }
 
@@ -61,13 +62,14 @@ public class ItemEventsQueryHandlerTests
         var periodEnd = DateTimeOffset.UtcNow;
         var pagination = new Pagination(new Page(2), new Limit(10));
 
-        itemEventQueryRepository.GetManyInfoOrderedByOccuredAtAsync(
+        itemEventQueryRepository.GetManyInfoAsync(
                 Arg.Any<Pagination>(),
                 Arg.Any<IReadOnlyCollection<Guid>?>(),
                 Arg.Any<Guid?>(),
                 Arg.Any<ItemEventType?>(),
                 Arg.Any<DateTimeOffset?>(),
                 Arg.Any<DateTimeOffset?>(),
+                Arg.Any<Sort?>(),
                 Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(EmptyPage()));
 
@@ -82,13 +84,14 @@ public class ItemEventsQueryHandlerTests
 
         Assert.NotNull(result);
 
-        await itemEventQueryRepository.Received(1).GetManyInfoOrderedByOccuredAtAsync(
+        await itemEventQueryRepository.Received(1).GetManyInfoAsync(
             pagination,
             Arg.Is<IReadOnlyCollection<Guid>?>(p => p != null && p.Contains(partition)),
             articleGuid,
             ItemEventType.Moviment,
             periodStart,
             periodEnd,
+            Arg.Any<Sort?>(),
             Arg.Any<CancellationToken>());
     }
 
@@ -101,5 +104,39 @@ public class ItemEventsQueryHandlerTests
 
         await Assert.ThrowsAsync<ActorNotFoundFargoApplicationException>(
             () => CreateHandler().HandleAsync(query));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenSortProvided_ShouldForwardItToRepository()
+    {
+        ActorTestFactory.ConfigureUserActor(
+            userRepository,
+            currentActor.Guid,
+            permissions: [ActionType.ReadItemEvents]);
+
+        var sort = new Sort("occurredat", SortDirection.Descending);
+
+        itemEventQueryRepository.GetManyInfoAsync(
+                Arg.Any<Pagination>(),
+                Arg.Any<IReadOnlyCollection<Guid>?>(),
+                Arg.Any<Guid?>(),
+                Arg.Any<ItemEventType?>(),
+                Arg.Any<DateTimeOffset?>(),
+                Arg.Any<DateTimeOffset?>(),
+                Arg.Any<Sort?>(),
+                Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(EmptyPage()));
+
+        await CreateHandler().HandleAsync(new ItemEventsQuery(new Pagination(), Sort: sort));
+
+        await itemEventQueryRepository.Received(1).GetManyInfoAsync(
+            Arg.Any<Pagination>(),
+            Arg.Any<IReadOnlyCollection<Guid>?>(),
+            Arg.Any<Guid?>(),
+            Arg.Any<ItemEventType?>(),
+            Arg.Any<DateTimeOffset?>(),
+            Arg.Any<DateTimeOffset?>(),
+            sort,
+            Arg.Any<CancellationToken>());
     }
 }

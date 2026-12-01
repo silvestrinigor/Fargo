@@ -17,13 +17,17 @@ public interface IAuditLogQueryRepository
         CancellationToken cancellationToken = default
     );
 
-    Task<PagedResult<AuditLogDto>> GetManyInfoOrderedByOccurredAtAsync(
+    /// <summary>
+    /// Newest first unless <paramref name="sort"/> says otherwise. Allowed sort fields: occurredat, actorguid, auditlogtype.
+    /// </summary>
+    Task<PagedResult<AuditLogDto>> GetManyInfoAsync(
         Pagination pagination,
         AuditLogAccessScope accessScope,
         Guid? actorGuid = null,
         ActorType? actorType = null,
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
+        Sort? sort = null,
         CancellationToken cancellationToken = default
     );
 }

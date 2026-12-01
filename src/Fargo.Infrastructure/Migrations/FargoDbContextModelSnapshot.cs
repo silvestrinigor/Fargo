@@ -659,17 +659,17 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("event_type");
 
-                    b.Property<DateTimeOffset>("OccuredAt")
+                    b.Property<DateTimeOffset>("OccurredAt")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("occured_at");
+                        .HasColumnName("occurred_at");
 
                     b.HasKey("Guid");
 
                     b.HasIndex("EventType")
                         .HasDatabaseName("ix_events_event_type");
 
-                    b.HasIndex("OccuredAt")
-                        .HasDatabaseName("ix_events_occured_at");
+                    b.HasIndex("OccurredAt")
+                        .HasDatabaseName("ix_events_occurred_at");
 
                     b.ToTable("events", (string)null);
 
@@ -693,9 +693,9 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("ip_address");
 
-                    b.Property<DateTimeOffset>("OccuredAt")
+                    b.Property<DateTimeOffset>("OccurredAt")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("occured_at");
+                        .HasColumnName("occurred_at");
 
                     b.Property<bool>("Successful")
                         .HasColumnType("boolean")
@@ -704,8 +704,8 @@ namespace Fargo.Infrastructure.Migrations
                     b.HasKey("Guid")
                         .HasName("pk_authentication_attempt");
 
-                    b.HasIndex("IpAddress", "ActorIdentifier", "OccuredAt", "Successful")
-                        .HasDatabaseName("ix_authentication_attempt_ip_address_actor_identifier_occured_");
+                    b.HasIndex("IpAddress", "ActorIdentifier", "OccurredAt", "Successful")
+                        .HasDatabaseName("ix_authentication_attempt_ip_address_actor_identifier_occurred");
 
                     b.ToTable("authentication_attempt", (string)null);
                 });

@@ -18,7 +18,7 @@ public class ItemEventRepositoryTests
         => (new ArticleRepository(ctx), new ItemRepository(ctx), new ItemEventRepository(ctx));
 
     [Fact]
-    public async Task GetMany_ShouldReturnEventsForArticle_OrderedByOccuredAt()
+    public async Task GetMany_ShouldReturnEventsForArticle_OrderedByOccurredAt()
     {
         await using var context = TestDbContextFactory.Create();
         var (articleRepo, itemRepo, eventRepo) = Repos(context);
@@ -37,14 +37,14 @@ public class ItemEventRepositoryTests
         eventRepo.Add(older);
         await context.SaveChangesAsync();
 
-        var page = await eventRepo.GetManyInfoOrderedByOccuredAtAsync(
+        var page = await eventRepo.GetManyInfoAsync(
             new Pagination(new Page(1), new Limit(10)),
             articleGuid: article.Guid);
 
         Assert.Equal(2, page.TotalCount);
         Assert.Equal(2, page.Items.Count);
         // Ordered oldest-first.
-        Assert.True(page.Items.First().OccuredAt <= page.Items.Last().OccuredAt);
+        Assert.True(page.Items.First().OccurredAt <= page.Items.Last().OccurredAt);
         Assert.All(page.Items, e => Assert.Equal(article.Guid, e.ArticleGuid));
         Assert.All(page.Items, e => Assert.Equal(ItemEventType.Moviment, e.EventType));
         Assert.All(page.Items, e => Assert.Null(e.ItemGuid));
@@ -69,7 +69,7 @@ public class ItemEventRepositoryTests
         eventRepo.Add(recent);
         await context.SaveChangesAsync();
 
-        var page = await eventRepo.GetManyInfoOrderedByOccuredAtAsync(
+        var page = await eventRepo.GetManyInfoAsync(
             new Pagination(new Page(1), new Limit(10)),
             periodStart: DateTimeOffset.UtcNow.AddDays(-2));
 

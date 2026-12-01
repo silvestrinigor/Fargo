@@ -11,6 +11,7 @@ using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Events;
 using Fargo.Core.Informations;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using UnitsNet;
 
@@ -24,6 +25,7 @@ public class ItemEventCreateCommandHandlerTests
     private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly TestCurrentActor currentActor = new();
+    private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 5, 6, 7, 8, 9, TimeSpan.Zero));
 
     private ItemEventCreateCommandHandler CreateHandler()
         => new(
@@ -31,7 +33,8 @@ public class ItemEventCreateCommandHandlerTests
             articleRepository,
             itemRepository,
             itemEventRepository,
-            currentActor);
+            currentActor,
+            clock);
 
     private static Scalar Qty(double amount) => Scalar.FromAmount(amount);
 
@@ -150,5 +153,31 @@ public class ItemEventCreateCommandHandlerTests
         await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(
             () => CreateHandler().HandleAsync(new ItemEventCreateCommand(
                 new ItemEventCreateDto(ItemEventType.Creation, article.Guid, Qty(1), ItemContainerGuid: missingContainer))));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenOccurredAtNotProvided_ShouldUseTheClock()
+    {
+        var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
+
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            new ItemEventCreateDto(ItemEventType.Creation, article.Guid, Qty(1), ItemContainerGuid: container.Guid)));
+
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e!.OccurredAt == clock.GetUtcNow()));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenOccurredAtProvided_ShouldKeepTheBackdatedInstant()
+    {
+        var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
+        var backdated = clock.GetUtcNow().AddDays(-3);
+
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            new ItemEventCreateDto(
+                ItemEventType.Creation, article.Guid, Qty(1), ItemContainerGuid: container.Guid, OccurredAt: backdated)));
+
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e!.OccurredAt == backdated));
     }
 }

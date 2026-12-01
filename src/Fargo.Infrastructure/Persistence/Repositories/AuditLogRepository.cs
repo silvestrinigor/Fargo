@@ -6,6 +6,7 @@ using Fargo.Application.Queries.Audits;
 using Fargo.Core.Audits;
 using Fargo.Core.Entities.Actors;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace Fargo.Infrastructure.Persistence.Repositories;
 
@@ -27,13 +28,24 @@ public sealed class AuditLogRepository(FargoDbContext context) : IAuditLogReposi
 
         return auditLog?.ToDto();
     }
-    public async Task<PagedResult<AuditLogDto>> GetManyInfoOrderedByOccurredAtAsync(
+    private static readonly Sort NewestFirst = new("occurredat", SortDirection.Descending);
+
+    private static readonly IReadOnlyDictionary<string, Expression<Func<AuditLog, object?>>> AuditLogSortFields =
+        new Dictionary<string, Expression<Func<AuditLog, object?>>>
+        {
+            ["occurredat"] = a => a.OccurredAt,
+            ["actorguid"] = a => a.ActorGuid,
+            ["auditlogtype"] = a => a.AuditLogType,
+        };
+
+    public async Task<PagedResult<AuditLogDto>> GetManyInfoAsync(
         Pagination pagination,
         AuditLogAccessScope accessScope,
         Guid? actorGuid = null,
         ActorType? actorType = null,
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
+        Sort? sort = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyAccessScope(context, context.AuditLogs.AsNoTracking(), accessScope);
@@ -61,7 +73,7 @@ public sealed class AuditLogRepository(FargoDbContext context) : IAuditLogReposi
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
         var auditLogs = await queryFiltered
-            .OrderBy(a => a.OccurredAt)
+            .ApplySort(sort ?? NewestFirst, AuditLogSortFields, a => a.OccurredAt, a => a.Guid)
             .WithPagination(pagination)
             .ToListAsync(cancellationToken);
 

@@ -11,7 +11,7 @@ public sealed class AuthenticationAttempt
 
     public string IpAddress { get; private init; } = null!;
 
-    public DateTimeOffset OccuredAt { get; private init; }
+    public DateTimeOffset OccurredAt { get; private init; }
 
     public bool Successful { get; private init; }
 
@@ -26,6 +26,6 @@ public sealed class AuthenticationAttempt
 
         Successful = successful;
 
-        OccuredAt = occurredAt;
+        OccurredAt = occurredAt;
     }
 }

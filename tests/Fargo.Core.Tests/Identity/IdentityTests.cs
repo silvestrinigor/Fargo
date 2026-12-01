@@ -161,7 +161,7 @@ public class AuthenticationAttemptServiceTests
     {
         await Service().RegisterFailureAsync("user", "127.0.0.1", CancellationToken.None);
 
-        repository.Received(1).Add(Arg.Is<AuthenticationAttempt>(a => a != null && !a.Successful && a.OccuredAt == Now));
+        repository.Received(1).Add(Arg.Is<AuthenticationAttempt>(a => a != null && !a.Successful && a.OccurredAt == Now));
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public class AuthenticationAttemptServiceTests
     {
         await Service().RegisterSuccessAsync("user", "127.0.0.1", CancellationToken.None);
 
-        repository.Received(1).Add(Arg.Is<AuthenticationAttempt>(a => a != null && a.Successful && a.OccuredAt == Now));
+        repository.Received(1).Add(Arg.Is<AuthenticationAttempt>(a => a != null && a.Successful && a.OccurredAt == Now));
     }
 
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider

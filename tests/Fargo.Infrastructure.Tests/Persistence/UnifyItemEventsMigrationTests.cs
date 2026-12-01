@@ -98,7 +98,7 @@ public sealed class UnifyItemEventsMigrationTests : IAsyncLifetime
                 FROM item_events AS e
                 INNER JOIN events AS ev ON ev.guid = e.guid
                 WHERE e.item_guid = {Widget}
-                ORDER BY ev.occured_at
+                ORDER BY ev.occurred_at
                 """)
             .ToListAsync();
 

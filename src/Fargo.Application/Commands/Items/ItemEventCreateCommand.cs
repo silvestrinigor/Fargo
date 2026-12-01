@@ -22,7 +22,8 @@ public sealed class ItemEventCreateCommandHandler(
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    TimeProvider timeProvider
 ) : ICommandHandler<ItemEventCreateCommand, Guid>
 {
     public async Task<Guid> HandleAsync(ItemEventCreateCommand command, CancellationToken cancellationToken = default)
@@ -45,9 +46,9 @@ public sealed class ItemEventCreateCommandHandler(
         {
             ItemEventType.Moviment => await BuildMovimentAsync(create, actor, article, cancellationToken),
             ItemEventType.Creation => ItemEvent.NewCreationEvent(
-                article, await ResolveContainerAsync(create.ItemContainerGuid, actor, cancellationToken), create.Quantity, create.OccuredAt),
+                article, await ResolveContainerAsync(create.ItemContainerGuid, actor, cancellationToken), create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow()),
             ItemEventType.Deletion => ItemEvent.NewDeletionEvent(
-                article, await ResolveContainerAsync(create.ItemContainerGuid, actor, cancellationToken), create.Quantity, create.OccuredAt),
+                article, await ResolveContainerAsync(create.ItemContainerGuid, actor, cancellationToken), create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow()),
             _ => throw new FargoCoreException(
                 $"Unsupported item event type '{create.EventType}'.", FargoErrorType.InvalidOperation),
         };
@@ -62,7 +63,7 @@ public sealed class ItemEventCreateCommandHandler(
         var fromContainer = await ResolveContainerAsync(create.FromItemContainerGuid, actor, cancellationToken);
         var toContainer = await ResolveContainerAsync(create.ToItemContainerGuid, actor, cancellationToken);
 
-        return ItemEvent.NewMovimentEvent(article, fromContainer, toContainer, create.Quantity, create.OccuredAt);
+        return ItemEvent.NewMovimentEvent(article, fromContainer, toContainer, create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow());
     }
 
     private async Task<Item?> ResolveContainerAsync(Guid? containerGuid, SecurityPrincipal actor, CancellationToken cancellationToken)

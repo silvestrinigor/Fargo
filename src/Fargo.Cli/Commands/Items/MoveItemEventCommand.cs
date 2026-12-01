@@ -77,7 +77,7 @@ public sealed class MoveItemEventCommand : Command
                 Quantity = new Scalar { Double = quantity },
                 FromItemContainerGuid = from,
                 ToItemContainerGuid = to,
-                OccuredAt = at
+                OccurredAt = at
             };
 
             var guid = await client.V1.Item.Events.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);

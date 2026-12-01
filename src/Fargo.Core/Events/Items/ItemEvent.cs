@@ -83,7 +83,7 @@ public class ItemEvent : Event
         Item? toContainer,
         bool fromNoContainer,
         bool toNoContainer,
-        DateTimeOffset? occuredAt)
+        DateTimeOffset occurredAt)
     {
         ArgumentNullException.ThrowIfNull(article);
 
@@ -121,10 +121,7 @@ public class ItemEvent : Event
         ToItemContainerGuid = toContainer?.Guid;
         ToNoContainer = toNoContainer;
 
-        if (occuredAt is { } instant)
-        {
-            OccuredAt = instant;
-        }
+        OccurredAt = occurredAt;
     }
 
     // For an item: the article is not loaded, only its identifier is needed.
@@ -135,7 +132,8 @@ public class ItemEvent : Event
         Guid? fromContainerGuid,
         Guid? toContainerGuid,
         bool fromNoContainer,
-        bool toNoContainer)
+        bool toNoContainer,
+        DateTimeOffset occurredAt)
     {
         EventType = EventType.Item;
 
@@ -144,6 +142,8 @@ public class ItemEvent : Event
         ItemEventType = eventType;
 
         ItemGuid = itemGuid;
+
+        OccurredAt = occurredAt;
 
         Quantity = Scalar.FromAmount(1);
 
@@ -155,7 +155,8 @@ public class ItemEvent : Event
     }
     /// <summary>
     /// Records a movement of <paramref name="quantity"/> between containers; a <see langword="null"/>
-    /// container means outside any container. A null <paramref name="occuredAt"/> means now (UTC).
+    /// container means outside any container. <paramref name="occurredAt"/> is the application clock, or the
+    /// back-dated instant of an import.
     /// </summary>
     /// <exception cref="FargoCoreException">
     /// The article is not event-tracked, the quantity is not strictly positive, origin and destination
@@ -166,7 +167,7 @@ public class ItemEvent : Event
         Item? fromContainer,
         Item? toContainer,
         Scalar quantity,
-        DateTimeOffset? occuredAt = null)
+        DateTimeOffset occurredAt)
     {
         if (fromContainer is null && toContainer is null)
         {
@@ -192,7 +193,7 @@ public class ItemEvent : Event
             toContainer,
             fromNoContainer: fromContainer is null,
             toNoContainer: toContainer is null,
-            occuredAt);
+            occurredAt);
     }
 
     /// <summary>
@@ -206,7 +207,7 @@ public class ItemEvent : Event
         Article article,
         Item? container,
         Scalar quantity,
-        DateTimeOffset? occuredAt = null)
+        DateTimeOffset occurredAt)
         => new(
             article,
             ItemEventType.Creation,
@@ -215,7 +216,7 @@ public class ItemEvent : Event
             toContainer: container,
             fromNoContainer: true,
             toNoContainer: container is null,
-            occuredAt);
+            occurredAt);
 
     /// <summary>
     /// Records the deletion of <paramref name="quantity"/> of stock, optionally from a container.
@@ -228,7 +229,7 @@ public class ItemEvent : Event
         Article article,
         Item? container,
         Scalar quantity,
-        DateTimeOffset? occuredAt = null)
+        DateTimeOffset occurredAt)
         => new(
             article,
             ItemEventType.Deletion,
@@ -237,7 +238,7 @@ public class ItemEvent : Event
             toContainer: null,
             fromNoContainer: container is null,
             toNoContainer: true,
-            occuredAt);
+            occurredAt);
 
     /// <summary>
     /// Records the creation of <paramref name="item"/>, inside its parent container if it has one.
@@ -245,7 +246,7 @@ public class ItemEvent : Event
     /// <remarks>
     /// Call it after the item is placed in its first container.
     /// </remarks>
-    public static ItemEvent NewItemCreatedEvent(Item item)
+    public static ItemEvent NewItemCreatedEvent(Item item, DateTimeOffset occurredAt)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -256,7 +257,8 @@ public class ItemEvent : Event
             fromContainerGuid: null,
             toContainerGuid: item.ParentItemContainerGuid,
             fromNoContainer: true,
-            toNoContainer: item.ParentItemContainerGuid is null);
+            toNoContainer: item.ParentItemContainerGuid is null,
+            occurredAt);
     }
 
     /// <summary>
@@ -266,7 +268,7 @@ public class ItemEvent : Event
     /// <remarks>
     /// Call it after the item is moved, with the parent it had before.
     /// </remarks>
-    public static ItemEvent NewItemMovedEvent(Item item, Guid? fromContainerGuid)
+    public static ItemEvent NewItemMovedEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -277,13 +279,14 @@ public class ItemEvent : Event
             fromContainerGuid,
             toContainerGuid: item.ParentItemContainerGuid,
             fromNoContainer: fromContainerGuid is null,
-            toNoContainer: item.ParentItemContainerGuid is null);
+            toNoContainer: item.ParentItemContainerGuid is null,
+            occurredAt);
     }
 
     /// <summary>
     /// Records the deletion of <paramref name="item"/> from its parent container, if it has one.
     /// </summary>
-    public static ItemEvent NewItemDeletedEvent(Item item)
+    public static ItemEvent NewItemDeletedEvent(Item item, DateTimeOffset occurredAt)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -294,7 +297,8 @@ public class ItemEvent : Event
             fromContainerGuid: item.ParentItemContainerGuid,
             toContainerGuid: null,
             fromNoContainer: item.ParentItemContainerGuid is null,
-            toNoContainer: true);
+            toNoContainer: true,
+            occurredAt);
     }
 
     /// <summary>
@@ -303,7 +307,7 @@ public class ItemEvent : Event
     /// <remarks>
     /// The container no longer exists once the deletion is saved, so the event keeps no reference to it.
     /// </remarks>
-    public static ItemEvent NewContainedItemDeletedEvent(Guid itemGuid, Guid articleGuid)
+    public static ItemEvent NewContainedItemDeletedEvent(Guid itemGuid, Guid articleGuid, DateTimeOffset occurredAt)
         => new(
             itemGuid,
             articleGuid,
@@ -311,7 +315,8 @@ public class ItemEvent : Event
             fromContainerGuid: null,
             toContainerGuid: null,
             fromNoContainer: false,
-            toNoContainer: true);
+            toNoContainer: true,
+            occurredAt);
 
     private static void ThrowIfNotContainer(Item? container)
     {

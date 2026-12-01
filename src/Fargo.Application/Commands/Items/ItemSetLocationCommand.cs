@@ -23,7 +23,8 @@ public sealed class ItemSetLocationCommandHandler(
     ActorResolver actorService,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    TimeProvider timeProvider
 ) : ICommandHandler<ItemSetLocationCommand>
 {
     // This handler's command implements ITransactionalCommand, so the registration
@@ -79,6 +80,6 @@ public sealed class ItemSetLocationCommandHandler(
 
         item.PlaceInsideContainer(parentItemContainer);
 
-        itemEventRepository.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid));
+        itemEventRepository.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid, timeProvider.GetUtcNow()));
     }
 }

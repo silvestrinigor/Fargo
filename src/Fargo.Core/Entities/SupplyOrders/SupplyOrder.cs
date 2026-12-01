@@ -29,7 +29,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
 
     public SupplyOrderStatus Status { get; private set; } = SupplyOrderStatus.Draft;
 
-    public DateTimeOffset CreatedAt { get; private init; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset CreatedAt { get; private init; }
 
     /// <summary>
     /// <see langword="null"/> while the order is still a draft.
@@ -66,15 +66,16 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
         EntityType = EntityType.SupplyOrder;
     }
 
-    private SupplyOrder(Name reference)
+    private SupplyOrder(Name reference, DateTimeOffset createdAt)
         : this()
     {
         Reference = reference;
+        CreatedAt = createdAt;
 
         partitions.Add(new SupplyOrderPartition(this, FargoCoreWellKnowGuids.GlobalPartitionGuid));
     }
 
-    public static SupplyOrder NewSupplyOrder(Name reference) => new(reference);
+    public static SupplyOrder NewSupplyOrder(Name reference, DateTimeOffset createdAt) => new(reference, createdAt);
 
     /// <summary>
     /// Whether the lines and receiving container may be changed; only a draft order is editable.
@@ -180,7 +181,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     /// <exception cref="FargoCoreException">
     /// The order is not a draft or has no lines.
     /// </exception>
-    public void Place()
+    public void Place(DateTimeOffset placedAt)
     {
         if (Status != SupplyOrderStatus.Draft)
         {
@@ -197,7 +198,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
         }
 
         Status = SupplyOrderStatus.Placed;
-        PlacedAt = DateTimeOffset.UtcNow;
+        PlacedAt = placedAt;
     }
 
     /// <summary>

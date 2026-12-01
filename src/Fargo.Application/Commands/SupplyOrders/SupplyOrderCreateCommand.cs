@@ -18,7 +18,8 @@ public sealed class SupplyOrderCreateCommandHandler(
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
     IPartitionRepository partitionRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    TimeProvider timeProvider
 ) : ICommandHandler<SupplyOrderCreateCommand, Guid>
 {
     public async Task<Guid> HandleAsync(SupplyOrderCreateCommand command, CancellationToken cancellationToken = default)
@@ -29,7 +30,7 @@ public sealed class SupplyOrderCreateCommandHandler(
 
         actor.ThrowIfPermissionDenied(ActionType.CreateSupplyOrder);
 
-        var order = SupplyOrder.NewSupplyOrder(create.Reference);
+        var order = SupplyOrder.NewSupplyOrder(create.Reference, timeProvider.GetUtcNow());
 
         if (create.Description is { } description)
         {

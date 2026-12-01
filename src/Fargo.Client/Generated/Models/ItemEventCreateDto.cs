@@ -23,7 +23,7 @@ namespace Fargo.Client.Models
         /// <summary>`null` when outside any container.</summary>
         public Guid? ItemContainerGuid { get; set; }
         /// <summary>UTC. `null` makes the server record the current instant.</summary>
-        public DateTimeOffset? OccuredAt { get; set; }
+        public DateTimeOffset? OccurredAt { get; set; }
         /// <summary>The quantity property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -63,7 +63,7 @@ namespace Fargo.Client.Models
                 { "eventType", n => { EventType = n.GetIntValue(); } },
                 { "fromItemContainerGuid", n => { FromItemContainerGuid = n.GetGuidValue(); } },
                 { "itemContainerGuid", n => { ItemContainerGuid = n.GetGuidValue(); } },
-                { "occuredAt", n => { OccuredAt = n.GetDateTimeOffsetValue(); } },
+                { "occurredAt", n => { OccurredAt = n.GetDateTimeOffsetValue(); } },
                 { "quantity", n => { Quantity = n.GetObjectValue<global::Fargo.Client.Models.Scalar>(global::Fargo.Client.Models.Scalar.CreateFromDiscriminatorValue); } },
                 { "toItemContainerGuid", n => { ToItemContainerGuid = n.GetGuidValue(); } },
             };
@@ -79,7 +79,7 @@ namespace Fargo.Client.Models
             writer.WriteIntValue("eventType", EventType);
             writer.WriteGuidValue("fromItemContainerGuid", FromItemContainerGuid);
             writer.WriteGuidValue("itemContainerGuid", ItemContainerGuid);
-            writer.WriteDateTimeOffsetValue("occuredAt", OccuredAt);
+            writer.WriteDateTimeOffsetValue("occurredAt", OccurredAt);
             writer.WriteObjectValue<global::Fargo.Client.Models.Scalar>("quantity", Quantity);
             writer.WriteGuidValue("toItemContainerGuid", ToItemContainerGuid);
             writer.WriteAdditionalData(AdditionalData);

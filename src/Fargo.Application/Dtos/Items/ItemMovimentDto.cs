@@ -11,6 +11,6 @@ public static class ItemMovimentDtoMapping
 {
     public static ItemMovimentDto ToMovimentDto(this ItemEvent itemEvent)
     {
-        return new ItemMovimentDto(itemEvent.ToItemContainerGuid, itemEvent.OccuredAt);
+        return new ItemMovimentDto(itemEvent.ToItemContainerGuid, itemEvent.OccurredAt);
     }
 }

@@ -63,7 +63,7 @@ public sealed class CreateItemEventCommand : Command
                 ArticleGuid = article,
                 Quantity = new Scalar { Double = quantity },
                 ItemContainerGuid = container,
-                OccuredAt = at
+                OccurredAt = at
             };
 
             var guid = await client.V1.Item.Events.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);

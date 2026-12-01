@@ -20,7 +20,8 @@ public sealed class ItemCreateCommandHandler(
     IItemEventRepository itemEventRepository,
     IArticleRepository articleRepository,
     IPartitionRepository partitionRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    TimeProvider timeProvider
 ) : ICommandHandler<ItemCreateCommand, Guid>
 {
     public async Task<Guid> HandleAsync(ItemCreateCommand command, CancellationToken cancellationToken = default)
@@ -67,7 +68,7 @@ public sealed class ItemCreateCommandHandler(
         }
 
         itemRepository.Add(item);
-        itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item));
+        itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item, timeProvider.GetUtcNow()));
 
         return item.Guid;
     }

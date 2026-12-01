@@ -15,7 +15,8 @@ public sealed class ItemDeleteCommandHandler(
     ActorResolver actorService,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    TimeProvider timeProvider
 ) : ICommandHandler<ItemDeleteCommand>
 {
     public async Task HandleAsync(
@@ -32,15 +33,17 @@ public sealed class ItemDeleteCommandHandler(
 
         actor.ThrowIfAccessDenied(item);
 
+        var now = timeProvider.GetUtcNow();
+
         // Deleting a container deletes the items inside it in the database, so each one needs its own event.
         var containedItems = await itemRepository.GetContainedItemsAsync(item.Guid, cancellationToken);
 
         foreach (var containedItem in containedItems)
         {
-            itemEventRepository.Add(ItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid));
+            itemEventRepository.Add(ItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, now));
         }
 
-        itemEventRepository.Add(ItemEvent.NewItemDeletedEvent(item));
+        itemEventRepository.Add(ItemEvent.NewItemDeletedEvent(item, now));
 
         itemRepository.Remove(item);
     }

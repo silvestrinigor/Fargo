@@ -26,7 +26,8 @@ public class ItemDeleteCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
-            currentActor);
+            currentActor,
+            TimeProvider.System);
 
     private static Item NewItem()
         => Item.CreateItem(Article.NewArticle(new Name("Widget")));

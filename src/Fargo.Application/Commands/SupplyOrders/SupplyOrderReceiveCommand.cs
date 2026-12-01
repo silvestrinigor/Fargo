@@ -32,7 +32,8 @@ public sealed class SupplyOrderReceiveCommandHandler(
     ISupplyOrderRepository supplyOrderRepository,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    TimeProvider timeProvider
 ) : ICommandHandler<SupplyOrderReceiveCommand>
 {
     public async Task HandleAsync(SupplyOrderReceiveCommand command, CancellationToken cancellationToken = default)
@@ -74,7 +75,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
             }
             else
             {
-                var itemEvent = ItemEvent.NewCreationEvent(article, container, receiveLine.Quantity);
+                var itemEvent = ItemEvent.NewCreationEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow());
 
                 itemEventRepository.Add(itemEvent);
             }
@@ -106,7 +107,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
             }
 
             itemRepository.Add(item);
-            itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item));
+            itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item, timeProvider.GetUtcNow()));
         }
     }
 }

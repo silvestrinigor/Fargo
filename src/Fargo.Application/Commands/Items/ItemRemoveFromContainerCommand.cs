@@ -16,7 +16,8 @@ public sealed class ItemRemoveFromContainerCommandHandler(
     ActorResolver actorService,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    TimeProvider timeProvider
 ) : ICommandHandler<ItemRemoveFromContainerCommand>
 {
     public async Task HandleAsync(ItemRemoveFromContainerCommand command, CancellationToken cancellationToken = default)
@@ -40,6 +41,6 @@ public sealed class ItemRemoveFromContainerCommandHandler(
 
         item.RemoveFromContainers();
 
-        itemEventRepository.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid));
+        itemEventRepository.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid, timeProvider.GetUtcNow()));
     }
 }

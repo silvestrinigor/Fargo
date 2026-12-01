@@ -4,6 +4,7 @@ using Fargo.Application.Dtos.Items;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Events;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace Fargo.Infrastructure.Persistence.Repositories;
 
@@ -14,13 +15,22 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
         context.ItemEvents.Add(itemEvent);
     }
 
-    public async Task<PagedResult<ItemEventDto>> GetManyInfoOrderedByOccuredAtAsync(
+    private static readonly IReadOnlyDictionary<string, Expression<Func<ItemEvent, object?>>> ItemEventSortFields =
+        new Dictionary<string, Expression<Func<ItemEvent, object?>>>
+        {
+            ["occurredat"] = e => e.OccurredAt,
+            ["itemeventtype"] = e => e.ItemEventType,
+            ["articleguid"] = e => e.ArticleGuid,
+        };
+
+    public async Task<PagedResult<ItemEventDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Guid? articleGuid = null,
         ItemEventType? eventType = null,
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
+        Sort? sort = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -39,18 +49,18 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
 
         if (periodStart is not null)
         {
-            queryFiltered = queryFiltered.Where(e => e.OccuredAt >= periodStart);
+            queryFiltered = queryFiltered.Where(e => e.OccurredAt >= periodStart);
         }
 
         if (periodEnd is not null)
         {
-            queryFiltered = queryFiltered.Where(e => e.OccuredAt <= periodEnd);
+            queryFiltered = queryFiltered.Where(e => e.OccurredAt <= periodEnd);
         }
 
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
         var itemEvents = await queryFiltered
-            .OrderBy(e => e.OccuredAt)
+            .ApplySort(sort, ItemEventSortFields, e => e.OccurredAt, e => e.Guid)
             .WithPagination(pagination)
             .ToListAsync(cancellationToken);
 

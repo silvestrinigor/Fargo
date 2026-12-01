@@ -16,7 +16,7 @@ namespace Fargo.Application.Dtos.Items;
 /// <see langword="null"/> for a dispatch to outside any container.
 /// </param>
 /// <param name="ItemContainerGuid"><see langword="null"/> when outside any container.</param>
-/// <param name="OccuredAt">
+/// <param name="OccurredAt">
 /// UTC. <see langword="null"/> makes the server record the current instant.
 /// </param>
 public sealed record ItemEventCreateDto(
@@ -26,5 +26,5 @@ public sealed record ItemEventCreateDto(
     Guid? FromItemContainerGuid = null,
     Guid? ToItemContainerGuid = null,
     Guid? ItemContainerGuid = null,
-    DateTimeOffset? OccuredAt = null
+    DateTimeOffset? OccurredAt = null
 );

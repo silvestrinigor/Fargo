@@ -41,7 +41,7 @@ public static class ItemEventEndpointRouteBuilderExtension
         .MapGet("/", GetManyItemEventsAsync)
         .WithName("GetItemEvents")
         .WithSummary("Gets multiple item events")
-        .WithDescription("Retrieves a paginated list of item events, optionally filtered by article, event type, and time period, including the total number of matching entries. Requires the ReadItemEvents permission; only events whose article is accessible to the caller are returned.")
+        .WithDescription("Retrieves a paginated list of item events, optionally filtered by article, event type, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Requires the ReadItemEvents permission; only events whose article is accessible to the caller are returned.")
         .Produces<PagedResult<ItemEventDto>>(StatusCodes.Status200OK);
 
         return builder;
@@ -54,12 +54,13 @@ public static class ItemEventEndpointRouteBuilderExtension
         ItemEventType? eventType,
         DateTimeOffset? periodStart,
         DateTimeOffset? periodEnd,
+        Sort? sort,
         IQueryHandler<ItemEventsQuery, PagedResult<ItemEventDto>> handler,
         CancellationToken cancellationToken)
     {
         var withPagination = new Pagination(page ?? Page.FirstPage, limit ?? Limit.MaxLimit);
 
-        var query = new ItemEventsQuery(withPagination, articleGuid, eventType, periodStart, periodEnd);
+        var query = new ItemEventsQuery(withPagination, articleGuid, eventType, periodStart, periodEnd, sort);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 

@@ -5,6 +5,7 @@ using Fargo.Application.Dtos.Articles;
 using Fargo.Core.Audits;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Informations;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 
 namespace Fargo.Application.Tests.Common;
@@ -12,6 +13,7 @@ namespace Fargo.Application.Tests.Common;
 public class AuditCommandHandlerDecoratorTests
 {
     private readonly IAuditLogRepository auditLogRepository = Substitute.For<IAuditLogRepository>();
+    private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero));
 
     private static ArticleCreateCommand Command() => new(new ArticleCreateDto(new Name("Widget")));
 
@@ -23,7 +25,7 @@ public class AuditCommandHandlerDecoratorTests
         var inner = Substitute.For<ICommandHandler<ArticleCreateCommand>>();
 
         var decorator = new AuditCommandHandlerDecorator<ArticleCreateCommand>(
-            inner, currentActor, auditLogRepository);
+            inner, currentActor, auditLogRepository, clock);
 
         await decorator.HandleAsync(Command());
 
@@ -31,7 +33,8 @@ public class AuditCommandHandlerDecoratorTests
             a!.ActorGuid == actorGuid
             && a.ActorType == ActorType.User
             && a.AuditLogType == AuditLogType.EntityCreated
-            && a.CommandName == nameof(ArticleCreateCommand)));
+            && a.CommandName == nameof(ArticleCreateCommand)
+            && a.OccurredAt == clock.GetUtcNow()));
     }
 
     [Fact]
@@ -43,7 +46,7 @@ public class AuditCommandHandlerDecoratorTests
             .Returns(_ => throw new InvalidOperationException("boom"));
 
         var decorator = new AuditCommandHandlerDecorator<ArticleCreateCommand>(
-            inner, currentActor, auditLogRepository);
+            inner, currentActor, auditLogRepository, clock);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => decorator.HandleAsync(Command()));
 
@@ -57,7 +60,7 @@ public class AuditCommandHandlerDecoratorTests
 
         // No current actor (actor-less host, e.g. initializer worker).
         var decorator = new AuditCommandHandlerDecorator<ArticleCreateCommand>(
-            inner, currentActor: null, auditLogRepository);
+            inner, currentActor: null, auditLogRepository, clock);
 
         await decorator.HandleAsync(Command());
 
@@ -72,7 +75,7 @@ public class AuditCommandHandlerDecoratorTests
         var inner = Substitute.For<ICommandHandler<ArticleCreateCommand>>();
 
         var decorator = new AuditCommandHandlerDecorator<ArticleCreateCommand>(
-            inner, currentActor, auditLogRepository);
+            inner, currentActor, auditLogRepository, clock);
 
         await decorator.HandleAsync(Command());
 

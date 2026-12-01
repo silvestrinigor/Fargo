@@ -26,6 +26,7 @@ public sealed class ListItemEventsCommand : Command
               fargo item event list
               fargo item event list --article 11111111-1111-1111-1111-111111111111
               fargo item event list --from 2026-01-01T00:00:00Z --to 2026-02-01T00:00:00Z
+              fargo item event list --sort -occurredat
               fargo item event list --page 1 --limit 50
             """)
     {
@@ -59,12 +60,17 @@ public sealed class ListItemEventsCommand : Command
             Description = "Maximum number of events per page. Disables interactive paging."
         };
 
-        Add(articleOption);
-        Add(typeOption);
+        var sortOption = new Option<string?>("--sort")
+        {
+            Description = "Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, articleguid. Default: occurredat."
+        };
+
+        Add(articleOption);        Add(typeOption);
         Add(fromOption);
         Add(toOption);
         Add(pageOption);
         Add(limitOption);
+        Add(sortOption);
 
         SetAction(async (parseResult, cancellationToken) =>
         {
@@ -74,6 +80,7 @@ public sealed class ListItemEventsCommand : Command
             var to = parseResult.GetValue(toOption);
             var page = parseResult.GetValue(pageOption);
             var limit = parseResult.GetValue(limitOption);
+            var sort = parseResult.GetValue(sortOption);
 
             await PagedListView.RunAsync(
                 page,
@@ -84,6 +91,11 @@ public sealed class ListItemEventsCommand : Command
                     {
                         request.QueryParameters.Page = p;
                         request.QueryParameters.Limit = l;
+
+                        if (!string.IsNullOrWhiteSpace(sort))
+                        {
+                            request.QueryParameters.Sort = sort;
+                        }
 
                         if (article.HasValue)
                         {
@@ -133,7 +145,7 @@ public sealed class ListItemEventsCommand : Command
             .Column("QUANTITY", e => e.Quantity?.Double?.ToString())
             .Column("FROM", e => e.FromItemContainerGuid?.ToString())
             .Column("TO", e => e.ToItemContainerGuid?.ToString())
-            .Column("OCCURRED AT", e => e.OccuredAt?.ToString("u"))
+            .Column("OCCURRED AT", e => e.OccurredAt?.ToString("u"))
             .EmptyMessage("No item events found.")
             .Write(items);
     }

@@ -9,7 +9,7 @@ namespace Fargo.Mcp.Tools;
 public static class AuditLogTools
 {
     [McpServerTool(Name = "fargo_auditlogs_list")]
-    [Description("List audit log entries, optionally filtered by actor and time period.")]
+    [Description("List audit log entries, newest first by default, optionally filtered by actor and time period. Audit logs belong to the actor that executed the command and are deleted with it.")]
     public static async Task<IReadOnlyList<AuditLogSummary>> ListAuditLogsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -19,12 +19,18 @@ public static class AuditLogTools
         [Description("Only return entries for this actor type id (see fargo_metadata_get, catalog 'actor-types').")] int? actorType = null,
         [Description("Only return entries that occurred at or after this UTC timestamp (ISO 8601).")] DateTimeOffset? periodStart = null,
         [Description("Only return entries that occurred at or before this UTC timestamp (ISO 8601).")] DateTimeOffset? periodEnd = null,
+        [Description("Sort field, optionally prefixed with '-' for descending (e.g. occurredat, -actorguid). Fields: occurredat, actorguid, auditlogtype. Default: -occurredat.")] string? sort = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
         var result = await client.V1.AuditLogs.GetAsync(request =>
         {
+            if (!string.IsNullOrWhiteSpace(sort))
+            {
+                request.QueryParameters.Sort = sort;
+            }
+
             if (page.HasValue)
             {
                 request.QueryParameters.Page = page.Value;

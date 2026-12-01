@@ -32,7 +32,8 @@ public class SupplyOrderCreateCommandHandlerTests
             articleRepository,
             itemRepository,
             partitionRepository,
-            currentActor);
+            currentActor,
+            TimeProvider.System);
 
     private static Scalar Qty(double value) => value.Amount();
 

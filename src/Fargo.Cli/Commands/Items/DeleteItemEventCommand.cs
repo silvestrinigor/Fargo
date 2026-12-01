@@ -13,8 +13,9 @@ public sealed class DeleteItemEventCommand : Command
             left stock, optionally from a container.
 
             Event-based stock is not unit-tracked, so there is no item GUID to
-            delete; you describe how much left and from where. Prints the recorded
-            event's GUID.
+            delete; you describe how much left and from where. This records that stock
+            left. It does not delete an event: events are append-only. Prints the
+            recorded event's GUID.
 
             Examples:
               fargo item event delete --article 11111111-1111-1111-1111-111111111111 --quantity 10
@@ -64,7 +65,7 @@ public sealed class DeleteItemEventCommand : Command
                 ArticleGuid = article,
                 Quantity = new Scalar { Double = quantity },
                 ItemContainerGuid = container,
-                OccuredAt = at
+                OccurredAt = at
             };
 
             var guid = await client.V1.Item.Events.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);

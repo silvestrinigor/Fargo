@@ -9,9 +9,10 @@ public sealed class ListAuditLogsCommand : Command
 {
     public ListAuditLogsCommand(FargoApiClient client)
         : base("list", """
-            List audit log entries as a table.
+            List audit log entries as a table, newest first.
 
-            Each row shows who (actor) executed which command, and when.
+            Each row shows who (actor) executed which command, and when. Audit logs
+            belong to the actor that executed the command and are deleted with it.
 
             By default the list is paged interactively: a page of entries is shown
             and you can press 'n' for the next page, 'p' for the previous page, or
@@ -20,6 +21,7 @@ public sealed class ListAuditLogsCommand : Command
 
             Examples:
               fargo audit list
+              fargo audit list --sort occurredat
               fargo audit list --page 2
               fargo audit list --page 1 --limit 50
             """)
@@ -34,13 +36,20 @@ public sealed class ListAuditLogsCommand : Command
             Description = "Maximum number of audit entries per page. Disables interactive paging."
         };
 
+        var sortOption = new Option<string?>("--sort")
+        {
+            Description = "Sort field, optionally prefixed with '-' for descending (e.g. occurredat, -actorguid). Fields: occurredat, actorguid, auditlogtype. Default: -occurredat."
+        };
+
         Add(pageOption);
         Add(limitOption);
+        Add(sortOption);
 
         SetAction(async (parseResult, cancellationToken) =>
         {
             var page = parseResult.GetValue(pageOption);
             var limit = parseResult.GetValue(limitOption);
+            var sort = parseResult.GetValue(sortOption);
 
             await PagedListView.RunAsync(
                 page,
@@ -51,6 +60,11 @@ public sealed class ListAuditLogsCommand : Command
                     {
                         request.QueryParameters.Page = p;
                         request.QueryParameters.Limit = l;
+
+                        if (!string.IsNullOrWhiteSpace(sort))
+                        {
+                            request.QueryParameters.Sort = sort;
+                        }
                     }, cancellationToken);
 
                     return result is null

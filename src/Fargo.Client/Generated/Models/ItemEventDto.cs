@@ -26,8 +26,8 @@ namespace Fargo.Client.Models
         public Guid? Guid { get; set; }
         /// <summary>`null` for an event-tracked article. For an item, it stays after the item is deleted.</summary>
         public Guid? ItemGuid { get; set; }
-        /// <summary>The occuredAt property</summary>
-        public DateTimeOffset? OccuredAt { get; set; }
+        /// <summary>The occurredAt property</summary>
+        public DateTimeOffset? OccurredAt { get; set; }
         /// <summary>The quantity property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -71,7 +71,7 @@ namespace Fargo.Client.Models
                 { "fromNoContainer", n => { FromNoContainer = n.GetBoolValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "itemGuid", n => { ItemGuid = n.GetGuidValue(); } },
-                { "occuredAt", n => { OccuredAt = n.GetDateTimeOffsetValue(); } },
+                { "occurredAt", n => { OccurredAt = n.GetDateTimeOffsetValue(); } },
                 { "quantity", n => { Quantity = n.GetObjectValue<global::Fargo.Client.Models.Scalar>(global::Fargo.Client.Models.Scalar.CreateFromDiscriminatorValue); } },
                 { "toItemContainerGuid", n => { ToItemContainerGuid = n.GetGuidValue(); } },
                 { "toNoContainer", n => { ToNoContainer = n.GetBoolValue(); } },
@@ -90,7 +90,7 @@ namespace Fargo.Client.Models
             writer.WriteBoolValue("fromNoContainer", FromNoContainer);
             writer.WriteGuidValue("guid", Guid);
             writer.WriteGuidValue("itemGuid", ItemGuid);
-            writer.WriteDateTimeOffsetValue("occuredAt", OccuredAt);
+            writer.WriteDateTimeOffsetValue("occurredAt", OccurredAt);
             writer.WriteObjectValue<global::Fargo.Client.Models.Scalar>("quantity", Quantity);
             writer.WriteGuidValue("toItemContainerGuid", ToItemContainerGuid);
             writer.WriteBoolValue("toNoContainer", ToNoContainer);

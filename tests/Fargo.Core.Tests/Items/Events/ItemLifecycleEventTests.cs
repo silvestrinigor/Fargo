@@ -9,6 +9,8 @@ namespace Fargo.Core.Tests.Items.Events;
 
 public class ItemLifecycleEventTests
 {
+    private static readonly DateTimeOffset Instant = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
     private static Article EventArticle() =>
         Article.NewArticle(new Name("Bulk sand"), ArticleTrackingMode.Event);
 
@@ -25,7 +27,7 @@ public class ItemLifecycleEventTests
     {
         var article = EventArticle();
 
-        var itemEvent = ItemEvent.NewCreationEvent(article, null, Qty(100));
+        var itemEvent = ItemEvent.NewCreationEvent(article, null, Qty(100), Instant);
 
         Assert.Equal(article.Guid, itemEvent.ArticleGuid);
         Assert.Equal(ItemEventType.Creation, itemEvent.ItemEventType);
@@ -41,7 +43,7 @@ public class ItemLifecycleEventTests
     {
         var container = Container();
 
-        var itemEvent = ItemEvent.NewCreationEvent(EventArticle(), container, Qty(5));
+        var itemEvent = ItemEvent.NewCreationEvent(EventArticle(), container, Qty(5), Instant);
 
         Assert.Equal(ItemEventType.Creation, itemEvent.ItemEventType);
         Assert.Equal(container.Guid, itemEvent.ToItemContainerGuid);
@@ -55,7 +57,7 @@ public class ItemLifecycleEventTests
         var article = EventArticle();
         var container = Container();
 
-        var itemEvent = ItemEvent.NewDeletionEvent(article, container, Qty(3));
+        var itemEvent = ItemEvent.NewDeletionEvent(article, container, Qty(3), Instant);
 
         Assert.Equal(article.Guid, itemEvent.ArticleGuid);
         Assert.Equal(ItemEventType.Deletion, itemEvent.ItemEventType);
@@ -69,21 +71,21 @@ public class ItemLifecycleEventTests
     public void NewCreationEvent_WhenArticleIsEntityTracked_ShouldThrow()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewCreationEvent(EntityArticle(), null, Qty(1)));
+            () => ItemEvent.NewCreationEvent(EntityArticle(), null, Qty(1), Instant));
     }
 
     [Fact]
     public void NewCreationEvent_WhenQuantityNotPositive_ShouldThrow()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewCreationEvent(EventArticle(), null, Qty(0)));
+            () => ItemEvent.NewCreationEvent(EventArticle(), null, Qty(0), Instant));
     }
 
     [Fact]
     public void NewDeletionEvent_WhenQuantityNotPositive_ShouldThrow()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewDeletionEvent(EventArticle(), null, Qty(-1)));
+            () => ItemEvent.NewDeletionEvent(EventArticle(), null, Qty(-1), Instant));
     }
 
     [Fact]
@@ -92,6 +94,6 @@ public class ItemLifecycleEventTests
         var notAContainer = Item.CreateItem(Article.NewArticle(new Name("Loose item")));
 
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewCreationEvent(EventArticle(), notAContainer, Qty(1)));
+            () => ItemEvent.NewCreationEvent(EventArticle(), notAContainer, Qty(1), Instant));
     }
 }

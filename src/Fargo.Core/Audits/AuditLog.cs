@@ -22,20 +22,21 @@ public class AuditLog
 
     public string CommandName { get; private init; } = null!;
 
-    public DateTimeOffset OccurredAt { get; private init; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset OccurredAt { get; private init; }
 
     public AuditMetadata Metadata { get; private init; } = new();
 
     // Required by EF Core.
     private AuditLog() { }
 
-    private AuditLog(Guid actorGuid, ActorType actorType, AuditLogType auditLogType, string commandName, AuditMetadata metadata)
+    private AuditLog(Guid actorGuid, ActorType actorType, AuditLogType auditLogType, string commandName, AuditMetadata metadata, DateTimeOffset occurredAt)
     {
         ActorGuid = actorGuid;
         ActorType = actorType;
         AuditLogType = auditLogType;
         CommandName = commandName;
         Metadata = metadata;
+        OccurredAt = occurredAt;
     }
 
     public static AuditLog ForCommand(
@@ -43,11 +44,12 @@ public class AuditLog
         ActorType actorType,
         AuditLogType auditLogType,
         string commandName,
-        AuditMetadata metadata)
+        AuditMetadata metadata,
+        DateTimeOffset occurredAt)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(commandName);
         ArgumentNullException.ThrowIfNull(metadata);
 
-        return new AuditLog(actorGuid, actorType, auditLogType, commandName, metadata);
+        return new AuditLog(actorGuid, actorType, auditLogType, commandName, metadata, occurredAt);
     }
 }
