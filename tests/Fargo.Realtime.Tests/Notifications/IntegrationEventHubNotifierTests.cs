@@ -10,7 +10,7 @@ using NSubstitute;
 
 namespace Fargo.Realtime.Tests.Notifications;
 
-public class ArticleEventHubNotifierTests
+public class IntegrationEventHubNotifierTests
 {
     private static readonly Guid PartitionA = Guid.NewGuid();
     private static readonly Guid PartitionB = Guid.NewGuid();
@@ -22,25 +22,28 @@ public class ArticleEventHubNotifierTests
 
     private IReadOnlyList<string>? targetedIds;
 
-    public ArticleEventHubNotifierTests()
+    public IntegrationEventHubNotifierTests()
     {
         hubContext.Clients
             .Clients(Arg.Do<IReadOnlyList<string>>(ids => targetedIds = ids))
             .Returns(targetedClients);
     }
 
-    private ArticleEventHubNotifier CreateNotifier()
-        => new(hubContext, registry, NullLogger<ArticleEventHubNotifier>.Instance);
+    private IntegrationEventHubNotifier CreateNotifier()
+        => new(hubContext, registry, NullLogger<IntegrationEventHubNotifier>.Instance);
 
-    private static ArticleEventMessage NewEvent(string eventType, params Guid[] partitions)
-        => new(Guid.CreateVersion7(), eventType, DateTimeOffset.UtcNow, Guid.NewGuid(), partitions);
+    private static IntegrationEventMessage NewEvent(string eventType, params Guid[] partitions)
+        => NewEvent(eventType, IntegrationEventTypes.EntityOf(eventType), partitions);
+
+    private static IntegrationEventMessage NewEvent(string eventType, string entityType, params Guid[] partitions)
+        => new(Guid.CreateVersion7(), eventType, DateTimeOffset.UtcNow, Guid.NewGuid(), entityType, Guid.NewGuid(), partitions);
 
     [Fact]
     public async Task HandleAsync_ShouldNotifyOnlyConnectionsWithAccessToAPartition()
     {
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("a", PartitionA));
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("b", PartitionB));
-        var message = NewEvent(ArticleEventTypes.Edited, PartitionA);
+        var message = NewEvent(IntegrationEventTypes.ArticleEdited, PartitionA);
 
         await CreateNotifier().HandleAsync(message);
 
@@ -48,7 +51,7 @@ public class ArticleEventHubNotifierTests
         await targetedClients.Received(1).EntityChanged(Arg.Is<EntityChangedNotification>(n =>
             n != null &&
             n.EntityType == EntityChangedNotification.EntityTypes.Article &&
-            n.Guid == message.ArticleGuid &&
+            n.Guid == message.EntityGuid &&
             n.ChangeType == EntityChangedNotification.ChangeTypes.Edited &&
             n.EventId == message.EventId &&
             n.OccurredAt == message.OccurredAt));
@@ -59,7 +62,7 @@ public class ArticleEventHubNotifierTests
     {
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("b", PartitionB));
 
-        await CreateNotifier().HandleAsync(NewEvent(ArticleEventTypes.Created, PartitionA));
+        await CreateNotifier().HandleAsync(NewEvent(IntegrationEventTypes.ArticleCreated, PartitionA));
 
         Assert.Null(targetedIds);
         await targetedClients.DidNotReceiveWithAnyArgs().EntityChanged(default!);
@@ -70,30 +73,41 @@ public class ArticleEventHubNotifierTests
     {
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("a", PartitionA));
 
-        await CreateNotifier().HandleAsync(NewEvent(ArticleEventTypes.Created));
+        await CreateNotifier().HandleAsync(NewEvent(IntegrationEventTypes.ArticleCreated));
 
         await targetedClients.DidNotReceiveWithAnyArgs().EntityChanged(default!);
     }
 
     [Fact]
-    public async Task HandleAsync_WhenTheEventTypeIsUnknown_ShouldSendNothing()
+    public async Task HandleAsync_WhenTheEntityTypeIsUnknown_ShouldSendNothing()
     {
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("a", PartitionA));
 
-        await CreateNotifier().HandleAsync(NewEvent("article.archived", PartitionA));
+        await CreateNotifier().HandleAsync(NewEvent("supply-order.placed", PartitionA));
 
         await targetedClients.DidNotReceiveWithAnyArgs().EntityChanged(default!);
     }
 
     [Theory]
-    [InlineData(ArticleEventTypes.Created, EntityChangedNotification.ChangeTypes.Created)]
-    [InlineData(ArticleEventTypes.Edited, EntityChangedNotification.ChangeTypes.Edited)]
-    [InlineData(ArticleEventTypes.Deleted, EntityChangedNotification.ChangeTypes.Deleted)]
-    public void ToNotification_ShouldMapTheChangeType(string eventType, string expected)
+    [InlineData("article.created", "article", "article", "created")]
+    [InlineData("article.edited", "article", "article", "edited")]
+    [InlineData("article.partitions-changed", "article", "article", "edited")]
+    [InlineData("article.deleted", "article", "article", "deleted")]
+    [InlineData("user.password-reset", "user", "user", "edited")]
+    [InlineData("user-group.created", "user-group", "user-group", "created")]
+    [InlineData("service-account.deleted", "service-account", "service-account", "deleted")]
+    [InlineData("partition.parent-changed", "partition", "partition", "edited")]
+    [InlineData("item.created", "item", "item", "created")]
+    [InlineData("item.moved", "item", "item", "edited")]
+    [InlineData("item.deleted", "item", "item", "deleted")]
+    [InlineData("item.created", "article", "article", "stock-changed")]
+    [InlineData("item.deleted", "article", "article", "stock-changed")]
+    public void ToNotification_ShouldMapTheEntityAndTheChange(string eventType, string entityType, string expectedEntity, string expectedChange)
     {
-        var notification = ArticleEventNotifications.ToNotification(NewEvent(eventType, PartitionA));
+        var notification = IntegrationEventNotifications.ToNotification(NewEvent(eventType, entityType, PartitionA));
 
         Assert.NotNull(notification);
-        Assert.Equal(expected, notification.ChangeType);
+        Assert.Equal(expectedEntity, notification.EntityType);
+        Assert.Equal(expectedChange, notification.ChangeType);
     }
 }

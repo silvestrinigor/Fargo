@@ -43,9 +43,9 @@ builder.Services
 
 builder.Services.AddSingleton<RealtimeConnectionRegistry>();
 
-builder.Services.AddSingleton<IArticleEventHandler, ArticleEventHubNotifier>();
+builder.Services.AddSingleton<IIntegrationEventHandler, IntegrationEventHubNotifier>();
 
-builder.Services.AddFargoArticleEventConsumer(builder.Configuration);
+builder.Services.AddFargoIntegrationEventConsumer(builder.Configuration);
 
 builder.Services.AddHostedService<RealtimeAccessRefreshService>();
 

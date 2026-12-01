@@ -1,4 +1,5 @@
 using Fargo.Application.IntegrationEvents;
+using Fargo.Core.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -22,6 +23,15 @@ public sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outbox
         .UseIdentityByDefaultColumn();
 
         builder.HasIndex(m => m.EventId).IsUnique();
+
+        // Not a foreign key: the message stays when the actor is deleted. Rows written before the column existed get the
+        // system actor. ValueGeneratedNever makes EF always send the value.
+        builder
+        .Property(m => m.ActorGuid)
+        .HasDefaultValue(FargoCoreWellKnowGuids.SystemActorGuid)
+        .ValueGeneratedNever();
+
+        builder.HasIndex(m => m.ActorGuid);
 
         builder
         .Property(m => m.EventType)

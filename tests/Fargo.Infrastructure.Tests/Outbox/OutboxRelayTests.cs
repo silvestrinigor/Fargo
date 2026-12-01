@@ -57,8 +57,9 @@ public class OutboxRelayTests(PostgresFixture postgres) : IClassFixture<Postgres
             var articleGuid = Guid.NewGuid();
             articleGuids.Add(articleGuid);
 
-            context.OutboxMessages.Add(OutboxMessage.FromArticleEvent(new ArticleEventMessage(
-                Guid.CreateVersion7(), ArticleEventTypes.Edited, DateTimeOffset.UtcNow, articleGuid, [Guid.NewGuid()])));
+            context.OutboxMessages.Add(OutboxMessage.FromEvent(new IntegrationEventMessage(
+                Guid.CreateVersion7(), IntegrationEventTypes.ArticleEdited, DateTimeOffset.UtcNow, Guid.NewGuid(),
+                IntegrationEntityTypes.Article, articleGuid, [Guid.NewGuid()])));
 
             // One save per message so the sequence follows insertion order.
             await context.SaveChangesAsync();
@@ -103,8 +104,9 @@ public class OutboxRelayTests(PostgresFixture postgres) : IClassFixture<Postgres
 
         var published = Assert.Single(publisher.Published);
         Assert.Equal(stored.Body, published.Body);
-        Assert.Equal(ArticleEventTypes.Edited, published.EventType);
-        Assert.Equal(ArticleEventMessage.SchemaVersion, published.SchemaVersion);
+        Assert.Equal(IntegrationEventTypes.ArticleEdited, published.EventType);
+        Assert.Equal(IntegrationEventMessage.SchemaVersion, published.SchemaVersion);
+        Assert.Equal(stored.ActorGuid, published.ActorGuid);
     }
 
     [Fact]

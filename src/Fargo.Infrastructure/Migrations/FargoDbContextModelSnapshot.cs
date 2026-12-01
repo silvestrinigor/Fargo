@@ -76,6 +76,11 @@ namespace Fargo.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Sequence"));
 
+                    b.Property<Guid>("ActorGuid")
+                        .HasColumnType("uuid")
+                        .HasDefaultValue(new Guid("00000000-0000-0000-0000-000000000005"))
+                        .HasColumnName("actor_guid");
+
                     b.Property<Guid>("AggregateGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("aggregate_guid");
@@ -122,6 +127,9 @@ namespace Fargo.Infrastructure.Migrations
 
                     b.HasKey("Sequence")
                         .HasName("pk_outbox_messages");
+
+                    b.HasIndex("ActorGuid")
+                        .HasDatabaseName("ix_outbox_messages_actor_guid");
 
                     b.HasIndex("EventId")
                         .IsUnique()

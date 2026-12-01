@@ -9,10 +9,10 @@ using Testcontainers.RabbitMq;
 
 namespace Fargo.Infrastructure.Tests.Messaging;
 
-public class RabbitMqArticleEventConsumerParseTests
+public class RabbitMqIntegrationEventConsumerParseTests
 {
-    private static ArticleEventMessage NewMessage()
-        => new(Guid.CreateVersion7(), ArticleEventTypes.Created, DateTimeOffset.UtcNow, Guid.NewGuid(), [Guid.NewGuid()]);
+    private static IntegrationEventMessage NewMessage()
+        => new(Guid.CreateVersion7(), IntegrationEventTypes.ArticleCreated, DateTimeOffset.UtcNow, Guid.NewGuid(), IntegrationEntityTypes.Article, Guid.NewGuid(), [Guid.NewGuid()]);
 
     private static BasicProperties PropertiesWithVersion(object? version)
         => new()
@@ -28,8 +28,8 @@ public class RabbitMqArticleEventConsumerParseTests
         var message = NewMessage();
         var body = Encoding.UTF8.GetBytes(IntegrationEventJson.Serialize(message));
 
-        var parsed = RabbitMqArticleEventConsumer.ParseDelivery(
-            body, PropertiesWithVersion(ArticleEventMessage.SchemaVersion), out var dropReason);
+        var parsed = RabbitMqIntegrationEventConsumer.ParseDelivery(
+            body, PropertiesWithVersion(IntegrationEventMessage.SchemaVersion), out var dropReason);
 
         Assert.NotNull(parsed);
         Assert.Null(dropReason);
@@ -42,7 +42,7 @@ public class RabbitMqArticleEventConsumerParseTests
     {
         var body = Encoding.UTF8.GetBytes(IntegrationEventJson.Serialize(NewMessage()));
 
-        Assert.NotNull(RabbitMqArticleEventConsumer.ParseDelivery(body, PropertiesWithVersion(null), out _));
+        Assert.NotNull(RabbitMqIntegrationEventConsumer.ParseDelivery(body, PropertiesWithVersion(null), out _));
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class RabbitMqArticleEventConsumerParseTests
     {
         var body = Encoding.UTF8.GetBytes(IntegrationEventJson.Serialize(NewMessage()));
 
-        var parsed = RabbitMqArticleEventConsumer.ParseDelivery(body, PropertiesWithVersion(1), out var dropReason);
+        var parsed = RabbitMqIntegrationEventConsumer.ParseDelivery(body, PropertiesWithVersion(2), out var dropReason);
 
         Assert.Null(parsed);
         Assert.Contains("schema version", dropReason);
@@ -59,8 +59,8 @@ public class RabbitMqArticleEventConsumerParseTests
     [Fact]
     public void ParseDelivery_WhenTheBodyIsInvalid_ShouldDropTheMessage()
     {
-        var parsed = RabbitMqArticleEventConsumer.ParseDelivery(
-            "nope"u8, PropertiesWithVersion(ArticleEventMessage.SchemaVersion), out var dropReason);
+        var parsed = RabbitMqIntegrationEventConsumer.ParseDelivery(
+            "nope"u8, PropertiesWithVersion(IntegrationEventMessage.SchemaVersion), out var dropReason);
 
         Assert.Null(parsed);
         Assert.NotNull(dropReason);
@@ -83,7 +83,7 @@ public class RabbitMqArticleEventConsumerParseTests
 
         Assert.Equal(
             TimeSpan.FromSeconds(expectedSeconds),
-            RabbitMqArticleEventConsumer.GetRetryDelay(settings, consecutiveFailures));
+            RabbitMqIntegrationEventConsumer.GetRetryDelay(settings, consecutiveFailures));
     }
 }
 
@@ -91,7 +91,7 @@ public class RabbitMqArticleEventConsumerParseTests
 /// Round trips against a real RabbitMQ broker in a throwaway container (Docker
 /// required).
 /// </summary>
-public sealed class RabbitMqArticleEventConsumerTests : IAsyncLifetime
+public sealed class RabbitMqIntegrationEventConsumerTests : IAsyncLifetime
 {
     private readonly RabbitMqContainer container = new RabbitMqBuilder("rabbitmq:4-management")
         .Build();
@@ -114,19 +114,19 @@ public sealed class RabbitMqArticleEventConsumerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Consumer_ShouldHandEveryPublishedArticleEventToTheHandlerInOrder()
+    public async Task Consumer_ShouldHandEveryPublishedEventOfEveryEntityToTheHandlerInOrder()
     {
         const string exchange = "fargo.events.consumer";
         var eventOptions = Options.Create(new RabbitMqEventOptions { ExchangeName = exchange });
         var handler = new RecordingHandler();
 
-        using var consumer = new RabbitMqArticleEventConsumer(
+        using var consumer = new RabbitMqIntegrationEventConsumer(
             () => connection,
             handler,
             eventOptions,
             Options.Create(new RabbitMqConsumerOptions()),
             TimeProvider.System,
-            NullLogger<RabbitMqArticleEventConsumer>.Instance);
+            NullLogger<RabbitMqIntegrationEventConsumer>.Instance);
 
         await consumer.StartAsync(CancellationToken.None);
 
@@ -138,7 +138,8 @@ public sealed class RabbitMqArticleEventConsumerTests : IAsyncLifetime
             // first event arrives so the test does not race the subscription.
             var first = await PublishUntilReceivedAsync(publisher, handler);
 
-            var second = NewEvent(ArticleEventTypes.Deleted);
+            // Another entity: the consumer binds every routing key.
+            var second = NewEvent("user-group.parent-changed");
             await publisher.PublishAsync(ToOutbound(second));
 
             Assert.True(await WaitUntilAsync(() => handler.Received.Any(m => m.EventId == second.EventId)));
@@ -153,17 +154,17 @@ public sealed class RabbitMqArticleEventConsumerTests : IAsyncLifetime
         }
     }
 
-    private static ArticleEventMessage NewEvent(string eventType)
-        => new(Guid.CreateVersion7(), eventType, DateTimeOffset.UtcNow, Guid.NewGuid(), [Guid.NewGuid(), Guid.NewGuid()]);
+    private static IntegrationEventMessage NewEvent(string eventType)
+        => new(Guid.CreateVersion7(), eventType, DateTimeOffset.UtcNow, Guid.NewGuid(), IntegrationEventTypes.EntityOf(eventType), Guid.NewGuid(), [Guid.NewGuid(), Guid.NewGuid()]);
 
-    private static OutboundEvent ToOutbound(ArticleEventMessage message)
-        => new(message.EventId, message.EventType, ArticleEventMessage.SchemaVersion, message.OccurredAt, IntegrationEventJson.Serialize(message));
+    private static OutboundEvent ToOutbound(IntegrationEventMessage message)
+        => new(message.EventId, message.EventType, IntegrationEventMessage.SchemaVersion, message.OccurredAt, message.ActorGuid, IntegrationEventJson.Serialize(message));
 
-    private static async Task<ArticleEventMessage> PublishUntilReceivedAsync(RabbitMqEventPublisher publisher, RecordingHandler handler)
+    private static async Task<IntegrationEventMessage> PublishUntilReceivedAsync(RabbitMqEventPublisher publisher, RecordingHandler handler)
     {
         for (var attempt = 0; attempt < 50; attempt++)
         {
-            var message = NewEvent(ArticleEventTypes.Created);
+            var message = NewEvent(IntegrationEventTypes.ArticleCreated);
             await publisher.PublishAsync(ToOutbound(message));
 
             if (await WaitUntilAsync(() => handler.Received.Any(m => m.EventId == message.EventId), TimeSpan.FromMilliseconds(200)))
@@ -192,11 +193,11 @@ public sealed class RabbitMqArticleEventConsumerTests : IAsyncLifetime
         return condition();
     }
 
-    private sealed class RecordingHandler : IArticleEventHandler
+    private sealed class RecordingHandler : IIntegrationEventHandler
     {
-        public ConcurrentQueue<ArticleEventMessage> Received { get; } = new();
+        public ConcurrentQueue<IntegrationEventMessage> Received { get; } = new();
 
-        public Task HandleAsync(ArticleEventMessage message, CancellationToken cancellationToken = default)
+        public Task HandleAsync(IntegrationEventMessage message, CancellationToken cancellationToken = default)
         {
             Received.Enqueue(message);
 

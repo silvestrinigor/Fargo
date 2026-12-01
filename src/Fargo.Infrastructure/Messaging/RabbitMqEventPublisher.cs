@@ -13,7 +13,8 @@ namespace Fargo.Infrastructure.Messaging;
 /// <para>
 /// Each event is published to <see cref="RabbitMqEventOptions.ExchangeName"/>
 /// with its event type as the routing key (for example <c>article.created</c>),
-/// as a persistent message whose message id is the event id. A publish returns
+/// as a persistent message whose message id is the event id, with the schema
+/// version and the actor in headers. A publish returns
 /// only once the broker confirms it, and throws otherwise.
 /// </para>
 /// <para>
@@ -26,6 +27,12 @@ namespace Fargo.Infrastructure.Messaging;
 public sealed class RabbitMqEventPublisher : IEventPublisher, IAsyncDisposable
 {
     public const string SchemaVersionHeader = "schema-version";
+
+    /// <summary>
+    /// The actor that caused the change. It is a header, not part of the routing key: a guid in the key would need one
+    /// binding per actor. Filter on it in the consumer, or bind a headers exchange.
+    /// </summary>
+    public const string ActorGuidHeader = "actor-guid";
 
     private readonly Func<IConnection> connectionFactory;
     private readonly RabbitMqEventOptions options;
@@ -94,6 +101,7 @@ public sealed class RabbitMqEventPublisher : IEventPublisher, IAsyncDisposable
             Headers = new Dictionary<string, object?>
             {
                 [SchemaVersionHeader] = outboundEvent.SchemaVersion,
+                [ActorGuidHeader] = outboundEvent.ActorGuid.ToString(),
             },
         };
     }

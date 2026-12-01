@@ -15,10 +15,13 @@ using Fargo.Core.Settings;
 using Fargo.Infrastructure.Outbox;
 using Fargo.Infrastructure.Persistence;
 using Fargo.Infrastructure.Persistence.Repositories;
+using Fargo.Infrastructure.Security;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace Fargo.Infrastructure.DependencyInjection;
 
@@ -36,7 +39,21 @@ public static class PersistenceServiceCollectionExtensions
         {
             // Stateless, so one instance serves every context.
             services.TryAddSingleton(TimeProvider.System);
-            services.TryAddSingleton<OutboxSaveChangesInterceptor>();
+            services
+            .AddOptions<OutboxEventOptions>()
+            .Bind(configuration.GetSection(OutboxEventOptions.SectionName));
+
+            // The caller is read from the request through IHttpContextAccessor, which is safe from a singleton. Hosts
+            // without requests (maintenance, initializer) have no caller, and deletions there name the system actor.
+            services.TryAddSingleton(sp =>
+            {
+                var http = sp.GetService<IHttpContextAccessor>();
+
+                return new OutboxSaveChangesInterceptor(
+                    sp.GetRequiredService<TimeProvider>(),
+                    sp.GetRequiredService<IOptions<OutboxEventOptions>>().Value,
+                    () => http?.HttpContext?.User.GetFargoActorGuid() is { } guid && guid != Guid.Empty ? guid : null);
+            });
             services.TryAddSingleton<AuthorizationStampSaveChangesInterceptor>();
 
             return services.AddDbContext<FargoDbContext>((sp, opt) =>

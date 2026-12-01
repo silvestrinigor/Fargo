@@ -22,6 +22,16 @@ public sealed record EntityChangedNotification(
     public static class EntityTypes
     {
         public const string Article = "article";
+
+        public const string Item = "item";
+
+        public const string User = "user";
+
+        public const string UserGroup = "user-group";
+
+        public const string ServiceAccount = "service-account";
+
+        public const string Partition = "partition";
     }
 
     /// <summary>
@@ -32,9 +42,15 @@ public sealed record EntityChangedNotification(
         public const string Created = "created";
 
         /// <summary>
-        /// The entity, or one of its parts, was edited.
+        /// The entity, or one of its parts, was edited, or its state changed (activated, moved, permissions changed,
+        /// and so on).
         /// </summary>
         public const string Edited = "edited";
+
+        /// <summary>
+        /// The stock of an event-tracked article changed. The entity is the article; read its inventory again.
+        /// </summary>
+        public const string StockChanged = "stock-changed";
 
         public const string Deleted = "deleted";
     }

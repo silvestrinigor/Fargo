@@ -5,12 +5,14 @@ namespace Fargo.Application.IntegrationEvents;
 /// </summary>
 /// <param name="EventId">Brokers use it as the message id.</param>
 /// <param name="EventType">Brokers use it as the routing key.</param>
-/// <param name="OccurredAt">The instant, in UTC, at which the change was saved.</param>
+/// <param name="OccurredAt">The instant, in UTC, of the change.</param>
+/// <param name="ActorGuid">The actor that caused the change; brokers send it as a header.</param>
 public sealed record OutboundEvent(
     Guid EventId,
     string EventType,
     int SchemaVersion,
     DateTimeOffset OccurredAt,
+    Guid ActorGuid,
     string Body);
 
 /// <remarks>

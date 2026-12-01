@@ -8,8 +8,8 @@ using RabbitMQ.Client.Events;
 namespace Fargo.Infrastructure.Messaging;
 
 /// <summary>
-/// Consumes article events from the RabbitMQ topic exchange and hands each one
-/// to the registered <see cref="IArticleEventHandler"/>.
+/// Consumes every integration event from the RabbitMQ topic exchange and hands
+/// each one to the registered <see cref="IIntegrationEventHandler"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -21,7 +21,7 @@ namespace Fargo.Infrastructure.Messaging;
 /// </para>
 /// <para>
 /// Messages are acknowledged after the handler runs, one at a time and in
-/// order. A message that is not a valid current-version article event is logged
+/// order. A message that is not a valid current-version integration event is logged
 /// and dropped, and a handler failure is logged and the event skipped: neither
 /// is requeued, so one bad message can never block the queue.
 /// </para>
@@ -32,16 +32,19 @@ namespace Fargo.Infrastructure.Messaging;
 /// to <see cref="RabbitMqConsumerOptions.MaxRetryDelay"/>.
 /// </para>
 /// </remarks>
-public sealed class RabbitMqArticleEventConsumer(
+public sealed class RabbitMqIntegrationEventConsumer(
     Func<IConnection> connectionFactory,
-    IArticleEventHandler handler,
+    IIntegrationEventHandler handler,
     IOptions<RabbitMqEventOptions> eventOptions,
     IOptions<RabbitMqConsumerOptions> consumerOptions,
     TimeProvider timeProvider,
-    ILogger<RabbitMqArticleEventConsumer> logger
+    ILogger<RabbitMqIntegrationEventConsumer> logger
 ) : BackgroundService
 {
-    public const string BindingKey = "article.*";
+    /// <summary>
+    /// Every event of every entity.
+    /// </summary>
+    public const string BindingKey = "#";
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -170,9 +173,9 @@ public sealed class RabbitMqArticleEventConsumer(
 
     /// <summary>
     /// Returns <see langword="null"/>, with the reason in <paramref name="dropReason"/>, when the message has
-    /// another schema version or is not a complete article event.
+    /// another schema version or is not a complete integration event.
     /// </summary>
-    public static ArticleEventMessage? ParseDelivery(
+    public static IntegrationEventMessage? ParseDelivery(
         ReadOnlySpan<byte> body,
         IReadOnlyBasicProperties properties,
         out string? dropReason)
@@ -180,16 +183,16 @@ public sealed class RabbitMqArticleEventConsumer(
         ArgumentNullException.ThrowIfNull(properties);
 
         if (properties.Headers?.TryGetValue(RabbitMqEventPublisher.SchemaVersionHeader, out var version) == true &&
-            !Equals(version, ArticleEventMessage.SchemaVersion))
+            !Equals(version, IntegrationEventMessage.SchemaVersion))
         {
-            dropReason = $"schema version {version} is not {ArticleEventMessage.SchemaVersion}";
+            dropReason = $"schema version {version} is not {IntegrationEventMessage.SchemaVersion}";
 
             return null;
         }
 
-        var message = IntegrationEventJson.DeserializeArticleEvent(body);
+        var message = IntegrationEventJson.Deserialize(body);
 
-        dropReason = message is null ? "the body is not a valid article event" : null;
+        dropReason = message is null ? "the body is not a valid integration event" : null;
 
         return message;
     }

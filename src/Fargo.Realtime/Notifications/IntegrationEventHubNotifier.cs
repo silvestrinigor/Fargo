@@ -7,25 +7,25 @@ using Microsoft.AspNetCore.SignalR;
 namespace Fargo.Realtime.Notifications;
 
 /// <summary>
-/// Pushes each article event received from the broker to the hub connections
-/// whose actor can access at least one of the article's partitions.
+/// Pushes each integration event received from the broker to the hub connections
+/// whose actor can access at least one of the entity's partitions.
 /// </summary>
 /// <remarks>
 /// The partitions come from the event itself
-/// (<see cref="ArticleEventMessage.PartitionGuids"/>), so routing needs no
+/// (<see cref="IntegrationEventMessage.PartitionGuids"/>), so routing needs no
 /// database read. An event with no partitions reaches nobody.
 /// </remarks>
-public sealed class ArticleEventHubNotifier(
+public sealed class IntegrationEventHubNotifier(
     IHubContext<FargoHub, IFargoRealtimeClient> hubContext,
     RealtimeConnectionRegistry registry,
-    ILogger<ArticleEventHubNotifier> logger
-) : IArticleEventHandler
+    ILogger<IntegrationEventHubNotifier> logger
+) : IIntegrationEventHandler
 {
-    public async Task HandleAsync(ArticleEventMessage message, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(IntegrationEventMessage message, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(message);
 
-        if (ArticleEventNotifications.ToNotification(message) is not { } notification)
+        if (IntegrationEventNotifications.ToNotification(message) is not { } notification)
         {
             logger.UnknownEventType(message.EventId, message.EventType);
 
