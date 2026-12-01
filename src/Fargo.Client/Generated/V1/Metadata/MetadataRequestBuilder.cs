@@ -12,6 +12,8 @@ using Fargo.Client.V1.Metadata.EntityTypes;
 using Fargo.Client.V1.Metadata.ErrorTypes;
 using Fargo.Client.V1.Metadata.EventTypes;
 using Fargo.Client.V1.Metadata.ItemEventTypes;
+using Fargo.Client.V1.Metadata.LengthUnits;
+using Fargo.Client.V1.Metadata.MassUnits;
 using Fargo.Client.V1.Metadata.PartitionEventTypes;
 using Fargo.Client.V1.Metadata.ServiceAccountEventTypes;
 using Fargo.Client.V1.Metadata.SettingKeys;
@@ -91,6 +93,16 @@ namespace Fargo.Client.V1.Metadata
         public global::Fargo.Client.V1.Metadata.ItemEventTypes.ItemEventTypesRequestBuilder ItemEventTypes
         {
             get => new global::Fargo.Client.V1.Metadata.ItemEventTypes.ItemEventTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The lengthUnits property</summary>
+        public global::Fargo.Client.V1.Metadata.LengthUnits.LengthUnitsRequestBuilder LengthUnits
+        {
+            get => new global::Fargo.Client.V1.Metadata.LengthUnits.LengthUnitsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The massUnits property</summary>
+        public global::Fargo.Client.V1.Metadata.MassUnits.MassUnitsRequestBuilder MassUnits
+        {
+            get => new global::Fargo.Client.V1.Metadata.MassUnits.MassUnitsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The partitionEventTypes property</summary>
         public global::Fargo.Client.V1.Metadata.PartitionEventTypes.PartitionEventTypesRequestBuilder PartitionEventTypes

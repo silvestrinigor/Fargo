@@ -36,4 +36,10 @@
     <ProjectReference Include="..\..\src\Fargo.Core\Fargo.Core.csproj" />
   </ItemGroup>
 
+  <!-- The API's measurement converters depend only on Core; linked so their wire contract is tested without referencing the web host. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Fargo.Api\JsonConverters\MassJsonConverter.cs" Link="Api\MassJsonConverter.cs" />
+    <Compile Include="..\..\src\Fargo.Api\JsonConverters\LengthJsonConverter.cs" Link="Api\LengthJsonConverter.cs" />
+  </ItemGroup>
+
 </Project>

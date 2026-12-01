@@ -376,14 +376,30 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("article_guid");
 
-                    b.Property<string>("MaxMass")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("max_mass");
+                    b.Property<double?>("MaxMassInGrams")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("double precision")
+                        .HasColumnName("max_mass_in_grams")
+                        .HasComputedColumnSql("CASE max_mass_unit WHEN 1 THEN max_mass_value * 0.001 WHEN 2 THEN max_mass_value * 1 WHEN 3 THEN max_mass_value * 1000 WHEN 4 THEN max_mass_value * 1000000 WHEN 5 THEN max_mass_value * 28.349523125 WHEN 6 THEN max_mass_value * 453.59237 END", true);
+
+                    b.Property<short?>("maxMassUnit")
+                        .HasColumnType("smallint")
+                        .HasColumnName("max_mass_unit");
+
+                    b.Property<double?>("maxMassValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("max_mass_value");
 
                     b.HasKey("ArticleGuid")
                         .HasName("pk_article_containers");
 
-                    b.ToTable("article_containers", (string)null);
+                    b.HasIndex("maxMassUnit")
+                        .HasDatabaseName("ix_article_containers_max_mass_unit");
+
+                    b.ToTable("article_containers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_article_containers_max_mass_value_and_unit", "(max_mass_value IS NULL) = (max_mass_unit IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.Articles.ArticleContainerAllowedArticle", b =>
@@ -415,22 +431,68 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("article_guid");
 
-                    b.Property<string>("X")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("x");
+                    b.Property<double?>("XInMillimeters")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("double precision")
+                        .HasColumnName("x_in_millimeters")
+                        .HasComputedColumnSql("CASE x_unit WHEN 1 THEN x_value * 1 WHEN 2 THEN x_value * 10 WHEN 3 THEN x_value * 1000 WHEN 4 THEN x_value * 25.4 WHEN 5 THEN x_value * 304.8 END", true);
 
-                    b.Property<string>("Y")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("y");
+                    b.Property<double?>("YInMillimeters")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("double precision")
+                        .HasColumnName("y_in_millimeters")
+                        .HasComputedColumnSql("CASE y_unit WHEN 1 THEN y_value * 1 WHEN 2 THEN y_value * 10 WHEN 3 THEN y_value * 1000 WHEN 4 THEN y_value * 25.4 WHEN 5 THEN y_value * 304.8 END", true);
 
-                    b.Property<string>("Z")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("z");
+                    b.Property<double?>("ZInMillimeters")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("double precision")
+                        .HasColumnName("z_in_millimeters")
+                        .HasComputedColumnSql("CASE z_unit WHEN 1 THEN z_value * 1 WHEN 2 THEN z_value * 10 WHEN 3 THEN z_value * 1000 WHEN 4 THEN z_value * 25.4 WHEN 5 THEN z_value * 304.8 END", true);
+
+                    b.Property<short?>("xUnit")
+                        .HasColumnType("smallint")
+                        .HasColumnName("x_unit");
+
+                    b.Property<double?>("xValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("x_value");
+
+                    b.Property<short?>("yUnit")
+                        .HasColumnType("smallint")
+                        .HasColumnName("y_unit");
+
+                    b.Property<double?>("yValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("y_value");
+
+                    b.Property<short?>("zUnit")
+                        .HasColumnType("smallint")
+                        .HasColumnName("z_unit");
+
+                    b.Property<double?>("zValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("z_value");
 
                     b.HasKey("ArticleGuid")
                         .HasName("pk_article_dimensions");
 
-                    b.ToTable("article_dimensions", (string)null);
+                    b.HasIndex("xUnit")
+                        .HasDatabaseName("ix_article_dimensions_x_unit");
+
+                    b.HasIndex("yUnit")
+                        .HasDatabaseName("ix_article_dimensions_y_unit");
+
+                    b.HasIndex("zUnit")
+                        .HasDatabaseName("ix_article_dimensions_z_unit");
+
+                    b.ToTable("article_dimensions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_article_dimensions_x_value_and_unit", "(x_value IS NULL) = (x_unit IS NULL)");
+
+                            t.HasCheckConstraint("ck_article_dimensions_y_value_and_unit", "(y_value IS NULL) = (y_unit IS NULL)");
+
+                            t.HasCheckConstraint("ck_article_dimensions_z_value_and_unit", "(z_value IS NULL) = (z_unit IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.Articles.ArticleKitComponent", b =>
@@ -2207,6 +2269,109 @@ namespace Fargo.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.LengthUnitType>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_unit_length_types");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_unit_length_types_name");
+
+                    b.ToTable("unit_length_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "Millimeter"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "Centimeter"
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            Name = "Meter"
+                        },
+                        new
+                        {
+                            Id = (short)4,
+                            Name = "Inch"
+                        },
+                        new
+                        {
+                            Id = (short)5,
+                            Name = "Foot"
+                        });
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.MassUnitType>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_unit_mass_types");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_unit_mass_types_name");
+
+                    b.ToTable("unit_mass_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "Milligram"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "Gram"
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            Name = "Kilogram"
+                        },
+                        new
+                        {
+                            Id = (short)4,
+                            Name = "Tonne"
+                        },
+                        new
+                        {
+                            Id = (short)5,
+                            Name = "Ounce"
+                        },
+                        new
+                        {
+                            Id = (short)6,
+                            Name = "Pound"
+                        });
+                });
+
             modelBuilder.Entity("Fargo.Core.Entities.Actors.Actor", b =>
                 {
                     b.HasBaseType("Fargo.Core.Entities.Entity");
@@ -2270,9 +2435,11 @@ namespace Fargo.Infrastructure.Migrations
                         .HasDefaultValue(true)
                         .HasColumnName("is_active");
 
-                    b.Property<string>("Mass")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("mass");
+                    b.Property<double?>("MassInGrams")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("double precision")
+                        .HasColumnName("mass_in_grams")
+                        .HasComputedColumnSql("CASE mass_unit WHEN 1 THEN mass_value * 0.001 WHEN 2 THEN mass_value * 1 WHEN 3 THEN mass_value * 1000 WHEN 4 THEN mass_value * 1000000 WHEN 5 THEN mass_value * 28.349523125 WHEN 6 THEN mass_value * 453.59237 END", true);
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -2292,6 +2459,14 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("unit_value_score");
 
+                    b.Property<short?>("massUnit")
+                        .HasColumnType("smallint")
+                        .HasColumnName("mass_unit");
+
+                    b.Property<double?>("massValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("mass_value");
+
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -2304,8 +2479,13 @@ namespace Fargo.Infrastructure.Migrations
                     b.HasIndex("TrackingMode")
                         .HasDatabaseName("ix_articles_tracking_mode");
 
+                    b.HasIndex("massUnit")
+                        .HasDatabaseName("ix_articles_mass_unit");
+
                     b.ToTable("articles", null, t =>
                         {
+                            t.HasCheckConstraint("ck_articles_mass_value_and_unit", "(mass_value IS NULL) = (mass_unit IS NULL)");
+
                             t.HasCheckConstraint("ck_articles_unit_value_score", "unit_value_score IS NULL OR unit_value_score BETWEEN 1 AND 10");
                         });
                 });
@@ -2809,6 +2989,12 @@ namespace Fargo.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_article_containers_articles_article_guid");
 
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.MassUnitType>", null)
+                        .WithMany()
+                        .HasForeignKey("maxMassUnit")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_article_containers_unit_mass_types_max_mass_unit");
+
                     b.Navigation("Article");
                 });
 
@@ -2841,6 +3027,24 @@ namespace Fargo.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_article_dimensions_articles_article_guid");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.LengthUnitType>", null)
+                        .WithMany()
+                        .HasForeignKey("xUnit")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_article_dimensions_unit_length_types_x_unit");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.LengthUnitType>", null)
+                        .WithMany()
+                        .HasForeignKey("yUnit")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_article_dimensions_unit_length_types_y_unit");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.LengthUnitType>", null)
+                        .WithMany()
+                        .HasForeignKey("zUnit")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_article_dimensions_unit_length_types_z_unit");
 
                     b.Navigation("Article");
                 });
@@ -3170,6 +3374,12 @@ namespace Fargo.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_articles_article_tracking_modes_tracking_mode");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.MassUnitType>", null)
+                        .WithMany()
+                        .HasForeignKey("massUnit")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_articles_unit_mass_types_mass_unit");
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.Items.Item", b =>

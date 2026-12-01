@@ -14,6 +14,10 @@ public class ArticleConfiguration : IEntityTypeConfiguration<Article>
 
         // The default only fills the column for rows that exist when it is added. ValueGeneratedNever makes EF send
         // false explicitly instead of replacing it with the default.
+        builder.Ignore(a => a.Mass);
+
+        builder.HasMass("mass", "articles");
+
         builder.Property(a => a.IsActive)
             .HasDefaultValue(true)
             .ValueGeneratedNever();

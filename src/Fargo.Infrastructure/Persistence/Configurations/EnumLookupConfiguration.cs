@@ -6,6 +6,7 @@ using Fargo.Core.Entities.SupplyOrders;
 using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Events;
 using Fargo.Core.Settings;
+using Fargo.Core.Units;
 using Microsoft.EntityFrameworkCore;
 
 namespace Fargo.Infrastructure.Persistence.Configurations;
@@ -35,6 +36,8 @@ internal static class EnumLookupConfiguration
         .HasEnumLookup<AuditLogType>("audit_log_types")
         .HasEnumLookup<AuditSourceType>("audit_source_types")
         .HasEnumLookup<SettingKey>("setting_keys")
+        .HasEnumLookup<MassUnitType>("unit_mass_types")
+        .HasEnumLookup<LengthUnitType>("unit_length_types")
         .HasEnumLookup<ActionType>("action_types");
 
         modelBuilder.Entity<Entity>().HasEnumForeignKey(x => x.EntityType);

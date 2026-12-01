@@ -89,22 +89,22 @@ public sealed class ArticleCreateCommand : Command
 
         var massOption = new Option<string?>("--mass")
         {
-            Description = "Optional mass as value+unit, e.g. '2.5kg'."
+            Description = "Optional mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case)."
         };
 
         var lengthXOption = new Option<string?>("--length-x")
         {
-            Description = "Optional dimension along X as value+unit, e.g. '10cm'."
+            Description = "Optional dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case)."
         };
 
         var lengthYOption = new Option<string?>("--length-y")
         {
-            Description = "Optional dimension along Y as value+unit, e.g. '5cm'."
+            Description = "Optional dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case)."
         };
 
         var lengthZOption = new Option<string?>("--length-z")
         {
-            Description = "Optional dimension along Z as value+unit, e.g. '2cm'."
+            Description = "Optional dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case)."
         };
 
         var variationFromOption = new Option<Guid?>("--variation-from")
@@ -136,7 +136,7 @@ public sealed class ArticleCreateCommand : Command
         var containerMaxMassOption = new Option<string?>("--container-max-mass")
         {
             Description =
-                "Maximum mass the container can hold, as value+unit, e.g. '25kg'. "
+                "Maximum mass the container can hold, as value+unit, e.g. '25kg'. Units: mg, g, kg, t, oz, lb (any case). "
                 + "Implies the article is a container."
         };
 

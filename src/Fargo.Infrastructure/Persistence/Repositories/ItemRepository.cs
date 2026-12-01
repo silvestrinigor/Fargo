@@ -108,14 +108,14 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         var itemMasses = await context.Items
             .AsNoTracking()
             .Where(i => i.ParentItemContainerGuid != null && containers.Contains(i.ParentItemContainerGuid.Value))
-            .Select(i => i.Article.Mass)
+            .Select(i => EF.Property<double?>(i.Article, "MassInGrams"))
             .ToListAsync(cancellationToken);
 
         var total = ContentsMass.Zero;
 
         foreach (var mass in itemMasses)
         {
-            total += mass is { } known ? new ContentsMass(known, 0) : new ContentsMass(UnitsNet.Mass.Zero, 1);
+            total += mass is { } grams ? new ContentsMass(UnitsNet.Mass.FromGrams(grams), 0) : new ContentsMass(UnitsNet.Mass.Zero, 1);
         }
 
         // Event-tracked stock, net per article in the same containers.
@@ -129,13 +129,13 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             var unitMasses = await context.Articles
                 .AsNoTracking()
                 .Where(a => stockArticles.Contains(a.Guid))
-                .Select(a => new { a.Guid, a.Mass })
-                .ToDictionaryAsync(a => a.Guid, a => a.Mass, cancellationToken);
+                .Select(a => new { a.Guid, Grams = EF.Property<double?>(a, "MassInGrams") })
+                .ToDictionaryAsync(a => a.Guid, a => a.Grams, cancellationToken);
 
             foreach (var line in stock.Where(s => s.TotalCount > 0))
             {
-                total += unitMasses.GetValueOrDefault(line.ArticleGuid) is { } unitMass
-                    ? new ContentsMass(unitMass * line.TotalCount, 0)
+                total += unitMasses.GetValueOrDefault(line.ArticleGuid) is { } grams
+                    ? new ContentsMass(UnitsNet.Mass.FromGrams(grams * line.TotalCount), 0)
                     : new ContentsMass(UnitsNet.Mass.Zero, 1);
             }
         }

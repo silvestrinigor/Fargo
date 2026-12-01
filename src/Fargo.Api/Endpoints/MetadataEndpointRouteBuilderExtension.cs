@@ -29,6 +29,26 @@ public static class MetadataEndpointRouteBuilderExtension
         group.MapCatalog("/setting-keys", "GetSettingKeys", "Gets the setting keys", MetadataCatalog.SettingKeys);
         group.MapCatalog("/event-types", "GetEventTypes", "Gets the event types, the scopes of an event retention", MetadataCatalog.EventTypes);
         group.MapCatalog("/error-types", "GetErrorTypes", "Gets the error types", MetadataCatalog.ErrorTypes);
+        group.MapUnits("/mass-units", "GetMassUnits", "Gets the mass units", MeasurementKind.Mass);
+        group.MapUnits("/length-units", "GetLengthUnits", "Gets the length units", MeasurementKind.Length);
+    }
+
+    private static void MapUnits(
+        this IEndpointRouteBuilder builder,
+        string pattern,
+        string name,
+        string summary,
+        MeasurementKind kind)
+    {
+        builder
+        .MapGet(pattern, async (
+            IQueryHandler<MeasurementUnitsQuery, IReadOnlyList<MeasurementUnitDto>> handler,
+            CancellationToken cancellationToken) =>
+            TypedResults.Ok(await handler.HandleAsync(new MeasurementUnitsQuery(kind), cancellationToken)))
+        .WithName(name)
+        .WithSummary(summary)
+        .WithDescription($"{summary} as abbreviation and name pairs. A measurement's unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.")
+        .Produces<IReadOnlyList<MeasurementUnitDto>>(StatusCodes.Status200OK);
     }
 
     private static RouteGroupBuilder MapMetadataGroup(this IEndpointRouteBuilder builder)

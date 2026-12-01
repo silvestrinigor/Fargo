@@ -114,16 +114,6 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .HaveConversion<LastNameStringConverter>();
 
         configurationBuilder
-        .Properties<Mass>()
-        .HaveConversion<MassJsonConverter>()
-        .HaveColumnType("jsonb");
-
-        configurationBuilder
-        .Properties<Length>()
-        .HaveConversion<LengthJsonConverter>()
-        .HaveColumnType("jsonb");
-
-        configurationBuilder
         .Properties<Scalar>()
         .HaveConversion<ScalarDoubleConverter>();
 

@@ -2,6 +2,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Informations;
 using System.Drawing;
+using Fargo.Core.Units;
 using UnitsNet;
 
 namespace Fargo.Core.Entities.Articles;
@@ -51,7 +52,23 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
 
     public ArticleDimension Dimension { get; private init; }
 
-    public Mass? Mass { get; private set; }
+    /// <remarks>
+    /// Stored as a value and a <see cref="MassUnitType"/>; only the units in <see cref="MeasurementUnits"/> are accepted.
+    /// </remarks>
+    /// <exception cref="FargoCoreException">Set to a unit that is not one of the defined mass units.</exception>
+    public Mass? Mass
+    {
+        get => MeasurementUnits.ToMass(massValue, massUnit);
+        private set
+        {
+            massUnit = value is { } mass ? MeasurementUnits.Of(mass.Unit).Type : null;
+            massValue = value?.Value;
+        }
+    }
+
+    private double? massValue;
+
+    private MassUnitType? massUnit;
 
     /// <summary>
     /// <see langword="null"/> unless all three dimensions are set.

@@ -3075,6 +3075,54 @@
         }
       }
     },
+    "/v1/metadata/mass-units": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the mass units",
+        "description": "Gets the mass units as abbreviation and name pairs. A measurement's unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.",
+        "operationId": "GetMassUnits",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/MeasurementUnitDto"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metadata/length-units": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the length units",
+        "description": "Gets the length units as abbreviation and name pairs. A measurement's unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.",
+        "operationId": "GetLengthUnits",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/MeasurementUnitDto"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/service-accounts/{serviceAccountGuid}": {
       "get": {
         "tags": [
@@ -3844,7 +3892,8 @@
             },
             "unit": {
               "type": "string",
-              "example": "g"
+              "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+              "example": "kg"
             }
           }
         },
@@ -3931,7 +3980,8 @@
             },
             "unit": {
               "type": "string",
-              "example": "g"
+              "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+              "example": "kg"
             }
           }
         },
@@ -3977,7 +4027,8 @@
             },
             "unit": {
               "type": "string",
-              "example": "m"
+              "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
+              "example": "cm"
             }
           }
         },
@@ -3993,7 +4044,8 @@
             },
             "unit": {
               "type": "string",
-              "example": "m"
+              "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
+              "example": "cm"
             }
           }
         },
@@ -4009,7 +4061,8 @@
             },
             "unit": {
               "type": "string",
-              "example": "m"
+              "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
+              "example": "cm"
             }
           }
         }
@@ -4031,7 +4084,8 @@
             },
             "unit": {
               "type": "string",
-              "example": "m"
+              "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
+              "example": "cm"
             }
           }
         },
@@ -4051,7 +4105,8 @@
             },
             "unit": {
               "type": "string",
-              "example": "m"
+              "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
+              "example": "cm"
             }
           }
         },
@@ -4071,7 +4126,8 @@
             },
             "unit": {
               "type": "string",
-              "example": "m"
+              "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
+              "example": "cm"
             }
           }
         },
@@ -4329,7 +4385,8 @@
             },
             "unit": {
               "type": "string",
-              "example": "g"
+              "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+              "example": "kg"
             }
           }
         },
@@ -4804,7 +4861,24 @@
         },
         "unit": {
           "type": "string",
-          "example": "g"
+          "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+          "example": "kg"
+        }
+      }
+    },
+    "MeasurementUnitDto": {
+      "type": "object",
+      "required": [
+        "abbreviation",
+        "name"
+      ],
+      "properties": {
+        "abbreviation": {
+          "type": "string",
+          "description": "What the API accepts and returns in a measurement's `unit`."
+        },
+        "name": {
+          "type": "string"
         }
       }
     },

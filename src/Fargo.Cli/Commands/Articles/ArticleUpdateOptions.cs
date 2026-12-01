@@ -42,7 +42,7 @@ internal sealed class ArticleUpdateOptions
 
     public Option<string?> Mass { get; } = new("--mass")
     {
-        Description = "New mass as value+unit, e.g. '2.5kg'. Leaves the existing value unchanged when omitted."
+        Description = "New mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case). Leaves the existing value unchanged when omitted."
     };
 
     public Option<bool> RemoveMass { get; } = new("--remove-mass")
@@ -52,17 +52,17 @@ internal sealed class ArticleUpdateOptions
 
     public Option<string?> LengthX { get; } = new("--length-x")
     {
-        Description = "New dimension along X as value+unit, e.g. '10cm'."
+        Description = "New dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case)."
     };
 
     public Option<string?> LengthY { get; } = new("--length-y")
     {
-        Description = "New dimension along Y as value+unit, e.g. '5cm'."
+        Description = "New dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case)."
     };
 
     public Option<string?> LengthZ { get; } = new("--length-z")
     {
-        Description = "New dimension along Z as value+unit, e.g. '2cm'."
+        Description = "New dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case)."
     };
 
     public Option<bool> RemoveLengthX { get; } = new("--remove-length-x")

@@ -3,6 +3,7 @@ using Fargo.Core.Barcodes;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Identity.Tokens;
 using Fargo.Core.Informations;
+using Fargo.Core.Units;
 using Microsoft.OpenApi;
 using System.Drawing;
 using System.Text.Json.Nodes;
@@ -136,7 +137,7 @@ public static class FargoOpenApiSchemaTransformers
             schema.Properties = new Dictionary<string, IOpenApiSchema>
             {
                 ["value"] = new OpenApiSchema { Type = JsonSchemaType.Number },
-                ["unit"] = new OpenApiSchema { Type = JsonSchemaType.String, Example = JsonValue.Create("g") }
+                ["unit"] = new OpenApiSchema { Type = JsonSchemaType.String, Example = JsonValue.Create("kg"), Description = "One of: " + MeasurementUnits.MassAbbreviations + ". Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units." }
             };
             schema.Required = new HashSet<string> { "value", "unit" };
         }
@@ -147,7 +148,7 @@ public static class FargoOpenApiSchemaTransformers
             schema.Properties = new Dictionary<string, IOpenApiSchema>
             {
                 ["value"] = new OpenApiSchema { Type = JsonSchemaType.Number },
-                ["unit"] = new OpenApiSchema { Type = JsonSchemaType.String, Example = JsonValue.Create("m") }
+                ["unit"] = new OpenApiSchema { Type = JsonSchemaType.String, Example = JsonValue.Create("cm"), Description = "One of: " + MeasurementUnits.LengthAbbreviations + ". Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units." }
             };
             schema.Required = new HashSet<string> { "value", "unit" };
         }
