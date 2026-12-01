@@ -51,8 +51,8 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 16 | events-framework-and-article-events | article_events | Done. |
 | 17 | user-usergroup-serviceaccount-partition-events | user_events, user_group_events, service_account_events, partition_events | Done. |
 | **Phase 5: settings, retention, outbox** | | | |
-| 18 | settings-and-events-retention | events_retation_period | Valid. Compacts stock events into opening balances; see the plan. |
-| 19 | audit-logs-retention | audit_logs_retention_period | Valid. Reuses plan 18. |
+| 18 | settings-and-events-retention | events_retation_period | Done. Stock events are compacted into opening balances. |
+| 19 | audit-logs-retention | audit_logs_retention_period | Done. |
 | 20 | outbox-parity-with-events | outbox_events_should_be_similar_to_the_entity_events | Valid. Replaces the article-only detector. |
 | 21 | actor-in-outbox-messages | add_actor_guid_information_in_outbox_messages | Valid. Schema bump. |
 | **Phase 6: units and capacity** | | | |

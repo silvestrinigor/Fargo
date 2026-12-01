@@ -25,8 +25,8 @@ in dependency order:
 6. **Real-time service**: waits for the migrations. It does not wait for
    RabbitMQ; its consumer connects when the broker is up.
 7. **Maintenance service**: waits for the migrations, then deletes expired
-   idempotency keys and published outbox messages on a timer. It needs only the
-   database, so it runs without RabbitMQ.
+   idempotency keys and published outbox messages, and applies the retention
+   settings, on a timer. It needs only the database, so it runs without RabbitMQ.
 
 The Aspire dashboard shows each resource, its logs and its address. The API
 defaults to `https://localhost:7563` and the real-time service to
@@ -40,7 +40,7 @@ defaults to `https://localhost:7563` and the real-time service to
 | API | `Fargo.Api` | Serves the HTTP API. |
 | Real-time | `Fargo.Realtime` | Pushes changes to connected clients. See [Real-time Updates](realtime.md). |
 | Event publisher | `Fargo.OutboxRelay` | Publishes integration events to RabbitMQ. See [Integration Events](integration-events.md). |
-| Maintenance | `Fargo.Maintenance` | Deletes expired idempotency keys and published outbox messages on a timer. See [Idempotency](idempotency.md) and [Integration Events](integration-events.md#configuration). |
+| Maintenance | `Fargo.Maintenance` | Deletes expired idempotency keys and published outbox messages, and applies event and audit log retention, on a timer. See [Idempotency](idempotency.md), [Integration Events](integration-events.md#configuration) and [Retention](#retention). |
 | Migration | `Fargo.Migrator` | Applies EF Core migrations at startup, then exits. |
 | Initializer | `Fargo.Initializer` | Initializes the system state at startup, then exits. |
 
@@ -76,7 +76,7 @@ the real-time service validates the tokens the API issues. See
 | `ActorAuthorizationCache` | API, real-time | [Security](security.md#how-the-principal-is-read-and-cached) |
 | `Outbox`, `RabbitMqEvents` | Event publisher | [Integration Events](integration-events.md#configuration) |
 | `Idempotency` | API | [Idempotency](idempotency.md#configuration) |
-| `Maintenance` | Maintenance | [Idempotency](idempotency.md#configuration), [Integration Events](integration-events.md#configuration) |
+| `Maintenance` | Maintenance | [Idempotency](idempotency.md#configuration), [Integration Events](integration-events.md#configuration), [Retention](#retention) |
 | `Realtime`, `RabbitMqConsumer` | Real-time | [Real-time Updates](realtime.md#configuration) |
 | `GlobalPartition`, `Administrators`, `DefaultAdmin` | Initializer | [Initial system data](#initial-system-data) below |
 
@@ -108,6 +108,34 @@ redirection, authentication and rate limiting:
 
 With neither list set, any peer is trusted. Only do that when the API can be
 reached solely through the proxy.
+
+### Retention
+
+How long events and audit logs are kept is a run-time setting, changed through
+the API (`PUT /v1/settings/{key}`, `fargo setting set`) rather than in
+configuration, so it needs no restart. Both are off by default: nothing is deleted.
+
+| Setting key | Scope | Applies to |
+| --- | --- | --- |
+| `EventRetention` | none, or one event type | Every kind of event, or only that kind. A scoped value wins over the general one. |
+| `AuditLogRetention` | none | Audit logs. |
+
+Values are between 1 and 36500 days. Setting a value that would delete existing
+data needs `acknowledgeDataLoss`. Reading the settings needs the "read
+settings" permission and changing them "edit settings"; every change is audited.
+
+The maintenance service applies them on its own timers. Event retention deletes
+expired events, except the stock events of event-tracked articles: those are
+compacted into one opening balance per container, so the stock does not change.
+See [Events](../concepts/events.md#retention). Each run takes a database lock, so
+when several maintenance instances run, one does the work and the others skip.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `Maintenance:EventRetention:Interval` | `01:00:00` | How often event retention runs. |
+| `Maintenance:EventRetention:BatchSize` | `1000` | Events deleted per statement. |
+| `Maintenance:AuditLogRetention:Interval` | `01:00:00` | How often audit log retention runs. |
+| `Maintenance:AuditLogRetention:BatchSize` | `1000` | Audit logs deleted per statement. |
 
 ### Telemetry
 

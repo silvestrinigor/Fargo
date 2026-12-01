@@ -16,7 +16,8 @@ service accounts and partitions themselves.
 ## Rules every event follows
 
 - **Append-only.** An event is never edited or deleted through the API. To correct
-  something, do the correct thing and a new event records it.
+  something, do the correct thing and a new event records it. Only the
+  [retention](#retention), when it is set, removes old events.
 - **Owned by an entity.** Events belong to the entity they describe. Deleting the
   entity deletes its events, which is why there is no "deleted" event: the event
   would go away with the entity. (Deleting the entity is still audited, and
@@ -72,3 +73,47 @@ nothing. A partition event is visible when you have access to that partition; th
 others when you have access to a partition of the user, group or service account.
 The types are available from the `user-event-types`, `user-group-event-types`,
 `service-account-event-types` and `partition-event-types` metadata catalogs.
+
+## Retention
+
+Events are kept forever unless the `EventRetention` setting is set. It can have a
+general value and one value per kind of event (`item`, `article`, `user`,
+`user-group`, `service-account`, `partition`); the kind's own value wins. With a
+value, the maintenance service removes older events about once an hour.
+
+Most events are simply deleted. The stock of an event-tracked article is the sum
+of its item events, though, so deleting them would change the stock. Instead,
+retention **compacts** them: for each container it replaces the events before the
+cutoff with one **opening balance** that holds their net quantity, so the stock
+stays exactly the same. For example, if an article had 10 created in container A,
+4 moved from A to B and 1 deleted from B, the compaction leaves an opening balance
+of 6 in A and one of 3 in B.
+
+What the opening balance tells you:
+
+- Its type is `OpeningBalance`, its actor is the system actor, and it is dated at
+  the cutoff.
+- Its `compaction` field says why it exists: how many events it replaces, the
+  cutoff (`compactedThrough`), the retention used and when the compaction ran.
+  `fargo item event list` shows this in the COMPACTED column.
+
+What is lost before the cutoff:
+
+- Who moved what, and when. The opening balance keeps only the net.
+- Stock at an earlier instant. The cutoff is the article's **stock history
+  horizon**: asking for its inventory at an earlier instant returns
+  `400 Bad Request` with the horizon in the message, and so does recording a
+  back-dated item event before it.
+
+Events of entity-tracked items are history only (the item itself holds its
+location), so they are deleted like other events. Legacy events with no
+container, and the stock of deleted containers, do not count in today's stock,
+so they get no opening balance.
+
+Compaction is safe under concurrency. Each article is compacted in its own
+transaction that holds a lock on the article's stock. Recording an item event
+takes the same lock in shared mode, so writers do not wait for each other but
+cannot slip a back-dated event behind a compaction. The opening balances are
+computed from exactly the rows that were deleted, in one statement. A setting that
+would remove existing events needs `acknowledgeDataLoss`. See
+[Operations](../server/operations.md#retention).

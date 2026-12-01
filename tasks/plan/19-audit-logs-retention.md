@@ -27,3 +27,8 @@ Purge removes only logs older than the cutoff; disabled when null; setting chang
 ## Depends on
 
 Plan 18 (settings), plans 06 and 08 (docs and audit types).
+
+## Outcome
+
+Done. `PurgeExpiredAuditLogsCommand` and `AuditLogRetentionService` (options `Maintenance:AuditLogRetention`), with
+the same job lock pattern as event retention.

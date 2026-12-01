@@ -89,7 +89,7 @@ Commands:
                                 Examples:
                                   fargo item inventory 22222222-2222-2222-2222-222222222222
                                   fargo item inventory 22222222-2222-2222-2222-222222222222 --at 2026-03-01T12:00:00Z
-  event                         Record and query item events - stock changes for event-tracked articles.
+  event                         Record and query item events - stock changes for event-tracked articles. Events are append-only: the API never edits or deletes them; only event retention, when set, compacts old ones into opening balances.
 
 ```
 

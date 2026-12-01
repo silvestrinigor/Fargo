@@ -72,6 +72,8 @@
           href: ../cli/reference/service-account.md
         - name: Audit
           href: ../cli/reference/audit.md
+        - name: Setting
+          href: ../cli/reference/setting.md
         - name: Metadata
           href: ../cli/reference/metadata.md
         - name: Realtime

@@ -112,3 +112,24 @@ Retention is **off by default** (null).
 ## Depends on
 
 Plans 01, 08, 12 and 13 (so compaction logic sees the final event shape), 14.
+
+## Outcome
+
+Done.
+
+- Settings: table `settings` (`Key`, nullable `Scope` event type, `Value` duration, who and when). One general value
+  and one value per scope, enforced by two partial unique indexes. The value is a typed duration column rather than
+  jsonb, because every key is a duration today. `GET /settings` (optional `key` filter) and `PUT /settings/{key}`;
+  `GET /settings/{key}` was not added, the filter covers it. Permissions `ReadSettings = 57`, `EditSettings = 58`
+  (granted to admin only by the migration). Audit type `SettingSet = 802`. CLI `fargo setting list|set`, MCP
+  `fargo_settings_list|set`, metadata `setting-keys` and `event-types`.
+- Compaction as designed, with `ItemEventType.OpeningBalance = 4` and one `item_event_compactions` row per article
+  (updated in place by later runs, with a cumulative count) instead of a `CompactionGuid` on each event: the compaction
+  of the article explains every one of its opening balances, and `ItemEventDto.compaction` exposes it.
+- Only `ItemEventCreateCommand` takes the shared stock lock (it is now transactional): it is the only writer that can
+  back-date. Supply-order receiving dates events now, and the cutoff is always at least one day (the minimum retention)
+  behind the clock.
+- Maintenance: `EventRetentionService` (plain deletes, then one `CompactArticleStockCommand` per article in its own
+  scope and transaction) and options `Maintenance:EventRetention`.
+- Not verified: the migration and the Postgres tests (`RetentionPersistenceTests`) were not run, Docker was not
+  available.

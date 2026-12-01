@@ -70,6 +70,9 @@ fargo
 ├─ audit          View audit logs
 │  ├─ list
 │  └─ get
+├─ setting        View and change retention settings
+│  ├─ list
+│  └─ set
 └─ realtime       Watch changes pushed live
    └─ watch
 ```

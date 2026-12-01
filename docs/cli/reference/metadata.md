@@ -79,6 +79,14 @@ Commands:
   
                                Examples:
                                  fargo metadata partition-event-types
+  setting-keys                 List the setting keys.
+  
+                               Examples:
+                                 fargo metadata setting-keys
+  event-types                  List the event types, the scopes of an event retention.
+  
+                               Examples:
+                                 fargo metadata event-types
   error-types                  List the error types.
   
                                Examples:
@@ -391,6 +399,48 @@ Description:
 
 Usage:
   fargo metadata partition-event-types [options]
+
+Options:
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo metadata setting-keys`
+
+```text
+Description:
+  List the setting keys.
+  
+  Examples:
+    fargo metadata setting-keys
+
+Usage:
+  fargo metadata setting-keys [options]
+
+Options:
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo metadata event-types`
+
+```text
+Description:
+  List the event types, the scopes of an event retention.
+  
+  Examples:
+    fargo metadata event-types
+
+Usage:
+  fargo metadata event-types [options]
 
 Options:
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.

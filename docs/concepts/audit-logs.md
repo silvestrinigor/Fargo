@@ -28,8 +28,9 @@ Each audit log captures:
 - a **metadata** bag with the data of the command, such as the affected entity
   and which fields it changed.
 
-Audit logs are never modified through the API. The only way one is removed is that
-its actor is deleted (see below).
+Audit logs are never modified through the API. One is removed when its actor is
+deleted (see below), or when it is older than the audit log retention, if one is
+set (see [Retention](#retention)).
 
 ## Metadata
 
@@ -78,3 +79,15 @@ Audit logs can be listed and filtered by actor, by actor type, by audit log type
 by source, and by time period. They are returned newest first by default, and the list can be sorted by
 `occurredat`, `actorguid` or `auditlogtype`, prefixed with `-` for descending
 (for example `sort=occurredat`).
+
+## Retention
+
+Audit logs are kept forever unless the `AuditLogRetention` setting is set. With
+a value, the maintenance service deletes the audit logs older than it about once
+an hour. The purge itself writes no audit log. Changing the setting is audited,
+and that entry is subject to the same retention later.
+
+Set it with `PUT /v1/settings/AuditLogRetention` or
+`fargo setting set audit-log-retention --days 730`. A value that would delete
+existing audit logs needs `acknowledgeDataLoss`. See
+[Operations](../server/operations.md#retention).

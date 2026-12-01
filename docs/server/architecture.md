@@ -34,7 +34,7 @@ lazily, so a host only pays for the services it actually resolves.
 | `Fargo.Api` | API versioning, JSON converters, JWT authentication, exception handlers, rate limiting, forwarded headers, the endpoints and the database health check. |
 | `Fargo.Realtime` | JWT authentication (with the token accepted in the query string under `/hubs`), SignalR, the RabbitMQ consumer and the connection registry. See [Real-time Updates](realtime.md). |
 | `Fargo.OutboxRelay` | The RabbitMQ client and the loop that publishes the outbox. See [Integration Events](integration-events.md). |
-| `Fargo.Maintenance` | Timers that delete expired idempotency keys and published outbox messages. See [Idempotency](idempotency.md) and [Integration Events](integration-events.md). |
+| `Fargo.Maintenance` | Timers that delete expired idempotency keys and published outbox messages, and apply event and audit log retention. See [Idempotency](idempotency.md), [Integration Events](integration-events.md) and [Operations](operations.md#retention). |
 | `Fargo.Migrator`, `Fargo.Initializer` | Their one-time startup job. See [Persistence](persistence.md). |
 
 ## CQRS
