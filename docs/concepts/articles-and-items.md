@@ -119,6 +119,11 @@ Whenever an item changes containers, the move is recorded. Fargo keeps a
 also "where was this item at a given point in time?" — the location can be
 reconstructed for any past instant.
 
+**Item events are append-only.** Once recorded, an item event is never edited or
+deleted through the API. To correct stock, record a new event that moves or
+removes the quantity. Recording that stock left (a *deletion event*) adds an
+event; it does not remove an earlier one.
+
 ## Inventory
 
 Because items reference articles and live in containers, Fargo can answer

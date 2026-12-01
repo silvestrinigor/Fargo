@@ -22,7 +22,7 @@ Every domain entity has a `Guid` identity (`IEntity`) and reports its kind
 | **User** | The user-specific data owned by a user actor: its nameid, optional profile fields, authentication details, and user-group memberships. |
 | **ServiceAccount** | The service-account-specific data owned by a service-account actor: its client id, hashed secret, and token-invalidation version. A non-interactive machine identity. |
 | **UserGroup** | A collection of users that share permissions and partition access. Groups can be nested. |
-| **AuditLog** | An immutable record of a change to an entity. |
+| **AuditLog** | An immutable record of a command an actor executed. |
 
 > At runtime, authorization is evaluated against a `SecurityPrincipal` — the
 > resolved view of an actor's effective permissions and accessible partitions,
@@ -56,8 +56,7 @@ flowchart TD
     User -->|member of| UserGroup
     UserGroup -->|parent of| UserGroup
     UserGroup -->|has access to| Partition
-    AuditLog -->|records a change to| Article
-    AuditLog -->|scoped by| Partition
+    AuditLog -->|belongs to| Actor
 ```
 
 ## Partitions and access inheritance
@@ -92,12 +91,11 @@ quantities use [UnitsNet](https://github.com/angularsen/UnitsNet) types such as
 
 ## Audit logs
 
-An audit log is created for every create, update, and delete. It captures the
-acting actor, the affected entity and its type, the
-[`AuditLogType`](xref:Fargo.Core.Audits.AuditLogType), the time, and a metadata bag describing the
-change. Its partition scope is derived from the audited entity (for partition
-actions, from the affected partition's parent), so audit logs follow the same
-access rules as the entities they describe. Metadata is an open set of typed
+An audit log is created for every command that changes the system. It captures the
+acting actor, the [`AuditLogType`](xref:Fargo.Core.Audits.AuditLogType), the command
+name, the time, and a metadata bag describing the change. An audit log belongs to
+its actor: it is deleted when the actor is deleted, and it is visible to the
+actors that can access that actor. Metadata is an open set of typed
 values (string, number, boolean, null, object, array).
 
 See [Persistence](persistence.md#audit-logs) for how audit logs and their

@@ -35,13 +35,13 @@ Changes made outside the change tracker (raw SQL, `ExecuteUpdate`,
 ### Item events
 
 Stock changes are stored in one table, **`item_events`** (joined to the `events`
-base table that holds `occured_at`). Each row is a movement of a `quantity` (a
+base table that holds `occurred_at`). Each row is a movement of a `quantity` (a
 `Scalar` persisted as `double precision`) from an origin container to a
 destination container (`from_item_container_guid` / `to_item_container_guid`),
 each with a `*_no_container` flag that preserves whether the event originally had
 no container on that side, since the FK is set to `NULL` if the container is
 deleted. The event type says what a missing side means: a creation has no origin,
-a deletion has no destination. Indexed by `article_guid`, `item_guid`, `occured_at`,
+a deletion has no destination. Indexed by `article_guid`, `item_guid`, `occurred_at`,
 and by article and time together to support point-in-time inventory.
 
 - Event-tracked articles have no per-unit item, so clients record their stock
@@ -101,7 +101,7 @@ to DTOs, so reads never over-fetch or leak entities the actor cannot see.
 Inventory for event-tracked articles is computed with raw recursive SQL
 (movement rows of `item_events`, for event-tracked articles) as the **net of signed
 quantities** — quantity moved into a container minus quantity moved out —
-optionally bounded by an `occured_at <= at` instant and expanded over the live
+optionally bounded by an `occurred_at <= at` instant and expanded over the live
 container subtree. The article and container inventory query handlers branch on
 the article's tracking mode and merge entity-based counts with event-based net
 quantities per article.
@@ -111,8 +111,9 @@ quantities per article.
 Audit logs are stored in the `audit_logs` table. The metadata bag is serialized
 to a PostgreSQL **`jsonb`** column through a value converter, so arbitrary typed
 metadata (strings, numbers, booleans, nested objects and arrays) is stored
-without a fixed schema. Indexes support the common access patterns — by entity
-and time, by actor and time, and by time alone.
+without a fixed schema. Indexes support the common access patterns — by actor
+and time, and by time alone. The `actor_guid` column is a foreign key to the
+actors table with cascade delete, so deleting an actor deletes its audit logs.
 
 ## Migrations
 

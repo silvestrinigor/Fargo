@@ -30,13 +30,13 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | # | Plan | Original task(s) | Verdict |
 |---|------|------------------|---------|
 | **Phase 1: small independent fixes** | | | |
-| 01 | time-provider | all_date_time_info_using_time_provider | Valid. |
-| 02 | audit-logs-sort-and-default-order | audit_logs_query_order_by_descending_by_default, audit_logs_query_should_have_sort_param_option | Valid. Merged. |
+| 01 | time-provider | all_date_time_info_using_time_provider | Done. |
+| 02 | audit-logs-sort-and-default-order | audit_logs_query_order_by_descending_by_default, audit_logs_query_should_have_sort_param_option | Done. Merged. |
 | 03 | paged-result-sort-information | paged_result_should_have_sort_information | Valid. Breaking client change. |
 | 04 | read-action-types | read_entities_action_types | Valid. Needs a migration for existing roles. |
-| 05 | item-events-append-only | item_events_append_only | Already true in the API. Verify, test, document. |
+| 05 | item-events-append-only | item_events_append_only | Done: verified, tested, documented. |
 | **Phase 2: audit log v2 (ship as one migration)** | | | |
-| 06 | audit-logs-actor-related | audit_logs_are_actor_related | Code is right, docs are wrong. |
+| 06 | audit-logs-actor-related | audit_logs_are_actor_related | Done: docs fixed. |
 | 07 | audit-log-remove-actor-type | audit_log_dont_need_save_actor_type | Valid. The `actorType` filter needs a join. |
 | 08 | audit-logs-command-based | audit_logs_command_based | Valid with a caveat (enum ids must be stable). |
 | 09 | request-audit-metadata | new_request_audit_metadatas | Valid. `SourceType` must exist before the inbox. |
@@ -77,6 +77,9 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 - **`item events append-only` is already true.** No endpoint updates or deletes an event. The CLI command
   `fargo item event delete` and the MCP tool `fargo_item_events_delete` record a *deletion event*; they do not
   delete an event. Their names are confusing; rename the help text.
+- **`ReadAuditLogs` is never enforced.** The audit log queries only apply the actor visibility scope; no handler calls
+  `ThrowIfPermissionDenied(ActionType.ReadAuditLogs)`. The docs said otherwise and now state the real behavior.
+  Decide whether to enforce it (it locks out actors that have no grant, so it needs the permission migration of plan 04).
 - **Event retention can break stock.** Event-tracked stock is computed by summing `item_events`
   (`ItemRepository.GetEventInventoryInfoByGuidAsync`, `ArticleRepository.GetEventInventoryInfoByGuidAsync`).
   Deleting old events changes today's stock. Plan 18 requires a compaction step.

@@ -19,9 +19,10 @@ Options:
   -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 Commands:
-  list        List audit log entries as a table.
+  list        List audit log entries as a table, newest first.
   
-              Each row shows who (actor) did what (action) to which entity, and when.
+              Each row shows who (actor) executed which command, and when. Audit logs
+              belong to the actor that executed the command and are deleted with it.
   
               By default the list is paged interactively: a page of entries is shown
               and you can press 'n' for the next page, 'p' for the previous page, or
@@ -30,6 +31,7 @@ Commands:
   
               Examples:
                 fargo audit list
+                fargo audit list --sort occurredat
                 fargo audit list --page 2
                 fargo audit list --page 1 --limit 50
   get <guid>  Show a single audit log by GUID, including its metadata.
@@ -43,9 +45,10 @@ Commands:
 
 ```text
 Description:
-  List audit log entries as a table.
+  List audit log entries as a table, newest first.
   
-  Each row shows who (actor) did what (action) to which entity, and when.
+  Each row shows who (actor) executed which command, and when. Audit logs
+  belong to the actor that executed the command and are deleted with it.
   
   By default the list is paged interactively: a page of entries is shown
   and you can press 'n' for the next page, 'p' for the previous page, or
@@ -54,6 +57,7 @@ Description:
   
   Examples:
     fargo audit list
+    fargo audit list --sort occurredat
     fargo audit list --page 2
     fargo audit list --page 1 --limit 50
 
@@ -63,6 +67,7 @@ Usage:
 Options:
   --page <page>          Page number to retrieve (starts at 1). Disables interactive paging.
   --limit <limit>        Maximum number of audit entries per page. Disables interactive paging.
+  --sort <sort>          Sort field, optionally prefixed with '-' for descending (e.g. occurredat, -actorguid). Fields: occurredat, actorguid, auditlogtype. Default: -occurredat.
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help         Show help and usage information

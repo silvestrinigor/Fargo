@@ -1,22 +1,22 @@
 # Audit Logs
 
-An **audit log** is an immutable record of a change to the system: who did what,
-to which entity, and when. Fargo writes an audit log for every create, update,
-and delete, so the history of the data is always attributable and recoverable.
+An **audit log** is an immutable record of a command an actor executed: who did
+what, and when. Fargo writes an audit log for every command that changes the
+system, so the history of the data is always attributable.
 
 ## What is recorded
 
 Each audit log captures:
 
-- the **actor** that performed the action (its identifier and type),
-- the **affected entity** and its **type** (article, item, user, user group,
-  partition, …),
-- the **kind of change** — created, updated, or deleted,
-- the **time** the change occurred, and
-- a **metadata** bag describing the specifics of the change.
+- the **actor** that executed the command (its identifier),
+- the **kind of command** (the command name and its audit log type, such as
+  created, updated, deleted, or permissions changed),
+- the **time** the command was executed, and
+- a **metadata** bag with the data of the command, such as the affected entity
+  and which fields it changed.
 
-Audit logs are never modified or deleted through normal operations — they are an
-append-only trail.
+Audit logs are never modified through the API. The only way one is removed is that
+its actor is deleted (see below).
 
 ## Metadata
 
@@ -30,37 +30,38 @@ changed (the password value itself is never recorded).
 The goal is that an audit entry carries enough context to answer "what exactly
 did the actor change?" on its own.
 
-## Access control: audit visibility follows the entity
+## Ownership and access: audit logs belong to the actor
 
 This is the key rule for audit logs:
 
-> **An audit log is visible to exactly the actors who can see the entity it
-> describes.**
+> **An audit log belongs to the actor that executed the command. It is visible
+> to the actors who can access that actor.**
 
-An audit log does not get its own independently assigned partitions. Instead, it
-**inherits the partition scope of the audited entity** at the time the change
-happened. So:
+An audit log does not get partitions of its own, and it is not tied to the entity
+it changed. So:
 
-- An audit log for an article in Warehouse A is scoped to the same partitions as
-  that article, and is therefore visible only to actors with
-  [access](partitions.md) to Warehouse A (or an ancestor that grants it).
-- For a **partition** action, the audit log is associated with the affected
-  partition's **parent** partition (or the global partition when the affected
-  partition has no parent), because that is the scope from which the change is
-  observable.
+- **Deleting an actor deletes its audit logs.** When a user or service account is
+  deleted, every audit log it produced is deleted with it. The audit log of the
+  *deletion itself* is kept, because it belongs to the actor that deleted. If an
+  actor deletes itself, that entry goes too.
+- An actor can always read its own audit logs.
+- An actor can read the audit logs of another actor when it can
+  [access](partitions.md) at least one partition that other actor belongs to. An
+  actor with access to the global partition can read all of them.
+- An audit log of an actor you cannot access is reported as not found.
 
-The practical consequence: a user confined to one branch sees audit history only
-for the data in that branch. They cannot read the audit trail of entities in
-partitions they have no access to — the same boundary that governs the data
-governs its history.
+The practical consequence: a user confined to one branch sees what the actors of
+that branch did. They cannot read the audit trail of actors in partitions they
+have no access to.
 
 ## Reading audit logs
 
-Reading audit logs requires the dedicated **read audit logs**
-[permission](permissions.md) — it is not implied by any edit right. On top of
-that, the usual [partition](partitions.md) filtering applies, so results are
-limited to audit logs whose (inherited) partitions the actor can access.
+Reading audit logs is limited by the visibility rule above, so results contain
+only the audit logs of actors the reader can access. The "read audit logs"
+[permission](permissions.md) exists, but the server does not check it today, so it
+does not change what a reader sees.
 
-Audit logs can be listed and filtered — for example by actor, by affected
-entity, by entity type, or by time period — always within the actor's visible
-scope.
+Audit logs can be listed and filtered by actor, by actor type, and by time
+period. They are returned newest first by default, and the list can be sorted by
+`occurredat`, `actorguid` or `auditlogtype`, prefixed with `-` for descending
+(for example `sort=occurredat`).

@@ -24,6 +24,11 @@ Original: `audit_logs_are_actor_related.txt`. Verdict: the code already follows 
 4. Consider the side effect: deleting an actor also removes the audit record of the delete command itself
    (`UserDeleteCommand` is logged under the *caller*, so it survives; deleting yourself does not). Document it.
 
+## Finding
+
+`ReadAuditLogs` is never checked: `AuditLogsQueryHandler` and `AuditLogSingleQueryHandler` only apply the actor scope. The docs now say so.
+Enforcing it is a separate decision (see plan 04).
+
 ## Depends on
 
 Nothing. Do it together with plan 07.

@@ -22,8 +22,8 @@ may see and change them. Three ideas carry most of the weight:
 3. **Who can see what** — a hierarchy of **partitions** that scopes every piece
    of data to a slice of the organization.
 
-Every change is written to an **audit log** so the history of the system is
-always recoverable and attributable.
+Every command that changes the system is written to an **audit log** owned by the
+actor that executed it, so the history of the system is attributable.
 
 ## How the pieces fit together
 
@@ -55,8 +55,7 @@ flowchart TD
     Item -->|belongs to| Partition
     User -->|has access to| Partition
     UserGroup -->|has access to| Partition
-    AuditLog["Audit Log"] -->|records change to| Article
-    AuditLog -->|scoped by| Partition
+    AuditLog["Audit Log"] -->|belongs to| Actor
 ```
 
 The key separation to keep in mind:
@@ -79,5 +78,4 @@ permission for the action *and* have partition access to the data it touches.
   how access is composed.
 - [Permissions](permissions.md) — the actions an actor may perform and how
   direct and inherited grants combine.
-- [Audit Logs](audit-logs.md) — what is recorded and how audit visibility
-  follows partitions.
+- [Audit Logs](audit-logs.md) — what is recorded and how audit visibility\n  follows the actor.
