@@ -74,6 +74,8 @@ public sealed class ArticleContainer
     {
         ArgumentNullException.ThrowIfNull(allowedArticle);
 
+        allowedArticle.ThrowIfInactive("in a container's allowed articles");
+
         if (allowedArticles.Any(a => a.AllowedArticleGuid == allowedArticle.Guid))
         {
             throw new FargoCoreException(

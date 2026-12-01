@@ -208,7 +208,12 @@ public class ItemEvent : Event
         Item? container,
         Scalar quantity,
         DateTimeOffset occurredAt)
-        => new(
+    {
+        ArgumentNullException.ThrowIfNull(article);
+
+        article.ThrowIfInactive("to record new stock");
+
+        return new(
             article,
             ItemEventType.Creation,
             quantity,
@@ -217,6 +222,7 @@ public class ItemEvent : Event
             fromNoContainer: true,
             toNoContainer: container is null,
             occurredAt);
+    }
 
     /// <summary>
     /// Records the deletion of <paramref name="quantity"/> of stock, optionally from a container.

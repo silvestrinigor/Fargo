@@ -15,7 +15,7 @@ public static class UserGroupTools
 {
     [McpServerTool(Name = "fargo_usergroups_list")]
     [Description("List user groups, optionally paginated and filtered to those under specific partitions.")]
-    public static async Task<IReadOnlyList<UserGroupSummary>> ListUserGroupsAsync(
+    public static async Task<ListResult<UserGroupSummary>> ListUserGroupsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
@@ -56,7 +56,13 @@ public static class UserGroupTools
             }
         }, cancellationToken);
 
-        return result?.Items?.Select(g => g.ToSummary()).ToArray() ?? [];
+        return ListResult<UserGroupSummary>.From(
+            result?.Items?.Select(g => g.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
     }
 
     [McpServerTool(Name = "fargo_usergroups_get")]

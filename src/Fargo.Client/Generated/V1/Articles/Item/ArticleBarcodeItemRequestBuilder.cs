@@ -2,6 +2,7 @@
 #pragma warning disable CS0618
 using Fargo.Client.Models;
 using Fargo.Client.V1.Articles.Item.Inventory;
+using Fargo.Client.V1.Articles.Item.IsActive;
 using Fargo.Client.V1.Articles.Item.Partitions;
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
@@ -23,6 +24,11 @@ namespace Fargo.Client.V1.Articles.Item
         public global::Fargo.Client.V1.Articles.Item.Inventory.InventoryRequestBuilder Inventory
         {
             get => new global::Fargo.Client.V1.Articles.Item.Inventory.InventoryRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The isActive property</summary>
+        public global::Fargo.Client.V1.Articles.Item.IsActive.IsActiveRequestBuilder IsActive
+        {
+            get => new global::Fargo.Client.V1.Articles.Item.IsActive.IsActiveRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The partitions property</summary>
         public global::Fargo.Client.V1.Articles.Item.Partitions.PartitionsRequestBuilder Partitions

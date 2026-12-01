@@ -28,6 +28,8 @@ public static class ArticleEndpointRouteBuilderExtension
 
         group.MapUpdateArticle();
 
+        group.MapSetArticleActive();
+
         group.MapSetArticlePartitions();
 
         group.MapDeleteArticle();
@@ -223,6 +225,32 @@ public static class ArticleEndpointRouteBuilderExtension
 
     #endregion Update
 
+    #region Set active
+
+    private static IEndpointRouteBuilder MapSetArticleActive(this IEndpointRouteBuilder builder)
+    {
+        builder.MapPut("/{articleGuid:guid}/is-active", SetActive)
+            .WithName("SetArticleActive")
+            .WithSummary("Activates or deactivates an article")
+            .WithDescription("Sets whether the article is active. An inactive article cannot get new items or new stock events, and cannot be used as the source of a variation, pack or kit, nor added to a container's allowed articles or a supply order. Its existing items and stock stay and can still be moved and deleted. Requires the ActivateArticle permission, which is separate from the edit permission.")
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status404NotFound);
+
+        return builder;
+    }
+
+    private static async Task<NoContent> SetActive(
+        Guid articleGuid,
+        ActiveStateDto request,
+        ICommandHandler<ArticleSetActiveCommand> handler,
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new ArticleSetActiveCommand(articleGuid, request.IsActive), cancellationToken);
+
+        return TypedResults.NoContent();
+    }
+
+    #endregion Set active
     #region Set partitions
 
     private static IEndpointRouteBuilder MapSetArticlePartitions(this IEndpointRouteBuilder builder)

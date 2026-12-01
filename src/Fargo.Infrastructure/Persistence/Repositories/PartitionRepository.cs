@@ -50,6 +50,8 @@ public sealed class PartitionRepository(FargoDbContext context) : IPartitionRepo
         .SingleOrDefaultAsync(cancellationToken);
     }
 
+    private static readonly Sort DefaultSort = new("name", SortDirection.Ascending);
+
     private static readonly IReadOnlyDictionary<string, Expression<Func<Partition, object?>>> PartitionSortFields =
         new Dictionary<string, Expression<Func<Partition, object?>>>
         {
@@ -75,7 +77,7 @@ public sealed class PartitionRepository(FargoDbContext context) : IPartitionRepo
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
         var partitions = await queryFiltered
-            .ApplySort(sort, PartitionSortFields, p => p.Name, p => p.Guid)
+            .ApplySort(sort, PartitionSortFields, DefaultSort, p => p.Guid)
             .WithPagination(pagination)
             .Select(PartitionDtoMappings.Projection)
             .ToListAsync(cancellationToken);
@@ -84,7 +86,8 @@ public sealed class PartitionRepository(FargoDbContext context) : IPartitionRepo
             partitions,
             totalCount,
             pagination.Page.Value,
-            pagination.Limit.Value);
+            pagination.Limit.Value,
+            sort ?? DefaultSort);
     }
 
     private static IQueryable<Partition> ApplySearch(IQueryable<Partition> query, string? search)

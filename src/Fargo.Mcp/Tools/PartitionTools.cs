@@ -11,7 +11,7 @@ public static class PartitionTools
 {
     [McpServerTool(Name = "fargo_partitions_list")]
     [Description("List partitions, optionally paginated and filtered to children of specific partitions.")]
-    public static async Task<IReadOnlyList<PartitionSummary>> ListPartitionsAsync(
+    public static async Task<ListResult<PartitionSummary>> ListPartitionsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
@@ -52,7 +52,13 @@ public static class PartitionTools
             }
         }, cancellationToken);
 
-        return result?.Items?.Select(p => p.ToSummary()).ToArray() ?? [];
+        return ListResult<PartitionSummary>.From(
+            result?.Items?.Select(p => p.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
     }
 
     [McpServerTool(Name = "fargo_partitions_get")]

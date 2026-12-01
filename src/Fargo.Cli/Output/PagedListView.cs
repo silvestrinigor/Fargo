@@ -10,7 +10,8 @@ public sealed record PageData<TItem>(
     int Page,
     int TotalPages,
     bool HasNextPage,
-    bool HasPreviousPage);
+    bool HasPreviousPage,
+    string? Sort = null);
 
 /// <summary>
 /// Drives list output with paging: a single non-interactive fetch when the user pins a page/limit
@@ -72,7 +73,7 @@ public static class PagedListView
 
             var totalPages = result?.TotalPages ?? 0;
 
-            Console.WriteLine($"Page {currentPage} of {totalPages} ({totalCount} total).");
+            Console.WriteLine($"Page {currentPage} of {totalPages} ({totalCount} total).{SortSuffix(result?.Sort)}");
 
             var hasNext = result?.HasNextPage == true;
             var hasPrevious = result?.HasPreviousPage == true;
@@ -121,6 +122,8 @@ public static class PagedListView
         }
     }
 
+    private static string SortSuffix(string? sort) => sort is null ? string.Empty : $" Sorted by {sort}.";
+
     private static string? BuildPrompt(bool hasNext, bool hasPrevious)
     {
         var options = new List<string>();
@@ -152,7 +155,7 @@ public static class PagedListView
             return;
         }
 
-        Console.WriteLine($"Page {result.Page} of {result.TotalPages} ({result.TotalCount} total).");
+        Console.WriteLine($"Page {result.Page} of {result.TotalPages} ({result.TotalCount} total).{SortSuffix(result.Sort)}");
 
         if (result.HasNextPage)
         {

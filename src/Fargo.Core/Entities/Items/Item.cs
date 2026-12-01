@@ -53,6 +53,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
 
         EntityType = EntityType.Item;
 
+        article.ThrowIfInactive("to create an item");
+
         if (article.TrackingMode != ArticleTrackingMode.Entity)
         {
             throw new FargoCoreException(

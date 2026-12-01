@@ -30,6 +30,8 @@ public sealed class ArticlePack
         ArgumentNullException.ThrowIfNull(packArticle);
         ArgumentNullException.ThrowIfNull(fromArticle);
 
+        fromArticle.ThrowIfInactive("as the source of a pack");
+
         if (packArticle.Guid == fromArticle.Guid)
         {
             throw new FargoCoreException(

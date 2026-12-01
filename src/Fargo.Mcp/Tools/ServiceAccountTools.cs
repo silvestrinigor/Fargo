@@ -17,7 +17,7 @@ public static class ServiceAccountTools
 {
     [McpServerTool(Name = "fargo_serviceaccounts_list")]
     [Description("List service accounts (machine identities), optionally paginated. Secrets are never returned.")]
-    public static async Task<IReadOnlyList<ServiceAccountSummary>> ListServiceAccountsAsync(
+    public static async Task<ListResult<ServiceAccountSummary>> ListServiceAccountsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
@@ -39,7 +39,13 @@ public static class ServiceAccountTools
             }
         }, cancellationToken);
 
-        return result?.Items?.Select(a => a.ToSummary()).ToArray() ?? [];
+        return ListResult<ServiceAccountSummary>.From(
+            result?.Items?.Select(a => a.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
     }
 
     [McpServerTool(Name = "fargo_serviceaccounts_get")]

@@ -142,6 +142,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         return itemTask;
     }
 
+    private static readonly Sort DefaultSort = new("guid", SortDirection.Ascending);
+
     private static readonly IReadOnlyDictionary<string, Expression<Func<Item, object?>>> ItemSortFields =
         new Dictionary<string, Expression<Func<Item, object?>>>
         {
@@ -167,7 +169,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
         var items = await queryFiltered
-            .ApplySort(sort, ItemSortFields, i => i.Guid, i => i.Guid)
+            .ApplySort(sort, ItemSortFields, DefaultSort, i => i.Guid)
             .WithPagination(pagination)
             .Select(ItemDtoMappings.Projection)
             .ToListAsync(cancellationToken);
@@ -176,7 +178,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             items,
             totalCount,
             pagination.Page.Value,
-            pagination.Limit.Value);
+            pagination.Limit.Value,
+            sort ?? DefaultSort);
     }
 
     // Items have no text field of their own; a search matches the EAN-13 barcode

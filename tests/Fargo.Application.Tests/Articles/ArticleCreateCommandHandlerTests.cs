@@ -221,4 +221,36 @@ public class ArticleCreateCommandHandlerTests
         articleRepository.DidNotReceive().Add(Arg.Any<Article>());
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
+
+    [Fact]
+    public async Task HandleAsync_WhenUnitValueScoreProvided_ShouldStoreIt()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+
+        await CreateHandler().HandleAsync(
+            new ArticleCreateCommand(new ArticleCreateDto(new Name("Widget"), UnitValueScore: 7)));
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a => a!.UnitValueScore == 7));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenUnitValueScoreNotProvided_ShouldLeaveItNull()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+
+        await CreateHandler().HandleAsync(DefaultCommand());
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a => a!.UnitValueScore == null));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenUnitValueScoreOutOfRange_ShouldThrowAndNotAdd()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+
+        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(
+            new ArticleCreateCommand(new ArticleCreateDto(new Name("Widget"), UnitValueScore: 11))));
+
+        articleRepository.DidNotReceive().Add(Arg.Any<Article>());
+    }
 }

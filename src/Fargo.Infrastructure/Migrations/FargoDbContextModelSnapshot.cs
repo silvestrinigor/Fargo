@@ -1160,6 +1160,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 45,
                             Name = "ChangeItemPartitions"
+                        },
+                        new
+                        {
+                            Id = 46,
+                            Name = "ActivateArticle"
                         });
                 });
 
@@ -1514,6 +1519,11 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("description");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
                     b.Property<string>("Mass")
                         .HasColumnType("jsonb")
                         .HasColumnName("mass");
@@ -1532,6 +1542,10 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("tracking_mode");
 
+                    b.Property<int?>("UnitValueScore")
+                        .HasColumnType("integer")
+                        .HasColumnName("unit_value_score");
+
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -1544,7 +1558,10 @@ namespace Fargo.Infrastructure.Migrations
                     b.HasIndex("TrackingMode")
                         .HasDatabaseName("ix_articles_tracking_mode");
 
-                    b.ToTable("articles", (string)null);
+                    b.ToTable("articles", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_articles_unit_value_score", "unit_value_score IS NULL OR unit_value_score BETWEEN 1 AND 10");
+                        });
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.Items.Item", b =>

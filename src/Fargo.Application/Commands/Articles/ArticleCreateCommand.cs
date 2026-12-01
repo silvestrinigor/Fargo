@@ -145,6 +145,8 @@ public sealed class ArticleCreateCommandHandler(
 
         article.ShelfLife = command.Create.ShelfLife;
 
+        article.SetUnitValueScore(command.Create.UnitValueScore);
+
         article.Color = command.Create.Color ?? null;
 
         article.SetMetrics(

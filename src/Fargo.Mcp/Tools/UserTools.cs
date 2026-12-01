@@ -14,7 +14,7 @@ public static class UserTools
 {
     [McpServerTool(Name = "fargo_users_list")]
     [Description("List users, optionally paginated, searched, sorted and filtered to those under specific partitions.")]
-    public static async Task<IReadOnlyList<UserSummary>> ListUsersAsync(
+    public static async Task<ListResult<UserSummary>> ListUsersAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
@@ -55,7 +55,13 @@ public static class UserTools
             }
         }, cancellationToken);
 
-        return result?.Items?.Select(u => u.ToSummary()).ToArray() ?? [];
+        return ListResult<UserSummary>.From(
+            result?.Items?.Select(u => u.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
     }
 
     [McpServerTool(Name = "fargo_users_get")]

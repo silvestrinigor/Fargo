@@ -8,6 +8,14 @@ public class ArticleConfiguration : IEntityTypeConfiguration<Article>
 {
     public void Configure(EntityTypeBuilder<Article> builder)
     {
-        builder.ToTable("articles");
+        builder.ToTable("articles", table => table.HasCheckConstraint(
+            "ck_articles_unit_value_score",
+            $"unit_value_score IS NULL OR unit_value_score BETWEEN {Article.MinUnitValueScore} AND {Article.MaxUnitValueScore}"));
+
+        // The default only fills the column for rows that exist when it is added. ValueGeneratedNever makes EF send
+        // false explicitly instead of replacing it with the default.
+        builder.Property(a => a.IsActive)
+            .HasDefaultValue(true)
+            .ValueGeneratedNever();
     }
 }

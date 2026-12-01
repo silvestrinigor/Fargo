@@ -117,4 +117,18 @@ public class AuditLogRepositoryTests
         Assert.Equal(DeleteBehavior.Cascade, foreignKey.DeleteBehavior);
         Assert.Equal(nameof(AuditLog.ActorGuid), foreignKey.Properties.Single().Name);
     }
+
+    [Fact]
+    public async Task GetManyInfoAsync_ReportsTheAppliedSort()
+    {
+        var (context, repository) = await SeedAsync(Log(Guid.NewGuid(), AuditLogType.EntityCreated, 1));
+        await using var _ = context;
+
+        var defaulted = await repository.GetManyInfoAsync(FirstPage, GlobalScope);
+        var requested = await repository.GetManyInfoAsync(
+            FirstPage, GlobalScope, sort: new Sort("actorguid", SortDirection.Ascending));
+
+        Assert.Equal(new Sort("occurredat", SortDirection.Descending), defaulted.Sort);
+        Assert.Equal(new Sort("actorguid", SortDirection.Ascending), requested.Sort);
+    }
 }

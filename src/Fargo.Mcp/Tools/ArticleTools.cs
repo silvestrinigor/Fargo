@@ -16,7 +16,7 @@ public static class ArticleTools
 
     [McpServerTool(Name = "fargo_articles_list")]
     [Description("List articles, optionally paginated, searched, sorted and filtered to those under specific partitions.")]
-    public static async Task<IReadOnlyList<ArticleSummary>> ListArticlesAsync(
+    public static async Task<ListResult<ArticleSummary>> ListArticlesAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
@@ -57,7 +57,13 @@ public static class ArticleTools
             }
         }, cancellationToken);
 
-        return result?.Items?.Select(a => a.ToSummary()).ToArray() ?? [];
+        return ListResult<ArticleSummary>.From(
+            result?.Items?.Select(a => a.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
     }
 
     [McpServerTool(Name = "fargo_articles_get")]
@@ -99,6 +105,7 @@ public static class ArticleTools
         [Description("An optional description of the article.")] string? description = null,
         [Description("Id of the tracking mode (see fargo_metadata_get, catalog 'article-tracking-modes'). Defaults to Entity, where each unit is an individual item; Event records aggregate quantities as movement events. Container articles are always entity-tracked.")] int? trackingMode = null,
         [Description("Optional shelf life as an ISO-8601 duration, e.g. 'P30D'.")] string? shelfLife = null,
+        [Description("Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion the user chooses), not a priority.")] int? unitValueScore = null,
         [Description("Optional color, e.g. a hex code like '#FF0000'.")] string? color = null,
         [Description("Optional mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, oz, lb.")] string? mass = null,
         [Description("Optional dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft.")] string? lengthX = null,
@@ -141,6 +148,7 @@ public static class ArticleTools
             ArticleType = articleType,
             TrackingMode = resolvedTrackingMode,
             ShelfLife = shelfLife,
+            UnitValueScore = unitValueScore,
             Color = color,
             PartitionsToAdd = ToolInput.ToGuidList(partitionsToAdd)
         };
@@ -224,6 +232,8 @@ public static class ArticleTools
         [Description("The new description of the article. Leave null to keep the existing description.")] string? description = null,
         [Description("The new shelf life as an ISO-8601 duration, e.g. 'P30D'.")] string? shelfLife = null,
         [Description("Set true to clear the shelf life.")] bool? removeShelfLife = null,
+        [Description("The new relative value of one unit, from 1 to 10. Leave unset to keep the current value.")] int? unitValueScore = null,
+        [Description("Set true to clear the unit value score.")] bool? removeUnitValueScore = null,
         [Description("The new mass as value+unit, e.g. '2.5kg'.")] string? mass = null,
         [Description("Set true to clear the mass.")] bool? removeMass = null,
         [Description("The new dimension along X as value+unit, e.g. '10cm'.")] string? lengthX = null,
@@ -244,6 +254,8 @@ public static class ArticleTools
             Description = description,
             ShelfLife = shelfLife,
             RemoveShelfLife = removeShelfLife,
+            UnitValueScore = unitValueScore,
+            RemoveUnitValueScore = removeUnitValueScore,
             RemoveMass = removeMass
         };
 
@@ -271,6 +283,24 @@ public static class ArticleTools
         await client.V1.Articles[articleGuid.ToString()].PatchAsync(body, cancellationToken: cancellationToken);
 
         return $"Article '{articleGuid}' updated.";
+    }
+
+    [McpServerTool(Name = "fargo_articles_set_active")]
+    [Description("Activate or deactivate an article. An inactive article cannot get new items or stock events, cannot be the source of a variation, pack or kit, and cannot be added to a container's allowed articles or a supply order; its existing items stay. Requires the ActivateArticle permission, which is separate from the permission to update.")]
+    public static async Task<string> SetArticleActiveAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the article.")] Guid articleGuid,
+        [Description("true to activate, false to deactivate.")] bool isActive,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        await client.V1.Articles[articleGuid.ToString()].IsActive.PutAsync(
+            new ActiveStateDto { IsActive = isActive },
+            cancellationToken: cancellationToken);
+
+        return $"Article '{articleGuid}' {(isActive ? "activated" : "deactivated")}.";
     }
 
     [McpServerTool(Name = "fargo_articles_set_partitions")]

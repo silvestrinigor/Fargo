@@ -238,4 +238,46 @@ public class ArticleTests
 
         Assert.Equal(Entities.EntityType.Article, article.EntityType);
     }
+
+    [Fact]
+    public void NewArticle_ShouldHaveNoUnitValueScore()
+        => Assert.Null(Article.NewArticle(Aname).UnitValueScore);
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    [InlineData(10)]
+    public void SetUnitValueScore_WhenInRange_ShouldStoreIt(int score)
+    {
+        var article = Article.NewArticle(Aname);
+
+        article.SetUnitValueScore(score);
+
+        Assert.Equal(score, article.UnitValueScore);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(11)]
+    [InlineData(-1)]
+    public void SetUnitValueScore_WhenOutOfRange_ShouldThrowAndKeepTheOldValue(int score)
+    {
+        var article = Article.NewArticle(Aname);
+        article.SetUnitValueScore(6);
+
+        Assert.Throws<FargoCoreException>(() => article.SetUnitValueScore(score));
+
+        Assert.Equal(6, article.UnitValueScore);
+    }
+
+    [Fact]
+    public void SetUnitValueScore_WhenNull_ShouldClearIt()
+    {
+        var article = Article.NewArticle(Aname);
+        article.SetUnitValueScore(6);
+
+        article.SetUnitValueScore(null);
+
+        Assert.Null(article.UnitValueScore);
+    }
 }

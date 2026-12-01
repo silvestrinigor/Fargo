@@ -121,5 +121,10 @@ public enum ActionType
     /// <summary>
     /// Changes the partitions an item belongs to, which decides who can see and use it.
     /// </summary>
-    ChangeItemPartitions = 45
+    ChangeItemPartitions = 45,
+
+    /// <summary>
+    /// Activates or deactivates an article.
+    /// </summary>
+    ActivateArticle = 46
 }

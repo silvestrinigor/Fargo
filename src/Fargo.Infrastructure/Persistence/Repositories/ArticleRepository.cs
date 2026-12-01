@@ -93,6 +93,8 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
     // Whitelist of fields an article list may be sorted by, mapping each
     // query-string name to its key selector. Only scalar columns the database can
     // order by are included; requesting anything else is rejected with 400.
+    private static readonly Sort DefaultSort = new("name", SortDirection.Ascending);
+
     private static readonly IReadOnlyDictionary<string, Expression<Func<Article, object?>>> ArticleSortFields =
         new Dictionary<string, Expression<Func<Article, object?>>>
         {
@@ -119,7 +121,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         var totalCount = await articleQueryFiltered.CountAsync(cancellationToken);
 
         var articles = await articleQueryFiltered
-            .ApplySort(sort, ArticleSortFields, a => a.Name, a => a.Guid)
+            .ApplySort(sort, ArticleSortFields, DefaultSort, a => a.Guid)
             .WithPagination(pagination)
             .Select(ArticleDtoMapping.Projection)
             .ToListAsync(cancellationToken);
@@ -128,7 +130,8 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             articles,
             totalCount,
             pagination.Page.Value,
-            pagination.Limit.Value);
+            pagination.Limit.Value,
+            sort ?? DefaultSort);
     }
 
     // Case-insensitive substring match on the article's name or description via

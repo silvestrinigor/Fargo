@@ -20,7 +20,7 @@ REFERENCE_DIR="docs/cli/reference"
 CLI_GROUPS=(
     "config|Config|set-server get-server set-realtime-server get-realtime-server show"
     "identity|Identity|login logout change-password"
-    "article|Article|list tree get get-by-barcode inventory create update update-by-barcode set-partitions delete delete-by-barcode"
+    "article|Article|list tree get get-by-barcode inventory create update update-by-barcode set-active set-partitions delete delete-by-barcode"
     "item|Item|list get create set-partitions move remove-from-container delete location moviments inventory"
     "partition|Partition|list tree get create update set-parent delete"
     "user-group|User Group|list tree get create update set-active set-permissions set-partitions set-parent remove-parent delete"

@@ -13,6 +13,7 @@ public static class ArticleServiceCollectionExtensions
         public IServiceCollection AddFargoArticleApplication() => services
         .AddFargoCommandHandler<ArticleCreateCommand, Guid, ArticleCreateCommandHandler>()
         .AddFargoCommandHandler<ArticleUpdateCommand, ArticleUpdateCommandHandler>()
+        .AddFargoCommandHandler<ArticleSetActiveCommand, ArticleSetActiveCommandHandler>()
         .AddFargoCommandHandler<ArticleSetPartitionsCommand, ArticleSetPartitionsCommandHandler>()
         .AddFargoCommandHandler<ArticleDeleteCommand, ArticleDeleteCommandHandler>()
         .AddFargoQueryHandler<ArticleByGuidQuery, ArticleDto?, ArticleQueryHandler>()

@@ -56,6 +56,7 @@ public sealed class ArticleCreateCommand : Command
                 --pack-from 11111111-1111-1111-1111-111111111111 --pack-quantity 6
               fargo article create --name "Blue Widget" \
                 --variation-from 11111111-1111-1111-1111-111111111111
+              fargo article create --name "Widget" --unit-value-score 7
               fargo article create --name "Widget" --barcode-ean13 1234567890128
               fargo article create --name "Bulk sand" --tracking-mode event
             """)
@@ -74,6 +75,11 @@ public sealed class ArticleCreateCommand : Command
         var shelfLifeOption = new Option<string?>("--shelf-life")
         {
             Description = "Optional shelf life (e.g. an ISO-8601 duration like 'P30D')."
+        };
+
+        var unitValueScoreOption = new Option<int?>("--unit-value-score")
+        {
+            Description = "Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion you choose), not a priority."
         };
 
         var colorOption = new Option<string?>("--color")
@@ -176,6 +182,7 @@ public sealed class ArticleCreateCommand : Command
         Add(nameOption);
         Add(descriptionOption);
         Add(shelfLifeOption);
+        Add(unitValueScoreOption);
         Add(colorOption);
         Add(massOption);
         Add(lengthXOption);
@@ -197,6 +204,7 @@ public sealed class ArticleCreateCommand : Command
             var name = parseResult.GetValue(nameOption)!;
             var description = parseResult.GetValue(descriptionOption);
             var shelfLife = parseResult.GetValue(shelfLifeOption);
+            var unitValueScore = parseResult.GetValue(unitValueScoreOption);
             var color = parseResult.GetValue(colorOption);
             var mass = parseResult.GetValue(massOption);
             var lengthX = parseResult.GetValue(lengthXOption);
@@ -259,6 +267,7 @@ public sealed class ArticleCreateCommand : Command
                 TrackingMode = trackingMode,
                 Description = description,
                 ShelfLife = shelfLife,
+                UnitValueScore = unitValueScore,
                 Color = color,
                 PartitionsToAdd = partitions?.Select(g => (Guid?)g).ToList()
             };

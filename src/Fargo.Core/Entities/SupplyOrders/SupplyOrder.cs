@@ -101,6 +101,8 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
 
         ArgumentNullException.ThrowIfNull(article);
 
+        article.ThrowIfInactive("on a supply order");
+
         if (article.TrackingMode != ArticleTrackingMode.Event)
         {
             throw new FargoCoreException(

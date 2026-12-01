@@ -298,6 +298,45 @@
         }
       }
     },
+    "/v1/articles/{articleGuid}/is-active": {
+      "put": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Activates or deactivates an article",
+        "description": "Sets whether the article is active. An inactive article cannot get new items or new stock events, and cannot be used as the source of a variation, pack or kit, nor added to a container's allowed articles or a supply order. Its existing items and stock stay and can still be moved and deleted. Requires the ActivateArticle permission, which is separate from the edit permission.",
+        "operationId": "SetArticleActive",
+        "parameters": [
+          {
+            "name": "articleGuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActiveStateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/v1/articles/{articleGuid}/partitions": {
       "put": {
         "tags": [
@@ -3398,6 +3437,16 @@
               "string"
             ]
           },
+          "unitValueScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "From 1 to 10, an abstract relative value of one unit. `null` when not valued.",
+            "format": "int32"
+          },
           "color": {
             "pattern": "^#[0-9a-fA-F]{6}$",
             "type": "string",
@@ -3581,7 +3630,9 @@
           "description",
           "articleType",
           "trackingMode",
+          "isActive",
           "shelfLife",
+          "unitValueScore",
           "color",
           "mass",
           "dimension",
@@ -3610,12 +3661,25 @@
           "trackingMode": {
             "$ref": "#/components/schemas/ArticleTrackingMode"
           },
+          "isActive": {
+            "type": "boolean"
+          },
           "shelfLife": {
             "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
             "type": [
               "null",
               "string"
             ]
+          },
+          "unitValueScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "From 1 to 10, an abstract relative value of one unit. `null` when not valued.",
+            "format": "int32"
           },
           "color": {
             "oneOf": [
@@ -3771,6 +3835,19 @@
             ]
           },
           "removeShelfLife": {
+            "type": "boolean",
+            "default": false
+          },
+          "unitValueScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "removeUnitValueScore": {
             "type": "boolean",
             "default": false
           },
@@ -4297,6 +4374,17 @@
             ],
             "format": "int32"
           },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -4353,6 +4441,17 @@
               "string"
             ],
             "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
           },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -4411,6 +4510,17 @@
             ],
             "format": "int32"
           },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -4467,6 +4577,17 @@
               "string"
             ],
             "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
           },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -4525,6 +4646,17 @@
             ],
             "format": "int32"
           },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -4581,6 +4713,17 @@
               "string"
             ],
             "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
           },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -4639,6 +4782,17 @@
             ],
             "format": "int32"
           },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -4696,6 +4850,17 @@
             ],
             "format": "int32"
           },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -4752,6 +4917,17 @@
               "string"
             ],
             "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
           },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -5164,6 +5340,23 @@
           }
         },
         "description": "Unlike a user login, no refresh token is returned: the service re-exchanges its client\r\ncredentials when the access token nears expiry."
+      },
+      "Sort": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/SortDirection"
+          }
+        }
+      },
+      "SortDirection": {
+        "enum": [
+          "Ascending",
+          "Descending"
+        ]
       },
       "SupplyOrderCreateDto": {
         "required": [

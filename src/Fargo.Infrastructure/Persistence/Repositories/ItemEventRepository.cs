@@ -15,6 +15,8 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
         context.ItemEvents.Add(itemEvent);
     }
 
+    private static readonly Sort DefaultSort = new("occurredat", SortDirection.Ascending);
+
     private static readonly IReadOnlyDictionary<string, Expression<Func<ItemEvent, object?>>> ItemEventSortFields =
         new Dictionary<string, Expression<Func<ItemEvent, object?>>>
         {
@@ -60,7 +62,7 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
         var itemEvents = await queryFiltered
-            .ApplySort(sort, ItemEventSortFields, e => e.OccurredAt, e => e.Guid)
+            .ApplySort(sort, ItemEventSortFields, DefaultSort, e => e.Guid)
             .WithPagination(pagination)
             .ToListAsync(cancellationToken);
 
@@ -70,7 +72,8 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
             items,
             totalCount,
             pagination.Page.Value,
-            pagination.Limit.Value);
+            pagination.Limit.Value,
+            sort ?? DefaultSort);
     }
 
     private static IQueryable<ItemEvent> ApplyPartitionFilter(

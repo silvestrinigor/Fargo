@@ -58,7 +58,8 @@ public sealed class ListServiceAccountsCommand : Command
                             result.Page ?? p,
                             result.TotalPages ?? 0,
                             result.HasNextPage ?? false,
-                            result.HasPreviousPage ?? false);
+                            result.HasPreviousPage ?? false,
+                            SortDescription.Describe(result.Sort));
                 },
                 renderer: Render,
                 cancellationToken);

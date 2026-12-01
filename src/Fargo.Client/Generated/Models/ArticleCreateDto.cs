@@ -106,6 +106,8 @@ namespace Fargo.Client.Models
 #endif
         /// <summary>Container articles are always entity-tracked regardless of this value.</summary>
         public int? TrackingMode { get; set; }
+        /// <summary>From 1 to 10, an abstract relative value of one unit. `null` when not valued.</summary>
+        public int? UnitValueScore { get; set; }
         /// <summary>The variation property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -152,6 +154,7 @@ namespace Fargo.Client.Models
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "shelfLife", n => { ShelfLife = n.GetStringValue(); } },
                 { "trackingMode", n => { TrackingMode = n.GetIntValue(); } },
+                { "unitValueScore", n => { UnitValueScore = n.GetIntValue(); } },
                 { "variation", n => { Variation = n.GetObjectValue<global::Fargo.Client.Models.ArticleVariationDto>(global::Fargo.Client.Models.ArticleVariationDto.CreateFromDiscriminatorValue); } },
             };
         }
@@ -175,6 +178,7 @@ namespace Fargo.Client.Models
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);
             writer.WriteStringValue("shelfLife", ShelfLife);
             writer.WriteIntValue("trackingMode", TrackingMode);
+            writer.WriteIntValue("unitValueScore", UnitValueScore);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleVariationDto>("variation", Variation);
             writer.WriteAdditionalData(AdditionalData);
         }

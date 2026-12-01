@@ -14,6 +14,9 @@ namespace Fargo.Application.Dtos.Articles;
 /// <param name="KitComponents">
 /// Required when <paramref name="ArticleType"/> is <see cref="ArticleType.Kit"/>.
 /// </param>
+/// <param name="UnitValueScore">
+/// From 1 to 10, an abstract relative value of one unit. <see langword="null"/> when not valued.
+/// </param>
 /// <param name="TrackingMode">
 /// Container articles are always entity-tracked regardless of this value.
 /// </param>
@@ -26,6 +29,7 @@ public sealed record ArticleCreateDto(
     IReadOnlyCollection<ArticleKitComponentDto>? KitComponents = null,
     ArticleContainerDto? Container = null,
     TimeSpan? ShelfLife = null,
+    int? UnitValueScore = null,
     Color? Color = null,
     Mass? Mass = null,
     ArticleDimensionDto? Dimension = null,

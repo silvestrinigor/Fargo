@@ -95,6 +95,8 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
         return account;
     }
 
+    private static readonly Sort DefaultSort = new("guid", SortDirection.Ascending);
+
     public async Task<PagedResult<ServiceAccountDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
@@ -116,7 +118,8 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
             accounts,
             totalCount,
             pagination.Page.Value,
-            pagination.Limit.Value);
+            pagination.Limit.Value,
+            DefaultSort);
     }
 
     // Restricts the query to service accounts whose partition membership

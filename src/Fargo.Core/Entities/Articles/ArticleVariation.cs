@@ -23,6 +23,8 @@ public sealed class ArticleVariation
         ArgumentNullException.ThrowIfNull(fromArticle);
         ArgumentNullException.ThrowIfNull(variationArticle);
 
+        fromArticle.ThrowIfInactive("as the source of a variation");
+
         FromArticle = fromArticle;
         FromArticleGuid = fromArticle.Guid;
 

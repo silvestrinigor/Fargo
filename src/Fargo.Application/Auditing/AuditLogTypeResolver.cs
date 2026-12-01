@@ -22,6 +22,7 @@ public static class AuditLogTypeResolver
         // Articles
         [typeof(ArticleCreateCommand)] = AuditLogType.EntityCreated,
         [typeof(ArticleUpdateCommand)] = AuditLogType.EntityUpdated,
+        [typeof(ArticleSetActiveCommand)] = AuditLogType.EntityUpdated,
         [typeof(ArticleSetPartitionsCommand)] = AuditLogType.EntityUpdated,
         [typeof(ArticleDeleteCommand)] = AuditLogType.EntityDeleted,
 

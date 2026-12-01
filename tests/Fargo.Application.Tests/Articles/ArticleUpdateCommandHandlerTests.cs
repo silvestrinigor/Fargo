@@ -105,4 +105,57 @@ public class ArticleUpdateCommandHandlerTests
 
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
+
+    private Article ConfigureArticle()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.EditArticle]);
+        var article = Article.NewArticle(new Name("Widget"));
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Article?>(article));
+        return article;
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenUnitValueScoreProvided_ShouldSetIt()
+    {
+        var article = ConfigureArticle();
+
+        await CreateHandler().HandleAsync(
+            new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto(UnitValueScore: 4)));
+
+        Assert.Equal(4, article.UnitValueScore);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenUnitValueScoreNotProvided_ShouldKeepIt()
+    {
+        var article = ConfigureArticle();
+        article.SetUnitValueScore(9);
+
+        await CreateHandler().HandleAsync(
+            new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto(Name: new Name("Renamed"))));
+
+        Assert.Equal(9, article.UnitValueScore);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenRemoveUnitValueScore_ShouldClearItEvenIfAValueIsGiven()
+    {
+        var article = ConfigureArticle();
+        article.SetUnitValueScore(9);
+
+        await CreateHandler().HandleAsync(new ArticleUpdateCommand(
+            article.Guid, new ArticleUpdateDto(UnitValueScore: 3, RemoveUnitValueScore: true)));
+
+        Assert.Null(article.UnitValueScore);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenUnitValueScoreOutOfRange_ShouldThrow()
+    {
+        var article = ConfigureArticle();
+
+        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(
+            new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto(UnitValueScore: 0))));
+    }
 }

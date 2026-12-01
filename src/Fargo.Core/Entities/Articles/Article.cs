@@ -26,7 +26,24 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </summary>
     public ArticleTrackingMode TrackingMode { get; private init; } = ArticleTrackingMode.Entity;
 
+    /// <summary>
+    /// An inactive article cannot get new items, creation events, variations, packs, kits, or container allow-list
+    /// entries. Existing items and stock stay and can still be moved and deleted.
+    /// </summary>
+    public bool IsActive { get; private set; } = true;
+
     public TimeSpan? ShelfLife { get; set; }
+
+    public const int MinUnitValueScore = 1;
+
+    public const int MaxUnitValueScore = 10;
+
+    /// <summary>
+    /// An abstract relative value of one unit of the article, from <see cref="MinUnitValueScore"/> to
+    /// <see cref="MaxUnitValueScore"/>. It may reflect money or any criterion the user chooses; it is not
+    /// an operational priority. <see langword="null"/> when the user has not valued the article.
+    /// </summary>
+    public int? UnitValueScore { get; private set; }
 
     public Color? Color { get; set; }
 
@@ -182,6 +199,45 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         }
 
         return articleContainer;
+    }
+
+    /// <summary>
+    /// Pass <see langword="null"/> to clear the score.
+    /// </summary>
+    /// <exception cref="FargoCoreException">
+    /// The score is outside <see cref="MinUnitValueScore"/> to <see cref="MaxUnitValueScore"/>.
+    /// </exception>
+    public void SetUnitValueScore(int? score)
+    {
+        if (score is { } value && (value < MinUnitValueScore || value > MaxUnitValueScore))
+        {
+            throw new FargoCoreException(
+                $"The unit value score must be between {MinUnitValueScore} and {MaxUnitValueScore}.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        UnitValueScore = score;
+    }
+
+    /// <remarks>
+    /// Idempotent.
+    /// </remarks>
+    public void Activate() => IsActive = true;
+
+    /// <remarks>
+    /// Idempotent.
+    /// </remarks>
+    public void Deactivate() => IsActive = false;
+
+    /// <exception cref="FargoCoreException">The article is inactive.</exception>
+    internal void ThrowIfInactive(string purpose)
+    {
+        if (!IsActive)
+        {
+            throw new FargoCoreException(
+                $"Article '{Guid}' is inactive and cannot be used {purpose}.",
+                FargoErrorType.InvalidOperation);
+        }
     }
 
     public void SetMetrics(Mass? mass, Length? lengthX, Length? lengthY, Length? lengthZ)

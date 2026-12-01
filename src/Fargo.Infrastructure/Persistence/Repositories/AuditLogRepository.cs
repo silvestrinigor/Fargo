@@ -28,7 +28,7 @@ public sealed class AuditLogRepository(FargoDbContext context) : IAuditLogReposi
 
         return auditLog?.ToDto();
     }
-    private static readonly Sort NewestFirst = new("occurredat", SortDirection.Descending);
+    private static readonly Sort DefaultSort = new("occurredat", SortDirection.Descending);
 
     private static readonly IReadOnlyDictionary<string, Expression<Func<AuditLog, object?>>> AuditLogSortFields =
         new Dictionary<string, Expression<Func<AuditLog, object?>>>
@@ -73,7 +73,7 @@ public sealed class AuditLogRepository(FargoDbContext context) : IAuditLogReposi
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
         var auditLogs = await queryFiltered
-            .ApplySort(sort ?? NewestFirst, AuditLogSortFields, a => a.OccurredAt, a => a.Guid)
+            .ApplySort(sort, AuditLogSortFields, DefaultSort, a => a.Guid)
             .WithPagination(pagination)
             .ToListAsync(cancellationToken);
 
@@ -83,7 +83,8 @@ public sealed class AuditLogRepository(FargoDbContext context) : IAuditLogReposi
             items,
             totalCount,
             pagination.Page.Value,
-            pagination.Limit.Value);
+            pagination.Limit.Value,
+            sort ?? DefaultSort);
     }
 
     // Restricts the query to audits of actors the reader can access. A reader

@@ -110,6 +110,7 @@ public enum ActionType
     RotateServiceAccountSecret = 43,
     ChangeArticlePartitions = 44,
     ChangeItemPartitions = 45,
+    ActivateArticle = 46,
 }
 
 /// <summary>

@@ -58,6 +58,8 @@ namespace Fargo.Client.Models
 #endif
         /// <summary>The guid property</summary>
         public Guid? Guid { get; set; }
+        /// <summary>The isActive property</summary>
+        public bool? IsActive { get; set; }
         /// <summary>`null` unless the article is a kit.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -108,6 +110,8 @@ namespace Fargo.Client.Models
 #endif
         /// <summary>How the stock of an Article is tracked; chosen per article and fixed for itslifetime.</summary>
         public int? TrackingMode { get; set; }
+        /// <summary>From 1 to 10, an abstract relative value of one unit. `null` when not valued.</summary>
+        public int? UnitValueScore { get; set; }
         /// <summary>The variation property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -148,6 +152,7 @@ namespace Fargo.Client.Models
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "dimension", n => { Dimension = n.GetObjectValue<global::Fargo.Client.Models.ArticleDimensionDto>(global::Fargo.Client.Models.ArticleDimensionDto.CreateFromDiscriminatorValue); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
+                { "isActive", n => { IsActive = n.GetBoolValue(); } },
                 { "kitComponents", n => { KitComponents = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.ArticleKitComponentDto>(global::Fargo.Client.Models.ArticleKitComponentDto.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "mass", n => { Mass = n.GetObjectValue<global::Fargo.Client.Models.Mass>(global::Fargo.Client.Models.Mass.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
@@ -155,6 +160,7 @@ namespace Fargo.Client.Models
                 { "partitions", n => { Partitions = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "shelfLife", n => { ShelfLife = n.GetStringValue(); } },
                 { "trackingMode", n => { TrackingMode = n.GetIntValue(); } },
+                { "unitValueScore", n => { UnitValueScore = n.GetIntValue(); } },
                 { "variation", n => { Variation = n.GetObjectValue<global::Fargo.Client.Models.ArticleVariationDto>(global::Fargo.Client.Models.ArticleVariationDto.CreateFromDiscriminatorValue); } },
             };
         }
@@ -172,6 +178,7 @@ namespace Fargo.Client.Models
             writer.WriteStringValue("description", Description);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleDimensionDto>("dimension", Dimension);
             writer.WriteGuidValue("guid", Guid);
+            writer.WriteBoolValue("isActive", IsActive);
             writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.ArticleKitComponentDto>("kitComponents", KitComponents);
             writer.WriteObjectValue<global::Fargo.Client.Models.Mass>("mass", Mass);
             writer.WriteStringValue("name", Name);
@@ -179,6 +186,7 @@ namespace Fargo.Client.Models
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitions", Partitions);
             writer.WriteStringValue("shelfLife", ShelfLife);
             writer.WriteIntValue("trackingMode", TrackingMode);
+            writer.WriteIntValue("unitValueScore", UnitValueScore);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleVariationDto>("variation", Variation);
             writer.WriteAdditionalData(AdditionalData);
         }

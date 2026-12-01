@@ -272,6 +272,44 @@
         }
       }
     },
+    "/v1/articles/{articleGuid}/is-active": {
+      "put": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Activates or deactivates an article",
+        "description": "Sets whether the article is active. An inactive article cannot get new items or new stock events, and cannot be used as the source of a variation, pack or kit, nor added to a container's allowed articles or a supply order. Its existing items and stock stay and can still be moved and deleted. Requires the ActivateArticle permission, which is separate from the edit permission.",
+        "operationId": "SetArticleActive",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "articleGuid",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ActiveStateDto"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/v1/articles/{articleGuid}/partitions": {
       "put": {
         "tags": [
@@ -3157,6 +3195,12 @@
           "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
           "x-nullable": true
         },
+        "unitValueScore": {
+          "description": "From 1 to 10, an abstract relative value of one unit. `null` when not valued.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$",
+          "x-nullable": true
+        },
         "color": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$",
@@ -3332,7 +3376,9 @@
         "description",
         "articleType",
         "trackingMode",
+        "isActive",
         "shelfLife",
+        "unitValueScore",
         "color",
         "mass",
         "dimension",
@@ -3360,9 +3406,18 @@
         "trackingMode": {
           "$ref": "#/definitions/ArticleTrackingMode"
         },
+        "isActive": {
+          "type": "boolean"
+        },
         "shelfLife": {
           "type": "string",
           "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+          "x-nullable": true
+        },
+        "unitValueScore": {
+          "description": "From 1 to 10, an abstract relative value of one unit. `null` when not valued.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$",
           "x-nullable": true
         },
         "color": {
@@ -3494,6 +3549,15 @@
           "x-nullable": true
         },
         "removeShelfLife": {
+          "type": "boolean",
+          "default": false
+        },
+        "unitValueScore": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$",
+          "x-nullable": true
+        },
+        "removeUnitValueScore": {
           "type": "boolean",
           "default": false
         },
@@ -3971,6 +4035,13 @@
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
         },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
         "totalPages": {
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
@@ -4011,6 +4082,13 @@
         "limit": {
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
         },
         "totalPages": {
           "format": "int32",
@@ -4053,6 +4131,13 @@
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
         },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
         "totalPages": {
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
@@ -4093,6 +4178,13 @@
         "limit": {
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
         },
         "totalPages": {
           "format": "int32",
@@ -4135,6 +4227,13 @@
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
         },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
         "totalPages": {
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
@@ -4175,6 +4274,13 @@
         "limit": {
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
         },
         "totalPages": {
           "format": "int32",
@@ -4217,6 +4323,13 @@
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
         },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
         "totalPages": {
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
@@ -4258,6 +4371,13 @@
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
         },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
         "totalPages": {
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
@@ -4298,6 +4418,13 @@
         "limit": {
           "format": "int32",
           "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
         },
         "totalPages": {
           "format": "int32",
@@ -4671,6 +4798,23 @@
           "format": "date-time"
         }
       }
+    },
+    "Sort": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "direction": {
+          "$ref": "#/definitions/SortDirection"
+        }
+      }
+    },
+    "SortDirection": {
+      "enum": [
+        "Ascending",
+        "Descending"
+      ]
     },
     "SupplyOrderCreateDto": {
       "type": "object",

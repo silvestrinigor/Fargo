@@ -17,6 +17,8 @@ public static class ToolResults
         dto.Description,
         dto.ArticleType,
         dto.TrackingMode,
+        dto.IsActive,
+        dto.UnitValueScore,
         dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray());
 
     public static PartitionSummary ToSummary(this PartitionDto dto) => new(
@@ -118,6 +120,8 @@ public sealed record ArticleSummary(
     string? Description,
     int? ArticleType,
     int? TrackingMode,
+    bool? IsActive,
+    int? UnitValueScore,
     Guid[]? Partitions);
 
 public sealed record PartitionSummary(

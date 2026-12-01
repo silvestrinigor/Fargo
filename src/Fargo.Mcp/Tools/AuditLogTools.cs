@@ -10,7 +10,7 @@ public static class AuditLogTools
 {
     [McpServerTool(Name = "fargo_auditlogs_list")]
     [Description("List audit log entries, newest first by default, optionally filtered by actor and time period. Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command and are deleted with it.")]
-    public static async Task<IReadOnlyList<AuditLogSummary>> ListAuditLogsAsync(
+    public static async Task<ListResult<AuditLogSummary>> ListAuditLogsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
@@ -62,7 +62,13 @@ public static class AuditLogTools
             }
         }, cancellationToken);
 
-        return result?.Items?.Select(a => a.ToSummary()).ToArray() ?? [];
+        return ListResult<AuditLogSummary>.From(
+            result?.Items?.Select(a => a.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
     }
 
     [McpServerTool(Name = "fargo_auditlogs_get")]

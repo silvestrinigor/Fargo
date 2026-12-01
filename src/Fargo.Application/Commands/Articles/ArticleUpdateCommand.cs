@@ -51,6 +51,15 @@ public sealed class ArticleUpdateCommandHandler(
             article.ShelfLife = shelfLife;
         }
 
+        if (articleUpdateDto.RemoveUnitValueScore is true)
+        {
+            article.SetUnitValueScore(null);
+        }
+        else if (articleUpdateDto.UnitValueScore is { } unitValueScore)
+        {
+            article.SetUnitValueScore(unitValueScore);
+        }
+
         if (
             articleUpdateDto.RemoveMass is true ||
             articleUpdateDto.Mass is not null ||

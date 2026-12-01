@@ -30,6 +30,16 @@ internal sealed class ArticleUpdateOptions
         Description = "Clear the existing shelf life. Takes precedence over --shelf-life."
     };
 
+    public Option<int?> UnitValueScore { get; } = new("--unit-value-score")
+    {
+        Description = "New relative value of one unit, from 1 to 10. Leaves the existing value unchanged when omitted."
+    };
+
+    public Option<bool> RemoveUnitValueScore { get; } = new("--remove-unit-value-score")
+    {
+        Description = "Clear the existing unit value score. Takes precedence over --unit-value-score."
+    };
+
     public Option<string?> Mass { get; } = new("--mass")
     {
         Description = "New mass as value+unit, e.g. '2.5kg'. Leaves the existing value unchanged when omitted."
@@ -86,6 +96,8 @@ internal sealed class ArticleUpdateOptions
         command.Add(Description);
         command.Add(ShelfLife);
         command.Add(RemoveShelfLife);
+        command.Add(UnitValueScore);
+        command.Add(RemoveUnitValueScore);
         command.Add(Mass);
         command.Add(RemoveMass);
         command.Add(LengthX);
@@ -105,6 +117,7 @@ internal sealed class ArticleUpdateOptions
     {
         var removeShelfLife = parseResult.GetValue(RemoveShelfLife);
         var removeMass = parseResult.GetValue(RemoveMass);
+        var removeUnitValueScore = parseResult.GetValue(RemoveUnitValueScore);
 
         var dto = new ArticleUpdateDto
         {
@@ -112,6 +125,8 @@ internal sealed class ArticleUpdateOptions
             Description = parseResult.GetValue(Description),
             ShelfLife = parseResult.GetValue(ShelfLife),
             RemoveShelfLife = removeShelfLife ? true : null,
+            UnitValueScore = parseResult.GetValue(UnitValueScore),
+            RemoveUnitValueScore = removeUnitValueScore ? true : null,
             RemoveMass = removeMass ? true : null
         };
 

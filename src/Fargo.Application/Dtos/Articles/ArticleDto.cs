@@ -6,6 +6,7 @@ using UnitsNet;
 
 namespace Fargo.Application.Dtos.Articles;
 
+/// <param name="UnitValueScore">From 1 to 10, an abstract relative value of one unit. <see langword="null"/> when not valued.</param>
 /// <param name="Variation"><see langword="null"/> unless the article is a variation.</param>
 /// <param name="Pack"><see langword="null"/> unless the article is a pack.</param>
 /// <param name="KitComponents"><see langword="null"/> unless the article is a kit.</param>
@@ -16,7 +17,9 @@ public sealed record ArticleDto(
     Description Description,
     ArticleType ArticleType,
     ArticleTrackingMode TrackingMode,
+    bool IsActive,
     TimeSpan? ShelfLife,
+    int? UnitValueScore,
     Color? Color,
     Mass? Mass,
     ArticleDimensionDto Dimension,
@@ -40,7 +43,9 @@ public static class ArticleDtoMapping
             article.Description,
             article.ArticleType,
             article.TrackingMode,
+            article.IsActive,
             article.ShelfLife,
+            article.UnitValueScore,
             article.Color,
             article.Mass,
             Dimension: new ArticleDimensionDto(

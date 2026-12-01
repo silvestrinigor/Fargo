@@ -126,7 +126,8 @@ public sealed class ListItemEventsCommand : Command
                             result.Page ?? p,
                             result.TotalPages ?? 0,
                             result.HasNextPage ?? false,
-                            result.HasPreviousPage ?? false);
+                            result.HasPreviousPage ?? false,
+                            SortDescription.Describe(result.Sort));
                 },
                 renderer: Render,
                 cancellationToken);

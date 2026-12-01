@@ -35,6 +35,8 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
             .SingleOrDefaultAsync(cancellationToken);
     }
 
+    private static readonly Sort DefaultSort = new("createdat", SortDirection.Ascending);
+
     private static readonly IReadOnlyDictionary<string, Expression<Func<SupplyOrder, object?>>> SupplyOrderSortFields =
         new Dictionary<string, Expression<Func<SupplyOrder, object?>>>
         {
@@ -65,7 +67,7 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
         var orders = await queryFiltered
-            .ApplySort(sort, SupplyOrderSortFields, o => o.CreatedAt, o => o.Guid)
+            .ApplySort(sort, SupplyOrderSortFields, DefaultSort, o => o.Guid)
             .WithPagination(pagination)
             .Select(SupplyOrderDtoMappings.Projection)
             .ToListAsync(cancellationToken);
@@ -74,7 +76,8 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
             orders,
             totalCount,
             pagination.Page.Value,
-            pagination.Limit.Value);
+            pagination.Limit.Value,
+            sort ?? DefaultSort);
     }
 
     private static IQueryable<SupplyOrder> ApplyPartitionFilter(

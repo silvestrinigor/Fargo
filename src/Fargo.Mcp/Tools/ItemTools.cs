@@ -11,7 +11,7 @@ public static class ItemTools
 {
     [McpServerTool(Name = "fargo_items_list")]
     [Description("List items, optionally paginated and filtered to those under specific partitions.")]
-    public static async Task<IReadOnlyList<ItemSummary>> ListItemsAsync(
+    public static async Task<ListResult<ItemSummary>> ListItemsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
@@ -52,7 +52,13 @@ public static class ItemTools
             }
         }, cancellationToken);
 
-        return result?.Items?.Select(i => i.ToSummary()).ToArray() ?? [];
+        return ListResult<ItemSummary>.From(
+            result?.Items?.Select(i => i.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
     }
 
     [McpServerTool(Name = "fargo_items_get")]
@@ -287,7 +293,7 @@ public static class ItemTools
 
     [McpServerTool(Name = "fargo_item_events_list")]
     [Description("List item events (such as stock movements of event-tracked articles), optionally filtered by article, event type, and time period. Requires the ReadItemEvents permission; only events whose article is accessible to the caller are returned.")]
-    public static async Task<IReadOnlyList<ItemEventSummary>> ListItemEventsAsync(
+    public static async Task<ListResult<ItemEventSummary>> ListItemEventsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("Only return events for this event-tracked article GUID.")] Guid? articleGuid = null,
@@ -339,7 +345,13 @@ public static class ItemTools
             }
         }, cancellationToken);
 
-        return result?.Items?.Select(e => e.ToSummary()).ToArray() ?? [];
+        return ListResult<ItemEventSummary>.From(
+            result?.Items?.Select(e => e.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
     }
 
     [McpServerTool(Name = "fargo_items_get_inventory")]

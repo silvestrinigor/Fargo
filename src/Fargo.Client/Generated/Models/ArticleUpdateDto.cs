@@ -59,6 +59,8 @@ namespace Fargo.Client.Models
         public bool? RemoveMass { get; set; }
         /// <summary>The removeShelfLife property</summary>
         public bool? RemoveShelfLife { get; set; }
+        /// <summary>The removeUnitValueScore property</summary>
+        public bool? RemoveUnitValueScore { get; set; }
         /// <summary>The shelfLife property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -67,6 +69,8 @@ namespace Fargo.Client.Models
 #else
         public string ShelfLife { get; set; }
 #endif
+        /// <summary>The unitValueScore property</summary>
+        public int? UnitValueScore { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ArticleUpdateDto"/> and sets the default values.
         /// </summary>
@@ -75,6 +79,7 @@ namespace Fargo.Client.Models
             AdditionalData = new Dictionary<string, object>();
             RemoveMass = false;
             RemoveShelfLife = false;
+            RemoveUnitValueScore = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -101,7 +106,9 @@ namespace Fargo.Client.Models
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "removeMass", n => { RemoveMass = n.GetBoolValue(); } },
                 { "removeShelfLife", n => { RemoveShelfLife = n.GetBoolValue(); } },
+                { "removeUnitValueScore", n => { RemoveUnitValueScore = n.GetBoolValue(); } },
                 { "shelfLife", n => { ShelfLife = n.GetStringValue(); } },
+                { "unitValueScore", n => { UnitValueScore = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -118,7 +125,9 @@ namespace Fargo.Client.Models
             writer.WriteStringValue("name", Name);
             writer.WriteBoolValue("removeMass", RemoveMass);
             writer.WriteBoolValue("removeShelfLife", RemoveShelfLife);
+            writer.WriteBoolValue("removeUnitValueScore", RemoveUnitValueScore);
             writer.WriteStringValue("shelfLife", ShelfLife);
+            writer.WriteIntValue("unitValueScore", UnitValueScore);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

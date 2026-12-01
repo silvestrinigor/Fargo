@@ -15,25 +15,23 @@ public static class QueryableExtensions
 
     /// <summary>
     /// Orders by a whitelisted <see cref="Sort"/>, always appending <paramref name="tiebreaker"/> so pages are
-    /// deterministic. Orders by <paramref name="defaultKey"/> when <paramref name="sort"/> is
+    /// deterministic. Orders by <paramref name="defaultSort"/> when <paramref name="sort"/> is
     /// <see langword="null"/>.
     /// </summary>
     /// <remarks>
-    /// <paramref name="allowed"/> maps each permitted (lowercased) field name to its key selector. A field
-    /// outside it throws <see cref="InvalidSortFieldFargoApplicationException"/> (surfaced as 400), so callers
-    /// can never sort by an arbitrary or untranslatable column.
+    /// <paramref name="allowed"/> maps each permitted (lowercased) field name to its key selector, and must
+    /// contain the field of <paramref name="defaultSort"/>. A requested field outside it throws
+    /// <see cref="InvalidSortFieldFargoApplicationException"/> (surfaced as 400), so callers can never sort by an
+    /// arbitrary or untranslatable column. Callers report <c>sort ?? defaultSort</c> in the paged result.
     /// </remarks>
-    public static IOrderedQueryable<TEntity> ApplySort<TEntity, TDefaultKey, TTieKey>(
+    public static IOrderedQueryable<TEntity> ApplySort<TEntity, TTieKey>(
         this IQueryable<TEntity> query,
         Sort? sort,
         IReadOnlyDictionary<string, Expression<Func<TEntity, object?>>> allowed,
-        Expression<Func<TEntity, TDefaultKey>> defaultKey,
+        Sort defaultSort,
         Expression<Func<TEntity, TTieKey>> tiebreaker)
     {
-        if (sort is not { } requested)
-        {
-            return query.OrderBy(defaultKey).ThenBy(tiebreaker);
-        }
+        var requested = sort ?? defaultSort;
 
         if (!allowed.TryGetValue(requested.Field, out var keySelector))
         {
