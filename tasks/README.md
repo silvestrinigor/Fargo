@@ -37,9 +37,9 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 05 | item-events-append-only | item_events_append_only | Done: verified, tested, documented. |
 | **Phase 2: audit log v2 (ship as one migration)** | | | |
 | 06 | audit-logs-actor-related | audit_logs_are_actor_related | Done: docs fixed. |
-| 07 | audit-log-remove-actor-type | audit_log_dont_need_save_actor_type | Valid. The `actorType` filter needs a join. |
-| 08 | audit-logs-command-based | audit_logs_command_based | Valid with a caveat (enum ids must be stable). |
-| 09 | request-audit-metadata | new_request_audit_metadatas | Valid. `SourceType` must exist before the inbox. |
+| 07 | audit-log-remove-actor-type | audit_log_dont_need_save_actor_type | Done. |
+| 08 | audit-logs-command-based | audit_logs_command_based | Done. |
+| 09 | request-audit-metadata | new_request_audit_metadatas | Done. |
 | **Phase 3: event model** | | | |
 | 10 | events-entity-related | event_are_entity_related | Valid, but the rename needs a decision. |
 | 11 | article-deletion-removes-events | article_deletion_removes_all_item_events_... | Valid. Needs the cascade from plan 10. |

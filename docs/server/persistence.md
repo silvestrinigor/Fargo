@@ -64,11 +64,12 @@ means and rejects numbers that are not members of the enum.
 | `entity_types` | `EntityType` | `entities.entity_type` |
 | `event_types` | `EventType` | `events.event_type` |
 | `item_event_types` | `ItemEventType` | `item_events.item_event_type` |
-| `actor_types` | `ActorType` | `actors.actor_type`, `audit_logs.actor_type` |
+| `actor_types` | `ActorType` | `actors.actor_type` |
 | `article_types` | `ArticleType` | `articles.article_type` |
 | `article_tracking_modes` | `ArticleTrackingMode` | `articles.tracking_mode` |
 | `supply_order_statuses` | `SupplyOrderStatus` | `supply_orders.status` |
 | `audit_log_types` | `AuditLogType` | `audit_logs.audit_log_type` |
+| `audit_source_types` | `AuditSourceType` | `audit_logs.source_type` |
 | `action_types` | `ActionType` | `actor_permissions`, `user_group_permissions` |
 
 The enum is the only source of truth. The code uses it directly and never reads
@@ -111,7 +112,8 @@ quantities per article.
 Audit logs are stored in the `audit_logs` table. The metadata bag is serialized
 to a PostgreSQL **`jsonb`** column through a value converter, so arbitrary typed
 metadata (strings, numbers, booleans, nested objects and arrays) is stored
-without a fixed schema. Indexes support the common access patterns — by actor
+without a fixed schema. The audit log type is one value per command, so the command
+name is not stored. The remote address is a PostgreSQL `inet` column. Indexes support the common access patterns — by actor
 and time, and by time alone. The `actor_guid` column is a foreign key to the
 actors table with cascade delete, so deleting an actor deletes its audit logs.
 

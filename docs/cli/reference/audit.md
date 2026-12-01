@@ -33,6 +33,7 @@ Commands:
               Examples:
                 fargo audit list
                 fargo audit list --sort occurredat
+                fargo audit list --actor 11111111-1111-1111-1111-111111111111 --source 1
                 fargo audit list --page 2
                 fargo audit list --page 1 --limit 50
   get <guid>  Show a single audit log by GUID, including its metadata.
@@ -60,6 +61,7 @@ Description:
   Examples:
     fargo audit list
     fargo audit list --sort occurredat
+    fargo audit list --actor 11111111-1111-1111-1111-111111111111 --source 1
     fargo audit list --page 2
     fargo audit list --page 1 --limit 50
 
@@ -67,14 +69,18 @@ Usage:
   fargo audit list [options]
 
 Options:
-  --page <page>          Page number to retrieve (starts at 1). Disables interactive paging.
-  --limit <limit>        Maximum number of audit entries per page. Disables interactive paging.
-  --sort <sort>          Sort field, optionally prefixed with '-' for descending (e.g. occurredat, -actorguid). Fields: occurredat, actorguid, auditlogtype. Default: -occurredat.
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --page <page>              Page number to retrieve (starts at 1). Disables interactive paging.
+  --limit <limit>            Maximum number of audit entries per page. Disables interactive paging.
+  --sort <sort>              Sort field, optionally prefixed with '-' for descending (e.g. occurredat, -actorguid). Fields: occurredat, actorguid, auditlogtype. Default: -occurredat.
+  --actor <actor>            Only show audit logs of this actor GUID.
+  --actor-type <actor-type>  Only show audit logs of actors of this type (1 = user, 2 = service account).
+  --type <type>              Only show audit logs of this audit log type id (one per command; see 'fargo metadata audit-log-types').
+  --source <source>          Only show audit logs from this source type id (see 'fargo metadata audit-source-types').
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --server <server>          The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 

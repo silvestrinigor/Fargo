@@ -8,10 +8,23 @@ system, so the history of the data is always attributable.
 
 Each audit log captures:
 
-- the **actor** that executed the command (its identifier),
-- the **kind of command** (the command name and its audit log type, such as
-  created, updated, deleted, or permissions changed),
-- the **time** the command was executed, and
+- the **actor** that executed the command (its identifier; the actor type is
+  not stored, read it from the actor),
+- the **type** of the command. There is one audit log type per command, such as
+  `ArticleCreate` or `UserSetPermissions`; the list is available from the
+  `audit-log-types` metadata catalog,
+- the **time** the command was executed,
+- the **source** of the command: `Http` for an API request, `Integration` for a
+  message from an external integration, and `System` for an internal background
+  operation (the `audit-source-types` catalog lists them),
+- the **IP address** the request came from, when it is known. Behind a reverse
+  proxy it is the client address only when the server is configured with the
+  proxy as a trusted forwarded-headers source; the `X-Forwarded-For` header is
+  never trusted on its own. Like the actor, the address is removed with it,
+- whether the caller **declared the request was made by an LLM agent**. A client
+  declares it with the `X-Fargo-Client-Kind: llm` request header, and the MCP
+  server sends it on every call. The server cannot verify it, so treat it as a
+  hint rather than proof, and
 - a **metadata** bag with the data of the command, such as the affected entity
   and which fields it changed.
 
@@ -61,7 +74,7 @@ Reading audit logs requires the dedicated **read audit logs**
 request is rejected. With it, the visibility rule above still applies, so results
 contain only the audit logs of actors the reader can access.
 
-Audit logs can be listed and filtered by actor, by actor type, and by time
-period. They are returned newest first by default, and the list can be sorted by
+Audit logs can be listed and filtered by actor, by actor type, by audit log type,
+by source, and by time period. They are returned newest first by default, and the list can be sorted by
 `occurredat`, `actorguid` or `auditlogtype`, prefixed with `-` for descending
 (for example `sort=occurredat`).

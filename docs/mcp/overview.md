@@ -31,7 +31,7 @@ Tools are grouped by resource and named `fargo_<resource>_<action>`:
 
 | Resource | Tools | Access |
 | --- | --- | --- |
-| Articles | `fargo_articles_list`, `fargo_articles_get`, `fargo_articles_get_by_barcode`, `fargo_articles_create`, `fargo_articles_update`, `fargo_articles_set_partitions`, `fargo_articles_delete`, `fargo_articles_get_inventory` | Read/write |
+| Articles | `fargo_articles_list`, `fargo_articles_get`, `fargo_articles_get_by_barcode`, `fargo_articles_create`, `fargo_articles_update`, `fargo_articles_set_active`, `fargo_articles_set_partitions`, `fargo_articles_delete`, `fargo_articles_get_inventory` | Read/write |
 | Items | `fargo_items_list`, `fargo_items_get`, `fargo_items_create`, `fargo_items_set_partitions`, `fargo_items_move`, `fargo_items_remove_from_container`, `fargo_items_delete`, `fargo_items_get_location`, `fargo_items_list_moviments`, `fargo_items_get_inventory` | Read/write |
 | Item events | `fargo_item_events_list`, `fargo_item_events_create`, `fargo_item_events_delete`, `fargo_item_events_move` | Read/write |
 | Partitions | `fargo_partitions_list`, `fargo_partitions_get`, `fargo_partitions_create`, `fargo_partitions_update`, `fargo_partitions_set_parent`, `fargo_partitions_delete` | Read/write |
@@ -45,6 +45,17 @@ The list tools for articles, items, partitions, users and user groups accept
 `search` and `sort` in addition to paging. Article update, delete and inventory
 are addressed by GUID; use `fargo_articles_get_by_barcode` to resolve a barcode
 to a GUID first.
+
+Every list tool returns one page as an object with `items`, `totalCount`, `page`,
+`totalPages`, `hasNextPage` and `sort`. `sort` says how the page is ordered, such
+as `occurredat descending`, including the default order when the call sent no
+`sort`, so the model knows what it is reading and can ask for another order or
+the next page.
+
+The MCP server sends the `X-Fargo-Client-Kind: llm` header on every API call. The
+server records it in the audit log (`isLlmRequest`) so the actions of an agent can
+be told apart from those of a person. The server cannot verify the header, so
+treat it as a hint.
 
 > **Secrets.** `fargo_serviceaccounts_create` and
 > `fargo_serviceaccounts_rotate_secret` return the new client secret once, in the
