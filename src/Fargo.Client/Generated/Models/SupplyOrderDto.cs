@@ -44,7 +44,7 @@ namespace Fargo.Client.Models
 #endif
         /// <summary>UTC, or `null` while a draft.</summary>
         public DateTimeOffset? PlacedAt { get; set; }
-        /// <summary>`null` receives goods at the root.</summary>
+        /// <summary>A placed order always has one. `null` on a draft that has none yet.</summary>
         public Guid? ReceivingContainerGuid { get; set; }
         /// <summary>A name that is not blank and has between int Name.MinLength and int Name.MaxLength characters.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER

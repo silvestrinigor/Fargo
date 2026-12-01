@@ -56,7 +56,7 @@ public class ItemSetLocationCommandHandlerTests
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
             e => e!.ItemGuid == item.Guid
                  && e.ItemEventType == ItemEventType.Moviment
-                 && e.FromNoContainer
+                 && e.FromItemContainerGuid == null
                  && e.ToItemContainerGuid == parentContainer.Guid));
     }
 

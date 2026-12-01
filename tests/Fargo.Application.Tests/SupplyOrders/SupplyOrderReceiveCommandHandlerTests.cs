@@ -39,10 +39,7 @@ public class SupplyOrderReceiveCommandHandlerTests
     {
         var order = SupplyOrder.NewSupplyOrder(new Name("PO-1"), TimeProvider.System.GetUtcNow());
         order.AddLine(article, ordered);
-        if (container is not null)
-        {
-            order.SetReceivingContainer(container);
-        }
+        order.SetReceivingContainer(container ?? Item.CreateItem(Article.NewArticleContainer(new Name("Dock"))));
         order.Place(TimeProvider.System.GetUtcNow());
         supplyOrderRepository.GetByGuidAsync(order.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<SupplyOrder?>(order));

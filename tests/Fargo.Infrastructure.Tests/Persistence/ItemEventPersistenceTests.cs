@@ -105,7 +105,7 @@ public class ItemEventPersistenceTests(PostgresFixture postgres) : IClassFixture
         var contained = await repository.GetContainedItemsAsync(outer.Guid);
 
         Assert.Equivalent(
-            new[] { new ContainedItem(inner.Guid, box.Guid), new ContainedItem(item.Guid, widget.Guid) },
+            new[] { new ContainedItem(inner.Guid, box.Guid, outer.Guid), new ContainedItem(item.Guid, widget.Guid, inner.Guid) },
             contained);
 
         // Only the root is tracked: the items inside it go away through the database cascade.
@@ -114,7 +114,7 @@ public class ItemEventPersistenceTests(PostgresFixture postgres) : IClassFixture
 
         foreach (var containedItem in contained)
         {
-            context.ItemEvents.Add(ItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, Instant, Actor));
+            context.ItemEvents.Add(ItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, containedItem.ParentItemGuid, Instant, Actor));
         }
 
         context.ItemEvents.Add(ItemEvent.NewItemDeletedEvent(trackedOuter!, Instant, Actor));
@@ -128,14 +128,14 @@ public class ItemEventPersistenceTests(PostgresFixture postgres) : IClassFixture
             var deletion = Assert.Single(await EventsOfAsync(context, deleted.Guid));
 
             Assert.Equal(ItemEventType.Deletion, deletion.ItemEventType);
-            Assert.Null(deletion.FromItemContainerGuid);
+            Assert.Null(deletion.ToItemContainerGuid);
         }
 
-        // The deleted container had no parent, and the items inside it only have the flag.
-        Assert.True((await EventsOfAsync(context, outer.Guid)).Single().FromNoContainer);
-        Assert.False((await EventsOfAsync(context, item.Guid)).Single().FromNoContainer);
+        // Each deletion names the parent the item had. The deleted container had none.
+        Assert.Null((await EventsOfAsync(context, outer.Guid)).Single().FromItemContainerGuid);
+        Assert.Equal(outer.Guid, (await EventsOfAsync(context, inner.Guid)).Single().FromItemContainerGuid);
+        Assert.Equal(inner.Guid, (await EventsOfAsync(context, item.Guid)).Single().FromItemContainerGuid);
     }
-
     [Fact]
     public async Task GetItemMoviments_ShouldListTheCreationInsideAContainerAndEveryMovement()
     {

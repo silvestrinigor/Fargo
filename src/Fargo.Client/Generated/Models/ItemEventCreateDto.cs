@@ -16,9 +16,9 @@ namespace Fargo.Client.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The eventType property</summary>
         public int? EventType { get; set; }
-        /// <summary>`null` for a receipt from outside any container.</summary>
+        /// <summary>Required for a movement: the container the stock leaves.</summary>
         public Guid? FromItemContainerGuid { get; set; }
-        /// <summary>`null` when outside any container.</summary>
+        /// <summary>Required for a creation (the container the stock is created in) and a deletion (the container it is deleted from).</summary>
         public Guid? ItemContainerGuid { get; set; }
         /// <summary>UTC. `null` makes the server record the current instant.</summary>
         public DateTimeOffset? OccurredAt { get; set; }
@@ -30,7 +30,7 @@ namespace Fargo.Client.Models
 #else
         public global::Fargo.Client.Models.Scalar Quantity { get; set; }
 #endif
-        /// <summary>`null` for a dispatch to outside any container.</summary>
+        /// <summary>Required for a movement: the container the stock enters.</summary>
         public Guid? ToItemContainerGuid { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemEventCreateDto"/> and sets the default values.

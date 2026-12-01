@@ -11,12 +11,12 @@ namespace Fargo.Application.Dtos.Items;
 /// <see langword="null"/> for an event-tracked article. For an item, it stays after the item is deleted.
 /// </param>
 /// <param name="FromItemContainerGuid">
-/// <see langword="null"/> when there was no origin container or it has since been deleted; see
-/// <paramref name="FromNoContainer"/>.
+/// <see langword="null"/> when the event has no origin: a creation, an item that was loose, or an event recorded
+/// before event-tracked stock had to be in a container. The container may have been deleted since.
 /// </param>
 /// <param name="ToItemContainerGuid">
-/// <see langword="null"/> when there was no destination container or it has since been deleted; see
-/// <paramref name="ToNoContainer"/>.
+/// <see langword="null"/> when the event has no destination: a deletion, an item that is loose, or an event recorded
+/// before event-tracked stock had to be in a container. The container may have been deleted since.
 /// </param>
 public sealed record ItemEventDto(
     Guid Guid,
@@ -27,9 +27,7 @@ public sealed record ItemEventDto(
     Guid? ItemGuid,
     Scalar Quantity,
     Guid? FromItemContainerGuid,
-    bool FromNoContainer,
-    Guid? ToItemContainerGuid,
-    bool ToNoContainer
+    Guid? ToItemContainerGuid
 );
 
 public static class ItemEventDtoMapping
@@ -45,8 +43,6 @@ public static class ItemEventDtoMapping
             itemEvent.ItemGuid,
             itemEvent.Quantity,
             itemEvent.FromItemContainerGuid,
-            itemEvent.FromNoContainer,
-            itemEvent.ToItemContainerGuid,
-            itemEvent.ToNoContainer);
+            itemEvent.ToItemContainerGuid);
     }
 }

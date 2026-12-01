@@ -103,7 +103,7 @@ public static class SupplyOrderEndpointRouteBuilderExtension
         builder.MapPost("/", CreateSupplyOrder)
             .WithName("CreateSupplyOrder")
             .WithSummary("Creates a supply order")
-            .WithDescription("Creates a new draft supply order with optional lines, receiving container, and partitions. Returns the generated identifier.")
+            .WithDescription("Creates a new draft supply order with optional lines, receiving container, and partitions. The order needs a receiving container before it can be placed. Returns the generated identifier.")
             .Produces<Guid>(StatusCodes.Status200OK);
 
         return builder;
@@ -210,7 +210,7 @@ public static class SupplyOrderEndpointRouteBuilderExtension
         builder.MapPut("/{supplyOrderGuid:guid}/receiving-container", SetSupplyOrderReceivingContainer)
             .WithName("SetSupplyOrderReceivingContainer")
             .WithSummary("Sets the receiving container of a draft supply order")
-            .WithDescription("Sets or clears the container into which goods are received. A null container receives goods at the root. Only valid while the order is a draft.")
+            .WithDescription("Sets or clears the container into which goods are received. A null container clears it. The order cannot be placed without a receiving container, because event-tracked stock always lives in a container. Only valid while the order is a draft.")
             .Produces(StatusCodes.Status204NoContent);
 
         return builder;
@@ -259,7 +259,7 @@ public static class SupplyOrderEndpointRouteBuilderExtension
         builder.MapPost("/{supplyOrderGuid:guid}/receive", ReceiveSupplyOrder)
             .WithName("ReceiveSupplyOrder")
             .WithSummary("Receives goods against a supply order")
-            .WithDescription("Receives the given quantities, effecting the stock change into the order's receiving container (or at the root when it has none) and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt.")
+            .WithDescription("Receives the given quantities, effecting the stock change into the order's receiving container and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesIdempotencyErrors();
 

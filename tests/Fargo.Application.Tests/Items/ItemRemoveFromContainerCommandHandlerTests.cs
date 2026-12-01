@@ -50,7 +50,7 @@ public class ItemRemoveFromContainerCommandHandlerTests
             e => e!.ItemGuid == item.Guid
                  && e.ItemEventType == ItemEventType.Moviment
                  && e.FromItemContainerGuid == box.Guid
-                 && e.ToNoContainer));
+                 && e.ToItemContainerGuid == null));
     }
 
     [Fact]

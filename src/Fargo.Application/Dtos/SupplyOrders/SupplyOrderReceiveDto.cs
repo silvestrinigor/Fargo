@@ -9,7 +9,7 @@ public sealed record SupplyOrderReceiveLineDto(
 );
 
 /// <summary>
-/// Goods are placed into the order's receiving container, or at the root when it has none.
+/// Goods are placed into the order's receiving container.
 /// </summary>
 public sealed record SupplyOrderReceiveDto(
     IReadOnlyCollection<SupplyOrderReceiveLineDto> Lines

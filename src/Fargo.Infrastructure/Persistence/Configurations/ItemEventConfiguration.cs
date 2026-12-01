@@ -23,16 +23,10 @@ public class ItemEventConfiguration : IEntityTypeConfiguration<ItemEvent>
         .HasForeignKey(x => x.ArticleGuid)
         .OnDelete(DeleteBehavior.Cascade);
 
-        builder
-        .HasOne(x => x.FromItemContainer)
-        .WithMany()
-        .HasForeignKey(x => x.FromItemContainerGuid)
-        .OnDelete(DeleteBehavior.SetNull);
+        // The container guids are not foreign keys: an event keeps naming a container after it is deleted, and the
+        // stock inside a deleted container is out of the system. The inventory queries filter by them.
+        builder.HasIndex(x => x.FromItemContainerGuid);
 
-        builder
-        .HasOne(x => x.ToItemContainer)
-        .WithMany()
-        .HasForeignKey(x => x.ToItemContainerGuid)
-        .OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(x => x.ToItemContainerGuid);
     }
 }

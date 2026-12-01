@@ -206,14 +206,14 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_item_events_move")]
-    [Description("Record a movement event: a quantity of an event-tracked article moved between containers (or into/out of no container). Provide a destination for a receipt, an origin for a dispatch, or both for a transfer. Events are append-only: they are never edited or deleted. Returns the recorded event's GUID.")]
+    [Description("Record a movement event: a quantity of an event-tracked article moved from one container to another. Event-tracked stock always lives in a container, so both containers are required; to take stock out of a container for good, record a deletion event. Events are append-only: they are never edited or deleted. Returns the recorded event's GUID.")]
     public static async Task<string> MoveItemAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The GUID of the event-tracked article being moved.")] Guid articleGuid,
         [Description("The strictly positive quantity moved.")] double quantity,
-        [Description("The GUID of the origin container. Omit for a receipt from outside any container.")] Guid? fromItemContainerGuid = null,
-        [Description("The GUID of the destination container. Omit for a dispatch to outside any container.")] Guid? toItemContainerGuid = null,
+        [Description("The GUID of the container the quantity leaves.")] Guid fromItemContainerGuid,
+        [Description("The GUID of the container the quantity enters.")] Guid toItemContainerGuid,
         [Description("Optional instant (ISO 8601 UTC) at which the movement occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
@@ -235,13 +235,13 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_item_events_create")]
-    [Description("Record a creation event: a quantity of an event-tracked article that entered stock, optionally at a container. Event-based stock is not unit-tracked, so a single event can create many units at once. Events are append-only: they are never edited or deleted. Returns the recorded event's GUID.")]
+    [Description("Record a creation event: a quantity of an event-tracked article that entered stock inside a container (required). Event-based stock is not unit-tracked, so a single event can create many units at once. Events are append-only: they are never edited or deleted. Returns the recorded event's GUID.")]
     public static async Task<string> CreateItemEventAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The GUID of the event-tracked article.")] Guid articleGuid,
         [Description("The strictly positive quantity created.")] double quantity,
-        [Description("The GUID of the container the quantity was created in. Omit for outside any container.")] Guid? itemContainerGuid = null,
+        [Description("The GUID of the container the quantity was created in.")] Guid itemContainerGuid,
         [Description("Optional instant (ISO 8601 UTC) at which the creation occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
@@ -262,13 +262,13 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_item_events_delete")]
-    [Description("Record a deletion event: a quantity of an event-tracked article that left stock, optionally from a container. Event-based stock is not unit-tracked, so you describe how much left and from where rather than an item GUID. This records that stock left; it does not delete an event, because events are append-only. Returns the recorded event's GUID.")]
+    [Description("Record a deletion event: a quantity of an event-tracked article that left stock from a container (required), so the stock is out of the system. Event-based stock is not unit-tracked, so you describe how much left and from where rather than an item GUID. This records that stock left; it does not delete an event, because events are append-only. Returns the recorded event's GUID.")]
     public static async Task<string> DeleteItemEventAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The GUID of the event-tracked article.")] Guid articleGuid,
         [Description("The strictly positive quantity deleted.")] double quantity,
-        [Description("The GUID of the container the quantity was deleted from. Omit for outside any container.")] Guid? itemContainerGuid = null,
+        [Description("The GUID of the container the quantity was deleted from.")] Guid itemContainerGuid,
         [Description("Optional instant (ISO 8601 UTC) at which the deletion occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)

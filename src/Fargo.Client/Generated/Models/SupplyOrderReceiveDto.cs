@@ -8,7 +8,7 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// Goods are placed into the order&apos;s receiving container, or at the root when it has none.
+    /// Goods are placed into the order&apos;s receiving container.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SupplyOrderReceiveDto : IAdditionalDataHolder, IParsable

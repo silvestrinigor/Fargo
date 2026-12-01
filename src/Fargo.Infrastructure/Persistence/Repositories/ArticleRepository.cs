@@ -378,20 +378,23 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             // No container filter: the net stock of the article across the whole
             // system is the quantity that entered containers minus the quantity
             // that left them. A transfer between two containers contributes +q
-            // (destination) and -q (origin) and so nets to zero, leaving only
-            // receipts (from outside) and dispatches (to outside).
+            // (destination) and -q (origin) and so nets to zero, leaving creations
+            // and deletions. Event-tracked stock always lives in a container, and the
+            // stock inside a container that was deleted is out of the system, so only
+            // containers that still exist count.
             FormattableString allQuery = $"""
             SELECT COALESCE(SUM(
-                CASE WHEN moviment.to_item_container_guid IS NOT NULL THEN moviment.quantity ELSE 0 END
+                CASE WHEN EXISTS (SELECT 1 FROM items AS destination WHERE destination.guid = moviment.to_item_container_guid)
+                     THEN moviment.quantity ELSE 0 END
                 -
-                CASE WHEN moviment.from_item_container_guid IS NOT NULL THEN moviment.quantity ELSE 0 END
+                CASE WHEN EXISTS (SELECT 1 FROM items AS origin WHERE origin.guid = moviment.from_item_container_guid)
+                     THEN moviment.quantity ELSE 0 END
             ), 0) AS value
             FROM item_events AS moviment
             INNER JOIN events AS event
                 ON event.guid = moviment.guid
             WHERE moviment.article_guid = {articleGuid}
               AND moviment.item_guid IS NULL
-              AND moviment.item_event_type = {(short)ItemEventType.Moviment}
               AND event.occurred_at <= {upperBound}
             """;
 
@@ -438,7 +441,6 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             ON event.guid = moviment.guid
         WHERE moviment.article_guid = {articleGuid}
           AND moviment.item_guid IS NULL
-          AND moviment.item_event_type = {(short)ItemEventType.Moviment}
           AND event.occurred_at <= {upperBound}
         """;
 

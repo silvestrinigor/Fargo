@@ -7,22 +7,21 @@ namespace Fargo.WorkflowTest;
 /// Exercises and verifies the event-based (event-tracked) workflow end to end:
 ///
 ///  1. Create an event-tracked article ("bulk-grain") and two container items.
-///  2. Record a Creation event, a sequence of Moviment events (receipt into a
-///     container, transfer between containers, dispatch out), and a Deletion.
-///  3. Verify the computed inventory matches the net of the MOVEMENT quantities:
-///       - article total  = received-from-outside − dispatched-to-outside
-///       - per container   = quantity moved in − quantity moved out
+///  2. Record a Creation event (stock enters container A), a Moviment event (a
+///     transfer between containers) and a Deletion event (stock leaves container B
+///     for good). Event-tracked stock always lives in a container, so every event
+///     names the container(s) it uses.
+///  3. Verify the computed inventory matches the net of the event quantities:
+///       - article total  = created − deleted
+///       - per container   = quantity in − quantity out
 ///       - a transfer between two containers nets zero at the article level
-///       - Creation/Deletion events do not change the computed inventory
 ///       - point-in-time ('at') reflects only events up to that instant
 ///  4. List item events and verify the recorded set and the filters.
 ///
-/// Movement plan (quantities), article total tracked on the right:
-///   M1 receipt   null -> A   +100     A=100           total=100
-///   M2 transfer  A -> B       40      A=60,  B=40      total=100 (unchanged)
-///   M3 dispatch  B -> null    10      A=60,  B=30      total=90
-/// Creation (+500 at A) and Deletion (−20 at A) are recorded but MUST NOT change
-/// the computed inventory (the aggregation only reads movement events).
+/// Plan (quantities), article total tracked on the right:
+///   E1 creation  A         +100     A=100           total=100
+///   E2 transfer  A -> B       40      A=60,  B=40      total=100 (unchanged)
+///   E3 deletion  B           -10      A=60,  B=30      total=90
 /// </summary>
 internal sealed class ItemEventScenario(
     FargoApiClient admin,
@@ -68,30 +67,22 @@ internal sealed class ItemEventScenario(
     {
         Log.Step("Item events: recording creation + movement + deletion events");
 
-        // A lifecycle Creation of 500 at A — must NOT affect computed inventory.
+        // Snapshot BEFORE any event: computed inventory should be 0 here.
+        var beforeEvents = DateTimeOffset.UtcNow;
+        await Task.Delay(1200, cancellationToken);
+
+        // E1: creation of 100 in A. total=100, A=100.
         await PostEventAsync(article, new ItemEventCreateDto
         {
             EventType = EventCreation,
-            Quantity = new Scalar { Double = 500 },
+            Quantity = new Scalar { Double = 100 },
             ItemContainerGuid = containerA,
         }, cancellationToken);
 
-        // Snapshot BEFORE any movement: computed inventory should be 0 here.
-        var beforeMoves = DateTimeOffset.UtcNow;
+        var afterCreation = DateTimeOffset.UtcNow;
         await Task.Delay(1200, cancellationToken);
 
-        // M1: receipt of 100 into A (from outside). total=100, A=100.
-        await PostEventAsync(article, new ItemEventCreateDto
-        {
-            EventType = EventMoviment,
-            Quantity = new Scalar { Double = 100 },
-            ToItemContainerGuid = containerA,
-        }, cancellationToken);
-
-        var afterReceipt = DateTimeOffset.UtcNow;
-        await Task.Delay(1200, cancellationToken);
-
-        // M2: transfer 40 from A to B. total unchanged (100), A=60, B=40.
+        // E2: transfer 40 from A to B. total unchanged (100), A=60, B=40.
         await PostEventAsync(article, new ItemEventCreateDto
         {
             EventType = EventMoviment,
@@ -100,30 +91,40 @@ internal sealed class ItemEventScenario(
             ToItemContainerGuid = containerB,
         }, cancellationToken);
 
-        // M3: dispatch 10 out of B (to outside). total=90, B=30.
-        await PostEventAsync(article, new ItemEventCreateDto
-        {
-            EventType = EventMoviment,
-            Quantity = new Scalar { Double = 10 },
-            FromItemContainerGuid = containerB,
-        }, cancellationToken);
-
-        // A lifecycle Deletion of 20 at A — must NOT affect computed inventory.
+        // E3: deletion of 10 from B (out of the system). total=90, B=30.
         await PostEventAsync(article, new ItemEventCreateDto
         {
             EventType = EventDeletion,
-            Quantity = new Scalar { Double = 20 },
-            ItemContainerGuid = containerA,
+            Quantity = new Scalar { Double = 10 },
+            ItemContainerGuid = containerB,
         }, cancellationToken);
 
+        // A movement or deletion without its containers is rejected: stock always lives in a container.
+        await _check.DeniedAsync(
+            "a creation without a container is rejected",
+            () => _admin.V1.Articles[article.ToString()].ItemEvents.PostAsync(
+                new ItemEventCreateDto { EventType = EventCreation, Quantity = new Scalar { Double = 1 } },
+                cancellationToken: cancellationToken),
+            400);
+        await _check.DeniedAsync(
+            "a movement with only a destination is rejected",
+            () => _admin.V1.Articles[article.ToString()].ItemEvents.PostAsync(
+                new ItemEventCreateDto
+                {
+                    EventType = EventMoviment,
+                    Quantity = new Scalar { Double = 1 },
+                    ToItemContainerGuid = containerA,
+                },
+                cancellationToken: cancellationToken),
+            400);
         // ----- Assertions on the computed (live) inventory -----
 
-        // Article total across the whole system = received (100) − dispatched (10) = 90.
+        // Article total across the whole system = created (100) − deleted (10) = 90.
         var total = await _admin.V1.Articles[article.ToString()].Inventory
             .GetAsync(cancellationToken: cancellationToken);
-        _check.Equal(90d, total?.TotalCount, "event article total inventory = 90 (100 in − 10 out)");
+        _check.Equal(90d, total?.TotalCount, "event article total inventory = 90 (100 created − 10 deleted)");
 
-        // Container A net = +100 (receipt) − 40 (transfer out) = 60.
+        // Container A net = +100 (creation) − 40 (transfer out) = 60.
         var invA = await _admin.V1.Articles[article.ToString()].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [containerA];
@@ -131,7 +132,7 @@ internal sealed class ItemEventScenario(
         }, cancellationToken);
         _check.Equal(60d, invA?.TotalCount, "Container A net = 60 (+100 −40)");
 
-        // Container B net = +40 (transfer in) − 10 (dispatch) = 30.
+        // Container B net = +40 (transfer in) − 10 (deletion) = 30.
         var invB = await _admin.V1.Articles[article.ToString()].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [containerB];
@@ -152,25 +153,23 @@ internal sealed class ItemEventScenario(
 
         // ----- Point-in-time assertions -----
 
-        // Before any movement (but after the Creation): computed inventory = 0,
-        // proving Creation events do not feed the computed stock.
-        var atBeforeMoves = await _admin.V1.Articles[article.ToString()].Inventory.GetAsync(cfg =>
-            cfg.QueryParameters.At = beforeMoves, cancellationToken);
-        _check.Equal(0d, atBeforeMoves?.TotalCount,
-            "point-in-time before movements = 0 (Creation does not count)");
+        // Before any event: computed inventory = 0.
+        var atBeforeEvents = await _admin.V1.Articles[article.ToString()].Inventory.GetAsync(cfg =>
+            cfg.QueryParameters.At = beforeEvents, cancellationToken);
+        _check.Equal(0d, atBeforeEvents?.TotalCount,
+            "point-in-time before any event = 0");
 
-        // Just after the receipt (before transfer/dispatch): total = 100.
-        var atAfterReceipt = await _admin.V1.Articles[article.ToString()].Inventory.GetAsync(cfg =>
-            cfg.QueryParameters.At = afterReceipt, cancellationToken);
-        _check.Equal(100d, atAfterReceipt?.TotalCount,
-            "point-in-time after receipt = 100 (before dispatch)");
+        // Just after the creation (before transfer/deletion): total = 100.
+        var atAfterCreation = await _admin.V1.Articles[article.ToString()].Inventory.GetAsync(cfg =>
+            cfg.QueryParameters.At = afterCreation, cancellationToken);
+        _check.Equal(100d, atAfterCreation?.TotalCount,
+            "point-in-time after creation = 100 (before the deletion)");
     }
-
     private async Task VerifyEventListAsync(Guid article, CancellationToken cancellationToken)
     {
         Log.Step("Item events: listing and filtering the recorded events");
 
-        // All events for the article: 1 creation + 3 moviments + 1 deletion = 5.
+        // All events for the article: 1 creation + 1 moviment + 1 deletion = 3.
         await _check.AllowedAsync("admin lists item events for the article", async () =>
         {
             var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
@@ -180,10 +179,10 @@ internal sealed class ItemEventScenario(
                 cfg.QueryParameters.Limit = 50;
             }, cancellationToken);
 
-            _check.Equal(5, page?.Items?.Count ?? 0, "article has 5 item events total");
+            _check.Equal(3, page?.Items?.Count ?? 0, "article has 3 item events total");
         });
 
-        // Filter to movement events only: 3.
+        // Filter to movement events only: 1.
         await _check.AllowedAsync("admin lists movement events only", async () =>
         {
             var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
@@ -194,7 +193,7 @@ internal sealed class ItemEventScenario(
                 cfg.QueryParameters.Limit = 50;
             }, cancellationToken);
 
-            _check.Equal(3, page?.Items?.Count ?? 0, "article has 3 movement events");
+            _check.Equal(1, page?.Items?.Count ?? 0, "article has 1 movement event");
         });
     }
 

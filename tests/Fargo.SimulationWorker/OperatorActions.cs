@@ -14,7 +14,7 @@ namespace Fargo.SimulationWorker;
 ///    and product articles, concrete items, placement, relocation, removal and
 ///    deletion.
 ///  • Event-tracked bulk flow (BulkHandler): an event-tracked article plus
-///    receipt / transfer / dispatch movement events and lifecycle events.
+///    creation, transfer and deletion events (event-tracked stock always lives in a container).
 ///  • Read-only flow (Auditor): inventory, movements, item-event and audit-log
 ///    queries.
 /// </summary>
@@ -218,9 +218,9 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         await ctx.Client.V1.Articles[article.Value.ToString()].ItemEvents.PostAsync(
             new ItemEventCreateDto
             {
-                EventType = FargoCodes.EventMoviment,
+                EventType = FargoCodes.EventCreation,
                 Quantity = new Scalar { Double = ctx.Random.Next(10, 200) },
-                ToItemContainerGuid = container.Value,
+                ItemContainerGuid = container.Value,
             },
             cancellationToken: ct);
 
@@ -269,9 +269,9 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         await ctx.Client.V1.Articles[article.Value.ToString()].ItemEvents.PostAsync(
             new ItemEventCreateDto
             {
-                EventType = FargoCodes.EventMoviment,
+                EventType = FargoCodes.EventDeletion,
                 Quantity = new Scalar { Double = ctx.Random.Next(1, 10) },
-                FromItemContainerGuid = container.Value,
+                ItemContainerGuid = container.Value,
             },
             cancellationToken: ct);
 

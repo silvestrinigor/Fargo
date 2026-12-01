@@ -2871,7 +2871,7 @@
           "SupplyOrders"
         ],
         "summary": "Creates a supply order",
-        "description": "Creates a new draft supply order with optional lines, receiving container, and partitions. Returns the generated identifier.",
+        "description": "Creates a new draft supply order with optional lines, receiving container, and partitions. The order needs a receiving container before it can be placed. Returns the generated identifier.",
         "operationId": "CreateSupplyOrder",
         "consumes": [
           "application/json"
@@ -3017,7 +3017,7 @@
           "SupplyOrders"
         ],
         "summary": "Sets the receiving container of a draft supply order",
-        "description": "Sets or clears the container into which goods are received. A null container receives goods at the root. Only valid while the order is a draft.",
+        "description": "Sets or clears the container into which goods are received. A null container clears it. The order cannot be placed without a receiving container, because event-tracked stock always lives in a container. Only valid while the order is a draft.",
         "operationId": "SetSupplyOrderReceivingContainer",
         "consumes": [
           "application/json"
@@ -3076,7 +3076,7 @@
           "SupplyOrders"
         ],
         "summary": "Receives goods against a supply order",
-        "description": "Receives the given quantities, effecting the stock change into the order's receiving container (or at the root when it has none) and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt.",
+        "description": "Receives the given quantities, effecting the stock change into the order's receiving container and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt.",
         "operationId": "ReceiveSupplyOrder",
         "consumes": [
           "application/json"
@@ -3981,19 +3981,19 @@
         },
         "fromItemContainerGuid": {
           "type": "string",
-          "description": "`null` for a receipt from outside any container.",
+          "description": "Required for a movement: the container the stock leaves.",
           "format": "uuid",
           "x-nullable": true
         },
         "toItemContainerGuid": {
           "type": "string",
-          "description": "`null` for a dispatch to outside any container.",
+          "description": "Required for a movement: the container the stock enters.",
           "format": "uuid",
           "x-nullable": true
         },
         "itemContainerGuid": {
           "type": "string",
-          "description": "`null` when outside any container.",
+          "description": "Required for a creation (the container the stock is created in) and a deletion (the container it is deleted from).",
           "format": "uuid",
           "x-nullable": true
         },
@@ -4016,9 +4016,7 @@
         "itemGuid",
         "quantity",
         "fromItemContainerGuid",
-        "fromNoContainer",
-        "toItemContainerGuid",
-        "toNoContainer"
+        "toItemContainerGuid"
       ],
       "properties": {
         "guid": {
@@ -4052,21 +4050,15 @@
         },
         "fromItemContainerGuid": {
           "type": "string",
-          "description": "`null` when there was no origin container or it has since been deleted; see\r\n        FromNoContainer.",
+          "description": "`null` when the event has no origin: a creation, an item that was loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
           "format": "uuid",
           "x-nullable": true
-        },
-        "fromNoContainer": {
-          "type": "boolean"
         },
         "toItemContainerGuid": {
           "type": "string",
-          "description": "`null` when there was no destination container or it has since been deleted; see\r\n        ToNoContainer.",
+          "description": "`null` when the event has no destination: a deletion, an item that is loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
           "format": "uuid",
           "x-nullable": true
-        },
-        "toNoContainer": {
-          "type": "boolean"
         }
       }
     },
@@ -4962,7 +4954,7 @@
         },
         "receivingContainerGuid": {
           "type": "string",
-          "description": "`null` receives goods at the root. Otherwise it must be a container accessible to\r\n        the caller.",
+          "description": "A container accessible to the caller. It may be missing on a draft, but the order cannot be placed without one:\r\nevent-tracked stock always lives in a container.",
           "format": "uuid",
           "x-nullable": true
         },
@@ -5023,7 +5015,7 @@
         },
         "receivingContainerGuid": {
           "type": "string",
-          "description": "`null` receives goods at the root.",
+          "description": "A placed order always has one. `null` on a draft that has none yet.",
           "format": "uuid",
           "x-nullable": true
         },
@@ -5105,7 +5097,7 @@
     },
     "SupplyOrderReceiveDto": {
       "type": "object",
-      "description": "Goods are placed into the order's receiving container, or at the root when it has none.",
+      "description": "Goods are placed into the order's receiving container.",
       "required": [
         "lines"
       ],

@@ -78,7 +78,7 @@ namespace Fargo.Client.V1.SupplyOrders
             return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfSupplyOrderDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfSupplyOrderDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Creates a new draft supply order with optional lines, receiving container, and partitions. Returns the generated identifier.
+        /// Creates a new draft supply order with optional lines, receiving container, and partitions. The order needs a receiving container before it can be placed. Returns the generated identifier.
         /// </summary>
         /// <returns>A <see cref="Guid"/></returns>
         /// <param name="body">The request body</param>
@@ -117,7 +117,7 @@ namespace Fargo.Client.V1.SupplyOrders
             return requestInfo;
         }
         /// <summary>
-        /// Creates a new draft supply order with optional lines, receiving container, and partitions. Returns the generated identifier.
+        /// Creates a new draft supply order with optional lines, receiving container, and partitions. The order needs a receiving container before it can be placed. Returns the generated identifier.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

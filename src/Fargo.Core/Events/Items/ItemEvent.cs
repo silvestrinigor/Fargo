@@ -12,15 +12,23 @@ namespace Fargo.Core.Events;
 /// <remarks>
 /// <para>
 /// Event-tracked articles have no per-unit <see cref="Item"/>, so clients record their stock with
-/// the factories on this type and <see cref="ItemGuid"/> is <see langword="null"/>.
+/// the factories on this type and <see cref="ItemGuid"/> is <see langword="null"/>. Event-tracked stock
+/// always lives inside a container: a creation needs a destination, a deletion needs an origin, and a
+/// movement needs both. Taking stock out of every container is a deletion.
 /// </para>
 /// <para>
 /// For entity-tracked articles the application records an event when an <see cref="Item"/> is
-/// created, moved or deleted, with the item factories on this type. Deleting a container deletes the
-/// items inside it, so each of them gets its own deletion event.
+/// created, moved or deleted, with the item factories on this type. An item may exist outside any
+/// container, so for those events a missing origin or destination is allowed. Deleting a container deletes
+/// the items inside it, so each of them gets its own deletion event.
 /// </para>
 /// <para>
-/// A creation has no origin, a deletion has no destination, and a movement can have either side or both.
+/// The container guids are plain values, not foreign keys, so an event keeps naming a container after
+/// that container is deleted.
+/// </para>
+/// <para>
+/// Events recorded before event-tracked stock was required to be in a container can have no origin or
+/// destination where the rule now requires one. They are kept as history.
 /// </para>
 /// </remarks>
 public class ItemEvent : Event
@@ -43,32 +51,14 @@ public class ItemEvent : Event
     public Scalar Quantity { get; private init; }
 
     /// <summary>
-    /// <see langword="null"/> when there was no origin container, or when it was deleted later.
-    /// Use <see cref="FromNoContainer"/> to tell the two cases apart.
+    /// <see langword="null"/> when the event has no origin (a creation, or an item that was loose).
     /// </summary>
     public Guid? FromItemContainerGuid { get; private init; }
 
-    public Item? FromItemContainer { get; private init; }
-
     /// <summary>
-    /// Whether the event originally had no origin container. Do not infer it from
-    /// <see cref="FromItemContainerGuid"/>, which becomes <see langword="null"/> if the container is deleted.
-    /// </summary>
-    public bool FromNoContainer { get; private init; }
-
-    /// <summary>
-    /// <see langword="null"/> when there was no destination container, or when it was deleted later.
-    /// Use <see cref="ToNoContainer"/> to tell the two cases apart.
+    /// <see langword="null"/> when the event has no destination (a deletion, or an item that is loose).
     /// </summary>
     public Guid? ToItemContainerGuid { get; private init; }
-
-    public Item? ToItemContainer { get; private init; }
-
-    /// <summary>
-    /// Whether the event originally had no destination container. Do not infer it from
-    /// <see cref="ToItemContainerGuid"/>, which becomes <see langword="null"/> if the container is deleted.
-    /// </summary>
-    public bool ToNoContainer { get; private init; }
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     // Required by EF Core.
@@ -81,8 +71,6 @@ public class ItemEvent : Event
         Scalar quantity,
         Item? fromContainer,
         Item? toContainer,
-        bool fromNoContainer,
-        bool toNoContainer,
         DateTimeOffset occurredAt,
         Guid actorGuid)
     {
@@ -114,13 +102,9 @@ public class ItemEvent : Event
 
         Quantity = quantity;
 
-        FromItemContainer = fromContainer;
         FromItemContainerGuid = fromContainer?.Guid;
-        FromNoContainer = fromNoContainer;
 
-        ToItemContainer = toContainer;
         ToItemContainerGuid = toContainer?.Guid;
-        ToNoContainer = toNoContainer;
 
         OccurredAt = occurredAt;
         ActorGuid = actorGuid;
@@ -133,8 +117,6 @@ public class ItemEvent : Event
         ItemEventType eventType,
         Guid? fromContainerGuid,
         Guid? toContainerGuid,
-        bool fromNoContainer,
-        bool toNoContainer,
         DateTimeOffset occurredAt,
         Guid actorGuid)
     {
@@ -152,38 +134,34 @@ public class ItemEvent : Event
         Quantity = Scalar.FromAmount(1);
 
         FromItemContainerGuid = fromContainerGuid;
-        FromNoContainer = fromNoContainer;
 
         ToItemContainerGuid = toContainerGuid;
-        ToNoContainer = toNoContainer;
     }
+
     /// <summary>
-    /// Records a movement of <paramref name="quantity"/> between containers; a <see langword="null"/>
-    /// container means outside any container. <paramref name="occurredAt"/> is the application clock, or the
-    /// back-dated instant of an import.
+    /// Records a movement of <paramref name="quantity"/> of event-tracked stock from one container to another.
+    /// <paramref name="occurredAt"/> is the application clock, or the back-dated instant of an import.
     /// </summary>
+    /// <remarks>
+    /// Event-tracked stock is always inside a container, so both containers are required. Use
+    /// <see cref="NewDeletionEvent"/> to take stock out of a container for good.
+    /// </remarks>
     /// <exception cref="FargoCoreException">
-    /// The article is not event-tracked, the quantity is not strictly positive, origin and destination
-    /// are the same container or both missing, or a container is not a container-type article.
+    /// The article is not event-tracked, the quantity is not strictly positive, origin and destination are the same
+    /// container, or a container is not a container-type article.
     /// </exception>
     public static ItemEvent NewMovimentEvent(
         Article article,
-        Item? fromContainer,
-        Item? toContainer,
+        Item fromContainer,
+        Item toContainer,
         Scalar quantity,
         DateTimeOffset occurredAt,
         Guid actorGuid)
     {
-        if (fromContainer is null && toContainer is null)
-        {
-            throw new FargoCoreException(
-                "A movement event must have an origin container, a destination container, or both.",
-                FargoErrorType.InvalidOperation);
-        }
+        ArgumentNullException.ThrowIfNull(fromContainer);
+        ArgumentNullException.ThrowIfNull(toContainer);
 
-        if (fromContainer is not null
-            && toContainer is not null
-            && fromContainer.Guid == toContainer.Guid)
+        if (fromContainer.Guid == toContainer.Guid)
         {
             throw new FargoCoreException(
                 $"A movement event cannot have the same origin and destination container '{fromContainer.Guid}'.",
@@ -196,27 +174,26 @@ public class ItemEvent : Event
             quantity,
             fromContainer,
             toContainer,
-            fromNoContainer: fromContainer is null,
-            toNoContainer: toContainer is null,
             occurredAt,
             actorGuid);
     }
 
     /// <summary>
-    /// Records the creation of <paramref name="quantity"/> of stock, optionally inside a container.
+    /// Records the creation of <paramref name="quantity"/> of event-tracked stock inside a container.
     /// </summary>
     /// <exception cref="FargoCoreException">
-    /// The article is not event-tracked, the quantity is not strictly positive, or the container is not
+    /// The article is not event-tracked or is inactive, the quantity is not strictly positive, or the container is not
     /// a container-type article.
     /// </exception>
     public static ItemEvent NewCreationEvent(
         Article article,
-        Item? container,
+        Item container,
         Scalar quantity,
         DateTimeOffset occurredAt,
         Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(article);
+        ArgumentNullException.ThrowIfNull(container);
 
         article.ThrowIfInactive("to record new stock");
 
@@ -226,14 +203,13 @@ public class ItemEvent : Event
             quantity,
             fromContainer: null,
             toContainer: container,
-            fromNoContainer: true,
-            toNoContainer: container is null,
             occurredAt,
             actorGuid);
     }
 
     /// <summary>
-    /// Records the deletion of <paramref name="quantity"/> of stock, optionally from a container.
+    /// Records the deletion of <paramref name="quantity"/> of event-tracked stock from a container. The stock is
+    /// out of the system afterwards.
     /// </summary>
     /// <exception cref="FargoCoreException">
     /// The article is not event-tracked, the quantity is not strictly positive, or the container is not
@@ -241,20 +217,22 @@ public class ItemEvent : Event
     /// </exception>
     public static ItemEvent NewDeletionEvent(
         Article article,
-        Item? container,
+        Item container,
         Scalar quantity,
         DateTimeOffset occurredAt,
         Guid actorGuid)
-        => new(
+    {
+        ArgumentNullException.ThrowIfNull(container);
+
+        return new(
             article,
             ItemEventType.Deletion,
             quantity,
             fromContainer: container,
             toContainer: null,
-            fromNoContainer: container is null,
-            toNoContainer: true,
             occurredAt,
             actorGuid);
+    }
 
     /// <summary>
     /// Records the creation of <paramref name="item"/>, inside its parent container if it has one.
@@ -272,8 +250,6 @@ public class ItemEvent : Event
             ItemEventType.Creation,
             fromContainerGuid: null,
             toContainerGuid: item.ParentItemContainerGuid,
-            fromNoContainer: true,
-            toNoContainer: item.ParentItemContainerGuid is null,
             occurredAt,
             actorGuid);
     }
@@ -295,8 +271,6 @@ public class ItemEvent : Event
             ItemEventType.Moviment,
             fromContainerGuid,
             toContainerGuid: item.ParentItemContainerGuid,
-            fromNoContainer: fromContainerGuid is null,
-            toNoContainer: item.ParentItemContainerGuid is null,
             occurredAt,
             actorGuid);
     }
@@ -314,30 +288,27 @@ public class ItemEvent : Event
             ItemEventType.Deletion,
             fromContainerGuid: item.ParentItemContainerGuid,
             toContainerGuid: null,
-            fromNoContainer: item.ParentItemContainerGuid is null,
-            toNoContainer: true,
             occurredAt,
             actorGuid);
     }
 
     /// <summary>
-    /// Records the deletion of an item that was inside a container that is deleted with it.
+    /// Records the deletion of an item that was inside a container that is deleted with it, from the parent it had.
     /// </summary>
-    /// <remarks>
-    /// The container no longer exists once the deletion is saved, so the event keeps no reference to it.
-    /// </remarks>
-    public static ItemEvent NewContainedItemDeletedEvent(Guid itemGuid, Guid articleGuid, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ItemEvent NewContainedItemDeletedEvent(
+        Guid itemGuid,
+        Guid articleGuid,
+        Guid parentContainerGuid,
+        DateTimeOffset occurredAt,
+        Guid actorGuid)
         => new(
             itemGuid,
             articleGuid,
             ItemEventType.Deletion,
-            fromContainerGuid: null,
+            fromContainerGuid: parentContainerGuid,
             toContainerGuid: null,
-            fromNoContainer: false,
-            toNoContainer: true,
             occurredAt,
             actorGuid);
-
     private static void ThrowIfNotContainer(Item? container)
     {
         if (container is not null && container.Article.ArticleType != ArticleType.Container)

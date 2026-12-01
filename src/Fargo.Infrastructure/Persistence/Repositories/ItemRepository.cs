@@ -101,18 +101,18 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         FormattableString query = $"""
         WITH RECURSIVE item_tree AS
         (
-            SELECT child.guid AS item_guid, child.article_guid
+            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid
             FROM items AS child
             WHERE child.parent_item_container_guid = {itemContainerGuid}
 
             UNION ALL
 
-            SELECT child.guid AS item_guid, child.article_guid
+            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid
             FROM items AS child
             INNER JOIN item_tree AS parent
                 ON child.parent_item_container_guid = parent.item_guid
         )
-        SELECT item_guid, article_guid
+        SELECT item_guid, article_guid, parent_item_guid
         FROM item_tree;
         """;
 
@@ -328,7 +328,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         .AsNoTracking()
         .Where(e => e.ItemGuid == itemGuid
             && (e.ItemEventType == ItemEventType.Moviment
-                || (e.ItemEventType == ItemEventType.Creation && !e.ToNoContainer)))
+                || (e.ItemEventType == ItemEventType.Creation && e.ToItemContainerGuid != null)))
         .OrderBy(e => e.OccurredAt)
         .ToListAsync(cancellationToken);
 
@@ -452,6 +452,10 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         // between two containers that are both in the set nets to zero, which is
         // correct for the aggregate container view. Only non-zero nets are
         // returned.
+        //
+        // Every event type counts: a creation has only a destination, a deletion only
+        // an origin, and a movement both. The container set is built from live items,
+        // so the stock inside a container that was deleted is not counted anywhere.
         var articleFilter = articleGuids is { Count: > 0 }
             ? articleGuids.ToArray()
             : null;
@@ -493,7 +497,6 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         INNER JOIN events AS event
             ON event.guid = moviment.guid
         WHERE moviment.item_guid IS NULL
-          AND moviment.item_event_type = {(short)ItemEventType.Moviment}
           AND event.occurred_at <= {upperBound}
           AND (
                 moviment.to_item_container_guid IN (SELECT guid FROM container_set)

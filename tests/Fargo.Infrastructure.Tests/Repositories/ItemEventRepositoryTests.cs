@@ -29,10 +29,10 @@ public class ItemEventRepositoryTests
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Silo")));
         itemRepo.Add(container);
 
-        var older = ItemEvent.NewMovimentEvent(
-            article, null, container, Qty(10), DateTimeOffset.UtcNow.AddHours(-2), Guid.NewGuid());
-        var newer = ItemEvent.NewMovimentEvent(
-            article, container, null, Qty(4), DateTimeOffset.UtcNow.AddHours(-1), Guid.NewGuid());
+        var older = ItemEvent.NewCreationEvent(
+            article, container, Qty(10), DateTimeOffset.UtcNow.AddHours(-2), Guid.NewGuid());
+        var newer = ItemEvent.NewDeletionEvent(
+            article, container, Qty(4), DateTimeOffset.UtcNow.AddHours(-1), Guid.NewGuid());
         eventRepo.Add(newer);
         eventRepo.Add(older);
         await context.SaveChangesAsync();
@@ -46,7 +46,7 @@ public class ItemEventRepositoryTests
         // Ordered oldest-first.
         Assert.True(page.Items.First().OccurredAt <= page.Items.Last().OccurredAt);
         Assert.All(page.Items, e => Assert.Equal(article.Guid, e.ArticleGuid));
-        Assert.All(page.Items, e => Assert.Equal(ItemEventType.Moviment, e.EventType));
+        Assert.Equal([ItemEventType.Creation, ItemEventType.Deletion], page.Items.Select(e => e.EventType));
         Assert.All(page.Items, e => Assert.Null(e.ItemGuid));
     }
 
@@ -61,10 +61,10 @@ public class ItemEventRepositoryTests
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Silo")));
         itemRepo.Add(container);
 
-        var old = ItemEvent.NewMovimentEvent(
-            article, null, container, Qty(10), DateTimeOffset.UtcNow.AddDays(-10), Guid.NewGuid());
-        var recent = ItemEvent.NewMovimentEvent(
-            article, null, container, Qty(5), DateTimeOffset.UtcNow.AddDays(-1), Guid.NewGuid());
+        var old = ItemEvent.NewCreationEvent(
+            article, container, Qty(10), DateTimeOffset.UtcNow.AddDays(-10), Guid.NewGuid());
+        var recent = ItemEvent.NewCreationEvent(
+            article, container, Qty(5), DateTimeOffset.UtcNow.AddDays(-1), Guid.NewGuid());
         eventRepo.Add(old);
         eventRepo.Add(recent);
         await context.SaveChangesAsync();

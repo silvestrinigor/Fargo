@@ -53,7 +53,7 @@ public class ItemCreateCommandHandlerTests
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
             e => e!.ItemGuid == result
                  && e.ItemEventType == ItemEventType.Creation
-                 && e.ToNoContainer));
+                 && e.ToItemContainerGuid == null));
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public class ItemCreateCommandHandlerTests
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
             e => e!.ItemEventType == ItemEventType.Creation
                  && e.ToItemContainerGuid == parentContainer.Guid
-                 && !e.ToNoContainer));
+                 && e.ToItemContainerGuid != null));
     }
 
     [Fact]
@@ -242,6 +242,6 @@ public class ItemCreateCommandHandlerTests
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
             e => e!.ItemEventType == ItemEventType.Creation
                  && e.ToItemContainerGuid == parentContainer.Guid
-                 && !e.ToNoContainer));
+                 && e.ToItemContainerGuid != null));
     }
 }

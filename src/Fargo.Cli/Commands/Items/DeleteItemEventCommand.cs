@@ -10,15 +10,15 @@ public sealed class DeleteItemEventCommand : Command
     public DeleteItemEventCommand(FargoApiClient client)
         : base("delete", """
             Record a deletion event: a quantity of an event-tracked article that
-            left stock, optionally from a container.
+            left stock from a container, so the stock is out of the system.
 
-            Event-based stock is not unit-tracked, so there is no item GUID to
+            Event-tracked stock always lives in a container, so --container is
+            required. Event-based stock is not unit-tracked, so there is no item GUID to
             delete; you describe how much left and from where. This records that stock
             left. It does not delete an event: events are append-only. Prints the
             recorded event's GUID.
 
-            Examples:
-              fargo item event delete --article 11111111-1111-1111-1111-111111111111 --quantity 10
+            Example:
               fargo item event delete --article 11111111-1111-1111-1111-111111111111 --quantity 10 --container 22222222-2222-2222-2222-222222222222
             """)
     {
@@ -36,7 +36,8 @@ public sealed class DeleteItemEventCommand : Command
 
         var containerOption = new Option<Guid?>("--container")
         {
-            Description = "GUID of the container the quantity was deleted from. Omit for outside any container."
+            Description = "GUID of the container the quantity was deleted from.",
+            Required = true
         };
 
         var atOption = new Option<DateTimeOffset?>("--at")
@@ -74,7 +75,7 @@ public sealed class DeleteItemEventCommand : Command
                 ("Event", guid?.ToString()),
                 ("Article", article?.ToString()),
                 ("Quantity", quantity?.ToString()),
-                ("Container", container?.ToString() ?? "(outside)"));
+                ("Container", container?.ToString()));
 
             return 0;
         });

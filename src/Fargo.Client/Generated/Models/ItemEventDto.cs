@@ -20,10 +20,8 @@ namespace Fargo.Client.Models
         public Guid? ArticleGuid { get; set; }
         /// <summary>The eventType property</summary>
         public int? EventType { get; set; }
-        /// <summary>`null` when there was no origin container or it has since been deleted; see        FromNoContainer.</summary>
+        /// <summary>`null` when the event has no origin: a creation, an item that was loose, or an event recorded        before event-tracked stock had to be in a container. The container may have been deleted since.</summary>
         public Guid? FromItemContainerGuid { get; set; }
-        /// <summary>The fromNoContainer property</summary>
-        public bool? FromNoContainer { get; set; }
         /// <summary>The guid property</summary>
         public Guid? Guid { get; set; }
         /// <summary>`null` for an event-tracked article. For an item, it stays after the item is deleted.</summary>
@@ -38,10 +36,8 @@ namespace Fargo.Client.Models
 #else
         public global::Fargo.Client.Models.Scalar Quantity { get; set; }
 #endif
-        /// <summary>`null` when there was no destination container or it has since been deleted; see        ToNoContainer.</summary>
+        /// <summary>`null` when the event has no destination: a deletion, an item that is loose, or an event recorded        before event-tracked stock had to be in a container. The container may have been deleted since.</summary>
         public Guid? ToItemContainerGuid { get; set; }
-        /// <summary>The toNoContainer property</summary>
-        public bool? ToNoContainer { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemEventDto"/> and sets the default values.
         /// </summary>
@@ -71,13 +67,11 @@ namespace Fargo.Client.Models
                 { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
                 { "eventType", n => { EventType = n.GetIntValue(); } },
                 { "fromItemContainerGuid", n => { FromItemContainerGuid = n.GetGuidValue(); } },
-                { "fromNoContainer", n => { FromNoContainer = n.GetBoolValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "itemGuid", n => { ItemGuid = n.GetGuidValue(); } },
                 { "occurredAt", n => { OccurredAt = n.GetDateTimeOffsetValue(); } },
                 { "quantity", n => { Quantity = n.GetObjectValue<global::Fargo.Client.Models.Scalar>(global::Fargo.Client.Models.Scalar.CreateFromDiscriminatorValue); } },
                 { "toItemContainerGuid", n => { ToItemContainerGuid = n.GetGuidValue(); } },
-                { "toNoContainer", n => { ToNoContainer = n.GetBoolValue(); } },
             };
         }
         /// <summary>
@@ -91,13 +85,11 @@ namespace Fargo.Client.Models
             writer.WriteGuidValue("articleGuid", ArticleGuid);
             writer.WriteIntValue("eventType", EventType);
             writer.WriteGuidValue("fromItemContainerGuid", FromItemContainerGuid);
-            writer.WriteBoolValue("fromNoContainer", FromNoContainer);
             writer.WriteGuidValue("guid", Guid);
             writer.WriteGuidValue("itemGuid", ItemGuid);
             writer.WriteDateTimeOffsetValue("occurredAt", OccurredAt);
             writer.WriteObjectValue<global::Fargo.Client.Models.Scalar>("quantity", Quantity);
             writer.WriteGuidValue("toItemContainerGuid", ToItemContainerGuid);
-            writer.WriteBoolValue("toNoContainer", ToNoContainer);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

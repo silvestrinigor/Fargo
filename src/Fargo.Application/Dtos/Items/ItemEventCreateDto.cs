@@ -4,18 +4,17 @@ using UnitsNet;
 namespace Fargo.Application.Dtos.Items;
 
 /// <remarks>
-/// <see cref="EventType"/> selects which fields apply: a movement uses
-/// <see cref="FromItemContainerGuid"/> and <see cref="ToItemContainerGuid"/>; a creation or deletion
-/// uses <see cref="ItemContainerGuid"/>. Event-based stock is not unit-tracked, so one event can
-/// create or delete many units. The article is not part of the body: it is the article in the request path.
+/// <see cref="EventType"/> selects which fields apply. Event-tracked stock always lives in a container, so the
+/// containers are required: a movement needs <see cref="FromItemContainerGuid"/> and
+/// <see cref="ToItemContainerGuid"/>; a creation needs <see cref="ItemContainerGuid"/> as its destination, and a deletion
+/// needs it as its origin. Event-based stock is not unit-tracked, so one event can create or delete many units. The
+/// article is not part of the body: it is the article in the request path.
 /// </remarks>
-/// <param name="FromItemContainerGuid">
-/// <see langword="null"/> for a receipt from outside any container.
+/// <param name="FromItemContainerGuid">Required for a movement: the container the stock leaves.</param>
+/// <param name="ToItemContainerGuid">Required for a movement: the container the stock enters.</param>
+/// <param name="ItemContainerGuid">
+/// Required for a creation (the container the stock is created in) and a deletion (the container it is deleted from).
 /// </param>
-/// <param name="ToItemContainerGuid">
-/// <see langword="null"/> for a dispatch to outside any container.
-/// </param>
-/// <param name="ItemContainerGuid"><see langword="null"/> when outside any container.</param>
 /// <param name="OccurredAt">
 /// UTC. <see langword="null"/> makes the server record the current instant.
 /// </param>

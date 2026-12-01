@@ -487,12 +487,12 @@ internal sealed class LargeTreeScenario(
         var cA = await CreateContainerItemAsync(eventArticle.PartitionGuid, "evt-A", cancellationToken);
         var cB = await CreateContainerItemAsync(eventArticle.PartitionGuid, "evt-B", cancellationToken);
 
-        // Receipt +100 into A, transfer 40 A->B, dispatch 10 out of B.
+        // Creation of 100 in A, transfer 40 A->B, deletion of 10 from B. Event-tracked stock always lives in a container.
         await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
         {
-            EventType = EventMoviment,
+            EventType = EventCreation,
             Quantity = new Scalar { Double = 100 },
-            ToItemContainerGuid = cA,
+            ItemContainerGuid = cA,
         }, cancellationToken);
         await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
         {
@@ -503,27 +503,14 @@ internal sealed class LargeTreeScenario(
         }, cancellationToken);
         await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
         {
-            EventType = EventMoviment,
-            Quantity = new Scalar { Double = 10 },
-            FromItemContainerGuid = cB,
-        }, cancellationToken);
-        // Lifecycle events must not move the computed stock.
-        await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
-        {
-            EventType = EventCreation,
-            Quantity = new Scalar { Double = 500 },
-            ItemContainerGuid = cA,
-        }, cancellationToken);
-        await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
-        {
             EventType = EventDeletion,
-            Quantity = new Scalar { Double = 20 },
-            ItemContainerGuid = cA,
+            Quantity = new Scalar { Double = 10 },
+            ItemContainerGuid = cB,
         }, cancellationToken);
 
         var total = await _admin.V1.Articles[eventArticle.Guid.ToString()].Inventory
             .GetAsync(cancellationToken: cancellationToken);
-        _check.Equal(90d, total?.TotalCount, "event-tracked article total = 90 (100 in − 10 out)");
+        _check.Equal(90d, total?.TotalCount, "event-tracked article total = 90 (100 created − 10 deleted)");
 
         var events = await _admin.V1.ItemEvents.GetAsync(cfg =>
         {
@@ -531,9 +518,8 @@ internal sealed class LargeTreeScenario(
             cfg.QueryParameters.Page = 1;
             cfg.QueryParameters.Limit = 50;
         }, cancellationToken);
-        _check.Equal(5, events?.Items?.Count ?? 0, "event-tracked article has 5 recorded events");
+        _check.Equal(3, events?.Items?.Count ?? 0, "event-tracked article has 3 recorded events");
     }
-
     // -------------------------------------------------------------------------
     // 6. Access & deletion boundaries
     // -------------------------------------------------------------------------

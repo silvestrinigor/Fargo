@@ -1977,10 +1977,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("from_item_container_guid");
 
-                    b.Property<bool>("FromNoContainer")
-                        .HasColumnType("boolean")
-                        .HasColumnName("from_no_container");
-
                     b.Property<short>("ItemEventType")
                         .HasColumnType("smallint")
                         .HasColumnName("item_event_type");
@@ -1996,10 +1992,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<Guid?>("ToItemContainerGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("to_item_container_guid");
-
-                    b.Property<bool>("ToNoContainer")
-                        .HasColumnType("boolean")
-                        .HasColumnName("to_no_container");
 
                     b.HasIndex("ArticleGuid")
                         .HasDatabaseName("ix_item_events_article_guid");
@@ -2624,12 +2616,6 @@ namespace Fargo.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_item_events_articles_article_guid");
 
-                    b.HasOne("Fargo.Core.Entities.Items.Item", "FromItemContainer")
-                        .WithMany()
-                        .HasForeignKey("FromItemContainerGuid")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_item_events_items_from_item_container_guid");
-
                     b.HasOne("Fargo.Core.Events.Event", null)
                         .WithOne()
                         .HasForeignKey("Fargo.Core.Events.ItemEvent", "Guid")
@@ -2644,17 +2630,7 @@ namespace Fargo.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_item_events_item_event_types_item_event_type");
 
-                    b.HasOne("Fargo.Core.Entities.Items.Item", "ToItemContainer")
-                        .WithMany()
-                        .HasForeignKey("ToItemContainerGuid")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_item_events_items_to_item_container_guid");
-
                     b.Navigation("Article");
-
-                    b.Navigation("FromItemContainer");
-
-                    b.Navigation("ToItemContainer");
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.Actors.Users.User", b =>

@@ -40,15 +40,32 @@ public sealed class ItemEventCreateCommandHandler(
 
         actor.ThrowIfAccessDenied(article);
 
-        // Domain invariants (event-tracked article, positive quantity, container
-        // types, movement origin/destination rules) are enforced by the factories.
+        var occurredAt = create.OccurredAt ?? timeProvider.GetUtcNow();
+
+        // Event-tracked stock always lives in a container: a creation needs a destination, a deletion an origin,
+        // and a movement both. Other domain invariants (event-tracked article, positive quantity, container
+        // types) are enforced by the factories.
         var itemEvent = create.EventType switch
         {
-            ItemEventType.Moviment => await BuildMovimentAsync(create, actor, article, cancellationToken),
+            ItemEventType.Moviment => ItemEvent.NewMovimentEvent(
+                article,
+                await ResolveRequiredContainerAsync(create.FromItemContainerGuid, "fromItemContainerGuid", create.EventType, actor, cancellationToken),
+                await ResolveRequiredContainerAsync(create.ToItemContainerGuid, "toItemContainerGuid", create.EventType, actor, cancellationToken),
+                create.Quantity,
+                occurredAt,
+                actor.Guid),
             ItemEventType.Creation => ItemEvent.NewCreationEvent(
-                article, await ResolveContainerAsync(create.ItemContainerGuid, actor, cancellationToken), create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow(), actor.Guid),
+                article,
+                await ResolveRequiredContainerAsync(create.ItemContainerGuid, "itemContainerGuid", create.EventType, actor, cancellationToken),
+                create.Quantity,
+                occurredAt,
+                actor.Guid),
             ItemEventType.Deletion => ItemEvent.NewDeletionEvent(
-                article, await ResolveContainerAsync(create.ItemContainerGuid, actor, cancellationToken), create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow(), actor.Guid),
+                article,
+                await ResolveRequiredContainerAsync(create.ItemContainerGuid, "itemContainerGuid", create.EventType, actor, cancellationToken),
+                create.Quantity,
+                occurredAt,
+                actor.Guid),
             _ => throw new FargoCoreException(
                 $"Unsupported item event type '{create.EventType}'.", FargoErrorType.InvalidOperation),
         };
@@ -58,19 +75,18 @@ public sealed class ItemEventCreateCommandHandler(
         return itemEvent.Guid;
     }
 
-    private async Task<ItemEvent> BuildMovimentAsync(ItemEventCreateDto create, SecurityPrincipal actor, Article article, CancellationToken cancellationToken)
-    {
-        var fromContainer = await ResolveContainerAsync(create.FromItemContainerGuid, actor, cancellationToken);
-        var toContainer = await ResolveContainerAsync(create.ToItemContainerGuid, actor, cancellationToken);
-
-        return ItemEvent.NewMovimentEvent(article, fromContainer, toContainer, create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow(), actor.Guid);
-    }
-
-    private async Task<Item?> ResolveContainerAsync(Guid? containerGuid, SecurityPrincipal actor, CancellationToken cancellationToken)
+    private async Task<Item> ResolveRequiredContainerAsync(
+        Guid? containerGuid,
+        string fieldName,
+        ItemEventType eventType,
+        SecurityPrincipal actor,
+        CancellationToken cancellationToken)
     {
         if (containerGuid is not { } guid)
         {
-            return null;
+            throw new FargoApplicationException(
+                $"A {eventType} event needs '{fieldName}': event-tracked stock must be inside a container.",
+                FargoErrorType.InvalidOperation);
         }
 
         var container = await itemRepository.GetByGuidAsync(guid, cancellationToken);

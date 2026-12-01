@@ -37,8 +37,8 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     public DateTimeOffset? PlacedAt { get; private set; }
 
     /// <summary>
-    /// The container item into which goods are received; <see langword="null"/> means the root,
-    /// outside any container.
+    /// The container item into which goods are received. A draft order may have none yet, but it cannot be placed
+    /// without one: event-tracked stock always lives in a container.
     /// </summary>
     /// <remarks>
     /// The command handler validates that the item is a container accessible to the acting principal
@@ -152,7 +152,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     }
 
     /// <summary>
-    /// Pass <see langword="null"/> to receive goods at the root.
+    /// Pass <see langword="null"/> to clear the container while the order is still a draft.
     /// </summary>
     /// <remarks>
     /// Allowed only while the order is a draft: once placed, the receiving location is fixed so goods
@@ -178,10 +178,10 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     }
 
     /// <summary>
-    /// Commits the order, freezing its lines. Requires at least one line.
+    /// Commits the order, freezing its lines. Requires at least one line and a receiving container.
     /// </summary>
     /// <exception cref="FargoCoreException">
-    /// The order is not a draft or has no lines.
+    /// The order is not a draft, has no lines, or has no receiving container.
     /// </exception>
     public void Place(DateTimeOffset placedAt)
     {
@@ -196,6 +196,13 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
         {
             throw new FargoCoreException(
                 "A supply order must have at least one line before it can be placed.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        if (ReceivingContainerGuid is null)
+        {
+            throw new FargoCoreException(
+                "A supply order must have a receiving container before it can be placed: event-tracked stock always lives in a container.",
                 FargoErrorType.InvalidOperation);
         }
 

@@ -34,7 +34,7 @@ namespace Fargo.Client.V1.SupplyOrders.Item.ReceivingContainer
         {
         }
         /// <summary>
-        /// Sets or clears the container into which goods are received. A null container receives goods at the root. Only valid while the order is a draft.
+        /// Sets or clears the container into which goods are received. A null container clears it. The order cannot be placed without a receiving container, because event-tracked stock always lives in a container. Only valid while the order is a draft.
         /// </summary>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -53,7 +53,7 @@ namespace Fargo.Client.V1.SupplyOrders.Item.ReceivingContainer
             await RequestAdapter.SendNoContentAsync(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Sets or clears the container into which goods are received. A null container receives goods at the root. Only valid while the order is a draft.
+        /// Sets or clears the container into which goods are received. A null container clears it. The order cannot be placed without a receiving container, because event-tracked stock always lives in a container. Only valid while the order is a draft.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

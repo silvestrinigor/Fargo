@@ -10,18 +10,13 @@ public sealed class MoveItemEventCommand : Command
     public MoveItemEventCommand(FargoApiClient client)
         : base("move", """
             Record a movement event: a quantity of an event-tracked article moved
-            between containers.
+            from one container to another.
 
-            Provide a destination (--to) for a receipt, an origin (--from) for a
-            dispatch, or both for a transfer. Prints the recorded event's GUID.
+            Event-tracked stock always lives in a container, so both --from and --to
+            are required. To take stock out of a container for good, record a deletion
+            event (fargo item event delete). Prints the recorded event's GUID.
 
-            Examples:
-              # Receive 50 units into a container
-              fargo item event move --article 11111111-1111-1111-1111-111111111111 --quantity 50 --to 22222222-2222-2222-2222-222222222222
-
-              # Dispatch 10 units out of a container
-              fargo item event move --article 11111111-1111-1111-1111-111111111111 --quantity 10 --from 22222222-2222-2222-2222-222222222222
-
+            Example:
               # Transfer 5 units between containers
               fargo item event move --article 11111111-1111-1111-1111-111111111111 --quantity 5 --from 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333
             """)
@@ -40,12 +35,14 @@ public sealed class MoveItemEventCommand : Command
 
         var fromOption = new Option<Guid?>("--from")
         {
-            Description = "GUID of the origin container. Omit for a receipt from outside any container."
+            Description = "GUID of the container the quantity leaves.",
+            Required = true
         };
 
         var toOption = new Option<Guid?>("--to")
         {
-            Description = "GUID of the destination container. Omit for a dispatch to outside any container."
+            Description = "GUID of the container the quantity enters.",
+            Required = true
         };
 
         var atOption = new Option<DateTimeOffset?>("--at")
@@ -86,8 +83,8 @@ public sealed class MoveItemEventCommand : Command
                 ("Event", guid?.ToString()),
                 ("Article", article?.ToString()),
                 ("Quantity", quantity?.ToString()),
-                ("From", from?.ToString() ?? "(outside)"),
-                ("To", to?.ToString() ?? "(outside)"));
+                ("From", from?.ToString()),
+                ("To", to?.ToString()));
 
             return 0;
         });

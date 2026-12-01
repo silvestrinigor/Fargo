@@ -56,18 +56,22 @@ public class ItemEventCreateCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WhenMovementReceipt_ShouldRecordMovimentAndReturnGuid()
+    public async Task HandleAsync_WhenMovement_ShouldRecordMovimentAndReturnGuid()
     {
         var article = ConfigureEventArticle();
-        var container = ConfigureContainer();
+        var from = ConfigureContainer();
+        var to = ConfigureContainer();
 
-        var result = await CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Moviment, Qty(50), ToItemContainerGuid: container.Guid)));
+        var result = await CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid,
+            new ItemEventCreateDto(ItemEventType.Moviment, Qty(50), FromItemContainerGuid: from.Guid, ToItemContainerGuid: to.Guid)));
 
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
             e => e!.Guid == result
                  && e.ItemEventType == ItemEventType.Moviment
                  && e.Quantity.Amount == 50
-                 && e.ToItemContainerGuid == container.Guid));
+                 && e.FromItemContainerGuid == from.Guid
+                 && e.ToItemContainerGuid == to.Guid));
     }
 
     [Fact]
@@ -82,6 +86,7 @@ public class ItemEventCreateCommandHandlerTests
             e => e!.Guid == result
                  && e.ItemEventType == ItemEventType.Creation
                  && e.Quantity.Amount == 120
+                 && e.FromItemContainerGuid == null
                  && e.ToItemContainerGuid == container.Guid));
     }
 
@@ -89,15 +94,47 @@ public class ItemEventCreateCommandHandlerTests
     public async Task HandleAsync_WhenDeletion_ShouldRecordEventAndReturnGuid()
     {
         var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
 
-        var result = await CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Deletion, Qty(7))));
+        var result = await CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Deletion, Qty(7), ItemContainerGuid: container.Guid)));
 
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
             e => e!.Guid == result
                  && e.ItemEventType == ItemEventType.Deletion
                  && e.Quantity.Amount == 7
-                 && e.FromNoContainer
-                 && e.ToNoContainer));
+                 && e.FromItemContainerGuid == container.Guid
+                 && e.ToItemContainerGuid == null));
+    }
+
+    [Theory]
+    [InlineData(ItemEventType.Creation)]
+    [InlineData(ItemEventType.Deletion)]
+    public async Task HandleAsync_WhenCreationOrDeletionHasNoContainer_ShouldThrowAndNotPersist(ItemEventType eventType)
+    {
+        var article = ConfigureEventArticle();
+
+        await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(
+            new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(eventType, Qty(1)))));
+
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenMovementMissesASide_ShouldThrowAndNotPersist()
+    {
+        var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
+
+        await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(
+            new ItemEventCreateCommand(
+                article.Guid,
+                new ItemEventCreateDto(ItemEventType.Moviment, Qty(1), ToItemContainerGuid: container.Guid))));
+        await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(
+            new ItemEventCreateCommand(
+                article.Guid,
+                new ItemEventCreateDto(ItemEventType.Moviment, Qty(1), FromItemContainerGuid: container.Guid))));
+
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
     }
 
     [Fact]
@@ -107,14 +144,14 @@ public class ItemEventCreateCommandHandlerTests
         var article = Article.NewArticle(new Name("Widget"), ArticleTrackingMode.Entity);
         articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Article?>(article));
+        var container = ConfigureContainer();
 
         await Assert.ThrowsAsync<FargoCoreException>(
-            () => CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Creation, Qty(1)))));
+            () => CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Creation, Qty(1), ItemContainerGuid: container.Guid))));
 
         itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
-
     [Fact]
     public async Task HandleAsync_WhenPermissionDenied_ShouldThrow()
     {

@@ -18,7 +18,7 @@ namespace Fargo.Application.Commands.SupplyOrders;
 /// token instead of double-counting.
 ///
 /// An entity-tracked article materializes one <see cref="Item"/> per received unit, in the order's
-/// receiving container (or at the root), so the quantity must be a whole number. An event-tracked
+/// receiving container, so the quantity must be a whole number. An event-tracked
 /// article records a single <see cref="ItemEventType.Creation"/> event, which may be fractional.
 /// </remarks>
 public sealed record SupplyOrderReceiveCommand(
@@ -55,8 +55,12 @@ public sealed class SupplyOrderReceiveCommandHandler(
                 FargoErrorType.InvalidOperation);
         }
 
-        // The destination is fixed on the order (null = received at the root).
-        var container = order.ReceivingContainer;
+        // The destination is fixed on the order. An order placed before a container was required can have none, and
+        // event-tracked stock cannot be received outside a container.
+        var container = order.ReceivingContainer
+            ?? throw new FargoApplicationException(
+                "The order has no receiving container, so its stock cannot be received. Set one while the order is a draft.",
+                FargoErrorType.InvalidOperation);
 
         foreach (var receiveLine in receiveLines)
         {

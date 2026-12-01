@@ -38,7 +38,7 @@ namespace Fargo.Client.Models
 #else
         public List<Guid?> PartitionsToAdd { get; set; }
 #endif
-        /// <summary>`null` receives goods at the root. Otherwise it must be a container accessible to        the caller.</summary>
+        /// <summary>A container accessible to the caller. It may be missing on a draft, but the order cannot be placed without one:event-tracked stock always lives in a container.</summary>
         public Guid? ReceivingContainerGuid { get; set; }
         /// <summary>A name that is not blank and has between int Name.MinLength and int Name.MaxLength characters.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER

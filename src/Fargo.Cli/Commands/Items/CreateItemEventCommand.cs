@@ -10,13 +10,13 @@ public sealed class CreateItemEventCommand : Command
     public CreateItemEventCommand(FargoApiClient client)
         : base("create", """
             Record a creation event: a quantity of an event-tracked article that
-            entered stock, optionally at a container.
+            entered stock inside a container.
 
-            Event-based stock is not unit-tracked, so a single event can create
-            many units at once. Prints the recorded event's GUID.
+            Event-tracked stock always lives in a container, so --container is
+            required. Event-based stock is not unit-tracked, so a single event can
+            create many units at once. Prints the recorded event's GUID.
 
-            Examples:
-              fargo item event create --article 11111111-1111-1111-1111-111111111111 --quantity 100
+            Example:
               fargo item event create --article 11111111-1111-1111-1111-111111111111 --quantity 100 --container 22222222-2222-2222-2222-222222222222
             """)
     {
@@ -34,7 +34,8 @@ public sealed class CreateItemEventCommand : Command
 
         var containerOption = new Option<Guid?>("--container")
         {
-            Description = "GUID of the container the quantity was created in. Omit for outside any container."
+            Description = "GUID of the container the quantity was created in.",
+            Required = true
         };
 
         var atOption = new Option<DateTimeOffset?>("--at")
@@ -72,7 +73,7 @@ public sealed class CreateItemEventCommand : Command
                 ("Event", guid?.ToString()),
                 ("Article", article?.ToString()),
                 ("Quantity", quantity?.ToString()),
-                ("Container", container?.ToString() ?? "(outside)"));
+                ("Container", container?.ToString()));
 
             return 0;
         });

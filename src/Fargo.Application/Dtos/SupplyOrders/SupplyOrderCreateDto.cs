@@ -3,8 +3,8 @@ using Fargo.Core.Informations;
 namespace Fargo.Application.Dtos.SupplyOrders;
 
 /// <param name="ReceivingContainerGuid">
-/// <see langword="null"/> receives goods at the root. Otherwise it must be a container accessible to
-/// the caller.
+/// A container accessible to the caller. It may be missing on a draft, but the order cannot be placed without one:
+/// event-tracked stock always lives in a container.
 /// </param>
 public sealed record SupplyOrderCreateDto(
     Name Reference,
