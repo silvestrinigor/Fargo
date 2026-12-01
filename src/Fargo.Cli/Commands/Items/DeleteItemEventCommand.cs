@@ -62,13 +62,12 @@ public sealed class DeleteItemEventCommand : Command
             var dto = new ItemEventCreateDto
             {
                 EventType = (int)ItemEventType.Deletion,
-                ArticleGuid = article,
                 Quantity = new Scalar { Double = quantity },
                 ItemContainerGuid = container,
                 OccurredAt = at
             };
 
-            var guid = await client.V1.Item.Events.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);
+            var guid = await client.V1.Articles[article!.Value.ToString()].ItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);
 
             StatusWriter.Success(
                 "Item deletion event recorded.",

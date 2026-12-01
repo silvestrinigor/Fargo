@@ -15,7 +15,7 @@ attempt.
 | Endpoint | What a repeat would do without a key |
 | --- | --- |
 | `POST /v1/supply-orders/{guid}/receive` | Receive the goods again. Over-receipt is allowed, so the quantity is counted twice. |
-| `POST /v1/item/events` | Record the stock event again. |
+| `POST /v1/articles/{articleGuid}/item-events` | Record the stock event again. |
 | `POST /v1/items` | Create a second item. |
 
 ## How it works

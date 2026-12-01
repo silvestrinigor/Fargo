@@ -10,7 +10,7 @@ using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Items;
 
-public sealed record ItemEventCreateCommand(ItemEventCreateDto Create, Guid? IdempotencyKey = null)
+public sealed record ItemEventCreateCommand(Guid ArticleGuid, ItemEventCreateDto Create, Guid? IdempotencyKey = null)
     : ICommand<Guid>, IIdempotentCommand;
 
 /// <remarks>
@@ -34,9 +34,9 @@ public sealed class ItemEventCreateCommandHandler(
 
         actor.ThrowIfPermissionDenied(ActionType.CreateItem);
 
-        var article = await articleRepository.GetByGuidAsync(create.ArticleGuid, cancellationToken);
+        var article = await articleRepository.GetByGuidAsync(command.ArticleGuid, cancellationToken);
 
-        EntityNotFoundFargoApplicationException.ThrowIfNull(article, create.ArticleGuid);
+        EntityNotFoundFargoApplicationException.ThrowIfNull(article, command.ArticleGuid);
 
         actor.ThrowIfAccessDenied(article);
 
@@ -46,9 +46,9 @@ public sealed class ItemEventCreateCommandHandler(
         {
             ItemEventType.Moviment => await BuildMovimentAsync(create, actor, article, cancellationToken),
             ItemEventType.Creation => ItemEvent.NewCreationEvent(
-                article, await ResolveContainerAsync(create.ItemContainerGuid, actor, cancellationToken), create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow()),
+                article, await ResolveContainerAsync(create.ItemContainerGuid, actor, cancellationToken), create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow(), actor.Guid),
             ItemEventType.Deletion => ItemEvent.NewDeletionEvent(
-                article, await ResolveContainerAsync(create.ItemContainerGuid, actor, cancellationToken), create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow()),
+                article, await ResolveContainerAsync(create.ItemContainerGuid, actor, cancellationToken), create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow(), actor.Guid),
             _ => throw new FargoCoreException(
                 $"Unsupported item event type '{create.EventType}'.", FargoErrorType.InvalidOperation),
         };
@@ -63,7 +63,7 @@ public sealed class ItemEventCreateCommandHandler(
         var fromContainer = await ResolveContainerAsync(create.FromItemContainerGuid, actor, cancellationToken);
         var toContainer = await ResolveContainerAsync(create.ToItemContainerGuid, actor, cancellationToken);
 
-        return ItemEvent.NewMovimentEvent(article, fromContainer, toContainer, create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow());
+        return ItemEvent.NewMovimentEvent(article, fromContainer, toContainer, create.Quantity, create.OccurredAt ?? timeProvider.GetUtcNow(), actor.Guid);
     }
 
     private async Task<Item?> ResolveContainerAsync(Guid? containerGuid, SecurityPrincipal actor, CancellationToken cancellationToken)

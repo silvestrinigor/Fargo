@@ -68,7 +68,7 @@ public sealed class ItemCreateCommandHandler(
         }
 
         itemRepository.Add(item);
-        itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item, timeProvider.GetUtcNow()));
+        itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item, timeProvider.GetUtcNow(), actor.Guid));
 
         return item.Guid;
     }

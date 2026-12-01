@@ -80,6 +80,6 @@ public sealed class ItemSetLocationCommandHandler(
 
         item.PlaceInsideContainer(parentItemContainer);
 
-        itemEventRepository.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid, timeProvider.GetUtcNow()));
+        itemEventRepository.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

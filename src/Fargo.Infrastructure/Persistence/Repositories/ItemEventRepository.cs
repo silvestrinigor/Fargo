@@ -30,6 +30,7 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Guid? articleGuid = null,
         ItemEventType? eventType = null,
+        Guid? actorGuid = null,
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
         Sort? sort = null,
@@ -47,6 +48,11 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
         if (eventType is not null)
         {
             queryFiltered = queryFiltered.Where(e => e.ItemEventType == eventType);
+        }
+
+        if (actorGuid is not null)
+        {
+            queryFiltered = queryFiltered.Where(e => e.ActorGuid == actorGuid);
         }
 
         if (periodStart is not null)

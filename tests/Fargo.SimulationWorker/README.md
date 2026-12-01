@@ -105,4 +105,4 @@ raise `Operators` to spread load across more per-user buckets.
   not clean up after itself (it is a history generator).
 - Both tracking modes are supported: entity-tracked articles get concrete items
   and containment moves; event-tracked articles get movement/lifecycle events
-  via `POST /v1/item/events`.
+  via `POST /v1/articles/{guid}/item-events`.

@@ -12,6 +12,7 @@ public sealed record ItemEventsQuery(
     Pagination WithPagination,
     Guid? ArticleGuid = null,
     ItemEventType? EventType = null,
+    Guid? ActorGuid = null,
     DateTimeOffset? PeriodStart = null,
     DateTimeOffset? PeriodEnd = null,
     Sort? Sort = null
@@ -38,6 +39,7 @@ public sealed class ItemEventsQueryHandler(
             actor.PartitionAccessGuids,
             query.ArticleGuid,
             query.EventType,
+            query.ActorGuid,
             query.PeriodStart,
             query.PeriodEnd,
             query.Sort,

@@ -14,7 +14,7 @@ namespace Fargo.WorkflowTest;
 ///    reconstructed from containment history (<c>at</c>).
 ///  • Item-container inventory (<c>GET /v1/items/{guid}/inventory</c>): the
 ///    per-article contents of a container, computed recursively.
-///  • The event-based tracking path (<c>POST/GET /v1/item/events</c>): the scenario
+///  • The event-based tracking path (<c>POST /v1/articles/{guid}/item-events, GET /v1/item-events</c>): the scenario
 ///    asserts that recording an item event against an entity-tracked article is
 ///    rejected, and that listing item events honours its filters and permission.
 ///
@@ -229,10 +229,9 @@ internal sealed class InventoryScenario(
         // Accept 400 (the domain invariant surfaces as a bad request) or 403/404.
         await _check.DeniedAsync(
             "recording a movement event against an entity-tracked article is rejected",
-            () => _admin.V1.Item.Events.PostAsync(
+            () => _admin.V1.Articles[layout.ArticleGuid.ToString()].ItemEvents.PostAsync(
                 new ItemEventCreateDto
                 {
-                    ArticleGuid = layout.ArticleGuid,
                     EventType = EventTypeMoviment,
                     Quantity = new Scalar { Double = 5 },
                     ToItemContainerGuid = layout.Shelf,
@@ -242,10 +241,9 @@ internal sealed class InventoryScenario(
 
         await _check.DeniedAsync(
             "recording a creation event against an entity-tracked article is rejected",
-            () => _admin.V1.Item.Events.PostAsync(
+            () => _admin.V1.Articles[layout.ArticleGuid.ToString()].ItemEvents.PostAsync(
                 new ItemEventCreateDto
                 {
-                    ArticleGuid = layout.ArticleGuid,
                     EventType = EventTypeCreation,
                     Quantity = new Scalar { Double = 10 },
                     ItemContainerGuid = layout.Shelf,
@@ -257,7 +255,7 @@ internal sealed class InventoryScenario(
         // filtered to this entity-tracked article, returns no events.
         await _check.AllowedAsync("admin lists item events (ReadItemEvents)", async () =>
         {
-            var page = await _admin.V1.Item.Events.GetAsync(cfg =>
+            var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = layout.ArticleGuid;
                 cfg.QueryParameters.Page = 1;

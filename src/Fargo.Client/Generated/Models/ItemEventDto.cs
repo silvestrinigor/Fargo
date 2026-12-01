@@ -12,6 +12,8 @@ namespace Fargo.Client.Models
     public partial class ItemEventDto : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     {
+        /// <summary>The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that nolonger exists. It is the system actor for events no authenticated actor caused.</summary>
+        public Guid? ActorGuid { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The articleGuid property</summary>
@@ -65,6 +67,7 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "actorGuid", n => { ActorGuid = n.GetGuidValue(); } },
                 { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
                 { "eventType", n => { EventType = n.GetIntValue(); } },
                 { "fromItemContainerGuid", n => { FromItemContainerGuid = n.GetGuidValue(); } },
@@ -84,6 +87,7 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteGuidValue("actorGuid", ActorGuid);
             writer.WriteGuidValue("articleGuid", ArticleGuid);
             writer.WriteIntValue("eventType", EventType);
             writer.WriteGuidValue("fromItemContainerGuid", FromItemContainerGuid);

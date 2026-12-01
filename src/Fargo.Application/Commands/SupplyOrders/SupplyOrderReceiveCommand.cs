@@ -71,11 +71,11 @@ public sealed class SupplyOrderReceiveCommandHandler(
             // order. Both commit in the single transaction owned by the pipeline.
             if (article.TrackingMode == ArticleTrackingMode.Entity)
             {
-                ReceiveEntityTracked(article, container, receiveLine.Quantity);
+                ReceiveEntityTracked(article, container, receiveLine.Quantity, actor.Guid);
             }
             else
             {
-                var itemEvent = ItemEvent.NewCreationEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow());
+                var itemEvent = ItemEvent.NewCreationEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow(), actor.Guid);
 
                 itemEventRepository.Add(itemEvent);
             }
@@ -84,7 +84,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
         }
     }
 
-    private void ReceiveEntityTracked(Article article, Item? container, Scalar quantity)
+    private void ReceiveEntityTracked(Article article, Item? container, Scalar quantity, Guid actorGuid)
     {
         var units = quantity.Value;
 
@@ -107,7 +107,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
             }
 
             itemRepository.Add(item);
-            itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item, timeProvider.GetUtcNow()));
+            itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item, timeProvider.GetUtcNow(), actorGuid));
         }
     }
 }

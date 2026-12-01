@@ -223,14 +223,13 @@ public static class ItemTools
         var body = new ItemEventCreateDto
         {
             EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ItemEventTypes.GetAsync, "Moviment", cancellationToken),
-            ArticleGuid = articleGuid,
             Quantity = new Scalar { Double = quantity },
             FromItemContainerGuid = fromItemContainerGuid,
             ToItemContainerGuid = toItemContainerGuid,
             OccurredAt = occurredAt
         };
 
-        var guid = await client.V1.Item.Events.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
+        var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
 
         return $"Movement event '{guid}' recorded for article '{articleGuid}'.";
     }
@@ -252,13 +251,12 @@ public static class ItemTools
         var body = new ItemEventCreateDto
         {
             EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ItemEventTypes.GetAsync, "Creation", cancellationToken),
-            ArticleGuid = articleGuid,
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
             OccurredAt = occurredAt
         };
 
-        var guid = await client.V1.Item.Events.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
+        var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
 
         return $"Creation event '{guid}' recorded for article '{articleGuid}'.";
     }
@@ -280,24 +278,24 @@ public static class ItemTools
         var body = new ItemEventCreateDto
         {
             EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ItemEventTypes.GetAsync, "Deletion", cancellationToken),
-            ArticleGuid = articleGuid,
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
             OccurredAt = occurredAt
         };
 
-        var guid = await client.V1.Item.Events.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
+        var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
 
         return $"Deletion event '{guid}' recorded for article '{articleGuid}'.";
     }
 
     [McpServerTool(Name = "fargo_item_events_list")]
-    [Description("List item events (such as stock movements of event-tracked articles), optionally filtered by article, event type, and time period. Requires the ReadItemEvents permission; only events whose article is accessible to the caller are returned.")]
+    [Description("List item events (such as stock movements of event-tracked articles), optionally filtered by article, event type, actor, and time period. Each event carries the GUID of the actor that caused it (the system actor when no user or service account did). Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission; only events whose article is accessible to the caller are returned.")]
     public static async Task<ListResult<ItemEventSummary>> ListItemEventsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("Only return events for this event-tracked article GUID.")] Guid? articleGuid = null,
         [Description("Only return events of this type id (see fargo_metadata_get, catalog 'item-event-types').")] int? eventType = null,
+        [Description("Only return events caused by this actor GUID. Events keep the actor GUID after the actor is deleted.")] Guid? actorGuid = null,
         [Description("Only return events that occurred at or after this instant (ISO 8601 UTC).")] DateTimeOffset? periodStart = null,
         [Description("Only return events that occurred at or before this instant (ISO 8601 UTC).")] DateTimeOffset? periodEnd = null,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
@@ -307,7 +305,7 @@ public static class ItemTools
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
-        var result = await client.V1.Item.Events.GetAsync(request =>
+        var result = await client.V1.ItemEvents.GetAsync(request =>
         {
             if (!string.IsNullOrWhiteSpace(sort))
             {
@@ -322,6 +320,11 @@ public static class ItemTools
             if (eventType.HasValue)
             {
                 request.QueryParameters.EventType = eventType.Value;
+            }
+
+            if (actorGuid.HasValue)
+            {
+                request.QueryParameters.ActorGuid = actorGuid.Value;
             }
 
             if (periodStart.HasValue)

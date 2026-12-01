@@ -69,7 +69,7 @@ Pallet (container)             <- 1 item directly
 17. **Point-in-time** (`at`): after moving Tote's 3 items to the Pallet, the live
     inventory shows Tote = 0 / Pallet = 4, but as-of a pre-move snapshot Tote = 3
     and the article total = 6 (moves never change the total).
-18. **Event-tracked path guard** (`POST /v1/item/events`): recording a movement
+18. **Event-tracked path guard** (`POST /v1/articles/{guid}/item-events`): recording a movement
     or creation event against an *entity-tracked* article is correctly rejected
     (400 — "not event-tracked"); listing events (requires `ReadItemEvents`)
     succeeds and returns none for that article.

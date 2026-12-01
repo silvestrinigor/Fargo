@@ -8,6 +8,10 @@ namespace Fargo.Core.Entities.Articles;
 /// </summary>
 public sealed class ArticleService(IArticleRepository articleRepository)
 {
+    /// <remarks>
+    /// An event-tracked article never has items, so the item check is skipped for it. Its stock events are deleted
+    /// with it, as are the events of an entity-tracked article that no longer has items.
+    /// </remarks>
     /// <exception cref="FargoCoreException">
     /// The article has associated items or is a dependency of another article.
     /// </exception>
@@ -15,7 +19,8 @@ public sealed class ArticleService(IArticleRepository articleRepository)
     {
         ArgumentNullException.ThrowIfNull(article);
 
-        var hasItems = await articleRepository.HasItemsAssociatedAsync(article.Guid, cancellationToken);
+        var hasItems = article.TrackingMode == ArticleTrackingMode.Entity
+            && await articleRepository.HasItemsAssociatedAsync(article.Guid, cancellationToken);
 
         if (hasItems)
         {

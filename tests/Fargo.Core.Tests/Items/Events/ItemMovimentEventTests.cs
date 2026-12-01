@@ -11,6 +11,8 @@ public class ItemMovimentEventTests
 {
     private static readonly DateTimeOffset Instant = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
+    private static readonly Guid Actor = Guid.Parse("7a1c0000-0000-4000-8000-0000000000ac");
+
     private static Article EventArticle() =>
         Article.NewArticle(new Name("Bulk sand"), ArticleTrackingMode.Event);
 
@@ -28,7 +30,7 @@ public class ItemMovimentEventTests
         var article = EventArticle();
         var to = Container();
 
-        var itemEvent = ItemEvent.NewMovimentEvent(article, null, to, Qty(50), Instant);
+        var itemEvent = ItemEvent.NewMovimentEvent(article, null, to, Qty(50), Instant, Actor);
 
         Assert.Equal(article.Guid, itemEvent.ArticleGuid);
         Assert.Equal(ItemEventType.Moviment, itemEvent.ItemEventType);
@@ -46,7 +48,7 @@ public class ItemMovimentEventTests
     {
         var at = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-        var itemEvent = ItemEvent.NewMovimentEvent(EventArticle(), null, Container(), Qty(1), at);
+        var itemEvent = ItemEvent.NewMovimentEvent(EventArticle(), null, Container(), Qty(1), at, Actor);
 
         Assert.Equal(at, itemEvent.OccurredAt);
     }
@@ -55,21 +57,21 @@ public class ItemMovimentEventTests
     public void NewMovimentEvent_WhenArticleIsEntityTracked_ShouldThrow()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewMovimentEvent(EntityArticle(), null, Container(), Qty(1), Instant));
+            () => ItemEvent.NewMovimentEvent(EntityArticle(), null, Container(), Qty(1), Instant, Actor));
     }
 
     [Fact]
     public void NewMovimentEvent_WhenQuantityNotPositive_ShouldThrow()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewMovimentEvent(EventArticle(), null, Container(), Qty(0), Instant));
+            () => ItemEvent.NewMovimentEvent(EventArticle(), null, Container(), Qty(0), Instant, Actor));
     }
 
     [Fact]
     public void NewMovimentEvent_WhenNoOriginNorDestination_ShouldThrow()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewMovimentEvent(EventArticle(), null, null, Qty(1), Instant));
+            () => ItemEvent.NewMovimentEvent(EventArticle(), null, null, Qty(1), Instant, Actor));
     }
 
     [Fact]
@@ -78,7 +80,7 @@ public class ItemMovimentEventTests
         var container = Container();
 
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewMovimentEvent(EventArticle(), container, container, Qty(1), Instant));
+            () => ItemEvent.NewMovimentEvent(EventArticle(), container, container, Qty(1), Instant, Actor));
     }
 
     [Fact]
@@ -87,7 +89,7 @@ public class ItemMovimentEventTests
         var notAContainer = Item.CreateItem(Article.NewArticle(new Name("Loose item")));
 
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewMovimentEvent(EventArticle(), null, notAContainer, Qty(1), Instant));
+            () => ItemEvent.NewMovimentEvent(EventArticle(), null, notAContainer, Qty(1), Instant, Actor));
     }
 
     [Fact]

@@ -3,7 +3,7 @@
 using Fargo.Client.V1.Articles;
 using Fargo.Client.V1.AuditLogs;
 using Fargo.Client.V1.Identity;
-using Fargo.Client.V1.Item_Escaped;
+using Fargo.Client.V1.ItemEvents;
 using Fargo.Client.V1.Items;
 using Fargo.Client.V1.Metadata;
 using Fargo.Client.V1.Partitions;
@@ -40,10 +40,10 @@ namespace Fargo.Client.V1
         {
             get => new global::Fargo.Client.V1.Identity.IdentityRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The item property</summary>
-        public global::Fargo.Client.V1.Item_Escaped.Item_EscapedRequestBuilder Item
+        /// <summary>The itemEvents property</summary>
+        public global::Fargo.Client.V1.ItemEvents.ItemEventsRequestBuilder ItemEvents
         {
-            get => new global::Fargo.Client.V1.Item_Escaped.Item_EscapedRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Fargo.Client.V1.ItemEvents.ItemEventsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The items property</summary>
         public global::Fargo.Client.V1.Items.ItemsRequestBuilder Items

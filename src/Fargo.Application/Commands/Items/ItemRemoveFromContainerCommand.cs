@@ -41,6 +41,6 @@ public sealed class ItemRemoveFromContainerCommandHandler(
 
         item.RemoveFromContainers();
 
-        itemEventRepository.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid, timeProvider.GetUtcNow()));
+        itemEventRepository.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

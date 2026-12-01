@@ -3,6 +3,10 @@ using UnitsNet;
 
 namespace Fargo.Application.Dtos.Items;
 
+/// <param name="ActorGuid">
+/// The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no
+/// longer exists. It is the system actor for events no authenticated actor caused.
+/// </param>
 /// <param name="ItemGuid">
 /// <see langword="null"/> for an event-tracked article. For an item, it stays after the item is deleted.
 /// </param>
@@ -17,6 +21,7 @@ namespace Fargo.Application.Dtos.Items;
 public sealed record ItemEventDto(
     Guid Guid,
     Guid ArticleGuid,
+    Guid ActorGuid,
     ItemEventType EventType,
     DateTimeOffset OccurredAt,
     Guid? ItemGuid,
@@ -34,6 +39,7 @@ public static class ItemEventDtoMapping
         return new ItemEventDto(
             itemEvent.Guid,
             itemEvent.ArticleGuid,
+            itemEvent.ActorGuid,
             itemEvent.ItemEventType,
             itemEvent.OccurredAt,
             itemEvent.ItemGuid,

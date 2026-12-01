@@ -9,50 +9,50 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
-namespace Fargo.Client.V1.Item_Escaped.Events
+namespace Fargo.Client.V1.Articles.Item.ItemEvents
 {
     /// <summary>
-    /// Builds and executes requests for operations under \v1\item\events
+    /// Builds and executes requests for operations under \v1\articles\{articleBarcode-id}\item-events
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class EventsRequestBuilder : BaseRequestBuilder
+    public partial class ItemEventsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.Item_Escaped.Events.EventsRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.Articles.Item.ItemEvents.ItemEventsRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/item/events{?articleGuid*,eventType*,limit*,page*,periodEnd*,periodStart*,sort*}", pathParameters)
+        public ItemEventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleBarcode%2Did}/item-events{?actorGuid*,eventType*,limit*,page*,periodEnd*,periodStart*,sort*}", pathParameters)
         {
         }
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.Item_Escaped.Events.EventsRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.Articles.Item.ItemEvents.ItemEventsRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/item/events{?articleGuid*,eventType*,limit*,page*,periodEnd*,periodStart*,sort*}", rawUrl)
+        public ItemEventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleBarcode%2Did}/item-events{?actorGuid*,eventType*,limit*,page*,periodEnd*,periodStart*,sort*}", rawUrl)
         {
         }
         /// <summary>
-        /// Retrieves a paginated list of item events, optionally filtered by article, event type, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Requires the ReadItemEvents permission; only events whose article is accessible to the caller are returned.
+        /// Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission and access to the article.
         /// </summary>
         /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfItemEventDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Fargo.Client.Models.PagedResultOfItemEventDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Item_Escaped.Events.EventsRequestBuilder.EventsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfItemEventDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Articles.Item.ItemEvents.ItemEventsRequestBuilder.ItemEventsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Fargo.Client.Models.PagedResultOfItemEventDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Item_Escaped.Events.EventsRequestBuilder.EventsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfItemEventDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Articles.Item.ItemEvents.ItemEventsRequestBuilder.ItemEventsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfItemEventDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfItemEventDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock (optionally at a container). Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.
+        /// Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock (optionally at a container). Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.
         /// </summary>
         /// <returns>A <see cref="Guid"/></returns>
         /// <param name="body">The request body</param>
@@ -72,17 +72,17 @@ namespace Fargo.Client.V1.Item_Escaped.Events
             return await RequestAdapter.SendPrimitiveAsync<Guid?>(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieves a paginated list of item events, optionally filtered by article, event type, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Requires the ReadItemEvents permission; only events whose article is accessible to the caller are returned.
+        /// Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission and access to the article.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Fargo.Client.V1.Item_Escaped.Events.EventsRequestBuilder.EventsRequestBuilderGetQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Fargo.Client.V1.Articles.Item.ItemEvents.ItemEventsRequestBuilder.ItemEventsRequestBuilderGetQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Fargo.Client.V1.Item_Escaped.Events.EventsRequestBuilder.EventsRequestBuilderGetQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Fargo.Client.V1.Articles.Item.ItemEvents.ItemEventsRequestBuilder.ItemEventsRequestBuilderGetQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
@@ -91,7 +91,7 @@ namespace Fargo.Client.V1.Item_Escaped.Events
             return requestInfo;
         }
         /// <summary>
-        /// Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock (optionally at a container). Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.
+        /// Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock (optionally at a container). Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
@@ -115,21 +115,21 @@ namespace Fargo.Client.V1.Item_Escaped.Events
         /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.V1.Item_Escaped.Events.EventsRequestBuilder"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.V1.Articles.Item.ItemEvents.ItemEventsRequestBuilder"/></returns>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
-        public global::Fargo.Client.V1.Item_Escaped.Events.EventsRequestBuilder WithUrl(string rawUrl)
+        public global::Fargo.Client.V1.Articles.Item.ItemEvents.ItemEventsRequestBuilder WithUrl(string rawUrl)
         {
-            return new global::Fargo.Client.V1.Item_Escaped.Events.EventsRequestBuilder(rawUrl, RequestAdapter);
+            return new global::Fargo.Client.V1.Articles.Item.ItemEvents.ItemEventsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieves a paginated list of item events, optionally filtered by article, event type, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Requires the ReadItemEvents permission; only events whose article is accessible to the caller are returned.
+        /// Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission and access to the article.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class EventsRequestBuilderGetQueryParameters 
+        public partial class ItemEventsRequestBuilderGetQueryParameters 
         {
             #pragma warning disable CS1591
-            [QueryParameter("articleGuid")]
-            public Guid? ArticleGuid { get; set; }
+            [QueryParameter("actorGuid")]
+            public Guid? ActorGuid { get; set; }
             #pragma warning restore CS1591
             #pragma warning disable CS1591
             [QueryParameter("eventType")]
@@ -170,7 +170,7 @@ namespace Fargo.Client.V1.Item_Escaped.Events
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class EventsRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Fargo.Client.V1.Item_Escaped.Events.EventsRequestBuilder.EventsRequestBuilderGetQueryParameters>
+        public partial class ItemEventsRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Fargo.Client.V1.Articles.Item.ItemEvents.ItemEventsRequestBuilder.ItemEventsRequestBuilderGetQueryParameters>
         {
         }
         /// <summary>
@@ -178,7 +178,7 @@ namespace Fargo.Client.V1.Item_Escaped.Events
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class EventsRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class ItemEventsRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

@@ -61,8 +61,7 @@ public class ItemEventCreateCommandHandlerTests
         var article = ConfigureEventArticle();
         var container = ConfigureContainer();
 
-        var result = await CreateHandler().HandleAsync(new ItemEventCreateCommand(
-            new ItemEventCreateDto(ItemEventType.Moviment, article.Guid, Qty(50), ToItemContainerGuid: container.Guid)));
+        var result = await CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Moviment, Qty(50), ToItemContainerGuid: container.Guid)));
 
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
             e => e!.Guid == result
@@ -77,8 +76,7 @@ public class ItemEventCreateCommandHandlerTests
         var article = ConfigureEventArticle();
         var container = ConfigureContainer();
 
-        var result = await CreateHandler().HandleAsync(new ItemEventCreateCommand(
-            new ItemEventCreateDto(ItemEventType.Creation, article.Guid, Qty(120), ItemContainerGuid: container.Guid)));
+        var result = await CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Creation, Qty(120), ItemContainerGuid: container.Guid)));
 
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
             e => e!.Guid == result
@@ -92,8 +90,7 @@ public class ItemEventCreateCommandHandlerTests
     {
         var article = ConfigureEventArticle();
 
-        var result = await CreateHandler().HandleAsync(new ItemEventCreateCommand(
-            new ItemEventCreateDto(ItemEventType.Deletion, article.Guid, Qty(7))));
+        var result = await CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Deletion, Qty(7))));
 
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
             e => e!.Guid == result
@@ -112,8 +109,7 @@ public class ItemEventCreateCommandHandlerTests
             .Returns(Task.FromResult<Article?>(article));
 
         await Assert.ThrowsAsync<FargoCoreException>(
-            () => CreateHandler().HandleAsync(new ItemEventCreateCommand(
-                new ItemEventCreateDto(ItemEventType.Creation, article.Guid, Qty(1)))));
+            () => CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Creation, Qty(1)))));
 
         itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
@@ -125,8 +121,7 @@ public class ItemEventCreateCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, permissions: []);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
-            () => CreateHandler().HandleAsync(new ItemEventCreateCommand(
-                new ItemEventCreateDto(ItemEventType.Creation, Guid.NewGuid(), Qty(1)))));
+            () => CreateHandler().HandleAsync(new ItemEventCreateCommand(Guid.NewGuid(), new ItemEventCreateDto(ItemEventType.Creation, Qty(1)))));
     }
 
     [Fact]
@@ -138,8 +133,7 @@ public class ItemEventCreateCommandHandlerTests
             .Returns(Task.FromResult<Article?>(null));
 
         await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(
-            () => CreateHandler().HandleAsync(new ItemEventCreateCommand(
-                new ItemEventCreateDto(ItemEventType.Creation, missing, Qty(1)))));
+            () => CreateHandler().HandleAsync(new ItemEventCreateCommand(missing, new ItemEventCreateDto(ItemEventType.Creation, Qty(1)))));
     }
 
     [Fact]
@@ -151,8 +145,7 @@ public class ItemEventCreateCommandHandlerTests
             .Returns(Task.FromResult<Item?>(null));
 
         await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(
-            () => CreateHandler().HandleAsync(new ItemEventCreateCommand(
-                new ItemEventCreateDto(ItemEventType.Creation, article.Guid, Qty(1), ItemContainerGuid: missingContainer))));
+            () => CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Creation, Qty(1), ItemContainerGuid: missingContainer))));
     }
 
     [Fact]
@@ -161,8 +154,7 @@ public class ItemEventCreateCommandHandlerTests
         var article = ConfigureEventArticle();
         var container = ConfigureContainer();
 
-        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
-            new ItemEventCreateDto(ItemEventType.Creation, article.Guid, Qty(1), ItemContainerGuid: container.Guid)));
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Creation, Qty(1), ItemContainerGuid: container.Guid)));
 
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e!.OccurredAt == clock.GetUtcNow()));
     }
@@ -174,10 +166,21 @@ public class ItemEventCreateCommandHandlerTests
         var container = ConfigureContainer();
         var backdated = clock.GetUtcNow().AddDays(-3);
 
-        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
-            new ItemEventCreateDto(
-                ItemEventType.Creation, article.Guid, Qty(1), ItemContainerGuid: container.Guid, OccurredAt: backdated)));
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(article.Guid, new ItemEventCreateDto(ItemEventType.Creation, Qty(1), ItemContainerGuid: container.Guid, OccurredAt: backdated)));
 
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e!.OccurredAt == backdated));
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldRecordTheCallerAsTheActorOfTheEvent()
+    {
+        var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
+
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid,
+            new ItemEventCreateDto(ItemEventType.Creation, Qty(1), ItemContainerGuid: container.Guid)));
+
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e!.ActorGuid == currentActor.Guid));
     }
 }

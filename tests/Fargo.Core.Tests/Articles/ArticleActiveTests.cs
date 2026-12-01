@@ -12,6 +12,8 @@ public class ArticleActiveTests
 {
     private static readonly DateTimeOffset Instant = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
+    private static readonly Guid Actor = Guid.Parse("7a1c0000-0000-4000-8000-0000000000ac");
+
     private static Article Inactive(ArticleTrackingMode mode = ArticleTrackingMode.Entity)
     {
         var article = Article.NewArticle(new Name("Widget"), mode);
@@ -74,7 +76,7 @@ public class ArticleActiveTests
     [Fact]
     public void NewCreationEvent_WhenArticleInactive_ShouldThrow()
         => Assert.Throws<FargoCoreException>(() => ItemEvent.NewCreationEvent(
-            Inactive(ArticleTrackingMode.Event), null, Scalar.FromAmount(1), Instant));
+            Inactive(ArticleTrackingMode.Event), null, Scalar.FromAmount(1), Instant, Actor));
 
     [Fact]
     public void NewMovimentAndDeletionEvents_WhenArticleInactive_ShouldStillWork()
@@ -82,8 +84,8 @@ public class ArticleActiveTests
         var article = Inactive(ArticleTrackingMode.Event);
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Silo")));
 
-        Assert.NotNull(ItemEvent.NewMovimentEvent(article, null, container, Scalar.FromAmount(1), Instant));
-        Assert.NotNull(ItemEvent.NewDeletionEvent(article, container, Scalar.FromAmount(1), Instant));
+        Assert.NotNull(ItemEvent.NewMovimentEvent(article, null, container, Scalar.FromAmount(1), Instant, Actor));
+        Assert.NotNull(ItemEvent.NewDeletionEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
     }
 
     [Fact]

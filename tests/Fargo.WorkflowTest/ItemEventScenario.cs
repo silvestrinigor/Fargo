@@ -69,9 +69,8 @@ internal sealed class ItemEventScenario(
         Log.Step("Item events: recording creation + movement + deletion events");
 
         // A lifecycle Creation of 500 at A — must NOT affect computed inventory.
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(article, new ItemEventCreateDto
         {
-            ArticleGuid = article,
             EventType = EventCreation,
             Quantity = new Scalar { Double = 500 },
             ItemContainerGuid = containerA,
@@ -82,9 +81,8 @@ internal sealed class ItemEventScenario(
         await Task.Delay(1200, cancellationToken);
 
         // M1: receipt of 100 into A (from outside). total=100, A=100.
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(article, new ItemEventCreateDto
         {
-            ArticleGuid = article,
             EventType = EventMoviment,
             Quantity = new Scalar { Double = 100 },
             ToItemContainerGuid = containerA,
@@ -94,9 +92,8 @@ internal sealed class ItemEventScenario(
         await Task.Delay(1200, cancellationToken);
 
         // M2: transfer 40 from A to B. total unchanged (100), A=60, B=40.
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(article, new ItemEventCreateDto
         {
-            ArticleGuid = article,
             EventType = EventMoviment,
             Quantity = new Scalar { Double = 40 },
             FromItemContainerGuid = containerA,
@@ -104,18 +101,16 @@ internal sealed class ItemEventScenario(
         }, cancellationToken);
 
         // M3: dispatch 10 out of B (to outside). total=90, B=30.
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(article, new ItemEventCreateDto
         {
-            ArticleGuid = article,
             EventType = EventMoviment,
             Quantity = new Scalar { Double = 10 },
             FromItemContainerGuid = containerB,
         }, cancellationToken);
 
         // A lifecycle Deletion of 20 at A — must NOT affect computed inventory.
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(article, new ItemEventCreateDto
         {
-            ArticleGuid = article,
             EventType = EventDeletion,
             Quantity = new Scalar { Double = 20 },
             ItemContainerGuid = containerA,
@@ -178,7 +173,7 @@ internal sealed class ItemEventScenario(
         // All events for the article: 1 creation + 3 moviments + 1 deletion = 5.
         await _check.AllowedAsync("admin lists item events for the article", async () =>
         {
-            var page = await _admin.V1.Item.Events.GetAsync(cfg =>
+            var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = article;
                 cfg.QueryParameters.Page = 1;
@@ -191,7 +186,7 @@ internal sealed class ItemEventScenario(
         // Filter to movement events only: 3.
         await _check.AllowedAsync("admin lists movement events only", async () =>
         {
-            var page = await _admin.V1.Item.Events.GetAsync(cfg =>
+            var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = article;
                 cfg.QueryParameters.EventType = EventMoviment;
@@ -203,9 +198,9 @@ internal sealed class ItemEventScenario(
         });
     }
 
-    private async Task PostEventAsync(ItemEventCreateDto dto, CancellationToken cancellationToken)
+    private async Task PostEventAsync(Guid articleGuid, ItemEventCreateDto dto, CancellationToken cancellationToken)
     {
-        var guid = await _admin.V1.Item.Events.PostAsync(dto, cancellationToken: cancellationToken);
+        var guid = await _admin.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(dto, cancellationToken: cancellationToken);
 
         if (guid is null || guid == Guid.Empty)
         {

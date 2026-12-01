@@ -488,39 +488,34 @@ internal sealed class LargeTreeScenario(
         var cB = await CreateContainerItemAsync(eventArticle.PartitionGuid, "evt-B", cancellationToken);
 
         // Receipt +100 into A, transfer 40 A->B, dispatch 10 out of B.
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
         {
-            ArticleGuid = eventArticle.Guid,
             EventType = EventMoviment,
             Quantity = new Scalar { Double = 100 },
             ToItemContainerGuid = cA,
         }, cancellationToken);
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
         {
-            ArticleGuid = eventArticle.Guid,
             EventType = EventMoviment,
             Quantity = new Scalar { Double = 40 },
             FromItemContainerGuid = cA,
             ToItemContainerGuid = cB,
         }, cancellationToken);
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
         {
-            ArticleGuid = eventArticle.Guid,
             EventType = EventMoviment,
             Quantity = new Scalar { Double = 10 },
             FromItemContainerGuid = cB,
         }, cancellationToken);
         // Lifecycle events must not move the computed stock.
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
         {
-            ArticleGuid = eventArticle.Guid,
             EventType = EventCreation,
             Quantity = new Scalar { Double = 500 },
             ItemContainerGuid = cA,
         }, cancellationToken);
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
         {
-            ArticleGuid = eventArticle.Guid,
             EventType = EventDeletion,
             Quantity = new Scalar { Double = 20 },
             ItemContainerGuid = cA,
@@ -530,7 +525,7 @@ internal sealed class LargeTreeScenario(
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(90d, total?.TotalCount, "event-tracked article total = 90 (100 in − 10 out)");
 
-        var events = await _admin.V1.Item.Events.GetAsync(cfg =>
+        var events = await _admin.V1.ItemEvents.GetAsync(cfg =>
         {
             cfg.QueryParameters.ArticleGuid = eventArticle.Guid;
             cfg.QueryParameters.Page = 1;
@@ -940,9 +935,9 @@ internal sealed class LargeTreeScenario(
             ?? throw new InvalidOperationException($"Failed to create '{baseName}' container item.");
     }
 
-    private async Task PostEventAsync(ItemEventCreateDto dto, CancellationToken cancellationToken)
+    private async Task PostEventAsync(Guid articleGuid, ItemEventCreateDto dto, CancellationToken cancellationToken)
     {
-        var guid = await _admin.V1.Item.Events.PostAsync(dto, cancellationToken: cancellationToken);
+        var guid = await _admin.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(dto, cancellationToken: cancellationToken);
         if (guid is null || guid == Guid.Empty)
         {
             throw new InvalidOperationException("Item event creation returned no identifier.");

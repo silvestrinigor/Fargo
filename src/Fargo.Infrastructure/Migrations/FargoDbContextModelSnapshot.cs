@@ -659,6 +659,11 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("guid");
 
+                    b.Property<Guid>("ActorGuid")
+                        .HasColumnType("uuid")
+                        .HasDefaultValue(new Guid("00000000-0000-0000-0000-000000000005"))
+                        .HasColumnName("actor_guid");
+
                     b.Property<int>("EventType")
                         .HasColumnType("integer")
                         .HasColumnName("event_type");
@@ -674,6 +679,9 @@ namespace Fargo.Infrastructure.Migrations
 
                     b.HasIndex("OccurredAt")
                         .HasDatabaseName("ix_events_occurred_at");
+
+                    b.HasIndex("ActorGuid", "OccurredAt")
+                        .HasDatabaseName("ix_events_actor_guid_occurred_at");
 
                     b.ToTable("events", (string)null);
 
@@ -2612,7 +2620,7 @@ namespace Fargo.Infrastructure.Migrations
                     b.HasOne("Fargo.Core.Entities.Articles.Article", "Article")
                         .WithMany()
                         .HasForeignKey("ArticleGuid")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_item_events_articles_article_guid");
 

@@ -13,7 +13,7 @@ public sealed class ListItemEventsCommand : Command
 
             Item events record stock changes for event-tracked articles - for
             example a movement of a quantity between containers. Results can be
-            filtered by article, event type, and time period. Requires the
+            filtered by article, event type, actor, and time period. Requires the
             "read item events" permission; only events whose article you can
             access are returned.
 
@@ -25,6 +25,7 @@ public sealed class ListItemEventsCommand : Command
             Examples:
               fargo item event list
               fargo item event list --article 11111111-1111-1111-1111-111111111111
+              fargo item event list --actor 22222222-2222-2222-2222-222222222222
               fargo item event list --from 2026-01-01T00:00:00Z --to 2026-02-01T00:00:00Z
               fargo item event list --sort -occurredat
               fargo item event list --page 1 --limit 50
@@ -33,6 +34,11 @@ public sealed class ListItemEventsCommand : Command
         var articleOption = new Option<Guid?>("--article")
         {
             Description = "Only show events for this event-tracked article GUID."
+        };
+
+        var actorOption = new Option<Guid?>("--actor")
+        {
+            Description = "Only show events caused by this actor GUID. Events keep the actor GUID after the actor is deleted."
         };
 
         var typeOption = new Option<int?>("--type")
@@ -66,6 +72,7 @@ public sealed class ListItemEventsCommand : Command
         };
 
         Add(articleOption);        Add(typeOption);
+        Add(actorOption);
         Add(fromOption);
         Add(toOption);
         Add(pageOption);
@@ -76,6 +83,7 @@ public sealed class ListItemEventsCommand : Command
         {
             var article = parseResult.GetValue(articleOption);
             var type = parseResult.GetValue(typeOption);
+            var actor = parseResult.GetValue(actorOption);
             var from = parseResult.GetValue(fromOption);
             var to = parseResult.GetValue(toOption);
             var page = parseResult.GetValue(pageOption);
@@ -87,7 +95,7 @@ public sealed class ListItemEventsCommand : Command
                 limit,
                 fetch: async (p, l) =>
                 {
-                    var result = await client.V1.Item.Events.GetAsync(request =>
+                    var result = await client.V1.ItemEvents.GetAsync(request =>
                     {
                         request.QueryParameters.Page = p;
                         request.QueryParameters.Limit = l;
@@ -100,6 +108,11 @@ public sealed class ListItemEventsCommand : Command
                         if (article.HasValue)
                         {
                             request.QueryParameters.ArticleGuid = article.Value;
+                        }
+
+                        if (actor.HasValue)
+                        {
+                            request.QueryParameters.ActorGuid = actor.Value;
                         }
 
                         if (type.HasValue)
@@ -141,6 +154,7 @@ public sealed class ListItemEventsCommand : Command
         new TableWriter<ItemEventDto>()
             .Column("GUID", e => e.Guid?.ToString())
             .Column("ARTICLE", e => e.ArticleGuid?.ToString())
+            .Column("ACTOR", e => e.ActorGuid?.ToString())
             .Column("TYPE", e => EnumFormatting.Format<ItemEventType>(e.EventType))
             .Column("ITEM", e => e.ItemGuid?.ToString())
             .Column("QUANTITY", e => e.Quantity?.Double?.ToString())

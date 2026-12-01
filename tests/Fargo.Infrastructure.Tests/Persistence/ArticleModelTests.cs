@@ -1,4 +1,5 @@
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Events;
 using Fargo.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -40,5 +41,29 @@ public class ArticleModelTests
             .Single(c => c.Name == "ck_articles_unit_value_score");
 
         Assert.Contains("BETWEEN 1 AND 10", constraint.Sql);
+    }
+
+    [Fact]
+    public void ItemEvents_AreDeletedWithTheirArticle()
+    {
+        var foreignKey = RelationalModel().FindEntityType(typeof(ItemEvent))!
+            .GetForeignKeys()
+            .Single(fk => fk.PrincipalEntityType.ClrType == typeof(Article));
+
+        Assert.Equal(DeleteBehavior.Cascade, foreignKey.DeleteBehavior);
+    }
+
+    [Fact]
+    public void EventActors_AreNotForeignKeys()
+    {
+        var model = RelationalModel();
+
+        // The event stays when the actor is deleted, so nothing may reference the actor.
+        Assert.DoesNotContain(
+            model.FindEntityType(typeof(Event))!.GetForeignKeys(),
+            fk => fk.Properties.Any(p => p.Name == nameof(Event.ActorGuid)));
+        Assert.DoesNotContain(
+            model.FindEntityType(typeof(ItemEvent))!.GetForeignKeys(),
+            fk => fk.Properties.Any(p => p.Name == nameof(Event.ActorGuid)));
     }
 }

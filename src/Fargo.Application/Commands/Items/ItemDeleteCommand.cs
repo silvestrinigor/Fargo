@@ -40,10 +40,10 @@ public sealed class ItemDeleteCommandHandler(
 
         foreach (var containedItem in containedItems)
         {
-            itemEventRepository.Add(ItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, now));
+            itemEventRepository.Add(ItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, now, actor.Guid));
         }
 
-        itemEventRepository.Add(ItemEvent.NewItemDeletedEvent(item, now));
+        itemEventRepository.Add(ItemEvent.NewItemDeletedEvent(item, now, actor.Guid));
 
         itemRepository.Remove(item);
     }

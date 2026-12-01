@@ -16,6 +16,7 @@ public interface IItemEventQueryRepository
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Guid? articleGuid = null,
         ItemEventType? eventType = null,
+        Guid? actorGuid = null,
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
         Sort? sort = null,

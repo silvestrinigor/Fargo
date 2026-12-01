@@ -14,8 +14,6 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The articleGuid property</summary>
-        public Guid? ArticleGuid { get; set; }
         /// <summary>The eventType property</summary>
         public int? EventType { get; set; }
         /// <summary>`null` for a receipt from outside any container.</summary>
@@ -59,7 +57,6 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
                 { "eventType", n => { EventType = n.GetIntValue(); } },
                 { "fromItemContainerGuid", n => { FromItemContainerGuid = n.GetGuidValue(); } },
                 { "itemContainerGuid", n => { ItemContainerGuid = n.GetGuidValue(); } },
@@ -75,7 +72,6 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteGuidValue("articleGuid", ArticleGuid);
             writer.WriteIntValue("eventType", EventType);
             writer.WriteGuidValue("fromItemContainerGuid", FromItemContainerGuid);
             writer.WriteGuidValue("itemContainerGuid", ItemContainerGuid);

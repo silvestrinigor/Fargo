@@ -41,6 +41,7 @@ public class ItemEventsQueryHandlerTests
             Arg.Any<IReadOnlyCollection<Guid>?>(),
             Arg.Any<Guid?>(),
             Arg.Any<ItemEventType?>(),
+            Arg.Any<Guid?>(),
             Arg.Any<DateTimeOffset?>(),
             Arg.Any<DateTimeOffset?>(),
             Arg.Any<Sort?>(),
@@ -67,6 +68,7 @@ public class ItemEventsQueryHandlerTests
                 Arg.Any<IReadOnlyCollection<Guid>?>(),
                 Arg.Any<Guid?>(),
                 Arg.Any<ItemEventType?>(),
+                Arg.Any<Guid?>(),
                 Arg.Any<DateTimeOffset?>(),
                 Arg.Any<DateTimeOffset?>(),
                 Arg.Any<Sort?>(),
@@ -89,6 +91,7 @@ public class ItemEventsQueryHandlerTests
             Arg.Is<IReadOnlyCollection<Guid>?>(p => p != null && p.Contains(partition)),
             articleGuid,
             ItemEventType.Moviment,
+            Arg.Any<Guid?>(),
             periodStart,
             periodEnd,
             Arg.Any<Sort?>(),
@@ -121,6 +124,7 @@ public class ItemEventsQueryHandlerTests
                 Arg.Any<IReadOnlyCollection<Guid>?>(),
                 Arg.Any<Guid?>(),
                 Arg.Any<ItemEventType?>(),
+                Arg.Any<Guid?>(),
                 Arg.Any<DateTimeOffset?>(),
                 Arg.Any<DateTimeOffset?>(),
                 Arg.Any<Sort?>(),
@@ -134,9 +138,46 @@ public class ItemEventsQueryHandlerTests
             Arg.Any<IReadOnlyCollection<Guid>?>(),
             Arg.Any<Guid?>(),
             Arg.Any<ItemEventType?>(),
+            Arg.Any<Guid?>(),
             Arg.Any<DateTimeOffset?>(),
             Arg.Any<DateTimeOffset?>(),
             sort,
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenActorFilterProvided_ShouldForwardIt()
+    {
+        ActorTestFactory.ConfigureUserActor(
+            userRepository,
+            currentActor.Guid,
+            permissions: [ActionType.ReadItemEvents]);
+
+        var actorGuid = Guid.NewGuid();
+
+        itemEventQueryRepository.GetManyInfoAsync(
+                Arg.Any<Pagination>(),
+                Arg.Any<IReadOnlyCollection<Guid>?>(),
+                Arg.Any<Guid?>(),
+                Arg.Any<ItemEventType?>(),
+                Arg.Any<Guid?>(),
+                Arg.Any<DateTimeOffset?>(),
+                Arg.Any<DateTimeOffset?>(),
+                Arg.Any<Sort?>(),
+                Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(EmptyPage()));
+
+        await CreateHandler().HandleAsync(new ItemEventsQuery(new Pagination(), ActorGuid: actorGuid));
+
+        await itemEventQueryRepository.Received(1).GetManyInfoAsync(
+            Arg.Any<Pagination>(),
+            Arg.Any<IReadOnlyCollection<Guid>?>(),
+            Arg.Any<Guid?>(),
+            Arg.Any<ItemEventType?>(),
+            actorGuid,
+            Arg.Any<DateTimeOffset?>(),
+            Arg.Any<DateTimeOffset?>(),
+            Arg.Any<Sort?>(),
             Arg.Any<CancellationToken>());
     }
 }

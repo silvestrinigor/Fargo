@@ -15,11 +15,13 @@ public class ItemEventConfiguration : IEntityTypeConfiguration<ItemEvent>
         // Not a foreign key: the events of an item must outlive it.
         builder.HasIndex(x => x.ItemGuid);
 
+        // An item event belongs to its article: deleting the article deletes its events. The events of a deleted
+        // item stay, because ItemGuid is not a foreign key.
         builder
         .HasOne(x => x.Article)
         .WithMany()
         .HasForeignKey(x => x.ArticleGuid)
-        .OnDelete(DeleteBehavior.Restrict);
+        .OnDelete(DeleteBehavior.Cascade);
 
         builder
         .HasOne(x => x.FromItemContainer)

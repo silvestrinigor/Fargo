@@ -73,14 +73,13 @@ public sealed class MoveItemEventCommand : Command
             var dto = new ItemEventCreateDto
             {
                 EventType = (int)ItemEventType.Moviment,
-                ArticleGuid = article,
                 Quantity = new Scalar { Double = quantity },
                 FromItemContainerGuid = from,
                 ToItemContainerGuid = to,
                 OccurredAt = at
             };
 
-            var guid = await client.V1.Item.Events.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);
+            var guid = await client.V1.Articles[article!.Value.ToString()].ItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);
 
             StatusWriter.Success(
                 "Item movement event recorded.",

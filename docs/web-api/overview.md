@@ -34,7 +34,7 @@ The API is organized around these resource groups (shown at the current `v1`):
 | Identity | `/v1/identity` | Authentication: login, logout, token refresh, password change. |
 | Articles | `/v1/articles` | Product catalog definitions. |
 | Items | `/v1/items` | Physical instances of articles and their locations. |
-| Item events | `/v1/item/events` | Stock changes (movement, creation, deletion) for event-tracked articles. |
+| Item events | `/v1/articles/{articleGuid}/item-events`, `/v1/item-events` | Stock changes (movement, creation, deletion) for event-tracked articles. |
 | Partitions | `/v1/partitions` | The hierarchy used to scope and group data. |
 | Users | `/v1/users` | User accounts. |
 | User groups | `/v1/user-groups` | Collections of users that share permissions. |

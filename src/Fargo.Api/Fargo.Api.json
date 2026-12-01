@@ -795,13 +795,13 @@
         }
       }
     },
-    "/v1/item/events": {
+    "/v1/item-events": {
       "get": {
         "tags": [
           "ItemEvents"
         ],
-        "summary": "Gets multiple item events",
-        "description": "Retrieves a paginated list of item events, optionally filtered by article, event type, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Requires the ReadItemEvents permission; only events whose article is accessible to the caller are returned.",
+        "summary": "Gets item events across articles",
+        "description": "Retrieves a paginated list of item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission.",
         "operationId": "GetItemEvents",
         "parameters": [
           {
@@ -836,6 +836,104 @@
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/ItemEventType"
+            }
+          },
+          {
+            "name": "actorGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "periodStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "periodEnd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfItemEventDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/articles/{articleGuid}/item-events": {
+      "get": {
+        "tags": [
+          "ItemEvents"
+        ],
+        "summary": "Gets the item events of an article",
+        "description": "Retrieves a paginated list of the item events of one article, optionally filtered by event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. Requires the ReadItemEvents permission and access to the article.",
+        "operationId": "GetArticleItemEvents",
+        "parameters": [
+          {
+            "name": "articleGuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "default": 1000
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ItemEventType"
+            }
+          },
+          {
+            "name": "actorGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -879,10 +977,19 @@
         "tags": [
           "ItemEvents"
         ],
-        "summary": "Records an item event",
-        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock (optionally at a container). Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.",
+        "summary": "Records an item event of an article",
+        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock (optionally at a container). Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request.",
         "operationId": "CreateItemEvent",
         "parameters": [
+          {
+            "name": "articleGuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           {
             "name": "Idempotency-Key",
             "in": "header",
@@ -4201,17 +4308,12 @@
       "ItemEventCreateDto": {
         "required": [
           "eventType",
-          "articleGuid",
           "quantity"
         ],
         "type": "object",
         "properties": {
           "eventType": {
             "$ref": "#/components/schemas/ItemEventType"
-          },
-          "articleGuid": {
-            "type": "string",
-            "format": "uuid"
           },
           "quantity": {
             "$ref": "#/components/schemas/Scalar"
@@ -4254,6 +4356,7 @@
         "required": [
           "guid",
           "articleGuid",
+          "actorGuid",
           "eventType",
           "occurredAt",
           "itemGuid",
@@ -4271,6 +4374,11 @@
           },
           "articleGuid": {
             "type": "string",
+            "format": "uuid"
+          },
+          "actorGuid": {
+            "type": "string",
+            "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
             "format": "uuid"
           },
           "eventType": {

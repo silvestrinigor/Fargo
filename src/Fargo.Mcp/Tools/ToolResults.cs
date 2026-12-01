@@ -107,6 +107,7 @@ public static class ToolResults
     public static ItemEventSummary ToSummary(this ItemEventDto dto) => new(
         dto.Guid,
         dto.ArticleGuid,
+        dto.ActorGuid,
         dto.EventType,
         dto.OccurredAt,
         dto.ItemGuid,
@@ -194,6 +195,7 @@ public sealed record ItemMovimentSummary(
 public sealed record ItemEventSummary(
     Guid? Guid,
     Guid? ArticleGuid,
+    Guid? ActorGuid,
     int? EventType,
     DateTimeOffset? OccurredAt,
     Guid? ItemGuid,
