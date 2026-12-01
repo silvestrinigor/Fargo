@@ -18,7 +18,7 @@ public class ArticleEvent : Event
     /// For <see cref="ArticleEventType.Edited"/>, the names of the fields that changed (never their values).
     /// Empty for every other type.
     /// </summary>
-    public IReadOnlyList<string> ChangedFields { get; private init; } = [];
+    public string[] ChangedFields { get; private init; } = [];
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     // Required by EF Core.
@@ -40,7 +40,7 @@ public class ArticleEvent : Event
         Article = article;
 
         ArticleEventType = articleEventType;
-        ChangedFields = changedFields;
+        ChangedFields = [.. changedFields];
 
         OccurredAt = occurredAt;
         ActorGuid = actorGuid;

@@ -19,15 +19,7 @@ public class ArticleEventConfiguration : IEntityTypeConfiguration<ArticleEvent>
         .HasForeignKey(x => x.ArticleGuid)
         .OnDelete(DeleteBehavior.Cascade);
 
-        builder
-        .Property(x => x.ChangedFields)
-        .HasColumnType("text[]")
-        .HasConversion(
-            fields => fields.ToArray(),
-            fields => fields.ToList(),
-            new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<IReadOnlyList<string>>(
-                (a, b) => a!.SequenceEqual(b!),
-                fields => fields.Aggregate(0, (hash, field) => HashCode.Combine(hash, field)),
-                fields => fields.ToList()));
+        // A primitive collection: a text[] column in PostgreSQL.
+        builder.Property(x => x.ChangedFields).HasColumnType("text[]");
     }
 }
