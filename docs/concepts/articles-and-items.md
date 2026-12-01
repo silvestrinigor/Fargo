@@ -100,12 +100,29 @@ Because event-based stock is not unit-tracked, these are not tied to an item
 identity: a single creation or deletion carries a **quantity** and an optional
 **container**, so one event can cover many units at once.
 
-All item events are recorded the same way: a `POST` to **`/item/events`** whose
+All item events are recorded the same way: a `POST` to
+**`/articles/{articleGuid}/item-events`** whose
 `eventType` selects the kind (movement, creation, or deletion). There is no
 separate verb for deletion — it is just an event with `eventType = deletion`.
 Each call returns the identifier of the recorded event. (The CLI exposes this as
 `fargo item event create|delete|move`.) Creating or deleting an *entity-tracked*
 item is unrelated and still goes through `POST /items` / `DELETE /items/{guid}`.
+
+**Item events belong to their article.** They are listed per article at
+`GET /articles/{articleGuid}/item-events`, or across every article you can access
+at `GET /item-events` (both can be sorted and filtered by event type, actor, and
+time period). You can read an article's events only if you can access that
+article. Deleting an event-tracked article deletes its events, and deleting an
+entity-tracked article, which is only allowed once it has no items, deletes the
+events of its items. Deleting a single *item* does not delete its events: they
+stay as the item's history.
+
+**Every event records the actor that caused it.** The actor is stored as a plain
+GUID, not a link, so the event stays after the actor is deleted and the GUID may
+then name an actor that no longer exists. Events that no authenticated actor
+caused, such as those written by a background service, and events recorded
+before actors were tracked, carry the well-known system actor
+(`00000000-0000-0000-0000-000000000005`), which is not a user or service account.
 
 > Entity-tracked and event-tracked articles coexist in the same catalog and the
 > same containers. A container's inventory lists both kinds side by side.

@@ -44,6 +44,15 @@ deleted. The event type says what a missing side means: a creation has no origin
 a deletion has no destination. Indexed by `article_guid`, `item_guid`, `occurred_at`,
 and by article and time together to support point-in-time inventory.
 
+`item_events.article_guid` is a foreign key to the article with **cascade delete**:
+an event belongs to its article. Because `item_events` is the derived table of a
+table-per-type mapping, the cascade only reaches that table, so the trigger
+`tr_item_events_delete_base_row` deletes the matching `events` row. `item_guid`
+is not a foreign key, so deleting an item keeps its events. The base table also
+holds `actor_guid`, the actor that caused the event. It is not a foreign key
+either, so the event stays when the actor is deleted; rows that predate actor
+tracking have the system actor `00000000-0000-0000-0000-000000000005`.
+
 - Event-tracked articles have no per-unit item, so clients record their stock
   through the API and `item_guid` is `NULL`.
 - Entity-tracked articles get a row, written by the application in the same

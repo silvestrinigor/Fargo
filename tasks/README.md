@@ -41,11 +41,11 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 08 | audit-logs-command-based | audit_logs_command_based | Done. |
 | 09 | request-audit-metadata | new_request_audit_metadatas | Done. |
 | **Phase 3: event model** | | | |
-| 10 | events-entity-related | event_are_entity_related | Valid, but the rename needs a decision. |
-| 11 | article-deletion-removes-events | article_deletion_removes_all_item_events_... | Valid. Needs the cascade from plan 10. |
+| 10 | events-entity-related | event_are_entity_related | Done: `/articles/{guid}/item-events` and `/item-events`. |
+| 11 | article-deletion-removes-events | article_deletion_removes_all_item_events_... | Done. |
 | 12 | event-based-items-always-in-container | item_event_based_dont_exist_outiside_container | Valid. Breaks null-container events and supply orders. |
 | 13 | item-events-remove-container-fks | remove_item_events_from_to_container_relation | Valid. Do it after plan 12. |
-| 14 | actor-information-in-events | actor_information_in_events | Valid. |
+| 14 | actor-information-in-events | actor_information_in_events | Done. |
 | **Phase 4: entity events** | | | |
 | 15 | article-active-inactive | article_inactive_implementation | Done. |
 | 16 | events-framework-and-article-events | article_events | Valid. Defines the pattern for the next plan. |

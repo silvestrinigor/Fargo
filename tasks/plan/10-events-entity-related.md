@@ -12,12 +12,10 @@ Original: `event_are_entity_related.txt`. Verdict: valid. The rename needs your 
   partitions (`ItemEventsQueryHandler`). Entity-based access is already right.
 - Event base table `events` (TPT), `EventType` enum has only `Item = 0`.
 
-## Decision
+## Decision (done)
 
-Keep the type name `ItemEvent`. It records what happened to items. Rename only the route to `/item-events`, which
-matches `/article-events`, `/user-events` of plan 16 and 17. Renaming to "article item events" makes the
-entity-tracked case (events about one item) read wrong. If you still want the task's name, the work is mechanical:
-rename the class, table, DTOs, route, CLI group and docs.
+Keep the type name `ItemEvent`. The events of one article are at `GET|POST /articles/{articleGuid}/item-events`, and
+`GET /item-events` lists across every article the caller can access. The old `/item/events` route was removed.
 
 ## Plan
 
