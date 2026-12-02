@@ -2,6 +2,7 @@ using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Items;
+using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
@@ -28,6 +29,11 @@ public sealed class ItemCreateCommandHandler(
     TimeProvider timeProvider
 ) : ICommandHandler<ItemCreateCommand, Guid>
 {
+    /// <summary>
+    /// How far ahead of the server clock a production date may be.
+    /// </summary>
+    public static readonly TimeSpan ProducedAtTolerance = TimeSpan.FromMinutes(5);
+
     public async Task<Guid> HandleAsync(ItemCreateCommand command, CancellationToken cancellationToken = default)
     {
         var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
@@ -42,7 +48,26 @@ public sealed class ItemCreateCommandHandler(
 
         // Event-tracked articles do not materialize item rows; their stock is
         // recorded through item events instead (see the item events resource).
-        var item = Item.CreateItem(article);
+        var now = timeProvider.GetUtcNow();
+
+        if (command.Create is { ProducedNow: true, ProducedAt: not null })
+        {
+            throw new FargoApplicationException(
+                "Give either producedAt or producedNow, not both: producedNow means the unit was produced when the item is created.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        var producedAtOfItem = command.Create.ProducedNow ? now : command.Create.ProducedAt;
+
+        // A unit cannot have been produced later than now. A little room covers clocks that disagree.
+        if (producedAtOfItem is { } producedAt && producedAt > now + ProducedAtTolerance)
+        {
+            throw new FargoApplicationException(
+                $"The production date {producedAt:O} is in the future.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        var item = Item.CreateItem(article, producedAtOfItem);
 
         if (command.Create.ParentItemContainerGuid is { } parentItemContainerGuid)
         {
@@ -89,7 +114,7 @@ public sealed class ItemCreateCommandHandler(
         }
 
         itemRepository.Add(item);
-        itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item, timeProvider.GetUtcNow(), actor.Guid));
+        itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item, now, actor.Guid));
 
         return item.Guid;
     }

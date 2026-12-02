@@ -2233,6 +2233,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)6,
                             Name = "Found"
+                        },
+                        new
+                        {
+                            Id = (short)7,
+                            Name = "Expired"
                         });
                 });
 
@@ -2774,6 +2779,14 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("article_guid");
 
+                    b.Property<DateTimeOffset?>("ExpiredNotifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expired_notified_at");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
                     b.Property<bool>("IsFixed")
                         .HasColumnType("boolean")
                         .HasColumnName("is_fixed");
@@ -2785,6 +2798,10 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<Guid?>("ParentItemContainerGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("parent_item_container_guid");
+
+                    b.Property<DateTimeOffset?>("ProducedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("produced_at");
 
                     b.Property<short>("Status")
                         .ValueGeneratedOnAdd()
@@ -2800,6 +2817,10 @@ namespace Fargo.Infrastructure.Migrations
 
                     b.HasIndex("ArticleGuid")
                         .HasDatabaseName("ix_items_article_guid");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_items_expires_at")
+                        .HasFilter("expires_at IS NOT NULL");
 
                     b.HasIndex("ParentItemContainerGuid")
                         .HasDatabaseName("ix_items_parent_item_container_guid");
@@ -3048,6 +3069,10 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<Guid?>("ItemGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("item_guid");
+
+                    b.Property<DateTimeOffset?>("ProducedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("produced_at");
 
                     b.Property<double>("Quantity")
                         .HasColumnType("double precision")

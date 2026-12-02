@@ -32,16 +32,25 @@ Commands:
                                   fargo item list --page 1 --limit 50
                                   fargo item list --partitions 00000000-0000-0000-0000-000000000001
                                   fargo item list --status 2
+                                  fargo item list --expires-before 2026-04-01T00:00:00Z --sort expiresat
   get <guid>                    Show the full details of a single item.
   
                                 Examples:
                                   fargo item get 22222222-2222-2222-2222-222222222222
   create                        Create a new item (an instance of an article).
   
+                                --produced-at gives the date the unit was produced, which is not the time it is
+                                created here: the shelf life of its article counts from it. Without it the
+                                item does not expire, and it cannot be given afterwards. It cannot be in the
+                                future. --produced-now says the unit was produced when the item is created, and
+                                uses the instant of the creation; it cannot be combined with --produced-at.
+  
                                 Examples:
                                   fargo item create --article 11111111-1111-1111-1111-111111111111
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222 --enforce-max-mass
+                                  fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-at 2026-03-01T00:00:00Z
+                                  fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-now
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --idempotency-key 3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091
   set-partitions <guid>         Change the partitions of an item.
   
@@ -171,22 +180,24 @@ Description:
     fargo item list --page 1 --limit 50
     fargo item list --partitions 00000000-0000-0000-0000-000000000001
     fargo item list --status 2
+    fargo item list --expires-before 2026-04-01T00:00:00Z --sort expiresat
 
 Usage:
   fargo item list [options]
 
 Options:
-  --page <page>              Page number to retrieve (starts at 1). Disables interactive paging.
-  --limit <limit>            Maximum number of items per page. Disables interactive paging.
-  --partitions <partitions>  Only show items under these partition GUIDs (space-separated).
-  --sort <sort>              Sort field, optionally prefixed with '-' for descending (e.g. -name). Fields: guid, article, parentcontainer, isfixed.
-  --search <search>          Case-insensitive text to match against the article barcode of the item.
-  --status <status>          Only show items with this status id: 1 active, 2 lost. A lost item is in no container.
-  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help             Show help and usage information
-  --server <server>          The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --page <page>                      Page number to retrieve (starts at 1). Disables interactive paging.
+  --limit <limit>                    Maximum number of items per page. Disables interactive paging.
+  --partitions <partitions>          Only show items under these partition GUIDs (space-separated).
+  --sort <sort>                      Sort field, optionally prefixed with '-' for descending (e.g. -name). Fields: guid, article, parentcontainer, isfixed, expiresat.
+  --search <search>                  Case-insensitive text to match against the article barcode of the item.
+  --status <status>                  Only show items with this status id: 1 active, 2 lost. A lost item is in no container.
+  --expires-before <expires-before>  Only show items that expire at or before this instant (ISO 8601 UTC). Use the current time for the items that already expired. An item without a production date, or whose article has no shelf life, never expires.
+  --username <username>              Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>              Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help                     Show help and usage information
+  --server <server>                  The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose                      Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -220,10 +231,18 @@ Options:
 Description:
   Create a new item (an instance of an article).
   
+  --produced-at gives the date the unit was produced, which is not the time it is
+  created here: the shelf life of its article counts from it. Without it the
+  item does not expire, and it cannot be given afterwards. It cannot be in the
+  future. --produced-now says the unit was produced when the item is created, and
+  uses the instant of the creation; it cannot be combined with --produced-at.
+  
   Examples:
     fargo item create --article 11111111-1111-1111-1111-111111111111
     fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222
     fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222 --enforce-max-mass
+    fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-at 2026-03-01T00:00:00Z
+    fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-now
     fargo item create --article 11111111-1111-1111-1111-111111111111 --idempotency-key 3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091
 
 Usage:
@@ -231,6 +250,8 @@ Usage:
 
 Options:
   --article <article>                  GUID of the article this item is an instance of.
+  --produced-at <produced-at>          When the unit was produced (ISO 8601 UTC, e.g. 2026-03-01T00:00:00Z). The shelf life of the article counts from it. Optional; it cannot be in the future.
+  --produced-now                       The unit was produced when the item is created: its production date is the instant of the creation. Off by default. Cannot be combined with --produced-at.
   --container <container>              GUID of the parent container item.
   --partitions <partitions>            Partition GUIDs to associate (space-separated).
   --enforce-max-mass                   Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.

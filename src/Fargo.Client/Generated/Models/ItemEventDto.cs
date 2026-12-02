@@ -36,6 +36,8 @@ namespace Fargo.Client.Models
         public Guid? ItemGuid { get; set; }
         /// <summary>The occurredAt property</summary>
         public DateTimeOffset? OccurredAt { get; set; }
+        /// <summary>For the creation of an item, the production date given with it, if any.</summary>
+        public DateTimeOffset? ProducedAt { get; set; }
         /// <summary>The quantity property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -79,6 +81,7 @@ namespace Fargo.Client.Models
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "itemGuid", n => { ItemGuid = n.GetGuidValue(); } },
                 { "occurredAt", n => { OccurredAt = n.GetDateTimeOffsetValue(); } },
+                { "producedAt", n => { ProducedAt = n.GetDateTimeOffsetValue(); } },
                 { "quantity", n => { Quantity = n.GetObjectValue<global::Fargo.Client.Models.Scalar>(global::Fargo.Client.Models.Scalar.CreateFromDiscriminatorValue); } },
                 { "toItemContainerGuid", n => { ToItemContainerGuid = n.GetGuidValue(); } },
             };
@@ -98,6 +101,7 @@ namespace Fargo.Client.Models
             writer.WriteGuidValue("guid", Guid);
             writer.WriteGuidValue("itemGuid", ItemGuid);
             writer.WriteDateTimeOffsetValue("occurredAt", OccurredAt);
+            writer.WriteDateTimeOffsetValue("producedAt", ProducedAt);
             writer.WriteObjectValue<global::Fargo.Client.Models.Scalar>("quantity", Quantity);
             writer.WriteGuidValue("toItemContainerGuid", ToItemContainerGuid);
             writer.WriteAdditionalData(AdditionalData);

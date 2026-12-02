@@ -60,6 +60,12 @@ public class ItemEvent : Event
     /// </summary>
     public Guid? ToItemContainerGuid { get; private init; }
 
+    /// <summary>
+    /// For the creation of an item, the production date given with it. <see langword="null"/> when none was given, and for
+    /// every other event.
+    /// </summary>
+    public DateTimeOffset? ProducedAt { get; private init; }
+
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     // Required by EF Core.
     private ItemEvent() { }
@@ -119,11 +125,14 @@ public class ItemEvent : Event
         Guid? fromContainerGuid,
         Guid? toContainerGuid,
         DateTimeOffset occurredAt,
-        Guid actorGuid)
+        Guid actorGuid,
+        DateTimeOffset? producedAt = null)
     {
         EventType = EventType.Item;
 
         ArticleGuid = articleGuid;
+
+        ProducedAt = producedAt;
 
         ItemEventType = eventType;
 
@@ -313,7 +322,8 @@ public class ItemEvent : Event
             fromContainerGuid: null,
             toContainerGuid: item.ParentItemContainerGuid,
             occurredAt,
-            actorGuid);
+            actorGuid,
+            item.ProducedAt);
     }
 
     /// <summary>
@@ -336,6 +346,28 @@ public class ItemEvent : Event
             toContainerGuid: item.ParentItemContainerGuid,
             occurredAt,
             actorGuid);
+    }
+
+    /// <summary>
+    /// Records that <paramref name="item"/> reached the end of its shelf life. It has no origin and no destination: the item
+    /// stays where it is.
+    /// </summary>
+    /// <remarks>
+    /// Caused by the system actor, because the maintenance service finds the expired items.
+    /// </remarks>
+    public static ItemEvent NewItemExpiredEvent(Item item, DateTimeOffset occurredAt)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return new ItemEvent(
+            item.Guid,
+            item.ArticleGuid,
+            ItemEventType.Expired,
+            Scalar.FromAmount(1),
+            fromContainerGuid: null,
+            toContainerGuid: null,
+            occurredAt,
+            FargoCoreWellKnowGuids.SystemActorGuid);
     }
 
     /// <summary>

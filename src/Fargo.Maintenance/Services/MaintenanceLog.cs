@@ -51,4 +51,14 @@ internal static partial class MaintenanceLog
         Level = LogLevel.Information,
         Message = "Reconciled the figures of {Count} containers.")]
     public static partial void ContainerMetricsReconciled(this ILogger logger, int count);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Recording the expired items failed; trying again at the next interval.")]
+    public static partial void ShelfLifeFailed(this ILogger logger, Exception exception);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Recorded the expiry of {Count} items.")]
+    public static partial void ItemsExpired(this ILogger logger, int count);
 }

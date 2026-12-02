@@ -30,6 +30,10 @@ namespace Fargo.Client.Models
 #else
         public List<Guid?> PartitionsToAdd { get; set; }
 #endif
+        /// <summary>When the unit was produced, if it is known; the shelf life of its article counts from it. It is not the time the itemis created in the system, and it cannot be changed afterwards. Without it the item does not expire. It cannot be inthe future.</summary>
+        public DateTimeOffset? ProducedAt { get; set; }
+        /// <summary>Says the unit was produced when the item is created: the production date is the instant of the creation, taken fromthe server clock, the same as the time of the creation event. Off by default. It cannot be combined withProducedAt, which gives another date.</summary>
+        public bool? ProducedNow { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemCreateDto"/> and sets the default values.
         /// </summary>
@@ -38,6 +42,7 @@ namespace Fargo.Client.Models
             AdditionalData = new Dictionary<string, object>();
             EnforceMaxArea = false;
             EnforceMaxMass = false;
+            ProducedNow = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -62,6 +67,8 @@ namespace Fargo.Client.Models
                 { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
                 { "parentItemContainerGuid", n => { ParentItemContainerGuid = n.GetGuidValue(); } },
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
+                { "producedAt", n => { ProducedAt = n.GetDateTimeOffsetValue(); } },
+                { "producedNow", n => { ProducedNow = n.GetBoolValue(); } },
             };
         }
         /// <summary>
@@ -76,6 +83,8 @@ namespace Fargo.Client.Models
             writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
             writer.WriteGuidValue("parentItemContainerGuid", ParentItemContainerGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);
+            writer.WriteDateTimeOffsetValue("producedAt", ProducedAt);
+            writer.WriteBoolValue("producedNow", ProducedNow);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

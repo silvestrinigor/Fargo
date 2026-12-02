@@ -256,6 +256,7 @@ public enum ItemEventType
     OpeningBalance = 4,
     Lost = 5,
     Found = 6,
+    Expired = 7,
 }
 
 /// <summary>

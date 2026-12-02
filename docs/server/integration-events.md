@@ -46,7 +46,7 @@ flowchart LR
 | Change in the save | Event type |
 | --- | --- |
 | A stored event is added | ``<entity>.<type>`` in kebab case, for example ``article.created``, ``article.partitions-changed``, ``user.password-reset``, ``user-group.parent-changed``, ``service-account.secret-rotated``, ``partition.edited``, ``container.capacity-changed`` |
-| An item event is added | ``item.created``, ``item.moved``, ``item.deleted``, ``item.lost`` or ``item.found`` |
+| An item event is added | ``item.created``, ``item.moved``, ``item.deleted``, ``item.lost``, ``item.found`` or ``item.expired`` |
 | An article, user, service account, user group or partition is deleted | ``<entity>.deleted`` |
 
 The event types of each entity are the stored event types, listed in the
@@ -105,7 +105,7 @@ Messages have schema version **3**, the same format for every entity:
 | ``entityType`` | ``article``, ``item``, ``user``, ``user-group``, ``service-account``, ``partition`` or ``container``. |
 | ``entityGuid`` | The entity that changed. Read its current state through the API; a deleted entity has none. |
 | ``partitionGuids`` | Every partition the entity belonged to **before or after** the change. |
-| ``data`` | Details, or ``null``. An edit has ``changedFields`` (names only, never values). An item event has ``articleGuid``, ``itemGuid``, ``quantity``, ``fromItemContainerGuid`` and ``toItemContainerGuid``. A container event has ``previousBand`` and ``newBand`` (the names of the capacity bands, for example ``Half`` and ``High``), and ``usedMass`` and ``maxMass``, each with a ``value`` and a ``unit`` (``kg``, ``g`` and so on). |
+| ``data`` | Details, or ``null``. An edit has ``changedFields`` (names only, never values). An item event has ``articleGuid``, ``itemGuid``, ``quantity``, ``fromItemContainerGuid`` and ``toItemContainerGuid``, and the creation of an item that was given a production date also has ``producedAt``. A container event has ``previousBand`` and ``newBand`` (the names of the capacity bands, for example ``Half`` and ``High``), and ``usedMass`` and ``maxMass``, each with a ``value`` and a ``unit`` (``kg``, ``g`` and so on). |
 
 An item event of an **event-tracked** article has no item, so its ``entityType`` is
 ``article`` and its ``entityGuid`` is the article; ``data.itemGuid`` is ``null``. An

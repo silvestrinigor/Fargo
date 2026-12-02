@@ -98,14 +98,7 @@ internal static class IntegrationEventDetector
             e.ItemGuid is null ? IntegrationEntityTypes.Article : IntegrationEntityTypes.Item,
             e.ItemGuid ?? e.ArticleGuid,
             PartitionOwnerKind.Article, e.ArticleGuid,
-            new JsonObject
-            {
-                ["articleGuid"] = e.ArticleGuid,
-                ["itemGuid"] = e.ItemGuid,
-                ["quantity"] = e.Quantity.Value,
-                ["fromItemContainerGuid"] = e.FromItemContainerGuid,
-                ["toItemContainerGuid"] = e.ToItemContainerGuid,
-            }),
+            ItemData(e)),
 
         UserEvent e => Stored(
             e, IntegrationEventTypes.For(IntegrationEntityTypes.User, e.UserEventType),
@@ -180,6 +173,26 @@ internal static class IntegrationEventDetector
         ItemEventType.Deletion => IntegrationEventTypes.ItemDeleted,
         _ => IntegrationEventTypes.For(IntegrationEntityTypes.Item, type),
     };
+
+    private static JsonObject ItemData(ItemEvent e)
+    {
+        var data = new JsonObject
+        {
+            ["articleGuid"] = e.ArticleGuid,
+            ["itemGuid"] = e.ItemGuid,
+            ["quantity"] = e.Quantity.Value,
+            ["fromItemContainerGuid"] = e.FromItemContainerGuid,
+            ["toItemContainerGuid"] = e.ToItemContainerGuid,
+        };
+
+        // Only the creation of an item that has a production date carries it.
+        if (e.ProducedAt is { } producedAt)
+        {
+            data["producedAt"] = producedAt;
+        }
+
+        return data;
+    }
 
     private static JsonObject MassData(UnitsNet.Mass mass)
         => new() { ["value"] = mass.Value, ["unit"] = MeasurementUnits.Of(mass.Unit).Abbreviation };

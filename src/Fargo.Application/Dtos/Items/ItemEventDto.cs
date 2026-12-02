@@ -22,6 +22,7 @@ namespace Fargo.Application.Dtos.Items;
 /// For an <see cref="ItemEventType.OpeningBalance"/>, why it exists: the compaction that replaced the older stock events
 /// of the article with it. <see langword="null"/> for every other type.
 /// </param>
+/// <param name="ProducedAt">For the creation of an item, the production date given with it, if any.</param>
 public sealed record ItemEventDto(
     Guid Guid,
     Guid ArticleGuid,
@@ -32,7 +33,8 @@ public sealed record ItemEventDto(
     Scalar Quantity,
     Guid? FromItemContainerGuid,
     Guid? ToItemContainerGuid,
-    ItemEventCompactionDto? Compaction = null
+    ItemEventCompactionDto? Compaction = null,
+    DateTimeOffset? ProducedAt = null
 );
 
 /// <param name="CompactedThrough">
@@ -63,7 +65,8 @@ public static class ItemEventDtoMapping
             itemEvent.Quantity,
             itemEvent.FromItemContainerGuid,
             itemEvent.ToItemContainerGuid,
-            itemEvent.ItemEventType == ItemEventType.OpeningBalance ? compaction : null);
+            itemEvent.ItemEventType == ItemEventType.OpeningBalance ? compaction : null,
+            itemEvent.ProducedAt);
     }
 
     public static ItemEventCompactionDto ToDto(this ItemEventCompaction compaction)
