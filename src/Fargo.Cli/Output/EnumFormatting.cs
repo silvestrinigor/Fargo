@@ -40,6 +40,7 @@ public enum AuditLogType
     ItemRemoveFromContainer = 204,
     ItemDelete = 205,
     ItemEventCreate = 206,
+    ItemSetLost = 207,
     PartitionCreate = 301,
     PartitionUpdate = 302,
     PartitionSetParent = 303,
@@ -241,6 +242,7 @@ public enum ActionType
     ReadSettings = 57,
     EditSettings = 58,
     ReadContainerEvents = 59,
+    MarkItemLost = 60,
 }
 
 /// <summary>
@@ -252,6 +254,17 @@ public enum ItemEventType
     Creation = 2,
     Deletion = 3,
     OpeningBalance = 4,
+    Lost = 5,
+    Found = 6,
+}
+
+/// <summary>
+/// Mirrors the server's ItemStatus enum.
+/// </summary>
+public enum ItemStatus
+{
+    Active = 1,
+    Lost = 2,
 }
 
 /// <summary>

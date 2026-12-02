@@ -675,7 +675,7 @@
           "Items"
         ],
         "summary": "Gets multiple items",
-        "description": "Retrieves a paginated list of items, including the total number of matching entries.",
+        "description": "Retrieves a paginated list of items, including the total number of matching entries. Filter by status to list the lost items (a lost item is in no container; its lostFromContainerGuid says where it was).",
         "operationId": "GetItems",
         "parameters": [
           {
@@ -725,6 +725,13 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ItemStatus"
             }
           }
         ],
@@ -816,6 +823,45 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PartitionMembershipsChangeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/v1/items/{itemGuid}/lost": {
+      "put": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Marks an item lost or found",
+        "description": "Marks the item lost (isLost true) or found (isLost false). A lost item leaves its container, which it remembers, so it is in no inventory and takes no capacity; it cannot be moved or placed in a container until it is found, and nothing can be placed inside a lost container. What is inside a lost container stays inside it. A fixed item cannot be marked lost. Finding an item puts it in parentItemContainerGuid when given, otherwise back in the container it was lost from, or leaves it loose when that container no longer exists or is lost. A placement is checked like a move: cycles, the allow-list, and, with enforceMaxMass and enforceMaxArea, the capacity of the container (see the location endpoint). Asking for the state the item already has does nothing. Each change records a lost or found item event. Requires the MarkItemLost permission. Lost event-tracked stock is recorded as item events of the lost and found types instead.",
+        "operationId": "SetItemLost",
+        "parameters": [
+          {
+            "name": "itemGuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemSetLostDto"
               }
             }
           },
@@ -1014,7 +1060,7 @@
           "ItemEvents"
         ],
         "summary": "Records an item event of an article",
-        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).",
+        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container, or stock that was lost (it leaves the container, like a deletion) or found (it enters one, like a creation); the lost and found types need the MarkItemLost permission instead of CreateItem. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).",
         "operationId": "CreateItemEvent",
         "parameters": [
           {
@@ -5507,6 +5553,18 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "status": {
+            "description": "A lost item is in no container and cannot be moved until it is found.",
+            "$ref": "#/components/schemas/ItemStatus"
+          },
+          "lostFromContainerGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The container a lost item was in, where finding it puts it back. `null` when the item is not lost or\r\nwas loose. The container may have been deleted since.",
+            "format": "uuid"
           }
         }
       },
@@ -5720,6 +5778,40 @@
             "default": false
           }
         }
+      },
+      "ItemSetLostDto": {
+        "required": [
+          "isLost"
+        ],
+        "type": "object",
+        "properties": {
+          "isLost": {
+            "type": "boolean",
+            "description": "`true` to mark the item lost, `false` to mark it found. Asking for the state the item\r\n        already has does nothing."
+          },
+          "parentItemContainerGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only when marking found: the container to put the item in. Without it the item goes back to the container it was lost\r\nfrom, or stays loose when that container is gone or is itself lost.",
+            "format": "uuid"
+          },
+          "enforceMaxMass": {
+            "type": "boolean",
+            "description": "Only when marking found into a container: reject the request when the container would exceed its maximum mass. Off by\r\ndefault.",
+            "default": false
+          },
+          "enforceMaxArea": {
+            "type": "boolean",
+            "description": "Only when marking found into a container: reject the request when the container would exceed its maximum area. Off by\r\ndefault.",
+            "default": false
+          }
+        }
+      },
+      "ItemStatus": {
+        "type": "integer",
+        "default": 1
       },
       "LastName": {
         "maxLength": 100,

@@ -46,7 +46,7 @@ flowchart LR
 | Change in the save | Event type |
 | --- | --- |
 | A stored event is added | ``<entity>.<type>`` in kebab case, for example ``article.created``, ``article.partitions-changed``, ``user.password-reset``, ``user-group.parent-changed``, ``service-account.secret-rotated``, ``partition.edited``, ``container.capacity-changed`` |
-| An item event is added | ``item.created``, ``item.moved`` or ``item.deleted`` |
+| An item event is added | ``item.created``, ``item.moved``, ``item.deleted``, ``item.lost`` or ``item.found`` |
 | An article, user, service account, user group or partition is deleted | ``<entity>.deleted`` |
 
 The event types of each entity are the stored event types, listed in the

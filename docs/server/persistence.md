@@ -76,6 +76,7 @@ means and rejects numbers that are not members of the enum.
 | `entity_types` | `EntityType` | `entities.entity_type` |
 | `event_types` | `EventType` | `events.event_type` |
 | `item_event_types` | `ItemEventType` | `item_events.item_event_type` |
+| `item_status_types` | `ItemStatus` | `items.status` |
 | `actor_types` | `ActorType` | `actors.actor_type` |
 | `article_types` | `ArticleType` | `articles.article_type` |
 | `article_tracking_modes` | `ArticleTrackingMode` | `articles.tracking_mode` |

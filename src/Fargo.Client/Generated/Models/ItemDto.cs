@@ -20,6 +20,8 @@ namespace Fargo.Client.Models
         public Guid? Guid { get; set; }
         /// <summary>The isFixed property</summary>
         public bool? IsFixed { get; set; }
+        /// <summary>The container a lost item was in, where finding it puts it back. `null` when the item is not lost orwas loose. The container may have been deleted since.</summary>
+        public Guid? LostFromContainerGuid { get; set; }
         /// <summary>The parentContainerGuid property</summary>
         public Guid? ParentContainerGuid { get; set; }
         /// <summary>The partitions property</summary>
@@ -30,12 +32,15 @@ namespace Fargo.Client.Models
 #else
         public List<Guid?> Partitions { get; set; }
 #endif
+        /// <summary>A lost item is in no container and cannot be moved until it is found.</summary>
+        public int? Status { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemDto"/> and sets the default values.
         /// </summary>
         public ItemDto()
         {
             AdditionalData = new Dictionary<string, object>();
+            Status = 1;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -58,8 +63,10 @@ namespace Fargo.Client.Models
                 { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "isFixed", n => { IsFixed = n.GetBoolValue(); } },
+                { "lostFromContainerGuid", n => { LostFromContainerGuid = n.GetGuidValue(); } },
                 { "parentContainerGuid", n => { ParentContainerGuid = n.GetGuidValue(); } },
                 { "partitions", n => { Partitions = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
+                { "status", n => { Status = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -72,8 +79,10 @@ namespace Fargo.Client.Models
             writer.WriteGuidValue("articleGuid", ArticleGuid);
             writer.WriteGuidValue("guid", Guid);
             writer.WriteBoolValue("isFixed", IsFixed);
+            writer.WriteGuidValue("lostFromContainerGuid", LostFromContainerGuid);
             writer.WriteGuidValue("parentContainerGuid", ParentContainerGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitions", Partitions);
+            writer.WriteIntValue("status", Status);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

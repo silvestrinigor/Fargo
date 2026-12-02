@@ -64,3 +64,16 @@ containers make their contents lost, lost items are ignored by inventory and cap
 ## Depends on
 
 Plans 12, 13 (event shape), 24 (capacity on found), 20 (outbox). Blocks plan 30 (the example message is `ItemLost`).
+
+## Outcome
+
+Done, with a different model from the one above, chosen after reviewing it:
+
+- **A lost item is detached, not kept in its parent.** `Item.MarkLost` clears the parent and stores it in `LostFromContainerGuid` (not a foreign key: the container can be deleted). Every query that reads containers (inventory, capacity, the allow-list count, the descendants) is then right without knowing about the status, and the containment history already records the removal, so the inventory at an earlier instant needs no change. The plan's `ignoreLostItems` parameter is therefore dropped: a lost item is in no container.
+- **No cascade.** What is inside a lost container stays inside it; only the container leaves its parent. That removes the bulk update, the large-container limit and the question of what found restores. Finding puts back the item itself, with its contents.
+- **Found** goes into `parentItemContainerGuid`, or the container it was lost from, or stays loose when that one is gone or lost. The placement runs the move checks (cycles, allow-list, and `enforceMaxMass` / `enforceMaxArea`).
+- **Events.** `ItemEventType.Lost = 5` and `Found = 6` (4 was taken by the opening balance, so plan 29's `Expired` is 7). `Lost` has an origin only and `Found` a destination only, for items and for event-tracked stock, so the existing stock sums, compaction and container figures work unchanged. They are published as `item.lost` and `item.found`.
+- **Endpoints.** `PUT /v1/items/{guid}/lost` with `{ isLost, parentItemContainerGuid, enforceMaxMass, enforceMaxArea }` (idempotent), `GET /v1/items?status=`, and `status` and `lostFromContainerGuid` on the item. Event-tracked stock goes through the existing item events endpoint with the new types.
+- **Permission.** `MarkItemLost = 60` (granted to the administrators by the migration), also required for lost and found stock events. Audit type `ItemSetLost = 207`.
+- **Rules.** A lost item cannot be moved or placed, a fixed item cannot be marked lost, nothing can be placed in a lost container and stock cannot enter one.
+- CLI `fargo item lost|found` and `fargo item event lost|found`, MCP `fargo_items_mark_lost`, `fargo_items_mark_found`, `fargo_item_events_lost` and `fargo_item_events_found`.

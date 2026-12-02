@@ -1,5 +1,6 @@
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Items;
+using Fargo.Core.Entities.Items;
 
 namespace Fargo.Application.Persistence.Repositories;
 
@@ -44,6 +45,7 @@ public interface IItemQueryRepository
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
         string? search = null,
+        ItemStatus? status = null,
         CancellationToken cancellationToken = default
     );
 

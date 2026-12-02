@@ -345,4 +345,40 @@ public class ItemEventCreateCommandHandlerTests
         await itemRepository.Received(2).AcquireContainerCapacityLockAsync(yard.Guid, Arg.Any<CancellationToken>());
         await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
     }
+
+    [Fact]
+    public async Task HandleAsync_ForLostAndFoundStock_ShouldNeedTheMarkItemLostPermissionNotCreateItem()
+    {
+        var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+
+        await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(() => CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid, new ItemEventCreateDto(ItemEventType.Lost, Qty(1), ItemContainerGuid: container.Guid))));
+        await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(() => CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid, new ItemEventCreateDto(ItemEventType.Found, Qty(1), ItemContainerGuid: container.Guid))));
+
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.MarkItemLost]);
+
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid, new ItemEventCreateDto(ItemEventType.Lost, Qty(4), ItemContainerGuid: container.Guid)));
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid, new ItemEventCreateDto(ItemEventType.Found, Qty(2), ItemContainerGuid: container.Guid)));
+
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+            e.ItemEventType == ItemEventType.Lost && e.FromItemContainerGuid == container.Guid && e.ToItemContainerGuid == null));
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+            e.ItemEventType == ItemEventType.Found && e.ToItemContainerGuid == container.Guid && e.FromItemContainerGuid == null));
+    }
+
+    [Fact]
+    public async Task HandleAsync_ForCreatingStock_ShouldNotAcceptTheMarkItemLostPermission()
+    {
+        var article = ConfigureEventArticle();
+        var container = ConfigureContainer();
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.MarkItemLost]);
+
+        await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(() => CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid, new ItemEventCreateDto(ItemEventType.Creation, Qty(1), ItemContainerGuid: container.Guid))));
+    }
 }

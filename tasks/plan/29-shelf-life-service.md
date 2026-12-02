@@ -27,7 +27,7 @@ Original: `new_shelflife_service.txt`. Verdict: valid, but blocked because items
    batches, for each expired entity-tracked item: sets `ExpiredNotifiedAt`, records an `ItemExpired` event, which
    (plan 20) writes the outbox message `item.expired`. Actor is the system actor. Command
    `ItemExpireBatchCommand : INonAuditedCommand`.
-   - New `ItemEventType.Expired = 6`, and the event is an item event (same table), no movement.
+   - New `ItemEventType.Expired = 7` (4 is the opening balance, 5 and 6 are lost and found), and the event is an item event (same table), no movement.
    - Lost items are skipped (plan 28). Event-tracked items are skipped, as requested.
 5. **Endpoint** `GET /items/expired` (paged, `Sort`, optional `articleGuid`, `asOf`), computed live, not from the event,
    so it works even with the service stopped. Requires `ReadItem` (plan 04) and partition filter. Also useful: an

@@ -307,6 +307,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
         string? search = null,
+        ItemStatus? status = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -314,6 +315,11 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             childOfAnyOfThesePartitions);
 
         queryFiltered = ApplySearch(queryFiltered, search);
+
+        if (status is not null)
+        {
+            queryFiltered = queryFiltered.Where(i => i.Status == status);
+        }
 
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
@@ -472,11 +478,14 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             return null;
         }
 
-        // The creation of an item inside a container counts as its first movement.
+        // The creation of an item inside a container counts as its first movement. Losing an item is a movement out of its
+        // container, and finding it a movement in, or out to nowhere for a loose item.
         var itemEvents = await context.ItemEvents
         .AsNoTracking()
         .Where(e => e.ItemGuid == itemGuid
             && (e.ItemEventType == ItemEventType.Moviment
+                || e.ItemEventType == ItemEventType.Lost
+                || e.ItemEventType == ItemEventType.Found
                 || (e.ItemEventType == ItemEventType.Creation && e.ToItemContainerGuid != null)))
         .OrderBy(e => e.OccurredAt)
         .ToListAsync(cancellationToken);

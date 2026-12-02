@@ -144,10 +144,10 @@ goods received against a supply order, now appear in the totals.)
 
 All item events are recorded the same way: a `POST` to
 **`/articles/{articleGuid}/item-events`** whose
-`eventType` selects the kind (movement, creation, or deletion). There is no
+`eventType` selects the kind (movement, creation, deletion, lost, or found). There is no
 separate verb for deletion — it is just an event with `eventType = deletion`.
 Each call returns the identifier of the recorded event. (The CLI exposes this as
-`fargo item event create|delete|move`.) Creating or deleting an *entity-tracked*
+`fargo item event create|delete|move|lost|found`.) Creating or deleting an *entity-tracked*
 item is unrelated and still goes through `POST /items` / `DELETE /items/{guid}`.
 
 **Item events belong to their article.** They are listed per article at
@@ -268,6 +268,42 @@ that was saved. See [Container usage figures](../server/operations.md#container-
 for how the figures are kept. A container that moves into another capacity band
 against its maximum mass also records a
 [container event](events.md#container-events).
+### Lost and found
+
+An item that cannot be found is marked **lost**: `PUT /v1/items/{guid}/lost` with
+`{ "isLost": true }` (CLI: `fargo item lost`, MCP: `fargo_items_mark_lost`). It
+needs the separate **mark item lost** permission, because it adjusts the
+inventory.
+
+- A lost item **leaves its container**, and remembers it. It is then in no
+  inventory and takes no capacity, so every count, usage figure and capacity
+  check is right without anything extra to ask for. Asked for a past instant, the
+  inventory still shows the item from before it was lost.
+- A lost item cannot be moved or placed in a container until it is found, and a
+  fixed item cannot be marked lost.
+- What is inside a lost container **stays inside it**. Only the container leaves
+  its parent, so everything in it leaves the inventory of what held it with it.
+- Nothing can be placed inside a lost container, and stock cannot enter it.
+  Taking things out of it is still possible.
+
+`{ "isLost": false }` marks the item **found** (CLI: `fargo item found`). It goes
+into `parentItemContainerGuid` when given, otherwise back into the container it
+was lost from, or it stays loose when that container is gone or is lost itself.
+The placement is checked like a move: cycles, the allowed articles and, with
+`enforceMaxMass` and `enforceMaxArea`, the capacity of the container. Marking an
+item lost or found twice does nothing and records nothing.
+
+Each change records an item event, `Lost` leaving the container and `Found`
+entering one, which is published as `item.lost` and `item.found`. The lost items
+are listed with `GET /v1/items?status=2`, which also gives the container each
+was lost from.
+
+Stock of an **event-tracked** article has no item to mark. Its lost and found
+quantities are item events of the `Lost` and `Found` types, recorded with the same
+`POST` as the other types (CLI: `fargo item event lost|found`). Lost stock leaves
+the container like a deletion does, and found stock enters one like a creation,
+so the inventory and the container figures follow. They need the same permission.
+
 ## Movement and history
 
 Whenever an item changes containers, the move is recorded. Fargo keeps a

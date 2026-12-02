@@ -73,7 +73,9 @@ public static class ToolResults
         dto.ArticleGuid,
         dto.ParentContainerGuid,
         dto.IsFixed,
-        dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray());
+        dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray(),
+        dto.Status,
+        dto.LostFromContainerGuid);
 
     public static UserSummary ToSummary(this UserDto dto) => new(
         dto.Guid,
@@ -253,12 +255,16 @@ public sealed record PartitionSummary(
     bool? IsGlobalPartition,
     Guid? ParentPartitionGuid);
 
+/// <param name="Status">1 active, 2 lost. A lost item is in no container.</param>
+/// <param name="LostFromContainerGuid">Where a lost item was, so finding it can put it back.</param>
 public sealed record ItemSummary(
     Guid? Guid,
     Guid? ArticleGuid,
     Guid? ParentContainerGuid,
     bool? IsFixed,
-    Guid[]? Partitions);
+    Guid[]? Partitions,
+    int? Status,
+    Guid? LostFromContainerGuid);
 
 public sealed record UserSummary(
     Guid? Guid,

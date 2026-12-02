@@ -15,7 +15,7 @@ Every domain entity has a `Guid` identity (`IEntity`) and reports its kind
 | Concept | Description |
 | --- | --- |
 | **Article** | A product definition in the catalog. Has a type, a tracking mode (entity or event), optional barcodes, dimensions, mass, color, and shelf life. |
-| **Item** | A physical instance of an **entity-tracked** article. May live inside a container item. Its creation, moves and deletion are recorded as item events. |
+| **Item** | A physical instance of an **entity-tracked** article. May live inside a container item. Its creation, moves, loss and deletion are recorded as item events. |
 | **ItemEvent** | A positive quantity of an article that was created, deleted, or moved between containers (or into/out of no container), and when. For an event-tracked article it is recorded by a client and is the source of event-based inventory. For an entity-tracked article the application records it when an item is created, moved or deleted, and it keeps the item's GUID after the item is gone. |
 | **Partition** | A node in the access hierarchy. Scopes which actors can see which entities. |
 | **Actor** | An identity that authenticates and acts, carrying the authorization state shared by every kind of identity: directly granted **permissions**, partition **membership**, and partition **access**. Its kind (`ActorType`) is either a **User** or a **ServiceAccount**. |

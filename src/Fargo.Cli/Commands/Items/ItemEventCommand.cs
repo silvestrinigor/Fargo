@@ -12,5 +12,7 @@ public sealed class ItemEventCommand : Command
         Add(new CreateItemEventCommand(client));
         Add(new DeleteItemEventCommand(client));
         Add(new MoveItemEventCommand(client));
+        Add(new LostItemEventCommand(client));
+        Add(new FoundItemEventCommand(client));
     }
 }
