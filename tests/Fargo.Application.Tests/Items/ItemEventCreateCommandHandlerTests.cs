@@ -288,7 +288,7 @@ public class ItemEventCreateCommandHandlerTests
         article.SetMetrics(Mass.FromKilograms(2), null, null, null);
         var silo = Item.CreateItem(Article.NewArticleContainer(new Name("Silo"), Mass.FromKilograms(100)));
         itemRepository.GetByGuidAsync(silo.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(silo));
-        itemRepository.GetContentsMassAsync(silo.Guid, false, Arg.Any<CancellationToken>())
+        itemRepository.GetContentsMassAsync(silo.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(60), 0)));
 
         // 25 units of 2 kg is 50 kg, on top of 60 kg, over 100 kg.

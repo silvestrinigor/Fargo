@@ -178,6 +178,8 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new UserGroupPermissionConfiguration())
         .ApplyConfiguration(new ItemEventCompactionConfiguration())
         .ApplyConfiguration(new SettingConfiguration())
+        .ApplyConfiguration(new ItemContainerMetricsConfiguration())
+        .ApplyConfiguration(new ItemContainerMetricsMarkConfiguration())
         .ApplyEnumLookups();
 
         // Optimistic concurrency: map the PostgreSQL xmin system column as a

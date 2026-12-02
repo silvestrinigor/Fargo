@@ -109,7 +109,8 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IIdempotencyRecordRepository, IdempotencyRecordRepository>()
         .AddScoped<ISettingRepository, SettingRepository>()
         .AddScoped<IItemStockHistoryRepository, ItemStockHistoryRepository>()
-        .AddScoped<IRetentionRepository, RetentionRepository>();
+        .AddScoped<IRetentionRepository, RetentionRepository>()
+        .AddScoped<IContainerMetricsRepository, ContainerMetricsRepository>();
 
         private IServiceCollection AddFargoOutboxRepository() =>
             services.AddScoped<IOutboxRepository, OutboxRepository>();

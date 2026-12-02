@@ -5,6 +5,7 @@ using Fargo.Client.V1.Items.Item.Inventory;
 using Fargo.Client.V1.Items.Item.Location;
 using Fargo.Client.V1.Items.Item.Moviments;
 using Fargo.Client.V1.Items.Item.Partitions;
+using Fargo.Client.V1.Items.Item.Usage;
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
@@ -40,6 +41,11 @@ namespace Fargo.Client.V1.Items.Item
         public global::Fargo.Client.V1.Items.Item.Partitions.PartitionsRequestBuilder Partitions
         {
             get => new global::Fargo.Client.V1.Items.Item.Partitions.PartitionsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The usage property</summary>
+        public global::Fargo.Client.V1.Items.Item.Usage.UsageRequestBuilder Usage
+        {
+            get => new global::Fargo.Client.V1.Items.Item.Usage.UsageRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.V1.Items.Item.WithItemGuItemRequestBuilder"/> and sets the default values.

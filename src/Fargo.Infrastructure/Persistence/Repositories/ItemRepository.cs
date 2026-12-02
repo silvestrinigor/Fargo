@@ -101,48 +101,106 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         bool includeDescendants,
         CancellationToken cancellationToken = default)
     {
-        IReadOnlyCollection<Guid> containers = includeDescendants
-            ? await GetContainedDescendantGuidsAsync(itemContainerGuid, includeRoot: true, cancellationToken)
-            : [itemContainerGuid];
+        var contents = await ReadContainerContentsAsync(itemContainerGuid, includeDescendants, cancellationToken);
 
-        var itemMasses = await context.Items
-            .AsNoTracking()
-            .Where(i => i.ParentItemContainerGuid != null && containers.Contains(i.ParentItemContainerGuid.Value))
-            .Select(i => EF.Property<double?>(i.Article, "MassInGrams"))
-            .ToListAsync(cancellationToken);
+        return contents?.Mass ?? ContentsMass.Zero;
+    }
 
-        var total = ContentsMass.Zero;
+    public Task<ContainerContents?> GetContainerContentsAsync(
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default)
+        => ReadContainerContentsAsync(itemContainerGuid, includeDescendants: true, cancellationToken);
 
-        foreach (var mass in itemMasses)
+    // Adds up the stored figure of the container and, with descendants, of every container inside it. A container whose
+    // figure is missing or marked for recalculation is calculated here instead, so the result reflects every committed
+    // change without waiting for the recalculation.
+    private async Task<ContainerContents?> ReadContainerContentsAsync(
+        Guid itemContainerGuid,
+        bool includeDescendants,
+        CancellationToken cancellationToken)
+    {
+        FormattableString query = $"""
+        WITH RECURSIVE container_set AS
+        (
+            SELECT item.guid
+            FROM items AS item
+            INNER JOIN articles AS article
+                ON article.guid = item.article_guid
+            WHERE item.guid = {itemContainerGuid}
+              AND article.article_type = {(int)ArticleType.Container}
+
+            UNION ALL
+
+            SELECT child.guid
+            FROM items AS child
+            INNER JOIN container_set AS parent
+                ON child.parent_item_container_guid = parent.guid
+            INNER JOIN articles AS child_article
+                ON child_article.guid = child.article_guid
+            WHERE {includeDescendants}
+              AND child_article.article_type = {(int)ArticleType.Container}
+        )
+        SELECT
+            member.guid AS container_guid,
+            metrics.direct_contained_mass_in_grams,
+            metrics.unknown_mass_count,
+            metrics.calculated_at,
+            (metrics.container_guid IS NULL
+                OR EXISTS (SELECT 1 FROM item_container_metrics_dirty AS mark WHERE mark.container_guid = member.guid)) AS is_stale,
+            clock_timestamp() AS read_at
+        FROM container_set AS member
+        LEFT JOIN item_container_metrics AS metrics
+            ON metrics.container_guid = member.guid;
+        """;
+
+        var rows = await context.Database.SqlQuery<StoredContainerFigure>(query).ToListAsync(cancellationToken);
+
+        if (rows.Count == 0)
         {
-            total += mass is { } grams ? new ContentsMass(UnitsNet.Mass.FromGrams(grams), 0) : new ContentsMass(UnitsNet.Mass.Zero, 1);
+            return null;
         }
 
-        // Event-tracked stock, net per article in the same containers.
-        var stock = await GetEventInventoryInfoByGuidAsync(
-            itemContainerGuid, null, includeDescendants, null, cancellationToken);
+        var stale = rows.Where(r => r.IsStale).Select(r => r.ContainerGuid).ToList();
 
-        var stockArticles = stock.Where(s => s.TotalCount > 0).Select(s => s.ArticleGuid).ToList();
+        var fresh = (await ContainerMetricsCalculator.CalculateAsync(context, stale, cancellationToken))
+            .ToDictionary(f => f.ContainerGuid);
 
-        if (stockArticles.Count > 0)
+        double grams = 0;
+        var unknown = 0;
+        var calculatedAt = DateTimeOffset.MaxValue;
+
+        foreach (var row in rows)
         {
-            var unitMasses = await context.Articles
-                .AsNoTracking()
-                .Where(a => stockArticles.Contains(a.Guid))
-                .Select(a => new { a.Guid, Grams = EF.Property<double?>(a, "MassInGrams") })
-                .ToDictionaryAsync(a => a.Guid, a => a.Grams, cancellationToken);
-
-            foreach (var line in stock.Where(s => s.TotalCount > 0))
+            if (row.IsStale)
             {
-                total += unitMasses.GetValueOrDefault(line.ArticleGuid) is { } grams
-                    ? new ContentsMass(UnitsNet.Mass.FromGrams(grams * line.TotalCount), 0)
-                    : new ContentsMass(UnitsNet.Mass.Zero, 1);
+                // A container deleted since the first statement has no fresh figure and counts as empty.
+                if (fresh.TryGetValue(row.ContainerGuid, out var figure))
+                {
+                    grams += figure.DirectContainedMassInGrams;
+                    unknown += figure.UnknownMassCount;
+                }
+
+                calculatedAt = DateTimeOffset.Compare(row.ReadAt, calculatedAt) < 0 ? row.ReadAt : calculatedAt;
+            }
+            else
+            {
+                grams += row.DirectContainedMassInGrams ?? 0;
+                unknown += row.UnknownMassCount ?? 0;
+
+                calculatedAt = row.CalculatedAt is { } at && at < calculatedAt ? at : calculatedAt;
             }
         }
 
-        return total;
+        return new ContainerContents(new ContentsMass(UnitsNet.Mass.FromGrams(grams), unknown), calculatedAt);
     }
 
+    private sealed record StoredContainerFigure(
+        Guid ContainerGuid,
+        double? DirectContainedMassInGrams,
+        int? UnknownMassCount,
+        DateTimeOffset? CalculatedAt,
+        bool IsStale,
+        DateTimeOffset ReadAt);
     public async Task AcquireContainmentLockAsync(CancellationToken cancellationToken = default)
     {
         // Transaction-scoped advisory lock: released when the surrounding transaction ends, so it must run

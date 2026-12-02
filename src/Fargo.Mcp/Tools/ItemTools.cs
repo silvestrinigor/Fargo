@@ -385,4 +385,19 @@ public static class ItemTools
 
         return result?.Select(i => i.ToSummary()).ToArray() ?? [];
     }
+
+    [McpServerTool(Name = "fargo_items_get_usage")]
+    [Description("Get how much of its maximum mass a container item uses. The mass counts everything inside the container, including the containers nested in it. The maximum and the utilization percentage are null when the container has no maximum mass, and the percentage is above 100 when it holds more than the maximum. Items without a known mass count as zero and containsItemsWithoutMass says whether there are any. The figure is kept up to date in the background; calculatedAt is the age of the oldest stored figure behind it. Fails when the item is not a container.")]
+    public static async Task<ItemContainerUsageSummary?> GetItemUsageAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the item (container).")] Guid itemGuid,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var result = await client.V1.Items[itemGuid].Usage.GetAsync(cancellationToken: cancellationToken);
+
+        return result?.ToSummary();
+    }
 }

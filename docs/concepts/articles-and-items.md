@@ -197,14 +197,38 @@ How the mass is counted:
 - An item counts as the mass of its article. A container that is moved counts
   as its own mass plus everything inside it, at any depth.
 - Event-tracked stock counts as its quantity times the article's mass.
-- Only what is **directly** inside the destination is counted, each with its own
-  mass: the contents of the containers already inside it are not.
+- Everything already inside the destination counts, including what is inside
+  the containers nested in it, at any depth.
 - An article without a mass counts as zero, and the error says how many such
   items or articles were counted.
 
 Two enforced requests into the same container cannot both pass on the same
 contents: each takes a lock on that container's capacity until it commits.
-Requests without the flag never wait for it.
+Requests without the flag never wait for it. A change made inside a nested
+container is not covered by that lock, so a request into an outer container can
+still pass on contents that change at the same moment.
+
+### Container usage
+
+A container reports how much of its maximum mass it uses through the
+`GET /v1/items/{guid}/usage` endpoint, `fargo item usage <guid>`, or the
+`fargo_items_get_usage` MCP tool. It needs the read item permission and access
+to the item's partition, and answers `400 Bad Request` for an item that is not a
+container.
+
+| Field | Meaning |
+| --- | --- |
+| `mass.used` | The mass of everything inside, counted as described above, nested containers included. In the unit of the maximum, or in kilograms when there is none. |
+| `mass.maximum` | The maximum mass of the container article. `null` when it has none. |
+| `mass.utilizationPercentage` | `used` as a percentage of `maximum`. Above 100 when the container is over its maximum. `null` without a maximum. |
+| `containsItemsWithoutMass` | Whether anything inside has no mass and so counts as zero. When `true`, `used` is a lower bound. |
+| `calculatedAt` | When the oldest stored figure behind the result was calculated. |
+
+Fargo keeps the mass of what is directly inside each container up to date in the
+background, so a request does not add up every item. A container that is waiting
+to be recalculated is calculated on the spot, so the result reflects every change
+that was saved. See [Container usage figures](../server/operations.md#container-usage-figures)
+for how the figures are kept.
 ## Movement and history
 
 Whenever an item changes containers, the move is recorded. Fargo keeps a

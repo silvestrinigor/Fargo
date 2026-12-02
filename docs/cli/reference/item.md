@@ -93,6 +93,16 @@ Commands:
                                 Examples:
                                   fargo item inventory 22222222-2222-2222-2222-222222222222
                                   fargo item inventory 22222222-2222-2222-2222-222222222222 --at 2026-03-01T12:00:00Z
+  usage <guid>                  Show how much of its maximum mass a container item uses.
+  
+                                The mass counts everything inside the container, including the
+                                containers nested in it. Items without a known mass count as zero,
+                                and the output says when there are any. The figure is kept up to
+                                date in the background; "Calculated at" is the age of the oldest
+                                stored figure behind it.
+  
+                                Examples:
+                                  fargo item usage 22222222-2222-2222-2222-222222222222
   event                         Record and query item events - stock changes for event-tracked articles. Events are append-only: the API never edits or deletes them; only event retention, when set, compacts old ones into opening balances.
 
 ```
@@ -373,6 +383,36 @@ Arguments:
 
 Options:
   --at <at>              Instant (ISO 8601, e.g. 2026-03-01T12:00:00Z) at which to evaluate the inventory. Defaults to now.
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo item usage`
+
+```text
+Description:
+  Show how much of its maximum mass a container item uses.
+  
+  The mass counts everything inside the container, including the
+  containers nested in it. Items without a known mass count as zero,
+  and the output says when there are any. The figure is kept up to
+  date in the background; "Calculated at" is the age of the oldest
+  stored figure behind it.
+  
+  Examples:
+    fargo item usage 22222222-2222-2222-2222-222222222222
+
+Usage:
+  fargo item usage <guid> [options]
+
+Arguments:
+  <guid>  The container item GUID.
+
+Options:
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help         Show help and usage information

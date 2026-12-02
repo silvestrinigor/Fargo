@@ -126,13 +126,13 @@ public sealed class ItemService(IItemRepository itemRepository)
     }
 
     /// <summary>
-    /// Checks that <paramref name="added"/> fits in the container's maximum mass, on top of what is directly inside it.
+    /// Checks that <paramref name="added"/> fits in the container's maximum mass, on top of what is already inside it.
     /// Does nothing when the container has no maximum mass.
     /// </summary>
     /// <remarks>
-    /// Only the direct contents of the container are counted, each with its own mass: the contents of containers
-    /// already inside it are not. Take <see cref="IItemRepository.AcquireContainerCapacityLockAsync"/> first, so a
-    /// concurrent placement cannot pass on the same contents.
+    /// Everything inside the container counts, including the contents of the containers already inside it. Take
+    /// <see cref="IItemRepository.AcquireContainerCapacityLockAsync"/> first, so a concurrent placement into the same
+    /// container cannot pass on the same contents. A change inside a nested container is not serialized by that lock.
     /// </remarks>
     /// <exception cref="FargoCoreException">The container would exceed its maximum mass.</exception>
     public async Task ValidateMassCapacityAsync(
@@ -148,7 +148,7 @@ public sealed class ItemService(IItemRepository itemRepository)
             return;
         }
 
-        var current = await itemRepository.GetContentsMassAsync(parentContainerItem.Guid, includeDescendants: false, cancellationToken);
+        var current = await itemRepository.GetContentsMassAsync(parentContainerItem.Guid, includeDescendants: true, cancellationToken);
 
         var projected = current + added;
 

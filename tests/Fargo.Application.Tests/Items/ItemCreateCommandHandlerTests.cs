@@ -256,7 +256,7 @@ public class ItemCreateCommandHandlerTests
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf"), Mass.FromKilograms(maxKg)));
         itemRepository.GetByGuidAsync(container.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Item?>(container));
-        itemRepository.GetContentsMassAsync(container.Guid, false, Arg.Any<CancellationToken>())
+        itemRepository.GetContentsMassAsync(container.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(holdsKg), 0)));
 
         return (article, container);

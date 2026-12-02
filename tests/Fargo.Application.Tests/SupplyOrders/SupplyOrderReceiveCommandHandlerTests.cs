@@ -131,7 +131,7 @@ public class SupplyOrderReceiveCommandHandlerTests
         sand.SetMetrics(Mass.FromKilograms(1), null, null, null);
         var dock = Item.CreateItem(Article.NewArticleContainer(new Name("Dock"), Mass.FromKilograms(100)));
         var order = PlacedOrder(sand, Qty(500), dock);
-        itemRepository.GetContentsMassAsync(dock.Guid, false, Arg.Any<CancellationToken>())
+        itemRepository.GetContentsMassAsync(dock.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(30), 0)));
 
         await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(

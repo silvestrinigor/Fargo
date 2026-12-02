@@ -936,6 +936,52 @@ namespace Fargo.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.Entities.ItemContainerMetrics", b =>
+                {
+                    b.Property<Guid>("ContainerGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("container_guid");
+
+                    b.Property<DateTimeOffset>("CalculatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("calculated_at");
+
+                    b.Property<double>("DirectContainedMassInGrams")
+                        .HasColumnType("double precision")
+                        .HasColumnName("direct_contained_mass_in_grams");
+
+                    b.Property<int>("UnknownMassCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("unknown_mass_count");
+
+                    b.HasKey("ContainerGuid")
+                        .HasName("pk_item_container_metrics");
+
+                    b.ToTable("item_container_metrics", (string)null);
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.Entities.ItemContainerMetricsMark", b =>
+                {
+                    b.Property<Guid>("ContainerGuid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("container_guid");
+
+                    b.Property<DateTimeOffset>("MarkedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("marked_at")
+                        .HasDefaultValueSql("clock_timestamp()");
+
+                    b.HasKey("ContainerGuid")
+                        .HasName("pk_item_container_metrics_dirty");
+
+                    b.HasIndex("MarkedAt")
+                        .HasDatabaseName("ix_item_container_metrics_dirty_marked_at");
+
+                    b.ToTable("item_container_metrics_dirty", (string)null);
+                });
+
             modelBuilder.Entity("Fargo.Infrastructure.Persistence.Entities.ItemParentContainerHistoryPostgresTemporal", b =>
                 {
                     b.Property<int>("Id")
@@ -3313,6 +3359,16 @@ namespace Fargo.Infrastructure.Migrations
                         .HasForeignKey("Scope")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_settings_event_types_scope");
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.Entities.ItemContainerMetrics", b =>
+                {
+                    b.HasOne("Fargo.Core.Entities.Items.Item", null)
+                        .WithOne()
+                        .HasForeignKey("Fargo.Infrastructure.Persistence.Entities.ItemContainerMetrics", "ContainerGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_item_container_metrics_items_container_guid");
                 });
 
             modelBuilder.Entity("Fargo.Infrastructure.Persistence.Entities.ItemParentContainerHistoryPostgresTemporal", b =>

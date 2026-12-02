@@ -584,6 +584,39 @@
         }
       }
     },
+    "/v1/items/{itemGuid}/usage": {
+      "get": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Gets the item container usage",
+        "description": "Retrieves the mass used inside the item container, including the containers nested in it, against its maximum mass. The utilization percentage is above 100 when the container holds more than its maximum, and the maximum and the percentage are null when the container has none. Items and event-tracked articles without a mass count as zero, and containsItemsWithoutMass tells whether there are any. The figure is stored and kept up to date in the background; calculatedAt is when the oldest stored figure behind the result was calculated, and a container that is waiting to be recalculated is calculated on the spot. Responds 400 when the item is not a container.",
+        "operationId": "GetItemContainerUsage",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "itemGuid",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ItemContainerUsageDto"
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/v1/items": {
       "get": {
         "tags": [
@@ -4599,6 +4632,59 @@
           "description": "Whole number for entity-tracked articles; for event-tracked articles the net of movement\r\nevents (received minus dispatched), which may be fractional.",
           "format": "double",
           "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+        }
+      }
+    },
+    "ItemContainerMassUsageDto": {
+      "type": "object",
+      "required": [
+        "used",
+        "maximum",
+        "utilizationPercentage"
+      ],
+      "properties": {
+        "used": {
+          "$ref": "#/definitions/Mass"
+        },
+        "maximum": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "utilizationPercentage": {
+          "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
+          "format": "double",
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+          "x-nullable": true
+        }
+      }
+    },
+    "ItemContainerUsageDto": {
+      "type": "object",
+      "required": [
+        "containerGuid",
+        "mass",
+        "containsItemsWithoutMass",
+        "calculatedAt"
+      ],
+      "properties": {
+        "containerGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "mass": {
+          "$ref": "#/definitions/ItemContainerMassUsageDto"
+        },
+        "containsItemsWithoutMass": {
+          "type": "boolean",
+          "description": "Whether something inside the container, at any depth, has no known mass. It counts as zero in\r\nMass, so the used mass is then a lower bound."
+        },
+        "calculatedAt": {
+          "type": "string",
+          "description": "When the oldest stored figure behind the result was calculated.",
+          "format": "date-time"
         }
       }
     },

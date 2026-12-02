@@ -140,6 +140,20 @@ public static class ToolResults
         dto.ArticleGuid,
         dto.TotalCount);
 
+    public static ItemContainerUsageSummary ToSummary(this ItemContainerUsageDto dto) => new(
+        dto.ContainerGuid,
+        dto.Mass is null
+            ? null
+            : new ContainerMassUsageSummary(
+                dto.Mass.Used.ToSummary(),
+                dto.Mass.Maximum.ToSummary(),
+                dto.Mass.UtilizationPercentage),
+        dto.ContainsItemsWithoutMass,
+        dto.CalculatedAt);
+
+    private static MassSummary? ToSummary(this Mass? mass)
+        => mass is null ? null : new MassSummary(mass.Value, mass.Unit);
+
     public static ItemMovimentSummary ToSummary(this ItemMovimentDto dto) => new(
         dto.MovedToItemContainerGuid,
         dto.OccurredAt);
@@ -272,6 +286,26 @@ public sealed record ArticleInventorySummary(
 public sealed record ItemContainerInventorySummary(
     Guid? ArticleGuid,
     double? TotalCount);
+
+/// <param name="ContainsItemsWithoutMass">
+/// Whether something inside the container has no known mass and counts as zero, so the used mass is a lower bound.
+/// </param>
+public sealed record ItemContainerUsageSummary(
+    Guid? ContainerGuid,
+    ContainerMassUsageSummary? Mass,
+    bool? ContainsItemsWithoutMass,
+    DateTimeOffset? CalculatedAt);
+
+/// <param name="Maximum">Null when the container has no maximum mass.</param>
+/// <param name="UtilizationPercentage">Above 100 when over the maximum. Null without a maximum.</param>
+public sealed record ContainerMassUsageSummary(
+    MassSummary? Used,
+    MassSummary? Maximum,
+    double? UtilizationPercentage);
+
+public sealed record MassSummary(
+    double? Value,
+    string? Unit);
 
 public sealed record ItemMovimentSummary(
     Guid? MovedToItemContainerGuid,

@@ -1,0 +1,49 @@
+using Fargo.Client.Models;
+using Fargo.Mcp.Tools;
+
+namespace Fargo.Mcp.Tests;
+
+public class ItemUsageSummaryTests
+{
+    private static readonly DateTimeOffset CalculatedAt = new(2026, 3, 1, 8, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void ToSummary_ShouldCarryTheMassesThePercentageAndTheFlags()
+    {
+        var container = Guid.NewGuid();
+
+        var summary = new ItemContainerUsageDto
+        {
+            ContainerGuid = container,
+            Mass = new ItemContainerMassUsageDto
+            {
+                Used = new Mass { Value = 1.25, Unit = "kg" },
+                Maximum = new Mass { Value = 2, Unit = "kg" },
+                UtilizationPercentage = 62.5,
+            },
+            ContainsItemsWithoutMass = true,
+            CalculatedAt = CalculatedAt,
+        }.ToSummary();
+
+        Assert.Equal(container, summary.ContainerGuid);
+        Assert.Equal(new MassSummary(1.25, "kg"), summary.Mass!.Used);
+        Assert.Equal(new MassSummary(2, "kg"), summary.Mass.Maximum);
+        Assert.Equal(62.5, summary.Mass.UtilizationPercentage);
+        Assert.True(summary.ContainsItemsWithoutMass);
+        Assert.Equal(CalculatedAt, summary.CalculatedAt);
+    }
+
+    [Fact]
+    public void ToSummary_ShouldLeaveTheMaximumAndPercentageNull_WithoutAMaximum()
+    {
+        var summary = new ItemContainerUsageDto
+        {
+            ContainerGuid = Guid.NewGuid(),
+            Mass = new ItemContainerMassUsageDto { Used = new Mass { Value = 3, Unit = "kg" } },
+            ContainsItemsWithoutMass = false,
+        }.ToSummary();
+
+        Assert.Null(summary.Mass!.Maximum);
+        Assert.Null(summary.Mass.UtilizationPercentage);
+    }
+}

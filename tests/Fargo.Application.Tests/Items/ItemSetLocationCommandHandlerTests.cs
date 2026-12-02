@@ -183,7 +183,7 @@ public class ItemSetLocationCommandHandlerTests
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([]));
         itemRepository.GetContentsMassAsync(crate.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(9.5), 0)));
-        itemRepository.GetContentsMassAsync(shelf.Guid, false, Arg.Any<CancellationToken>())
+        itemRepository.GetContentsMassAsync(shelf.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(ContentsMass.Zero));
 
         // 1 kg of crate plus 9.5 kg inside it is more than the 10 kg shelf.

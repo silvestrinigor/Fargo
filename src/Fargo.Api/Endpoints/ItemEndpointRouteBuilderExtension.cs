@@ -25,6 +25,8 @@ public static class ItemEndpointRouteBuilderExtension
 
         group.MapGetItemContainerInventoryByGuid();
 
+        group.MapGetItemContainerUsageByGuid();
+
         group.MapGetItems();
 
         group.MapCreateItem();
@@ -158,6 +160,32 @@ public static class ItemEndpointRouteBuilderExtension
         var query = new ItemContainerInventoryByGuidQuery(itemGuid, At: at);
 
         var response = await handler.HandleAsync(query, cancellationToken);
+
+        return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
+    }
+
+    #endregion
+
+    #region Get usage
+
+    private static IEndpointRouteBuilder MapGetItemContainerUsageByGuid(this IEndpointRouteBuilder builder)
+    {
+        builder.MapGet("/{itemGuid:guid}/usage", GetItemContainerUsageByGuid)
+            .WithName("GetItemContainerUsage")
+            .WithSummary("Gets the item container usage")
+            .WithDescription("Retrieves the mass used inside the item container, including the containers nested in it, against its maximum mass. The utilization percentage is above 100 when the container holds more than its maximum, and the maximum and the percentage are null when the container has none. Items and event-tracked articles without a mass count as zero, and containsItemsWithoutMass tells whether there are any. The figure is stored and kept up to date in the background; calculatedAt is when the oldest stored figure behind the result was calculated, and a container that is waiting to be recalculated is calculated on the spot. Responds 400 when the item is not a container.")
+            .Produces<ItemContainerUsageDto>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound);
+
+        return builder;
+    }
+
+    private static async Task<Results<Ok<ItemContainerUsageDto>, NotFound>> GetItemContainerUsageByGuid(
+        Guid itemGuid,
+        IQueryHandler<ItemContainerUsageQuery, ItemContainerUsageDto?> handler,
+        CancellationToken cancellationToken)
+    {
+        var response = await handler.HandleAsync(new ItemContainerUsageQuery(itemGuid), cancellationToken);
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }

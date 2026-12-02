@@ -22,6 +22,9 @@ public static class ItemServiceCollectionExtensions
         .AddFargoQueryHandler<ItemLocationQuery, IReadOnlyCollection<ItemDto>, ItemLocationQueryHandler>()
         .AddFargoQueryHandler<ItemMovimentsQuery, IReadOnlyCollection<ItemMovimentDto>?, ItemMovimentsQueryHandler>()
         .AddFargoQueryHandler<ItemEventsQuery, PagedResult<ItemEventDto>, ItemEventsQueryHandler>()
-        .AddFargoQueryHandler<ItemContainerInventoryByGuidQuery, IReadOnlyCollection<ItemContainerInventoryDto>?, ItemContainerInventoryQueryHandler>();
+        .AddFargoQueryHandler<ItemContainerInventoryByGuidQuery, IReadOnlyCollection<ItemContainerInventoryDto>?, ItemContainerInventoryQueryHandler>()
+        .AddFargoQueryHandler<ItemContainerUsageQuery, ItemContainerUsageDto?, ItemContainerUsageQueryHandler>()
+        .AddFargoCommandHandler<RecalculateContainerMetricsCommand, int, RecalculateContainerMetricsCommandHandler>()
+        .AddFargoCommandHandler<ReconcileContainerMetricsCommand, int, ReconcileContainerMetricsCommandHandler>();
     }
 }
