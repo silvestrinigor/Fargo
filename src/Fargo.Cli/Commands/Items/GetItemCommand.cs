@@ -43,6 +43,8 @@ public sealed class GetItemCommand : Command
                 .Field("Article", item.ArticleGuid)
                 .Field("Container", item.ParentContainerGuid)
                 .Field("Fixed", item.IsFixed)
+                .Field("Status", EnumFormatting.Format<ItemStatus>(item.Status))
+                .Field("Lost from container", item.LostFromContainerGuid)
                 .Field("Partitions", partitions)
                 .Write();
 

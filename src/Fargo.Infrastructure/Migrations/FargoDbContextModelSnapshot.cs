@@ -1139,6 +1139,11 @@ namespace Fargo.Infrastructure.Migrations
                         },
                         new
                         {
+                            Id = 207,
+                            Name = "ItemSetLost"
+                        },
+                        new
+                        {
                             Id = 301,
                             Name = "PartitionCreate"
                         },
@@ -1719,6 +1724,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 59,
                             Name = "ReadContainerEvents"
+                        },
+                        new
+                        {
+                            Id = 60,
+                            Name = "MarkItemLost"
                         });
                 });
 
@@ -1890,6 +1900,40 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 5,
                             Name = "SupplyOrder"
+                        });
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Entities.Items.ItemStatus>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_item_status_types");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_item_status_types_name");
+
+                    b.ToTable("item_status_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "Active"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "Lost"
                         });
                 });
 
@@ -2179,6 +2223,16 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)4,
                             Name = "OpeningBalance"
+                        },
+                        new
+                        {
+                            Id = (short)5,
+                            Name = "Lost"
+                        },
+                        new
+                        {
+                            Id = (short)6,
+                            Name = "Found"
                         });
                 });
 
@@ -2724,9 +2778,19 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_fixed");
 
+                    b.Property<Guid?>("LostFromContainerGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lost_from_container_guid");
+
                     b.Property<Guid?>("ParentItemContainerGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("parent_item_container_guid");
+
+                    b.Property<short>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasDefaultValue((short)1)
+                        .HasColumnName("status");
 
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()
@@ -2739,6 +2803,9 @@ namespace Fargo.Infrastructure.Migrations
 
                     b.HasIndex("ParentItemContainerGuid")
                         .HasDatabaseName("ix_items_parent_item_container_guid");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_items_status");
 
                     b.ToTable("items", (string)null);
                 });
@@ -3722,6 +3789,13 @@ namespace Fargo.Infrastructure.Migrations
                         .HasForeignKey("ParentItemContainerGuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_items_items_parent_item_container_guid");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Entities.Items.ItemStatus>", null)
+                        .WithMany()
+                        .HasForeignKey("Status")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_items_item_status_types_status");
 
                     b.Navigation("Article");
 

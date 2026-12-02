@@ -7,7 +7,8 @@ namespace Fargo.Application.Dtos.Items;
 /// <see cref="EventType"/> selects which fields apply. Event-tracked stock always lives in a container, so the
 /// containers are required: a movement needs <see cref="FromItemContainerGuid"/> and
 /// <see cref="ToItemContainerGuid"/>; a creation needs <see cref="ItemContainerGuid"/> as its destination, and a deletion
-/// needs it as its origin. Event-based stock is not unit-tracked, so one event can create or delete many units. The
+/// needs it as its origin. Lost stock leaves the container it was in, like a deletion, and found stock enters one, like a
+/// creation; both need <see cref="ItemContainerGuid"/> and the permission to mark items lost. Event-based stock is not unit-tracked, so one event can create or delete many units. The
 /// article is not part of the body: it is the article in the request path.
 /// </remarks>
 /// <param name="FromItemContainerGuid">Required for a movement: the container the stock leaves.</param>

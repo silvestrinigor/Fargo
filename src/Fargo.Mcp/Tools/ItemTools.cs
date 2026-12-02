@@ -19,6 +19,7 @@ public static class ItemTools
         [Description("Only return items that belong to any of these partition GUIDs.")] Guid[]? partitions = null,
         [Description("Case-insensitive text to match against the article barcode of the item.")] string? search = null,
         [Description("Sort field, optionally prefixed with '-' for descending (e.g. -guid). Fields: guid, article, parentcontainer, isfixed.")] string? sort = null,
+        [Description("Only return items with this status id: 1 active, 2 lost. A lost item is in no container; its lostFromContainerGuid says where it was.")] int? status = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
@@ -49,6 +50,11 @@ public static class ItemTools
             if (!string.IsNullOrWhiteSpace(sort))
             {
                 request.QueryParameters.Sort = sort;
+            }
+
+            if (status.HasValue)
+            {
+                request.QueryParameters.Status = status.Value;
             }
         }, cancellationToken);
 
@@ -85,7 +91,7 @@ public static class ItemTools
         [Description("The GUID of the parent item container this item is placed in, if any.")] Guid? parentItemContainerGuid = null,
         [Description("The GUIDs of the partitions to add the item to.")] Guid[]? partitionsToAdd = null,
         [Description("Reject the call when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.")] bool enforceMaxMass = false,
-        [Description("Reject the call when the destination container would exceed its maximum area, the footprints of what is directly inside it (the first two dimensions of an article multiplied). Off by default.")] bool enforceMaxArea = false,
+        [Description("Reject the call when the destination container would exceed its maximum area, the footprints of what is directly inside it. Off by default.")] bool enforceMaxArea = false,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -148,7 +154,7 @@ public static class ItemTools
         [Description("The GUID of the item to move.")] Guid itemGuid,
         [Description("The GUID of the destination container item.")] Guid parentItemContainerGuid,
         [Description("Reject the move when the destination would exceed its maximum mass; a moved container weighs everything inside it. Off by default.")] bool enforceMaxMass = false,
-        [Description("Reject the move when the destination would exceed its maximum area, the footprints of what is directly inside it (the first two dimensions of an article multiplied); a moved container takes its own footprint only. Off by default.")] bool enforceMaxArea = false,
+        [Description("Reject the move when the destination would exceed its maximum area, the footprints of what is directly inside it; a moved container takes its own footprint only. Off by default.")] bool enforceMaxArea = false,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
@@ -174,6 +180,105 @@ public static class ItemTools
 
         return $"Item '{itemGuid}' removed from its container.";
     }
+    [McpServerTool(Name = "fargo_items_mark_lost")]
+    [Description("Mark an item lost. A lost item leaves its container, which it remembers, so it is in no inventory and takes no capacity, and it cannot be moved until it is found. What is inside a lost container stays inside it. A fixed item cannot be marked lost, and marking a lost item lost does nothing. Requires the MarkItemLost permission. To record lost stock of an event-tracked article use fargo_item_events_lost.")]
+    public static async Task<string> MarkItemLostAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the item that is lost.")] Guid itemGuid,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        await client.V1.Items[itemGuid].Lost.PutAsync(new ItemSetLostDto { IsLost = true }, cancellationToken: cancellationToken);
+
+        return $"Item '{itemGuid}' marked lost.";
+    }
+
+    [McpServerTool(Name = "fargo_items_mark_found")]
+    [Description("Mark a lost item found. It goes into parentItemContainerGuid when given, otherwise back into the container it was lost from, or stays loose when that container no longer exists or is lost itself. The placement is checked like a move: cycles, the allowed articles and, when asked, the maximum mass and area. Marking an item that is not lost found does nothing. Requires the MarkItemLost permission.")]
+    public static async Task<string> MarkItemFoundAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the item that was found.")] Guid itemGuid,
+        [Description("The GUID of the container to put the item in. Defaults to the container it was lost from.")] Guid? parentItemContainerGuid = null,
+        [Description("Reject the request when the container would exceed its maximum mass. Off by default.")] bool enforceMaxMass = false,
+        [Description("Reject the request when the container would exceed its maximum area. Off by default.")] bool enforceMaxArea = false,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        await client.V1.Items[itemGuid].Lost.PutAsync(
+            new ItemSetLostDto
+            {
+                IsLost = false,
+                ParentItemContainerGuid = parentItemContainerGuid,
+                EnforceMaxMass = enforceMaxMass,
+                EnforceMaxArea = enforceMaxArea,
+            },
+            cancellationToken: cancellationToken);
+
+        return $"Item '{itemGuid}' marked found.";
+    }
+
+    [McpServerTool(Name = "fargo_item_events_lost")]
+    [Description("Record a lost event: a quantity of an event-tracked article that cannot be found, leaving the container it was in (required). Like a deletion it leaves the stock of the container, and unlike a deletion it can come back with fargo_item_events_found. Requires the MarkItemLost permission. Returns the recorded event's GUID.")]
+    public static async Task<string> LostItemEventAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the event-tracked article.")] Guid articleGuid,
+        [Description("The strictly positive quantity lost.")] double quantity,
+        [Description("The GUID of the container the quantity was lost from.")] Guid itemContainerGuid,
+        [Description("Optional instant (ISO 8601 UTC) at which the stock was lost. Defaults to now.")] DateTimeOffset? occurredAt = null,
+        [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var body = new ItemEventCreateDto
+        {
+            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ItemEventTypes.GetAsync, "Lost", cancellationToken),
+            Quantity = new Scalar { Double = quantity },
+            ItemContainerGuid = itemContainerGuid,
+            OccurredAt = occurredAt,
+        };
+
+        var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
+
+        return $"Lost event '{guid}' recorded for article '{articleGuid}'.";
+    }
+
+    [McpServerTool(Name = "fargo_item_events_found")]
+    [Description("Record a found event: a quantity of lost stock of an event-tracked article that was found, entering a container (required). Requires the MarkItemLost permission. Returns the recorded event's GUID.")]
+    public static async Task<string> FoundItemEventAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the event-tracked article.")] Guid articleGuid,
+        [Description("The strictly positive quantity found.")] double quantity,
+        [Description("The GUID of the container the quantity was found in.")] Guid itemContainerGuid,
+        [Description("Optional instant (ISO 8601 UTC) at which the stock was found. Defaults to now.")] DateTimeOffset? occurredAt = null,
+        [Description("Reject the event when the container would exceed its maximum mass (quantity times the article's mass). Off by default.")] bool enforceMaxMass = false,
+        [Description("Reject the event when the container would exceed its maximum area (quantity times the footprint of the article, its first two dimensions multiplied). Off by default.")] bool enforceMaxArea = false,
+        [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var body = new ItemEventCreateDto
+        {
+            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ItemEventTypes.GetAsync, "Found", cancellationToken),
+            Quantity = new Scalar { Double = quantity },
+            ItemContainerGuid = itemContainerGuid,
+            OccurredAt = occurredAt,
+            EnforceMaxMass = enforceMaxMass,
+            EnforceMaxArea = enforceMaxArea,
+        };
+
+        var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
+
+        return $"Found event '{guid}' recorded for article '{articleGuid}'.";
+    }
+
     [McpServerTool(Name = "fargo_items_get_location")]
     [Description("Get the location of an item: the chain of parent container items from the item up to its root container. When 'at' is supplied, the location is reconstructed from the item's containment history as it was at that instant.")]
     public static async Task<IReadOnlyList<ItemSummary>> GetItemLocationAsync(
@@ -222,7 +327,7 @@ public static class ItemTools
         [Description("The GUID of the container the quantity enters.")] Guid toItemContainerGuid,
         [Description("Optional instant (ISO 8601 UTC) at which the movement occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
         [Description("Reject the movement when the destination container would exceed its maximum mass (quantity times the article's mass). Off by default.")] bool enforceMaxMass = false,
-        [Description("Reject the movement when the destination container would exceed its maximum area, the footprints of what is directly inside it (the first two dimensions of an article multiplied) (quantity times the footprint of the article). Off by default.")] bool enforceMaxArea = false,
+        [Description("Reject the movement when the destination container would exceed its maximum area (quantity times the footprint of the article, its first two dimensions multiplied). Off by default.")] bool enforceMaxArea = false,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -254,7 +359,7 @@ public static class ItemTools
         [Description("The GUID of the container the quantity was created in.")] Guid itemContainerGuid,
         [Description("Optional instant (ISO 8601 UTC) at which the creation occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
         [Description("Reject the creation when the container would exceed its maximum mass (quantity times the article's mass). Off by default.")] bool enforceMaxMass = false,
-        [Description("Reject the creation when the container would exceed its maximum area, the footprints of what is directly inside it (the first two dimensions of an article multiplied) (quantity times the footprint of the article). Off by default.")] bool enforceMaxArea = false,
+        [Description("Reject the creation when the container would exceed its maximum area (quantity times the footprint of the article, its first two dimensions multiplied). Off by default.")] bool enforceMaxArea = false,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {

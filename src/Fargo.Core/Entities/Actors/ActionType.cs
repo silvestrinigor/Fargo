@@ -167,5 +167,11 @@ public enum ActionType
     /// <summary>
     /// Reads the history of events of the container items the actor can access.
     /// </summary>
-    ReadContainerEvents = 59
+    ReadContainerEvents = 59,
+
+    /// <summary>
+    /// Marks an item lost or found, and records lost or found event-tracked stock. It is an inventory adjustment, so it is
+    /// separate from moving an item.
+    /// </summary>
+    MarkItemLost = 60
 }

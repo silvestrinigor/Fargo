@@ -14,6 +14,13 @@ public class ItemConfiguration : IEntityTypeConfiguration<Item>
 
         builder.HasIndex(x => x.ParentItemContainerGuid);
 
+        builder.Property(x => x.Status).HasDefaultValue(ItemStatus.Active);
+
+        // Not a foreign key: the container can be deleted while the item is lost, and finding it then leaves it loose.
+        builder.Property(x => x.LostFromContainerGuid);
+
+        builder.HasIndex(x => x.Status);
+
         builder
         .HasOne(x => x.Article)
         .WithMany()

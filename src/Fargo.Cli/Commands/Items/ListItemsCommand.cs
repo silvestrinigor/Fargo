@@ -21,6 +21,7 @@ public sealed class ListItemsCommand : Command
               fargo item list --page 2
               fargo item list --page 1 --limit 50
               fargo item list --partitions 00000000-0000-0000-0000-000000000001
+              fargo item list --status 2
             """)
     {
         var pageOption = new Option<int?>("--page")
@@ -53,7 +54,13 @@ public sealed class ListItemsCommand : Command
         Add(limitOption);
         Add(partitionsOption);
         Add(sortOption);
+        var statusOption = new Option<int?>("--status")
+        {
+            Description = "Only show items with this status id: 1 active, 2 lost. A lost item is in no container."
+        };
+
         Add(searchOption);
+        Add(statusOption);
 
         SetAction(async (parseResult, cancellationToken) =>
         {
@@ -61,6 +68,7 @@ public sealed class ListItemsCommand : Command
             var limit = parseResult.GetValue(limitOption);
             var sort = parseResult.GetValue(sortOption);
             var search = parseResult.GetValue(searchOption);
+            var status = parseResult.GetValue(statusOption);
             var partitions = parseResult.GetValue(partitionsOption);
 
             await PagedListView.RunAsync(
@@ -81,6 +89,11 @@ public sealed class ListItemsCommand : Command
                         if (!string.IsNullOrWhiteSpace(search))
                         {
                             request.QueryParameters.Search = search;
+                        }
+
+                        if (status.HasValue)
+                        {
+                            request.QueryParameters.Status = status.Value;
                         }
 
                         if (partitions is { Length: > 0 })
@@ -115,6 +128,7 @@ public sealed class ListItemsCommand : Command
             .Column("ARTICLE", i => i.ArticleGuid?.ToString())
             .Column("CONTAINER", i => i.ParentContainerGuid?.ToString())
             .Column("FIXED", i => i.IsFixed?.ToString())
+            .Column("STATUS", i => EnumFormatting.Format<ItemStatus>(i.Status))
             .EmptyMessage("No items found.")
             .Write(items);
     }

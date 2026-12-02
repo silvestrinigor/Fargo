@@ -34,6 +34,7 @@ public static class AuditLogTypeResolver
         [typeof(ItemRemoveFromContainerCommand)] = AuditLogType.ItemRemoveFromContainer,
         [typeof(ItemDeleteCommand)] = AuditLogType.ItemDelete,
         [typeof(ItemEventCreateCommand)] = AuditLogType.ItemEventCreate,
+        [typeof(ItemSetLostCommand)] = AuditLogType.ItemSetLost,
 
         // Partitions
         [typeof(PartitionCreateCommand)] = AuditLogType.PartitionCreate,

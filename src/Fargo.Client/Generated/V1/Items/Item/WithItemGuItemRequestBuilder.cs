@@ -3,6 +3,7 @@
 using Fargo.Client.Models;
 using Fargo.Client.V1.Items.Item.Inventory;
 using Fargo.Client.V1.Items.Item.Location;
+using Fargo.Client.V1.Items.Item.Lost;
 using Fargo.Client.V1.Items.Item.Moviments;
 using Fargo.Client.V1.Items.Item.Partitions;
 using Fargo.Client.V1.Items.Item.Usage;
@@ -31,6 +32,11 @@ namespace Fargo.Client.V1.Items.Item
         public global::Fargo.Client.V1.Items.Item.Location.LocationRequestBuilder Location
         {
             get => new global::Fargo.Client.V1.Items.Item.Location.LocationRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The lost property</summary>
+        public global::Fargo.Client.V1.Items.Item.Lost.LostRequestBuilder Lost
+        {
+            get => new global::Fargo.Client.V1.Items.Item.Lost.LostRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The moviments property</summary>
         public global::Fargo.Client.V1.Items.Item.Moviments.MovimentsRequestBuilder Moviments

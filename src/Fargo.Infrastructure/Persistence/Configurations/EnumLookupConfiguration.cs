@@ -2,6 +2,7 @@ using Fargo.Core.Audits;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.SupplyOrders;
 using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Events;
@@ -25,6 +26,7 @@ internal static class EnumLookupConfiguration
         .HasEnumLookup<EntityType>("entity_types")
         .HasEnumLookup<EventType>("event_types")
         .HasEnumLookup<ItemEventType>("item_event_types")
+        .HasEnumLookup<ItemStatus>("item_status_types")
         .HasEnumLookup<ArticleEventType>("article_event_types")
         .HasEnumLookup<UserEventType>("user_event_types")
         .HasEnumLookup<UserGroupEventType>("user_group_event_types")
@@ -47,6 +49,7 @@ internal static class EnumLookupConfiguration
         modelBuilder.Entity<Entity>().HasEnumForeignKey(x => x.EntityType);
         modelBuilder.Entity<Event>().HasEnumForeignKey(x => x.EventType);
         modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.ItemEventType);
+        modelBuilder.Entity<Item>().HasEnumForeignKey(x => x.Status);
         modelBuilder.Entity<ArticleEvent>().HasEnumForeignKey(x => x.ArticleEventType);
         modelBuilder.Entity<UserEvent>().HasEnumForeignKey(x => x.UserEventType);
         modelBuilder.Entity<UserGroupEvent>().HasEnumForeignKey(x => x.UserGroupEventType);

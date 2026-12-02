@@ -169,6 +169,8 @@ public class ItemEvent : Event
                 FargoErrorType.InvalidOperation);
         }
 
+        ThrowIfLost(toContainer);
+
         return new ItemEvent(
             article,
             ItemEventType.Moviment,
@@ -197,6 +199,7 @@ public class ItemEvent : Event
         ArgumentNullException.ThrowIfNull(container);
 
         article.ThrowIfInactive("to record new stock");
+        ThrowIfLost(container);
 
         return new(
             article,
@@ -231,6 +234,63 @@ public class ItemEvent : Event
             quantity,
             fromContainer: container,
             toContainer: null,
+            occurredAt,
+            actorGuid);
+    }
+
+    /// <summary>
+    /// Records that <paramref name="quantity"/> of event-tracked stock was lost in a container. Like a deletion the stock
+    /// leaves the container, but it can come back with <see cref="NewFoundEvent"/>.
+    /// </summary>
+    /// <exception cref="FargoCoreException">
+    /// The article is not event-tracked, the quantity is not strictly positive, or the container is not a container-type
+    /// article.
+    /// </exception>
+    public static ItemEvent NewLostEvent(
+        Article article,
+        Item container,
+        Scalar quantity,
+        DateTimeOffset occurredAt,
+        Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(container);
+
+        return new(
+            article,
+            ItemEventType.Lost,
+            quantity,
+            fromContainer: container,
+            toContainer: null,
+            occurredAt,
+            actorGuid);
+    }
+
+    /// <summary>
+    /// Records that <paramref name="quantity"/> of lost event-tracked stock was found, in a container.
+    /// </summary>
+    /// <exception cref="FargoCoreException">
+    /// The article is not event-tracked or is inactive, the quantity is not strictly positive, or the container is lost or is
+    /// not a container-type article.
+    /// </exception>
+    public static ItemEvent NewFoundEvent(
+        Article article,
+        Item container,
+        Scalar quantity,
+        DateTimeOffset occurredAt,
+        Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(article);
+        ArgumentNullException.ThrowIfNull(container);
+
+        article.ThrowIfInactive("to record found stock");
+        ThrowIfLost(container);
+
+        return new(
+            article,
+            ItemEventType.Found,
+            quantity,
+            fromContainer: null,
+            toContainer: container,
             occurredAt,
             actorGuid);
     }
@@ -273,6 +333,48 @@ public class ItemEvent : Event
             ItemEventType.Moviment,
             Scalar.FromAmount(1),
             fromContainerGuid,
+            toContainerGuid: item.ParentItemContainerGuid,
+            occurredAt,
+            actorGuid);
+    }
+
+    /// <summary>
+    /// Records that <paramref name="item"/> was lost, leaving <paramref name="fromContainerGuid"/> if it was in one.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is marked lost, with the parent it had.
+    /// </remarks>
+    public static ItemEvent NewItemLostEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return new ItemEvent(
+            item.Guid,
+            item.ArticleGuid,
+            ItemEventType.Lost,
+            Scalar.FromAmount(1),
+            fromContainerGuid,
+            toContainerGuid: null,
+            occurredAt,
+            actorGuid);
+    }
+
+    /// <summary>
+    /// Records that the lost <paramref name="item"/> was found, entering its parent container if it has one.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is marked found and placed.
+    /// </remarks>
+    public static ItemEvent NewItemFoundEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return new ItemEvent(
+            item.Guid,
+            item.ArticleGuid,
+            ItemEventType.Found,
+            Scalar.FromAmount(1),
+            fromContainerGuid: null,
             toContainerGuid: item.ParentItemContainerGuid,
             occurredAt,
             actorGuid);
@@ -347,6 +449,16 @@ public class ItemEvent : Event
             toContainerGuid: net > 0 ? containerGuid : null,
             compactedThrough,
             FargoCoreWellKnowGuids.SystemActorGuid);
+    }
+
+    private static void ThrowIfLost(Item container)
+    {
+        if (container.Status == ItemStatus.Lost)
+        {
+            throw new FargoCoreException(
+                $"Container '{container.Guid}' is lost, so stock cannot enter it.",
+                FargoErrorType.InvalidOperation);
+        }
     }
 
     private static void ThrowIfNotContainer(Item? container)

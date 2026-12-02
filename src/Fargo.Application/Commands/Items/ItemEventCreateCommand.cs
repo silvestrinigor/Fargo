@@ -40,7 +40,10 @@ public sealed class ItemEventCreateCommandHandler(
 
         var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
-        actor.ThrowIfPermissionDenied(ActionType.CreateItem);
+        // Losing and finding stock is an inventory adjustment, with its own permission.
+        actor.ThrowIfPermissionDenied(create.EventType is ItemEventType.Lost or ItemEventType.Found
+            ? ActionType.MarkItemLost
+            : ActionType.CreateItem);
 
         var article = await articleRepository.GetByGuidAsync(command.ArticleGuid, cancellationToken);
 
@@ -62,8 +65,8 @@ public sealed class ItemEventCreateCommandHandler(
                 FargoErrorType.InvalidOperation);
         }
 
-        // Event-tracked stock always lives in a container: a creation needs a destination, a deletion an origin,
-        // and a movement both. Other domain invariants (event-tracked article, positive quantity, container
+        // Event-tracked stock always lives in a container: a creation or a found event needs a destination, a deletion or a
+        // lost event an origin, and a movement both. Other domain invariants (event-tracked article, positive quantity, container
         // types) are enforced by the factories.
         var itemEvent = create.EventType switch
         {
@@ -81,6 +84,18 @@ public sealed class ItemEventCreateCommandHandler(
                 occurredAt,
                 actor.Guid),
             ItemEventType.Deletion => ItemEvent.NewDeletionEvent(
+                article,
+                await ResolveRequiredContainerAsync(create.ItemContainerGuid, "itemContainerGuid", create.EventType, actor, cancellationToken),
+                create.Quantity,
+                occurredAt,
+                actor.Guid),
+            ItemEventType.Lost => ItemEvent.NewLostEvent(
+                article,
+                await ResolveRequiredContainerAsync(create.ItemContainerGuid, "itemContainerGuid", create.EventType, actor, cancellationToken),
+                create.Quantity,
+                occurredAt,
+                actor.Guid),
+            ItemEventType.Found => ItemEvent.NewFoundEvent(
                 article,
                 await ResolveRequiredContainerAsync(create.ItemContainerGuid, "itemContainerGuid", create.EventType, actor, cancellationToken),
                 create.Quantity,

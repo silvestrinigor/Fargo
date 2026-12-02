@@ -6,6 +6,7 @@ using Fargo.Application.Dtos;
 using Fargo.Application.Dtos.Items;
 using Fargo.Application.Idempotency;
 using Fargo.Application.Queries.Items;
+using Fargo.Core.Entities.Items;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
@@ -36,6 +37,8 @@ public static class ItemEndpointRouteBuilderExtension
         group.MapSetItemLocation();
 
         group.MapRemoveItemFromContainer();
+
+        group.MapSetItemLost();
 
         group.MapDeleteItem();
     }
@@ -199,7 +202,7 @@ public static class ItemEndpointRouteBuilderExtension
         builder.MapGet("/", GetManyItem)
             .WithName("GetItems")
             .WithSummary("Gets multiple items")
-            .WithDescription("Retrieves a paginated list of items, including the total number of matching entries.")
+            .WithDescription("Retrieves a paginated list of items, including the total number of matching entries. Filter by status to list the lost items (a lost item is in no container; its lostFromContainerGuid says where it was).")
             .Produces<PagedResult<ItemDto>>(StatusCodes.Status200OK);
 
         return builder;
@@ -211,6 +214,7 @@ public static class ItemEndpointRouteBuilderExtension
         Guid[]? childOfAnyOfThesePartitions,
         Sort? sort,
         string? search,
+        ItemStatus? status,
         IQueryHandler<ItemsQuery, PagedResult<ItemDto>> handler,
         CancellationToken cancellationToken
     )
@@ -223,7 +227,8 @@ public static class ItemEndpointRouteBuilderExtension
             withPagination,
             childOfAnyOfThesePartitions,
             sort,
-            search);
+            search,
+            status);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 
@@ -313,6 +318,32 @@ public static class ItemEndpointRouteBuilderExtension
         CancellationToken cancellationToken)
     {
         var command = new ItemSetLocationCommand(itemGuid, request.ParentItemContainerGuid, request.EnforceMaxMass, request.EnforceMaxArea);
+
+        await handler.HandleAsync(command, cancellationToken);
+
+        return TypedResults.NoContent();
+    }
+
+    private static IEndpointRouteBuilder MapSetItemLost(this IEndpointRouteBuilder builder)
+    {
+        builder.MapPut("/{itemGuid:guid}/lost", SetItemLost)
+            .WithName("SetItemLost")
+            .WithSummary("Marks an item lost or found")
+            .WithDescription("Marks the item lost (isLost true) or found (isLost false). A lost item leaves its container, which it remembers, so it is in no inventory and takes no capacity; it cannot be moved or placed in a container until it is found, and nothing can be placed inside a lost container. What is inside a lost container stays inside it. A fixed item cannot be marked lost. Finding an item puts it in parentItemContainerGuid when given, otherwise back in the container it was lost from, or leaves it loose when that container no longer exists or is lost. A placement is checked like a move: cycles, the allow-list, and, with enforceMaxMass and enforceMaxArea, the capacity of the container (see the location endpoint). Asking for the state the item already has does nothing. Each change records a lost or found item event. Requires the MarkItemLost permission. Lost event-tracked stock is recorded as item events of the lost and found types instead.")
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status404NotFound);
+
+        return builder;
+    }
+
+    private static async Task<NoContent> SetItemLost(
+        Guid itemGuid,
+        ItemSetLostDto request,
+        ICommandHandler<ItemSetLostCommand> handler,
+        CancellationToken cancellationToken)
+    {
+        var command = new ItemSetLostCommand(
+            itemGuid, request.IsLost, request.ParentItemContainerGuid, request.EnforceMaxMass, request.EnforceMaxArea);
 
         await handler.HandleAsync(command, cancellationToken);
 

@@ -14,6 +14,8 @@ public sealed class ItemsCommand : Command
         Add(new SetItemPartitionsCommand(client));
         Add(new MoveItemCommand(client));
         Add(new RemoveItemFromContainerCommand(client));
+        Add(new LostItemCommand(client));
+        Add(new FoundItemCommand(client));
         Add(new DeleteItemCommand(client));
         Add(new ItemLocationCommand(client));
         Add(new ItemMovimentsCommand(client));

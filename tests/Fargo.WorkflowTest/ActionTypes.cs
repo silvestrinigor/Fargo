@@ -67,6 +67,7 @@ internal static class ActionTypes
     public const int ReadSettings = 57;
     public const int EditSettings = 58;
     public const int ReadContainerEvents = 59;
+    public const int MarkItemLost = 60;
 
     public static string Name(int code) => code switch
     {
@@ -129,6 +130,7 @@ internal static class ActionTypes
         ReadSettings => "ReadSettings",
         EditSettings => "EditSettings",
         ReadContainerEvents => "ReadContainerEvents",
+        MarkItemLost => "MarkItemLost",
         _ => $"Action({code})",
     };
 }

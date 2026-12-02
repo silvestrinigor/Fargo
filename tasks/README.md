@@ -63,7 +63,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 26 | container-capacity-events | container_capacity_change_event_and_outbox_message | Done. A capacity event is recorded when a container changes band; the maintenance service records it. |
 | 27 | container-area-capacity | article_container_area_capacity | Done. Area is the footprint (the first two dimensions multiplied) of the direct contents. |
 | **Phase 7: item lifecycle** | | | |
-| 28 | item-lost-found | item_operations_implementation | Valid. Drop the background operation. |
+| 28 | item-lost-found | item_operations_implementation | Done. A lost item is detached from its container and remembers it; no background operation. |
 | 29 | shelf-life-service | new_shelflife_service | Blocked: items have no creation date. |
 | **Phase 8: integration** | | | |
 | 30 | inbox-pattern | implement_inbox_pattern | Valid. Last, it needs most of the above. |

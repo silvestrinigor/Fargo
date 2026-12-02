@@ -5,6 +5,7 @@ using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Items;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Entities.Actors;
+using Fargo.Core.Entities.Items;
 
 namespace Fargo.Application.Queries.Items;
 
@@ -12,7 +13,8 @@ public sealed record ItemsQuery(
     Pagination WithPagination,
     IReadOnlyCollection<Guid>? ChildOfAnyOfThesePartitions = null,
     Sort? Sort = null,
-    string? Search = null
+    string? Search = null,
+    ItemStatus? Status = null
 ) : IQuery<PagedResult<ItemDto>>;
 
 public sealed class ItemsQueryHandler(
@@ -42,6 +44,7 @@ public sealed class ItemsQueryHandler(
             partitionGuids,
             query.Sort,
             query.Search,
+            query.Status,
             cancellationToken
         );
 

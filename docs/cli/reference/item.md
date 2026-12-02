@@ -31,6 +31,7 @@ Commands:
                                   fargo item list --page 2
                                   fargo item list --page 1 --limit 50
                                   fargo item list --partitions 00000000-0000-0000-0000-000000000001
+                                  fargo item list --status 2
   get <guid>                    Show the full details of a single item.
   
                                 Examples:
@@ -66,6 +67,29 @@ Commands:
   
                                 Examples:
                                   fargo item remove-from-container 22222222-2222-2222-2222-222222222222
+  lost <guid>                   Mark an item lost.
+  
+                                A lost item leaves its container, which it remembers, so it is in no
+                                inventory and takes no capacity. It cannot be moved until it is found
+                                ('fargo item found'). What is inside a lost container stays inside it.
+                                A fixed item cannot be marked lost. Marking a lost item lost does nothing.
+                                Requires the "mark item lost" permission. To record lost stock of an
+                                event-tracked article, use 'item event create' with the lost type.
+  
+                                Examples:
+                                  fargo item lost 22222222-2222-2222-2222-222222222222
+  found <guid>                  Mark a lost item found.
+  
+                                The item goes into the container given with --container, or back into the
+                                container it was lost from, or stays loose when that container no longer
+                                exists or is lost itself. The placement is checked like a move: cycles,
+                                the allowed articles, and with --enforce-max-mass and --enforce-max-area
+                                the capacity of the container. Marking an item that is not lost found
+                                does nothing. Requires the "mark item lost" permission.
+  
+                                Examples:
+                                  fargo item found 22222222-2222-2222-2222-222222222222
+                                  fargo item found 22222222-2222-2222-2222-222222222222 --container 33333333-3333-3333-3333-333333333333
   delete <guid>                 Delete an item by GUID.
   
                                 Examples:
@@ -146,6 +170,7 @@ Description:
     fargo item list --page 2
     fargo item list --page 1 --limit 50
     fargo item list --partitions 00000000-0000-0000-0000-000000000001
+    fargo item list --status 2
 
 Usage:
   fargo item list [options]
@@ -156,6 +181,7 @@ Options:
   --partitions <partitions>  Only show items under these partition GUIDs (space-separated).
   --sort <sort>              Sort field, optionally prefixed with '-' for descending (e.g. -name). Fields: guid, article, parentcontainer, isfixed.
   --search <search>          Case-insensitive text to match against the article barcode of the item.
+  --status <status>          Only show items with this status id: 1 active, 2 lost. A lost item is in no container.
   --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help             Show help and usage information
@@ -486,6 +512,72 @@ Options:
   --page <page>            Page number to retrieve (starts at 1). Disables interactive paging.
   --limit <limit>          Maximum number of events per page. Disables interactive paging.
   --sort <sort>            Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, containereventtype, containerguid. Default: occurredat.
+  --username <username>    Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>    Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help           Show help and usage information
+  --server <server>        The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose            Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo item lost`
+
+```text
+Description:
+  Mark an item lost.
+  
+  A lost item leaves its container, which it remembers, so it is in no
+  inventory and takes no capacity. It cannot be moved until it is found
+  ('fargo item found'). What is inside a lost container stays inside it.
+  A fixed item cannot be marked lost. Marking a lost item lost does nothing.
+  Requires the "mark item lost" permission. To record lost stock of an
+  event-tracked article, use 'item event create' with the lost type.
+  
+  Examples:
+    fargo item lost 22222222-2222-2222-2222-222222222222
+
+Usage:
+  fargo item lost <guid> [options]
+
+Arguments:
+  <guid>  The item GUID.
+
+Options:
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo item found`
+
+```text
+Description:
+  Mark a lost item found.
+  
+  The item goes into the container given with --container, or back into the
+  container it was lost from, or stays loose when that container no longer
+  exists or is lost itself. The placement is checked like a move: cycles,
+  the allowed articles, and with --enforce-max-mass and --enforce-max-area
+  the capacity of the container. Marking an item that is not lost found
+  does nothing. Requires the "mark item lost" permission.
+  
+  Examples:
+    fargo item found 22222222-2222-2222-2222-222222222222
+    fargo item found 22222222-2222-2222-2222-222222222222 --container 33333333-3333-3333-3333-333333333333
+
+Usage:
+  fargo item found <guid> [options]
+
+Arguments:
+  <guid>  The item GUID.
+
+Options:
+  --container <container>  GUID of the container to put the item in. Defaults to the container it was lost from.
+  --enforce-max-mass       Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-area       Reject the request when the destination container would exceed its maximum area, the footprints of what is directly inside it. Off by default: without it the container can end up over its maximum.
   --username <username>    Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>    Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help           Show help and usage information
