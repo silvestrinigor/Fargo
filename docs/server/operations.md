@@ -137,6 +137,49 @@ when several maintenance instances run, one does the work and the others skip.
 | `Maintenance:AuditLogRetention:Interval` | `01:00:00` | How often audit log retention runs. |
 | `Maintenance:AuditLogRetention:BatchSize` | `1000` | Audit logs deleted per statement. |
 
+### Container usage figures
+
+The mass and the floor space of what is directly inside each container are stored, so
+[container usage](../concepts/articles-and-items.md#container-usage) and the
+maximum mass and maximum area checks of enforced requests do not add up every item. Nested
+containers are not part of a stored figure; a result is the sum over a container
+and the containers inside it.
+
+Database triggers keep a queue of containers to recalculate. They mark a
+container, in the transaction of the change, when an item is added to it, removed
+from it or moved in or out, when event-tracked stock is recorded in or removed
+from it, and when the mass or the footprint (the first two dimensions) of an article
+inside it changes. Triggers also see
+changes the application never tracks, such as items deleted with their container
+and events deleted by retention.
+
+The maintenance service recalculates the marked containers in batches, one
+transaction per batch. Several instances can run it: each batch skips containers
+another instance holds, and a failed batch puts its containers back in the queue.
+Every few hours it also recalculates every container, which repairs a figure
+that was missed, for example after a manual change to the data.
+
+The same transaction that stores the figures records the
+[container events](../concepts/events.md#container-events). After a batch, the
+service checks the capacity band of every container in it that has a maximum
+mass, and of the containers that hold one whose figure changed, up to 32 levels
+up. A band that changed is stored and recorded as an event by the system actor,
+and the integration event goes to the outbox in the same save. So an event is
+recorded about one interval after the change that caused it. The band last
+reported is stored with the figure, so a container reports a band once, not at
+every recalculation.
+
+A read does not wait for the service. When a container in the result is marked,
+or has no figure yet, the read calculates it on the spot, so a result reflects
+every committed change. After the migration that adds the figures, every existing
+container is marked, and the service calculates them.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `Maintenance:ContainerMetrics:Interval` | `00:00:05` | How often marked containers are recalculated. |
+| `Maintenance:ContainerMetrics:BatchSize` | `500` | Containers recalculated per transaction. |
+| `Maintenance:ContainerMetrics:ReconcileInterval` | `06:00:00` | How often every container is recalculated. It does not run at startup. |
+
 ### Telemetry
 
 Set `OTEL_EXPORTER_OTLP_ENDPOINT` to export logs, metrics, and traces via OTLP.

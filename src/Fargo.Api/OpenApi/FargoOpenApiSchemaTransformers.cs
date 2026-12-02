@@ -153,6 +153,17 @@ public static class FargoOpenApiSchemaTransformers
             schema.Required = new HashSet<string> { "value", "unit" };
         }
 
+        if (type == typeof(Area))
+        {
+            schema.Type = JsonSchemaType.Object;
+            schema.Properties = new Dictionary<string, IOpenApiSchema>
+            {
+                ["value"] = new OpenApiSchema { Type = JsonSchemaType.Number },
+                ["unit"] = new OpenApiSchema { Type = JsonSchemaType.String, Example = JsonValue.Create("m2"), Description = "One of: " + MeasurementUnits.AreaAbbreviations + ". Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/area-units." }
+            };
+            schema.Required = new HashSet<string> { "value", "unit" };
+        }
+
         // Scalar is a plain number (default unit) or a "<value> <unit>" string.
 
         if (type == typeof(Scalar))

@@ -71,3 +71,17 @@ The response flag `containsItemsWithoutMass` is the OR across the subtree.
 ## Depends on
 
 Plans 22 and 24. Blocks plan 26.
+
+## Outcome
+
+Done, with these differences from the design above:
+
+- **Triggers instead of an interceptor.** Row triggers on items, item_events and rticles (ContainerMetricsTriggerMigrationExtensions) write the marks in the transaction of the change. An interceptor would miss the items a database cascade deletes with their container, events deleted by retention, and raw SQL.
+- **Backfill by marking.** The migration marks every existing container in item_container_metrics_dirty; the maintenance service calculates the figures. Reads calculate a marked container on the spot meanwhile.
+- **UnknownMassCount (int) instead of HasChildrenWithoutKnownMass (bool)**, so plan 24's error message keeps its count. The API still exposes containsItemsWithoutMass.
+- **No Version column.** A stale write cannot win: a change that commits after a calculation marks the container again.
+- **Reconciliation** recalculates every container in guid batches (ReconcileContainerMetricsCommand) instead of marking them all, so reads keep using the stored figures. It does not run at startup.
+- **Reads** (GetContainerContentsAsync) use one recursive query over the stored figures; marked or missing ones are calculated inline in one batched statement and not stored.
+- Endpoint GET /v1/items/{guid}/usage, CLI argo item usage, MCP argo_items_get_usage. used is in the unit of the maximum (kilograms without one).
+- Plan 24's check now uses the stored figures and counts nested contents.
+- Area and volume are not part of this plan (plan 27).

@@ -288,7 +288,7 @@ public class ItemEventCreateCommandHandlerTests
         article.SetMetrics(Mass.FromKilograms(2), null, null, null);
         var silo = Item.CreateItem(Article.NewArticleContainer(new Name("Silo"), Mass.FromKilograms(100)));
         itemRepository.GetByGuidAsync(silo.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(silo));
-        itemRepository.GetContentsMassAsync(silo.Guid, false, Arg.Any<CancellationToken>())
+        itemRepository.GetContentsMassAsync(silo.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(60), 0)));
 
         // 25 units of 2 kg is 50 kg, on top of 60 kg, over 100 kg.
@@ -316,6 +316,33 @@ public class ItemEventCreateCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemEventCreateCommand(
             article.Guid, new ItemEventCreateDto(ItemEventType.Creation, Qty(1_000_000), ItemContainerGuid: container.Guid)));
 
+        await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxArea_ShouldCheckQuantityTimesFootprintAgainstTheDestination()
+    {
+        var article = ConfigureEventArticle();
+        article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(2), null);
+        var yard = Item.CreateItem(Article.NewArticleContainer(new Name("Yard"), maxArea: Area.FromSquareMeters(100)));
+        itemRepository.GetByGuidAsync(yard.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(yard));
+        itemRepository.GetDirectContentsAreaAsync(yard.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsArea(Area.FromSquareMeters(60), 0)));
+
+        // 21 units of 2 m2 is 42 m2, on top of 60 m2, over 100 m2.
+        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid,
+            new ItemEventCreateDto(ItemEventType.Creation, Qty(21), ItemContainerGuid: yard.Guid, EnforceMaxArea: true))));
+
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+
+        // 20 units is 40 m2, exactly the room left.
+        await CreateHandler().HandleAsync(new ItemEventCreateCommand(
+            article.Guid,
+            new ItemEventCreateDto(ItemEventType.Creation, Qty(20), ItemContainerGuid: yard.Guid, EnforceMaxArea: true)));
+
+        itemEventRepository.Received(1).Add(Arg.Any<ItemEvent>());
+        await itemRepository.Received(2).AcquireContainerCapacityLockAsync(yard.Guid, Arg.Any<CancellationToken>());
         await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
     }
 }

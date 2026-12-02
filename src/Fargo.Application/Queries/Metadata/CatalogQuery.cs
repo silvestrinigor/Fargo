@@ -36,6 +36,8 @@ public enum MetadataCatalog
     PartitionEventTypes = 16,
     SettingKeys = 17,
     EventTypes = 18,
+    ContainerEventTypes = 19,
+    CapacityBands = 20,
 }
 
 public sealed record CatalogQuery(MetadataCatalog Catalog) : IQuery<IReadOnlyList<CatalogEntryDto>>;
@@ -67,6 +69,8 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.PartitionEventTypes] = Describe<PartitionEventType>(),
             [MetadataCatalog.SettingKeys] = Describe<SettingKey>(),
             [MetadataCatalog.EventTypes] = Describe<EventType>(),
+            [MetadataCatalog.ContainerEventTypes] = Describe<ContainerEventType>(),
+            [MetadataCatalog.CapacityBands] = Describe<CapacityBand>(),
         };
 
     public Task<IReadOnlyList<CatalogEntryDto>> HandleAsync(CatalogQuery query, CancellationToken cancellationToken = default)

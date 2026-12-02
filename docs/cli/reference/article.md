@@ -380,6 +380,7 @@ Options:
   --pack-quantity <pack-quantity>            Quantity of the source article contained in the pack. Implies the article is a pack.
   --is-container                             Create the article as a container.
   --container-max-mass <container-max-mass>  Maximum mass the container can hold, as value+unit, e.g. '25kg'. Units: mg, g, kg, t, oz, lb (any case). Implies the article is a container.
+  --container-max-area <container-max-area>  Maximum floor space the container can use, as value+unit, e.g. '2m2'. Units: mm2, cm2, m2, in2, ft2 (any case). It is compared with the sum of the footprints (the first two dimensions multiplied) of what is directly inside. Implies the article is a container.
   --allowed-article <allowed-article>        Article allowed inside the container as '<article-guid>' or '<article-guid>:<max-quantity>'. Repeat the option for multiple allowed articles. When one or more are given, only those articles may be inserted into the container. The maximum quantity is optional and may only be set for an entity-tracked article. Implies the article is a container.
   --barcode-ean13 <barcode-ean13>            Optional EAN-13 barcode to assign to the article.
   --tracking-mode <tracking-mode>            How the article's stock is tracked: 'entity' (each unit is an individual item; the default) or 'event' (aggregate quantities recorded as movement events). Container articles are always entity-tracked.

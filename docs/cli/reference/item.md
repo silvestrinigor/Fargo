@@ -93,6 +93,39 @@ Commands:
                                 Examples:
                                   fargo item inventory 22222222-2222-2222-2222-222222222222
                                   fargo item inventory 22222222-2222-2222-2222-222222222222 --at 2026-03-01T12:00:00Z
+  usage <guid>                  Show how much of its maximum mass a container item uses.
+  
+                                The mass counts everything inside the container, including the
+                                containers nested in it. Items without a known mass count as zero,
+                                and the output says when there are any. The figure is kept up to
+                                date in the background; "Calculated at" is the age of the oldest
+                                stored figure behind it.
+  
+                                Examples:
+                                  fargo item usage 22222222-2222-2222-2222-222222222222
+  container-events              List container events as a table.
+  
+                                Container events are the history of what happened to container items. A
+                                capacity event is recorded when the mass inside a container, nested
+                                containers included, moves it into another capacity band against its
+                                maximum mass: none (below 50%), half (50%), high (80%), critical (90%),
+                                reached (100%) or exceeded (above 100%). A container without a maximum
+                                mass records none. The events belong to their container item and are
+                                deleted with it, so there is no deletion event.
+                                Results can be filtered by container, event type, actor, and time period.
+                                Requires the "read container events" permission; only events of container
+                                items you can access are returned.
+  
+                                By default the list is paged interactively: a page of entries is shown
+                                and you can press 'n' for the next page, 'p' for the previous page, or
+                                'q' to quit (press Enter after the key). Passing --page or --limit
+                                switches to a single, non-interactive fetch of exactly that page.
+  
+                                Examples:
+                                  fargo item container-events
+                                  fargo item container-events --container 22222222-2222-2222-2222-222222222222
+                                  fargo item container-events --type 1 --from 2026-03-01T00:00:00Z
+                                  fargo item container-events --sort -occurredat --limit 20
   event                         Record and query item events - stock changes for event-tracked articles. Events are append-only: the API never edits or deletes them; only event retention, when set, compacts old ones into opening balances.
 
 ```
@@ -175,6 +208,7 @@ Options:
   --container <container>              GUID of the parent container item.
   --partitions <partitions>            Partition GUIDs to associate (space-separated).
   --enforce-max-mass                   Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-area                   Reject the request when the destination container would exceed its maximum area, the footprints of what is directly inside it. Off by default: without it the container can end up over its maximum.
   --idempotency-key <idempotency-key>  A GUID that makes the request safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.
   --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
@@ -238,6 +272,7 @@ Arguments:
 Options:
   --to <to> (REQUIRED)   GUID of the destination container item.
   --enforce-max-mass     Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-area     Reject the request when the destination container would exceed its maximum area, the footprints of what is directly inside it. Off by default: without it the container can end up over its maximum.
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help         Show help and usage information
@@ -378,6 +413,84 @@ Options:
   -?, -h, --help         Show help and usage information
   --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
   -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo item usage`
+
+```text
+Description:
+  Show how much of its maximum mass a container item uses.
+  
+  The mass counts everything inside the container, including the
+  containers nested in it. Items without a known mass count as zero,
+  and the output says when there are any. The figure is kept up to
+  date in the background; "Calculated at" is the age of the oldest
+  stored figure behind it.
+  
+  Examples:
+    fargo item usage 22222222-2222-2222-2222-222222222222
+
+Usage:
+  fargo item usage <guid> [options]
+
+Arguments:
+  <guid>  The container item GUID.
+
+Options:
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo item container-events`
+
+```text
+Description:
+  List container events as a table.
+  
+  Container events are the history of what happened to container items. A
+  capacity event is recorded when the mass inside a container, nested
+  containers included, moves it into another capacity band against its
+  maximum mass: none (below 50%), half (50%), high (80%), critical (90%),
+  reached (100%) or exceeded (above 100%). A container without a maximum
+  mass records none. The events belong to their container item and are
+  deleted with it, so there is no deletion event.
+  Results can be filtered by container, event type, actor, and time period.
+  Requires the "read container events" permission; only events of container
+  items you can access are returned.
+  
+  By default the list is paged interactively: a page of entries is shown
+  and you can press 'n' for the next page, 'p' for the previous page, or
+  'q' to quit (press Enter after the key). Passing --page or --limit
+  switches to a single, non-interactive fetch of exactly that page.
+  
+  Examples:
+    fargo item container-events
+    fargo item container-events --container 22222222-2222-2222-2222-222222222222
+    fargo item container-events --type 1 --from 2026-03-01T00:00:00Z
+    fargo item container-events --sort -occurredat --limit 20
+
+Usage:
+  fargo item container-events [options]
+
+Options:
+  --container <container>  Only show events of this container item GUID.
+  --type <type>            Only show events of this type id (see 'fargo metadata container-event-types').
+  --actor <actor>          Only show events caused by this actor GUID. Capacity events are caused by the system actor.
+  --from <from>            Only show events at or after this instant (ISO 8601 UTC).
+  --to <to>                Only show events at or before this instant (ISO 8601 UTC).
+  --page <page>            Page number to retrieve (starts at 1). Disables interactive paging.
+  --limit <limit>          Maximum number of events per page. Disables interactive paging.
+  --sort <sort>            Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, containereventtype, containerguid. Default: occurredat.
+  --username <username>    Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>    Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help           Show help and usage information
+  --server <server>        The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose            Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 

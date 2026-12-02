@@ -14,6 +14,8 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>For a creation or a movement, reject the event when the destination container would exceed its maximum area (thequantity times the footprint of the article). Off by default.</summary>
+        public bool? EnforceMaxArea { get; set; }
         /// <summary>For a creation or a movement, reject the event when the destination container would exceed its maximum mass (thequantity times the article&apos;s mass). Off by default.</summary>
         public bool? EnforceMaxMass { get; set; }
         /// <summary>The eventType property</summary>
@@ -40,6 +42,7 @@ namespace Fargo.Client.Models
         public ItemEventCreateDto()
         {
             AdditionalData = new Dictionary<string, object>();
+            EnforceMaxArea = false;
             EnforceMaxMass = false;
         }
         /// <summary>
@@ -60,6 +63,7 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "enforceMaxArea", n => { EnforceMaxArea = n.GetBoolValue(); } },
                 { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
                 { "eventType", n => { EventType = n.GetIntValue(); } },
                 { "fromItemContainerGuid", n => { FromItemContainerGuid = n.GetGuidValue(); } },
@@ -76,6 +80,7 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("enforceMaxArea", EnforceMaxArea);
             writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
             writer.WriteIntValue("eventType", EventType);
             writer.WriteGuidValue("fromItemContainerGuid", FromItemContainerGuid);

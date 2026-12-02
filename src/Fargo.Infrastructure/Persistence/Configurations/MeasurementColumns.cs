@@ -25,6 +25,12 @@ internal static class MeasurementColumns
             name, table, "unit_length_types", "millimeters",
             MeasurementUnits.Length.Select(u => ((short)u.Type, u.MillimetersPerUnit)));
 
+    public static void HasArea<TEntity>(this EntityTypeBuilder<TEntity> builder, string name, string table)
+        where TEntity : class
+        => builder.HasMeasurement<TEntity, AreaUnitType>(
+            name, table, "unit_area_types", "squareMillimeters",
+            MeasurementUnits.Area.Select(u => ((short)u.Type, u.SquareMillimetersPerUnit)));
+
     /// <summary>
     /// The SQL of the generated base-unit column: the value times the factor of its unit, from the same table the code
     /// uses.
@@ -59,7 +65,7 @@ internal static class MeasurementColumns
 
         // Not written by the code: PostgreSQL computes it from the two columns.
         builder.Property<double?>(char.ToUpperInvariant(name[0]) + name[1..] + "In" + char.ToUpperInvariant(baseUnit[0]) + baseUnit[1..])
-            .HasColumnName($"{column}_in_{baseUnit}")
+            .HasColumnName($"{column}_in_{ToSnakeCase(baseUnit)}")
             .HasComputedColumnSql(BaseUnitSql(column, factors), stored: true);
 
         builder

@@ -38,13 +38,16 @@ public sealed class MoveItemCommand : Command
         var enforceMaxMassOption = EnforceMaxMassOption.Create();
         Add(enforceMaxMassOption);
 
+        var enforceMaxAreaOption = EnforceMaxAreaOption.Create();
+        Add(enforceMaxAreaOption);
+
         SetAction(async (parseResult, cancellationToken) =>
         {
             var guid = parseResult.GetValue(guidArgument);
             var to = parseResult.GetValue(toOption);
 
             await client.V1.Items[guid].Location.PutAsync(
-                new ItemSetLocationDto { ParentItemContainerGuid = to, EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption) },
+                new ItemSetLocationDto { ParentItemContainerGuid = to, EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption), EnforceMaxArea = parseResult.GetValue(enforceMaxAreaOption) },
                 cancellationToken: cancellationToken);
 
             StatusWriter.Success("Item moved.", ("GUID", guid.ToString()), ("Container", to.ToString()));

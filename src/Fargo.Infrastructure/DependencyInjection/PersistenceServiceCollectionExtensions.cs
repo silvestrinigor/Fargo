@@ -91,6 +91,8 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IServiceAccountEventQueryRepository, ServiceAccountEventRepository>()
         .AddScoped<IPartitionEventRepository, PartitionEventRepository>()
         .AddScoped<IPartitionEventQueryRepository, PartitionEventRepository>()
+        .AddScoped<IContainerEventRepository, ContainerEventRepository>()
+        .AddScoped<IContainerEventQueryRepository, ContainerEventRepository>()
         .AddScoped<IItemEventQueryRepository, ItemEventRepository>()
         .AddScoped<IUserRepository, UserRepository>()
         .AddScoped<IUserQueryRepository, UserRepository>()
@@ -109,7 +111,8 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IIdempotencyRecordRepository, IdempotencyRecordRepository>()
         .AddScoped<ISettingRepository, SettingRepository>()
         .AddScoped<IItemStockHistoryRepository, ItemStockHistoryRepository>()
-        .AddScoped<IRetentionRepository, RetentionRepository>();
+        .AddScoped<IRetentionRepository, RetentionRepository>()
+        .AddScoped<IContainerMetricsRepository, ContainerMetricsRepository>();
 
         private IServiceCollection AddFargoOutboxRepository() =>
             services.AddScoped<IOutboxRepository, OutboxRepository>();

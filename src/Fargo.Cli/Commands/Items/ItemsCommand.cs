@@ -18,6 +18,8 @@ public sealed class ItemsCommand : Command
         Add(new ItemLocationCommand(client));
         Add(new ItemMovimentsCommand(client));
         Add(new ItemInventoryCommand(client));
+        Add(new ItemUsageCommand(client));
+        Add(new ListContainerEventsCommand(client));
         Add(new ItemEventCommand(client));
     }
 }

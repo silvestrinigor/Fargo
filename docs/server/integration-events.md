@@ -7,8 +7,8 @@ published too. The [real-time service](realtime.md) is one such consumer. This
 page explains how events are produced, how they reach the broker, and the
 contract consumers can rely on.
 
-Articles, items, users, user groups, service accounts and partitions produce
-events.
+Articles, items, users, user groups, service accounts, partitions and containers
+produce events.
 ## From a change to the broker
 
 ```mermaid
@@ -45,7 +45,7 @@ flowchart LR
 
 | Change in the save | Event type |
 | --- | --- |
-| A stored event is added | ``<entity>.<type>`` in kebab case, for example ``article.created``, ``article.partitions-changed``, ``user.password-reset``, ``user-group.parent-changed``, ``service-account.secret-rotated``, ``partition.edited`` |
+| A stored event is added | ``<entity>.<type>`` in kebab case, for example ``article.created``, ``article.partitions-changed``, ``user.password-reset``, ``user-group.parent-changed``, ``service-account.secret-rotated``, ``partition.edited``, ``container.capacity-changed`` |
 | An item event is added | ``item.created``, ``item.moved`` or ``item.deleted`` |
 | An article, user, service account, user group or partition is deleted | ``<entity>.deleted`` |
 
@@ -102,10 +102,10 @@ Messages have schema version **3**, the same format for every entity:
 | ``eventType`` | The routing key, see above. |
 | ``occurredAt`` | When the stored event happened, in UTC (an item event can be back-dated), or when the deletion was saved. |
 | ``actorGuid`` | The actor that caused the change: the actor of the stored event, or the caller for a deletion. The system actor (``00000000-0000-0000-0000-000000000005``) when no user or service account did. |
-| ``entityType`` | ``article``, ``item``, ``user``, ``user-group``, ``service-account`` or ``partition``. |
+| ``entityType`` | ``article``, ``item``, ``user``, ``user-group``, ``service-account``, ``partition`` or ``container``. |
 | ``entityGuid`` | The entity that changed. Read its current state through the API; a deleted entity has none. |
 | ``partitionGuids`` | Every partition the entity belonged to **before or after** the change. |
-| ``data`` | Details, or ``null``. An edit has ``changedFields`` (names only, never values). An item event has ``articleGuid``, ``itemGuid``, ``quantity``, ``fromItemContainerGuid`` and ``toItemContainerGuid``. |
+| ``data`` | Details, or ``null``. An edit has ``changedFields`` (names only, never values). An item event has ``articleGuid``, ``itemGuid``, ``quantity``, ``fromItemContainerGuid`` and ``toItemContainerGuid``. A container event has ``previousBand`` and ``newBand`` (the names of the capacity bands, for example ``Half`` and ``High``), and ``usedMass`` and ``maxMass``, each with a ``value`` and a ``unit`` (``kg``, ``g`` and so on). |
 
 An item event of an **event-tracked** article has no item, so its ``entityType`` is
 ``article`` and its ``entityGuid`` is the article; ``data.itemGuid`` is ``null``. An
@@ -117,7 +117,7 @@ actor may see the event only when it can access at least one of these
 partitions. Because it includes the partitions from before the change, the
 actors that just lost access are told too. The partitions are those of the
 entity, except that item events use the article's partitions (the same rule as
-reading item events) and a partition's events use the partition itself.
+reading item events), a partition's events use the partition itself, and a container's events use the partitions of the container item.
 
 The AMQP message properties carry the envelope: ``message-id`` is the event id,
 ``type`` is the event type, the content type is ``application/json``, the

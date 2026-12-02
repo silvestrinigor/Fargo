@@ -140,6 +140,41 @@ public static class ToolResults
         dto.ArticleGuid,
         dto.TotalCount);
 
+    public static ContainerEventSummary ToSummary(this ContainerEventDto dto) => new(
+        dto.Guid,
+        dto.ContainerGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.PreviousBand,
+        dto.NewBand,
+        dto.UsedMass.ToSummary(),
+        dto.MaxMass.ToSummary());
+
+    public static ItemContainerUsageSummary ToSummary(this ItemContainerUsageDto dto) => new(
+        dto.ContainerGuid,
+        dto.Mass is null
+            ? null
+            : new ContainerMassUsageSummary(
+                dto.Mass.Used.ToSummary(),
+                dto.Mass.Maximum.ToSummary(),
+                dto.Mass.UtilizationPercentage),
+        dto.Area is null
+            ? null
+            : new ContainerAreaUsageSummary(
+                dto.Area.Used.ToSummary(),
+                dto.Area.Maximum.ToSummary(),
+                dto.Area.UtilizationPercentage),
+        dto.ContainsItemsWithoutMass,
+        dto.ContainsItemsWithoutArea,
+        dto.CalculatedAt);
+
+    internal static MassSummary? ToSummary(this Mass? mass)
+        => mass is null ? null : new MassSummary(mass.Value, mass.Unit);
+
+    internal static AreaSummary? ToSummary(this Area? area)
+        => area is null ? null : new AreaSummary(area.Value, area.Unit);
+
     public static ItemMovimentSummary ToSummary(this ItemMovimentDto dto) => new(
         dto.MovedToItemContainerGuid,
         dto.OccurredAt);
@@ -272,6 +307,59 @@ public sealed record ArticleInventorySummary(
 public sealed record ItemContainerInventorySummary(
     Guid? ArticleGuid,
     double? TotalCount);
+
+/// <param name="PreviousBand">The capacity band before, see the metadata catalog 'capacity-bands'.</param>
+/// <param name="NewBand">The capacity band after.</param>
+public sealed record ContainerEventSummary(
+    Guid? Guid,
+    Guid? ContainerGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    int? PreviousBand,
+    int? NewBand,
+    MassSummary? UsedMass,
+    MassSummary? MaxMass);
+
+/// <param name="Area">
+/// The floor space used by what is directly inside the container, against its maximum area.
+/// </param>
+/// <param name="ContainsItemsWithoutMass">
+/// Whether something inside the container has no known mass and counts as zero, so the used mass is a lower bound.
+/// </param>
+/// <param name="ContainsItemsWithoutArea">
+/// Whether something directly inside the container has no footprint and counts as zero, so the used area is a lower
+/// bound.
+/// </param>
+public sealed record ItemContainerUsageSummary(
+    Guid? ContainerGuid,
+    ContainerMassUsageSummary? Mass,
+    ContainerAreaUsageSummary? Area,
+    bool? ContainsItemsWithoutMass,
+    bool? ContainsItemsWithoutArea,
+    DateTimeOffset? CalculatedAt);
+
+/// <param name="Maximum">Null when the container has no maximum mass.</param>
+/// <param name="UtilizationPercentage">Above 100 when over the maximum. Null without a maximum.</param>
+public sealed record ContainerMassUsageSummary(
+    MassSummary? Used,
+    MassSummary? Maximum,
+    double? UtilizationPercentage);
+
+/// <param name="Maximum">Null when the container has no maximum area.</param>
+/// <param name="UtilizationPercentage">Above 100 when over the maximum. Null without a maximum.</param>
+public sealed record ContainerAreaUsageSummary(
+    AreaSummary? Used,
+    AreaSummary? Maximum,
+    double? UtilizationPercentage);
+
+public sealed record MassSummary(
+    double? Value,
+    string? Unit);
+
+public sealed record AreaSummary(
+    double? Value,
+    string? Unit);
 
 public sealed record ItemMovimentSummary(
     Guid? MovedToItemContainerGuid,

@@ -18,7 +18,7 @@ public class ItemMassCapacityTests
             new Name("Bin"), maxKilograms is { } kg ? Mass.FromKilograms(kg) : null));
 
     private void Holds(Item container, double kilograms, int unknown = 0)
-        => itemRepository.GetContentsMassAsync(container.Guid, false, Arg.Any<CancellationToken>())
+        => itemRepository.GetContentsMassAsync(container.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(kilograms), unknown)));
 
     private static ContentsMass Kilograms(double kilograms) => new(Mass.FromKilograms(kilograms), 0);

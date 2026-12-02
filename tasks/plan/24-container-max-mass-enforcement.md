@@ -73,4 +73,5 @@ Done, opt-in as decided, with the direct-contents check summed in memory (plan 2
   lock on the container's capacity, so a concurrent enforced placement waits instead of failing with a concurrency
   error. Item create became a transactional command for it.
 - Unknown masses are reported in the error message only (a successful request has no warning channel).
-- Not verified: `ContainerMassPersistenceTests` needs Postgres.
+- Switched to plan 25's stored figures: the check now counts what is inside nested containers too (`GetContentsMassAsync(..., includeDescendants: true)`). The advisory lock stays.
+- `ContainerMassPersistenceTests` ran against Postgres with plan 25 and found a broken event stock query (`event.article_guid`), fixed.

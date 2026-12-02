@@ -4,6 +4,7 @@ using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Events;
+using Fargo.Core.Units;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System.Text.Json.Nodes;
@@ -19,6 +20,7 @@ internal enum PartitionOwnerKind
     Actor,
     UserGroup,
     Partition,
+    Item,
 }
 
 /// <param name="EventId"><see cref="Guid.Empty"/> for a deletion, which has no stored event.</param>
@@ -41,8 +43,8 @@ internal sealed record DetectedEvent(
 /// <remarks>
 /// <list type="bullet">
 ///   <item><description>
-///     Every added stored event (article, item, user, user group, service account and partition events) produces one
-///     event of the same type. Opening balances are skipped: compaction changes no stock.
+///     Every added stored event (article, item, user, user group, service account, partition and container events)
+///     produces one event of the same type. Opening balances are skipped: compaction changes no stock.
 ///   </description></item>
 ///   <item><description>
 ///     A deleted article, user, service account, user group or partition produces <c>&lt;entity&gt;.deleted</c>. Its
@@ -125,6 +127,17 @@ internal static class IntegrationEventDetector
             IntegrationEntityTypes.Partition, e.PartitionGuid, PartitionOwnerKind.Partition, e.PartitionGuid,
             ChangedFields(e.ChangedFields)),
 
+        ContainerEvent e => Stored(
+            e, IntegrationEventTypes.For(IntegrationEntityTypes.Container, e.ContainerEventType),
+            IntegrationEntityTypes.Container, e.ContainerGuid, PartitionOwnerKind.Item, e.ContainerGuid,
+            new JsonObject
+            {
+                ["previousBand"] = e.PreviousBand.ToString(),
+                ["newBand"] = e.NewBand.ToString(),
+                ["usedMass"] = MassData(e.UsedMass),
+                ["maxMass"] = MassData(e.MaxMass),
+            }),
+
         _ => null,
     };
 
@@ -167,6 +180,9 @@ internal static class IntegrationEventDetector
         ItemEventType.Deletion => IntegrationEventTypes.ItemDeleted,
         _ => IntegrationEventTypes.For(IntegrationEntityTypes.Item, type),
     };
+
+    private static JsonObject MassData(UnitsNet.Mass mass)
+        => new() { ["value"] = mass.Value, ["unit"] = MeasurementUnits.Of(mass.Unit).Abbreviation };
 
     private static JsonObject? ChangedFields(string[] changedFields)
         => changedFields.Length == 0

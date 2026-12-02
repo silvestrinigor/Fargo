@@ -44,6 +44,14 @@ builder.Services
 
 builder.Services.AddHostedService<AuditLogRetentionService>();
 
+builder.Services
+.AddOptions<ContainerMetricsOptions>()
+.Bind(builder.Configuration.GetSection(ContainerMetricsOptions.SectionName))
+.ValidateDataAnnotations()
+.ValidateOnStart();
+
+builder.Services.AddHostedService<ContainerMetricsService>();
+
 var host = builder.Build();
 
 host.Run();

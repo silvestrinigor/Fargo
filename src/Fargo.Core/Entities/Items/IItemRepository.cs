@@ -41,11 +41,35 @@ public interface IItemRepository
     /// <remarks>
     /// Each item counts as the mass of its article, and event-tracked stock as its net quantity times the article's
     /// mass (a negative net counts as zero). Items and articles without a mass count as zero and are counted in
-    /// <see cref="ContentsMass.UnknownMassCount"/>.
+    /// <see cref="ContentsMass.UnknownMassCount"/>. Read from the stored figure of each container, so the cost does
+    /// not grow with the number of items; a container whose figure is waiting to be recalculated is calculated on the
+    /// spot, so the result reflects every committed change. Zero for an item that is not a container.
     /// </remarks>
     Task<ContentsMass> GetContentsMassAsync(
         Guid itemContainerGuid,
         bool includeDescendants,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The floor space of what is directly inside a container: the footprints of its items and of its event-tracked
+    /// stock. What is inside a nested container is not counted, because it stands in that container.
+    /// </summary>
+    /// <remarks>
+    /// An item counts as the footprint of its article, and event-tracked stock as its net quantity times it. Items
+    /// and articles without a footprint count as zero and are counted in <see cref="ContentsArea.UnknownAreaCount"/>.
+    /// Read from the stored figure, calculated on the spot when it is waiting to be recalculated, like
+    /// <see cref="GetContentsMassAsync"/>. Zero for an item that is not a container.
+    /// </remarks>
+    Task<ContentsArea> GetDirectContentsAreaAsync(
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The mass of everything inside a container at any depth, with the age of the stored figures behind it.
+    /// <see langword="null"/> when the item does not exist or is not a container.
+    /// </summary>
+    Task<ContainerContents?> GetContainerContentsAsync(
+        Guid itemContainerGuid,
         CancellationToken cancellationToken = default);
 
     /// <summary>

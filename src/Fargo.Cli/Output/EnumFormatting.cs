@@ -240,6 +240,7 @@ public enum ActionType
     ReadPartitionEvents = 56,
     ReadSettings = 57,
     EditSettings = 58,
+    ReadContainerEvents = 59,
 }
 
 /// <summary>
@@ -264,6 +265,27 @@ public enum EventType
     UserGroup = 3,
     ServiceAccount = 4,
     Partition = 5,
+}
+
+/// <summary>
+/// Mirrors the server's ContainerEventType enum.
+/// </summary>
+public enum ContainerEventType
+{
+    CapacityChanged = 1,
+}
+
+/// <summary>
+/// Mirrors the server's CapacityBand enum.
+/// </summary>
+public enum CapacityBand
+{
+    None = 0,
+    Half = 1,
+    High = 2,
+    Critical = 3,
+    Reached = 4,
+    Exceeded = 5,
 }
 
 /// <summary>

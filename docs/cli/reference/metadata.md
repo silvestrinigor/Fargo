@@ -87,6 +87,14 @@ Commands:
   
                                Examples:
                                  fargo metadata event-types
+  container-event-types        List the container event types.
+  
+                               Examples:
+                                 fargo metadata container-event-types
+  capacity-bands               List the capacity bands of a container.
+  
+                               Examples:
+                                 fargo metadata capacity-bands
   error-types                  List the error types.
   
                                Examples:
@@ -441,6 +449,48 @@ Description:
 
 Usage:
   fargo metadata event-types [options]
+
+Options:
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo metadata container-event-types`
+
+```text
+Description:
+  List the container event types.
+  
+  Examples:
+    fargo metadata container-event-types
+
+Usage:
+  fargo metadata container-event-types [options]
+
+Options:
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo metadata capacity-bands`
+
+```text
+Description:
+  List the capacity bands of a container.
+  
+  Examples:
+    fargo metadata capacity-bands
+
+Usage:
+  fargo metadata capacity-bands [options]
 
 Options:
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.

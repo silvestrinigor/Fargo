@@ -12,5 +12,7 @@ public enum EventType
 
     ServiceAccount = 4,
 
-    Partition = 5
+    Partition = 5,
+
+    Container = 6
 }

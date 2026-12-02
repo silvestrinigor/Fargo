@@ -101,47 +101,137 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         bool includeDescendants,
         CancellationToken cancellationToken = default)
     {
-        IReadOnlyCollection<Guid> containers = includeDescendants
-            ? await GetContainedDescendantGuidsAsync(itemContainerGuid, includeRoot: true, cancellationToken)
-            : [itemContainerGuid];
+        var contents = await ReadContainerContentsAsync(itemContainerGuid, includeDescendants, cancellationToken);
 
-        var itemMasses = await context.Items
-            .AsNoTracking()
-            .Where(i => i.ParentItemContainerGuid != null && containers.Contains(i.ParentItemContainerGuid.Value))
-            .Select(i => EF.Property<double?>(i.Article, "MassInGrams"))
-            .ToListAsync(cancellationToken);
+        return contents?.Mass ?? ContentsMass.Zero;
+    }
 
-        var total = ContentsMass.Zero;
+    public async Task<ContentsArea> GetDirectContentsAreaAsync(
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default)
+    {
+        var contents = await ReadContainerContentsAsync(itemContainerGuid, includeDescendants: false, cancellationToken);
 
-        foreach (var mass in itemMasses)
+        return contents?.DirectArea ?? ContentsArea.Zero;
+    }
+
+    public Task<ContainerContents?> GetContainerContentsAsync(
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default)
+        => ReadContainerContentsAsync(itemContainerGuid, includeDescendants: true, cancellationToken);
+
+    // Adds up the stored figure of the container and, with descendants, of every container inside it. A container whose
+    // figure is missing or marked for recalculation is calculated here instead, so the result reflects every committed
+    // change without waiting for the recalculation.
+    private async Task<ContainerContents?> ReadContainerContentsAsync(
+        Guid itemContainerGuid,
+        bool includeDescendants,
+        CancellationToken cancellationToken)
+    {
+        FormattableString query = $"""
+        WITH RECURSIVE container_set AS
+        (
+            SELECT item.guid
+            FROM items AS item
+            INNER JOIN articles AS article
+                ON article.guid = item.article_guid
+            WHERE item.guid = {itemContainerGuid}
+              AND article.article_type = {(int)ArticleType.Container}
+
+            UNION ALL
+
+            SELECT child.guid
+            FROM items AS child
+            INNER JOIN container_set AS parent
+                ON child.parent_item_container_guid = parent.guid
+            INNER JOIN articles AS child_article
+                ON child_article.guid = child.article_guid
+            WHERE {includeDescendants}
+              AND child_article.article_type = {(int)ArticleType.Container}
+        )
+        SELECT
+            member.guid AS container_guid,
+            metrics.direct_contained_mass_in_grams,
+            metrics.unknown_mass_count,
+            metrics.direct_contained_area_in_square_millimeters,
+            metrics.unknown_area_count,
+            metrics.calculated_at,
+            (metrics.container_guid IS NULL
+                OR EXISTS (SELECT 1 FROM item_container_metrics_dirty AS mark WHERE mark.container_guid = member.guid)) AS is_stale,
+            clock_timestamp() AS read_at
+        FROM container_set AS member
+        LEFT JOIN item_container_metrics AS metrics
+            ON metrics.container_guid = member.guid;
+        """;
+
+        var rows = await context.Database.SqlQuery<StoredContainerFigure>(query).ToListAsync(cancellationToken);
+
+        if (rows.Count == 0)
         {
-            total += mass is { } grams ? new ContentsMass(UnitsNet.Mass.FromGrams(grams), 0) : new ContentsMass(UnitsNet.Mass.Zero, 1);
+            return null;
         }
 
-        // Event-tracked stock, net per article in the same containers.
-        var stock = await GetEventInventoryInfoByGuidAsync(
-            itemContainerGuid, null, includeDescendants, null, cancellationToken);
+        var stale = rows.Where(r => r.IsStale).Select(r => r.ContainerGuid).ToList();
 
-        var stockArticles = stock.Where(s => s.TotalCount > 0).Select(s => s.ArticleGuid).ToList();
+        var fresh = (await ContainerMetricsCalculator.CalculateAsync(context, stale, cancellationToken))
+            .ToDictionary(f => f.ContainerGuid);
 
-        if (stockArticles.Count > 0)
+        double grams = 0;
+        var unknown = 0;
+        double rootSquareMillimeters = 0;
+        var rootUnknownArea = 0;
+        var calculatedAt = DateTimeOffset.MaxValue;
+
+        foreach (var row in rows)
         {
-            var unitMasses = await context.Articles
-                .AsNoTracking()
-                .Where(a => stockArticles.Contains(a.Guid))
-                .Select(a => new { a.Guid, Grams = EF.Property<double?>(a, "MassInGrams") })
-                .ToDictionaryAsync(a => a.Guid, a => a.Grams, cancellationToken);
-
-            foreach (var line in stock.Where(s => s.TotalCount > 0))
+            if (row.IsStale)
             {
-                total += unitMasses.GetValueOrDefault(line.ArticleGuid) is { } grams
-                    ? new ContentsMass(UnitsNet.Mass.FromGrams(grams * line.TotalCount), 0)
-                    : new ContentsMass(UnitsNet.Mass.Zero, 1);
+                // A container deleted since the first statement has no fresh figure and counts as empty.
+                if (fresh.TryGetValue(row.ContainerGuid, out var figure))
+                {
+                    grams += figure.DirectContainedMassInGrams;
+                    unknown += figure.UnknownMassCount;
+
+                    if (row.ContainerGuid == itemContainerGuid)
+                    {
+                        rootSquareMillimeters = figure.DirectContainedAreaInSquareMillimeters;
+                        rootUnknownArea = figure.UnknownAreaCount;
+                    }
+                }
+
+                calculatedAt = DateTimeOffset.Compare(row.ReadAt, calculatedAt) < 0 ? row.ReadAt : calculatedAt;
+            }
+            else
+            {
+                grams += row.DirectContainedMassInGrams ?? 0;
+                unknown += row.UnknownMassCount ?? 0;
+
+                if (row.ContainerGuid == itemContainerGuid)
+                {
+                    rootSquareMillimeters = row.DirectContainedAreaInSquareMillimeters ?? 0;
+                    rootUnknownArea = row.UnknownAreaCount ?? 0;
+                }
+
+                calculatedAt = row.CalculatedAt is { } at && at < calculatedAt ? at : calculatedAt;
             }
         }
 
-        return total;
+        // The footprint of what is directly inside the container itself: what is inside a nested one stands in it.
+        return new ContainerContents(
+            new ContentsMass(UnitsNet.Mass.FromGrams(grams), unknown),
+            new ContentsArea(UnitsNet.Area.FromSquareMillimeters(rootSquareMillimeters), rootUnknownArea),
+            calculatedAt);
     }
+
+    private sealed record StoredContainerFigure(
+        Guid ContainerGuid,
+        double? DirectContainedMassInGrams,
+        int? UnknownMassCount,
+        double? DirectContainedAreaInSquareMillimeters,
+        int? UnknownAreaCount,
+        DateTimeOffset? CalculatedAt,
+        bool IsStale,
+        DateTimeOffset ReadAt);
 
     public async Task AcquireContainmentLockAsync(CancellationToken cancellationToken = default)
     {
@@ -540,7 +630,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
               AND child_article.article_type = {(int)ArticleType.Container}
         )
         SELECT
-            event.article_guid AS article_guid,
+            moviment.article_guid AS article_guid,
             COALESCE(SUM(
                 CASE
                     WHEN moviment.to_item_container_guid IN (SELECT guid FROM container_set) THEN moviment.quantity
@@ -561,8 +651,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                 moviment.to_item_container_guid IN (SELECT guid FROM container_set)
              OR moviment.from_item_container_guid IN (SELECT guid FROM container_set)
           )
-          AND ({articleFilter}::uuid[] IS NULL OR event.article_guid = ANY({articleFilter}::uuid[]))
-        GROUP BY event.article_guid
+          AND ({articleFilter}::uuid[] IS NULL OR moviment.article_guid = ANY({articleFilter}::uuid[]))
+        GROUP BY moviment.article_guid
         HAVING COALESCE(SUM(
             CASE
                 WHEN moviment.to_item_container_guid IN (SELECT guid FROM container_set) THEN moviment.quantity

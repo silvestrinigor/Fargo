@@ -4,4 +4,8 @@ namespace Fargo.Application.Dtos.Items;
 /// Reject the request when the destination container would exceed its maximum mass. Off by default: without it the
 /// request succeeds even when the container ends up over its maximum.
 /// </param>
-public sealed record ItemSetLocationDto(Guid ParentItemContainerGuid, bool EnforceMaxMass = false);
+/// <param name="EnforceMaxArea">
+/// Reject the request when the destination container would exceed its maximum area. A moved container takes its own
+/// footprint only. Off by default.
+/// </param>
+public sealed record ItemSetLocationDto(Guid ParentItemContainerGuid, bool EnforceMaxMass = false, bool EnforceMaxArea = false);

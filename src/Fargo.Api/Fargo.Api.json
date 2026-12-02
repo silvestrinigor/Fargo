@@ -487,7 +487,7 @@
           "Items"
         ],
         "summary": "Places an item inside a container",
-        "description": "Sets the parent container of the item, recording a movement. Placing an item in the container it is already in does nothing. Requires the MoveItem permission, which is separate from the edit permission. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).",
+        "description": "Sets the parent container of the item, recording a movement. Placing an item in the container it is already in does nothing. Requires the MoveItem permission, which is separate from the edit permission. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).",
         "operationId": "SetItemLocation",
         "parameters": [
           {
@@ -633,6 +633,42 @@
         }
       }
     },
+    "/v1/items/{itemGuid}/usage": {
+      "get": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Gets the item container usage",
+        "description": "Retrieves the mass used inside the item container, including the containers nested in it, against its maximum mass. The utilization percentage is above 100 when the container holds more than its maximum, and the maximum and the percentage are null when the container has none. Items and event-tracked articles without a mass count as zero, and containsItemsWithoutMass tells whether there are any. The figure is stored and kept up to date in the background; calculatedAt is when the oldest stored figure behind the result was calculated, and a container that is waiting to be recalculated is calculated on the spot. Responds 400 when the item is not a container.",
+        "operationId": "GetItemContainerUsage",
+        "parameters": [
+          {
+            "name": "itemGuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemContainerUsageDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/v1/items": {
       "get": {
         "tags": [
@@ -710,7 +746,7 @@
           "Items"
         ],
         "summary": "Creates a new item",
-        "description": "Creates a new item with optional partitions. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).",
+        "description": "Creates a new item with optional partitions. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).",
         "operationId": "CreateItem",
         "parameters": [
           {
@@ -978,7 +1014,7 @@
           "ItemEvents"
         ],
         "summary": "Records an item event of an article",
-        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).",
+        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).",
         "operationId": "CreateItemEvent",
         "parameters": [
           {
@@ -1471,6 +1507,95 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PagedResultOfPartitionEventDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/container-events": {
+      "get": {
+        "tags": [
+          "ContainerEvents"
+        ],
+        "summary": "Gets container events",
+        "description": "Retrieves a paginated list of container events of every container item the caller can access, optionally filtered by container, event type, actor, and time period, oldest first by default, including the total number of matching entries. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band, so a container near a threshold does not report every time it crosses. A container without a maximum mass records no events. The event carries the previous and the new band, the used mass and the maximum mass. Use sort to order the list: occurredat, containereventtype or containerguid, prefixed with - for descending. Container events belong to their container item and are deleted with it, so there is no deletion event. The maintenance service records them, so the actor is the system actor. Requires the ReadContainerEvents permission.",
+        "operationId": "GetContainerEvents",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "default": 1000
+            }
+          },
+          {
+            "name": "containerGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ContainerEventType"
+            }
+          },
+          {
+            "name": "actorGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "periodStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "periodEnd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfContainerEventDto"
                 }
               }
             }
@@ -3342,6 +3467,56 @@
         }
       }
     },
+    "/v1/metadata/container-event-types": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the container event types",
+        "description": "Gets the container event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetContainerEventTypes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metadata/capacity-bands": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the capacity bands of a container",
+        "description": "Gets the capacity bands of a container as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetCapacityBands",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/metadata/error-types": {
       "get": {
         "tags": [
@@ -3400,6 +3575,31 @@
         "summary": "Gets the length units",
         "description": "Gets the length units as abbreviation and name pairs. A measurement's unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.",
         "operationId": "GetLengthUnits",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MeasurementUnitDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metadata/area-units": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the area units",
+        "description": "Gets the area units as abbreviation and name pairs. A measurement's unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.",
+        "operationId": "GetAreaUnits",
         "responses": {
           "200": {
             "description": "OK",
@@ -4055,7 +4255,7 @@
           "SupplyOrders"
         ],
         "summary": "Receives goods against a supply order",
-        "description": "Receives the given quantities, effecting the stock change into the order's receiving container and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).",
+        "description": "Receives the given quantities, effecting the stock change into the order's receiving container and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).",
         "operationId": "ReceiveSupplyOrder",
         "parameters": [
           {
@@ -4175,6 +4375,23 @@
       "ActorType": {
         "type": "integer"
       },
+      "Area": {
+        "required": [
+          "value",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "description": "One of: mm2, cm2, m2, in2, ft2. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/area-units.",
+            "example": "m2"
+          }
+        }
+      },
       "ArticleBarcodeDto": {
         "type": "object",
         "properties": {
@@ -4255,6 +4472,24 @@
               "$ref": "#/components/schemas/ArticleContainerAllowedArticleDto"
             },
             "description": "Empty or `null` means the container has no allow-list constraint."
+          },
+          "maxArea": {
+            "required": [
+              "value",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "description": "One of: mm2, cm2, m2, in2, ft2. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/area-units.",
+                "example": "m2"
+              }
+            },
+            "description": "The floor space the direct contents may take, as the sum of their footprints (the first two dimensions of each\r\narticle multiplied). `null` means no limit."
           }
         }
       },
@@ -4897,6 +5132,10 @@
       "AuditSourceType": {
         "type": "integer"
       },
+      "CapacityBand": {
+        "type": "integer",
+        "description": "How full a container is, against its maximum mass."
+      },
       "CatalogEntryDto": {
         "required": [
           "id",
@@ -4921,6 +5160,60 @@
         "pattern": "^#[0-9a-fA-F]{6}$",
         "type": "string",
         "example": "#FFFFFF"
+      },
+      "ContainerEventDto": {
+        "required": [
+          "guid",
+          "containerGuid",
+          "actorGuid",
+          "eventType",
+          "occurredAt",
+          "previousBand",
+          "newBand",
+          "usedMass",
+          "maxMass"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "containerGuid": {
+            "type": "string",
+            "description": "The container item the event is about.",
+            "format": "uuid"
+          },
+          "actorGuid": {
+            "type": "string",
+            "description": "The actor that caused the event. Capacity events are recorded by the maintenance service, so it is the system actor.\r\nThe guid is not a link: it may name an actor that no longer exists.",
+            "format": "uuid"
+          },
+          "eventType": {
+            "$ref": "#/components/schemas/ContainerEventType"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "previousBand": {
+            "$ref": "#/components/schemas/CapacityBand"
+          },
+          "newBand": {
+            "$ref": "#/components/schemas/CapacityBand"
+          },
+          "usedMass": {
+            "description": "The mass inside the container, nested containers included, when the event was recorded. In the unit of\r\nMaxMass.",
+            "$ref": "#/components/schemas/Mass"
+          },
+          "maxMass": {
+            "description": "The maximum mass of the container when the event was recorded.",
+            "$ref": "#/components/schemas/Mass"
+          }
+        }
+      },
+      "ContainerEventType": {
+        "type": "integer"
       },
       "Description": {
         "maxLength": 500,
@@ -5011,6 +5304,41 @@
           }
         }
       },
+      "ItemContainerAreaUsageDto": {
+        "required": [
+          "used",
+          "maximum",
+          "utilizationPercentage"
+        ],
+        "type": "object",
+        "properties": {
+          "used": {
+            "description": "In the unit of Maximum, or in square meters without a maximum.",
+            "$ref": "#/components/schemas/Area"
+          },
+          "maximum": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "`null` when the container has no maximum area.",
+                "$ref": "#/components/schemas/Area"
+              }
+            ]
+          },
+          "utilizationPercentage": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
+            "format": "double"
+          }
+        }
+      },
       "ItemContainerInventoryDto": {
         "required": [
           "articleGuid",
@@ -5030,6 +5358,79 @@
             ],
             "description": "Whole number for entity-tracked articles; for event-tracked articles the net of movement\r\nevents (received minus dispatched), which may be fractional.",
             "format": "double"
+          }
+        }
+      },
+      "ItemContainerMassUsageDto": {
+        "required": [
+          "used",
+          "maximum",
+          "utilizationPercentage"
+        ],
+        "type": "object",
+        "properties": {
+          "used": {
+            "description": "In the unit of Maximum, or in kilograms without a maximum.",
+            "$ref": "#/components/schemas/Mass"
+          },
+          "maximum": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "`null` when the container has no maximum mass.",
+                "$ref": "#/components/schemas/Mass"
+              }
+            ]
+          },
+          "utilizationPercentage": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
+            "format": "double"
+          }
+        }
+      },
+      "ItemContainerUsageDto": {
+        "required": [
+          "containerGuid",
+          "mass",
+          "area",
+          "containsItemsWithoutMass",
+          "containsItemsWithoutArea",
+          "calculatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "containerGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mass": {
+            "description": "The mass used against the maximum mass of the container.",
+            "$ref": "#/components/schemas/ItemContainerMassUsageDto"
+          },
+          "area": {
+            "description": "The floor space used against the maximum area of the container: the footprints of what is directly inside it.",
+            "$ref": "#/components/schemas/ItemContainerAreaUsageDto"
+          },
+          "containsItemsWithoutMass": {
+            "type": "boolean",
+            "description": "Whether something inside the container, at any depth, has no known mass. It counts as zero in\r\nMass, so the used mass is then a lower bound."
+          },
+          "containsItemsWithoutArea": {
+            "type": "boolean",
+            "description": "Whether something directly inside the container has no footprint (its article lacks the first two dimensions). It\r\ncounts as zero in Area, so the used area is then a lower bound."
+          },
+          "calculatedAt": {
+            "type": "string",
+            "description": "When the oldest stored figure behind the result was calculated.",
+            "format": "date-time"
           }
         }
       },
@@ -5063,6 +5464,11 @@
           "enforceMaxMass": {
             "type": "boolean",
             "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\r\nrequest succeeds even when the container ends up over its maximum.",
+            "default": false
+          },
+          "enforceMaxArea": {
+            "type": "boolean",
+            "description": "Reject the request when the destination container would exceed its maximum area, the sum of the footprints of what\r\nis directly inside it. Off by default.",
             "default": false
           }
         }
@@ -5188,6 +5594,11 @@
             "type": "boolean",
             "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the\r\nquantity times the article's mass). Off by default.",
             "default": false
+          },
+          "enforceMaxArea": {
+            "type": "boolean",
+            "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum area (the\r\nquantity times the footprint of the article). Off by default.",
+            "default": false
           }
         }
       },
@@ -5301,6 +5712,11 @@
           "enforceMaxMass": {
             "type": "boolean",
             "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\r\nrequest succeeds even when the container ends up over its maximum.",
+            "default": false
+          },
+          "enforceMaxArea": {
+            "type": "boolean",
+            "description": "Reject the request when the destination container would exceed its maximum area. A moved container takes its own\r\nfootprint only. Off by default.",
             "default": false
           }
         }
@@ -5505,6 +5921,74 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuditLogDto"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Matches across all pages, ignoring pagination.",
+            "format": "int32"
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "1-based.",
+            "format": "int32"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PagedResultOfContainerEventDto": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContainerEventDto"
             }
           },
           "totalCount": {
@@ -7054,6 +7538,11 @@
             "type": "boolean",
             "description": "Reject the receipt when the receiving container would exceed its maximum mass with every line received. Off by\r\ndefault.",
             "default": false
+          },
+          "enforceMaxArea": {
+            "type": "boolean",
+            "description": "Reject the receipt when the receiving container would exceed its maximum area with every line received. Off by\r\ndefault.",
+            "default": false
           }
         },
         "description": "Goods are placed into the order's receiving container."
@@ -7596,6 +8085,9 @@
     },
     {
       "name": "PartitionEvents"
+    },
+    {
+      "name": "ContainerEvents"
     },
     {
       "name": "Settings"

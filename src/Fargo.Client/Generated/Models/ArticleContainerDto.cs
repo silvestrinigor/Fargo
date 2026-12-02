@@ -22,6 +22,14 @@ namespace Fargo.Client.Models
 #else
         public List<global::Fargo.Client.Models.ArticleContainerAllowedArticleDto> AllowedArticles { get; set; }
 #endif
+        /// <summary>The floor space the direct contents may take, as the sum of their footprints (the first two dimensions of eacharticle multiplied). `null` means no limit.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.ArticleContainerDto_maxArea? MaxArea { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.ArticleContainerDto_maxArea MaxArea { get; set; }
+#endif
         /// <summary>The maxMass property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -56,6 +64,7 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "allowedArticles", n => { AllowedArticles = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.ArticleContainerAllowedArticleDto>(global::Fargo.Client.Models.ArticleContainerAllowedArticleDto.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "maxArea", n => { MaxArea = n.GetObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxArea>(global::Fargo.Client.Models.ArticleContainerDto_maxArea.CreateFromDiscriminatorValue); } },
                 { "maxMass", n => { MaxMass = n.GetObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxMass>(global::Fargo.Client.Models.ArticleContainerDto_maxMass.CreateFromDiscriminatorValue); } },
             };
         }
@@ -67,6 +76,7 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.ArticleContainerAllowedArticleDto>("allowedArticles", AllowedArticles);
+            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxArea>("maxArea", MaxArea);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxMass>("maxMass", MaxMass);
             writer.WriteAdditionalData(AdditionalData);
         }

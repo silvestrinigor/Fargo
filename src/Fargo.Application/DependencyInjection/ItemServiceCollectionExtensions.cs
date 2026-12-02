@@ -1,6 +1,8 @@
 using Fargo.Application.Commands.Items;
 using Fargo.Application.Common.Paging;
+using Fargo.Application.Dtos.Containers;
 using Fargo.Application.Dtos.Items;
+using Fargo.Application.Queries.Containers;
 using Fargo.Application.Queries.Items;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,6 +24,10 @@ public static class ItemServiceCollectionExtensions
         .AddFargoQueryHandler<ItemLocationQuery, IReadOnlyCollection<ItemDto>, ItemLocationQueryHandler>()
         .AddFargoQueryHandler<ItemMovimentsQuery, IReadOnlyCollection<ItemMovimentDto>?, ItemMovimentsQueryHandler>()
         .AddFargoQueryHandler<ItemEventsQuery, PagedResult<ItemEventDto>, ItemEventsQueryHandler>()
-        .AddFargoQueryHandler<ItemContainerInventoryByGuidQuery, IReadOnlyCollection<ItemContainerInventoryDto>?, ItemContainerInventoryQueryHandler>();
+        .AddFargoQueryHandler<ItemContainerInventoryByGuidQuery, IReadOnlyCollection<ItemContainerInventoryDto>?, ItemContainerInventoryQueryHandler>()
+        .AddFargoQueryHandler<ItemContainerUsageQuery, ItemContainerUsageDto?, ItemContainerUsageQueryHandler>()
+        .AddFargoQueryHandler<ContainerEventsQuery, PagedResult<ContainerEventDto>, ContainerEventsQueryHandler>()
+        .AddFargoCommandHandler<RecalculateContainerMetricsCommand, int, RecalculateContainerMetricsCommandHandler>()
+        .AddFargoCommandHandler<ReconcileContainerMetricsCommand, int, ReconcileContainerMetricsCommandHandler>();
     }
 }

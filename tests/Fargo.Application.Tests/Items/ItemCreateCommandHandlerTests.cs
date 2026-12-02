@@ -256,7 +256,7 @@ public class ItemCreateCommandHandlerTests
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf"), Mass.FromKilograms(maxKg)));
         itemRepository.GetByGuidAsync(container.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Item?>(container));
-        itemRepository.GetContentsMassAsync(container.Guid, false, Arg.Any<CancellationToken>())
+        itemRepository.GetContentsMassAsync(container.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(holdsKg), 0)));
 
         return (article, container);
@@ -296,5 +296,34 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateDto(article.Guid, ParentItemContainerGuid: container.Guid, EnforceMaxMass: true)));
 
         itemRepository.Received(1).Add(Arg.Any<Item>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxArea_ShouldCheckTheFootprintAgainstTheDestination()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Pallet"));
+        article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(1), null);
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Article?>(article));
+        var floor = Item.CreateItem(Article.NewArticleContainer(new Name("Floor"), maxArea: Area.FromSquareMeters(10)));
+        itemRepository.GetByGuidAsync(floor.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(floor));
+        itemRepository.GetDirectContentsAreaAsync(floor.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsArea(Area.FromSquareMeters(9.5), 0)));
+
+        // 1 m2 on top of 9.5 m2 is over 10 m2.
+        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ParentItemContainerGuid: floor.Guid, EnforceMaxArea: true))));
+
+        itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+        await itemRepository.Received(1).AcquireContainerCapacityLockAsync(floor.Guid, Arg.Any<CancellationToken>());
+        await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
+
+        // Without the flag the same request goes through and nothing is checked.
+        await CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ParentItemContainerGuid: floor.Guid)));
+
+        itemRepository.Received(1).Add(Arg.Any<Item>());
+        await itemRepository.Received(1).GetDirectContentsAreaAsync(floor.Guid, Arg.Any<CancellationToken>());
     }
 }

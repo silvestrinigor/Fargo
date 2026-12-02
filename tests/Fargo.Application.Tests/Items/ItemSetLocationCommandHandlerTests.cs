@@ -183,7 +183,7 @@ public class ItemSetLocationCommandHandlerTests
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([]));
         itemRepository.GetContentsMassAsync(crate.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(9.5), 0)));
-        itemRepository.GetContentsMassAsync(shelf.Guid, false, Arg.Any<CancellationToken>())
+        itemRepository.GetContentsMassAsync(shelf.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(ContentsMass.Zero));
 
         // 1 kg of crate plus 9.5 kg inside it is more than the 10 kg shelf.
@@ -197,5 +197,32 @@ public class ItemSetLocationCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, shelf.Guid));
 
         Assert.Equal(shelf.Guid, crate.ParentItemContainerGuid);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxArea_ShouldTakeTheFootprintOfAMovedContainerAlone()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.MoveItem]);
+        var crate = Item.CreateItem(Article.NewArticleContainer(new Name("Crate")));
+        crate.Article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(2), null);
+        Existing(crate);
+        var floor = Item.CreateItem(Article.NewArticleContainer(new Name("Floor"), maxArea: Area.FromSquareMeters(5)));
+        Existing(floor);
+        itemRepository.GetContainedDescendantGuidsAsync(crate.Guid, false, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([]));
+        itemRepository.GetDirectContentsAreaAsync(floor.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsArea(Area.FromSquareMeters(3.5), 0)));
+
+        // 2 m2 on top of 3.5 m2 is over 5 m2; what is inside the crate does not matter.
+        await Assert.ThrowsAsync<FargoCoreException>(
+            () => CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, floor.Guid, EnforceMaxArea: true)));
+
+        Assert.Null(crate.ParentItemContainerGuid);
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+        await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
+
+        await CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, floor.Guid));
+
+        Assert.Equal(floor.Guid, crate.ParentItemContainerGuid);
     }
 }

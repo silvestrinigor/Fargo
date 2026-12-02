@@ -70,7 +70,8 @@ public static class ArticleDtoMapping
                     article.Container.MaxMass,
                     article.Container.AllowedArticles
                         .Select(a => new ArticleContainerAllowedArticleDto(a.AllowedArticleGuid, a.MaxQuantity))
-                        .ToArray())
+                        .ToArray(),
+                    article.Container.MaxArea)
                 : null,
             Barcodes: new ArticleBarcodeDto(
                 article.Barcode.Ean13),

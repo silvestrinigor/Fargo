@@ -22,6 +22,11 @@ public static class IntegrationEntityTypes
     public const string ServiceAccount = "service-account";
 
     public const string Partition = "partition";
+
+    /// <summary>
+    /// A container item, for the events about its capacity. They carry the capacity band the container moved into.
+    /// </summary>
+    public const string Container = "container";
 }
 
 /// <summary>
