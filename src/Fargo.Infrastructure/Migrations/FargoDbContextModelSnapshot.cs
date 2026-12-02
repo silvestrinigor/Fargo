@@ -67,6 +67,59 @@ namespace Fargo.Infrastructure.Migrations
                     b.ToTable("idempotency_keys", (string)null);
                 });
 
+            modelBuilder.Entity("Fargo.Application.Inbox.InboxMessage", b =>
+                {
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<Guid>("ActorGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_guid");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("error");
+
+                    b.Property<string>("MessageType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("message_type");
+
+                    b.Property<DateTimeOffset?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("processed_at");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.HasKey("MessageId")
+                        .HasName("pk_inbox_messages");
+
+                    b.HasIndex("ActorGuid")
+                        .HasDatabaseName("ix_inbox_messages_actor_guid");
+
+                    b.HasIndex("ReceivedAt")
+                        .HasDatabaseName("ix_inbox_messages_received_at");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_inbox_messages_status");
+
+                    b.ToTable("inbox_messages", (string)null);
+                });
+
             modelBuilder.Entity("Fargo.Application.IntegrationEvents.OutboxMessage", b =>
                 {
                     b.Property<long>("Sequence")
@@ -1053,6 +1106,45 @@ namespace Fargo.Infrastructure.Migrations
                         .HasDatabaseName("ix_item_parent_container_history_parent_item_container_guid");
 
                     b.ToTable("item_parent_container_history", (string)null);
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Application.Inbox.InboxMessageStatus>", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_inbox_message_statuses");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_inbox_message_statuses_name");
+
+                    b.ToTable("inbox_message_statuses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Received"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Processed"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Failed"
+                        });
                 });
 
             modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Audits.AuditLogType>", b =>
@@ -3212,6 +3304,16 @@ namespace Fargo.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_idempotency_keys_actors_actor_guid");
+                });
+
+            modelBuilder.Entity("Fargo.Application.Inbox.InboxMessage", b =>
+                {
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Application.Inbox.InboxMessageStatus>", null)
+                        .WithMany()
+                        .HasForeignKey("Status")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inbox_messages_inbox_message_statuses_status");
                 });
 
             modelBuilder.Entity("Fargo.Core.Audits.AuditLog", b =>

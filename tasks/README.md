@@ -66,7 +66,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 28 | item-lost-found | item_operations_implementation | Done. A lost item is detached from its container and remembers it; no background operation. |
 | 29 | shelf-life-service | new_shelflife_service | Done. The production date is optional and given at creation (`producedAt`); no date, no expiry. |
 | **Phase 8: integration** | | | |
-| 30 | inbox-pattern | implement_inbox_pattern | Valid. Last, it needs most of the above. |
+| 30 | inbox-pattern | implement_inbox_pattern | Done. `Fargo.InboxWorker` applies stock and lost-and-found commands from RabbitMQ; the actor comes from the message and the broker is the trust boundary. |
 
 ## Findings that change the tasks
 

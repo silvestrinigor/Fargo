@@ -1,3 +1,4 @@
+using Fargo.Application.Inbox;
 using Fargo.Core.Audits;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
@@ -40,6 +41,7 @@ internal static class EnumLookupConfiguration
         .HasEnumLookup<SupplyOrderStatus>("supply_order_statuses")
         .HasEnumLookup<AuditLogType>("audit_log_types")
         .HasEnumLookup<AuditSourceType>("audit_source_types")
+        .HasEnumLookup<InboxMessageStatus>("inbox_message_statuses")
         .HasEnumLookup<SettingKey>("setting_keys")
         .HasEnumLookup<MassUnitType>("unit_mass_types")
         .HasEnumLookup<LengthUnitType>("unit_length_types")
@@ -68,6 +70,7 @@ internal static class EnumLookupConfiguration
         modelBuilder.Entity<ActorPermission>().HasEnumForeignKey(x => x.ActionType);
         modelBuilder.Entity<UserGroupPermission>().HasEnumForeignKey(x => x.ActionType);
         modelBuilder.Entity<Setting>().HasEnumForeignKey(x => x.Key);
+        modelBuilder.Entity<InboxMessage>().HasEnumForeignKey(x => x.Status);
 
         return modelBuilder;
     }

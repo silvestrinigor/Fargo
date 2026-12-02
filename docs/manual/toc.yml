@@ -40,6 +40,8 @@
       href: ../server/idempotency.md
     - name: Integration Events
       href: ../server/integration-events.md
+    - name: Inbox
+      href: ../server/inbox.md
     - name: Real-time Updates (SignalR)
       href: ../server/realtime.md
 - name: CLI

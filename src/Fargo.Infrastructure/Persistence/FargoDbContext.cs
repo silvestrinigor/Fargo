@@ -1,3 +1,4 @@
+using Fargo.Application.Inbox;
 using Fargo.Application.Idempotency;
 using Fargo.Application.IntegrationEvents;
 using Fargo.Core.Audits;
@@ -75,6 +76,8 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
     public DbSet<AuthorizationStamp> AuthorizationStamps { get; set; }
 
     public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; }
+
+    public DbSet<InboxMessage> InboxMessages { get; set; }
     public DbSet<ItemEventCompaction> ItemEventCompactions { get; set; }
     public DbSet<Setting> Settings { get; set; }
 
@@ -177,6 +180,7 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new OutboxMessageConfiguration())
         .ApplyConfiguration(new AuthorizationStampConfiguration())
         .ApplyConfiguration(new IdempotencyRecordConfiguration())
+        .ApplyConfiguration(new InboxMessageConfiguration())
         .ApplyConfiguration(new ActorPermissionConfiguration())
         .ApplyConfiguration(new UserGroupPermissionConfiguration())
         .ApplyConfiguration(new ItemEventCompactionConfiguration())

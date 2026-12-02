@@ -1,3 +1,4 @@
+using Fargo.Application.Inbox;
 using Fargo.Application.Persistence;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Audits;
@@ -109,6 +110,7 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<ISupplyOrderRepository, SupplyOrderRepository>()
         .AddScoped<ISupplyOrderQueryRepository, SupplyOrderRepository>()
         .AddScoped<IIdempotencyRecordRepository, IdempotencyRecordRepository>()
+        .AddScoped<IInboxMessageRepository, InboxMessageRepository>()
         .AddScoped<ISettingRepository, SettingRepository>()
         .AddScoped<IItemStockHistoryRepository, ItemStockHistoryRepository>()
         .AddScoped<IRetentionRepository, RetentionRepository>()

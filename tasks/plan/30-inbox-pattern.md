@@ -65,3 +65,15 @@ move and delete of **event-based** items.
 ## Depends on
 
 Plans 09, 12, 14, 20, 21, 28 (for `ItemLost`), and the idempotency store.
+
+## Outcome
+
+Done, with these differences from the plan, decided with the owner:
+
+- **Authentication.** The first release trusts `actorGuid` in the message. The protection is at the broker: only trusted producers get publish rights on the exchange, over TLS, with their own credentials. Signed messages (a service-account token in an `authorization` header, checked against `actorGuid`) are documented in `docs/server/inbox.md` as a later option and are not implemented. HMAC with the service account secret was rejected because secrets are stored hashed.
+- **Message types.** Option 3 of the discussion: `ItemEventCreated`, `ItemEventMoved`, `ItemEventDeleted`, `ItemEventLost`, `ItemEventFound` (all run `ItemEventCreateCommand`) and `ItemLost`, `ItemFound` (run `ItemSetLostCommand`). The plan had only create, move and delete, and left `ItemLost` for after plan 28.
+- **No `InboxMessageProcessCommand`.** The orchestration is `InboxMessageProcessor`, a scoped service in Application. A command would wrap the per-type commands in a second transaction and audit record, and the inner commands already have their own decorators. The per-type commands run through the normal decorator pipeline, as the actor of the message (`InboxExecutionContext` is both `ICurrentActor` and `IRequestContext`, with source `Integration`).
+- **Idempotency.** `inbox_messages` (primary key `MessageId`, inserted with `ON CONFLICT DO NOTHING`) recognizes a redelivery. The change and the "processed" mark cannot share a transaction, because the command commits itself. So `ItemEvent*` messages pass `messageId` as the idempotency key of the command, which is stored in the command's transaction, and `ItemLost` and `ItemFound` do nothing when repeated. A crash between the commit and the mark therefore applies nothing twice.
+- **Failures.** A rejected message (invalid, unknown type or actor, permission, domain rule) is recorded `Failed` and dead-lettered through the queue's dead-letter exchange. A transient error is retried by publishing the message again with an `x-attempt` header after a doubling delay, up to `Inbox:MaxAttempts`.
+- **Layout.** Host `Fargo.InboxWorker` (Aspire resource `fargo-inbox-worker`), consumer `RabbitMqInboxConsumer`, options `Inbox`, purge `InboxPurgeService` in the maintenance host (`Maintenance:Inbox`). The worker has no HTTP endpoint, so there is no health endpoint; the RabbitMQ client health check stays on. No client, CLI or MCP change, because nothing in the HTTP API changed.
+- **Tests.** Real PostgreSQL with the real application pipeline (`InboxProcessingIntegrationTests`) and a real RabbitMQ container with an in-memory store (`RabbitMqInboxConsumerTests`).

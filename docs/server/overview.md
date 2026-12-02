@@ -28,6 +28,7 @@ Everything lives under `src/`, with tests under `tests/`.
 | `Fargo.Api` | The HTTP API: minimal-API endpoints, authentication, rate limiting, OpenAPI, and error handling. |
 | `Fargo.Realtime` | The real-time service: a SignalR hub that pushes changes to connected clients. |
 | `Fargo.OutboxRelay` | A background worker that publishes stored integration events to RabbitMQ. |
+| `Fargo.InboxWorker` | A background worker that applies the commands trusted systems publish to RabbitMQ. |
 | `Fargo.Migrator` | A startup worker that applies pending database migrations, then exits. |
 | `Fargo.Initializer` | A startup worker that initializes the system state (global partition, administrators group, default admin), then exits. |
 | `Fargo.ServiceDefaults` | Shared host defaults: OpenTelemetry, health checks, resilience, and service discovery. |

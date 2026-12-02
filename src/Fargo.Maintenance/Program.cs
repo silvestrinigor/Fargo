@@ -29,6 +29,14 @@ builder.Services
 builder.Services.AddHostedService<OutboxPurgeService>();
 
 builder.Services
+.AddOptions<InboxPurgeOptions>()
+.Bind(builder.Configuration.GetSection(InboxPurgeOptions.SectionName))
+.ValidateDataAnnotations()
+.ValidateOnStart();
+
+builder.Services.AddHostedService<InboxPurgeService>();
+
+builder.Services
 .AddOptions<EventRetentionOptions>()
 .Bind(builder.Configuration.GetSection(EventRetentionOptions.SectionName))
 .ValidateDataAnnotations()
