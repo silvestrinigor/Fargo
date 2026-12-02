@@ -540,7 +540,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
               AND child_article.article_type = {(int)ArticleType.Container}
         )
         SELECT
-            event.article_guid AS article_guid,
+            moviment.article_guid AS article_guid,
             COALESCE(SUM(
                 CASE
                     WHEN moviment.to_item_container_guid IN (SELECT guid FROM container_set) THEN moviment.quantity
@@ -561,8 +561,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                 moviment.to_item_container_guid IN (SELECT guid FROM container_set)
              OR moviment.from_item_container_guid IN (SELECT guid FROM container_set)
           )
-          AND ({articleFilter}::uuid[] IS NULL OR event.article_guid = ANY({articleFilter}::uuid[]))
-        GROUP BY event.article_guid
+          AND ({articleFilter}::uuid[] IS NULL OR moviment.article_guid = ANY({articleFilter}::uuid[]))
+        GROUP BY moviment.article_guid
         HAVING COALESCE(SUM(
             CASE
                 WHEN moviment.to_item_container_guid IN (SELECT guid FROM container_set) THEN moviment.quantity
