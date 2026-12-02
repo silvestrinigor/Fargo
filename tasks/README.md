@@ -59,7 +59,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 22 | defined-unit-types | defined_mass_unit_types, defined_length_unit_types | Done. Unit abbreviations as strings in the API, enum numbers only in the database. |
 | 23 | article-unit-relative-value | article_unit_relative_value | Done. |
 | 24 | container-max-mass-enforcement | (new, from FEATURE-GAPS quick wins) | Done. Opt-in per request (`enforceMaxMass`). |
-| 25 | container-usage-information | container_usage_information | Valid. Simplify the task table. |
+| 25 | container-usage-information | container_usage_information | Done. Triggers mark containers, the maintenance service recalculates them; plan 24's check uses the stored figures. |
 | 26 | container-capacity-events | container_capacity_change_event_and_outbox_message | Valid. Depends on 16, 20, 25. |
 | 27 | container-area-capacity | article_container_area_capacity | Valid but needs a definition of area. |
 | **Phase 7: item lifecycle** | | | |
