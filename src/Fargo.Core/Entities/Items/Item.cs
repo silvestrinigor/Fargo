@@ -44,6 +44,26 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </summary>
     public Guid? LostFromContainerGuid { get; private set; }
 
+    /// <summary>
+    /// When the unit was produced, given when it was created. <see langword="null"/> when it is not known. It is not the
+    /// time the item was created in the system, and it cannot be changed afterwards.
+    /// </summary>
+    public DateTimeOffset? ProducedAt { get; private init; }
+
+    /// <summary>
+    /// When the item expires: <see cref="ProducedAt"/> plus the shelf life of its article. <see langword="null"/> when
+    /// either is unknown, which means the item does not expire.
+    /// </summary>
+    /// <remarks>
+    /// Stored, so it can be filtered and sorted. It follows the shelf life of the article, which the database keeps
+    /// up to date when the shelf life changes.
+    /// </remarks>
+    public DateTimeOffset? ExpiresAt { get; private set; }
+
+    /// <summary>
+    /// When the expiry of the item was recorded, so it is reported once. <see langword="null"/> until then.
+    /// </summary>
+    public DateTimeOffset? ExpiredNotifiedAt { get; private set; }
     public IReadOnlyCollection<ItemPartition> Partitions => partitions;
 
     public IReadOnlyCollection<Guid> PartitionGuids => [.. partitions.Select(p => p.PartitionGuid)];
@@ -58,7 +78,7 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         EntityType = EntityType.Item;
     }
 
-    private Item(Article article)
+    private Item(Article article, DateTimeOffset? producedAt)
     {
         ArgumentNullException.ThrowIfNull(article);
 
@@ -76,14 +96,32 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         Article = article;
         ArticleGuid = article.Guid;
 
+        ProducedAt = producedAt;
+        ExpiresAt = ExpirationOf(producedAt, article.ShelfLife);
+
         partitions.Add(new ItemPartition(this, FargoCoreWellKnowGuids.GlobalPartitionGuid));
     }
 
+    /// <param name="producedAt">When the unit was produced, if it is known. Without it the item does not expire.</param>
     /// <exception cref="FargoCoreException">
     /// The article is not entity-tracked.
     /// </exception>
-    public static Item CreateItem(Article article)
-        => new(article);
+    public static Item CreateItem(Article article, DateTimeOffset? producedAt = null)
+        => new(article, producedAt);
+
+    /// <summary>
+    /// The expiry of a unit produced at <paramref name="producedAt"/> from an article with the given shelf life.
+    /// </summary>
+    public static DateTimeOffset? ExpirationOf(DateTimeOffset? producedAt, TimeSpan? shelfLife)
+        => producedAt is { } produced && shelfLife is { } life ? produced + life : null;
+
+    /// <summary>
+    /// Records that the expiry of the item was reported. Idempotent: the first instant is kept.
+    /// </summary>
+    public void MarkExpiredNotified(DateTimeOffset at)
+    {
+        ExpiredNotifiedAt ??= at;
+    }
 
     /// <summary>
     /// Places the item inside a container item and records a movement.

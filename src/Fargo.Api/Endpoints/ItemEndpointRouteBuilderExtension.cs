@@ -202,7 +202,7 @@ public static class ItemEndpointRouteBuilderExtension
         builder.MapGet("/", GetManyItem)
             .WithName("GetItems")
             .WithSummary("Gets multiple items")
-            .WithDescription("Retrieves a paginated list of items, including the total number of matching entries. Filter by status to list the lost items (a lost item is in no container; its lostFromContainerGuid says where it was).")
+            .WithDescription("Retrieves a paginated list of items, including the total number of matching entries. Filter by status to list the lost items (a lost item is in no container; its lostFromContainerGuid says where it was). Filter by expiresBefore (an instant, inclusive) to list the items that expire at or before it: use the current time for the items that already expired, or a later one for those that expire soon. An item expires at its producedAt plus the shelf life of its article; an item without a production date, or whose article has no shelf life, never expires and never matches. Sort by expiresat to list the items that expire first.")
             .Produces<PagedResult<ItemDto>>(StatusCodes.Status200OK);
 
         return builder;
@@ -215,6 +215,7 @@ public static class ItemEndpointRouteBuilderExtension
         Sort? sort,
         string? search,
         ItemStatus? status,
+        DateTimeOffset? expiresBefore,
         IQueryHandler<ItemsQuery, PagedResult<ItemDto>> handler,
         CancellationToken cancellationToken
     )
@@ -228,7 +229,8 @@ public static class ItemEndpointRouteBuilderExtension
             childOfAnyOfThesePartitions,
             sort,
             search,
-            status);
+            status,
+            expiresBefore);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 
@@ -244,7 +246,7 @@ public static class ItemEndpointRouteBuilderExtension
         builder.MapPost("/", CreateItem)
             .WithName("CreateItem")
             .WithSummary("Creates a new item")
-            .WithDescription("Creates a new item with optional partitions. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).")
+            .WithDescription("Creates a new item with optional partitions and an optional production date (producedAt, never in the future), which is when the unit was produced and not when it is created here: the shelf life of its article counts from it, and without it the item does not expire. It cannot be changed afterwards. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).")
             .Produces<Guid>(StatusCodes.Status200OK)
             .ProducesIdempotencyErrors();
 

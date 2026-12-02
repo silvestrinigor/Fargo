@@ -28,5 +28,7 @@ public class ItemEventConfiguration : IEntityTypeConfiguration<ItemEvent>
         builder.HasIndex(x => x.FromItemContainerGuid);
 
         builder.HasIndex(x => x.ToItemContainerGuid);
+
+        builder.Property(x => x.ProducedAt);
     }
 }

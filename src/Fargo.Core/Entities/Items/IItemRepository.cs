@@ -73,6 +73,13 @@ public interface IItemRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Takes up to <paramref name="batchSize"/> active items whose expiry is at or before <paramref name="now"/> and was
+    /// not reported yet, oldest expiry first, and locks them until the transaction ends. Items another process holds are
+    /// skipped, so two instances never take the same item. It must be called inside a transaction.
+    /// </summary>
+    Task<IReadOnlyList<Item>> TakeExpiredAsync(DateTimeOffset now, int batchSize, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Takes a transaction-scoped lock on the mass capacity of one container, so two placements that check its
     /// maximum mass cannot both pass on the same contents. It must be called inside a transaction.
     /// </summary>

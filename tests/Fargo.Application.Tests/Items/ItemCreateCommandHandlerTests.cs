@@ -326,4 +326,51 @@ public class ItemCreateCommandHandlerTests
         itemRepository.Received(1).Add(Arg.Any<Item>());
         await itemRepository.Received(1).GetDirectContentsAreaAsync(floor.Guid, Arg.Any<CancellationToken>());
     }
+
+    [Fact]
+    public async Task HandleAsync_WithAProductionDate_ShouldKeepItOnTheItemAndItsCreationEvent()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        article.ShelfLife = TimeSpan.FromDays(7);
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+        var producedAt = DateTimeOffset.UtcNow.AddDays(-3);
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid, ProducedAt: producedAt)));
+
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == producedAt && i.ExpiresAt == producedAt.AddDays(7)));
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+            e.ItemEventType == ItemEventType.Creation && e.ProducedAt == producedAt));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithoutAProductionDate_ShouldCreateAnItemThatDoesNotExpire()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        article.ShelfLife = TimeSpan.FromDays(7);
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid)));
+
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == null && i.ExpiresAt == null));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithAProductionDateInTheFuture_ShouldBeRejected_ButAFewMinutesAreTolerated()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+
+        await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ProducedAt: DateTimeOffset.UtcNow.AddHours(1)))));
+
+        itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ProducedAt: DateTimeOffset.UtcNow.AddMinutes(1))));
+
+        itemRepository.Received(1).Add(Arg.Any<Item>());
+    }
 }

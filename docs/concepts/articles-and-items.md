@@ -169,6 +169,36 @@ before actors were tracked, carry the well-known system actor
 > Entity-tracked and event-tracked articles coexist in the same catalog and the
 > same containers. A container's inventory lists both kinds side by side.
 
+## Shelf life and expiry
+
+An article can have a **shelf life**, a duration, and an item can be created with the
+date it was **produced** (`producedAt`). The date is not the time the item is
+created in the system: it is when the unit was made or received, and it cannot be
+changed afterwards. Together they give the item its **expiry**, the production date
+plus the shelf life, shown as `expiresAt`.
+
+- An item created without a production date, or of an article without a shelf life,
+  **never expires**. `expiresAt` is `null` and it never matches an expiry filter.
+  Items created before this existed, and items created by receiving a supply order,
+  have no production date.
+- The production date cannot be in the future.
+- `GET /v1/items?expiresBefore=<instant>` lists the items that expire at or before
+  an instant, inclusive (CLI: `fargo item list --expires-before`). Use the current
+  time for the items that already expired, or a later one for those that expire soon.
+  `sort=expiresat` puts the first to expire first. It combines with the other
+  filters, for example `status`.
+- Changing the shelf life of an article moves the expiry of all its items that have
+  a production date, counted from that date. An item whose expiry was already
+  reported stays reported.
+- Event-tracked stock has no items, so it does not expire.
+
+When an item expires, the maintenance service records an **Expired** item event for
+it, dated at the instant its shelf life ended, and the event is published as
+`item.expired`. It is recorded once per item, up to a few minutes after the expiry,
+and not for a lost item. It moves nothing: the item stays where it is. The list above
+does not depend on the service, so it is right even when the service is stopped. See
+[Shelf life expiry](../server/operations.md#shelf-life-expiry).
+
 ## Containers and location
 
 An item whose article is of type **Container** can hold other items. Because a

@@ -17,6 +17,7 @@ public static class ItemServiceCollectionExtensions
         .AddFargoCommandHandler<ItemSetPartitionsCommand, ItemSetPartitionsCommandHandler>()
         .AddFargoCommandHandler<ItemSetLocationCommand, ItemSetLocationCommandHandler>()
         .AddFargoCommandHandler<ItemSetLostCommand, ItemSetLostCommandHandler>()
+        .AddFargoCommandHandler<ItemExpireBatchCommand, int, ItemExpireBatchCommandHandler>()
         .AddFargoCommandHandler<ItemRemoveFromContainerCommand, ItemRemoveFromContainerCommandHandler>()
         .AddFargoCommandHandler<ItemDeleteCommand, ItemDeleteCommandHandler>()
         .AddFargoCommandHandler<ItemEventCreateCommand, Guid, ItemEventCreateCommandHandler>()

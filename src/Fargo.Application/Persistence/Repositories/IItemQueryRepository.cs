@@ -46,6 +46,7 @@ public interface IItemQueryRepository
         Sort? sort = null,
         string? search = null,
         ItemStatus? status = null,
+        DateTimeOffset? expiresBefore = null,
         CancellationToken cancellationToken = default
     );
 

@@ -14,7 +14,8 @@ public sealed record ItemsQuery(
     IReadOnlyCollection<Guid>? ChildOfAnyOfThesePartitions = null,
     Sort? Sort = null,
     string? Search = null,
-    ItemStatus? Status = null
+    ItemStatus? Status = null,
+    DateTimeOffset? ExpiresBefore = null
 ) : IQuery<PagedResult<ItemDto>>;
 
 public sealed class ItemsQueryHandler(
@@ -45,6 +46,7 @@ public sealed class ItemsQueryHandler(
             query.Sort,
             query.Search,
             query.Status,
+            query.ExpiresBefore,
             cancellationToken
         );
 

@@ -233,6 +233,32 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         bool IsStale,
         DateTimeOffset ReadAt);
 
+    public async Task<IReadOnlyList<Item>> TakeExpiredAsync(
+        DateTimeOffset now,
+        int batchSize,
+        CancellationToken cancellationToken = default)
+    {
+        // The rows are locked by the select, and loaded as tracked entities by the second statement. SKIP LOCKED: an item
+        // another instance is reporting is left to it.
+        FormattableString query = $"""
+        SELECT item.guid
+        FROM items AS item
+        WHERE item.expires_at <= {now}
+          AND item.expired_notified_at IS NULL
+          AND item.status = {(short)ItemStatus.Active}
+        ORDER BY item.expires_at, item.guid
+        LIMIT {batchSize}
+        FOR UPDATE SKIP LOCKED;
+        """;
+
+        var guids = await context.Database.SqlQuery<Guid>(query).ToListAsync(cancellationToken);
+
+        return await context.Items
+            .Where(i => guids.Contains(i.Guid))
+            .OrderBy(i => i.ExpiresAt)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task AcquireContainmentLockAsync(CancellationToken cancellationToken = default)
     {
         // Transaction-scoped advisory lock: released when the surrounding transaction ends, so it must run
@@ -300,6 +326,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             ["article"] = i => i.ArticleGuid,
             ["parentcontainer"] = i => i.ParentItemContainerGuid,
             ["isfixed"] = i => i.IsFixed,
+            ["expiresat"] = i => i.ExpiresAt,
         };
 
     public async Task<PagedResult<ItemDto>> GetManyInfoOrderedByGuidAsync(
@@ -308,6 +335,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         Sort? sort = null,
         string? search = null,
         ItemStatus? status = null,
+        DateTimeOffset? expiresBefore = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -319,6 +347,12 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         if (status is not null)
         {
             queryFiltered = queryFiltered.Where(i => i.Status == status);
+        }
+
+        // An item without an expiry never matches.
+        if (expiresBefore is not null)
+        {
+            queryFiltered = queryFiltered.Where(i => i.ExpiresAt != null && i.ExpiresAt <= expiresBefore);
         }
 
         var totalCount = await queryFiltered.CountAsync(cancellationToken);

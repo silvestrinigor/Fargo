@@ -180,6 +180,21 @@ container is marked, and the service calculates them.
 | `Maintenance:ContainerMetrics:BatchSize` | `500` | Containers recalculated per transaction. |
 | `Maintenance:ContainerMetrics:ReconcileInterval` | `06:00:00` | How often every container is recalculated. It does not run at startup. |
 
+### Shelf life expiry
+
+The maintenance service records the expiry of items, as described in
+[Shelf life and expiry](../concepts/articles-and-items.md#shelf-life-and-expiry). Every
+run takes the expired items that were not reported yet, oldest expiry first, in batches
+of one transaction each. A batch locks its items, so several instances can run it and
+no item is reported twice, and an item is marked in the transaction that records its
+event, so a failed batch reports nothing. A failed run is logged and tried again at the
+next interval.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `Maintenance:ShelfLife:Interval` | `00:10:00` | How often expired items are looked for. An item is reported up to this long after its shelf life ended. |
+| `Maintenance:ShelfLife:BatchSize` | `500` | Items reported per transaction. |
+
 ### Telemetry
 
 Set `OTEL_EXPORTER_OTLP_ENDPOINT` to export logs, metrics, and traces via OTLP.

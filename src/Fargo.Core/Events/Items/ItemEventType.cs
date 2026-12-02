@@ -23,5 +23,10 @@ public enum ItemEventType : short
     /// <summary>
     /// Lost stock that was found, entering its destination container, or no container for a loose item.
     /// </summary>
-    Found = 6
+    Found = 6,
+
+    /// <summary>
+    /// An entity-tracked item reached the end of its shelf life. It records no movement: the item stays where it is.
+    /// </summary>
+    Expired = 7
 }

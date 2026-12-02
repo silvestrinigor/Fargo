@@ -52,6 +52,14 @@ builder.Services
 
 builder.Services.AddHostedService<ContainerMetricsService>();
 
+builder.Services
+.AddOptions<ShelfLifeOptions>()
+.Bind(builder.Configuration.GetSection(ShelfLifeOptions.SectionName))
+.ValidateDataAnnotations()
+.ValidateOnStart();
+
+builder.Services.AddHostedService<ShelfLifeService>();
+
 var host = builder.Build();
 
 host.Run();

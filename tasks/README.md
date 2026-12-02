@@ -64,7 +64,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 27 | container-area-capacity | article_container_area_capacity | Done. Area is the footprint (the first two dimensions multiplied) of the direct contents. |
 | **Phase 7: item lifecycle** | | | |
 | 28 | item-lost-found | item_operations_implementation | Done. A lost item is detached from its container and remembers it; no background operation. |
-| 29 | shelf-life-service | new_shelflife_service | Blocked: items have no creation date. |
+| 29 | shelf-life-service | new_shelflife_service | Done. The production date is optional and given at creation (`producedAt`); no date, no expiry. |
 | **Phase 8: integration** | | | |
 | 30 | inbox-pattern | implement_inbox_pattern | Valid. Last, it needs most of the above. |
 

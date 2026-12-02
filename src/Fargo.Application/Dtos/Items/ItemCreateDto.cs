@@ -8,10 +8,16 @@ namespace Fargo.Application.Dtos.Items;
 /// Reject the request when the destination container would exceed its maximum area, the sum of the footprints of what
 /// is directly inside it. Off by default.
 /// </param>
+/// <param name="ProducedAt">
+/// When the unit was produced, if it is known; the shelf life of its article counts from it. It is not the time the item
+/// is created in the system, and it cannot be changed afterwards. Without it the item does not expire. It cannot be in
+/// the future.
+/// </param>
 public sealed record ItemCreateDto(
     Guid ArticleGuid,
     Guid? ParentItemContainerGuid = null,
     IReadOnlyCollection<Guid>? PartitionsToAdd = null,
     bool EnforceMaxMass = false,
-    bool EnforceMaxArea = false
+    bool EnforceMaxArea = false,
+    DateTimeOffset? ProducedAt = null
 );

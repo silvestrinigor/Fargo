@@ -75,7 +75,9 @@ public static class ToolResults
         dto.IsFixed,
         dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray(),
         dto.Status,
-        dto.LostFromContainerGuid);
+        dto.LostFromContainerGuid,
+        dto.ProducedAt,
+        dto.ExpiresAt);
 
     public static UserSummary ToSummary(this UserDto dto) => new(
         dto.Guid,
@@ -257,6 +259,8 @@ public sealed record PartitionSummary(
 
 /// <param name="Status">1 active, 2 lost. A lost item is in no container.</param>
 /// <param name="LostFromContainerGuid">Where a lost item was, so finding it can put it back.</param>
+/// <param name="ProducedAt">When the unit was produced, if it was given when the item was created.</param>
+/// <param name="ExpiresAt">Null when the item does not expire: it has no production date or its article has no shelf life.</param>
 public sealed record ItemSummary(
     Guid? Guid,
     Guid? ArticleGuid,
@@ -264,7 +268,9 @@ public sealed record ItemSummary(
     bool? IsFixed,
     Guid[]? Partitions,
     int? Status,
-    Guid? LostFromContainerGuid);
+    Guid? LostFromContainerGuid,
+    DateTimeOffset? ProducedAt,
+    DateTimeOffset? ExpiresAt);
 
 public sealed record UserSummary(
     Guid? Guid,
