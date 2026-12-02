@@ -156,7 +156,9 @@ everything. The real-time service binds ``#`` with
 ``RabbitMqIntegrationEventConsumer`` (``Fargo.Infrastructure/Messaging``), which
 hands each message to an ``IIntegrationEventHandler``. A host that wants to react
 to events can reuse it by registering its own handler with
-``AddFargoIntegrationEventConsumer``.
+`AddFargoIntegrationEventConsumer`.
+
+To send commands to Fargo through RabbitMQ instead, see [Inbox](inbox.md).
 ## Configuration
 
 | Section | Key | Default | Meaning |

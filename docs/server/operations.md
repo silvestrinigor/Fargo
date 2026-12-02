@@ -21,7 +21,8 @@ in dependency order:
    first run, then exits.
 4. **HTTP API**: waits for migration and the initializer, then serves requests.
 5. **Event publisher**: waits for the migrations and RabbitMQ, then publishes
-   integration events.
+   integration events. The **inbox worker** also waits for the migrations and RabbitMQ,
+   then applies the commands published to the inbox queue.
 6. **Real-time service**: waits for the migrations. It does not wait for
    RabbitMQ; its consumer connects when the broker is up.
 7. **Maintenance service**: waits for the migrations, then deletes expired
@@ -40,7 +41,8 @@ defaults to `https://localhost:7563` and the real-time service to
 | API | `Fargo.Api` | Serves the HTTP API. |
 | Real-time | `Fargo.Realtime` | Pushes changes to connected clients. See [Real-time Updates](realtime.md). |
 | Event publisher | `Fargo.OutboxRelay` | Publishes integration events to RabbitMQ. See [Integration Events](integration-events.md). |
-| Maintenance | `Fargo.Maintenance` | Deletes expired idempotency keys and published outbox messages, and applies event and audit log retention, on a timer. See [Idempotency](idempotency.md), [Integration Events](integration-events.md#configuration) and [Retention](#retention). |
+| Inbox worker | `Fargo.InboxWorker` | Applies the commands that trusted systems publish to RabbitMQ. See [Inbox](inbox.md). |
+| Maintenance | `Fargo.Maintenance` | Deletes expired idempotency keys, published outbox messages and finished inbox messages, and applies event and audit log retention, on a timer. See [Idempotency](idempotency.md), [Integration Events](integration-events.md#configuration) and [Retention](#retention). |
 | Migration | `Fargo.Migrator` | Applies EF Core migrations at startup, then exits. |
 | Initializer | `Fargo.Initializer` | Initializes the system state at startup, then exits. |
 
@@ -58,7 +60,7 @@ Configuration uses standard .NET sources (`appsettings.json`,
 | Name | Used by | Under Aspire |
 | --- | --- | --- |
 | `fargo-database` | Every service | Supplied from the PostgreSQL resource. |
-| `fargo-rabbitmq` | Event publisher, real-time service | Supplied from the RabbitMQ resource. |
+| `fargo-rabbitmq` | Event publisher, inbox worker, real-time service | Supplied from the RabbitMQ resource. |
 
 ### Authentication
 
@@ -75,8 +77,9 @@ the real-time service validates the tokens the API issues. See
 | `ForwardedHeaders` | API | [Behind a proxy](#behind-a-proxy) below |
 | `ActorAuthorizationCache` | API, real-time | [Security](security.md#how-the-principal-is-read-and-cached) |
 | `Outbox`, `RabbitMqEvents` | Event publisher | [Integration Events](integration-events.md#configuration) |
+| `Inbox`, `RabbitMqConsumer` | Inbox worker | [Inbox](inbox.md#configuration) |
 | `Idempotency` | API | [Idempotency](idempotency.md#configuration) |
-| `Maintenance` | Maintenance | [Idempotency](idempotency.md#configuration), [Integration Events](integration-events.md#configuration), [Retention](#retention) |
+| `Maintenance` | Maintenance | [Idempotency](idempotency.md#configuration), [Integration Events](integration-events.md#configuration), [Inbox](inbox.md#configuration), [Retention](#retention) |
 | `Realtime`, `RabbitMqConsumer` | Real-time | [Real-time Updates](realtime.md#configuration) |
 | `GlobalPartition`, `Administrators`, `DefaultAdmin` | Initializer | [Initial system data](#initial-system-data) below |
 
@@ -135,6 +138,8 @@ when several maintenance instances run, one does the work and the others skip.
 | `Maintenance:EventRetention:Interval` | `01:00:00` | How often event retention runs. |
 | `Maintenance:EventRetention:BatchSize` | `1000` | Events deleted per statement. |
 | `Maintenance:AuditLogRetention:Interval` | `01:00:00` | How often audit log retention runs. |
+| `Maintenance:Inbox:Retention` | `7.00:00:00` | How long finished [inbox](inbox.md) messages are kept. |
+| `Maintenance:Inbox:PurgeInterval` | `01:00:00` | How often finished inbox messages are deleted. |
 | `Maintenance:AuditLogRetention:BatchSize` | `1000` | Audit logs deleted per statement. |
 
 ### Container usage figures
