@@ -32,3 +32,14 @@ If you meant volume or stacking, change this plan before implementation; volume 
 ## Depends on
 
 Plans 22, 24, 25. Last of the capacity work.
+
+## Outcome
+
+Done with the recommended definition: the **footprint** of an article is its first two dimensions multiplied, and a container's area is the sum of the footprints of its **direct** contents. Differences from the plan:
+
+- **Names.** `AreaUnitType` with `unit_area_types` and the abbreviations `mm2`, `cm2`, `m2`, `in2` and `ft2`. `article_containers` has `max_area_value`, `max_area_unit` and the generated `max_area_in_square_millimeters`. `Article.Footprint` is `Dimension.X * Dimension.Y`. The API has `AreaJsonConverter` and `GET /v1/metadata/area-units`.
+- **Opt-in enforcement.** Like the maximum mass (plan 24), `enforceMaxArea` is a request flag on the same four requests (CLI `--enforce-max-area`, MCP `enforceMaxArea`). It takes the same capacity lock. `ItemService.ValidateAreaCapacityAsync` checks the direct contents; a moved container counts as its own footprint and event-tracked stock as quantity times footprint.
+- **Metrics.** `item_container_metrics` has `direct_contained_area_in_square_millimeters` and `unknown_area_count` (a count, as for the mass). A trigger on `article_dimensions` marks the containers that hold an article when its footprint changes. The migration marks every container so the figures are calculated.
+- **Usage.** `GET /v1/items/{guid}/usage` gains an `area` block shaped like `mass` and `containsItemsWithoutArea`. `ContainerContents` carries the direct area of the container itself.
+- **Container creation only.** The container constraints are set when the article is created (`maxArea` in the container body, CLI `--container-max-area`, MCP `containerMaxArea`), like the maximum mass; no command changes them later.
+- **Events.** Capacity band events stay on the mass, as the plan says.

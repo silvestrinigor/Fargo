@@ -16,6 +16,8 @@ namespace Fargo.Client.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The articleGuid property</summary>
         public Guid? ArticleGuid { get; set; }
+        /// <summary>Reject the request when the destination container would exceed its maximum area, the sum of the footprints of whatis directly inside it. Off by default.</summary>
+        public bool? EnforceMaxArea { get; set; }
         /// <summary>Reject the request when the destination container would exceed its maximum mass. Off by default: without it therequest succeeds even when the container ends up over its maximum.</summary>
         public bool? EnforceMaxMass { get; set; }
         /// <summary>The parentItemContainerGuid property</summary>
@@ -34,6 +36,7 @@ namespace Fargo.Client.Models
         public ItemCreateDto()
         {
             AdditionalData = new Dictionary<string, object>();
+            EnforceMaxArea = false;
             EnforceMaxMass = false;
         }
         /// <summary>
@@ -55,6 +58,7 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
+                { "enforceMaxArea", n => { EnforceMaxArea = n.GetBoolValue(); } },
                 { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
                 { "parentItemContainerGuid", n => { ParentItemContainerGuid = n.GetGuidValue(); } },
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
@@ -68,6 +72,7 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteGuidValue("articleGuid", ArticleGuid);
+            writer.WriteBoolValue("enforceMaxArea", EnforceMaxArea);
             writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
             writer.WriteGuidValue("parentItemContainerGuid", ParentItemContainerGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);

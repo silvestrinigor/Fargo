@@ -61,7 +61,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 24 | container-max-mass-enforcement | (new, from FEATURE-GAPS quick wins) | Done. Opt-in per request (`enforceMaxMass`). |
 | 25 | container-usage-information | container_usage_information | Done. Triggers mark containers, the maintenance service recalculates them; plan 24's check uses the stored figures. |
 | 26 | container-capacity-events | container_capacity_change_event_and_outbox_message | Done. A capacity event is recorded when a container changes band; the maintenance service records it. |
-| 27 | container-area-capacity | article_container_area_capacity | Valid but needs a definition of area. |
+| 27 | container-area-capacity | article_container_area_capacity | Done. Area is the footprint (the first two dimensions multiplied) of the direct contents. |
 | **Phase 7: item lifecycle** | | | |
 | 28 | item-lost-found | item_operations_implementation | Valid. Drop the background operation. |
 | 29 | shelf-life-service | new_shelflife_service | Blocked: items have no creation date. |

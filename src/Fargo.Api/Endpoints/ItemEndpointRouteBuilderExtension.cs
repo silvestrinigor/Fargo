@@ -239,7 +239,7 @@ public static class ItemEndpointRouteBuilderExtension
         builder.MapPost("/", CreateItem)
             .WithName("CreateItem")
             .WithSummary("Creates a new item")
-            .WithDescription("Creates a new item with optional partitions. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).")
+            .WithDescription("Creates a new item with optional partitions. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).")
             .Produces<Guid>(StatusCodes.Status200OK)
             .ProducesIdempotencyErrors();
 
@@ -299,7 +299,7 @@ public static class ItemEndpointRouteBuilderExtension
         builder.MapPut("/{itemGuid:guid}/location", SetItemLocation)
             .WithName("SetItemLocation")
             .WithSummary("Places an item inside a container")
-            .WithDescription("Sets the parent container of the item, recording a movement. Placing an item in the container it is already in does nothing. Requires the MoveItem permission, which is separate from the edit permission. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero).")
+            .WithDescription("Sets the parent container of the item, recording a movement. Placing an item in the container it is already in does nothing. Requires the MoveItem permission, which is separate from the edit permission. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound);
 
@@ -312,7 +312,7 @@ public static class ItemEndpointRouteBuilderExtension
         ICommandHandler<ItemSetLocationCommand> handler,
         CancellationToken cancellationToken)
     {
-        var command = new ItemSetLocationCommand(itemGuid, request.ParentItemContainerGuid, request.EnforceMaxMass);
+        var command = new ItemSetLocationCommand(itemGuid, request.ParentItemContainerGuid, request.EnforceMaxMass, request.EnforceMaxArea);
 
         await handler.HandleAsync(command, cancellationToken);
 

@@ -14,10 +14,20 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The floor space used against the maximum area of the container: the footprints of what is directly inside it.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.ItemContainerAreaUsageDto? Area { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.ItemContainerAreaUsageDto Area { get; set; }
+#endif
         /// <summary>When the oldest stored figure behind the result was calculated.</summary>
         public DateTimeOffset? CalculatedAt { get; set; }
         /// <summary>The containerGuid property</summary>
         public Guid? ContainerGuid { get; set; }
+        /// <summary>Whether something directly inside the container has no footprint (its article lacks the first two dimensions). Itcounts as zero in Area, so the used area is then a lower bound.</summary>
+        public bool? ContainsItemsWithoutArea { get; set; }
         /// <summary>Whether something inside the container, at any depth, has no known mass. It counts as zero inMass, so the used mass is then a lower bound.</summary>
         public bool? ContainsItemsWithoutMass { get; set; }
         /// <summary>The mass used against the maximum mass of the container.</summary>
@@ -53,8 +63,10 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "area", n => { Area = n.GetObjectValue<global::Fargo.Client.Models.ItemContainerAreaUsageDto>(global::Fargo.Client.Models.ItemContainerAreaUsageDto.CreateFromDiscriminatorValue); } },
                 { "calculatedAt", n => { CalculatedAt = n.GetDateTimeOffsetValue(); } },
                 { "containerGuid", n => { ContainerGuid = n.GetGuidValue(); } },
+                { "containsItemsWithoutArea", n => { ContainsItemsWithoutArea = n.GetBoolValue(); } },
                 { "containsItemsWithoutMass", n => { ContainsItemsWithoutMass = n.GetBoolValue(); } },
                 { "mass", n => { Mass = n.GetObjectValue<global::Fargo.Client.Models.ItemContainerMassUsageDto>(global::Fargo.Client.Models.ItemContainerMassUsageDto.CreateFromDiscriminatorValue); } },
             };
@@ -66,8 +78,10 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteObjectValue<global::Fargo.Client.Models.ItemContainerAreaUsageDto>("area", Area);
             writer.WriteDateTimeOffsetValue("calculatedAt", CalculatedAt);
             writer.WriteGuidValue("containerGuid", ContainerGuid);
+            writer.WriteBoolValue("containsItemsWithoutArea", ContainsItemsWithoutArea);
             writer.WriteBoolValue("containsItemsWithoutMass", ContainsItemsWithoutMass);
             writer.WriteObjectValue<global::Fargo.Client.Models.ItemContainerMassUsageDto>("mass", Mass);
             writer.WriteAdditionalData(AdditionalData);

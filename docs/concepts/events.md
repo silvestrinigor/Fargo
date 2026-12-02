@@ -80,7 +80,8 @@ The types are available from the `user-event-types`, `user-group-event-types`,
 A **container event** says that a container item is fuller or emptier than it
 was. It is recorded when the mass inside a container, nested containers included,
 moves it into another **capacity band** against the maximum mass of its article.
-A container without a maximum mass records none.
+A container without a maximum mass records none. Only the mass is banded: the floor
+space of a container has no events.
 
 | Band | Utilization |
 | --- | --- |

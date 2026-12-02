@@ -24,6 +24,16 @@ public sealed class ArticleContainer
     private MassUnitType? maxMassUnit;
 
     /// <summary>
+    /// The floor space the direct contents may take, as the sum of their footprints (see
+    /// <see cref="Article.Footprint"/>). <see langword="null"/> when no maximum area applies.
+    /// </summary>
+    public Area? MaxArea => MeasurementUnits.ToArea(maxAreaValue, maxAreaUnit);
+
+    private double? maxAreaValue;
+
+    private AreaUnitType? maxAreaUnit;
+
+    /// <summary>
     /// The allow-list of articles, each with an optional maximum quantity.
     /// </summary>
     /// <remarks>
@@ -64,6 +74,25 @@ public sealed class ArticleContainer
 
         maxMassUnit = maxMass is { } mass ? MeasurementUnits.Of(mass.Unit).Type : null;
         maxMassValue = maxMass?.Value;
+    }
+
+    /// <summary>
+    /// Pass <see langword="null"/> to remove the constraint.
+    /// </summary>
+    /// <exception cref="FargoCoreException">
+    /// <paramref name="maxArea"/> is less than or equal to zero, or its unit is not one of the defined area units.
+    /// </exception>
+    internal void SetMaxArea(Area? maxArea)
+    {
+        if (maxArea is not null && maxArea.Value <= Area.Zero)
+        {
+            throw new FargoCoreException(
+                "The maximum area of a container must be greater than zero.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        maxAreaUnit = maxArea is { } area ? MeasurementUnits.Of(area.Unit).Type : null;
+        maxAreaValue = maxArea?.Value;
     }
 
     /// <summary>

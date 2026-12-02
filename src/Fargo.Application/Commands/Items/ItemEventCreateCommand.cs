@@ -90,8 +90,9 @@ public sealed class ItemEventCreateCommandHandler(
                 $"Unsupported item event type '{create.EventType}'.", FargoErrorType.InvalidOperation),
         };
 
-        // Stock that enters a container (a creation or a movement) can be checked against the container's maximum mass.
-        if (create.EnforceMaxMass && itemEvent.ToItemContainerGuid is { } destinationGuid)
+        // Stock that enters a container (a creation or a movement) can be checked against the container's maximum mass and
+        // maximum area.
+        if ((create.EnforceMaxMass || create.EnforceMaxArea) && itemEvent.ToItemContainerGuid is { } destinationGuid)
         {
             var destination = await itemRepository.GetByGuidAsync(destinationGuid, cancellationToken);
 
@@ -99,8 +100,17 @@ public sealed class ItemEventCreateCommandHandler(
 
             await itemRepository.AcquireContainerCapacityLockAsync(destinationGuid, cancellationToken);
 
-            await itemService.ValidateMassCapacityAsync(
-                destination, ItemService.MassOf(article, create.Quantity.Value), cancellationToken);
+            if (create.EnforceMaxMass)
+            {
+                await itemService.ValidateMassCapacityAsync(
+                    destination, ItemService.MassOf(article, create.Quantity.Value), cancellationToken);
+            }
+
+            if (create.EnforceMaxArea)
+            {
+                await itemService.ValidateAreaCapacityAsync(
+                    destination, ItemService.AreaOf(article, create.Quantity.Value), cancellationToken);
+            }
         }
 
         itemEventRepository.Add(itemEvent);

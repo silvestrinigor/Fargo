@@ -18,6 +18,13 @@ public class ItemUsageCommandTests
         Assert.Null(ItemUsageCommand.FormatMass(new Mass { Unit = "kg" }));
     }
 
+    [Fact]
+    public void FormatMeasure_ShouldShowTheAreaAndItsUnit()
+    {
+        Assert.Equal("2.5 m2", ItemUsageCommand.FormatMeasure(new Area { Value = 2.5, Unit = "m2" }));
+        Assert.Null(ItemUsageCommand.FormatMeasure((Area?)null));
+    }
+
     [Theory]
     [InlineData(62.5, "62.5%")]
     [InlineData(150, "150%")]

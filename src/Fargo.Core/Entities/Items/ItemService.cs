@@ -164,6 +164,69 @@ public sealed class ItemService(IItemRepository itemRepository)
         }
     }
 
+    /// <summary>
+    /// The floor space that placing <paramref name="memberItem"/> adds to a container: the footprint of its article. A
+    /// container takes its own footprint only, because what is inside it stands in it.
+    /// </summary>
+    public static ContentsArea GetPlacedArea(Item memberItem)
+    {
+        ArgumentNullException.ThrowIfNull(memberItem);
+
+        return AreaOf(memberItem.Article, 1);
+    }
+
+    /// <summary>
+    /// The floor space of <paramref name="quantity"/> units of <paramref name="article"/>, zero (and reported) when the
+    /// article has no footprint.
+    /// </summary>
+    public static ContentsArea AreaOf(Article article, double quantity)
+    {
+        ArgumentNullException.ThrowIfNull(article);
+
+        return article.Footprint is { } footprint
+            ? new ContentsArea(footprint * Math.Max(quantity, 0), 0)
+            : new ContentsArea(Area.Zero, 1);
+    }
+
+    /// <summary>
+    /// Checks that <paramref name="added"/> fits in the container's maximum area, on top of what is directly inside it.
+    /// Does nothing when the container has no maximum area.
+    /// </summary>
+    /// <remarks>
+    /// Only the direct contents count, each with its own footprint: stock is not stacked, and what is inside a nested
+    /// container stands in that container. Take <see cref="IItemRepository.AcquireContainerCapacityLockAsync"/> first, so
+    /// a concurrent placement into the same container cannot pass on the same contents.
+    /// </remarks>
+    /// <exception cref="FargoCoreException">The container would exceed its maximum area.</exception>
+    public async Task ValidateAreaCapacityAsync(
+        Item parentContainerItem,
+        ContentsArea added,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(parentContainerItem);
+        ArgumentNullException.ThrowIfNull(added);
+
+        if (parentContainerItem.Article.Container?.MaxArea is not { } maxArea)
+        {
+            return;
+        }
+
+        var current = await itemRepository.GetDirectContentsAreaAsync(parentContainerItem.Guid, cancellationToken);
+
+        var projected = current + added;
+
+        if (projected.Total > maxArea)
+        {
+            var unknown = projected.UnknownAreaCount == 0
+                ? string.Empty
+                : $" {projected.UnknownAreaCount} of the items or articles have no footprint and count as zero.";
+
+            throw new FargoCoreException(
+                $"Container '{parentContainerItem.Guid}' would use {projected.Total.ToUnit(maxArea.Unit)} of floor space, more than its maximum area of {maxArea}.{unknown}",
+                FargoErrorType.InvalidOperation);
+        }
+    }
+
     private async Task<bool> CreatesCircularHierarchyAsync(
         Item candidateParentContainer,
         Guid memberItemGuid,

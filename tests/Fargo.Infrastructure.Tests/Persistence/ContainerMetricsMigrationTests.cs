@@ -11,8 +11,9 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Fargo.Infrastructure.Tests.Persistence;
 
 /// <summary>
-/// The migration that adds the stored container figures marks every container that already exists, so the
-/// maintenance service calculates them.
+/// The migrations that add the stored container figures mark every container that already exists, so the maintenance
+/// service calculates them. The data is written with the full schema and kept while the migrations are taken back and
+/// applied again, because the entities of the current model no longer fit the older schema.
 /// </summary>
 public sealed class ContainerMetricsMigrationTests : IAsyncLifetime
 {
@@ -30,7 +31,7 @@ public sealed class ContainerMetricsMigrationTests : IAsyncLifetime
         await using var context = postgres.CreateContext();
         var migrator = context.GetService<IMigrator>();
 
-        await migrator.MigrateAsync(BeforeMigration);
+        await migrator.MigrateAsync();
 
         context.Partitions.Add(Partition.CreateGlobalPartition(new Name("global")));
 
@@ -40,13 +41,18 @@ public sealed class ContainerMetricsMigrationTests : IAsyncLifetime
         context.Items.AddRange(shelf, tool);
         await context.SaveChangesAsync();
 
+        // Back to the schema before the figures, and up again with the data in place.
+        await migrator.MigrateAsync(BeforeMigration);
+
+        Assert.Empty(await context.Database
+            .SqlQueryRaw<string>("SELECT table_name AS \"Value\" FROM information_schema.tables WHERE table_name LIKE 'item_container_metrics%'")
+            .ToListAsync());
+
         await migrator.MigrateAsync();
 
-        var marked = await context.Database
-            .SqlQueryRaw<Guid>("SELECT container_guid AS \"Value\" FROM item_container_metrics_dirty")
-            .ToListAsync();
-
-        Assert.Equal([shelf.Guid], marked);
+        Assert.Equal(
+            [shelf.Guid],
+            await context.Database.SqlQueryRaw<Guid>("SELECT container_guid AS \"Value\" FROM item_container_metrics_dirty").ToListAsync());
 
         // The triggers are live: a new item marks its container again once the marks are taken.
         await context.Database.ExecuteSqlRawAsync("DELETE FROM item_container_metrics_dirty");

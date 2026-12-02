@@ -15,6 +15,8 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>Reject the receipt when the receiving container would exceed its maximum area with every line received. Off bydefault.</summary>
+        public bool? EnforceMaxArea { get; set; }
         /// <summary>Reject the receipt when the receiving container would exceed its maximum mass with every line received. Off bydefault.</summary>
         public bool? EnforceMaxMass { get; set; }
         /// <summary>The lines property</summary>
@@ -31,6 +33,7 @@ namespace Fargo.Client.Models
         public SupplyOrderReceiveDto()
         {
             AdditionalData = new Dictionary<string, object>();
+            EnforceMaxArea = false;
             EnforceMaxMass = false;
         }
         /// <summary>
@@ -51,6 +54,7 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "enforceMaxArea", n => { EnforceMaxArea = n.GetBoolValue(); } },
                 { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
                 { "lines", n => { Lines = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.SupplyOrderReceiveLineDto>(global::Fargo.Client.Models.SupplyOrderReceiveLineDto.CreateFromDiscriminatorValue)?.AsList(); } },
             };
@@ -62,6 +66,7 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("enforceMaxArea", EnforceMaxArea);
             writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
             writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.SupplyOrderReceiveLineDto>("lines", Lines);
             writer.WriteAdditionalData(AdditionalData);

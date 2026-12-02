@@ -17,6 +17,7 @@ public static class FargoJsonSerializerOptionsExtensions
         options.Converters.Add(new NameidJsonConverter());
         options.Converters.Add(new MassJsonConverter());
         options.Converters.Add(new LengthJsonConverter());
+        options.Converters.Add(new AreaJsonConverter());
         options.Converters.Add(new DensityJsonConverter());
         options.Converters.Add(new ColorJsonConverter());
         options.Converters.Add(new Ean13JsonConverter());

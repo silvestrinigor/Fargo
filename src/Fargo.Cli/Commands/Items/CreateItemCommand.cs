@@ -42,6 +42,9 @@ public sealed class CreateItemCommand : Command
 
         var enforceMaxMassOption = EnforceMaxMassOption.Create();
         Add(enforceMaxMassOption);
+
+        var enforceMaxAreaOption = EnforceMaxAreaOption.Create();
+        Add(enforceMaxAreaOption);
         Add(idempotencyKey.Option);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -55,7 +58,8 @@ public sealed class CreateItemCommand : Command
                 ArticleGuid = article,
                 ParentItemContainerGuid = container,
                 PartitionsToAdd = partitions?.Select(g => (Guid?)g).ToList(),
-                EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption)
+                EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption),
+                EnforceMaxArea = parseResult.GetValue(enforceMaxAreaOption)
             };
 
             var guid = await client.V1.Items.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);

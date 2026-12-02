@@ -14,6 +14,8 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>Reject the request when the destination container would exceed its maximum area. A moved container takes its ownfootprint only. Off by default.</summary>
+        public bool? EnforceMaxArea { get; set; }
         /// <summary>Reject the request when the destination container would exceed its maximum mass. Off by default: without it therequest succeeds even when the container ends up over its maximum.</summary>
         public bool? EnforceMaxMass { get; set; }
         /// <summary>The parentItemContainerGuid property</summary>
@@ -24,6 +26,7 @@ namespace Fargo.Client.Models
         public ItemSetLocationDto()
         {
             AdditionalData = new Dictionary<string, object>();
+            EnforceMaxArea = false;
             EnforceMaxMass = false;
         }
         /// <summary>
@@ -44,6 +47,7 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "enforceMaxArea", n => { EnforceMaxArea = n.GetBoolValue(); } },
                 { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
                 { "parentItemContainerGuid", n => { ParentItemContainerGuid = n.GetGuidValue(); } },
             };
@@ -55,6 +59,7 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("enforceMaxArea", EnforceMaxArea);
             writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
             writer.WriteGuidValue("parentItemContainerGuid", ParentItemContainerGuid);
             writer.WriteAdditionalData(AdditionalData);

@@ -106,6 +106,15 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         return contents?.Mass ?? ContentsMass.Zero;
     }
 
+    public async Task<ContentsArea> GetDirectContentsAreaAsync(
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default)
+    {
+        var contents = await ReadContainerContentsAsync(itemContainerGuid, includeDescendants: false, cancellationToken);
+
+        return contents?.DirectArea ?? ContentsArea.Zero;
+    }
+
     public Task<ContainerContents?> GetContainerContentsAsync(
         Guid itemContainerGuid,
         CancellationToken cancellationToken = default)
@@ -144,6 +153,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             member.guid AS container_guid,
             metrics.direct_contained_mass_in_grams,
             metrics.unknown_mass_count,
+            metrics.direct_contained_area_in_square_millimeters,
+            metrics.unknown_area_count,
             metrics.calculated_at,
             (metrics.container_guid IS NULL
                 OR EXISTS (SELECT 1 FROM item_container_metrics_dirty AS mark WHERE mark.container_guid = member.guid)) AS is_stale,
@@ -167,6 +178,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
         double grams = 0;
         var unknown = 0;
+        double rootSquareMillimeters = 0;
+        var rootUnknownArea = 0;
         var calculatedAt = DateTimeOffset.MaxValue;
 
         foreach (var row in rows)
@@ -178,6 +191,12 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                 {
                     grams += figure.DirectContainedMassInGrams;
                     unknown += figure.UnknownMassCount;
+
+                    if (row.ContainerGuid == itemContainerGuid)
+                    {
+                        rootSquareMillimeters = figure.DirectContainedAreaInSquareMillimeters;
+                        rootUnknownArea = figure.UnknownAreaCount;
+                    }
                 }
 
                 calculatedAt = DateTimeOffset.Compare(row.ReadAt, calculatedAt) < 0 ? row.ReadAt : calculatedAt;
@@ -187,20 +206,33 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                 grams += row.DirectContainedMassInGrams ?? 0;
                 unknown += row.UnknownMassCount ?? 0;
 
+                if (row.ContainerGuid == itemContainerGuid)
+                {
+                    rootSquareMillimeters = row.DirectContainedAreaInSquareMillimeters ?? 0;
+                    rootUnknownArea = row.UnknownAreaCount ?? 0;
+                }
+
                 calculatedAt = row.CalculatedAt is { } at && at < calculatedAt ? at : calculatedAt;
             }
         }
 
-        return new ContainerContents(new ContentsMass(UnitsNet.Mass.FromGrams(grams), unknown), calculatedAt);
+        // The footprint of what is directly inside the container itself: what is inside a nested one stands in it.
+        return new ContainerContents(
+            new ContentsMass(UnitsNet.Mass.FromGrams(grams), unknown),
+            new ContentsArea(UnitsNet.Area.FromSquareMillimeters(rootSquareMillimeters), rootUnknownArea),
+            calculatedAt);
     }
 
     private sealed record StoredContainerFigure(
         Guid ContainerGuid,
         double? DirectContainedMassInGrams,
         int? UnknownMassCount,
+        double? DirectContainedAreaInSquareMillimeters,
+        int? UnknownAreaCount,
         DateTimeOffset? CalculatedAt,
         bool IsStale,
         DateTimeOffset ReadAt);
+
     public async Task AcquireContainmentLockAsync(CancellationToken cancellationToken = default)
     {
         // Transaction-scoped advisory lock: released when the surrounding transaction ends, so it must run

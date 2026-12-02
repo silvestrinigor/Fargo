@@ -2,6 +2,7 @@
 #pragma warning disable CS0618
 using Fargo.Client.V1.Metadata.ActionTypes;
 using Fargo.Client.V1.Metadata.ActorTypes;
+using Fargo.Client.V1.Metadata.AreaUnits;
 using Fargo.Client.V1.Metadata.ArticleEventTypes;
 using Fargo.Client.V1.Metadata.ArticleTrackingModes;
 using Fargo.Client.V1.Metadata.ArticleTypes;
@@ -45,6 +46,11 @@ namespace Fargo.Client.V1.Metadata
         public global::Fargo.Client.V1.Metadata.ActorTypes.ActorTypesRequestBuilder ActorTypes
         {
             get => new global::Fargo.Client.V1.Metadata.ActorTypes.ActorTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The areaUnits property</summary>
+        public global::Fargo.Client.V1.Metadata.AreaUnits.AreaUnitsRequestBuilder AreaUnits
+        {
+            get => new global::Fargo.Client.V1.Metadata.AreaUnits.AreaUnitsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The articleEventTypes property</summary>
         public global::Fargo.Client.V1.Metadata.ArticleEventTypes.ArticleEventTypesRequestBuilder ArticleEventTypes

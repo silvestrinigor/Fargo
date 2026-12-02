@@ -21,7 +21,14 @@ public class ItemUsageSummaryTests
                 Maximum = new Mass { Value = 2, Unit = "kg" },
                 UtilizationPercentage = 62.5,
             },
+            Area = new ItemContainerAreaUsageDto
+            {
+                Used = new Area { Value = 3, Unit = "m2" },
+                Maximum = new Area { Value = 4, Unit = "m2" },
+                UtilizationPercentage = 75,
+            },
             ContainsItemsWithoutMass = true,
+            ContainsItemsWithoutArea = true,
             CalculatedAt = CalculatedAt,
         }.ToSummary();
 
@@ -30,6 +37,10 @@ public class ItemUsageSummaryTests
         Assert.Equal(new MassSummary(2, "kg"), summary.Mass.Maximum);
         Assert.Equal(62.5, summary.Mass.UtilizationPercentage);
         Assert.True(summary.ContainsItemsWithoutMass);
+        Assert.Equal(new AreaSummary(3, "m2"), summary.Area!.Used);
+        Assert.Equal(new AreaSummary(4, "m2"), summary.Area.Maximum);
+        Assert.Equal(75, summary.Area.UtilizationPercentage);
+        Assert.True(summary.ContainsItemsWithoutArea);
         Assert.Equal(CalculatedAt, summary.CalculatedAt);
     }
 

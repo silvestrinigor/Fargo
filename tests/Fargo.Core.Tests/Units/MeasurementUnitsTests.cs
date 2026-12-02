@@ -28,8 +28,19 @@ public class MeasurementUnitsTests
     }
 
     [Fact]
+    public void AreaFactors_MatchUnitsNet()
+    {
+        foreach (var unit in MeasurementUnits.Area)
+        {
+            Assert.Equal(Area.From(1, unit.UnitsNetUnit).SquareMillimeters, unit.SquareMillimetersPerUnit, 6);
+        }
+    }
+
+    [Fact]
     public void EveryEnumMember_HasExactlyOneDefinition()
     {
+        Assert.Equal(Enum.GetValues<AreaUnitType>().Order(), MeasurementUnits.Area.Select(u => u.Type).Order());
+        Assert.Equal(MeasurementUnits.Area.Count, MeasurementUnits.Area.Select(u => u.Abbreviation).Distinct().Count());
         Assert.Equal(Enum.GetValues<MassUnitType>().Order(), MeasurementUnits.Mass.Select(u => u.Type).Order());
         Assert.Equal(Enum.GetValues<LengthUnitType>().Order(), MeasurementUnits.Length.Select(u => u.Type).Order());
         Assert.Equal(MeasurementUnits.Mass.Count, MeasurementUnits.Mass.Select(u => u.Abbreviation).Distinct().Count());
@@ -44,6 +55,8 @@ public class MeasurementUnitsTests
         Assert.Equal(["mg", "g", "kg", "t", "oz", "lb"], MeasurementUnits.Mass.Select(u => u.Abbreviation));
         Assert.Equal([1, 2, 3, 4, 5], MeasurementUnits.Length.Select(u => (int)u.Type));
         Assert.Equal(["mm", "cm", "m", "in", "ft"], MeasurementUnits.Length.Select(u => u.Abbreviation));
+        Assert.Equal([1, 2, 3, 4, 5], MeasurementUnits.Area.Select(u => (int)u.Type));
+        Assert.Equal(["mm2", "cm2", "m2", "in2", "ft2"], MeasurementUnits.Area.Select(u => u.Abbreviation));
     }
 
     [Theory]

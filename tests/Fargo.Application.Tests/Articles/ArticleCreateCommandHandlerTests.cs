@@ -171,6 +171,26 @@ public class ArticleCreateCommandHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_WhenContainerWithMaximums_ShouldKeepTheMaximumMassAndTheMaximumArea()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+
+        var command = new ArticleCreateCommand(new ArticleCreateDto(
+            new Name("Floor"),
+            ArticleType: ArticleType.Container,
+            Container: new ArticleContainerDto(
+                MaxMass: Mass.FromKilograms(500),
+                MaxArea: Area.FromSquareMeters(12))));
+
+        await CreateHandler().HandleAsync(command);
+
+        articleRepository.Received(1).Add(
+            Arg.Is<Article>(a =>
+                a!.Container!.MaxMass == Mass.FromKilograms(500) &&
+                a.Container.MaxArea == Area.FromSquareMeters(12)));
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenContainerAllowedArticleNotFound_ShouldThrow()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);

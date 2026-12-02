@@ -40,6 +40,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\Fargo.Api\JsonConverters\MassJsonConverter.cs" Link="Api\MassJsonConverter.cs" />
     <Compile Include="..\..\src\Fargo.Api\JsonConverters\LengthJsonConverter.cs" Link="Api\LengthJsonConverter.cs" />
+    <Compile Include="..\..\src\Fargo.Api\JsonConverters\AreaJsonConverter.cs" Link="Api\AreaJsonConverter.cs" />
   </ItemGroup>
 
 </Project>

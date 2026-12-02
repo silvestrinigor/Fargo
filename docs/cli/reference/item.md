@@ -208,6 +208,7 @@ Options:
   --container <container>              GUID of the parent container item.
   --partitions <partitions>            Partition GUIDs to associate (space-separated).
   --enforce-max-mass                   Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-area                   Reject the request when the destination container would exceed its maximum area, the footprints of what is directly inside it. Off by default: without it the container can end up over its maximum.
   --idempotency-key <idempotency-key>  A GUID that makes the request safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.
   --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
@@ -271,6 +272,7 @@ Arguments:
 Options:
   --to <to> (REQUIRED)   GUID of the destination container item.
   --enforce-max-mass     Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-area     Reject the request when the destination container would exceed its maximum area, the footprints of what is directly inside it. Off by default: without it the container can end up over its maximum.
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help         Show help and usage information

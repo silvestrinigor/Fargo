@@ -46,7 +46,7 @@ public class ContainerMetricsCommandHandlerTests
 
         itemRepository.GetContainerContentsAsync(shelf.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<ContainerContents?>(
-                new ContainerContents(new ContentsMass(Mass.FromKilograms(kilograms), 0), clock.GetUtcNow())));
+                new ContainerContents(new ContentsMass(Mass.FromKilograms(kilograms), 0), ContentsArea.Zero, clock.GetUtcNow())));
 
         itemRepository.GetByGuidAsync(shelf.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(shelf));
     }
@@ -111,7 +111,7 @@ public class ContainerMetricsCommandHandlerTests
                 [new ContainerCapacityState(shelf.Guid, Mass.FromPounds(100), CapacityBand.None)]));
         itemRepository.GetContainerContentsAsync(shelf.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<ContainerContents?>(
-                new ContainerContents(new ContentsMass(Mass.FromPounds(60).ToUnit(UnitsNet.Units.MassUnit.Kilogram), 0), clock.GetUtcNow())));
+                new ContainerContents(new ContentsMass(Mass.FromPounds(60).ToUnit(UnitsNet.Units.MassUnit.Kilogram), 0), ContentsArea.Zero, clock.GetUtcNow())));
         itemRepository.GetByGuidAsync(shelf.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(shelf));
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
@@ -212,7 +212,7 @@ public class ContainerMetricsCommandHandlerTests
         repository.GetCapacityStatesAsync(Arg.Is<IReadOnlyCollection<Guid>>(g => g.Contains(shelf.Guid)), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<ContainerCapacityState>>([new ContainerCapacityState(shelf.Guid, Mass.FromKilograms(10), CapacityBand.None)]));
         itemRepository.GetContainerContentsAsync(shelf.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<ContainerContents?>(new ContainerContents(new ContentsMass(Mass.FromKilograms(6), 0), clock.GetUtcNow())));
+            .Returns(Task.FromResult<ContainerContents?>(new ContainerContents(new ContentsMass(Mass.FromKilograms(6), 0), ContentsArea.Zero, clock.GetUtcNow())));
         itemRepository.GetByGuidAsync(shelf.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(shelf));
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));

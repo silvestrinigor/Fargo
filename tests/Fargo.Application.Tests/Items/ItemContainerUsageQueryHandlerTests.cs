@@ -34,7 +34,7 @@ public class ItemContainerUsageQueryHandlerTests
             itemRepository,
             currentActor);
 
-    private static ArticleDto Article(Guid guid, ArticleType type, Mass? maxMass)
+    private static ArticleDto Article(Guid guid, ArticleType type, Mass? maxMass, Area? maxArea = null)
         => new(
             guid,
             new Name("Article"),
@@ -50,11 +50,11 @@ public class ItemContainerUsageQueryHandlerTests
             null,
             null,
             null,
-            type == ArticleType.Container ? new ArticleContainerDto(maxMass) : null,
+            type == ArticleType.Container ? new ArticleContainerDto(maxMass, null, maxArea) : null,
             new ArticleBarcodeDto(),
             []);
 
-    private Guid StubContainer(Mass? maxMass, ContainerContents? contents, ArticleType type = ArticleType.Container)
+    private Guid StubContainer(Mass? maxMass, ContainerContents? contents, ArticleType type = ArticleType.Container, Area? maxArea = null)
     {
         var itemGuid = Guid.NewGuid();
         var articleGuid = Guid.NewGuid();
@@ -64,7 +64,7 @@ public class ItemContainerUsageQueryHandlerTests
             .Returns(Task.FromResult<ItemDto?>(new ItemDto(itemGuid, articleGuid, null, false, [])));
         articleQueryRepository
             .GetInfoByGuidAsync(articleGuid, Arg.Any<IReadOnlyCollection<Guid>?>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<ArticleDto?>(Article(articleGuid, type, maxMass)));
+            .Returns(Task.FromResult<ArticleDto?>(Article(articleGuid, type, maxMass, maxArea)));
         itemRepository
             .GetContainerContentsAsync(itemGuid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(contents));
@@ -72,8 +72,11 @@ public class ItemContainerUsageQueryHandlerTests
         return itemGuid;
     }
 
-    private static ContainerContents Contents(double grams, int unknown = 0)
-        => new(new ContentsMass(Mass.FromGrams(grams), unknown), CalculatedAt);
+    private static ContainerContents Contents(double grams, int unknown = 0, double squareMeters = 0, int unknownArea = 0)
+        => new(
+            new ContentsMass(Mass.FromGrams(grams), unknown),
+            new ContentsArea(Area.FromSquareMeters(squareMeters), unknownArea),
+            CalculatedAt);
 
     [Fact]
     public async Task ReportsTheUsedMass_AgainstTheMaximum_InTheUnitOfTheMaximum()
@@ -90,6 +93,36 @@ public class ItemContainerUsageQueryHandlerTests
         Assert.Equal(62.525, result.Mass.UtilizationPercentage!.Value, 6);
         Assert.False(result.ContainsItemsWithoutMass);
         Assert.Equal(CalculatedAt, result.CalculatedAt);
+    }
+
+    [Fact]
+    public async Task ReportsTheUsedFloorSpace_AgainstTheMaximumArea_InTheUnitOfTheMaximum()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadItem]);
+        var guid = StubContainer(null, Contents(1, squareMeters: 1.5), maxArea: Area.FromSquareCentimeters(20_000));
+
+        var result = await CreateHandler().HandleAsync(new ItemContainerUsageQuery(guid));
+
+        Assert.NotNull(result);
+        Assert.Equal(15_000, result.Area.Used.SquareCentimeters, 6);
+        Assert.Equal(Area.FromSquareCentimeters(20_000), result.Area.Maximum);
+        Assert.Equal(75, result.Area.UtilizationPercentage!.Value, 6);
+        Assert.False(result.ContainsItemsWithoutArea);
+    }
+
+    [Fact]
+    public async Task WithoutAMaximumArea_HasNoAreaUtilization_AndReportsSquareMeters()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadItem]);
+        var guid = StubContainer(null, Contents(1, squareMeters: 2.5, unknownArea: 3));
+
+        var result = await CreateHandler().HandleAsync(new ItemContainerUsageQuery(guid));
+
+        Assert.Null(result!.Area.Maximum);
+        Assert.Null(result.Area.UtilizationPercentage);
+        Assert.Equal(2.5, result.Area.Used.SquareMeters, 6);
+        Assert.True(result.ContainsItemsWithoutArea);
+        Assert.False(result.ContainsItemsWithoutMass);
     }
 
     [Fact]

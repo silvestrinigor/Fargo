@@ -58,12 +58,15 @@ public sealed class ItemContainerUsageQueryHandler(
             return null;
         }
 
-        var usage = new ContainerMassUsage(contents.Mass.Total, article.Container?.MaxMass);
+        var massUsage = new ContainerMassUsage(contents.Mass.Total, article.Container?.MaxMass);
+        var areaUsage = new ContainerAreaUsage(contents.DirectArea.Total, article.Container?.MaxArea);
 
         return new ItemContainerUsageDto(
             query.ItemGuid,
-            ItemContainerMassUsageDto.From(usage),
+            ItemContainerMassUsageDto.From(massUsage),
+            ItemContainerAreaUsageDto.From(areaUsage),
             contents.Mass.UnknownMassCount > 0,
+            contents.DirectArea.UnknownAreaCount > 0,
             contents.CalculatedAt);
     }
 }

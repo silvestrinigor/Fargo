@@ -85,6 +85,7 @@ public static class ItemTools
         [Description("The GUID of the parent item container this item is placed in, if any.")] Guid? parentItemContainerGuid = null,
         [Description("The GUIDs of the partitions to add the item to.")] Guid[]? partitionsToAdd = null,
         [Description("Reject the call when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.")] bool enforceMaxMass = false,
+        [Description("Reject the call when the destination container would exceed its maximum area, the footprints of what is directly inside it (the first two dimensions of an article multiplied). Off by default.")] bool enforceMaxArea = false,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -95,7 +96,8 @@ public static class ItemTools
             ArticleGuid = articleGuid,
             ParentItemContainerGuid = parentItemContainerGuid,
             PartitionsToAdd = partitionsToAdd?.Select(g => (Guid?)g).ToList(),
-            EnforceMaxMass = enforceMaxMass
+            EnforceMaxMass = enforceMaxMass,
+            EnforceMaxArea = enforceMaxArea
         };
 
         return await client.V1.Items.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
@@ -146,12 +148,13 @@ public static class ItemTools
         [Description("The GUID of the item to move.")] Guid itemGuid,
         [Description("The GUID of the destination container item.")] Guid parentItemContainerGuid,
         [Description("Reject the move when the destination would exceed its maximum mass; a moved container weighs everything inside it. Off by default.")] bool enforceMaxMass = false,
+        [Description("Reject the move when the destination would exceed its maximum area, the footprints of what is directly inside it (the first two dimensions of an article multiplied); a moved container takes its own footprint only. Off by default.")] bool enforceMaxArea = false,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
         await client.V1.Items[itemGuid].Location.PutAsync(
-            new ItemSetLocationDto { ParentItemContainerGuid = parentItemContainerGuid, EnforceMaxMass = enforceMaxMass },
+            new ItemSetLocationDto { ParentItemContainerGuid = parentItemContainerGuid, EnforceMaxMass = enforceMaxMass, EnforceMaxArea = enforceMaxArea },
             cancellationToken: cancellationToken);
 
         return $"Item '{itemGuid}' moved into container '{parentItemContainerGuid}'.";
@@ -219,6 +222,7 @@ public static class ItemTools
         [Description("The GUID of the container the quantity enters.")] Guid toItemContainerGuid,
         [Description("Optional instant (ISO 8601 UTC) at which the movement occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
         [Description("Reject the movement when the destination container would exceed its maximum mass (quantity times the article's mass). Off by default.")] bool enforceMaxMass = false,
+        [Description("Reject the movement when the destination container would exceed its maximum area, the footprints of what is directly inside it (the first two dimensions of an article multiplied) (quantity times the footprint of the article). Off by default.")] bool enforceMaxArea = false,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -231,7 +235,8 @@ public static class ItemTools
             FromItemContainerGuid = fromItemContainerGuid,
             ToItemContainerGuid = toItemContainerGuid,
             OccurredAt = occurredAt,
-            EnforceMaxMass = enforceMaxMass
+            EnforceMaxMass = enforceMaxMass,
+            EnforceMaxArea = enforceMaxArea
         };
 
         var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
@@ -249,6 +254,7 @@ public static class ItemTools
         [Description("The GUID of the container the quantity was created in.")] Guid itemContainerGuid,
         [Description("Optional instant (ISO 8601 UTC) at which the creation occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
         [Description("Reject the creation when the container would exceed its maximum mass (quantity times the article's mass). Off by default.")] bool enforceMaxMass = false,
+        [Description("Reject the creation when the container would exceed its maximum area, the footprints of what is directly inside it (the first two dimensions of an article multiplied) (quantity times the footprint of the article). Off by default.")] bool enforceMaxArea = false,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -260,7 +266,8 @@ public static class ItemTools
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
             OccurredAt = occurredAt,
-            EnforceMaxMass = enforceMaxMass
+            EnforceMaxMass = enforceMaxMass,
+            EnforceMaxArea = enforceMaxArea
         };
 
         var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
@@ -387,7 +394,7 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_items_get_usage")]
-    [Description("Get how much of its maximum mass a container item uses. The mass counts everything inside the container, including the containers nested in it. The maximum and the utilization percentage are null when the container has no maximum mass, and the percentage is above 100 when it holds more than the maximum. Items without a known mass count as zero and containsItemsWithoutMass says whether there are any. The figure is kept up to date in the background; calculatedAt is the age of the oldest stored figure behind it. Fails when the item is not a container.")]
+    [Description("Get how much of its maximum mass and its maximum area a container item uses. The mass counts everything inside the container, including the containers nested in it. The area is the floor space of what is directly inside it: the sum of the footprints (the first two dimensions of an article multiplied) of its items and event-tracked stock, with the same fields as the mass (used, maximum, utilization percentage) and containsItemsWithoutArea for items with no footprint, which count as zero. The maximum and the utilization percentage are null when the container has no maximum mass, and the percentage is above 100 when it holds more than the maximum. Items without a known mass count as zero and containsItemsWithoutMass says whether there are any. The figure is kept up to date in the background; calculatedAt is the age of the oldest stored figure behind it. Fails when the item is not a container.")]
     public static async Task<ItemContainerUsageSummary?> GetItemUsageAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,

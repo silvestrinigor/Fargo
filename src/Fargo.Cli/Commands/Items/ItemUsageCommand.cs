@@ -54,21 +54,24 @@ public sealed class ItemUsageCommand : Command
             .Field("GUID", usage.ContainerGuid)
             .Field("Used mass", FormatMass(usage.Mass?.Used))
             .Field("Maximum mass", FormatMass(usage.Mass?.Maximum))
-            .Field("Utilization", FormatPercentage(usage.Mass?.UtilizationPercentage))
+            .Field("Mass utilization", FormatPercentage(usage.Mass?.UtilizationPercentage))
             .Field("Contains items without mass", usage.ContainsItemsWithoutMass)
+            .Field("Used area", FormatMeasure(usage.Area?.Used))
+            .Field("Maximum area", FormatMeasure(usage.Area?.Maximum))
+            .Field("Area utilization", FormatPercentage(usage.Area?.UtilizationPercentage))
+            .Field("Contains items without footprint", usage.ContainsItemsWithoutArea)
             .Field("Calculated at", usage.CalculatedAt?.ToString("u", CultureInfo.InvariantCulture))
             .Write();
     }
 
     internal static string? FormatMass(Mass? mass)
-    {
-        if (mass?.Value is not { } value)
-        {
-            return null;
-        }
+        => FormatMeasure(mass?.Value, mass?.Unit);
 
-        return $"{value.ToString(CultureInfo.InvariantCulture)} {mass.Unit}".Trim();
-    }
+    internal static string? FormatMeasure(Area? area)
+        => FormatMeasure(area?.Value, area?.Unit);
+
+    private static string? FormatMeasure(double? value, string? unit)
+        => value is { } number ? $"{number.ToString(CultureInfo.InvariantCulture)} {unit}".Trim() : null;
 
     internal static string? FormatPercentage(double? percentage)
         => percentage is { } value ? $"{value.ToString("0.##", CultureInfo.InvariantCulture)}%" : null;

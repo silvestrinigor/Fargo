@@ -27,6 +27,7 @@ internal static class ArticleDetailRenderer
             .Field("Dimension", FormatDimension(article.Dimension))
             .Field("Mass", FormatMeasure(article.Mass?.Unit, article.Mass?.Value))
             .Field("Container max mass", FormatMeasure(article.Container?.MaxMass?.Unit, article.Container?.MaxMass?.Value))
+            .Field("Container max area", FormatMeasure(article.Container?.MaxArea?.Unit, article.Container?.MaxArea?.Value))
             .Field("Container allowed articles", FormatAllowedArticles(article.Container?.AllowedArticles))
             .Field("Pack source article", article.Pack?.FromArticleGuid)
             .Field("Pack quantity", FormatScalar(article.Pack?.Quantity))
