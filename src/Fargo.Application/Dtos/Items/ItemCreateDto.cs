@@ -13,11 +13,17 @@ namespace Fargo.Application.Dtos.Items;
 /// is created in the system, and it cannot be changed afterwards. Without it the item does not expire. It cannot be in
 /// the future.
 /// </param>
+/// <param name="ProducedNow">
+/// Says the unit was produced when the item is created: the production date is the instant of the creation, taken from
+/// the server clock, the same as the time of the creation event. Off by default. It cannot be combined with
+/// <paramref name="ProducedAt"/>, which gives another date.
+/// </param>
 public sealed record ItemCreateDto(
     Guid ArticleGuid,
     Guid? ParentItemContainerGuid = null,
     IReadOnlyCollection<Guid>? PartitionsToAdd = null,
     bool EnforceMaxMass = false,
     bool EnforceMaxArea = false,
-    DateTimeOffset? ProducedAt = null
+    DateTimeOffset? ProducedAt = null,
+    bool ProducedNow = false
 );

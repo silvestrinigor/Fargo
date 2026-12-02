@@ -42,13 +42,15 @@ Commands:
                                 --produced-at gives the date the unit was produced, which is not the time it is
                                 created here: the shelf life of its article counts from it. Without it the
                                 item does not expire, and it cannot be given afterwards. It cannot be in the
-                                future.
+                                future. --produced-now says the unit was produced when the item is created, and
+                                uses the instant of the creation; it cannot be combined with --produced-at.
   
                                 Examples:
                                   fargo item create --article 11111111-1111-1111-1111-111111111111
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222 --enforce-max-mass
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-at 2026-03-01T00:00:00Z
+                                  fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-now
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --idempotency-key 3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091
   set-partitions <guid>         Change the partitions of an item.
   
@@ -232,13 +234,15 @@ Description:
   --produced-at gives the date the unit was produced, which is not the time it is
   created here: the shelf life of its article counts from it. Without it the
   item does not expire, and it cannot be given afterwards. It cannot be in the
-  future.
+  future. --produced-now says the unit was produced when the item is created, and
+  uses the instant of the creation; it cannot be combined with --produced-at.
   
   Examples:
     fargo item create --article 11111111-1111-1111-1111-111111111111
     fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222
     fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222 --enforce-max-mass
     fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-at 2026-03-01T00:00:00Z
+    fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-now
     fargo item create --article 11111111-1111-1111-1111-111111111111 --idempotency-key 3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091
 
 Usage:
@@ -247,6 +251,7 @@ Usage:
 Options:
   --article <article>                  GUID of the article this item is an instance of.
   --produced-at <produced-at>          When the unit was produced (ISO 8601 UTC, e.g. 2026-03-01T00:00:00Z). The shelf life of the article counts from it. Optional; it cannot be in the future.
+  --produced-now                       The unit was produced when the item is created: its production date is the instant of the creation. Off by default. Cannot be combined with --produced-at.
   --container <container>              GUID of the parent container item.
   --partitions <partitions>            Partition GUIDs to associate (space-separated).
   --enforce-max-mass                   Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.

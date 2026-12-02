@@ -373,4 +373,49 @@ public class ItemCreateCommandHandlerTests
 
         itemRepository.Received(1).Add(Arg.Any<Item>());
     }
+
+    [Fact]
+    public async Task HandleAsync_WithProducedNow_ShouldProduceTheItemAtTheInstantOfItsCreation()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        article.ShelfLife = TimeSpan.FromDays(7);
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+        var before = DateTimeOffset.UtcNow;
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid, ProducedNow: true)));
+
+        var after = DateTimeOffset.UtcNow;
+        itemRepository.Received(1).Add(Arg.Is<Item>(i =>
+            i.ProducedAt >= before && i.ProducedAt <= after && i.ExpiresAt == i.ProducedAt!.Value.AddDays(7)));
+
+        // The production date and the creation event share the same instant.
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ProducedAt != null && e.ProducedAt == e.OccurredAt));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithProducedNow_AndAProductionDate_ShouldBeRejected()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+
+        await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ProducedAt: DateTimeOffset.UtcNow.AddDays(-1), ProducedNow: true))));
+
+        itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+        itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithoutProducedNow_ShouldLeaveTheProductionDateUnknown()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid, ProducedNow: false)));
+
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == null));
+    }
 }

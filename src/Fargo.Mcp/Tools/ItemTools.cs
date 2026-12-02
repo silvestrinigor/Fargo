@@ -97,7 +97,8 @@ public static class ItemTools
         [Description("The GUID of the parent item container this item is placed in, if any.")] Guid? parentItemContainerGuid = null,
         [Description("The GUIDs of the partitions to add the item to.")] Guid[]? partitionsToAdd = null,
         [Description("Reject the call when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.")] bool enforceMaxMass = false,
-        [Description("When the unit was produced (ISO 8601 UTC), if known. It is not the time the item is created here: the shelf life of the article counts from it, and an item without it does not expire. It cannot be given afterwards and cannot be in the future.")] DateTimeOffset? producedAt = null,
+        [Description("When the unit was produced (ISO 8601 UTC), if known. It is not the time the item is created here: the shelf life of the article counts from it, and an item without it does not expire. It cannot be given afterwards and cannot be in the future. Cannot be combined with producedNow.")] DateTimeOffset? producedAt = null,
+        [Description("Say the unit was produced when the item is created: the production date is the instant of the creation. Off by default. Use it instead of producedAt, not with it.")] bool producedNow = false,
         [Description("Reject the call when the destination container would exceed its maximum area, the footprints of what is directly inside it. Off by default.")] bool enforceMaxArea = false,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
@@ -111,7 +112,8 @@ public static class ItemTools
             PartitionsToAdd = partitionsToAdd?.Select(g => (Guid?)g).ToList(),
             EnforceMaxMass = enforceMaxMass,
             EnforceMaxArea = enforceMaxArea,
-            ProducedAt = producedAt
+            ProducedAt = producedAt,
+            ProducedNow = producedNow
         };
 
         return await client.V1.Items.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);

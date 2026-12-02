@@ -50,15 +50,24 @@ public sealed class ItemCreateCommandHandler(
         // recorded through item events instead (see the item events resource).
         var now = timeProvider.GetUtcNow();
 
+        if (command.Create is { ProducedNow: true, ProducedAt: not null })
+        {
+            throw new FargoApplicationException(
+                "Give either producedAt or producedNow, not both: producedNow means the unit was produced when the item is created.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        var producedAtOfItem = command.Create.ProducedNow ? now : command.Create.ProducedAt;
+
         // A unit cannot have been produced later than now. A little room covers clocks that disagree.
-        if (command.Create.ProducedAt is { } producedAt && producedAt > now + ProducedAtTolerance)
+        if (producedAtOfItem is { } producedAt && producedAt > now + ProducedAtTolerance)
         {
             throw new FargoApplicationException(
                 $"The production date {producedAt:O} is in the future.",
                 FargoErrorType.InvalidOperation);
         }
 
-        var item = Item.CreateItem(article, command.Create.ProducedAt);
+        var item = Item.CreateItem(article, producedAtOfItem);
 
         if (command.Create.ParentItemContainerGuid is { } parentItemContainerGuid)
         {

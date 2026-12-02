@@ -181,7 +181,10 @@ plus the shelf life, shown as `expiresAt`.
   **never expires**. `expiresAt` is `null` and it never matches an expiry filter.
   Items created before this existed, and items created by receiving a supply order,
   have no production date.
-- The production date cannot be in the future.
+- The production date cannot be in the future. When the unit was produced at the
+  moment the item is created, `producedNow: true` (CLI: `--produced-now`) sets the
+  date to that instant, taken from the server clock, which is also the time of the
+  creation event. It cannot be combined with `producedAt`, and is off by default.
 - `GET /v1/items?expiresBefore=<instant>` lists the items that expire at or before
   an instant, inclusive (CLI: `fargo item list --expires-before`). Use the current
   time for the items that already expired, or a later one for those that expire soon.
