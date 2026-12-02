@@ -7,6 +7,7 @@
     <Project Path="src/Fargo.Api/Fargo.Api.csproj" />
     <Project Path="src/Fargo.Maintenance/Fargo.Maintenance.csproj" />
     <Project Path="src/Fargo.Migrator/Fargo.Migrator.csproj" />
+    <Project Path="src/Fargo.InboxWorker/Fargo.InboxWorker.csproj" />
     <Project Path="src/Fargo.OutboxRelay/Fargo.OutboxRelay.csproj" />
     <Project Path="src/Fargo.Realtime/Fargo.Realtime.csproj" />
     <Project Path="src/Fargo.Initializer/Fargo.Initializer.csproj" />

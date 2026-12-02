@@ -14,6 +14,11 @@ internal static partial class MaintenanceLog
 
     [LoggerMessage(
         Level = LogLevel.Warning,
+        Message = "Purging finished inbox messages failed; trying again at the next interval.")]
+    public static partial void InboxPurgeFailed(this ILogger logger, Exception exception);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
         Message = "Event retention failed; trying again at the next interval.")]
     public static partial void EventRetentionFailed(this ILogger logger, Exception exception);
 

@@ -50,6 +50,17 @@ _ = builder
 .WaitFor(rabbitmq)
 .WaitForCompletion(migrator);
 
+// Inbound commands: applies the messages that trusted producers publish to the inbox queue, as the actor each message names.
+_ = builder
+.AddProject<Projects.Fargo_InboxWorker>("fargo-inbox-worker")
+.WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
+.WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
+.WithReference(databaseFargo)
+.WithReference(rabbitmq)
+.WithReference(migrator)
+.WaitFor(rabbitmq)
+.WaitForCompletion(migrator);
+
 // Housekeeping: deletes expired idempotency keys. Needs only the database, so it waits for neither the broker
 // nor the other services.
 _ = builder
