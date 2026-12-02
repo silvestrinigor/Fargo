@@ -950,12 +950,19 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("direct_contained_mass_in_grams");
 
+                    b.Property<short>("LastReportedBand")
+                        .HasColumnType("smallint")
+                        .HasColumnName("last_reported_band");
+
                     b.Property<int>("UnknownMassCount")
                         .HasColumnType("integer")
                         .HasColumnName("unknown_mass_count");
 
                     b.HasKey("ContainerGuid")
                         .HasName("pk_item_container_metrics");
+
+                    b.HasIndex("LastReportedBand")
+                        .HasDatabaseName("ix_item_container_metrics_last_reported_band");
 
                     b.ToTable("item_container_metrics", (string)null);
                 });
@@ -1680,6 +1687,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 58,
                             Name = "EditSettings"
+                        },
+                        new
+                        {
+                            Id = 59,
+                            Name = "ReadContainerEvents"
                         });
                 });
 
@@ -1957,6 +1969,89 @@ namespace Fargo.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.CapacityBand>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_capacity_bands");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_capacity_bands_name");
+
+                    b.ToTable("capacity_bands", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)0,
+                            Name = "None"
+                        },
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "Half"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "High"
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            Name = "Critical"
+                        },
+                        new
+                        {
+                            Id = (short)4,
+                            Name = "Reached"
+                        },
+                        new
+                        {
+                            Id = (short)5,
+                            Name = "Exceeded"
+                        });
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.ContainerEventType>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_container_event_types");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_container_event_types_name");
+
+                    b.ToTable("container_event_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "CapacityChanged"
+                        });
+                });
+
             modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.EventType>", b =>
                 {
                     b.Property<int>("Id")
@@ -2008,6 +2103,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 5,
                             Name = "Partition"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Container"
                         });
                 });
 
@@ -2712,6 +2812,80 @@ namespace Fargo.Infrastructure.Migrations
                     b.ToTable("article_events", (string)null);
                 });
 
+            modelBuilder.Entity("Fargo.Core.Events.ContainerEvent", b =>
+                {
+                    b.HasBaseType("Fargo.Core.Events.Event");
+
+                    b.Property<short>("ContainerEventType")
+                        .HasColumnType("smallint")
+                        .HasColumnName("container_event_type");
+
+                    b.Property<Guid>("ContainerGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("container_guid");
+
+                    b.Property<double?>("MaxMassInGrams")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("double precision")
+                        .HasColumnName("max_mass_in_grams")
+                        .HasComputedColumnSql("CASE max_mass_unit WHEN 1 THEN max_mass_value * 0.001 WHEN 2 THEN max_mass_value * 1 WHEN 3 THEN max_mass_value * 1000 WHEN 4 THEN max_mass_value * 1000000 WHEN 5 THEN max_mass_value * 28.349523125 WHEN 6 THEN max_mass_value * 453.59237 END", true);
+
+                    b.Property<short>("NewBand")
+                        .HasColumnType("smallint")
+                        .HasColumnName("new_band");
+
+                    b.Property<short>("PreviousBand")
+                        .HasColumnType("smallint")
+                        .HasColumnName("previous_band");
+
+                    b.Property<double?>("UsedMassInGrams")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("double precision")
+                        .HasColumnName("used_mass_in_grams")
+                        .HasComputedColumnSql("CASE used_mass_unit WHEN 1 THEN used_mass_value * 0.001 WHEN 2 THEN used_mass_value * 1 WHEN 3 THEN used_mass_value * 1000 WHEN 4 THEN used_mass_value * 1000000 WHEN 5 THEN used_mass_value * 28.349523125 WHEN 6 THEN used_mass_value * 453.59237 END", true);
+
+                    b.Property<short?>("maxMassUnit")
+                        .HasColumnType("smallint")
+                        .HasColumnName("max_mass_unit");
+
+                    b.Property<double?>("maxMassValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("max_mass_value");
+
+                    b.Property<short?>("usedMassUnit")
+                        .HasColumnType("smallint")
+                        .HasColumnName("used_mass_unit");
+
+                    b.Property<double?>("usedMassValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("used_mass_value");
+
+                    b.HasIndex("ContainerEventType")
+                        .HasDatabaseName("ix_container_events_container_event_type");
+
+                    b.HasIndex("ContainerGuid")
+                        .HasDatabaseName("ix_container_events_container_guid");
+
+                    b.HasIndex("NewBand")
+                        .HasDatabaseName("ix_container_events_new_band");
+
+                    b.HasIndex("PreviousBand")
+                        .HasDatabaseName("ix_container_events_previous_band");
+
+                    b.HasIndex("maxMassUnit")
+                        .HasDatabaseName("ix_container_events_max_mass_unit");
+
+                    b.HasIndex("usedMassUnit")
+                        .HasDatabaseName("ix_container_events_used_mass_unit");
+
+                    b.ToTable("container_events", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_container_events_max_mass_value_and_unit", "(max_mass_value IS NULL) = (max_mass_unit IS NULL)");
+
+                            t.HasCheckConstraint("ck_container_events_used_mass_value_and_unit", "(used_mass_value IS NULL) = (used_mass_unit IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Fargo.Core.Events.ItemEvent", b =>
                 {
                     b.HasBaseType("Fargo.Core.Events.Event");
@@ -3369,6 +3543,13 @@ namespace Fargo.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_item_container_metrics_items_container_guid");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.CapacityBand>", null)
+                        .WithMany()
+                        .HasForeignKey("LastReportedBand")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_item_container_metrics_capacity_bands_last_reported_band");
                 });
 
             modelBuilder.Entity("Fargo.Infrastructure.Persistence.Entities.ItemParentContainerHistoryPostgresTemporal", b =>
@@ -3550,6 +3731,58 @@ namespace Fargo.Infrastructure.Migrations
                         .HasConstraintName("fk_article_events_events_guid");
 
                     b.Navigation("Article");
+                });
+
+            modelBuilder.Entity("Fargo.Core.Events.ContainerEvent", b =>
+                {
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.ContainerEventType>", null)
+                        .WithMany()
+                        .HasForeignKey("ContainerEventType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_container_events_container_event_types_container_event_type");
+
+                    b.HasOne("Fargo.Core.Entities.Items.Item", "Container")
+                        .WithMany()
+                        .HasForeignKey("ContainerGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_container_events_items_container_guid");
+
+                    b.HasOne("Fargo.Core.Events.Event", null)
+                        .WithOne()
+                        .HasForeignKey("Fargo.Core.Events.ContainerEvent", "Guid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_container_events_events_guid");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.CapacityBand>", null)
+                        .WithMany()
+                        .HasForeignKey("NewBand")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_container_events_capacity_bands_new_band");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.CapacityBand>", null)
+                        .WithMany()
+                        .HasForeignKey("PreviousBand")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_container_events_capacity_bands_previous_band");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.MassUnitType>", null)
+                        .WithMany()
+                        .HasForeignKey("maxMassUnit")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_container_events_unit_mass_types_max_mass_unit");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.MassUnitType>", null)
+                        .WithMany()
+                        .HasForeignKey("usedMassUnit")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_container_events_unit_mass_types_used_mass_unit");
+
+                    b.Navigation("Container");
                 });
 
             modelBuilder.Entity("Fargo.Core.Events.ItemEvent", b =>

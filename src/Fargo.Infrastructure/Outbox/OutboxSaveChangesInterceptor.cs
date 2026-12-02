@@ -2,6 +2,7 @@ using Fargo.Application.IntegrationEvents;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.UserGroups;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -103,6 +104,13 @@ public sealed class OutboxSaveChangesInterceptor(
                 .Select(link => new PartitionLink(PartitionOwnerKind.Actor, link.ActorGuid, link.PartitionGuid));
         }
 
+        if (Owners(PartitionOwnerKind.Item) is { Count: > 0 } items)
+        {
+            yield return context.Set<ItemPartition>().AsNoTracking()
+                .Where(link => items.Contains(link.ItemGuid))
+                .Select(link => new PartitionLink(PartitionOwnerKind.Item, link.ItemGuid, link.PartitionGuid));
+        }
+
         if (Owners(PartitionOwnerKind.UserGroup) is { Count: > 0 } groups)
         {
             yield return context.Set<UserGroupPartition>().AsNoTracking()
@@ -196,6 +204,7 @@ public sealed class OutboxSaveChangesInterceptor(
 
         AddTracked<ArticlePartition>(PartitionOwnerKind.Article, l => l.ArticleGuid, l => l.PartitionGuid);
         AddTracked<ActorPartition>(PartitionOwnerKind.Actor, l => l.ActorGuid, l => l.PartitionGuid);
+        AddTracked<ItemPartition>(PartitionOwnerKind.Item, l => l.ItemGuid, l => l.PartitionGuid);
         AddTracked<UserGroupPartition>(PartitionOwnerKind.UserGroup, l => l.UserGroupGuid, l => l.PartitionGuid);
 
         return partitions;

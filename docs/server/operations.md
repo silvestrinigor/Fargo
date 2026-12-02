@@ -158,6 +158,16 @@ another instance holds, and a failed batch puts its containers back in the queue
 Every few hours it also recalculates every container, which repairs a figure
 that was missed, for example after a manual change to the data.
 
+The same transaction that stores the figures records the
+[container events](../concepts/events.md#container-events). After a batch, the
+service checks the capacity band of every container in it that has a maximum
+mass, and of the containers that hold one whose figure changed, up to 32 levels
+up. A band that changed is stored and recorded as an event by the system actor,
+and the integration event goes to the outbox in the same save. So an event is
+recorded about one interval after the change that caused it. The band last
+reported is stored with the figure, so a container reports a band once, not at
+every recalculation.
+
 A read does not wait for the service. When a container in the result is marked,
 or has no figure yet, the read calculates it on the spot, so a result reflects
 every committed change. After the migration that adds the figures, every existing

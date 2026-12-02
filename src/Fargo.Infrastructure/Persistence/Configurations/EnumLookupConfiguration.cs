@@ -7,6 +7,7 @@ using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Events;
 using Fargo.Core.Settings;
 using Fargo.Core.Units;
+using Fargo.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Fargo.Infrastructure.Persistence.Configurations;
@@ -29,6 +30,8 @@ internal static class EnumLookupConfiguration
         .HasEnumLookup<UserGroupEventType>("user_group_event_types")
         .HasEnumLookup<ServiceAccountEventType>("service_account_event_types")
         .HasEnumLookup<PartitionEventType>("partition_event_types")
+        .HasEnumLookup<ContainerEventType>("container_event_types")
+        .HasEnumLookup<CapacityBand>("capacity_bands")
         .HasEnumLookup<ActorType>("actor_types")
         .HasEnumLookup<ArticleType>("article_types")
         .HasEnumLookup<ArticleTrackingMode>("article_tracking_modes")
@@ -48,6 +51,10 @@ internal static class EnumLookupConfiguration
         modelBuilder.Entity<UserGroupEvent>().HasEnumForeignKey(x => x.UserGroupEventType);
         modelBuilder.Entity<ServiceAccountEvent>().HasEnumForeignKey(x => x.ServiceAccountEventType);
         modelBuilder.Entity<PartitionEvent>().HasEnumForeignKey(x => x.PartitionEventType);
+        modelBuilder.Entity<ContainerEvent>().HasEnumForeignKey(x => x.ContainerEventType);
+        modelBuilder.Entity<ContainerEvent>().HasEnumForeignKey(x => x.PreviousBand);
+        modelBuilder.Entity<ContainerEvent>().HasEnumForeignKey(x => x.NewBand);
+        modelBuilder.Entity<ItemContainerMetrics>().HasEnumForeignKey(x => x.LastReportedBand);
         modelBuilder.Entity<Actor>().HasEnumForeignKey(x => x.ActorType);
         modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.AuditLogType);
         modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.SourceType);

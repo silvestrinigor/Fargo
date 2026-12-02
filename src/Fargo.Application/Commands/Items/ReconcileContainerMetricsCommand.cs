@@ -37,7 +37,13 @@ public sealed class ReconcileContainerMetricsCommandHandler(
                 return total;
             }
 
-            await metricsRepository.RecalculateAsync(batch, timeProvider.GetUtcNow(), cancellationToken);
+            var changed = await metricsRepository.RecalculateAsync(batch, timeProvider.GetUtcNow(), cancellationToken);
+
+            // A repaired figure may move a container into another capacity band, which the regular recalculation checks.
+            if (changed.Count > 0)
+            {
+                await metricsRepository.MarkContainersAsync(changed, cancellationToken);
+            }
 
             total += batch.Count;
 

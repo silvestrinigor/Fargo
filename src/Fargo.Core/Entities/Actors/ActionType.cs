@@ -162,5 +162,10 @@ public enum ActionType
 
     ReadSettings = 57,
 
-    EditSettings = 58
+    EditSettings = 58,
+
+    /// <summary>
+    /// Reads the history of events of the container items the actor can access.
+    /// </summary>
+    ReadContainerEvents = 59
 }

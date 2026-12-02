@@ -29,6 +29,8 @@ public sealed class MetadataCommand : Command
         Add(Catalog("partition-event-types", "List the partition event types.", ct => m.PartitionEventTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("setting-keys", "List the setting keys.", ct => m.SettingKeys.GetAsync(cancellationToken: ct)));
         Add(Catalog("event-types", "List the event types, the scopes of an event retention.", ct => m.EventTypes.GetAsync(cancellationToken: ct)));
+        Add(Catalog("container-event-types", "List the container event types.", ct => m.ContainerEventTypes.GetAsync(cancellationToken: ct)));
+        Add(Catalog("capacity-bands", "List the capacity bands of a container.", ct => m.CapacityBands.GetAsync(cancellationToken: ct)));
         Add(Catalog("error-types", "List the error types.", ct => m.ErrorTypes.GetAsync(cancellationToken: ct)));
     }
 

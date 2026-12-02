@@ -1,3 +1,5 @@
+using Fargo.Core.Events;
+
 namespace Fargo.Infrastructure.Persistence.Entities;
 
 /// <summary>
@@ -23,6 +25,12 @@ internal sealed class ItemContainerMetrics
     public int UnknownMassCount { get; set; }
 
     public DateTimeOffset CalculatedAt { get; set; }
+
+    /// <summary>
+    /// The capacity band of the last capacity event of the container, so a band is reported once and not on every
+    /// recalculation.
+    /// </summary>
+    public CapacityBand LastReportedBand { get; set; }
 }
 
 /// <summary>

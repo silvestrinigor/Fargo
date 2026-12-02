@@ -47,3 +47,17 @@ entity (plan 16), and an item belongs to an article, so the natural owner is the
 ## Depends on
 
 Plans 14, 20, 25. Plan 16's framework for the event class.
+
+## Outcome
+
+Done, with these differences from the design above:
+
+- **Names.** The only event type is `ContainerEventType.CapacityChanged`, so the integration event is `container.capacity-changed`, as the plan says. The route is `GET /v1/container-events`, the permission `ReadContainerEvents = 59` (granted to the administrators by the migration), the CLI `fargo item container-events` and the MCP tool `fargo_container_events_list`. The `capacity-bands` and `container-event-types` metadata catalogs list the enums.
+- **Bands.** `CapacityBands.Of` and `CapacityBands.Next` (Core) hold the thresholds and the 2-point hysteresis. A higher band is reported at once; a lower one only when 2 points below the threshold of the band left, and then it is the band of the utilization.
+- **First figure.** A container with no stored figure yet is placed in its band without an event, so the migration (which marks every container) does not flood the history.
+- **Where it runs.** `RecalculateContainerMetricsCommand` records the events in the same transaction as the figures. It also checks the containers that hold a changed one (up to 32 levels, only those with a maximum mass) instead of marking the parent, which would recalculate figures that did not change.
+- **Reconciliation** marks the containers whose figure it repaired, so their band is checked by the regular recalculation.
+- **Band storage.** `item_container_metrics.last_reported_band` (`capacity_bands` lookup). A container whose maximum mass is removed goes back to `None` without an event.
+- **Max mass trigger.** A trigger on `article_containers` marks the containers of an article when its maximum mass changes. No command changes a maximum mass today, so it covers direct data changes.
+- **Event data.** `previousBand`, `newBand` (names), `usedMass` and `maxMass` (value and unit abbreviation). The used mass is in the unit of the maximum. The outbox message carries the partitions of the container item.
+- **Actor.** The system actor.

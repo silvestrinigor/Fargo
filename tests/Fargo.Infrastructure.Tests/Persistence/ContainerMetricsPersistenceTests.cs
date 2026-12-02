@@ -446,7 +446,8 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
 
         await using var context = postgres.CreateContext();
 
-        var handler = new RecalculateContainerMetricsCommandHandler(new ContainerMetricsRepository(context), TimeProvider.System);
+        var handler = new RecalculateContainerMetricsCommandHandler(
+            new ContainerMetricsRepository(context), new ItemRepository(context), new ContainerEventRepository(context), TimeProvider.System);
 
         // Other tests leave marks too; take until none are left.
         while (await handler.HandleAsync(new RecalculateContainerMetricsCommand(500)) > 0)

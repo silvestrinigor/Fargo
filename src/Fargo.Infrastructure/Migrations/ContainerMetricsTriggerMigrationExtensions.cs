@@ -30,6 +30,8 @@ internal static class ContainerMetricsTriggerMigrationExtensions
     private const string ItemEventsTrigger = "tr_item_container_metrics_mark_item_events";
     private const string ArticlesFunction = "fn_item_container_metrics_mark_articles";
     private const string ArticlesTrigger = "tr_item_container_metrics_mark_articles";
+    private const string MaxMassFunction = "fn_item_container_metrics_mark_max_mass";
+    private const string MaxMassTrigger = "tr_item_container_metrics_mark_max_mass";
 
     public static void CreateContainerMetricsTriggers(this MigrationBuilder migrationBuilder)
     {
@@ -137,6 +139,44 @@ internal static class ContainerMetricsTriggerMigrationExtensions
             AFTER UPDATE OF mass_value, mass_unit ON articles
             FOR EACH ROW EXECUTE FUNCTION {ArticlesFunction}();
             """);
+    }
+
+    /// <summary>
+    /// Marks the containers of an article when its maximum mass changes, so their capacity band is checked again.
+    /// </summary>
+    public static void CreateContainerMaxMassTrigger(this MigrationBuilder migrationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+        migrationBuilder.Sql(
+            $"""
+            CREATE FUNCTION {MaxMassFunction}() RETURNS trigger AS $$
+            BEGIN
+                IF OLD.max_mass_in_grams IS DISTINCT FROM NEW.max_mass_in_grams THEN
+                    INSERT INTO {MarkTable} (container_guid)
+                    SELECT guid FROM items WHERE article_guid = NEW.article_guid
+                    ON CONFLICT DO NOTHING;
+                END IF;
+
+                RETURN NULL;
+            END;
+            $$ LANGUAGE plpgsql;
+            """);
+
+        migrationBuilder.Sql(
+            $"""
+            CREATE TRIGGER {MaxMassTrigger}
+            AFTER UPDATE OF max_mass_value, max_mass_unit ON article_containers
+            FOR EACH ROW EXECUTE FUNCTION {MaxMassFunction}();
+            """);
+    }
+
+    public static void DropContainerMaxMassTrigger(this MigrationBuilder migrationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+        migrationBuilder.Sql($"DROP TRIGGER IF EXISTS {MaxMassTrigger} ON article_containers;");
+        migrationBuilder.Sql($"DROP FUNCTION IF EXISTS {MaxMassFunction}();");
     }
 
     public static void DropContainerMetricsTriggers(this MigrationBuilder migrationBuilder)

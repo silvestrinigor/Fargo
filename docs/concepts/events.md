@@ -2,7 +2,7 @@
 
 An **event** is a record of something that happened, kept as history. Fargo has
 events for the stock of event-tracked articles, and for articles, users, user groups,
-service accounts and partitions themselves.
+service accounts, partitions and containers themselves.
 
 | Events | Path | What they record | Permission |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@ service accounts and partitions themselves.
 | User group events | `/user-group-events` | A user group was created, edited, activated, deactivated, or had its permissions, partitions or parent changed. | Read user group events |
 | Service account events | `/service-account-events` | A service account was created, edited, activated, deactivated, had its permissions or partitions changed, or had its secret rotated. | Read service account events |
 | Partition events | `/partition-events` | A partition was created, edited, or moved under another parent. | Read partition events |
+| Container events | `/container-events` | A container item moved into another capacity band. See [Container events](#container-events). | Read container events |
 
 ## Rules every event follows
 
@@ -74,11 +75,52 @@ others when you have access to a partition of the user, group or service account
 The types are available from the `user-event-types`, `user-group-event-types`,
 `service-account-event-types` and `partition-event-types` metadata catalogs.
 
+## Container events
+
+A **container event** says that a container item is fuller or emptier than it
+was. It is recorded when the mass inside a container, nested containers included,
+moves it into another **capacity band** against the maximum mass of its article.
+A container without a maximum mass records none.
+
+| Band | Utilization |
+| --- | --- |
+| None | Below 50%. |
+| Half | 50% or more. |
+| High | 80% or more: high utilization. |
+| Critical | 90% or more: critical utilization. |
+| Reached | 100%: capacity reached. |
+| Exceeded | Above 100%: capacity exceeded. |
+
+The event holds the previous and the new band, the mass inside the container and
+its maximum mass, in the unit of the maximum. The only type so far is
+`CapacityChanged`. The bands and types are available from the `capacity-bands`
+and `container-event-types` metadata catalogs.
+
+- **Only a change of band is recorded.** Adding stock inside a band records
+  nothing, so a busy container does not flood the history.
+- **Going up is reported at once, going down is not.** A container leaves a band
+  only when its utilization is 2 percentage points below the threshold of that
+  band. A container at 80% that drops to 79% stays in High; at 77.9% it moves to
+  Half. This stops a container that hovers around a threshold from reporting
+  every time it crosses.
+- **The first figure is a starting point.** A container that has just been
+  calculated for the first time, for example after Fargo is upgraded, is placed in
+  its band without an event.
+- **A container is also checked when something inside a container in it
+  changes.** Filling a crate moves the band of the shelf that holds it.
+- **The system actor records them.** The maintenance service calculates the mass
+  in the background, so events appear a few seconds after the change that caused
+  them. See [Container usage](articles-and-items.md#container-usage).
+
+A container event is visible to whoever can access a partition of the container
+item, and is deleted with it.
+
 ## Retention
 
 Events are kept forever unless the `EventRetention` setting is set. It can have a
 general value and one value per kind of event (`item`, `article`, `user`,
-`user-group`, `service-account`, `partition`); the kind's own value wins. With a
+`user-group`, `service-account`, `partition`, `container`); the kind's own value
+wins. With a
 value, the maintenance service removes older events about once an hour.
 
 Most events are simply deleted. The stock of an event-tracked article is the sum

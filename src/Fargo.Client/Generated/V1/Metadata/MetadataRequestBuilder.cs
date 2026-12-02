@@ -8,6 +8,8 @@ using Fargo.Client.V1.Metadata.ArticleTypes;
 using Fargo.Client.V1.Metadata.AuditLogTypes;
 using Fargo.Client.V1.Metadata.AuditSourceTypes;
 using Fargo.Client.V1.Metadata.BarcodeFormats;
+using Fargo.Client.V1.Metadata.CapacityBands;
+using Fargo.Client.V1.Metadata.ContainerEventTypes;
 using Fargo.Client.V1.Metadata.EntityTypes;
 using Fargo.Client.V1.Metadata.ErrorTypes;
 using Fargo.Client.V1.Metadata.EventTypes;
@@ -73,6 +75,16 @@ namespace Fargo.Client.V1.Metadata
         public global::Fargo.Client.V1.Metadata.BarcodeFormats.BarcodeFormatsRequestBuilder BarcodeFormats
         {
             get => new global::Fargo.Client.V1.Metadata.BarcodeFormats.BarcodeFormatsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The capacityBands property</summary>
+        public global::Fargo.Client.V1.Metadata.CapacityBands.CapacityBandsRequestBuilder CapacityBands
+        {
+            get => new global::Fargo.Client.V1.Metadata.CapacityBands.CapacityBandsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The containerEventTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.ContainerEventTypes.ContainerEventTypesRequestBuilder ContainerEventTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.ContainerEventTypes.ContainerEventTypesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The entityTypes property</summary>
         public global::Fargo.Client.V1.Metadata.EntityTypes.EntityTypesRequestBuilder EntityTypes

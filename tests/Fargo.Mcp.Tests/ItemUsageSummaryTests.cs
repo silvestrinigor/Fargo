@@ -34,6 +34,30 @@ public class ItemUsageSummaryTests
     }
 
     [Fact]
+    public void ToSummary_ShouldCarryTheBandsAndMassesOfAContainerEvent()
+    {
+        var container = Guid.NewGuid();
+
+        var summary = new ContainerEventDto
+        {
+            Guid = Guid.NewGuid(),
+            ContainerGuid = container,
+            EventType = 1,
+            PreviousBand = 1,
+            NewBand = 2,
+            UsedMass = new Mass { Value = 8.5, Unit = "kg" },
+            MaxMass = new Mass { Value = 10, Unit = "kg" },
+            OccurredAt = CalculatedAt,
+        }.ToSummary();
+
+        Assert.Equal(container, summary.ContainerGuid);
+        Assert.Equal(1, summary.PreviousBand);
+        Assert.Equal(2, summary.NewBand);
+        Assert.Equal(new MassSummary(8.5, "kg"), summary.UsedMass);
+        Assert.Equal(new MassSummary(10, "kg"), summary.MaxMass);
+    }
+
+    [Fact]
     public void ToSummary_ShouldLeaveTheMaximumAndPercentageNull_WithoutAMaximum()
     {
         var summary = new ItemContainerUsageDto

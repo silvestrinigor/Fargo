@@ -228,7 +228,9 @@ Fargo keeps the mass of what is directly inside each container up to date in the
 background, so a request does not add up every item. A container that is waiting
 to be recalculated is calculated on the spot, so the result reflects every change
 that was saved. See [Container usage figures](../server/operations.md#container-usage-figures)
-for how the figures are kept.
+for how the figures are kept. A container that moves into another capacity band
+against its maximum mass also records a
+[container event](events.md#container-events).
 ## Movement and history
 
 Whenever an item changes containers, the move is recorded. Fargo keeps a

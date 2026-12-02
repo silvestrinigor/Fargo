@@ -60,7 +60,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 23 | article-unit-relative-value | article_unit_relative_value | Done. |
 | 24 | container-max-mass-enforcement | (new, from FEATURE-GAPS quick wins) | Done. Opt-in per request (`enforceMaxMass`). |
 | 25 | container-usage-information | container_usage_information | Done. Triggers mark containers, the maintenance service recalculates them; plan 24's check uses the stored figures. |
-| 26 | container-capacity-events | container_capacity_change_event_and_outbox_message | Valid. Depends on 16, 20, 25. |
+| 26 | container-capacity-events | container_capacity_change_event_and_outbox_message | Done. A capacity event is recorded when a container changes band; the maintenance service records it. |
 | 27 | container-area-capacity | article_container_area_capacity | Valid but needs a definition of area. |
 | **Phase 7: item lifecycle** | | | |
 | 28 | item-lost-found | item_operations_implementation | Valid. Drop the background operation. |

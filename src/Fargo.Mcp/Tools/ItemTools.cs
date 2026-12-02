@@ -400,4 +400,73 @@ public static class ItemTools
 
         return result?.ToSummary();
     }
+
+    [McpServerTool(Name = "fargo_container_events_list")]
+    [Description("List container events: the history of what happened to container items, optionally filtered by container, event type, actor, and time period. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass (none below 50%, half 50%, high 80%, critical 90%, reached 100%, exceeded above 100%). A container without a maximum mass records none. Each event carries the previous and the new band, the used mass and the maximum mass. The maintenance service records them, so the actor is the system actor. The events belong to their container item and are deleted with it, so there is no deletion event. Requires the ReadContainerEvents permission; only events of container items accessible to the caller are returned.")]
+    public static async Task<ListResult<ContainerEventSummary>> ListContainerEventsAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("Only return events of this container item GUID.")] Guid? containerGuid = null,
+        [Description("Only return events of this type id (see fargo_metadata_get, catalog 'container-event-types').")] int? eventType = null,
+        [Description("Only return events caused by this actor GUID.")] Guid? actorGuid = null,
+        [Description("Only return events that occurred at or after this instant (ISO 8601 UTC).")] DateTimeOffset? periodStart = null,
+        [Description("Only return events that occurred at or before this instant (ISO 8601 UTC).")] DateTimeOffset? periodEnd = null,
+        [Description("Page number to retrieve, starting at 1.")] int? page = null,
+        [Description("Maximum number of events to return per page.")] int? limit = null,
+        [Description("Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, containereventtype, containerguid. Default: occurredat.")] string? sort = null,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var result = await client.V1.ContainerEvents.GetAsync(request =>
+        {
+            if (containerGuid.HasValue)
+            {
+                request.QueryParameters.ContainerGuid = containerGuid.Value;
+            }
+
+            if (eventType.HasValue)
+            {
+                request.QueryParameters.EventType = eventType.Value;
+            }
+
+            if (actorGuid.HasValue)
+            {
+                request.QueryParameters.ActorGuid = actorGuid.Value;
+            }
+
+            if (periodStart.HasValue)
+            {
+                request.QueryParameters.PeriodStart = periodStart.Value;
+            }
+
+            if (periodEnd.HasValue)
+            {
+                request.QueryParameters.PeriodEnd = periodEnd.Value;
+            }
+
+            if (page.HasValue)
+            {
+                request.QueryParameters.Page = page.Value;
+            }
+
+            if (limit.HasValue)
+            {
+                request.QueryParameters.Limit = limit.Value;
+            }
+
+            if (!string.IsNullOrWhiteSpace(sort))
+            {
+                request.QueryParameters.Sort = sort;
+            }
+        }, cancellationToken);
+
+        return ListResult<ContainerEventSummary>.From(
+            result?.Items?.Select(e => e.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
+    }
 }

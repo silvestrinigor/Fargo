@@ -140,6 +140,17 @@ public static class ToolResults
         dto.ArticleGuid,
         dto.TotalCount);
 
+    public static ContainerEventSummary ToSummary(this ContainerEventDto dto) => new(
+        dto.Guid,
+        dto.ContainerGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.PreviousBand,
+        dto.NewBand,
+        dto.UsedMass.ToSummary(),
+        dto.MaxMass.ToSummary());
+
     public static ItemContainerUsageSummary ToSummary(this ItemContainerUsageDto dto) => new(
         dto.ContainerGuid,
         dto.Mass is null
@@ -151,7 +162,7 @@ public static class ToolResults
         dto.ContainsItemsWithoutMass,
         dto.CalculatedAt);
 
-    private static MassSummary? ToSummary(this Mass? mass)
+    internal static MassSummary? ToSummary(this Mass? mass)
         => mass is null ? null : new MassSummary(mass.Value, mass.Unit);
 
     public static ItemMovimentSummary ToSummary(this ItemMovimentDto dto) => new(
@@ -286,6 +297,19 @@ public sealed record ArticleInventorySummary(
 public sealed record ItemContainerInventorySummary(
     Guid? ArticleGuid,
     double? TotalCount);
+
+/// <param name="PreviousBand">The capacity band before, see the metadata catalog 'capacity-bands'.</param>
+/// <param name="NewBand">The capacity band after.</param>
+public sealed record ContainerEventSummary(
+    Guid? Guid,
+    Guid? ContainerGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    int? PreviousBand,
+    int? NewBand,
+    MassSummary? UsedMass,
+    MassSummary? MaxMass);
 
 /// <param name="ContainsItemsWithoutMass">
 /// Whether something inside the container has no known mass and counts as zero, so the used mass is a lower bound.
