@@ -14,6 +14,8 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The event-tracked article the stock belongs to.</summary>
+        public Guid? ArticleGuid { get; set; }
         /// <summary>For a creation or a movement, reject the event when the destination container would exceed its maximum mass (thequantity times the article&apos;s mass). Off by default.</summary>
         public bool? EnforceMaxMass { get; set; }
         /// <summary>For a creation or a movement, reject the event when the destination container would exceed its maximum volume (thequantity times the volume of the article). Off by default.</summary>
@@ -63,6 +65,7 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
                 { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
                 { "enforceMaxVolume", n => { EnforceMaxVolume = n.GetBoolValue(); } },
                 { "eventType", n => { EventType = n.GetIntValue(); } },
@@ -80,6 +83,7 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteGuidValue("articleGuid", ArticleGuid);
             writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
             writer.WriteBoolValue("enforceMaxVolume", EnforceMaxVolume);
             writer.WriteIntValue("eventType", EventType);

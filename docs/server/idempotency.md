@@ -13,7 +13,7 @@ ones with no natural guard against a retry:
 | Command | Endpoint |
 | --- | --- |
 | `SupplyOrderReceiveCommand` | `POST /v1/supply-orders/{guid}/receive` |
-| `ItemEventCreateCommand` | `POST /v1/articles/{articleGuid}/item-events` |
+| `ItemEventCreateCommand` | `POST /v1/article-item-events` |
 | `ItemCreateCommand` | `POST /v1/items` |
 
 Adding a command to the list is a deliberate decision, and a test lists the

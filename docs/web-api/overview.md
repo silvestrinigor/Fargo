@@ -34,7 +34,7 @@ The API is organized around these resource groups (shown at the current `v1`):
 | Identity | `/v1/identity` | Authentication: login, logout, token refresh, password change. |
 | Articles | `/v1/articles` | Product catalog definitions. |
 | Items | `/v1/items` | Physical instances of articles and their locations. |
-| Item events | `/v1/articles/{articleGuid}/item-events`, `/v1/item-events` | Stock changes (movement, creation, deletion, lost, found) for event-tracked articles. |
+| Item events | `/v1/article-item-events` | Stock changes (movement, creation, deletion, lost, found) for event-tracked articles. |
 | Article events | `/v1/article-events` | History of what happened to articles: created, edited, activated, deactivated, partitions changed. |
 | User, user group, service account and partition events | `/v1/user-events`, `/v1/user-group-events`, `/v1/service-account-events`, `/v1/partition-events` | History of what happened to each of these entities. See [Events](../concepts/events.md). |
 | Container events | `/v1/container-events` | History of the capacity bands a container item moved through. See [Events](../concepts/events.md#container-events). |

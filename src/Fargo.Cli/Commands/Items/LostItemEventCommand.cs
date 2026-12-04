@@ -60,13 +60,14 @@ public sealed class LostItemEventCommand : Command
 
             var dto = new ItemEventCreateDto
             {
+                ArticleGuid = article!.Value,
                 EventType = (int)ItemEventType.Lost,
                 Quantity = new Scalar { Double = quantity },
                 ItemContainerGuid = container,
                 OccurredAt = at
             };
 
-            var guid = await client.V1.Articles[article!.Value.ToString()].ItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);
+            var guid = await client.V1.ArticleItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);
 
             StatusWriter.Success(
                 "Item lost event recorded.",

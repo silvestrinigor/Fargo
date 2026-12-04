@@ -20,6 +20,7 @@ public sealed class StockEventInboxHandler(
         ArgumentNullException.ThrowIfNull(payload);
 
         var create = new ItemEventCreateDto(
+            payload.ArticleGuid,
             eventType,
             Scalar.From(payload.Quantity, ScalarUnit.Amount),
             payload.FromItemContainerGuid,
@@ -29,7 +30,7 @@ public sealed class StockEventInboxHandler(
             payload.EnforceMaxMass,
             payload.EnforceMaxVolume);
 
-        await handler.HandleAsync(new ItemEventCreateCommand(payload.ArticleGuid, create, messageId), cancellationToken);
+        await handler.HandleAsync(new ItemEventCreateCommand(create, messageId), cancellationToken);
     }
 }
 

@@ -8,9 +8,10 @@ namespace Fargo.Application.Dtos.Items;
 /// containers are required: a movement needs <see cref="FromItemContainerGuid"/> and
 /// <see cref="ToItemContainerGuid"/>; a creation needs <see cref="ItemContainerGuid"/> as its destination, and a deletion
 /// needs it as its origin. Lost stock leaves the container it was in, like a deletion, and found stock enters one, like a
-/// creation; both need <see cref="ItemContainerGuid"/> and the permission to mark items lost. Event-based stock is not unit-tracked, so one event can create or delete many units. The
-/// article is not part of the body: it is the article in the request path.
+/// creation; both need <see cref="ItemContainerGuid"/> and the permission to mark items lost. Event-based stock is not unit-tracked, so one event can create or delete many units.
+/// <see cref="ArticleGuid"/> is the article the event belongs to, which must be event-tracked.
 /// </remarks>
+/// <param name="ArticleGuid">The event-tracked article the stock belongs to.</param>
 /// <param name="FromItemContainerGuid">Required for a movement: the container the stock leaves.</param>
 /// <param name="ToItemContainerGuid">Required for a movement: the container the stock enters.</param>
 /// <param name="ItemContainerGuid">
@@ -28,6 +29,7 @@ namespace Fargo.Application.Dtos.Items;
 /// quantity times the volume of the article). Off by default.
 /// </param>
 public sealed record ItemEventCreateDto(
+    Guid ArticleGuid,
     ItemEventType EventType,
     Scalar Quantity,
     Guid? FromItemContainerGuid = null,

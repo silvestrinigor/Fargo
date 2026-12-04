@@ -96,7 +96,7 @@ public sealed class ListItemEventsCommand : Command
                 limit,
                 fetch: async (p, l) =>
                 {
-                    var result = await client.V1.ItemEvents.GetAsync(request =>
+                    var result = await client.V1.ArticleItemEvents.GetAsync(request =>
                     {
                         request.QueryParameters.Page = p;
                         request.QueryParameters.Limit = l;

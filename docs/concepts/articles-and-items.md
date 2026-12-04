@@ -152,16 +152,16 @@ counted only movements, so creations and deletions recorded back then, including
 goods received against a supply order, now appear in the totals.)
 
 All item events are recorded the same way: a `POST` to
-**`/articles/{articleGuid}/item-events`** whose
+**`/article-item-events`** with the `articleGuid` in the body, whose
 `eventType` selects the kind (movement, creation, deletion, lost, or found). There is no
 separate verb for deletion — it is just an event with `eventType = deletion`.
 Each call returns the identifier of the recorded event. (The CLI exposes this as
 `fargo item event create|delete|move|lost|found`.) Creating or deleting an *entity-tracked*
 item is unrelated and still goes through `POST /items` / `DELETE /items/{guid}`.
 
-**Item events belong to their article.** They are listed per article at
-`GET /articles/{articleGuid}/item-events`, or across every article you can access
-at `GET /item-events` (both can be sorted and filtered by event type, actor, and
+**Item events belong to their article.** They are listed at
+`GET /article-item-events`, for every article you can access or for one article with the
+`articleGuid` filter (the list can also be sorted and filtered by event type, actor, and
 time period). You can read an article's events only if you can access that
 article. Deleting an event-tracked article deletes its events, and deleting an
 entity-tracked article, which is only allowed once it has no items, deletes the

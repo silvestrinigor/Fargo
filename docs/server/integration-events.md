@@ -52,7 +52,7 @@ flowchart LR
 The event types of each entity are the stored event types, listed in the
 ``*-event-types`` metadata catalogs. One stored event produces one integration
 event, with the same guid, so a consumer can find it in the API history
-(``/v1/article-events``, ``/v1/item-events`` and so on).
+(``/v1/article-events``, ``/v1/article-item-events`` and so on).
 
 - **No stored event, no integration event.** A change that records no stored event
   publishes nothing. Changes made outside the EF Core change tracker (raw SQL,

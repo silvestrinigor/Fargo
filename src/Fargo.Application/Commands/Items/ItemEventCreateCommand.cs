@@ -15,7 +15,7 @@ namespace Fargo.Application.Commands.Items;
 /// Implements <see cref="ITransactionalCommand"/>: the shared stock lock of the article is held until the commit, so a
 /// retention run cannot compact the article between the horizon check and the insert.
 /// </remarks>
-public sealed record ItemEventCreateCommand(Guid ArticleGuid, ItemEventCreateDto Create, Guid? IdempotencyKey = null)
+public sealed record ItemEventCreateCommand(ItemEventCreateDto Create, Guid? IdempotencyKey = null)
     : ICommand<Guid>, IIdempotentCommand, ITransactionalCommand;
 
 /// <remarks>
@@ -45,9 +45,9 @@ public sealed class ItemEventCreateCommandHandler(
             ? ActionType.MarkItemLost
             : ActionType.CreateItem);
 
-        var article = await articleRepository.GetByGuidAsync(command.ArticleGuid, cancellationToken);
+        var article = await articleRepository.GetByGuidAsync(create.ArticleGuid, cancellationToken);
 
-        EntityNotFoundFargoApplicationException.ThrowIfNull(article, command.ArticleGuid);
+        EntityNotFoundFargoApplicationException.ThrowIfNull(article, create.ArticleGuid);
 
         actor.ThrowIfAccessDenied(article);
 

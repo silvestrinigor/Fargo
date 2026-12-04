@@ -20,7 +20,7 @@ The first release handles stock that is tracked by events, and lost and found it
 | `ItemLost` | Marks an item as lost. | `itemGuid` |
 | `ItemFound` | Marks an item as found. | `itemGuid`, optional `parentItemContainerGuid` |
 
-The `ItemEvent*` messages are the same as `POST /v1/articles/{guid}/events`: they
+The `ItemEvent*` messages are the same as `POST /v1/article-item-events`: they
 run `ItemEventCreateCommand`, and every optional field of that request exists here
 too (`occurredAt`, `enforceMaxMass`, `enforceMaxVolume`). `quantity` is a plain
 number of units. `ItemLost` and `ItemFound` run `ItemSetLostCommand`, as

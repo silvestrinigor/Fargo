@@ -6,7 +6,7 @@ service accounts, partitions and containers themselves.
 
 | Events | Path | What they record | Permission |
 | --- | --- | --- | --- |
-| Item events | `/item-events`, `/articles/{articleGuid}/item-events` | Stock entering, moving between and leaving containers. See [Articles and Items](articles-and-items.md). | Read item events |
+| Item events | `/article-item-events` | Stock entering, moving between and leaving containers. See [Articles and Items](articles-and-items.md). | Read item events |
 | Article events | `/article-events` | An article was created, edited, activated, deactivated, or had its partitions changed. | Read article events |
 | User events | `/user-events` | A user was created, edited, activated, deactivated, had its permissions, user groups or partitions changed, had its password reset, or had its password expiration changed. | Read user events |
 | User group events | `/user-group-events` | A user group was created, edited, activated, deactivated, or had its permissions, partitions or parent changed. | Read user group events |

@@ -66,6 +66,7 @@ public sealed class FoundItemEventCommand : Command
 
             var dto = new ItemEventCreateDto
             {
+                ArticleGuid = article!.Value,
                 EventType = (int)ItemEventType.Found,
                 Quantity = new Scalar { Double = quantity },
                 ItemContainerGuid = container,
@@ -74,7 +75,7 @@ public sealed class FoundItemEventCommand : Command
                 EnforceMaxVolume = parseResult.GetValue(enforceMaxVolumeOption)
             };
 
-            var guid = await client.V1.Articles[article!.Value.ToString()].ItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);
+            var guid = await client.V1.ArticleItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);
 
             StatusWriter.Success(
                 "Item found event recorded.",

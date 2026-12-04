@@ -17,7 +17,7 @@ public static class ContainerEventEndpointRouteBuilderExtension
     public static void MapFargoContainerEvent(this IEndpointRouteBuilder builder)
     {
         var group = builder
-        .MapVersionedGroup("ContainerEvents", "/container-events")
+        .MapVersionedGroup("ContainerEvents", "/item-events")
         .RequireAuthorization()
         .WithTags("ContainerEvents")
         .RequireRateLimiting("general-authenticated");

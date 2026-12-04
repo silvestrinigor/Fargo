@@ -512,7 +512,7 @@ internal sealed class LargeTreeScenario(
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(90d, total?.TotalCount, "event-tracked article total = 90 (100 created − 10 deleted)");
 
-        var events = await _admin.V1.ItemEvents.GetAsync(cfg =>
+        var events = await _admin.V1.ArticleItemEvents.GetAsync(cfg =>
         {
             cfg.QueryParameters.ArticleGuid = eventArticle.Guid;
             cfg.QueryParameters.Page = 1;
@@ -923,7 +923,8 @@ internal sealed class LargeTreeScenario(
 
     private async Task PostEventAsync(Guid articleGuid, ItemEventCreateDto dto, CancellationToken cancellationToken)
     {
-        var guid = await _admin.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(dto, cancellationToken: cancellationToken);
+        dto.ArticleGuid = articleGuid;
+        var guid = await _admin.V1.ArticleItemEvents.PostAsync(dto, cancellationToken: cancellationToken);
         if (guid is null || guid == Guid.Empty)
         {
             throw new InvalidOperationException("Item event creation returned no identifier.");
