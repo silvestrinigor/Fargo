@@ -35,16 +35,10 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
 
     public TimeSpan? ShelfLife { get; set; }
 
-    public const int MinUnitValueScore = 1;
-
-    public const int MaxUnitValueScore = 10;
-
     /// <summary>
-    /// An abstract relative value of one unit of the article, from <see cref="MinUnitValueScore"/> to
-    /// <see cref="MaxUnitValueScore"/>. It may reflect money or any criterion the user chooses; it is not
-    /// an operational priority. <see langword="null"/> when the user has not valued the article.
+    /// <see langword="null"/> when the user has not valued the article.
     /// </summary>
-    public int? UnitValueScore { get; private set; }
+    public UnitValueScore? UnitValueScore { get; private set; }
 
     public Color? Color { get; set; }
 
@@ -229,20 +223,8 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// <summary>
     /// Pass <see langword="null"/> to clear the score.
     /// </summary>
-    /// <exception cref="FargoCoreException">
-    /// The score is outside <see cref="MinUnitValueScore"/> to <see cref="MaxUnitValueScore"/>.
-    /// </exception>
-    public void SetUnitValueScore(int? score)
-    {
-        if (score is { } value && (value < MinUnitValueScore || value > MaxUnitValueScore))
-        {
-            throw new FargoCoreException(
-                $"The unit value score must be between {MinUnitValueScore} and {MaxUnitValueScore}.",
-                FargoErrorType.InvalidOperation);
-        }
-
-        UnitValueScore = score;
-    }
+    public void SetUnitValueScore(UnitValueScore? score)
+        => UnitValueScore = score;
 
     /// <remarks>
     /// Idempotent.

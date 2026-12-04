@@ -19,7 +19,7 @@ public sealed record ArticleDto(
     ArticleTrackingMode TrackingMode,
     bool IsActive,
     TimeSpan? ShelfLife,
-    int? UnitValueScore,
+    UnitValueScore? UnitValueScore,
     Color? Color,
     Mass? Mass,
     ArticleDimensionDto Dimension,

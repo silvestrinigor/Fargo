@@ -29,7 +29,7 @@ public sealed record ArticleCreateDto(
     IReadOnlyCollection<ArticleKitComponentDto>? KitComponents = null,
     ArticleContainerDto? Container = null,
     TimeSpan? ShelfLife = null,
-    int? UnitValueScore = null,
+    UnitValueScore? UnitValueScore = null,
     Color? Color = null,
     Mass? Mass = null,
     ArticleDimensionDto? Dimension = null,

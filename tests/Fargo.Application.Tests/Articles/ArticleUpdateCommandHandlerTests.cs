@@ -125,42 +125,33 @@ public class ArticleUpdateCommandHandlerTests
         var article = ConfigureArticle();
 
         await CreateHandler().HandleAsync(
-            new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto(UnitValueScore: 4)));
+            new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto(UnitValueScore: new UnitValueScore(4))));
 
-        Assert.Equal(4, article.UnitValueScore);
+        Assert.Equal(new UnitValueScore(4), article.UnitValueScore);
     }
 
     [Fact]
     public async Task HandleAsync_WhenUnitValueScoreNotProvided_ShouldKeepIt()
     {
         var article = ConfigureArticle();
-        article.SetUnitValueScore(9);
+        article.SetUnitValueScore(new UnitValueScore(9));
 
         await CreateHandler().HandleAsync(
             new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto(Name: new Name("Renamed"))));
 
-        Assert.Equal(9, article.UnitValueScore);
+        Assert.Equal(new UnitValueScore(9), article.UnitValueScore);
     }
 
     [Fact]
     public async Task HandleAsync_WhenRemoveUnitValueScore_ShouldClearItEvenIfAValueIsGiven()
     {
         var article = ConfigureArticle();
-        article.SetUnitValueScore(9);
+        article.SetUnitValueScore(new UnitValueScore(9));
 
         await CreateHandler().HandleAsync(new ArticleUpdateCommand(
-            article.Guid, new ArticleUpdateDto(UnitValueScore: 3, RemoveUnitValueScore: true)));
+            article.Guid, new ArticleUpdateDto(UnitValueScore: new UnitValueScore(3), RemoveUnitValueScore: true)));
 
         Assert.Null(article.UnitValueScore);
-    }
-
-    [Fact]
-    public async Task HandleAsync_WhenUnitValueScoreOutOfRange_ShouldThrow()
-    {
-        var article = ConfigureArticle();
-
-        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(
-            new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto(UnitValueScore: 0))));
     }
 
     [Fact]
@@ -170,7 +161,7 @@ public class ArticleUpdateCommandHandlerTests
 
         await CreateHandler().HandleAsync(new ArticleUpdateCommand(
             article.Guid,
-            new ArticleUpdateDto(Name: new Name("Renamed"), UnitValueScore: 4, RemoveShelfLife: true)));
+            new ArticleUpdateDto(Name: new Name("Renamed"), UnitValueScore: new UnitValueScore(4), RemoveShelfLife: true)));
 
         articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e =>
             e!.ArticleGuid == article.Guid

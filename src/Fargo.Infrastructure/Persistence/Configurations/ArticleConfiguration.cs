@@ -1,4 +1,5 @@
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Informations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -10,7 +11,7 @@ public class ArticleConfiguration : IEntityTypeConfiguration<Article>
     {
         builder.ToTable("articles", table => table.HasCheckConstraint(
             "ck_articles_unit_value_score",
-            $"unit_value_score IS NULL OR unit_value_score BETWEEN {Article.MinUnitValueScore} AND {Article.MaxUnitValueScore}"));
+            $"unit_value_score IS NULL OR unit_value_score BETWEEN {UnitValueScore.MinValue} AND {UnitValueScore.MaxValue}"));
 
         // The default only fills the column for rows that exist when it is added. ValueGeneratedNever makes EF send
         // false explicitly instead of replacing it with the default.

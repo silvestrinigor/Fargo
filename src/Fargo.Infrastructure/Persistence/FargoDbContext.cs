@@ -119,6 +119,10 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .HaveConversion<LastNameStringConverter>();
 
         configurationBuilder
+        .Properties<UnitValueScore>()
+        .HaveConversion<UnitValueScoreIntConverter>();
+
+        configurationBuilder
         .Properties<Scalar>()
         .HaveConversion<ScalarDoubleConverter>();
 

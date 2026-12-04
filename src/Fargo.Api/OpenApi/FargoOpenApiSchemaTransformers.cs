@@ -97,6 +97,13 @@ public static class FargoOpenApiSchemaTransformers
             schema.Pattern = @"^[a-z0-9][a-z0-9._-]*[a-z0-9]$";
         }
 
+        if (type == typeof(UnitValueScore))
+        {
+            schema.Type = JsonSchemaType.Integer;
+            schema.Minimum = UnitValueScore.MinValue.ToString();
+            schema.Maximum = UnitValueScore.MaxValue.ToString();
+        }
+
         if (type == typeof(Password))
         {
             schema.Type = JsonSchemaType.String;
