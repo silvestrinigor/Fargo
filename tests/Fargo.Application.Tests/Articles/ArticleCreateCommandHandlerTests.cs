@@ -4,7 +4,6 @@ using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Persistence;
 using Fargo.Application.Tests.Common;
-using Fargo.Core.Barcodes;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
@@ -228,16 +227,16 @@ public class ArticleCreateCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WhenEan13AlreadyAssigned_ShouldThrowDomainException()
+    public async Task HandleAsync_WhenExternalIdAlreadyAssigned_ShouldThrowDomainException()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
-        var ean13 = new Ean13("0000000000000");
-        articleRepository.ExistsByEan13Async(ean13, Arg.Any<CancellationToken>())
+        var externalId = new ExternalId("0000000000000");
+        articleRepository.ExistsByExternalIdAsync(externalId, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
 
         var command = new ArticleCreateCommand(new ArticleCreateDto(
             new Name("Widget"),
-            Barcode: new ArticleBarcodeDto(ean13)));
+            ExternalId: externalId));
 
         await Assert.ThrowsAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(command));

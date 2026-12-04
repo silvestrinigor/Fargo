@@ -23,8 +23,7 @@ var inputPath = args[0];
 var outputPath = args[1];
 
 // Use an empty validation rule set so strict rules that do not apply to our
-// downconversion (for example the path-signature uniqueness rule that trips on
-// /articles/{articleGuid} vs /articles/{articleBarcode}) do not block loading.
+// downconversion (for example the path-signature uniqueness rule) do not block loading.
 var readerSettings = new OpenApiReaderSettings
 {
     RuleSet = new ValidationRuleSet(),

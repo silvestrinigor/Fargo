@@ -7,8 +7,17 @@ is the single most important distinction in the catalog.
 
 An **article** is a product definition: the description shared by every unit of
 that product. It carries attributes such as a name and description, optional
-barcodes, physical dimensions, mass, color, shelf life, and an optional unit value score. An article does not
+external id, physical dimensions, mass, color, shelf life, and an optional unit value score. An article does not
 represent anything physical on a shelf — it is the template.
+
+### External id
+
+An article can have an **external id**: the identifier another system uses for it, such as a barcode or an ERP key.
+It is a case-sensitive string of 1 to 128 characters and is unique among articles. It cannot contain `/`, control
+characters, or leading and trailing whitespace.
+
+An article is read by its external id with `GET /v1/articles/external-id/{externalId}`, or with `fargo article get-by-external-id`.
+Update and delete use the article GUID.
 
 ### Mass and dimensions
 

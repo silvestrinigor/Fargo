@@ -12,7 +12,7 @@ using System;
 namespace Fargo.Client.V1.Articles.Item.Partitions
 {
     /// <summary>
-    /// Builds and executes requests for operations under \v1\articles\{articleBarcode-id}\partitions
+    /// Builds and executes requests for operations under \v1\articles\{articleGuid}\partitions
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class PartitionsRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Fargo.Client.V1.Articles.Item.Partitions
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public PartitionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleBarcode%2Did}/partitions", pathParameters)
+        public PartitionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleGuid}/partitions", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Fargo.Client.V1.Articles.Item.Partitions
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public PartitionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleBarcode%2Did}/partitions", rawUrl)
+        public PartitionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleGuid}/partitions", rawUrl)
         {
         }
         /// <summary>

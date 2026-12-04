@@ -16,10 +16,10 @@ using System;
 namespace Fargo.Client.V1.Articles.Item
 {
     /// <summary>
-    /// Builds and executes requests for operations under \v1\articles\{articleBarcode-id}
+    /// Builds and executes requests for operations under \v1\articles\{articleGuid}
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class ArticleBarcodeItemRequestBuilder : BaseRequestBuilder
+    public partial class WithArticleGuItemRequestBuilder : BaseRequestBuilder
     {
         /// <summary>The inventory property</summary>
         public global::Fargo.Client.V1.Articles.Item.Inventory.InventoryRequestBuilder Inventory
@@ -42,19 +42,19 @@ namespace Fargo.Client.V1.Articles.Item
             get => new global::Fargo.Client.V1.Articles.Item.Partitions.PartitionsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.Articles.Item.ArticleBarcodeItemRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.Articles.Item.WithArticleGuItemRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ArticleBarcodeItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleBarcode%2Did}", pathParameters)
+        public WithArticleGuItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleGuid}", pathParameters)
         {
         }
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.Articles.Item.ArticleBarcodeItemRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.Articles.Item.WithArticleGuItemRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ArticleBarcodeItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleBarcode%2Did}", rawUrl)
+        public WithArticleGuItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleGuid}", rawUrl)
         {
         }
         /// <summary>
@@ -75,7 +75,7 @@ namespace Fargo.Client.V1.Articles.Item
             await RequestAdapter.SendNoContentAsync(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieves a single article by barcode and barcode type using the {barcode}:{type} route value.
+        /// Retrieves a single article by its unique identifier.
         /// </summary>
         /// <returns>A <see cref="global::Fargo.Client.Models.ArticleDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -130,7 +130,7 @@ namespace Fargo.Client.V1.Articles.Item
             return requestInfo;
         }
         /// <summary>
-        /// Retrieves a single article by barcode and barcode type using the {barcode}:{type} route value.
+        /// Retrieves a single article by its unique identifier.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -172,26 +172,18 @@ namespace Fargo.Client.V1.Articles.Item
         /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.V1.Articles.Item.ArticleBarcodeItemRequestBuilder"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.V1.Articles.Item.WithArticleGuItemRequestBuilder"/></returns>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
-        public global::Fargo.Client.V1.Articles.Item.ArticleBarcodeItemRequestBuilder WithUrl(string rawUrl)
+        public global::Fargo.Client.V1.Articles.Item.WithArticleGuItemRequestBuilder WithUrl(string rawUrl)
         {
-            return new global::Fargo.Client.V1.Articles.Item.ArticleBarcodeItemRequestBuilder(rawUrl, RequestAdapter);
+            return new global::Fargo.Client.V1.Articles.Item.WithArticleGuItemRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class ArticleBarcodeItemRequestBuilderDeleteRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
-        {
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class ArticleBarcodeItemRequestBuilderGetRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class WithArticleGuItemRequestBuilderDeleteRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
         /// <summary>
@@ -199,7 +191,15 @@ namespace Fargo.Client.V1.Articles.Item
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class ArticleBarcodeItemRequestBuilderPatchRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class WithArticleGuItemRequestBuilderGetRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        {
+        }
+        /// <summary>
+        /// Configuration for the request such as headers, query parameters, and middleware options.
+        /// </summary>
+        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class WithArticleGuItemRequestBuilderPatchRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

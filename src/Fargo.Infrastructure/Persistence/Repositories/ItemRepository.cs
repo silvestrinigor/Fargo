@@ -371,7 +371,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             sort ?? DefaultSort);
     }
 
-    // Items have no text field of their own; a search matches the EAN-13 barcode
+    // Items have no text field of their own; a search matches the external id
     // of the item's article (case-insensitive substring).
     private static IQueryable<Item> ApplySearch(IQueryable<Item> query, string? search)
     {
@@ -383,7 +383,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
 
         return query.Where(i =>
-            EF.Functions.ILike((string)i.Article.Barcode.Ean13!, pattern, SearchPattern.EscapeChar));
+            EF.Functions.ILike((string)i.Article.ExternalId!, pattern, SearchPattern.EscapeChar));
     }
 
     private static IQueryable<Item> ApplyPartitionFilter(

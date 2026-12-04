@@ -9,7 +9,7 @@ public enum ArticleEventType : short
     Created = 1,
 
     /// <summary>
-    /// The article, or one of its parts (barcode, dimensions, mass, shelf life, value score), was edited.
+    /// The article, or one of its parts (external id, dimensions, mass, shelf life, value score), was edited.
     /// </summary>
     Edited = 2,
 

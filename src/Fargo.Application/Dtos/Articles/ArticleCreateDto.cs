@@ -33,7 +33,7 @@ public sealed record ArticleCreateDto(
     Color? Color = null,
     Mass? Mass = null,
     ArticleDimensionDto? Dimension = null,
-    ArticleBarcodeDto? Barcode = null,
+    ExternalId? ExternalId = null,
     ArticleTrackingMode TrackingMode = ArticleTrackingMode.Entity,
     IReadOnlyCollection<Guid>? PartitionsToAdd = null
 );

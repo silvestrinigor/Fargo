@@ -27,7 +27,7 @@ public sealed record ArticleDto(
     ArticlePackDto? Pack,
     IReadOnlyCollection<ArticleKitComponentDto>? KitComponents,
     ArticleContainerDto? Container,
-    ArticleBarcodeDto Barcodes,
+    ExternalId? ExternalId,
     IReadOnlyCollection<Guid> Partitions
 );
 
@@ -73,8 +73,7 @@ public static class ArticleDtoMapping
                         .ToArray(),
                     article.Container.MaxArea)
                 : null,
-            Barcodes: new ArticleBarcodeDto(
-                article.Barcode.Ean13),
+            ExternalId: article.ExternalId,
             Partitions: article.Partitions.Select(partition => partition.PartitionGuid).ToArray()
         );
 }

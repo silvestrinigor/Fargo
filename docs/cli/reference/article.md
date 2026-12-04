@@ -19,158 +19,155 @@ Options:
   -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 Commands:
-  list                         List articles as a table.
+  list                                 List articles as a table.
   
-                               By default the list is paged interactively: a page of articles is
-                               shown and you can press 'n' for the next page, 'p' for the previous
-                               page, or 'q' to quit (press Enter after the key). Passing --page or
-                               --limit switches to a single, non-interactive fetch of exactly that
-                               page.
+                                       By default the list is paged interactively: a page of articles is
+                                       shown and you can press 'n' for the next page, 'p' for the previous
+                                       page, or 'q' to quit (press Enter after the key). Passing --page or
+                                       --limit switches to a single, non-interactive fetch of exactly that
+                                       page.
   
-                               Examples:
-                                 fargo article list
-                                 fargo article list --page 2
-                                 fargo article list --page 1 --limit 50
-                                 fargo article list --partitions 00000000-0000-0000-0000-000000000001
-  tree                         Show articles as a tree: each variation and pack nested under the
-                               article it derives from.
+                                       Examples:
+                                         fargo article list
+                                         fargo article list --page 2
+                                         fargo article list --page 1 --limit 50
+                                         fargo article list --partitions 00000000-0000-0000-0000-000000000001
+  tree                                 Show articles as a tree: each variation and pack nested under the
+                                       article it derives from.
   
-                               Each line is tagged with its type ([article], with a variation / pack
-                               / kit / container hint). Kits are not nested and always appear at the
-                               root level. Variations and packs whose source article is not visible
-                               also appear at the root level.
+                                       Each line is tagged with its type ([article], with a variation / pack
+                                       / kit / container hint). Kits are not nested and always appear at the
+                                       root level. Variations and packs whose source article is not visible
+                                       also appear at the root level.
   
-                               Examples:
-                                 fargo article tree
-  get <guid>                   Show the full details of a single article.
+                                       Examples:
+                                         fargo article tree
+  get <guid>                           Show the full details of a single article.
   
-                               Examples:
-                                 fargo article get 11111111-1111-1111-1111-111111111111
-  get-by-barcode <barcode>     Look up a single article by one of its barcodes.
+                                       Examples:
+                                         fargo article get 11111111-1111-1111-1111-111111111111
+  get-by-external-id <external-id>     Look up a single article by its external id.
   
-                               The barcode is given as {value}:{type}.
+                                       The external id is the identifier another system uses for the article, such as a barcode.
   
-                               Examples:
-                                 fargo article get-by-barcode 1234567890128:ean13
-  inventory <guid>             Show the inventory count for an article.
+                                       Examples:
+                                         fargo article get-by-external-id 1234567890128
+  inventory <guid>                     Show the inventory count for an article.
   
-                               Pass --at to reconstruct the count as it was at a specific instant,
-                               using the item containment history, instead of the current count.
+                                       Pass --at to reconstruct the count as it was at a specific instant,
+                                       using the item containment history, instead of the current count.
   
-                               Examples:
-                                 fargo article inventory 11111111-1111-1111-1111-111111111111
-                                 fargo article inventory 11111111-1111-1111-1111-111111111111 --include-descendants false
-                                 fargo article inventory 11111111-1111-1111-1111-111111111111 --at 2026-03-01T12:00:00Z
-  create                       Create a new article.
+                                       Examples:
+                                         fargo article inventory 11111111-1111-1111-1111-111111111111
+                                         fargo article inventory 11111111-1111-1111-1111-111111111111 --include-descendants false
+                                         fargo article inventory 11111111-1111-1111-1111-111111111111 --at 2026-03-01T12:00:00Z
+  create                               Create a new article.
   
-                               The article type is inferred from the options you pass; you do not set
-                               it explicitly:
-                                 - variation : --variation-from <guid>
-                                 - pack      : --pack-from <guid> and/or --pack-quantity <n>
-                                 - kit       : one or more --kit-component
-                                 - container : --is-container
-                                 - default   : none of the above
-                               These are mutually exclusive: combining options that imply different
-                               types (for example --variation-from with --pack-from) is an error.
+                                       The article type is inferred from the options you pass; you do not set
+                                       it explicitly:
+                                         - variation : --variation-from <guid>
+                                         - pack      : --pack-from <guid> and/or --pack-quantity <n>
+                                         - kit       : one or more --kit-component
+                                         - container : --is-container
+                                         - default   : none of the above
+                                       These are mutually exclusive: combining options that imply different
+                                       types (for example --variation-from with --pack-from) is an error.
   
-                               Measures are written as a number followed by a unit, e.g. '2.5kg' or
-                               '10cm'. Units are standard abbreviations (mass: g, kg, mg, lb, oz;
-                               length: mm, cm, m, in, ft). Kit components are written as
-                               '<article-guid>' or '<article-guid>:<quantity>' and may be repeated.
-                               Container allowed articles are written as
-                               '<article-guid>' or '<article-guid>:<max-quantity>' and may be
-                               repeated; when any are given, only those articles may be placed in
-                               the container. A max quantity is optional and only valid for an
-                               entity-tracked article.
+                                       Measures are written as a number followed by a unit, e.g. '2.5kg' or
+                                       '10cm'. Units are standard abbreviations (mass: g, kg, mg, lb, oz;
+                                       length: mm, cm, m, in, ft). Kit components are written as
+                                       '<article-guid>' or '<article-guid>:<quantity>' and may be repeated.
+                                       Container allowed articles are written as
+                                       '<article-guid>' or '<article-guid>:<max-quantity>' and may be
+                                       repeated; when any are given, only those articles may be placed in
+                                       the container. A max quantity is optional and only valid for an
+                                       entity-tracked article.
   
-                               Examples:
-                                 fargo article create --name "Widget"
-                                 fargo article create --name "Widget" --mass 2.5kg --length-x 10cm --length-y 5cm --length-z 2cm
-                                 fargo article create --name "Bundle" \
-                                   --kit-component 11111111-1111-1111-1111-111111111111:2 \
-                                   --kit-component 22222222-2222-2222-2222-222222222222
-                                 fargo article create --name "Case" --is-container --container-max-mass 25kg
-                                 fargo article create --name "Crate" --is-container \
-                                   --allowed-article 11111111-1111-1111-1111-111111111111:10 \
-                                   --allowed-article 22222222-2222-2222-2222-222222222222:5
-                                 fargo article create --name "6-pack" \
-                                   --pack-from 11111111-1111-1111-1111-111111111111 --pack-quantity 6
-                                 fargo article create --name "Blue Widget" \
-                                   --variation-from 11111111-1111-1111-1111-111111111111
-                                 fargo article create --name "Widget" --unit-value-score 7
-                                 fargo article create --name "Widget" --barcode-ean13 1234567890128
-                                 fargo article create --name "Bulk sand" --tracking-mode event
-  delete <guid>                Delete an article by GUID.
+                                       Examples:
+                                         fargo article create --name "Widget"
+                                         fargo article create --name "Widget" --mass 2.5kg --length-x 10cm --length-y 5cm --length-z 2cm
+                                         fargo article create --name "Bundle" \
+                                           --kit-component 11111111-1111-1111-1111-111111111111:2 \
+                                           --kit-component 22222222-2222-2222-2222-222222222222
+                                         fargo article create --name "Case" --is-container --container-max-mass 25kg
+                                         fargo article create --name "Crate" --is-container \
+                                           --allowed-article 11111111-1111-1111-1111-111111111111:10 \
+                                           --allowed-article 22222222-2222-2222-2222-222222222222:5
+                                         fargo article create --name "6-pack" \
+                                           --pack-from 11111111-1111-1111-1111-111111111111 --pack-quantity 6
+                                         fargo article create --name "Blue Widget" \
+                                           --variation-from 11111111-1111-1111-1111-111111111111
+                                         fargo article create --name "Widget" --unit-value-score 7
+                                         fargo article create --name "Widget" --external-id 1234567890128
+                                         fargo article create --name "Bulk sand" --tracking-mode event
+  delete <guid>                        Delete an article by GUID.
   
-                               Examples:
-                                 fargo article delete 11111111-1111-1111-1111-111111111111
-  delete-by-barcode <barcode>  Delete an article addressed by one of its barcodes.
+                                       Examples:
+                                         fargo article delete 11111111-1111-1111-1111-111111111111
+  delete-by-external-id <external-id>  Delete an article addressed by its external id.
   
-                               The barcode is given as {value}:{type} (e.g. 1234567890128:ean13).
+                                       Examples:
+                                         fargo article delete-by-external-id 1234567890128
+  update <guid>                        Update an existing article by GUID. Only the options you pass are changed.
   
-                               Examples:
-                                 fargo article delete-by-barcode 1234567890128:ean13
-  update <guid>                Update an existing article by GUID. Only the options you pass are changed.
+                                       Measures are written as a number followed by a unit, e.g. '2.5kg' or
+                                       '10cm'. Use the matching --remove-* flag to clear a value.
   
-                               Measures are written as a number followed by a unit, e.g. '2.5kg' or
-                               '10cm'. Use the matching --remove-* flag to clear a value.
+                                       Examples:
+                                         fargo article update 11111111-1111-1111-1111-111111111111 --name "New name"
+                                         fargo article update 11111111-1111-1111-1111-111111111111 --mass 3kg --length-x 12cm
+                                         fargo article update 11111111-1111-1111-1111-111111111111 --remove-mass --remove-external-id
+                                         fargo article update 11111111-1111-1111-1111-111111111111 --external-id 1234567890128
+                                         fargo article update 11111111-1111-1111-1111-111111111111 --description "Steel widget"
+  update-by-external-id <external-id>  Update an existing article addressed by its external id. Only the
+                                       options you pass are changed.
   
-                               Examples:
-                                 fargo article update 11111111-1111-1111-1111-111111111111 --name "New name"
-                                 fargo article update 11111111-1111-1111-1111-111111111111 --mass 3kg --length-x 12cm
-                                 fargo article update 11111111-1111-1111-1111-111111111111 --remove-mass --remove-barcode
-                                 fargo article update 11111111-1111-1111-1111-111111111111 --barcode-ean13 1234567890128
-                                 fargo article update 11111111-1111-1111-1111-111111111111 --description "Steel widget"
-  update-by-barcode <barcode>  Update an existing article addressed by one of its barcodes. Only the
-                               options you pass are changed.
+                                       Measures are written as a number followed by a unit, e.g. '2.5kg'.
   
-                               The barcode is given as {value}:{type} (e.g. 1234567890128:ean13).
-                               Measures are written as a number followed by a unit, e.g. '2.5kg'.
+                                       Examples:
+                                         fargo article update-by-external-id 1234567890128 --name "New name"
+                                         fargo article update-by-external-id 1234567890128 --mass 3kg --remove-shelf-life
+  set-active <guid> <active>           Activate or deactivate an article.
   
-                               Examples:
-                                 fargo article update-by-barcode 1234567890128:ean13 --name "New name"
-                                 fargo article update-by-barcode 1234567890128:ean13 --mass 3kg --remove-shelf-life
-  set-active <guid> <active>   Activate or deactivate an article.
+                                       An inactive article cannot get new items or new stock events, cannot be the
+                                       source of a variation, pack or kit, and cannot be added to a container's
+                                       allowed articles or to a supply order. Its existing items and stock stay and
+                                       can still be moved and deleted.
   
-                               An inactive article cannot get new items or new stock events, cannot be the
-                               source of a variation, pack or kit, and cannot be added to a container's
-                               allowed articles or to a supply order. Its existing items and stock stay and
-                               can still be moved and deleted.
+                                       This is a separate operation from update and requires the ActivateArticle
+                                       permission.
   
-                               This is a separate operation from update and requires the ActivateArticle
-                               permission.
+                                       Examples:
+                                         fargo article set-active 11111111-1111-1111-1111-111111111111 false
+                                         fargo article set-active 11111111-1111-1111-1111-111111111111 true
+  set-partitions <guid>                Change the partitions of an article.
   
-                               Examples:
-                                 fargo article set-active 11111111-1111-1111-1111-111111111111 false
-                                 fargo article set-active 11111111-1111-1111-1111-111111111111 true
-  set-partitions <guid>        Change the partitions of an article.
+                                       This is a separate operation from update and requires the ChangeArticlePartitions
+                                       permission. You need access to every partition you touch.
   
-                               This is a separate operation from update and requires the ChangeArticlePartitions
-                               permission. You need access to every partition you touch.
+                                       Examples:
+                                         fargo article set-partitions 11111111-1111-1111-1111-111111111111 --add 00000000-0000-0000-0000-000000000002
+                                         fargo article set-partitions 11111111-1111-1111-1111-111111111111 --add 00000000-0000-0000-0000-000000000002 --remove 00000000-0000-0000-0000-000000000005
+  events                               List article events as a table.
   
-                               Examples:
-                                 fargo article set-partitions 11111111-1111-1111-1111-111111111111 --add 00000000-0000-0000-0000-000000000002
-                                 fargo article set-partitions 11111111-1111-1111-1111-111111111111 --add 00000000-0000-0000-0000-000000000002 --remove 00000000-0000-0000-0000-000000000005
-  events                       List article events as a table.
+                                       Article events are the history of what happened to articles: created,
+                                       edited, activated, deactivated, or partitions changed. An edit lists the
+                                       names of the fields that changed, never their values. The events belong to
+                                       their article and are deleted with it, so there is no deletion event.
+                                       Results can be filtered by article, event type, actor, and time period.
+                                       Requires the "read article events" permission; only events of articles you
+                                       can access are returned.
   
-                               Article events are the history of what happened to articles: created,
-                               edited, activated, deactivated, or partitions changed. An edit lists the
-                               names of the fields that changed, never their values. The events belong to
-                               their article and are deleted with it, so there is no deletion event.
-                               Results can be filtered by article, event type, actor, and time period.
-                               Requires the "read article events" permission; only events of articles you
-                               can access are returned.
+                                       By default the list is paged interactively: a page of entries is shown
+                                       and you can press 'n' for the next page, 'p' for the previous page, or
+                                       'q' to quit (press Enter after the key). Passing --page or --limit
+                                       switches to a single, non-interactive fetch of exactly that page.
   
-                               By default the list is paged interactively: a page of entries is shown
-                               and you can press 'n' for the next page, 'p' for the previous page, or
-                               'q' to quit (press Enter after the key). Passing --page or --limit
-                               switches to a single, non-interactive fetch of exactly that page.
-  
-                               Examples:
-                                 fargo article events
-                                 fargo article events --article 11111111-1111-1111-1111-111111111111
-                                 fargo article events --type 2 --actor 22222222-2222-2222-2222-222222222222
-                                 fargo article events --sort -occurredat --limit 20
+                                       Examples:
+                                         fargo article events
+                                         fargo article events --article 11111111-1111-1111-1111-111111111111
+                                         fargo article events --type 2 --actor 22222222-2222-2222-2222-222222222222
+                                         fargo article events --sort -occurredat --limit 20
 
 ```
 
@@ -260,22 +257,22 @@ Options:
 
 ```
 
-## `fargo article get-by-barcode`
+## `fargo article get-by-external-id`
 
 ```text
 Description:
-  Look up a single article by one of its barcodes.
+  Look up a single article by its external id.
   
-  The barcode is given as {value}:{type}.
+  The external id is the identifier another system uses for the article, such as a barcode.
   
   Examples:
-    fargo article get-by-barcode 1234567890128:ean13
+    fargo article get-by-external-id 1234567890128
 
 Usage:
-  fargo article get-by-barcode <barcode> [options]
+  fargo article get-by-external-id <external-id> [options]
 
 Arguments:
-  <barcode>  The barcode in {value}:{type} format (e.g. 1234567890128:ean13).
+  <external-id>  The external id of the article (e.g. 1234567890128).
 
 Options:
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
@@ -359,7 +356,7 @@ Description:
     fargo article create --name "Blue Widget" \
       --variation-from 11111111-1111-1111-1111-111111111111
     fargo article create --name "Widget" --unit-value-score 7
-    fargo article create --name "Widget" --barcode-ean13 1234567890128
+    fargo article create --name "Widget" --external-id 1234567890128
     fargo article create --name "Bulk sand" --tracking-mode event
 
 Usage:
@@ -382,7 +379,7 @@ Options:
   --container-max-mass <container-max-mass>  Maximum mass the container can hold, as value+unit, e.g. '25kg'. Units: mg, g, kg, t, oz, lb (any case). Implies the article is a container.
   --container-max-area <container-max-area>  Maximum floor space the container can use, as value+unit, e.g. '2m2'. Units: mm2, cm2, m2, in2, ft2 (any case). It is compared with the sum of the footprints (the first two dimensions multiplied) of what is directly inside. Implies the article is a container.
   --allowed-article <allowed-article>        Article allowed inside the container as '<article-guid>' or '<article-guid>:<max-quantity>'. Repeat the option for multiple allowed articles. When one or more are given, only those articles may be inserted into the container. The maximum quantity is optional and may only be set for an entity-tracked article. Implies the article is a container.
-  --barcode-ean13 <barcode-ean13>            Optional EAN-13 barcode to assign to the article.
+  --external-id <external-id>                Optional identifier of the article in another system, such as a barcode. Must be unique among articles.
   --tracking-mode <tracking-mode>            How the article's stock is tracked: 'entity' (each unit is an individual item; the default) or 'event' (aggregate quantities recorded as movement events). Container articles are always entity-tracked.
   --kit-component <kit-component>            Kit component as '<article-guid>' or '<article-guid>:<quantity>'. Repeat the option for multiple components. Implies the article is a kit.
   --partitions <partitions>                  Partition GUIDs to associate the article with (space-separated).
@@ -406,8 +403,8 @@ Description:
   Examples:
     fargo article update 11111111-1111-1111-1111-111111111111 --name "New name"
     fargo article update 11111111-1111-1111-1111-111111111111 --mass 3kg --length-x 12cm
-    fargo article update 11111111-1111-1111-1111-111111111111 --remove-mass --remove-barcode
-    fargo article update 11111111-1111-1111-1111-111111111111 --barcode-ean13 1234567890128
+    fargo article update 11111111-1111-1111-1111-111111111111 --remove-mass --remove-external-id
+    fargo article update 11111111-1111-1111-1111-111111111111 --external-id 1234567890128
     fargo article update 11111111-1111-1111-1111-111111111111 --description "Steel widget"
 
 Usage:
@@ -431,8 +428,8 @@ Options:
   --remove-length-x                      Clear the existing X dimension. Takes precedence over --length-x.
   --remove-length-y                      Clear the existing Y dimension. Takes precedence over --length-y.
   --remove-length-z                      Clear the existing Z dimension. Takes precedence over --length-z.
-  --barcode-ean13 <barcode-ean13>        New EAN-13 barcode. Leaves the existing barcode unchanged when omitted.
-  --remove-barcode                       Clear the existing EAN-13 barcode. Takes precedence over --barcode-ean13.
+  --external-id <external-id>            New external id. Leaves the existing external id unchanged when omitted.
+  --remove-external-id                   Clear the existing external id. Takes precedence over --external-id.
   --username <username>                  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help                         Show help and usage information
@@ -441,25 +438,24 @@ Options:
 
 ```
 
-## `fargo article update-by-barcode`
+## `fargo article update-by-external-id`
 
 ```text
 Description:
-  Update an existing article addressed by one of its barcodes. Only the
+  Update an existing article addressed by its external id. Only the
   options you pass are changed.
   
-  The barcode is given as {value}:{type} (e.g. 1234567890128:ean13).
   Measures are written as a number followed by a unit, e.g. '2.5kg'.
   
   Examples:
-    fargo article update-by-barcode 1234567890128:ean13 --name "New name"
-    fargo article update-by-barcode 1234567890128:ean13 --mass 3kg --remove-shelf-life
+    fargo article update-by-external-id 1234567890128 --name "New name"
+    fargo article update-by-external-id 1234567890128 --mass 3kg --remove-shelf-life
 
 Usage:
-  fargo article update-by-barcode <barcode> [options]
+  fargo article update-by-external-id <external-id> [options]
 
 Arguments:
-  <barcode>  The barcode in {value}:{type} format (e.g. 1234567890128:ean13).
+  <external-id>  The external id of the article (e.g. 1234567890128).
 
 Options:
   --name <name>                          New name for the article.
@@ -476,8 +472,8 @@ Options:
   --remove-length-x                      Clear the existing X dimension. Takes precedence over --length-x.
   --remove-length-y                      Clear the existing Y dimension. Takes precedence over --length-y.
   --remove-length-z                      Clear the existing Z dimension. Takes precedence over --length-z.
-  --barcode-ean13 <barcode-ean13>        New EAN-13 barcode. Leaves the existing barcode unchanged when omitted.
-  --remove-barcode                       Clear the existing EAN-13 barcode. Takes precedence over --barcode-ean13.
+  --external-id <external-id>            New external id. Leaves the existing external id unchanged when omitted.
+  --remove-external-id                   Clear the existing external id. Takes precedence over --external-id.
   --username <username>                  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help                         Show help and usage information
@@ -619,22 +615,20 @@ Options:
 
 ```
 
-## `fargo article delete-by-barcode`
+## `fargo article delete-by-external-id`
 
 ```text
 Description:
-  Delete an article addressed by one of its barcodes.
-  
-  The barcode is given as {value}:{type} (e.g. 1234567890128:ean13).
+  Delete an article addressed by its external id.
   
   Examples:
-    fargo article delete-by-barcode 1234567890128:ean13
+    fargo article delete-by-external-id 1234567890128
 
 Usage:
-  fargo article delete-by-barcode <barcode> [options]
+  fargo article delete-by-external-id <external-id> [options]
 
 Arguments:
-  <barcode>  The barcode in {value}:{type} format (e.g. 1234567890128:ean13).
+  <external-id>  The external id of the article (e.g. 1234567890128).
 
 Options:
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.

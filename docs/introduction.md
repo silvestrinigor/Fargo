@@ -14,7 +14,7 @@ real-time push.
 
 | Concept | Description |
 | --- | --- |
-| **Article** | A product definition in the catalog (the "what"). Articles have a type, optional barcodes, dimensions, and other attributes. |
+| **Article** | A product definition in the catalog (the "what"). Articles have a type, an optional external id (the identifier in another system), dimensions, and other attributes. |
 | **Item** | A physical instance of an article (the "thing on the shelf"). Items can be placed inside container items and moved between them. |
 | **Partition** | A node in a hierarchy used to scope and group data. Access to data is granted through partitions. |
 | **User** | An account that authenticates and acts in the system. |

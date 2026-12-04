@@ -12,7 +12,7 @@ using System;
 namespace Fargo.Client.V1.Articles.Item.IsActive
 {
     /// <summary>
-    /// Builds and executes requests for operations under \v1\articles\{articleBarcode-id}\is-active
+    /// Builds and executes requests for operations under \v1\articles\{articleGuid}\is-active
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class IsActiveRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Fargo.Client.V1.Articles.Item.IsActive
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public IsActiveRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleBarcode%2Did}/is-active", pathParameters)
+        public IsActiveRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleGuid}/is-active", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Fargo.Client.V1.Articles.Item.IsActive
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public IsActiveRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleBarcode%2Did}/is-active", rawUrl)
+        public IsActiveRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleGuid}/is-active", rawUrl)
         {
         }
         /// <summary>

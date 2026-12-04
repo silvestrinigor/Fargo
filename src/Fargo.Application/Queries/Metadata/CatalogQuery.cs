@@ -1,7 +1,6 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Dtos.Metadata;
 using Fargo.Core.Audits;
-using Fargo.Core.Barcodes;
 using Fargo.Core.Common;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
@@ -24,7 +23,6 @@ public enum MetadataCatalog
     ActorTypes = 4,
     ArticleTypes = 5,
     ArticleTrackingModes = 6,
-    BarcodeFormats = 7,
     ItemEventTypes = 8,
     SupplyOrderStatuses = 9,
     ErrorTypes = 10,
@@ -57,7 +55,6 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.ActorTypes] = Describe<ActorType>(),
             [MetadataCatalog.ArticleTypes] = Describe<ArticleType>(),
             [MetadataCatalog.ArticleTrackingModes] = Describe<ArticleTrackingMode>(),
-            [MetadataCatalog.BarcodeFormats] = Describe<BarcodeFormat>(),
             [MetadataCatalog.ItemEventTypes] = Describe<ItemEventType>(),
             [MetadataCatalog.SupplyOrderStatuses] = Describe<SupplyOrderStatus>(),
             [MetadataCatalog.ErrorTypes] = Describe<FargoErrorType>(),

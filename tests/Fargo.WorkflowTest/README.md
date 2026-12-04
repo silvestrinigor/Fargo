@@ -84,7 +84,7 @@ optional property populated and across every article type, reading each back and
 asserting the values round-trip. See `ArticlePropertiesScenario.cs`.
 
 19. **Fully-populated Default article**: name, description, shelf life, color,
-    mass, all three dimensions (X/Y/Z), a generated valid EAN-13 barcode, and the
+    mass, all three dimensions (X/Y/Z), a generated external id, and the
     entity tracking mode — every value asserted on read-back.
 20. **Typed articles**: a Variation (references its base article), a Pack
     (base article + quantity 12), a Kit (component + quantity), and a Container

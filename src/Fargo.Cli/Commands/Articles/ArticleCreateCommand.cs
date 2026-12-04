@@ -57,7 +57,7 @@ public sealed class ArticleCreateCommand : Command
               fargo article create --name "Blue Widget" \
                 --variation-from 11111111-1111-1111-1111-111111111111
               fargo article create --name "Widget" --unit-value-score 7
-              fargo article create --name "Widget" --barcode-ean13 1234567890128
+              fargo article create --name "Widget" --external-id 1234567890128
               fargo article create --name "Bulk sand" --tracking-mode event
             """)
     {
@@ -159,9 +159,9 @@ public sealed class ArticleCreateCommand : Command
             AllowMultipleArgumentsPerToken = true
         };
 
-        var barcodeEan13Option = new Option<string?>("--barcode-ean13")
+        var externalIdOption = new Option<string?>("--external-id")
         {
-            Description = "Optional EAN-13 barcode to assign to the article."
+            Description = "Optional identifier of the article in another system, such as a barcode. Must be unique among articles."
         };
 
         var trackingModeOption = new Option<string?>("--tracking-mode")
@@ -203,7 +203,7 @@ public sealed class ArticleCreateCommand : Command
         Add(containerMaxMassOption);
         Add(containerMaxAreaOption);
         Add(allowedArticleOption);
-        Add(barcodeEan13Option);
+        Add(externalIdOption);
         Add(trackingModeOption);
         Add(kitComponentOption);
         Add(partitionsOption);
@@ -226,7 +226,7 @@ public sealed class ArticleCreateCommand : Command
             var containerMaxMass = parseResult.GetValue(containerMaxMassOption);
             var containerMaxArea = parseResult.GetValue(containerMaxAreaOption);
             var allowedArticles = parseResult.GetValue(allowedArticleOption);
-            var barcodeEan13 = parseResult.GetValue(barcodeEan13Option);
+            var externalId = parseResult.GetValue(externalIdOption);
             var trackingModeRaw = parseResult.GetValue(trackingModeOption);
             var kitComponents = parseResult.GetValue(kitComponentOption);
             var partitions = parseResult.GetValue(partitionsOption);
@@ -345,9 +345,9 @@ public sealed class ArticleCreateCommand : Command
                     dto.Container = container;
                 }
 
-                if (!string.IsNullOrWhiteSpace(barcodeEan13))
+                if (!string.IsNullOrWhiteSpace(externalId))
                 {
-                    dto.Barcode = new ArticleBarcodeDto { Ean13 = barcodeEan13 };
+                    dto.ExternalId = externalId;
                 }
 
                 if (kitComponents is { Length: > 0 })

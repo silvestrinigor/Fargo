@@ -42,7 +42,11 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
 
     public Color? Color { get; set; }
 
-    public ArticleBarcode Barcode { get; private init; }
+    /// <summary>
+    /// The identifier of the article in another system, such as a barcode. Unique among articles;
+    /// <see langword="null"/> when not set.
+    /// </summary>
+    public ExternalId? ExternalId { get; set; }
 
     public ArticleDimension Dimension { get; private init; }
 
@@ -100,7 +104,6 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     {
         EntityType = EntityType.Article;
 
-        Barcode = new ArticleBarcode(this);
         Dimension = new ArticleDimension(this);
 
         // Every article must belong to the global partition.

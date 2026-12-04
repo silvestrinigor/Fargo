@@ -94,24 +94,25 @@
         }
       }
     },
-    "/v1/articles/{articleBarcode}": {
+    "/v1/articles/external-id/{articleExternalId}": {
       "get": {
         "tags": [
           "Articles"
         ],
-        "summary": "Gets a single article by barcode",
-        "description": "Retrieves a single article by barcode and barcode type using the {barcode}:{type} route value.",
-        "operationId": "GetArticleByBarcode",
+        "summary": "Gets a single article by external id",
+        "description": "Retrieves a single article by the identifier assigned to it by another system, such as a barcode.",
+        "operationId": "GetArticleByExternalId",
         "produces": [
           "application/json"
         ],
         "parameters": [
           {
             "in": "path",
-            "name": "articleBarcode",
+            "name": "articleExternalId",
             "required": true,
             "type": "string",
-            "pattern": ".+:(ean13)$"
+            "maxLength": 128,
+            "minLength": 1
           }
         ],
         "responses": {
@@ -243,7 +244,7 @@
           "Articles"
         ],
         "summary": "Creates a new article",
-        "description": "Creates a new article with optional partitions, barcodes, and active state. Returns the generated identifier.",
+        "description": "Creates a new article with optional partitions, external id, and active state. Returns the generated identifier.",
         "operationId": "CreateArticle",
         "consumes": [
           "application/json"
@@ -2942,30 +2943,6 @@
         }
       }
     },
-    "/v1/metadata/barcode-formats": {
-      "get": {
-        "tags": [
-          "Metadata"
-        ],
-        "summary": "Gets the barcode formats",
-        "description": "Gets the barcode formats as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
-        "operationId": "GetBarcodeFormats",
-        "produces": [
-          "application/json"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/CatalogEntryDto"
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/metadata/item-event-types": {
       "get": {
         "tags": [
@@ -4073,34 +4050,6 @@
         }
       }
     },
-    "ArticleBarcodeDto": {
-      "type": "object",
-      "properties": {
-        "ean13": {
-          "type": "string",
-          "maxLength": 13,
-          "minLength": 13,
-          "pattern": "^\\d{13}$"
-        }
-      }
-    },
-    "ArticleBarcodeUpdateDto": {
-      "type": "object",
-      "properties": {
-        "ean13": {
-          "type": "string",
-          "description": "New barcode; `null` leaves it unchanged.",
-          "maxLength": 13,
-          "minLength": 13,
-          "pattern": "^\\d{13}$"
-        },
-        "removeEan13": {
-          "type": "boolean",
-          "description": "Clears the barcode instead of changing it.",
-          "default": false
-        }
-      }
-    },
     "ArticleContainerAllowedArticleDto": {
       "type": "object",
       "required": [
@@ -4220,10 +4169,10 @@
           "x-nullable": true
         },
         "unitValueScore": {
+          "type": "integer",
           "description": "From 1 to 10, an abstract relative value of one unit. `null` when not valued.",
-          "format": "int32",
-          "pattern": "^-?(?:0|[1-9]\\d*)$",
-          "x-nullable": true
+          "maximum": 10,
+          "minimum": 1
         },
         "color": {
           "type": "string",
@@ -4254,12 +4203,10 @@
             }
           ]
         },
-        "barcode": {
-          "allOf": [
-            {
-              "x-nullable": true
-            }
-          ]
+        "externalId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
         },
         "trackingMode": {
           "$ref": "#/definitions/ArticleTrackingMode"
@@ -4417,7 +4364,7 @@
         "pack",
         "kitComponents",
         "container",
-        "barcodes",
+        "externalId",
         "partitions"
       ],
       "properties": {
@@ -4446,17 +4393,14 @@
           "x-nullable": true
         },
         "unitValueScore": {
+          "type": "integer",
           "description": "From 1 to 10, an abstract relative value of one unit. `null` when not valued.",
-          "format": "int32",
-          "pattern": "^-?(?:0|[1-9]\\d*)$",
           "x-nullable": true
         },
         "color": {
-          "allOf": [
-            {
-              "x-nullable": true
-            }
-          ]
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "x-nullable": true
         },
         "mass": {
           "allOf": [
@@ -4497,8 +4441,11 @@
             }
           ]
         },
-        "barcodes": {
-          "$ref": "#/definitions/ArticleBarcodeDto"
+        "externalId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "x-nullable": true
         },
         "partitions": {
           "type": "array",
@@ -4627,9 +4574,9 @@
           "default": false
         },
         "unitValueScore": {
-          "format": "int32",
-          "pattern": "^-?(?:0|[1-9]\\d*)$",
-          "x-nullable": true
+          "type": "integer",
+          "maximum": 10,
+          "minimum": 1
         },
         "removeUnitValueScore": {
           "type": "boolean",
@@ -4663,12 +4610,14 @@
             }
           ]
         },
-        "barcode": {
-          "allOf": [
-            {
-              "x-nullable": true
-            }
-          ]
+        "externalId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "removeExternalId": {
+          "type": "boolean",
+          "default": false
         }
       }
     },
@@ -4820,6 +4769,11 @@
     },
     "EventType": {
       "type": "integer"
+    },
+    "ExternalId": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1
     },
     "FirstName": {
       "type": "string",
@@ -6849,6 +6803,11 @@
       "maxLength": 4096,
       "minLength": 50
     },
+    "UnitValueScore": {
+      "type": "integer",
+      "maximum": 10,
+      "minimum": 1
+    },
     "UserAuthenticationCreateDto": {
       "type": "object",
       "properties": {
@@ -6972,18 +6931,16 @@
           "$ref": "#/definitions/Nameid"
         },
         "firstName": {
-          "allOf": [
-            {
-              "x-nullable": true
-            }
-          ]
+          "type": "string",
+          "maxLength": 50,
+          "minLength": 1,
+          "x-nullable": true
         },
         "lastName": {
-          "allOf": [
-            {
-              "x-nullable": true
-            }
-          ]
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "x-nullable": true
         },
         "description": {
           "$ref": "#/definitions/Description"

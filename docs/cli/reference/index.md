@@ -26,13 +26,13 @@ fargo
 │  ├─ list
 │  ├─ tree
 │  ├─ get
-│  ├─ get-by-barcode
+│  ├─ get-by-external-id
 │  ├─ inventory
 │  ├─ create
 │  ├─ update
-│  ├─ update-by-barcode
+│  ├─ update-by-external-id
 │  ├─ delete
-│  └─ delete-by-barcode
+│  └─ delete-by-external-id
 ├─ items          Manage items
 │  ├─ list
 │  ├─ get

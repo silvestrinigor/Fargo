@@ -20,7 +20,7 @@ REFERENCE_DIR="docs/cli/reference"
 CLI_GROUPS=(
     "config|Config|set-server get-server set-realtime-server get-realtime-server show"
     "identity|Identity|login logout change-password"
-    "article|Article|list tree get get-by-barcode inventory create update update-by-barcode set-active set-partitions events delete delete-by-barcode"
+    "article|Article|list tree get get-by-external-id inventory create update update-by-external-id set-active set-partitions events delete delete-by-external-id"
     "item|Item|list get create set-partitions move remove-from-container delete location moviments inventory usage container-events lost found"
     "partition|Partition|list tree get create update set-parent events delete"
     "user-group|User Group|list tree get create update set-active set-permissions set-partitions set-parent remove-parent events delete"
@@ -28,7 +28,7 @@ CLI_GROUPS=(
     "service-account|Service Account|list get create update set-active set-permissions set-partitions rotate-secret events delete"
     "audit|Audit|list get"
     "setting|Setting|list set"
-    "metadata|Metadata|entity-types audit-log-types action-types actor-types article-types article-tracking-modes article-event-types barcode-formats item-event-types supply-order-statuses audit-source-types user-event-types user-group-event-types service-account-event-types partition-event-types setting-keys event-types container-event-types capacity-bands error-types"
+    "metadata|Metadata|entity-types audit-log-types action-types actor-types article-types article-tracking-modes article-event-types item-event-types supply-order-statuses audit-source-types user-event-types user-group-event-types service-account-event-types partition-event-types setting-keys event-types container-event-types capacity-bands error-types"
     "realtime|Realtime|watch"
 )
 

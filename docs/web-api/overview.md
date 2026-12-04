@@ -80,7 +80,7 @@ List endpoints accept two optional query parameters:
   omitted, each resource keeps its natural default order.
 - `search` — case-insensitive text matched as a substring against the resource's
   natural text field(s): article/partition name and description, user and user
-  group nameid, and the article barcode for items. The total count reflects the
+  group nameid, and the article external id for items. The total count reflects the
   search filter.
 
 Example: `GET /v1/articles?search=bolt&sort=-name&page=1&limit=20`.

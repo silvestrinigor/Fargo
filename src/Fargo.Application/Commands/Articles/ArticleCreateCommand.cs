@@ -163,11 +163,11 @@ public sealed class ArticleCreateCommandHandler(
             command.Create.Dimension?.LengthZ ?? null
         );
 
-        if (command.Create.Barcode?.Ean13 is { } ean13)
+        if (command.Create.ExternalId is { } externalId)
         {
-            await articleService.ValidateEan13IsAvailableAsync(ean13, cancellationToken);
+            await articleService.ValidateExternalIdIsAvailableAsync(externalId, cancellationToken);
 
-            article.Barcode.Ean13 = ean13;
+            article.ExternalId = externalId;
         }
 
         if (command.Create.PartitionsToAdd is { Count: > 0 } partitionsToAdd)

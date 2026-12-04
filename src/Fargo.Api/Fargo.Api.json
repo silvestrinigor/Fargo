@@ -100,23 +100,24 @@
         }
       }
     },
-    "/v1/articles/{articleBarcode}": {
+    "/v1/articles/external-id/{articleExternalId}": {
       "get": {
         "tags": [
           "Articles"
         ],
-        "summary": "Gets a single article by barcode",
-        "description": "Retrieves a single article by barcode and barcode type using the {barcode}:{type} route value.",
-        "operationId": "GetArticleByBarcode",
+        "summary": "Gets a single article by external id",
+        "description": "Retrieves a single article by the identifier assigned to it by another system, such as a barcode.",
+        "operationId": "GetArticleByExternalId",
         "parameters": [
           {
-            "name": "articleBarcode",
+            "name": "articleExternalId",
             "in": "path",
             "required": true,
             "schema": {
-              "pattern": ".+:(ean13)$",
+              "maxLength": 128,
+              "minLength": 1,
               "type": "string",
-              "example": "7891234567895:ean13"
+              "example": "7891234567895"
             }
           }
         ],
@@ -271,7 +272,7 @@
           "Articles"
         ],
         "summary": "Creates a new article",
-        "description": "Creates a new article with optional partitions, barcodes, and active state. Returns the generated identifier.",
+        "description": "Creates a new article with optional partitions, external id, and active state. Returns the generated identifier.",
         "operationId": "CreateArticle",
         "requestBody": {
           "content": {
@@ -3246,31 +3247,6 @@
         }
       }
     },
-    "/v1/metadata/barcode-formats": {
-      "get": {
-        "tags": [
-          "Metadata"
-        ],
-        "summary": "Gets the barcode formats",
-        "description": "Gets the barcode formats as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
-        "operationId": "GetBarcodeFormats",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CatalogEntryDto"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/metadata/item-event-types": {
       "get": {
         "tags": [
@@ -4446,34 +4422,6 @@
           }
         }
       },
-      "ArticleBarcodeDto": {
-        "type": "object",
-        "properties": {
-          "ean13": {
-            "maxLength": 13,
-            "minLength": 13,
-            "pattern": "^\\d{13}$",
-            "type": "string"
-          }
-        }
-      },
-      "ArticleBarcodeUpdateDto": {
-        "type": "object",
-        "properties": {
-          "ean13": {
-            "maxLength": 13,
-            "minLength": 13,
-            "pattern": "^\\d{13}$",
-            "type": "string",
-            "description": "New barcode; `null` leaves it unchanged."
-          },
-          "removeEan13": {
-            "type": "boolean",
-            "description": "Clears the barcode instead of changing it.",
-            "default": false
-          }
-        }
-      },
       "ArticleContainerAllowedArticleDto": {
         "required": [
           "articleGuid"
@@ -4650,15 +4598,10 @@
               }
             ]
           },
-          "barcode": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ArticleBarcodeDto"
-              }
-            ]
+          "externalId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
           },
           "trackingMode": {
             "description": "Container articles are always entity-tracked regardless of this value.",
@@ -4818,7 +4761,7 @@
           "pack",
           "kitComponents",
           "container",
-          "barcodes",
+          "externalId",
           "partitions"
         ],
         "type": "object",
@@ -4857,13 +4800,10 @@
             "description": "From 1 to 10, an abstract relative value of one unit. `null` when not valued."
           },
           "color": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Color"
-              }
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": [
+              "null",
+              "string"
             ]
           },
           "mass": {
@@ -4922,8 +4862,13 @@
               }
             ]
           },
-          "barcodes": {
-            "$ref": "#/components/schemas/ArticleBarcodeDto"
+          "externalId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "partitions": {
             "type": "array",
@@ -5096,15 +5041,14 @@
               }
             ]
           },
-          "barcode": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ArticleBarcodeUpdateDto"
-              }
-            ]
+          "externalId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "removeExternalId": {
+            "type": "boolean",
+            "default": false
           }
         },
         "description": "`null` leaves a value unchanged. The `Remove*` flags clear the value and take\r\n        precedence over the matching new value."
@@ -5265,6 +5209,11 @@
       },
       "EventType": {
         "type": "integer"
+      },
+      "ExternalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
       },
       "FirstName": {
         "maxLength": 50,
@@ -7862,23 +7811,19 @@
             "$ref": "#/components/schemas/Nameid"
           },
           "firstName": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FirstName"
-              }
+            "maxLength": 50,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
             ]
           },
           "lastName": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/LastName"
-              }
+            "maxLength": 100,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
             ]
           },
           "description": {

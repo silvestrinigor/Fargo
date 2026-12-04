@@ -31,7 +31,7 @@ Tools are grouped by resource and named `fargo_<resource>_<action>`:
 
 | Resource | Tools | Access |
 | --- | --- | --- |
-| Articles | `fargo_articles_list`, `fargo_articles_get`, `fargo_articles_get_by_barcode`, `fargo_articles_create`, `fargo_articles_update`, `fargo_articles_set_active`, `fargo_articles_set_partitions`, `fargo_articles_delete`, `fargo_articles_get_inventory` | Read/write |
+| Articles | `fargo_articles_list`, `fargo_articles_get`, `fargo_articles_get_by_external_id`, `fargo_articles_create`, `fargo_articles_update`, `fargo_articles_set_active`, `fargo_articles_set_partitions`, `fargo_articles_delete`, `fargo_articles_get_inventory` | Read/write |
 | Items | `fargo_items_list`, `fargo_items_get`, `fargo_items_create`, `fargo_items_set_partitions`, `fargo_items_move`, `fargo_items_remove_from_container`, `fargo_items_delete`, `fargo_items_get_location`, `fargo_items_list_moviments`, `fargo_items_get_inventory`, `fargo_items_get_usage`, `fargo_items_mark_lost`, `fargo_items_mark_found` | Read/write |
 | Item events | `fargo_item_events_list`, `fargo_item_events_create`, `fargo_item_events_delete`, `fargo_item_events_move`, `fargo_item_events_lost`, `fargo_item_events_found` | Read/write |
 | Partitions | `fargo_partitions_list`, `fargo_partitions_get`, `fargo_partitions_create`, `fargo_partitions_update`, `fargo_partitions_set_parent`, `fargo_partitions_delete` | Read/write |
@@ -45,7 +45,7 @@ Tools are grouped by resource and named `fargo_<resource>_<action>`:
 
 The list tools for articles, items, partitions, users and user groups accept
 `search` and `sort` in addition to paging. Article update, delete and inventory
-are addressed by GUID; use `fargo_articles_get_by_barcode` to resolve a barcode
+are addressed by GUID; use `fargo_articles_get_by_external_id` to resolve an external id
 to a GUID first.
 
 Every list tool returns one page as an object with `items`, `totalCount`, `page`,

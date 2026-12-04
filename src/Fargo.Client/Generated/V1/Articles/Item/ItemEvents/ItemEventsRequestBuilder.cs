@@ -12,7 +12,7 @@ using System;
 namespace Fargo.Client.V1.Articles.Item.ItemEvents
 {
     /// <summary>
-    /// Builds and executes requests for operations under \v1\articles\{articleBarcode-id}\item-events
+    /// Builds and executes requests for operations under \v1\articles\{articleGuid}\item-events
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ItemEventsRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Fargo.Client.V1.Articles.Item.ItemEvents
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ItemEventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleBarcode%2Did}/item-events{?actorGuid*,eventType*,limit*,page*,periodEnd*,periodStart*,sort*}", pathParameters)
+        public ItemEventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleGuid}/item-events{?actorGuid*,eventType*,limit*,page*,periodEnd*,periodStart*,sort*}", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Fargo.Client.V1.Articles.Item.ItemEvents
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ItemEventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleBarcode%2Did}/item-events{?actorGuid*,eventType*,limit*,page*,periodEnd*,periodStart*,sort*}", rawUrl)
+        public ItemEventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleGuid}/item-events{?actorGuid*,eventType*,limit*,page*,periodEnd*,periodStart*,sort*}", rawUrl)
         {
         }
         /// <summary>
