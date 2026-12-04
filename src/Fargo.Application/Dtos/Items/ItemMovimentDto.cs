@@ -9,7 +9,7 @@ public sealed record ItemMovimentDto(
 
 public static class ItemMovimentDtoMapping
 {
-    public static ItemMovimentDto ToMovimentDto(this ItemEvent itemEvent)
+    public static ItemMovimentDto ToMovimentDto(this ArticleItemEvent itemEvent)
     {
         return new ItemMovimentDto(itemEvent.ToItemContainerGuid, itemEvent.OccurredAt);
     }

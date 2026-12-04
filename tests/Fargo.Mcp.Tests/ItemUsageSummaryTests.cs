@@ -45,11 +45,11 @@ public class ItemUsageSummaryTests
     }
 
     [Fact]
-    public void ToSummary_ShouldCarryTheBandsAndMassesOfAContainerEvent()
+    public void ToSummary_ShouldCarryTheBandsAndMassesOfAItemEvent()
     {
         var container = Guid.NewGuid();
 
-        var summary = new ContainerEventDto
+        var summary = new ItemEventDto
         {
             Guid = Guid.NewGuid(),
             ContainerGuid = container,

@@ -58,7 +58,7 @@ public interface IItemStockHistoryRepository
         DateTimeOffset cutoff,
         CancellationToken cancellationToken = default);
 
-    Task<ItemEventCompaction?> GetCompactionAsync(Guid articleGuid, CancellationToken cancellationToken = default);
+    Task<ArticleItemEventCompaction?> GetCompactionAsync(Guid articleGuid, CancellationToken cancellationToken = default);
 
-    void AddCompaction(ItemEventCompaction compaction);
+    void AddCompaction(ArticleItemEventCompaction compaction);
 }

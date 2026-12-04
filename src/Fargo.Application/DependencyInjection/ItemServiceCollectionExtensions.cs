@@ -20,15 +20,15 @@ public static class ItemServiceCollectionExtensions
         .AddFargoCommandHandler<ItemExpireBatchCommand, int, ItemExpireBatchCommandHandler>()
         .AddFargoCommandHandler<ItemRemoveFromContainerCommand, ItemRemoveFromContainerCommandHandler>()
         .AddFargoCommandHandler<ItemDeleteCommand, ItemDeleteCommandHandler>()
-        .AddFargoCommandHandler<ItemEventCreateCommand, Guid, ItemEventCreateCommandHandler>()
+        .AddFargoCommandHandler<ArticleItemEventCreateCommand, Guid, ArticleItemEventCreateCommandHandler>()
         .AddFargoQueryHandler<ItemSingleQuery, ItemDto?, ItemSingleQueryHandler>()
         .AddFargoQueryHandler<ItemsQuery, PagedResult<ItemDto>, ItemsQueryHandler>()
         .AddFargoQueryHandler<ItemLocationQuery, IReadOnlyCollection<ItemDto>, ItemLocationQueryHandler>()
         .AddFargoQueryHandler<ItemMovimentsQuery, IReadOnlyCollection<ItemMovimentDto>?, ItemMovimentsQueryHandler>()
-        .AddFargoQueryHandler<ItemEventsQuery, PagedResult<ItemEventDto>, ItemEventsQueryHandler>()
+        .AddFargoQueryHandler<ArticleItemEventsQuery, PagedResult<ArticleItemEventDto>, ArticleItemEventsQueryHandler>()
         .AddFargoQueryHandler<ItemContainerInventoryByGuidQuery, IReadOnlyCollection<ItemContainerInventoryDto>?, ItemContainerInventoryQueryHandler>()
         .AddFargoQueryHandler<ItemContainerUsageQuery, ItemContainerUsageDto?, ItemContainerUsageQueryHandler>()
-        .AddFargoQueryHandler<ContainerEventsQuery, PagedResult<ContainerEventDto>, ContainerEventsQueryHandler>()
+        .AddFargoQueryHandler<ItemEventsQuery, PagedResult<ItemEventDto>, ItemEventsQueryHandler>()
         .AddFargoCommandHandler<RecalculateContainerMetricsCommand, int, RecalculateContainerMetricsCommandHandler>()
         .AddFargoCommandHandler<ReconcileContainerMetricsCommand, int, ReconcileContainerMetricsCommandHandler>();
     }

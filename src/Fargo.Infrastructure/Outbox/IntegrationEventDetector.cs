@@ -91,10 +91,10 @@ internal static class IntegrationEventDetector
             IntegrationEntityTypes.Article, e.ArticleGuid, PartitionOwnerKind.Article, e.ArticleGuid,
             ChangedFields(e.ChangedFields)),
 
-        ItemEvent { ItemEventType: ItemEventType.OpeningBalance } => null,
+        ArticleItemEvent { ArticleItemEventType: ArticleItemEventType.OpeningBalance } => null,
 
-        ItemEvent e => Stored(
-            e, ItemEventTypeOf(e.ItemEventType),
+        ArticleItemEvent e => Stored(
+            e, ArticleItemEventTypeOf(e.ArticleItemEventType),
             e.ItemGuid is null ? IntegrationEntityTypes.Article : IntegrationEntityTypes.Item,
             e.ItemGuid ?? e.ArticleGuid,
             PartitionOwnerKind.Article, e.ArticleGuid,
@@ -120,8 +120,8 @@ internal static class IntegrationEventDetector
             IntegrationEntityTypes.Partition, e.PartitionGuid, PartitionOwnerKind.Partition, e.PartitionGuid,
             ChangedFields(e.ChangedFields)),
 
-        ContainerEvent e => Stored(
-            e, IntegrationEventTypes.For(IntegrationEntityTypes.Container, e.ContainerEventType),
+        ItemEvent e => Stored(
+            e, IntegrationEventTypes.For(IntegrationEntityTypes.Container, e.ItemEventType),
             IntegrationEntityTypes.Container, e.ContainerGuid, PartitionOwnerKind.Item, e.ContainerGuid,
             new JsonObject
             {
@@ -166,15 +166,15 @@ internal static class IntegrationEventDetector
     private static DetectedEvent Deleted(string entityType, Guid guid, PartitionOwnerKind ownerKind)
         => new(Guid.Empty, IntegrationEventTypes.Deleted(entityType), entityType, guid, ownerKind, guid, null, null, null);
 
-    private static string ItemEventTypeOf(ItemEventType type) => type switch
+    private static string ArticleItemEventTypeOf(ArticleItemEventType type) => type switch
     {
-        ItemEventType.Creation => IntegrationEventTypes.ItemCreated,
-        ItemEventType.Moviment => IntegrationEventTypes.ItemMoved,
-        ItemEventType.Deletion => IntegrationEventTypes.ItemDeleted,
+        ArticleItemEventType.Creation => IntegrationEventTypes.ItemCreated,
+        ArticleItemEventType.Moviment => IntegrationEventTypes.ItemMoved,
+        ArticleItemEventType.Deletion => IntegrationEventTypes.ItemDeleted,
         _ => IntegrationEventTypes.For(IntegrationEntityTypes.Item, type),
     };
 
-    private static JsonObject ItemData(ItemEvent e)
+    private static JsonObject ItemData(ArticleItemEvent e)
     {
         var data = new JsonObject
         {

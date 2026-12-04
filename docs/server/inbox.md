@@ -20,8 +20,8 @@ The first release handles stock that is tracked by events, and lost and found it
 | `ItemLost` | Marks an item as lost. | `itemGuid` |
 | `ItemFound` | Marks an item as found. | `itemGuid`, optional `parentItemContainerGuid` |
 
-The `ItemEvent*` messages are the same as `POST /v1/article-item-events`: they
-run `ItemEventCreateCommand`, and every optional field of that request exists here
+The `ArticleItemEvent*` messages are the same as `POST /v1/article-item-events`: they
+run `ArticleItemEventCreateCommand`, and every optional field of that request exists here
 too (`occurredAt`, `enforceMaxMass`, `enforceMaxVolume`). `quantity` is a plain
 number of units. `ItemLost` and `ItemFound` run `ItemSetLostCommand`, as
 `PUT /v1/items/{guid}/lost` does; see [Lost and found](../concepts/articles-and-items.md).
@@ -90,7 +90,7 @@ RabbitMQ delivers at least once, so the worker makes a repeat harmless:
 1. It records the `messageId` in the `inbox_messages` table first, with
    `INSERT ... ON CONFLICT DO NOTHING`. An id that is already `Processed` or `Failed`
    is acknowledged without running anything.
-2. For `ItemEvent*` messages the `messageId` is also the idempotency key of the
+2. For `ArticleItemEvent*` messages the `messageId` is also the idempotency key of the
    command, stored in the same transaction as the change. If the worker stops after
    the change committed and before the message was marked processed, the next
    delivery returns the stored result and records no second event.

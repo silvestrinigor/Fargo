@@ -29,7 +29,7 @@ internal static class EntityTypes
     public const int UserGroup = 3;
     public const int Partition = 4;
     public const int AuditLog = 5;
-    public const int ItemEvent = 6;
+    public const int ArticleItemEvent = 6;
 
     public static string Name(int? code) => code switch
     {
@@ -39,7 +39,7 @@ internal static class EntityTypes
         UserGroup => "UserGroup",
         Partition => "Partition",
         AuditLog => "AuditLog",
-        ItemEvent => "ItemEvent",
+        ArticleItemEvent => "ArticleItemEvent",
         null => "(none)",
         _ => $"EntityType({code})",
     };
@@ -54,7 +54,7 @@ internal static class AuditLogTypes
     public const int PartitionCreate = 301;
     public const int UserUpdate = 402;
     public const int UserDelete = 410;
-    public const int ItemEventCreate = 206;
+    public const int ArticleItemEventCreate = 206;
     public const int UserSetPermissions = 404;
 
     public static string Name(int? code) => code switch
@@ -62,7 +62,7 @@ internal static class AuditLogTypes
         PartitionCreate => "PartitionCreate",
         UserUpdate => "UserUpdate",
         UserDelete => "UserDelete",
-        ItemEventCreate => "ItemEventCreate",
+        ArticleItemEventCreate => "ArticleItemEventCreate",
         UserSetPermissions => "UserSetPermissions",
         null => "(none)",
         _ => $"AuditLogType({code})",

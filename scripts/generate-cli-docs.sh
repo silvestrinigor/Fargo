@@ -28,7 +28,7 @@ CLI_GROUPS=(
     "service-account|Service Account|list get create update set-active set-permissions set-partitions rotate-secret events delete"
     "audit|Audit|list get"
     "setting|Setting|list set"
-    "metadata|Metadata|entity-types audit-log-types action-types actor-types article-types article-tracking-modes article-event-types item-event-types supply-order-statuses audit-source-types user-event-types user-group-event-types service-account-event-types partition-event-types setting-keys event-types container-event-types capacity-bands error-types"
+    "metadata|Metadata|entity-types audit-log-types action-types actor-types article-types article-tracking-modes article-event-types article-item-event-types supply-order-statuses audit-source-types user-event-types user-group-event-types service-account-event-types partition-event-types setting-keys event-types item-event-types capacity-bands error-types"
     "realtime|Realtime|watch"
 )
 

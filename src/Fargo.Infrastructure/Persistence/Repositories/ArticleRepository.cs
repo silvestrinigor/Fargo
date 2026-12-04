@@ -375,7 +375,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
                 CASE WHEN EXISTS (SELECT 1 FROM items AS origin WHERE origin.guid = moviment.from_item_container_guid)
                      THEN moviment.quantity ELSE 0 END
             ), 0) AS value
-            FROM item_events AS moviment
+            FROM article_item_events AS moviment
             INNER JOIN events AS event
                 ON event.guid = moviment.guid
             WHERE moviment.article_guid = {articleGuid}
@@ -421,7 +421,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
                 ELSE 0
             END
         ), 0) AS value
-        FROM item_events AS moviment
+        FROM article_item_events AS moviment
         INNER JOIN events AS event
             ON event.guid = moviment.guid
         WHERE moviment.article_guid = {articleGuid}

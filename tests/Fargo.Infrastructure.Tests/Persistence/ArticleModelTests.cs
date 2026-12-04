@@ -44,9 +44,9 @@ public class ArticleModelTests
     }
 
     [Fact]
-    public void ItemEvents_AreDeletedWithTheirArticle()
+    public void ArticleItemEvents_AreDeletedWithTheirArticle()
     {
-        var foreignKey = RelationalModel().FindEntityType(typeof(ItemEvent))!
+        var foreignKey = RelationalModel().FindEntityType(typeof(ArticleItemEvent))!
             .GetForeignKeys()
             .Single(fk => fk.PrincipalEntityType.ClrType == typeof(Article));
 
@@ -63,7 +63,7 @@ public class ArticleModelTests
             model.FindEntityType(typeof(Event))!.GetForeignKeys(),
             fk => fk.Properties.Any(p => p.Name == nameof(Event.ActorGuid)));
         Assert.DoesNotContain(
-            model.FindEntityType(typeof(ItemEvent))!.GetForeignKeys(),
+            model.FindEntityType(typeof(ArticleItemEvent))!.GetForeignKeys(),
             fk => fk.Properties.Any(p => p.Name == nameof(Event.ActorGuid)));
     }
 

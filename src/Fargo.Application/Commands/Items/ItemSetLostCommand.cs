@@ -36,7 +36,7 @@ public sealed class ItemSetLostCommandHandler(
     ItemService itemService,
     ActorResolver actorService,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IArticleItemEventRepository itemEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemSetLostCommand>
@@ -66,7 +66,7 @@ public sealed class ItemSetLostCommandHandler(
 
             item.MarkLost();
 
-            itemEventRepository.Add(ItemEvent.NewItemLostEvent(item, previousParentGuid, timeProvider.GetUtcNow(), actor.Guid));
+            itemEventRepository.Add(ArticleItemEvent.NewItemLostEvent(item, previousParentGuid, timeProvider.GetUtcNow(), actor.Guid));
 
             return;
         }
@@ -85,7 +85,7 @@ public sealed class ItemSetLostCommandHandler(
 
         item.MarkFound(destination);
 
-        itemEventRepository.Add(ItemEvent.NewItemFoundEvent(item, timeProvider.GetUtcNow(), actor.Guid));
+        itemEventRepository.Add(ArticleItemEvent.NewItemFoundEvent(item, timeProvider.GetUtcNow(), actor.Guid));
     }
 
     // An explicit container must exist and be accessible. The container the item was lost from is only a default: when it

@@ -146,7 +146,7 @@ Commands:
                                 mass records none. The events belong to their container item and are
                                 deleted with it, so there is no deletion event.
                                 Results can be filtered by container, event type, actor, and time period.
-                                Requires the "read container events" permission; only events of container
+                                Requires the "read item events" permission; only events of container
                                 items you can access are returned.
   
                                 By default the list is paged interactively: a page of entries is shown
@@ -507,7 +507,7 @@ Description:
   mass records none. The events belong to their container item and are
   deleted with it, so there is no deletion event.
   Results can be filtered by container, event type, actor, and time period.
-  Requires the "read container events" permission; only events of container
+  Requires the "read item events" permission; only events of container
   items you can access are returned.
   
   By default the list is paged interactively: a page of entries is shown
@@ -526,13 +526,13 @@ Usage:
 
 Options:
   --container <container>  Only show events of this container item GUID.
-  --type <type>            Only show events of this type id (see 'fargo metadata container-event-types').
+  --type <type>            Only show events of this type id (see 'fargo metadata item-event-types').
   --actor <actor>          Only show events caused by this actor GUID. Capacity events are caused by the system actor.
   --from <from>            Only show events at or after this instant (ISO 8601 UTC).
   --to <to>                Only show events at or before this instant (ISO 8601 UTC).
   --page <page>            Page number to retrieve (starts at 1). Disables interactive paging.
   --limit <limit>          Maximum number of events per page. Disables interactive paging.
-  --sort <sort>            Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, containereventtype, containerguid. Default: occurredat.
+  --sort <sort>            Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, containerguid. Default: occurredat.
   --username <username>    Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>    Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help           Show help and usage information

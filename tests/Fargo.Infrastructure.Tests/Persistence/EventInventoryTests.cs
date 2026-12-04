@@ -46,10 +46,10 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
         context.Items.AddRange(a, b);
 
         // Creation of 100 in A, transfer of 40 to B, deletion of 10 from B.
-        context.ItemEvents.AddRange(
-            ItemEvent.NewCreationEvent(sand, a, Qty(100), Start, Actor),
-            ItemEvent.NewMovimentEvent(sand, a, b, Qty(40), Start.AddMinutes(1), Actor),
-            ItemEvent.NewDeletionEvent(sand, b, Qty(10), Start.AddMinutes(2), Actor));
+        context.ArticleItemEvents.AddRange(
+            ArticleItemEvent.NewCreationEvent(sand, a, Qty(100), Start, Actor),
+            ArticleItemEvent.NewMovimentEvent(sand, a, b, Qty(40), Start.AddMinutes(1), Actor),
+            ArticleItemEvent.NewDeletionEvent(sand, b, Qty(10), Start.AddMinutes(2), Actor));
 
         await context.SaveChangesAsync();
 
@@ -91,7 +91,7 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.Equal(60, total.TotalCount);
 
         // The events still name the deleted container.
-        Assert.Equal(2, await context.ItemEvents.CountAsync(
+        Assert.Equal(2, await context.ArticleItemEvents.CountAsync(
             e => e.ArticleGuid == sand.Guid && (e.FromItemContainerGuid == b.Guid || e.ToItemContainerGuid == b.Guid)));
     }
 }

@@ -15,7 +15,7 @@ public sealed record ItemRemoveFromContainerCommand(Guid ItemGuid) : ICommand;
 public sealed class ItemRemoveFromContainerCommandHandler(
     ActorResolver actorService,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IArticleItemEventRepository itemEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemRemoveFromContainerCommand>
@@ -41,6 +41,6 @@ public sealed class ItemRemoveFromContainerCommandHandler(
 
         item.RemoveFromContainers();
 
-        itemEventRepository.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid, timeProvider.GetUtcNow(), actor.Guid));
+        itemEventRepository.Add(ArticleItemEvent.NewItemMovedEvent(item, previousParentGuid, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

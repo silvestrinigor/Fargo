@@ -148,10 +148,10 @@ public class ContainerVolumePersistenceTests(PostgresFixture postgres) : IClassF
             var loadedFloor = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == floor.Guid);
             var loadedOther = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == other.Guid);
 
-            context.ItemEvents.AddRange(
-                ItemEvent.NewCreationEvent(loadedTiles, loadedFloor, Scalar.FromAmount(40), Instant, Actor),
-                ItemEvent.NewMovimentEvent(loadedTiles, loadedFloor, loadedOther, Scalar.FromAmount(8), Instant.AddMinutes(1), Actor),
-                ItemEvent.NewCreationEvent(loadedPlain, loadedFloor, Scalar.FromAmount(5), Instant, Actor));
+            context.ArticleItemEvents.AddRange(
+                ArticleItemEvent.NewCreationEvent(loadedTiles, loadedFloor, Scalar.FromAmount(40), Instant, Actor),
+                ArticleItemEvent.NewMovimentEvent(loadedTiles, loadedFloor, loadedOther, Scalar.FromAmount(8), Instant.AddMinutes(1), Actor),
+                ArticleItemEvent.NewCreationEvent(loadedPlain, loadedFloor, Scalar.FromAmount(5), Instant, Actor));
 
             await context.SaveChangesAsync();
         }

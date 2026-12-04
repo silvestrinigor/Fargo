@@ -83,7 +83,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var from = loaded.ParentItemContainerGuid;
 
         loaded.MarkLost();
-        context.ItemEvents.Add(ItemEvent.NewItemLostEvent(loaded, from, DateTimeOffset.UtcNow, Actor));
+        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemLostEvent(loaded, from, DateTimeOffset.UtcNow, Actor));
 
         await context.SaveChangesAsync();
     }
@@ -98,7 +98,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
             : null;
 
         loaded.MarkFound(destination);
-        context.ItemEvents.Add(ItemEvent.NewItemFoundEvent(loaded, DateTimeOffset.UtcNow, Actor));
+        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemFoundEvent(loaded, DateTimeOffset.UtcNow, Actor));
 
         await context.SaveChangesAsync();
     }
@@ -151,7 +151,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         Assert.Null(saved.ParentItemContainerGuid);
         Assert.Equal(box.Guid, saved.LostFromContainerGuid);
 
-        var lost = await context.ItemEvents.AsNoTracking().SingleAsync(e => e.ItemGuid == tool.Guid && e.ItemEventType == ItemEventType.Lost);
+        var lost = await context.ArticleItemEvents.AsNoTracking().SingleAsync(e => e.ItemGuid == tool.Guid && e.ArticleItemEventType == ArticleItemEventType.Lost);
         Assert.Equal(box.Guid, lost.FromItemContainerGuid);
         Assert.Null(lost.ToItemContainerGuid);
     }
@@ -275,10 +275,10 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
             var loadedSand = await context.Articles.SingleAsync(a => a.Guid == sand.Guid);
             var loadedBox = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == box.Guid);
 
-            context.ItemEvents.AddRange(
-                ItemEvent.NewCreationEvent(loadedSand, loadedBox, Scalar.FromAmount(10), Instant, Actor),
-                ItemEvent.NewLostEvent(loadedSand, loadedBox, Scalar.FromAmount(4), Instant.AddMinutes(1), Actor),
-                ItemEvent.NewFoundEvent(loadedSand, loadedBox, Scalar.FromAmount(1), Instant.AddMinutes(2), Actor));
+            context.ArticleItemEvents.AddRange(
+                ArticleItemEvent.NewCreationEvent(loadedSand, loadedBox, Scalar.FromAmount(10), Instant, Actor),
+                ArticleItemEvent.NewLostEvent(loadedSand, loadedBox, Scalar.FromAmount(4), Instant.AddMinutes(1), Actor),
+                ArticleItemEvent.NewFoundEvent(loadedSand, loadedBox, Scalar.FromAmount(1), Instant.AddMinutes(2), Actor));
 
             await context.SaveChangesAsync();
         }

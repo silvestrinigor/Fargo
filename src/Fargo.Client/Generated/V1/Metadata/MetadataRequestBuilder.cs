@@ -3,12 +3,12 @@
 using Fargo.Client.V1.Metadata.ActionTypes;
 using Fargo.Client.V1.Metadata.ActorTypes;
 using Fargo.Client.V1.Metadata.ArticleEventTypes;
+using Fargo.Client.V1.Metadata.ArticleItemEventTypes;
 using Fargo.Client.V1.Metadata.ArticleTrackingModes;
 using Fargo.Client.V1.Metadata.ArticleTypes;
 using Fargo.Client.V1.Metadata.AuditLogTypes;
 using Fargo.Client.V1.Metadata.AuditSourceTypes;
 using Fargo.Client.V1.Metadata.CapacityBands;
-using Fargo.Client.V1.Metadata.ContainerEventTypes;
 using Fargo.Client.V1.Metadata.EntityTypes;
 using Fargo.Client.V1.Metadata.ErrorTypes;
 using Fargo.Client.V1.Metadata.EventTypes;
@@ -51,6 +51,11 @@ namespace Fargo.Client.V1.Metadata
         {
             get => new global::Fargo.Client.V1.Metadata.ArticleEventTypes.ArticleEventTypesRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The articleItemEventTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.ArticleItemEventTypes.ArticleItemEventTypesRequestBuilder ArticleItemEventTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.ArticleItemEventTypes.ArticleItemEventTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The articleTrackingModes property</summary>
         public global::Fargo.Client.V1.Metadata.ArticleTrackingModes.ArticleTrackingModesRequestBuilder ArticleTrackingModes
         {
@@ -75,11 +80,6 @@ namespace Fargo.Client.V1.Metadata
         public global::Fargo.Client.V1.Metadata.CapacityBands.CapacityBandsRequestBuilder CapacityBands
         {
             get => new global::Fargo.Client.V1.Metadata.CapacityBands.CapacityBandsRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The containerEventTypes property</summary>
-        public global::Fargo.Client.V1.Metadata.ContainerEventTypes.ContainerEventTypesRequestBuilder ContainerEventTypes
-        {
-            get => new global::Fargo.Client.V1.Metadata.ContainerEventTypes.ContainerEventTypesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The entityTypes property</summary>
         public global::Fargo.Client.V1.Metadata.EntityTypes.EntityTypesRequestBuilder EntityTypes

@@ -58,7 +58,7 @@ public sealed class WorkflowRunner
         Log.Info($"Identity scenario: {(_options.RunIdentityScenarios ? "enabled" : "disabled")}");
         Log.Info($"Inventory scenario: {(_options.RunInventoryScenarios ? "enabled" : "disabled")}");
         Log.Info($"Article props scenario: {(_options.RunArticlePropertyScenarios ? "enabled" : "disabled")}");
-        Log.Info($"Item events scenario: {(_options.RunItemEventScenarios ? "enabled" : "disabled")}");
+        Log.Info($"Item events scenario: {(_options.RunArticleItemEventScenarios ? "enabled" : "disabled")}");
         Log.Info($"Large-tree scenario: {(_options.RunLargeTreeScenario ? "enabled" : "disabled")}");
         Log.Info($"Run tag          : {_runTag}");
 
@@ -102,9 +102,9 @@ public sealed class WorkflowRunner
         }
 
         // --- Event-tracked item-events scenario ---
-        if (_options.RunItemEventScenarios)
+        if (_options.RunArticleItemEventScenarios)
         {
-            var itemEvents = new ItemEventScenario(_client, _runTag, check);
+            var itemEvents = new ArticleItemEventScenario(_client, _runTag, check);
             await itemEvents.RunAsync(cancellationToken);
         }
 

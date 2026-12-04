@@ -22,7 +22,7 @@ public sealed class ItemCreateCommandHandler(
     ItemService itemService,
     ActorResolver actorService,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IArticleItemEventRepository itemEventRepository,
     IArticleRepository articleRepository,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor,
@@ -114,7 +114,7 @@ public sealed class ItemCreateCommandHandler(
         }
 
         itemRepository.Add(item);
-        itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item, now, actor.Guid));
+        itemEventRepository.Add(ArticleItemEvent.NewItemCreatedEvent(item, now, actor.Guid));
 
         return item.Guid;
     }

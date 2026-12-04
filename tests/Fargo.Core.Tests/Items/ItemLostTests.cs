@@ -157,17 +157,17 @@ public class ItemLostTests
         var tool = ToolIn(box);
         tool.MarkLost();
 
-        var lost = ItemEvent.NewItemLostEvent(tool, box.Guid, Instant, Who);
+        var lost = ArticleItemEvent.NewItemLostEvent(tool, box.Guid, Instant, Who);
 
-        Assert.Equal(ItemEventType.Lost, lost.ItemEventType);
+        Assert.Equal(ArticleItemEventType.Lost, lost.ArticleItemEventType);
         Assert.Equal(tool.Guid, lost.ItemGuid);
         Assert.Equal(box.Guid, lost.FromItemContainerGuid);
         Assert.Null(lost.ToItemContainerGuid);
 
         tool.MarkFound(box);
-        var found = ItemEvent.NewItemFoundEvent(tool, Instant, Who);
+        var found = ArticleItemEvent.NewItemFoundEvent(tool, Instant, Who);
 
-        Assert.Equal(ItemEventType.Found, found.ItemEventType);
+        Assert.Equal(ArticleItemEventType.Found, found.ArticleItemEventType);
         Assert.Null(found.FromItemContainerGuid);
         Assert.Equal(box.Guid, found.ToItemContainerGuid);
     }
@@ -178,8 +178,8 @@ public class ItemLostTests
         var sand = Article.NewArticle(new Name("Sand"), ArticleTrackingMode.Event);
         var box = Box();
 
-        var lost = ItemEvent.NewLostEvent(sand, box, Scalar.FromAmount(3), Instant, Who);
-        var found = ItemEvent.NewFoundEvent(sand, box, Scalar.FromAmount(2), Instant, Who);
+        var lost = ArticleItemEvent.NewLostEvent(sand, box, Scalar.FromAmount(3), Instant, Who);
+        var found = ArticleItemEvent.NewFoundEvent(sand, box, Scalar.FromAmount(2), Instant, Who);
 
         Assert.Null(lost.ItemGuid);
         Assert.Equal(box.Guid, lost.FromItemContainerGuid);
@@ -197,13 +197,13 @@ public class ItemLostTests
         var lostBox = Box();
         lostBox.MarkLost();
 
-        Assert.Throws<FargoCoreException>(() => ItemEvent.NewCreationEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who));
-        Assert.Throws<FargoCoreException>(() => ItemEvent.NewFoundEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who));
-        Assert.Throws<FargoCoreException>(() => ItemEvent.NewMovimentEvent(sand, healthy, lostBox, Scalar.FromAmount(1), Instant, Who));
+        Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewCreationEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who));
+        Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewFoundEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who));
+        Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewMovimentEvent(sand, healthy, lostBox, Scalar.FromAmount(1), Instant, Who));
 
         // Stock can still leave it.
-        ItemEvent.NewLostEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who);
-        ItemEvent.NewDeletionEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who);
-        ItemEvent.NewMovimentEvent(sand, lostBox, healthy, Scalar.FromAmount(1), Instant, Who);
+        ArticleItemEvent.NewLostEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who);
+        ArticleItemEvent.NewDeletionEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who);
+        ArticleItemEvent.NewMovimentEvent(sand, lostBox, healthy, Scalar.FromAmount(1), Instant, Who);
     }
 }

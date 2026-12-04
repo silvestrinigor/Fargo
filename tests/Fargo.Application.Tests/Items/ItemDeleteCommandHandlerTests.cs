@@ -17,7 +17,7 @@ public class ItemDeleteCommandHandlerTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly TestCurrentActor currentActor = new();
 
@@ -43,9 +43,9 @@ public class ItemDeleteCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemDeleteCommand(item.Guid));
 
         itemRepository.Received(1).Remove(item);
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == item.Guid
-                 && e.ItemEventType == ItemEventType.Deletion
+                 && e.ArticleItemEventType == ArticleItemEventType.Deletion
                  && e.ToItemContainerGuid == null));
     }
 
@@ -62,12 +62,12 @@ public class ItemDeleteCommandHandlerTests
 
         await CreateHandler().HandleAsync(new ItemDeleteCommand(container.Guid));
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == inner.ItemGuid
                  && e.ArticleGuid == inner.ArticleGuid
-                 && e.ItemEventType == ItemEventType.Deletion
+                 && e.ArticleItemEventType == ArticleItemEventType.Deletion
                  && e.FromItemContainerGuid == container.Guid));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e!.ItemGuid == container.Guid));
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e!.ItemGuid == container.Guid));
     }
 
     [Fact]

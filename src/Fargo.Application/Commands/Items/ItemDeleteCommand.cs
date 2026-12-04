@@ -14,7 +14,7 @@ public sealed record ItemDeleteCommand(
 public sealed class ItemDeleteCommandHandler(
     ActorResolver actorService,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IArticleItemEventRepository itemEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemDeleteCommand>
@@ -40,10 +40,10 @@ public sealed class ItemDeleteCommandHandler(
 
         foreach (var containedItem in containedItems)
         {
-            itemEventRepository.Add(ItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, containedItem.ParentItemGuid, now, actor.Guid));
+            itemEventRepository.Add(ArticleItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, containedItem.ParentItemGuid, now, actor.Guid));
         }
 
-        itemEventRepository.Add(ItemEvent.NewItemDeletedEvent(item, now, actor.Guid));
+        itemEventRepository.Add(ArticleItemEvent.NewItemDeletedEvent(item, now, actor.Guid));
 
         itemRepository.Remove(item);
     }

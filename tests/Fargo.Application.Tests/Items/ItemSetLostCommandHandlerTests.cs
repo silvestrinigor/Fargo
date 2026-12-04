@@ -19,7 +19,7 @@ public class ItemSetLostCommandHandlerTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
     private readonly TestCurrentActor currentActor = new();
     private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
@@ -86,9 +86,9 @@ public class ItemSetLostCommandHandlerTests
 
         Assert.Equal(ItemStatus.Lost, tool.Status);
         Assert.Null(tool.ParentItemContainerGuid);
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
             e.ItemGuid == tool.Guid
-            && e.ItemEventType == ItemEventType.Lost
+            && e.ArticleItemEventType == ArticleItemEventType.Lost
             && e.FromItemContainerGuid == box.Guid
             && e.ToItemContainerGuid == null
             && e.ActorGuid == currentActor.Guid
@@ -131,9 +131,9 @@ public class ItemSetLostCommandHandlerTests
 
         Assert.Equal(ItemStatus.Active, tool.Status);
         Assert.Equal(box.Guid, tool.ParentItemContainerGuid);
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
             e.ItemGuid == tool.Guid
-            && e.ItemEventType == ItemEventType.Found
+            && e.ArticleItemEventType == ArticleItemEventType.Found
             && e.FromItemContainerGuid == null
             && e.ToItemContainerGuid == box.Guid));
     }
@@ -160,7 +160,7 @@ public class ItemSetLostCommandHandlerTests
 
         Assert.Equal(ItemStatus.Active, tool.Status);
         Assert.Null(tool.ParentItemContainerGuid);
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ItemEventType == ItemEventType.Found && e.ToItemContainerGuid == null));
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e.ArticleItemEventType == ArticleItemEventType.Found && e.ToItemContainerGuid == null));
     }
 
     [Fact]

@@ -34,7 +34,7 @@ namespace Fargo.Client.V1.Metadata.ItemEventTypes
         {
         }
         /// <summary>
-        /// Gets the item event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.
+        /// Gets the container event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.
         /// </summary>
         /// <returns>A List&lt;global::Fargo.Client.Models.CatalogEntryDto&gt;</returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -53,7 +53,7 @@ namespace Fargo.Client.V1.Metadata.ItemEventTypes
             return collectionResult?.AsList();
         }
         /// <summary>
-        /// Gets the item event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.
+        /// Gets the container event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

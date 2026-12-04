@@ -62,7 +62,7 @@ public class ContainerMassPersistenceTests(PostgresFixture postgres) : IClassFix
 
             context.Articles.Add(sand);
             context.Items.AddRange(shelf, crate, anvil, mystery);
-            context.ItemEvents.Add(ItemEvent.NewCreationEvent(sand, crate, Scalar.FromAmount(3), Instant, Actor));
+            context.ArticleItemEvents.Add(ArticleItemEvent.NewCreationEvent(sand, crate, Scalar.FromAmount(3), Instant, Actor));
             await context.SaveChangesAsync();
         }
 

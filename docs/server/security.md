@@ -96,7 +96,7 @@ reference any cache.
 Permissions are values of [`ActionType`](xref:Fargo.Core.Entities.Actors.ActionType) — a
 create / delete / edit permission per resource plus a few specific actions such
 as `ChangeAnotherUserPassword`, `ChangeUserGroupMembers`, `ReadAuditLogs`,
-`ReadItemEvents`, and the service-account actions (`CreateServiceAccount`, `ReadServiceAccount`, `EditServiceAccount`, `DeleteServiceAccount`).
+`ReadArticleItemEvents`, and the service-account actions (`CreateServiceAccount`, `ReadServiceAccount`, `EditServiceAccount`, `DeleteServiceAccount`).
 
 Some operations are separate from editing, each with its own permission, so a
 role can edit profiles without managing privileges. Holding an `Edit*`

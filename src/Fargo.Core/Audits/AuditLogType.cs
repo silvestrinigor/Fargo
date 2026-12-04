@@ -28,7 +28,7 @@ public enum AuditLogType
     ItemSetLocation = 203,
     ItemRemoveFromContainer = 204,
     ItemDelete = 205,
-    ItemEventCreate = 206,
+    ArticleItemEventCreate = 206,
     ItemSetLost = 207,
 
     // Partitions

@@ -77,7 +77,7 @@ internal sealed class LargeTreeScenario(
         await CreateUserGroupsAsync(cancellationToken);
         await CreateUsersAsync(cancellationToken);
         await CreateArticlesAndItemsAsync(cancellationToken);
-        await RecordItemEventsAsync(cancellationToken);
+        await RecordArticleItemEventsAsync(cancellationToken);
         await VerifyAccessBoundariesAsync(cancellationToken);
         await RunConcurrencyTestsAsync(cancellationToken);
         await VerifyDeletionsAsync(cancellationToken);
@@ -174,8 +174,8 @@ internal sealed class LargeTreeScenario(
             [ActionTypes.ReadArticle, ActionTypes.ReadItem, ActionTypes.CreateArticle, ActionTypes.EditArticle, ActionTypes.CreateItem, ActionTypes.EditItem],
             [ActionTypes.ReadItem, ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.DeleteItem],
             [ActionTypes.ReadArticle, ActionTypes.CreateArticle, ActionTypes.DeleteArticle],
-            [ActionTypes.ReadAuditLogs, ActionTypes.ReadItemEvents],
-            [ActionTypes.ReadItem, ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.ReadItemEvents],
+            [ActionTypes.ReadAuditLogs, ActionTypes.ReadArticleItemEvents],
+            [ActionTypes.ReadItem, ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.ReadArticleItemEvents],
         ];
 
         // Scope each group to a leaf-ish partition so access tests have real reach.
@@ -430,7 +430,7 @@ internal sealed class LargeTreeScenario(
     // 5. Item events & moviments
     // -------------------------------------------------------------------------
 
-    private async Task RecordItemEventsAsync(CancellationToken cancellationToken)
+    private async Task RecordArticleItemEventsAsync(CancellationToken cancellationToken)
     {
         Log.Step("Item events/moviments: relocating entity items and recording event-tracked movements");
 
@@ -488,20 +488,20 @@ internal sealed class LargeTreeScenario(
         var cB = await CreateContainerItemAsync(eventArticle.PartitionGuid, "evt-B", cancellationToken);
 
         // Creation of 100 in A, transfer 40 A->B, deletion of 10 from B. Event-tracked stock always lives in a container.
-        await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
+        await PostEventAsync(eventArticle.Guid, new ArticleItemEventCreateDto
         {
             EventType = EventCreation,
             Quantity = new Scalar { Double = 100 },
             ItemContainerGuid = cA,
         }, cancellationToken);
-        await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
+        await PostEventAsync(eventArticle.Guid, new ArticleItemEventCreateDto
         {
             EventType = EventMoviment,
             Quantity = new Scalar { Double = 40 },
             FromItemContainerGuid = cA,
             ToItemContainerGuid = cB,
         }, cancellationToken);
-        await PostEventAsync(eventArticle.Guid, new ItemEventCreateDto
+        await PostEventAsync(eventArticle.Guid, new ArticleItemEventCreateDto
         {
             EventType = EventDeletion,
             Quantity = new Scalar { Double = 10 },
@@ -871,10 +871,10 @@ internal sealed class LargeTreeScenario(
             _check.Equal(entryGuid, single?.Guid, "a single audit entry is retrievable by GUID");
         }
 
-        // 9g. Item-event recording leaves an ItemEventCreate audit trail.
+        // 9g. Item-event recording leaves an ArticleItemEventCreate audit trail.
         var itemEventEntries = windowLogs?.Items?
-            .Count(l => l.AuditLogType == AuditLogTypes.ItemEventCreate) ?? 0;
-        Log.Info($"ItemEvent audit entries: {itemEventEntries}");
+            .Count(l => l.AuditLogType == AuditLogTypes.ArticleItemEventCreate) ?? 0;
+        Log.Info($"ArticleItemEvent audit entries: {itemEventEntries}");
 
         // 9h. Replaying an item creation with the same Idempotency-Key returns the first result.
         var idempotencyPartition = _partitions.First(p => p.Level >= 1 || p.ParentGuid is null).Guid;
@@ -921,7 +921,7 @@ internal sealed class LargeTreeScenario(
             ?? throw new InvalidOperationException($"Failed to create '{baseName}' container item.");
     }
 
-    private async Task PostEventAsync(Guid articleGuid, ItemEventCreateDto dto, CancellationToken cancellationToken)
+    private async Task PostEventAsync(Guid articleGuid, ArticleItemEventCreateDto dto, CancellationToken cancellationToken)
     {
         dto.ArticleGuid = articleGuid;
         var guid = await _admin.V1.ArticleItemEvents.PostAsync(dto, cancellationToken: cancellationToken);

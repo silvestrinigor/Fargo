@@ -43,10 +43,10 @@ Commands:
   
                                Examples:
                                  fargo metadata article-tracking-modes
-  item-event-types             List the item event types.
+  article-item-event-types             List the item event types.
   
                                Examples:
-                                 fargo metadata item-event-types
+                                 fargo metadata article-item-event-types
   supply-order-statuses        List the supply order statuses.
   
                                Examples:
@@ -83,10 +83,10 @@ Commands:
   
                                Examples:
                                  fargo metadata event-types
-  container-event-types        List the container event types.
+  item-event-types        List the container event types.
   
                                Examples:
-                                 fargo metadata container-event-types
+                                 fargo metadata item-event-types
   capacity-bands               List the capacity bands of a container.
   
                                Examples:
@@ -245,17 +245,17 @@ Options:
 
 ```
 
-## `fargo metadata item-event-types`
+## `fargo metadata article-item-event-types`
 
 ```text
 Description:
   List the item event types.
   
   Examples:
-    fargo metadata item-event-types
+    fargo metadata article-item-event-types
 
 Usage:
-  fargo metadata item-event-types [options]
+  fargo metadata article-item-event-types [options]
 
 Options:
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
@@ -434,17 +434,17 @@ Options:
 
 ```
 
-## `fargo metadata container-event-types`
+## `fargo metadata item-event-types`
 
 ```text
 Description:
   List the container event types.
   
   Examples:
-    fargo metadata container-event-types
+    fargo metadata item-event-types
 
 Usage:
-  fargo metadata container-event-types [options]
+  fargo metadata item-event-types [options]
 
 Options:
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.

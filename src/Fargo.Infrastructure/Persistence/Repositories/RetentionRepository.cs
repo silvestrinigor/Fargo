@@ -77,7 +77,7 @@ public sealed class RetentionRepository(FargoDbContext context) : IRetentionRepo
             (
                 SELECT event.guid
                 FROM events AS event
-                INNER JOIN item_events AS moviment
+                INNER JOIN article_item_events AS moviment
                     ON moviment.guid = event.guid
                 WHERE event.event_type = {(int)EventType.Item}
                   AND moviment.item_guid IS NOT NULL

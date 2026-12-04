@@ -8,14 +8,19 @@ namespace Fargo.Cli.Commands.Items;
 public sealed class ListItemEventsCommand : Command
 {
     public ListItemEventsCommand(FargoApiClient client)
-        : base("list", """
-            List item events as a table.
+        : base("container-events", """
+            List container events as a table.
 
-            Item events record stock changes for event-tracked articles - for
-            example a movement of a quantity between containers. Results can be
-            filtered by article, event type, actor, and time period. Requires the
-            "read item events" permission; only events whose article you can
-            access are returned.
+            Container events are the history of what happened to container items. A
+            capacity event is recorded when the mass inside a container, nested
+            containers included, moves it into another capacity band against its
+            maximum mass: none (below 50%), half (50%), high (80%), critical (90%),
+            reached (100%) or exceeded (above 100%). A container without a maximum
+            mass records none. The events belong to their container item and are
+            deleted with it, so there is no deletion event.
+            Results can be filtered by container, event type, actor, and time period.
+            Requires the "read item events" permission; only events of container
+            items you can access are returned.
 
             By default the list is paged interactively: a page of entries is shown
             and you can press 'n' for the next page, 'p' for the previous page, or
@@ -23,27 +28,25 @@ public sealed class ListItemEventsCommand : Command
             switches to a single, non-interactive fetch of exactly that page.
 
             Examples:
-              fargo item event list
-              fargo item event list --article 11111111-1111-1111-1111-111111111111
-              fargo item event list --actor 22222222-2222-2222-2222-222222222222
-              fargo item event list --from 2026-01-01T00:00:00Z --to 2026-02-01T00:00:00Z
-              fargo item event list --sort -occurredat
-              fargo item event list --page 1 --limit 50
+              fargo item container-events
+              fargo item container-events --container 22222222-2222-2222-2222-222222222222
+              fargo item container-events --type 1 --from 2026-03-01T00:00:00Z
+              fargo item container-events --sort -occurredat --limit 20
             """)
     {
-        var articleOption = new Option<Guid?>("--article")
+        var containerOption = new Option<Guid?>("--container")
         {
-            Description = "Only show events for this event-tracked article GUID."
-        };
-
-        var actorOption = new Option<Guid?>("--actor")
-        {
-            Description = "Only show events caused by this actor GUID. Events keep the actor GUID after the actor is deleted."
+            Description = "Only show events of this container item GUID."
         };
 
         var typeOption = new Option<int?>("--type")
         {
-            Description = "Only show events of this type (1 = moviment, 2 = creation, 3 = deletion)."
+            Description = "Only show events of this type id (see 'fargo metadata item-event-types')."
+        };
+
+        var actorOption = new Option<Guid?>("--actor")
+        {
+            Description = "Only show events caused by this actor GUID. Capacity events are caused by the system actor."
         };
 
         var fromOption = new Option<DateTimeOffset?>("--from")
@@ -68,10 +71,10 @@ public sealed class ListItemEventsCommand : Command
 
         var sortOption = new Option<string?>("--sort")
         {
-            Description = "Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, articleguid. Default: occurredat."
+            Description = "Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, containerguid. Default: occurredat."
         };
 
-        Add(articleOption);
+        Add(containerOption);
         Add(typeOption);
         Add(actorOption);
         Add(fromOption);
@@ -82,7 +85,7 @@ public sealed class ListItemEventsCommand : Command
 
         SetAction(async (parseResult, cancellationToken) =>
         {
-            var article = parseResult.GetValue(articleOption);
+            var container = parseResult.GetValue(containerOption);
             var type = parseResult.GetValue(typeOption);
             var actor = parseResult.GetValue(actorOption);
             var from = parseResult.GetValue(fromOption);
@@ -96,7 +99,7 @@ public sealed class ListItemEventsCommand : Command
                 limit,
                 fetch: async (p, l) =>
                 {
-                    var result = await client.V1.ArticleItemEvents.GetAsync(request =>
+                    var result = await client.V1.ItemEvents.GetAsync(request =>
                     {
                         request.QueryParameters.Page = p;
                         request.QueryParameters.Limit = l;
@@ -106,19 +109,19 @@ public sealed class ListItemEventsCommand : Command
                             request.QueryParameters.Sort = sort;
                         }
 
-                        if (article.HasValue)
+                        if (container.HasValue)
                         {
-                            request.QueryParameters.ArticleGuid = article.Value;
-                        }
-
-                        if (actor.HasValue)
-                        {
-                            request.QueryParameters.ActorGuid = actor.Value;
+                            request.QueryParameters.ContainerGuid = container.Value;
                         }
 
                         if (type.HasValue)
                         {
                             request.QueryParameters.EventType = type.Value;
+                        }
+
+                        if (actor.HasValue)
+                        {
+                            request.QueryParameters.ActorGuid = actor.Value;
                         }
 
                         if (from.HasValue)
@@ -154,18 +157,14 @@ public sealed class ListItemEventsCommand : Command
     {
         new TableWriter<ItemEventDto>()
             .Column("GUID", e => e.Guid?.ToString())
-            .Column("ARTICLE", e => e.ArticleGuid?.ToString())
-            .Column("ACTOR", e => e.ActorGuid?.ToString())
+            .Column("CONTAINER", e => e.ContainerGuid?.ToString())
             .Column("TYPE", e => EnumFormatting.Format<ItemEventType>(e.EventType))
-            .Column("ITEM", e => e.ItemGuid?.ToString())
-            .Column("QUANTITY", e => e.Quantity?.Double?.ToString())
-            .Column("FROM", e => e.FromItemContainerGuid?.ToString())
-            .Column("TO", e => e.ToItemContainerGuid?.ToString())
+            .Column("FROM", e => EnumFormatting.Format<CapacityBand>(e.PreviousBand))
+            .Column("TO", e => EnumFormatting.Format<CapacityBand>(e.NewBand))
+            .Column("USED", e => ItemUsageCommand.FormatMass(e.UsedMass))
+            .Column("MAX", e => ItemUsageCommand.FormatMass(e.MaxMass))
             .Column("OCCURRED AT", e => e.OccurredAt?.ToString("u"))
-            .Column("COMPACTED", e => e.Compaction is { } c
-                ? $"{c.CompactedEventCount} events before {c.CompactedThrough:u}"
-                : null)
-            .EmptyMessage("No item events found.")
+            .EmptyMessage("No container events found.")
             .Write(items);
     }
 }

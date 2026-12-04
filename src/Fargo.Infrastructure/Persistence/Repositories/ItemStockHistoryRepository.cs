@@ -29,7 +29,7 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
     }
 
     public Task<DateTimeOffset?> GetHorizonAsync(Guid articleGuid, CancellationToken cancellationToken = default)
-        => context.ItemEventCompactions
+        => context.ArticleItemEventCompactions
             .AsNoTracking()
             .Where(c => c.ArticleGuid == articleGuid)
             .Select(c => (DateTimeOffset?)c.CompactedThrough)
@@ -39,7 +39,7 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
         IReadOnlyCollection<Guid>? articleGuids,
         CancellationToken cancellationToken = default)
     {
-        var query = context.ItemEventCompactions.AsNoTracking();
+        var query = context.ArticleItemEventCompactions.AsNoTracking();
 
         if (articleGuids is { Count: > 0 })
         {
@@ -55,11 +55,11 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
     {
         FormattableString query = $"""
         SELECT DISTINCT moviment.article_guid AS value
-        FROM item_events AS moviment
+        FROM article_item_events AS moviment
         INNER JOIN events AS event
             ON event.guid = moviment.guid
         WHERE moviment.item_guid IS NULL
-          AND moviment.item_event_type <> {(short)ItemEventType.OpeningBalance}
+          AND moviment.article_item_event_type <> {(short)ArticleItemEventType.OpeningBalance}
           AND event.occurred_at < {cutoff}
         """;
 
@@ -72,7 +72,7 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
         CancellationToken cancellationToken = default)
     {
         // One statement: the DELETE returns the rows it removed and the SELECT sums exactly those, so an event inserted
-        // concurrently is either deleted and counted, or neither. Deleting the events rows cascades to item_events.
+        // concurrently is either deleted and counted, or neither. Deleting the events rows cascades to article_item_events.
         //
         // Every type counts the same way as in the inventory queries: quantity into a container is plus, quantity out
         // of it is minus. Earlier opening balances are deleted and summed too, so they fold into the new ones, but they
@@ -84,13 +84,13 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
         WITH deleted AS
         (
             DELETE FROM events AS event
-            USING item_events AS moviment
+            USING article_item_events AS moviment
             WHERE moviment.guid = event.guid
               AND moviment.article_guid = {articleGuid}
               AND moviment.item_guid IS NULL
               AND event.occurred_at < {cutoff}
             RETURNING
-                moviment.item_event_type AS item_event_type,
+                moviment.article_item_event_type AS article_item_event_type,
                 moviment.from_item_container_guid AS from_guid,
                 moviment.to_item_container_guid AS to_guid,
                 moviment.quantity AS quantity
@@ -104,7 +104,7 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
         SELECT
             NULL::uuid AS container_guid,
             0::double precision AS net,
-            COUNT(*) FILTER (WHERE item_event_type <> {(short)ItemEventType.OpeningBalance}) AS compacted_event_count
+            COUNT(*) FILTER (WHERE article_item_event_type <> {(short)ArticleItemEventType.OpeningBalance}) AS compacted_event_count
         FROM deleted
         UNION ALL
         SELECT
@@ -127,10 +127,10 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
                 .OrderBy(n => n.ContainerGuid)]);
     }
 
-    public Task<ItemEventCompaction?> GetCompactionAsync(Guid articleGuid, CancellationToken cancellationToken = default)
-        => context.ItemEventCompactions.SingleOrDefaultAsync(c => c.ArticleGuid == articleGuid, cancellationToken);
+    public Task<ArticleItemEventCompaction?> GetCompactionAsync(Guid articleGuid, CancellationToken cancellationToken = default)
+        => context.ArticleItemEventCompactions.SingleOrDefaultAsync(c => c.ArticleGuid == articleGuid, cancellationToken);
 
-    public void AddCompaction(ItemEventCompaction compaction) => context.ItemEventCompactions.Add(compaction);
+    public void AddCompaction(ArticleItemEventCompaction compaction) => context.ArticleItemEventCompactions.Add(compaction);
 
     internal sealed record CompactedStockRow(Guid? ContainerGuid, double Net, long CompactedEventCount);
 }

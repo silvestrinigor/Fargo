@@ -15,7 +15,7 @@ public class ContainerMetricsCommandHandlerTests
 {
     private readonly IContainerMetricsRepository repository = Substitute.For<IContainerMetricsRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IContainerEventRepository eventRepository = Substitute.For<IContainerEventRepository>();
+    private readonly IItemEventRepository eventRepository = Substitute.For<IItemEventRepository>();
     private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
     private RecalculateContainerMetricsCommandHandler Recalculator() => new(repository, itemRepository, eventRepository, clock);
@@ -88,7 +88,7 @@ public class ContainerMetricsCommandHandlerTests
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
-        eventRepository.Received(1).Add(Arg.Is<ContainerEvent>(e =>
+        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
             e.ContainerGuid == shelf.Guid
             && e.PreviousBand == CapacityBand.Half
             && e.NewBand == CapacityBand.High
@@ -116,7 +116,7 @@ public class ContainerMetricsCommandHandlerTests
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
-        eventRepository.Received(1).Add(Arg.Is<ContainerEvent>(e => e.UsedMass.Unit == UnitsNet.Units.MassUnit.Pound
+        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.UsedMass.Unit == UnitsNet.Units.MassUnit.Pound
             && Math.Abs(e.UsedMass.Pounds - 60) < 1e-6));
     }
 
@@ -150,7 +150,7 @@ public class ContainerMetricsCommandHandlerTests
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
-        eventRepository.Received(1).Add(Arg.Is<ContainerEvent>(e => e.PreviousBand == CapacityBand.High && e.NewBand == CapacityBand.Half));
+        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.PreviousBand == CapacityBand.High && e.NewBand == CapacityBand.Half));
     }
 
     [Fact]
@@ -217,7 +217,7 @@ public class ContainerMetricsCommandHandlerTests
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
-        eventRepository.Received(1).Add(Arg.Is<ContainerEvent>(e => e.ContainerGuid == shelf.Guid && e.NewBand == CapacityBand.Half));
+        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ContainerGuid == shelf.Guid && e.NewBand == CapacityBand.Half));
     }
 
     [Fact]
