@@ -1,73 +1,39 @@
 using Fargo.Api.Versioning;
 using Fargo.Application.Abstractions;
-using Fargo.Application.Commands.Items;
 using Fargo.Application.Common.Paging;
-using Fargo.Application.Dtos.Items;
-using Fargo.Application.Idempotency;
-using Fargo.Application.Queries.Items;
+using Fargo.Application.Dtos.Containers;
+using Fargo.Application.Queries.Containers;
 using Fargo.Core.Events;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Fargo.Api.Endpoints;
 
 /// <remarks>
-/// An item event belongs to its article. The events are listed, optionally for one article with the articleGuid
-/// filter, and recorded with the article in the body.
+/// The history of what happened to container items: so far, the changes of capacity band. It belongs to the item and
+/// is deleted with it, so there is no deletion event.
 /// </remarks>
 public static class ItemEventEndpointRouteBuilderExtension
 {
     public static void MapFargoItemEvent(this IEndpointRouteBuilder builder)
     {
-        var group = builder.MapArticleItemEventsGroup();
-
-        group.MapGetArticleItemEvents();
-
-        group.MapCreateArticleItemEvent();
-    }
-
-    private static RouteGroupBuilder MapArticleItemEventsGroup(this IEndpointRouteBuilder builder)
-    {
         var group = builder
-        .MapVersionedGroup("ArticleItemEvents", "/article-item-events")
+        .MapVersionedGroup("ItemEvents", "/item-events")
         .RequireAuthorization()
-        .WithTags("ArticleItemEvents")
+        .WithTags("ItemEvents")
         .RequireRateLimiting("general-authenticated");
 
-        return group;
-    }
-
-    #region Get Many
-
-    private static IEndpointRouteBuilder MapGetArticleItemEvents(this IEndpointRouteBuilder builder)
-    {
-        builder
-        .MapGet("/", GetManyArticleItemEventsAsync)
-        .WithName("GetArticleItemEvents")
-        .WithSummary("Gets item events")
-        .WithDescription("Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission.")
+        group
+        .MapGet("/", GetManyItemEventsAsync)
+        .WithName("GetItemEvents")
+        .WithSummary("Gets container events")
+        .WithDescription("Retrieves a paginated list of container events of every container item the caller can access, optionally filtered by container, event type, actor, and time period, oldest first by default, including the total number of matching entries. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band, so a container near a threshold does not report every time it crosses. A container without a maximum mass records no events. The event carries the previous and the new band, the used mass and the maximum mass. Use sort to order the list: occurredat, itemeventtype or containerguid, prefixed with - for descending. Container events belong to their container item and are deleted with it, so there is no deletion event. The maintenance service records them, so the actor is the system actor. Requires the ReadItemEvents permission.")
         .Produces<PagedResult<ItemEventDto>>(StatusCodes.Status200OK);
-
-        return builder;
     }
 
-    private static async Task<Ok<PagedResult<ItemEventDto>>> GetManyArticleItemEventsAsync(
+    private static async Task<Ok<PagedResult<ItemEventDto>>> GetManyItemEventsAsync(
         Page? page,
         Limit? limit,
-        Guid? articleGuid,
-        ItemEventType? eventType,
-        Guid? actorGuid,
-        DateTimeOffset? periodStart,
-        DateTimeOffset? periodEnd,
-        Sort? sort,
-        IQueryHandler<ItemEventsQuery, PagedResult<ItemEventDto>> handler,
-        CancellationToken cancellationToken)
-        => await GetPageAsync(page, limit, articleGuid, eventType, actorGuid, periodStart, periodEnd, sort, handler, cancellationToken);
-
-    private static async Task<Ok<PagedResult<ItemEventDto>>> GetPageAsync(
-        Page? page,
-        Limit? limit,
-        Guid? articleGuid,
+        Guid? containerGuid,
         ItemEventType? eventType,
         Guid? actorGuid,
         DateTimeOffset? periodStart,
@@ -78,46 +44,8 @@ public static class ItemEventEndpointRouteBuilderExtension
     {
         var withPagination = new Pagination(page ?? Page.FirstPage, limit ?? Limit.MaxLimit);
 
-        var query = new ItemEventsQuery(withPagination, articleGuid, eventType, actorGuid, periodStart, periodEnd, sort);
+        var query = new ItemEventsQuery(withPagination, containerGuid, eventType, actorGuid, periodStart, periodEnd, sort);
 
-        var response = await handler.HandleAsync(query, cancellationToken);
-
-        return TypedResults.Ok(response);
+        return TypedResults.Ok(await handler.HandleAsync(query, cancellationToken));
     }
-
-    #endregion Get Many
-
-    #region Create event
-
-    private static IEndpointRouteBuilder MapCreateArticleItemEvent(this IEndpointRouteBuilder builder)
-    {
-        builder
-        .MapPost("/", CreateItemEvent)
-        .WithName("CreateArticleItemEvent")
-        .WithSummary("Records an item event of an article")
-        .WithDescription("Records a new item event for the event-tracked article given by articleGuid in the body. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container, or stock that was lost (it leaves the container, like a deletion) or found (it enters one, like a creation); the lost and found types need the MarkItemLost permission instead of CreateItem. The maintenance service records an expired event for each item whose shelf life ended; it moves nothing. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).")
-        .Produces<Guid>(StatusCodes.Status200OK)
-        .ProducesIdempotencyErrors();
-
-        return builder;
-    }
-
-    private static async Task<Ok<Guid>> CreateItemEvent(
-        ItemEventCreateDto request,
-        [FromHeader(Name = IdempotencyEndpointExtensions.KeyHeaderName)] Guid? idempotencyKey,
-        IdempotencyOutcome outcome,
-        HttpContext httpContext,
-        ICommandHandler<ItemEventCreateCommand, Guid> handler,
-        CancellationToken cancellationToken)
-    {
-        var command = new ItemEventCreateCommand(request, idempotencyKey);
-
-        var response = await handler.HandleAsync(command, cancellationToken);
-
-        httpContext.Response.MarkIfReplayed(outcome);
-
-        return TypedResults.Ok(response);
-    }
-
-    #endregion Create event
 }

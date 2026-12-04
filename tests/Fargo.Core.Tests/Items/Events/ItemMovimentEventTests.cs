@@ -31,10 +31,10 @@ public class ItemMovimentEventTests
         var from = Container();
         var to = Container();
 
-        var itemEvent = ItemEvent.NewMovimentEvent(article, from, to, Qty(50), Instant, Actor);
+        var itemEvent = ArticleItemEvent.NewMovimentEvent(article, from, to, Qty(50), Instant, Actor);
 
         Assert.Equal(article.Guid, itemEvent.ArticleGuid);
-        Assert.Equal(ItemEventType.Moviment, itemEvent.ItemEventType);
+        Assert.Equal(ArticleItemEventType.Moviment, itemEvent.ArticleItemEventType);
 
         Assert.Null(itemEvent.ItemGuid);
         Assert.Equal(50, itemEvent.Quantity.Amount);
@@ -47,7 +47,7 @@ public class ItemMovimentEventTests
     {
         var at = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-        var itemEvent = ItemEvent.NewMovimentEvent(EventArticle(), Container(), Container(), Qty(1), at, Actor);
+        var itemEvent = ArticleItemEvent.NewMovimentEvent(EventArticle(), Container(), Container(), Qty(1), at, Actor);
 
         Assert.Equal(at, itemEvent.OccurredAt);
     }
@@ -56,14 +56,14 @@ public class ItemMovimentEventTests
     public void NewMovimentEvent_WhenArticleIsEntityTracked_ShouldThrow()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewMovimentEvent(EntityArticle(), Container(), Container(), Qty(1), Instant, Actor));
+            () => ArticleItemEvent.NewMovimentEvent(EntityArticle(), Container(), Container(), Qty(1), Instant, Actor));
     }
 
     [Fact]
     public void NewMovimentEvent_WhenQuantityNotPositive_ShouldThrow()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewMovimentEvent(EventArticle(), Container(), Container(), Qty(0), Instant, Actor));
+            () => ArticleItemEvent.NewMovimentEvent(EventArticle(), Container(), Container(), Qty(0), Instant, Actor));
     }
 
     [Fact]
@@ -71,9 +71,9 @@ public class ItemMovimentEventTests
     {
         // Event-tracked stock always lives in a container, so a movement needs both sides.
         Assert.Throws<ArgumentNullException>(
-            () => ItemEvent.NewMovimentEvent(EventArticle(), null!, Container(), Qty(1), Instant, Actor));
+            () => ArticleItemEvent.NewMovimentEvent(EventArticle(), null!, Container(), Qty(1), Instant, Actor));
         Assert.Throws<ArgumentNullException>(
-            () => ItemEvent.NewMovimentEvent(EventArticle(), Container(), null!, Qty(1), Instant, Actor));
+            () => ArticleItemEvent.NewMovimentEvent(EventArticle(), Container(), null!, Qty(1), Instant, Actor));
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public class ItemMovimentEventTests
         var container = Container();
 
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewMovimentEvent(EventArticle(), container, container, Qty(1), Instant, Actor));
+            () => ArticleItemEvent.NewMovimentEvent(EventArticle(), container, container, Qty(1), Instant, Actor));
     }
 
     [Fact]
@@ -91,9 +91,9 @@ public class ItemMovimentEventTests
         var notAContainer = Item.CreateItem(Article.NewArticle(new Name("Loose item")));
 
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewMovimentEvent(EventArticle(), Container(), notAContainer, Qty(1), Instant, Actor));
+            () => ArticleItemEvent.NewMovimentEvent(EventArticle(), Container(), notAContainer, Qty(1), Instant, Actor));
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewMovimentEvent(EventArticle(), notAContainer, Container(), Qty(1), Instant, Actor));
+            () => ArticleItemEvent.NewMovimentEvent(EventArticle(), notAContainer, Container(), Qty(1), Instant, Actor));
     }
 
     [Fact]

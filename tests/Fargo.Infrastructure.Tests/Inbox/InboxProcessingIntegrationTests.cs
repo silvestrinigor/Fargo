@@ -114,11 +114,11 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         return await context.InboxMessages.AsNoTracking().SingleAsync(m => m.MessageId == messageId);
     }
 
-    private async Task<List<ItemEvent>> StockEventsAsync()
+    private async Task<List<ArticleItemEvent>> StockEventsAsync()
     {
         await using var context = postgres.CreateContext();
 
-        return await context.ItemEvents.AsNoTracking().Where(e => e.ArticleGuid == articleGuid).ToListAsync();
+        return await context.ArticleItemEvents.AsNoTracking().Where(e => e.ArticleGuid == articleGuid).ToListAsync();
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
     {
         await using var provider = BuildProvider();
         var envelope = Envelope(
-            InboxMessageTypes.ItemEventCreated,
+            InboxMessageTypes.ArticleItemEventCreated,
             new InboxStockEventPayload(articleGuid, 5, ItemContainerGuid: boxGuid));
 
         var result = await ProcessAsync(provider, envelope, new InboxMessageHeaders("203.0.113.9", "corr-1", "producer/1.0"));
@@ -134,7 +134,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         Assert.Equal(InboxOutcome.Processed, result.Outcome);
 
         var itemEvent = Assert.Single(await StockEventsAsync());
-        Assert.Equal(ItemEventType.Creation, itemEvent.ItemEventType);
+        Assert.Equal(ArticleItemEventType.Creation, itemEvent.ArticleItemEventType);
         Assert.Equal(boxGuid, itemEvent.ToItemContainerGuid);
         Assert.Equal(actorGuid, itemEvent.ActorGuid);
 
@@ -145,7 +145,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
 
         await using var context = postgres.CreateContext();
         var audit = await context.AuditLogs.AsNoTracking()
-            .Where(a => a.ActorGuid == actorGuid && a.AuditLogType == AuditLogType.ItemEventCreate)
+            .Where(a => a.ActorGuid == actorGuid && a.AuditLogType == AuditLogType.ArticleItemEventCreate)
             .SingleAsync();
         Assert.Equal(AuditSourceType.Integration, audit.SourceType);
         Assert.Equal("203.0.113.9", audit.IpAddress?.ToString());
@@ -157,17 +157,17 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         await using var provider = BuildProvider();
 
         await ProcessAsync(provider, Envelope(
-            InboxMessageTypes.ItemEventCreated, new InboxStockEventPayload(articleGuid, 5, ItemContainerGuid: boxGuid)));
+            InboxMessageTypes.ArticleItemEventCreated, new InboxStockEventPayload(articleGuid, 5, ItemContainerGuid: boxGuid)));
         var moved = await ProcessAsync(provider, Envelope(
-            InboxMessageTypes.ItemEventMoved, new InboxStockEventPayload(articleGuid, 2, FromItemContainerGuid: boxGuid, ToItemContainerGuid: otherBoxGuid)));
+            InboxMessageTypes.ArticleItemEventMoved, new InboxStockEventPayload(articleGuid, 2, FromItemContainerGuid: boxGuid, ToItemContainerGuid: otherBoxGuid)));
         var deleted = await ProcessAsync(provider, Envelope(
-            InboxMessageTypes.ItemEventDeleted, new InboxStockEventPayload(articleGuid, 1, ItemContainerGuid: otherBoxGuid)));
+            InboxMessageTypes.ArticleItemEventDeleted, new InboxStockEventPayload(articleGuid, 1, ItemContainerGuid: otherBoxGuid)));
 
         Assert.Equal(InboxOutcome.Processed, moved.Outcome);
         Assert.Equal(InboxOutcome.Processed, deleted.Outcome);
         Assert.Equal(
-            new[] { ItemEventType.Creation, ItemEventType.Deletion, ItemEventType.Moviment }.Order(),
-            (await StockEventsAsync()).Select(e => e.ItemEventType).Order());
+            new[] { ArticleItemEventType.Creation, ArticleItemEventType.Deletion, ArticleItemEventType.Moviment }.Order(),
+            (await StockEventsAsync()).Select(e => e.ArticleItemEventType).Order());
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
     {
         await using var provider = BuildProvider();
         var envelope = Envelope(
-            InboxMessageTypes.ItemEventCreated, new InboxStockEventPayload(articleGuid, 5, ItemContainerGuid: boxGuid));
+            InboxMessageTypes.ArticleItemEventCreated, new InboxStockEventPayload(articleGuid, 5, ItemContainerGuid: boxGuid));
 
         var first = await ProcessAsync(provider, envelope);
         var second = await ProcessAsync(provider, envelope);
@@ -190,7 +190,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
     {
         await using var provider = BuildProvider();
         var envelope = Envelope(
-            InboxMessageTypes.ItemEventCreated, new InboxStockEventPayload(articleGuid, 5, ItemContainerGuid: boxGuid));
+            InboxMessageTypes.ArticleItemEventCreated, new InboxStockEventPayload(articleGuid, 5, ItemContainerGuid: boxGuid));
 
         await ProcessAsync(provider, envelope);
 
@@ -213,7 +213,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
     {
         await using var provider = BuildProvider();
         var envelope = Envelope(
-            InboxMessageTypes.ItemEventCreated,
+            InboxMessageTypes.ArticleItemEventCreated,
             new InboxStockEventPayload(articleGuid, 5, ItemContainerGuid: boxGuid),
             actor: Guid.NewGuid());
 
@@ -236,7 +236,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
 
         await using var provider = BuildProvider();
         var envelope = Envelope(
-            InboxMessageTypes.ItemEventCreated, new InboxStockEventPayload(articleGuid, 5, ItemContainerGuid: boxGuid));
+            InboxMessageTypes.ArticleItemEventCreated, new InboxStockEventPayload(articleGuid, 5, ItemContainerGuid: boxGuid));
 
         var result = await ProcessAsync(provider, envelope);
 
@@ -249,7 +249,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
     {
         await using var provider = BuildProvider();
         var envelope = Envelope(
-            InboxMessageTypes.ItemEventCreated,
+            InboxMessageTypes.ArticleItemEventCreated,
             new InboxStockEventPayload(articleGuid, 5, ItemContainerGuid: boxGuid),
             actor: actorWithoutPermissionGuid);
 
@@ -267,7 +267,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
     {
         await using var provider = BuildProvider();
         // A creation needs a container.
-        var envelope = Envelope(InboxMessageTypes.ItemEventCreated, new InboxStockEventPayload(articleGuid, 5));
+        var envelope = Envelope(InboxMessageTypes.ArticleItemEventCreated, new InboxStockEventPayload(articleGuid, 5));
 
         var result = await ProcessAsync(provider, envelope);
 
@@ -283,7 +283,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         var unknown = await ProcessAsync(provider, Envelope("Nope", new { }));
         var empty = await ProcessAsync(
             provider,
-            new InboxEnvelope(actorGuid, Guid.NewGuid(), InboxMessageTypes.ItemEventCreated, DateTimeOffset.UtcNow, default));
+            new InboxEnvelope(actorGuid, Guid.NewGuid(), InboxMessageTypes.ArticleItemEventCreated, DateTimeOffset.UtcNow, default));
 
         Assert.Equal(InboxOutcome.Rejected, unknown.Outcome);
         Assert.Equal(InboxOutcome.Rejected, empty.Outcome);
@@ -336,7 +336,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
     public async Task APurge_ShouldDeleteOnlyFinishedMessagesOlderThanTheCutoff()
     {
         await using var provider = BuildProvider();
-        var done = Envelope(InboxMessageTypes.ItemEventCreated, new InboxStockEventPayload(articleGuid, 1, ItemContainerGuid: boxGuid));
+        var done = Envelope(InboxMessageTypes.ArticleItemEventCreated, new InboxStockEventPayload(articleGuid, 1, ItemContainerGuid: boxGuid));
         await ProcessAsync(provider, done);
 
         await using var context = postgres.CreateContext();

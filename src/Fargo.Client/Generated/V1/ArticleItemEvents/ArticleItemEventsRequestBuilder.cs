@@ -34,22 +34,22 @@ namespace Fargo.Client.V1.ArticleItemEvents
         {
         }
         /// <summary>
-        /// Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission.
+        /// Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleitemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadArticleItemEvents permission.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfItemEventDto"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfArticleItemEventDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Fargo.Client.Models.PagedResultOfItemEventDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.ArticleItemEvents.ArticleItemEventsRequestBuilder.ArticleItemEventsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfArticleItemEventDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.ArticleItemEvents.ArticleItemEventsRequestBuilder.ArticleItemEventsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Fargo.Client.Models.PagedResultOfItemEventDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.ArticleItemEvents.ArticleItemEventsRequestBuilder.ArticleItemEventsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfArticleItemEventDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.ArticleItemEvents.ArticleItemEventsRequestBuilder.ArticleItemEventsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfItemEventDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfItemEventDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfArticleItemEventDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfArticleItemEventDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Records a new item event for the event-tracked article given by articleGuid in the body. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container, or stock that was lost (it leaves the container, like a deletion) or found (it enters one, like a creation); the lost and found types need the MarkItemLost permission instead of CreateItem. The maintenance service records an expired event for each item whose shelf life ended; it moves nothing. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container&apos;s maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article&apos;s mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).
@@ -60,11 +60,11 @@ namespace Fargo.Client.V1.ArticleItemEvents
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<Guid?> PostAsync(global::Fargo.Client.Models.ItemEventCreateDto body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<Guid?> PostAsync(global::Fargo.Client.Models.ArticleItemEventCreateDto body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<Guid?> PostAsync(global::Fargo.Client.Models.ItemEventCreateDto body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<Guid?> PostAsync(global::Fargo.Client.Models.ArticleItemEventCreateDto body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -72,7 +72,7 @@ namespace Fargo.Client.V1.ArticleItemEvents
             return await RequestAdapter.SendPrimitiveAsync<Guid?>(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission.
+        /// Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleitemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadArticleItemEvents permission.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -98,11 +98,11 @@ namespace Fargo.Client.V1.ArticleItemEvents
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::Fargo.Client.Models.ItemEventCreateDto body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Fargo.Client.Models.ArticleItemEventCreateDto body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::Fargo.Client.Models.ItemEventCreateDto body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Fargo.Client.Models.ArticleItemEventCreateDto body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -122,7 +122,7 @@ namespace Fargo.Client.V1.ArticleItemEvents
             return new global::Fargo.Client.V1.ArticleItemEvents.ArticleItemEventsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission.
+        /// Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleitemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadArticleItemEvents permission.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ArticleItemEventsRequestBuilderGetQueryParameters 

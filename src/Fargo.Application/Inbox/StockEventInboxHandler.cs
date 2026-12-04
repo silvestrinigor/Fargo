@@ -8,18 +8,18 @@ using UnitsNet.Units;
 namespace Fargo.Application.Inbox;
 
 /// <summary>
-/// Applies an <c>ItemEvent*</c> message as an <see cref="ItemEventCreateCommand"/>, with the message id as the
+/// Applies an <c>ArticleItemEvent*</c> message as an <see cref="ArticleItemEventCreateCommand"/>, with the message id as the
 /// idempotency key.
 /// </summary>
 public sealed class StockEventInboxHandler(
-    ICommandHandler<ItemEventCreateCommand, Guid> handler,
-    ItemEventType eventType) : IInboxMessageHandler<InboxStockEventPayload>
+    ICommandHandler<ArticleItemEventCreateCommand, Guid> handler,
+    ArticleItemEventType eventType) : IInboxMessageHandler<InboxStockEventPayload>
 {
     public async Task HandleAsync(Guid messageId, InboxStockEventPayload payload, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(payload);
 
-        var create = new ItemEventCreateDto(
+        var create = new ArticleItemEventCreateDto(
             payload.ArticleGuid,
             eventType,
             Scalar.From(payload.Quantity, ScalarUnit.Amount),
@@ -30,7 +30,7 @@ public sealed class StockEventInboxHandler(
             payload.EnforceMaxMass,
             payload.EnforceMaxVolume);
 
-        await handler.HandleAsync(new ItemEventCreateCommand(create, messageId), cancellationToken);
+        await handler.HandleAsync(new ArticleItemEventCreateCommand(create, messageId), cancellationToken);
     }
 }
 

@@ -10,25 +10,19 @@ public class ItemEventConfiguration : IEntityTypeConfiguration<ItemEvent>
     {
         builder.ToTable("item_events");
 
-        builder.HasIndex(x => x.ArticleGuid);
+        builder.HasIndex(x => x.ContainerGuid);
 
-        // Not a foreign key: the events of an item must outlive it.
-        builder.HasIndex(x => x.ItemGuid);
-
-        // An item event belongs to its article: deleting the article deletes its events. The events of a deleted
-        // item stay, because ItemGuid is not a foreign key.
+        // A container event belongs to its container item: deleting the item deletes its events.
         builder
-        .HasOne(x => x.Article)
+        .HasOne(x => x.Container)
         .WithMany()
-        .HasForeignKey(x => x.ArticleGuid)
+        .HasForeignKey(x => x.ContainerGuid)
         .OnDelete(DeleteBehavior.Cascade);
 
-        // The container guids are not foreign keys: an event keeps naming a container after it is deleted, and the
-        // stock inside a deleted container is out of the system. The inventory queries filter by them.
-        builder.HasIndex(x => x.FromItemContainerGuid);
+        builder.Ignore(x => x.UsedMass);
+        builder.Ignore(x => x.MaxMass);
 
-        builder.HasIndex(x => x.ToItemContainerGuid);
-
-        builder.Property(x => x.ProducedAt);
+        builder.HasMass("usedMass", "item_events");
+        builder.HasMass("maxMass", "item_events");
     }
 }

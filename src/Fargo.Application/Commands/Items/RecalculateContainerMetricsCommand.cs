@@ -18,7 +18,7 @@ namespace Fargo.Application.Commands.Items;
 /// </para>
 /// <para>
 /// A container is in a <see cref="CapacityBand"/> by the total mass inside it, nested containers included. A container
-/// with a maximum mass records a <see cref="ContainerEvent"/> when it changes band, so the containers that hold one
+/// with a maximum mass records a <see cref="ItemEvent"/> when it changes band, so the containers that hold one
 /// whose figure changed are checked too. A container that has no stored figure yet gets its band as the starting
 /// point, without an event.
 /// </para>
@@ -29,7 +29,7 @@ public sealed record RecalculateContainerMetricsCommand(int BatchSize)
 public sealed class RecalculateContainerMetricsCommandHandler(
     IContainerMetricsRepository metricsRepository,
     IItemRepository itemRepository,
-    IContainerEventRepository containerEventRepository,
+    IItemEventRepository containerEventRepository,
     TimeProvider timeProvider
 ) : ICommandHandler<RecalculateContainerMetricsCommand, int>
 {
@@ -132,7 +132,7 @@ public sealed class RecalculateContainerMetricsCommandHandler(
                 continue;
             }
 
-            containerEventRepository.Add(ContainerEvent.NewCapacityChangedEvent(
+            containerEventRepository.Add(ItemEvent.NewCapacityChangedEvent(
                 container, previous, next, used.ToUnit(maxMass.Unit), maxMass, now, FargoCoreWellKnowGuids.SystemActorGuid));
 
             reported[state.ContainerGuid] = next;

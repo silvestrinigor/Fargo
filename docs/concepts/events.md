@@ -6,13 +6,13 @@ service accounts, partitions and containers themselves.
 
 | Events | Path | What they record | Permission |
 | --- | --- | --- | --- |
-| Item events | `/article-item-events` | Stock entering, moving between and leaving containers. See [Articles and Items](articles-and-items.md). | Read item events |
+| Item events | `/article-item-events` | Stock entering, moving between and leaving containers. See [Articles and Items](articles-and-items.md). | Read article item events |
 | Article events | `/article-events` | An article was created, edited, activated, deactivated, or had its partitions changed. | Read article events |
 | User events | `/user-events` | A user was created, edited, activated, deactivated, had its permissions, user groups or partitions changed, had its password reset, or had its password expiration changed. | Read user events |
 | User group events | `/user-group-events` | A user group was created, edited, activated, deactivated, or had its permissions, partitions or parent changed. | Read user group events |
 | Service account events | `/service-account-events` | A service account was created, edited, activated, deactivated, had its permissions or partitions changed, or had its secret rotated. | Read service account events |
 | Partition events | `/partition-events` | A partition was created, edited, or moved under another parent. | Read partition events |
-| Container events | `/container-events` | A container item moved into another capacity band. See [Container events](#container-events). | Read container events |
+| Container events | `/item-events` | A container item moved into another capacity band. See [Container events](#container-events). | Read item events |
 
 ## Rules every event follows
 
@@ -95,7 +95,7 @@ space of a container has no events.
 The event holds the previous and the new band, the mass inside the container and
 its maximum mass, in the unit of the maximum. The only type so far is
 `CapacityChanged`. The bands and types are available from the `capacity-bands`
-and `container-event-types` metadata catalogs.
+and `item-event-types` metadata catalogs.
 
 - **Only a change of band is recorded.** Adding stock inside a band records
   nothing, so a busy container does not flood the history.

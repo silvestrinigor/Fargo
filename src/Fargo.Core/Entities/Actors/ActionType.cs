@@ -25,7 +25,7 @@ public enum ActionType
     DeletePartition = 16,
     EditPartition = 17,
     ReadAuditLogs = 18,
-    ReadItemEvents = 19,
+    ReadArticleItemEvents = 19,
     CreateServiceAccount = 20,
     DeleteServiceAccount = 21,
 
@@ -167,7 +167,7 @@ public enum ActionType
     /// <summary>
     /// Reads the history of events of the container items the actor can access.
     /// </summary>
-    ReadContainerEvents = 59,
+    ReadItemEvents = 59,
 
     /// <summary>
     /// Marks an item lost or found, and records lost or found event-tracked stock. It is an inventory adjustment, so it is

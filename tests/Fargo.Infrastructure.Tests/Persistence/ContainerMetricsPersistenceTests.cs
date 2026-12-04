@@ -65,7 +65,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
     /// <summary>
     /// Records stock events of an article in containers that are already stored, in a context that tracks them.
     /// </summary>
-    private async Task RecordAsync(Article article, Item[] containers, Func<Article, Item[], ItemEvent[]> create)
+    private async Task RecordAsync(Article article, Item[] containers, Func<Article, Item[], ArticleItemEvent[]> create)
     {
         await using var context = postgres.CreateContext();
 
@@ -77,7 +77,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
             loadedContainers.Add(await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == container.Guid));
         }
 
-        context.ItemEvents.AddRange(create(loadedArticle, [.. loadedContainers]));
+        context.ArticleItemEvents.AddRange(create(loadedArticle, [.. loadedContainers]));
 
         await context.SaveChangesAsync();
     }
@@ -189,7 +189,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         await SaveAsync(sand, from, to);
         await ClearMarksAsync(from, to);
 
-        await RecordAsync(sand, [from, to], (a, c) => [ItemEvent.NewMovimentEvent(a, c[0], c[1], Scalar.FromAmount(1), Instant, Actor)]);
+        await RecordAsync(sand, [from, to], (a, c) => [ArticleItemEvent.NewMovimentEvent(a, c[0], c[1], Scalar.FromAmount(1), Instant, Actor)]);
 
         Assert.Equal(new[] { from.Guid, to.Guid }.ToHashSet(), await MarkedAsync(from, to));
     }
@@ -205,7 +205,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var partItem = Item.CreateItem(part);
         partItem.PlaceInsideContainer(withItem);
         await SaveAsync(sand, withItem, withStock, elsewhere, partItem);
-        await RecordAsync(sand, [withStock], (a, c) => [ItemEvent.NewCreationEvent(a, c[0], Scalar.FromAmount(3), Instant, Actor)]);
+        await RecordAsync(sand, [withStock], (a, c) => [ArticleItemEvent.NewCreationEvent(a, c[0], Scalar.FromAmount(3), Instant, Actor)]);
         await ClearMarksAsync(withItem, withStock, elsewhere);
 
         await using (var context = postgres.CreateContext())
@@ -263,10 +263,10 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         await SaveAsync(sand, water, shelf, crate, anvil, mystery);
         await RecordAsync(sand, [crate, shelf], (a, c) =>
         [
-            ItemEvent.NewCreationEvent(a, c[0], Scalar.FromAmount(3), Instant, Actor),
-            ItemEvent.NewMovimentEvent(a, c[0], c[1], Scalar.FromAmount(1), Instant.AddMinutes(1), Actor),
+            ArticleItemEvent.NewCreationEvent(a, c[0], Scalar.FromAmount(3), Instant, Actor),
+            ArticleItemEvent.NewMovimentEvent(a, c[0], c[1], Scalar.FromAmount(1), Instant.AddMinutes(1), Actor),
         ]);
-        await RecordAsync(water, [crate], (a, c) => [ItemEvent.NewCreationEvent(a, c[0], Scalar.FromAmount(4), Instant, Actor)]);
+        await RecordAsync(water, [crate], (a, c) => [ArticleItemEvent.NewCreationEvent(a, c[0], Scalar.FromAmount(4), Instant, Actor)]);
 
         await RecalculateAsync(shelf, crate);
 
@@ -287,10 +287,10 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         await SaveAsync(sand, bin, other, overdrawn);
         await RecordAsync(sand, [bin, other, overdrawn], (a, c) =>
         [
-            ItemEvent.NewCreationEvent(a, c[0], Scalar.FromAmount(3), Instant, Actor),
-            ItemEvent.NewMovimentEvent(a, c[0], c[1], Scalar.FromAmount(3), Instant.AddMinutes(1), Actor),
-            ItemEvent.NewDeletionEvent(a, c[1], Scalar.FromAmount(3), Instant.AddMinutes(2), Actor),
-            ItemEvent.NewDeletionEvent(a, c[2], Scalar.FromAmount(2), Instant.AddMinutes(2), Actor),
+            ArticleItemEvent.NewCreationEvent(a, c[0], Scalar.FromAmount(3), Instant, Actor),
+            ArticleItemEvent.NewMovimentEvent(a, c[0], c[1], Scalar.FromAmount(3), Instant.AddMinutes(1), Actor),
+            ArticleItemEvent.NewDeletionEvent(a, c[1], Scalar.FromAmount(3), Instant.AddMinutes(2), Actor),
+            ArticleItemEvent.NewDeletionEvent(a, c[2], Scalar.FromAmount(2), Instant.AddMinutes(2), Actor),
         ]);
 
         await RecalculateAsync(bin, other, overdrawn);
@@ -447,7 +447,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         await using var context = postgres.CreateContext();
 
         var handler = new RecalculateContainerMetricsCommandHandler(
-            new ContainerMetricsRepository(context), new ItemRepository(context), new ContainerEventRepository(context), TimeProvider.System);
+            new ContainerMetricsRepository(context), new ItemRepository(context), new ItemEventRepository(context), TimeProvider.System);
 
         // Other tests leave marks too; take until none are left.
         while (await handler.HandleAsync(new RecalculateContainerMetricsCommand(500)) > 0)

@@ -216,7 +216,7 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         }
 
         await ctx.Client.V1.ArticleItemEvents.PostAsync(
-            new ItemEventCreateDto
+            new ArticleItemEventCreateDto
             {
                 ArticleGuid = article.Value,
                 EventType = FargoCodes.EventCreation,
@@ -246,7 +246,7 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         while (to == from);
 
         await ctx.Client.V1.ArticleItemEvents.PostAsync(
-            new ItemEventCreateDto
+            new ArticleItemEventCreateDto
             {
                 ArticleGuid = article.Value,
                 EventType = FargoCodes.EventMoviment,
@@ -269,7 +269,7 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         }
 
         await ctx.Client.V1.ArticleItemEvents.PostAsync(
-            new ItemEventCreateDto
+            new ArticleItemEventCreateDto
             {
                 ArticleGuid = article.Value,
                 EventType = FargoCodes.EventDeletion,

@@ -514,13 +514,13 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
         // The creation of an item inside a container counts as its first movement. Losing an item is a movement out of its
         // container, and finding it a movement in, or out to nowhere for a loose item.
-        var itemEvents = await context.ItemEvents
+        var itemEvents = await context.ArticleItemEvents
         .AsNoTracking()
         .Where(e => e.ItemGuid == itemGuid
-            && (e.ItemEventType == ItemEventType.Moviment
-                || e.ItemEventType == ItemEventType.Lost
-                || e.ItemEventType == ItemEventType.Found
-                || (e.ItemEventType == ItemEventType.Creation && e.ToItemContainerGuid != null)))
+            && (e.ArticleItemEventType == ArticleItemEventType.Moviment
+                || e.ArticleItemEventType == ArticleItemEventType.Lost
+                || e.ArticleItemEventType == ArticleItemEventType.Found
+                || (e.ArticleItemEventType == ArticleItemEventType.Creation && e.ToItemContainerGuid != null)))
         .OrderBy(e => e.OccurredAt)
         .ToListAsync(cancellationToken);
 
@@ -685,7 +685,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                     ELSE 0
                 END
             ), 0) AS total_count
-        FROM item_events AS moviment
+        FROM article_item_events AS moviment
         INNER JOIN events AS event
             ON event.guid = moviment.guid
         WHERE moviment.item_guid IS NULL

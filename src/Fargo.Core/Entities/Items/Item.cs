@@ -200,7 +200,7 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// What is inside a lost container stays inside it, so nothing else changes.
     /// </summary>
     /// <remarks>
-    /// Idempotent. Call <see cref="ItemEvent"/> factories for the record of the loss with the parent the item had.
+    /// Idempotent. Call <see cref="ArticleItemEvent"/> factories for the record of the loss with the parent the item had.
     /// </remarks>
     /// <exception cref="FargoCoreException">The item is fixed, which cannot be removed from its container.</exception>
     public void MarkLost()

@@ -21,7 +21,7 @@ public class ItemCreateCommandHandlerTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
     private readonly IArticleRepository articleRepository = Substitute.For<IArticleRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
@@ -50,9 +50,9 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateCommand(new ItemCreateDto(article.Guid)));
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.Guid == result && i.ArticleGuid == article.Guid));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == result
-                 && e.ItemEventType == ItemEventType.Creation
+                 && e.ArticleItemEventType == ArticleItemEventType.Creation
                  && e.ToItemContainerGuid == null));
     }
 
@@ -73,8 +73,8 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateCommand(new ItemCreateDto(article.Guid, ParentItemContainerGuid: parentContainer.Guid)));
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.ParentItemContainerGuid == parentContainer.Guid));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
-            e => e!.ItemEventType == ItemEventType.Creation
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
+            e => e!.ArticleItemEventType == ArticleItemEventType.Creation
                  && e.ToItemContainerGuid == parentContainer.Guid
                  && e.ToItemContainerGuid != null));
     }
@@ -239,8 +239,8 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateCommand(new ItemCreateDto(article.Guid, ParentItemContainerGuid: parentContainer.Guid)));
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.ParentItemContainerGuid == parentContainer.Guid));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
-            e => e!.ItemEventType == ItemEventType.Creation
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
+            e => e!.ArticleItemEventType == ArticleItemEventType.Creation
                  && e.ToItemContainerGuid == parentContainer.Guid
                  && e.ToItemContainerGuid != null));
     }
@@ -339,8 +339,8 @@ public class ItemCreateCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid, ProducedAt: producedAt)));
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == producedAt && i.ExpiresAt == producedAt.AddDays(7)));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
-            e.ItemEventType == ItemEventType.Creation && e.ProducedAt == producedAt));
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
+            e.ArticleItemEventType == ArticleItemEventType.Creation && e.ProducedAt == producedAt));
     }
 
     [Fact]
@@ -390,7 +390,7 @@ public class ItemCreateCommandHandlerTests
             i.ProducedAt >= before && i.ProducedAt <= after && i.ExpiresAt == i.ProducedAt!.Value.AddDays(7)));
 
         // The production date and the creation event share the same instant.
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ProducedAt != null && e.ProducedAt == e.OccurredAt));
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e.ProducedAt != null && e.ProducedAt == e.OccurredAt));
     }
 
     [Fact]

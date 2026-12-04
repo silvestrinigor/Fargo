@@ -13,7 +13,7 @@ namespace Fargo.Core.Entities.SupplyOrders;
 /// <remarks>
 /// A supply order is pure intent: creating, placing or editing it changes no physical stock. Stock
 /// is created only when goods are received against it; the receiving operation effects the stock
-/// change (creating <c>Item</c>s or appending an <c>ItemEvent</c>) and then calls
+/// change (creating <c>Item</c>s or appending an <c>ArticleItemEvent</c>) and then calls
 /// <see cref="RegisterReceipt"/> to advance this order's bookkeeping.
 ///
 /// It always belongs to the global partition, which cannot be removed.

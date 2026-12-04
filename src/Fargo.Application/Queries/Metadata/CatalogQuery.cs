@@ -23,7 +23,7 @@ public enum MetadataCatalog
     ActorTypes = 4,
     ArticleTypes = 5,
     ArticleTrackingModes = 6,
-    ItemEventTypes = 8,
+    ArticleItemEventTypes = 8,
     SupplyOrderStatuses = 9,
     ErrorTypes = 10,
     AuditSourceTypes = 11,
@@ -34,7 +34,7 @@ public enum MetadataCatalog
     PartitionEventTypes = 16,
     SettingKeys = 17,
     EventTypes = 18,
-    ContainerEventTypes = 19,
+    ItemEventTypes = 19,
     CapacityBands = 20,
 }
 
@@ -55,7 +55,7 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.ActorTypes] = Describe<ActorType>(),
             [MetadataCatalog.ArticleTypes] = Describe<ArticleType>(),
             [MetadataCatalog.ArticleTrackingModes] = Describe<ArticleTrackingMode>(),
-            [MetadataCatalog.ItemEventTypes] = Describe<ItemEventType>(),
+            [MetadataCatalog.ArticleItemEventTypes] = Describe<ArticleItemEventType>(),
             [MetadataCatalog.SupplyOrderStatuses] = Describe<SupplyOrderStatus>(),
             [MetadataCatalog.ErrorTypes] = Describe<FargoErrorType>(),
             [MetadataCatalog.AuditSourceTypes] = Describe<AuditSourceType>(),
@@ -66,7 +66,7 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.PartitionEventTypes] = Describe<PartitionEventType>(),
             [MetadataCatalog.SettingKeys] = Describe<SettingKey>(),
             [MetadataCatalog.EventTypes] = Describe<EventType>(),
-            [MetadataCatalog.ContainerEventTypes] = Describe<ContainerEventType>(),
+            [MetadataCatalog.ItemEventTypes] = Describe<ItemEventType>(),
             [MetadataCatalog.CapacityBands] = Describe<CapacityBand>(),
         };
 

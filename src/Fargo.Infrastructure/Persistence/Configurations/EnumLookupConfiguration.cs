@@ -26,14 +26,14 @@ internal static class EnumLookupConfiguration
         modelBuilder
         .HasEnumLookup<EntityType>("entity_types")
         .HasEnumLookup<EventType>("event_types")
-        .HasEnumLookup<ItemEventType>("item_event_types")
+        .HasEnumLookup<ArticleItemEventType>("article_item_event_types")
         .HasEnumLookup<ItemStatus>("item_status_types")
         .HasEnumLookup<ArticleEventType>("article_event_types")
         .HasEnumLookup<UserEventType>("user_event_types")
         .HasEnumLookup<UserGroupEventType>("user_group_event_types")
         .HasEnumLookup<ServiceAccountEventType>("service_account_event_types")
         .HasEnumLookup<PartitionEventType>("partition_event_types")
-        .HasEnumLookup<ContainerEventType>("container_event_types")
+        .HasEnumLookup<ItemEventType>("item_event_types")
         .HasEnumLookup<CapacityBand>("capacity_bands")
         .HasEnumLookup<ActorType>("actor_types")
         .HasEnumLookup<ArticleType>("article_types")
@@ -50,16 +50,16 @@ internal static class EnumLookupConfiguration
 
         modelBuilder.Entity<Entity>().HasEnumForeignKey(x => x.EntityType);
         modelBuilder.Entity<Event>().HasEnumForeignKey(x => x.EventType);
-        modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.ItemEventType);
+        modelBuilder.Entity<ArticleItemEvent>().HasEnumForeignKey(x => x.ArticleItemEventType);
         modelBuilder.Entity<Item>().HasEnumForeignKey(x => x.Status);
         modelBuilder.Entity<ArticleEvent>().HasEnumForeignKey(x => x.ArticleEventType);
         modelBuilder.Entity<UserEvent>().HasEnumForeignKey(x => x.UserEventType);
         modelBuilder.Entity<UserGroupEvent>().HasEnumForeignKey(x => x.UserGroupEventType);
         modelBuilder.Entity<ServiceAccountEvent>().HasEnumForeignKey(x => x.ServiceAccountEventType);
         modelBuilder.Entity<PartitionEvent>().HasEnumForeignKey(x => x.PartitionEventType);
-        modelBuilder.Entity<ContainerEvent>().HasEnumForeignKey(x => x.ContainerEventType);
-        modelBuilder.Entity<ContainerEvent>().HasEnumForeignKey(x => x.PreviousBand);
-        modelBuilder.Entity<ContainerEvent>().HasEnumForeignKey(x => x.NewBand);
+        modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.ItemEventType);
+        modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.PreviousBand);
+        modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.NewBand);
         modelBuilder.Entity<ItemContainerMetrics>().HasEnumForeignKey(x => x.LastReportedBand);
         modelBuilder.Entity<Actor>().HasEnumForeignKey(x => x.ActorType);
         modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.AuditLogType);

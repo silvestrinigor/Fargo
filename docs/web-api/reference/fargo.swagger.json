@@ -817,7 +817,7 @@
           "ArticleItemEvents"
         ],
         "summary": "Gets item events",
-        "description": "Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, itemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadItemEvents permission.",
+        "description": "Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleitemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadArticleItemEvents permission.",
         "operationId": "GetArticleItemEvents",
         "produces": [
           "application/json"
@@ -877,7 +877,7 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/PagedResultOfItemEventDto"
+              "$ref": "#/definitions/PagedResultOfArticleItemEventDto"
             }
           }
         }
@@ -907,7 +907,7 @@
             "name": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/ItemEventCreateDto"
+              "$ref": "#/definitions/ArticleItemEventCreateDto"
             }
           }
         ],
@@ -1291,14 +1291,14 @@
         }
       }
     },
-    "/v1/container-events": {
+    "/v1/item-events": {
       "get": {
         "tags": [
-          "ContainerEvents"
+          "ItemEvents"
         ],
         "summary": "Gets container events",
-        "description": "Retrieves a paginated list of container events of every container item the caller can access, optionally filtered by container, event type, actor, and time period, oldest first by default, including the total number of matching entries. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band, so a container near a threshold does not report every time it crosses. A container without a maximum mass records no events. The event carries the previous and the new band, the used mass and the maximum mass. Use sort to order the list: occurredat, containereventtype or containerguid, prefixed with - for descending. Container events belong to their container item and are deleted with it, so there is no deletion event. The maintenance service records them, so the actor is the system actor. Requires the ReadContainerEvents permission.",
-        "operationId": "GetContainerEvents",
+        "description": "Retrieves a paginated list of container events of every container item the caller can access, optionally filtered by container, event type, actor, and time period, oldest first by default, including the total number of matching entries. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band, so a container near a threshold does not report every time it crosses. A container without a maximum mass records no events. The event carries the previous and the new band, the used mass and the maximum mass. Use sort to order the list: occurredat, itemeventtype or containerguid, prefixed with - for descending. Container events belong to their container item and are deleted with it, so there is no deletion event. The maintenance service records them, so the actor is the system actor. Requires the ReadItemEvents permission.",
+        "operationId": "GetItemEvents",
         "produces": [
           "application/json"
         ],
@@ -1357,7 +1357,7 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/PagedResultOfContainerEventDto"
+              "$ref": "#/definitions/PagedResultOfItemEventDto"
             }
           }
         }
@@ -2863,14 +2863,14 @@
         }
       }
     },
-    "/v1/metadata/item-event-types": {
+    "/v1/metadata/article-item-event-types": {
       "get": {
         "tags": [
           "Metadata"
         ],
         "summary": "Gets the item event types",
         "description": "Gets the item event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
-        "operationId": "GetItemEventTypes",
+        "operationId": "GetArticleItemEventTypes",
         "produces": [
           "application/json"
         ],
@@ -3103,14 +3103,14 @@
         }
       }
     },
-    "/v1/metadata/container-event-types": {
+    "/v1/metadata/item-event-types": {
       "get": {
         "tags": [
           "Metadata"
         ],
         "summary": "Gets the container event types",
         "description": "Gets the container event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
-        "operationId": "GetContainerEventTypes",
+        "operationId": "GetItemEventTypes",
         "produces": [
           "application/json"
         ],
@@ -4415,6 +4415,165 @@
         }
       }
     },
+    "ArticleItemEventCompactionDto": {
+      "type": "object",
+      "required": [
+        "compactedThrough",
+        "compactedEventCount",
+        "retentionPeriod",
+        "performedAt"
+      ],
+      "properties": {
+        "compactedThrough": {
+          "type": "string",
+          "description": "The stock history horizon of the article: the opening balance replaces every stock event before it, and stock at an\r\nearlier instant is no longer known.",
+          "format": "date-time"
+        },
+        "compactedEventCount": {
+          "description": "How many stock events the opening balances of the article replace.",
+          "format": "int64",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "retentionPeriod": {
+          "type": "string",
+          "description": "The event retention the latest compaction used.",
+          "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
+        },
+        "performedAt": {
+          "type": "string",
+          "description": "When the latest compaction ran.",
+          "format": "date-time"
+        }
+      }
+    },
+    "ArticleItemEventCreateDto": {
+      "type": "object",
+      "required": [
+        "articleGuid",
+        "eventType",
+        "quantity"
+      ],
+      "properties": {
+        "articleGuid": {
+          "type": "string",
+          "description": "The event-tracked article the stock belongs to.",
+          "format": "uuid"
+        },
+        "eventType": {
+          "$ref": "#/definitions/ArticleItemEventType"
+        },
+        "quantity": {
+          "$ref": "#/definitions/Scalar"
+        },
+        "fromItemContainerGuid": {
+          "type": "string",
+          "description": "Required for a movement: the container the stock leaves.",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "toItemContainerGuid": {
+          "type": "string",
+          "description": "Required for a movement: the container the stock enters.",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "itemContainerGuid": {
+          "type": "string",
+          "description": "Required for a creation (the container the stock is created in) and a deletion (the container it is deleted from).",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "occurredAt": {
+          "type": "string",
+          "description": "UTC. `null` makes the server record the current instant.",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "enforceMaxMass": {
+          "type": "boolean",
+          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the\r\nquantity times the article's mass). Off by default.",
+          "default": false
+        },
+        "enforceMaxVolume": {
+          "type": "boolean",
+          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum volume (the\r\nquantity times the volume of the article). Off by default.",
+          "default": false
+        }
+      }
+    },
+    "ArticleItemEventDto": {
+      "type": "object",
+      "required": [
+        "guid",
+        "articleGuid",
+        "actorGuid",
+        "eventType",
+        "occurredAt",
+        "itemGuid",
+        "quantity",
+        "fromItemContainerGuid",
+        "toItemContainerGuid"
+      ],
+      "properties": {
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "articleGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actorGuid": {
+          "type": "string",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "format": "uuid"
+        },
+        "eventType": {
+          "$ref": "#/definitions/ArticleItemEventType"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "itemGuid": {
+          "type": "string",
+          "description": "`null` for an event-tracked article. For an item, it stays after the item is deleted.",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "quantity": {
+          "$ref": "#/definitions/Scalar"
+        },
+        "fromItemContainerGuid": {
+          "type": "string",
+          "description": "`null` when the event has no origin: a creation, an item that was loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "toItemContainerGuid": {
+          "type": "string",
+          "description": "`null` when the event has no destination: a deletion, an item that is loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "compaction": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "producedAt": {
+          "type": "string",
+          "description": "For the creation of an item, the production date given with it, if any.",
+          "format": "date-time",
+          "x-nullable": true
+        }
+      }
+    },
+    "ArticleItemEventType": {
+      "type": "integer"
+    },
     "ArticleKitComponentDto": {
       "type": "object",
       "required": [
@@ -4612,58 +4771,6 @@
       "type": "string",
       "pattern": "^#[0-9a-fA-F]{6}$",
       "example": "#FFFFFF"
-    },
-    "ContainerEventDto": {
-      "type": "object",
-      "required": [
-        "guid",
-        "containerGuid",
-        "actorGuid",
-        "eventType",
-        "occurredAt",
-        "previousBand",
-        "newBand",
-        "usedMass",
-        "maxMass"
-      ],
-      "properties": {
-        "guid": {
-          "type": "string",
-          "format": "uuid"
-        },
-        "containerGuid": {
-          "type": "string",
-          "description": "The container item the event is about.",
-          "format": "uuid"
-        },
-        "actorGuid": {
-          "type": "string",
-          "description": "The actor that caused the event. Capacity events are recorded by the maintenance service, so it is the system actor.\r\nThe guid is not a link: it may name an actor that no longer exists.",
-          "format": "uuid"
-        },
-        "eventType": {
-          "$ref": "#/definitions/ContainerEventType"
-        },
-        "occurredAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "previousBand": {
-          "$ref": "#/definitions/CapacityBand"
-        },
-        "newBand": {
-          "$ref": "#/definitions/CapacityBand"
-        },
-        "usedMass": {
-          "$ref": "#/definitions/Mass"
-        },
-        "maxMass": {
-          "$ref": "#/definitions/Mass"
-        }
-      }
-    },
-    "ContainerEventType": {
-      "type": "integer"
     },
     "Description": {
       "type": "string",
@@ -4967,117 +5074,32 @@
         }
       }
     },
-    "ItemEventCompactionDto": {
-      "type": "object",
-      "required": [
-        "compactedThrough",
-        "compactedEventCount",
-        "retentionPeriod",
-        "performedAt"
-      ],
-      "properties": {
-        "compactedThrough": {
-          "type": "string",
-          "description": "The stock history horizon of the article: the opening balance replaces every stock event before it, and stock at an\r\nearlier instant is no longer known.",
-          "format": "date-time"
-        },
-        "compactedEventCount": {
-          "description": "How many stock events the opening balances of the article replace.",
-          "format": "int64",
-          "pattern": "^-?(?:0|[1-9]\\d*)$"
-        },
-        "retentionPeriod": {
-          "type": "string",
-          "description": "The event retention the latest compaction used.",
-          "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
-        },
-        "performedAt": {
-          "type": "string",
-          "description": "When the latest compaction ran.",
-          "format": "date-time"
-        }
-      }
-    },
-    "ItemEventCreateDto": {
-      "type": "object",
-      "required": [
-        "articleGuid",
-        "eventType",
-        "quantity"
-      ],
-      "properties": {
-        "articleGuid": {
-          "type": "string",
-          "description": "The event-tracked article the stock belongs to.",
-          "format": "uuid"
-        },
-        "eventType": {
-          "$ref": "#/definitions/ItemEventType"
-        },
-        "quantity": {
-          "$ref": "#/definitions/Scalar"
-        },
-        "fromItemContainerGuid": {
-          "type": "string",
-          "description": "Required for a movement: the container the stock leaves.",
-          "format": "uuid",
-          "x-nullable": true
-        },
-        "toItemContainerGuid": {
-          "type": "string",
-          "description": "Required for a movement: the container the stock enters.",
-          "format": "uuid",
-          "x-nullable": true
-        },
-        "itemContainerGuid": {
-          "type": "string",
-          "description": "Required for a creation (the container the stock is created in) and a deletion (the container it is deleted from).",
-          "format": "uuid",
-          "x-nullable": true
-        },
-        "occurredAt": {
-          "type": "string",
-          "description": "UTC. `null` makes the server record the current instant.",
-          "format": "date-time",
-          "x-nullable": true
-        },
-        "enforceMaxMass": {
-          "type": "boolean",
-          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the\r\nquantity times the article's mass). Off by default.",
-          "default": false
-        },
-        "enforceMaxVolume": {
-          "type": "boolean",
-          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum volume (the\r\nquantity times the volume of the article). Off by default.",
-          "default": false
-        }
-      }
-    },
     "ItemEventDto": {
       "type": "object",
       "required": [
         "guid",
-        "articleGuid",
+        "containerGuid",
         "actorGuid",
         "eventType",
         "occurredAt",
-        "itemGuid",
-        "quantity",
-        "fromItemContainerGuid",
-        "toItemContainerGuid"
+        "previousBand",
+        "newBand",
+        "usedMass",
+        "maxMass"
       ],
       "properties": {
         "guid": {
           "type": "string",
           "format": "uuid"
         },
-        "articleGuid": {
+        "containerGuid": {
           "type": "string",
+          "description": "The container item the event is about.",
           "format": "uuid"
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. Capacity events are recorded by the maintenance service, so it is the system actor.\r\nThe guid is not a link: it may name an actor that no longer exists.",
           "format": "uuid"
         },
         "eventType": {
@@ -5087,39 +5109,17 @@
           "type": "string",
           "format": "date-time"
         },
-        "itemGuid": {
-          "type": "string",
-          "description": "`null` for an event-tracked article. For an item, it stays after the item is deleted.",
-          "format": "uuid",
-          "x-nullable": true
+        "previousBand": {
+          "$ref": "#/definitions/CapacityBand"
         },
-        "quantity": {
-          "$ref": "#/definitions/Scalar"
+        "newBand": {
+          "$ref": "#/definitions/CapacityBand"
         },
-        "fromItemContainerGuid": {
-          "type": "string",
-          "description": "`null` when the event has no origin: a creation, an item that was loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
-          "format": "uuid",
-          "x-nullable": true
+        "usedMass": {
+          "$ref": "#/definitions/Mass"
         },
-        "toItemContainerGuid": {
-          "type": "string",
-          "description": "`null` when the event has no destination: a deletion, an item that is loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
-          "format": "uuid",
-          "x-nullable": true
-        },
-        "compaction": {
-          "allOf": [
-            {
-              "x-nullable": true
-            }
-          ]
-        },
-        "producedAt": {
-          "type": "string",
-          "description": "For the creation of an item, the production date given with it, if any.",
-          "format": "date-time",
-          "x-nullable": true
+        "maxMass": {
+          "$ref": "#/definitions/Mass"
         }
       }
     },
@@ -5345,7 +5345,7 @@
         }
       }
     },
-    "PagedResultOfAuditLogDto": {
+    "PagedResultOfArticleItemEventDto": {
       "type": "object",
       "required": [
         "items",
@@ -5357,7 +5357,7 @@
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/definitions/AuditLogDto"
+            "$ref": "#/definitions/ArticleItemEventDto"
           }
         },
         "totalCount": {
@@ -5393,7 +5393,7 @@
         }
       }
     },
-    "PagedResultOfContainerEventDto": {
+    "PagedResultOfAuditLogDto": {
       "type": "object",
       "required": [
         "items",
@@ -5405,7 +5405,7 @@
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/definitions/ContainerEventDto"
+            "$ref": "#/definitions/AuditLogDto"
           }
         },
         "totalCount": {
@@ -7188,7 +7188,7 @@
       "name": "PartitionEvents"
     },
     {
-      "name": "ContainerEvents"
+      "name": "ItemEvents"
     },
     {
       "name": "Settings"

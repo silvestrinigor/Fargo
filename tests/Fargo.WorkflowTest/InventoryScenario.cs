@@ -36,7 +36,7 @@ internal sealed class InventoryScenario(
     private const int ArticleTypeDefault = 1;
     private const int ArticleTypeContainer = 5;
 
-    // ItemEventType codes (Fargo.Core Items/Events/ItemEventType).
+    // ArticleItemEventType codes (Fargo.Core Items/Events/ArticleItemEventType).
     private const int EventTypeMoviment = 1;
     private const int EventTypeCreation = 2;
 
@@ -230,7 +230,7 @@ internal sealed class InventoryScenario(
         await _check.DeniedAsync(
             "recording a movement event against an entity-tracked article is rejected",
             () => _admin.V1.ArticleItemEvents.PostAsync(
-                new ItemEventCreateDto
+                new ArticleItemEventCreateDto
                 {
                     ArticleGuid = layout.ArticleGuid,
                     EventType = EventTypeMoviment,
@@ -243,7 +243,7 @@ internal sealed class InventoryScenario(
         await _check.DeniedAsync(
             "recording a creation event against an entity-tracked article is rejected",
             () => _admin.V1.ArticleItemEvents.PostAsync(
-                new ItemEventCreateDto
+                new ArticleItemEventCreateDto
                 {
                     ArticleGuid = layout.ArticleGuid,
                     EventType = EventTypeCreation,
@@ -253,9 +253,9 @@ internal sealed class InventoryScenario(
                 cancellationToken: cancellationToken),
             400, 403, 404);
 
-        // Listing item events (ReadItemEvents permission) works for the admin and,
+        // Listing item events (ReadArticleItemEvents permission) works for the admin and,
         // filtered to this entity-tracked article, returns no events.
-        await _check.AllowedAsync("admin lists item events (ReadItemEvents)", async () =>
+        await _check.AllowedAsync("admin lists item events (ReadArticleItemEvents)", async () =>
         {
             var page = await _admin.V1.ArticleItemEvents.GetAsync(cfg =>
             {

@@ -79,9 +79,9 @@ public class ItemExpiryTests
         var item = Item.CreateItem(Milk(TimeSpan.FromDays(1)), Produced);
         var actor = Guid.NewGuid();
 
-        Assert.Equal(Produced, ItemEvent.NewItemCreatedEvent(item, Produced.AddDays(30), actor).ProducedAt);
-        Assert.Null(ItemEvent.NewItemCreatedEvent(Item.CreateItem(Milk(null)), Produced, actor).ProducedAt);
-        Assert.Null(ItemEvent.NewItemDeletedEvent(item, Produced, actor).ProducedAt);
+        Assert.Equal(Produced, ArticleItemEvent.NewItemCreatedEvent(item, Produced.AddDays(30), actor).ProducedAt);
+        Assert.Null(ArticleItemEvent.NewItemCreatedEvent(Item.CreateItem(Milk(null)), Produced, actor).ProducedAt);
+        Assert.Null(ArticleItemEvent.NewItemDeletedEvent(item, Produced, actor).ProducedAt);
     }
 
     [Fact]
@@ -89,9 +89,9 @@ public class ItemExpiryTests
     {
         var item = Item.CreateItem(Milk(TimeSpan.FromDays(1)), Produced);
 
-        var expired = ItemEvent.NewItemExpiredEvent(item, Produced.AddDays(1));
+        var expired = ArticleItemEvent.NewItemExpiredEvent(item, Produced.AddDays(1));
 
-        Assert.Equal(ItemEventType.Expired, expired.ItemEventType);
+        Assert.Equal(ArticleItemEventType.Expired, expired.ArticleItemEventType);
         Assert.Equal(item.Guid, expired.ItemGuid);
         Assert.Null(expired.FromItemContainerGuid);
         Assert.Null(expired.ToItemContainerGuid);

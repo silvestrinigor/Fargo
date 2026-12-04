@@ -11,7 +11,7 @@ namespace Fargo.Application.Tests.Retention;
 public class CompactArticleStockCommandHandlerTests
 {
     private readonly IItemStockHistoryRepository stockHistory = Substitute.For<IItemStockHistoryRepository>();
-    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
     private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
     private static readonly Guid ArticleGuid = Guid.Parse("a1000000-0000-4000-8000-000000000001");
@@ -55,15 +55,15 @@ public class CompactArticleStockCommandHandlerTests
         Assert.Equal(2, result.OpeningBalanceCount);
         Assert.False(result.Skipped);
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
-            e.ItemEventType == ItemEventType.OpeningBalance
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
+            e.ArticleItemEventType == ArticleItemEventType.OpeningBalance
             && e.ToItemContainerGuid == ContainerA
             && e.Quantity.Value == 6
             && e.OccurredAt == Cutoff
             && e.ActorGuid == FargoCoreWellKnowGuids.SystemActorGuid));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ToItemContainerGuid == ContainerB && e.Quantity.Value == 3));
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e.ToItemContainerGuid == ContainerB && e.Quantity.Value == 3));
 
-        stockHistory.Received(1).AddCompaction(Arg.Is<ItemEventCompaction>(c =>
+        stockHistory.Received(1).AddCompaction(Arg.Is<ArticleItemEventCompaction>(c =>
             c.ArticleGuid == ArticleGuid
             && c.CompactedThrough == Cutoff
             && c.CompactedEventCount == 3
@@ -74,24 +74,24 @@ public class CompactArticleStockCommandHandlerTests
     [Fact]
     public async Task ALaterRun_ShouldUpdateTheExistingCompaction()
     {
-        var earlier = ItemEventCompaction.New(ArticleGuid, Cutoff.AddDays(-1), 5, Retention, Cutoff);
+        var earlier = ArticleItemEventCompaction.New(ArticleGuid, Cutoff.AddDays(-1), 5, Retention, Cutoff);
         stockHistory.GetCompactionAsync(ArticleGuid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<ItemEventCompaction?>(earlier));
+            .Returns(Task.FromResult<ArticleItemEventCompaction?>(earlier));
         Deletes(2, new ContainerNet(ContainerA, 1));
 
         await CreateHandler().HandleAsync(new CompactArticleStockCommand(ArticleGuid, Cutoff, Retention));
 
         Assert.Equal(Cutoff, earlier.CompactedThrough);
         Assert.Equal(7, earlier.CompactedEventCount);
-        stockHistory.DidNotReceive().AddCompaction(Arg.Any<ItemEventCompaction>());
+        stockHistory.DidNotReceive().AddCompaction(Arg.Any<ArticleItemEventCompaction>());
     }
 
     [Fact]
     public async Task ACutoffAtOrBeforeTheHorizon_ShouldChangeNothing()
     {
-        var current = ItemEventCompaction.New(ArticleGuid, Cutoff, 5, Retention, Cutoff);
+        var current = ArticleItemEventCompaction.New(ArticleGuid, Cutoff, 5, Retention, Cutoff);
         stockHistory.GetCompactionAsync(ArticleGuid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<ItemEventCompaction?>(current));
+            .Returns(Task.FromResult<ArticleItemEventCompaction?>(current));
 
         var result = await CreateHandler().HandleAsync(new CompactArticleStockCommand(ArticleGuid, Cutoff, Retention));
 
@@ -107,7 +107,7 @@ public class CompactArticleStockCommandHandlerTests
 
         await CreateHandler().HandleAsync(new CompactArticleStockCommand(ArticleGuid, Cutoff, Retention));
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
             e.FromItemContainerGuid == ContainerA && e.ToItemContainerGuid == null && e.Quantity.Value == 2));
     }
 }

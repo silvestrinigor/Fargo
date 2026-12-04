@@ -64,7 +64,7 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
             await using var transaction = await context.Database.BeginTransactionAsync();
 
             var handler = new ItemExpireBatchCommandHandler(
-                new ItemRepository(context), new ItemEventRepository(context), new FixedClock(now));
+                new ItemRepository(context), new ArticleItemEventRepository(context), new FixedClock(now));
 
             var count = await handler.HandleAsync(new ItemExpireBatchCommand(100));
 
@@ -78,12 +78,12 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         }
     }
 
-    private async Task<List<ItemEvent>> EventsAsync(Item item, ItemEventType type)
+    private async Task<List<ArticleItemEvent>> EventsAsync(Item item, ArticleItemEventType type)
     {
         await using var context = postgres.CreateContext();
 
-        return await context.ItemEvents.AsNoTracking()
-            .Where(e => e.ItemGuid == item.Guid && e.ItemEventType == type)
+        return await context.ArticleItemEvents.AsNoTracking()
+            .Where(e => e.ItemGuid == item.Guid && e.ArticleItemEventType == type)
             .ToListAsync();
     }
 
@@ -98,7 +98,7 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         var article = Milk(TimeSpan.FromDays(10));
         var produced = new DateTimeOffset(2026, 3, 1, 8, 0, 0, TimeSpan.Zero);
         var item = Item.CreateItem(article, produced);
-        await SaveAsync(article, item, ItemEvent.NewItemCreatedEvent(item, DateTimeOffset.UtcNow, Actor));
+        await SaveAsync(article, item, ArticleItemEvent.NewItemCreatedEvent(item, DateTimeOffset.UtcNow, Actor));
 
         await using var context = postgres.CreateContext();
         var saved = await context.Items.AsNoTracking().SingleAsync(i => i.Guid == item.Guid);
@@ -106,7 +106,7 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         Assert.Equal(produced, saved.ProducedAt);
         Assert.Equal(produced.AddDays(10), saved.ExpiresAt);
         Assert.Null(saved.ExpiredNotifiedAt);
-        Assert.Equal(produced, (await EventsAsync(item, ItemEventType.Creation)).Single().ProducedAt);
+        Assert.Equal(produced, (await EventsAsync(item, ArticleItemEventType.Creation)).Single().ProducedAt);
     }
 
     [Fact]
@@ -129,13 +129,13 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         await ExpireAsync(now);
         await ExpireAsync(now);
 
-        var expired = Assert.Single(await EventsAsync(due, ItemEventType.Expired));
+        var expired = Assert.Single(await EventsAsync(due, ArticleItemEventType.Expired));
         Assert.Equal(produced.AddDays(1), expired.OccurredAt);
         Assert.Equal(FargoCoreWellKnowGuids.SystemActorGuid, expired.ActorGuid);
 
         foreach (var other in new[] { notDue, noShelfLife, noDate, lost })
         {
-            Assert.Empty(await EventsAsync(other, ItemEventType.Expired));
+            Assert.Empty(await EventsAsync(other, ArticleItemEventType.Expired));
         }
 
         await using var context = postgres.CreateContext();
@@ -232,7 +232,7 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         var now = new DateTimeOffset(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
         var produced = now.AddDays(-4);
         var item = Item.CreateItem(article, produced);
-        await SaveAsync(article, item, ItemEvent.NewItemCreatedEvent(item, now.AddDays(-4), Actor));
+        await SaveAsync(article, item, ArticleItemEvent.NewItemCreatedEvent(item, now.AddDays(-4), Actor));
 
         await ExpireAsync(now);
 

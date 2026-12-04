@@ -39,7 +39,7 @@ public enum AuditLogType
     ItemSetLocation = 203,
     ItemRemoveFromContainer = 204,
     ItemDelete = 205,
-    ItemEventCreate = 206,
+    ArticleItemEventCreate = 206,
     ItemSetLost = 207,
     PartitionCreate = 301,
     PartitionUpdate = 302,
@@ -175,7 +175,7 @@ public enum EntityType
     UserGroup = 3,
     Partition = 4,
     AuditLog = 5,
-    ItemEvent = 6,
+    ArticleItemEvent = 6,
 }
 
 /// <summary>
@@ -201,7 +201,7 @@ public enum ActionType
     DeletePartition = 16,
     EditPartition = 17,
     ReadAuditLogs = 18,
-    ReadItemEvents = 19,
+    ReadArticleItemEvents = 19,
     CreateServiceAccount = 20,
     DeleteServiceAccount = 21,
     EditServiceAccount = 22,
@@ -241,14 +241,14 @@ public enum ActionType
     ReadPartitionEvents = 56,
     ReadSettings = 57,
     EditSettings = 58,
-    ReadContainerEvents = 59,
+    ReadItemEvents = 59,
     MarkItemLost = 60,
 }
 
 /// <summary>
-/// Mirrors the server's ItemEventType enum.
+/// Mirrors the server's ArticleItemEventType enum.
 /// </summary>
-public enum ItemEventType
+public enum ArticleItemEventType
 {
     Moviment = 1,
     Creation = 2,
@@ -282,9 +282,9 @@ public enum EventType
 }
 
 /// <summary>
-/// Mirrors the server's ContainerEventType enum.
+/// Mirrors the server's ItemEventType enum.
 /// </summary>
-public enum ContainerEventType
+public enum ItemEventType
 {
     CapacityChanged = 1,
 }

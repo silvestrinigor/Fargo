@@ -30,10 +30,10 @@ public class ItemLifecycleEventTests
         var article = EventArticle();
         var container = Container();
 
-        var itemEvent = ItemEvent.NewCreationEvent(article, container, Qty(100), Instant, Actor);
+        var itemEvent = ArticleItemEvent.NewCreationEvent(article, container, Qty(100), Instant, Actor);
 
         Assert.Equal(article.Guid, itemEvent.ArticleGuid);
-        Assert.Equal(ItemEventType.Creation, itemEvent.ItemEventType);
+        Assert.Equal(ArticleItemEventType.Creation, itemEvent.ArticleItemEventType);
         Assert.Null(itemEvent.ItemGuid);
         Assert.Equal(100, itemEvent.Quantity.Amount);
         Assert.Null(itemEvent.FromItemContainerGuid);
@@ -46,10 +46,10 @@ public class ItemLifecycleEventTests
         var article = EventArticle();
         var container = Container();
 
-        var itemEvent = ItemEvent.NewDeletionEvent(article, container, Qty(3), Instant, Actor);
+        var itemEvent = ArticleItemEvent.NewDeletionEvent(article, container, Qty(3), Instant, Actor);
 
         Assert.Equal(article.Guid, itemEvent.ArticleGuid);
-        Assert.Equal(ItemEventType.Deletion, itemEvent.ItemEventType);
+        Assert.Equal(ArticleItemEventType.Deletion, itemEvent.ArticleItemEventType);
         Assert.Equal(3, itemEvent.Quantity.Amount);
         Assert.Equal(container.Guid, itemEvent.FromItemContainerGuid);
         Assert.Null(itemEvent.ToItemContainerGuid);
@@ -60,30 +60,30 @@ public class ItemLifecycleEventTests
     {
         // Event-tracked stock always lives in a container.
         Assert.Throws<ArgumentNullException>(
-            () => ItemEvent.NewCreationEvent(EventArticle(), null!, Qty(1), Instant, Actor));
+            () => ArticleItemEvent.NewCreationEvent(EventArticle(), null!, Qty(1), Instant, Actor));
         Assert.Throws<ArgumentNullException>(
-            () => ItemEvent.NewDeletionEvent(EventArticle(), null!, Qty(1), Instant, Actor));
+            () => ArticleItemEvent.NewDeletionEvent(EventArticle(), null!, Qty(1), Instant, Actor));
     }
 
     [Fact]
     public void NewCreationEvent_WhenArticleIsEntityTracked_ShouldThrow()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewCreationEvent(EntityArticle(), Container(), Qty(1), Instant, Actor));
+            () => ArticleItemEvent.NewCreationEvent(EntityArticle(), Container(), Qty(1), Instant, Actor));
     }
 
     [Fact]
     public void NewCreationEvent_WhenQuantityNotPositive_ShouldThrow()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewCreationEvent(EventArticle(), Container(), Qty(0), Instant, Actor));
+            () => ArticleItemEvent.NewCreationEvent(EventArticle(), Container(), Qty(0), Instant, Actor));
     }
 
     [Fact]
     public void NewDeletionEvent_WhenQuantityNotPositive_ShouldThrow()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewDeletionEvent(EventArticle(), Container(), Qty(-1), Instant, Actor));
+            () => ArticleItemEvent.NewDeletionEvent(EventArticle(), Container(), Qty(-1), Instant, Actor));
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public class ItemLifecycleEventTests
         var notAContainer = Item.CreateItem(Article.NewArticle(new Name("Loose item")));
 
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewCreationEvent(EventArticle(), notAContainer, Qty(1), Instant, Actor));
+            () => ArticleItemEvent.NewCreationEvent(EventArticle(), notAContainer, Qty(1), Instant, Actor));
     }
     [Fact]
     public void EveryFactory_ShouldRecordTheActor()
@@ -101,12 +101,12 @@ public class ItemLifecycleEventTests
         var container = Container();
         var item = Item.CreateItem(EntityArticle());
 
-        Assert.Equal(Actor, ItemEvent.NewCreationEvent(article, container, Qty(1), Instant, Actor).ActorGuid);
-        Assert.Equal(Actor, ItemEvent.NewDeletionEvent(article, container, Qty(1), Instant, Actor).ActorGuid);
-        Assert.Equal(Actor, ItemEvent.NewMovimentEvent(article, container, Container(), Qty(1), Instant, Actor).ActorGuid);
-        Assert.Equal(Actor, ItemEvent.NewItemCreatedEvent(item, Instant, Actor).ActorGuid);
-        Assert.Equal(Actor, ItemEvent.NewItemMovedEvent(item, null, Instant, Actor).ActorGuid);
-        Assert.Equal(Actor, ItemEvent.NewItemDeletedEvent(item, Instant, Actor).ActorGuid);
-        Assert.Equal(Actor, ItemEvent.NewContainedItemDeletedEvent(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Instant, Actor).ActorGuid);
+        Assert.Equal(Actor, ArticleItemEvent.NewCreationEvent(article, container, Qty(1), Instant, Actor).ActorGuid);
+        Assert.Equal(Actor, ArticleItemEvent.NewDeletionEvent(article, container, Qty(1), Instant, Actor).ActorGuid);
+        Assert.Equal(Actor, ArticleItemEvent.NewMovimentEvent(article, container, Container(), Qty(1), Instant, Actor).ActorGuid);
+        Assert.Equal(Actor, ArticleItemEvent.NewItemCreatedEvent(item, Instant, Actor).ActorGuid);
+        Assert.Equal(Actor, ArticleItemEvent.NewItemMovedEvent(item, null, Instant, Actor).ActorGuid);
+        Assert.Equal(Actor, ArticleItemEvent.NewItemDeletedEvent(item, Instant, Actor).ActorGuid);
+        Assert.Equal(Actor, ArticleItemEvent.NewContainedItemDeletedEvent(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Instant, Actor).ActorGuid);
     }
 }

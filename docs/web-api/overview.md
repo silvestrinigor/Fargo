@@ -37,7 +37,7 @@ The API is organized around these resource groups (shown at the current `v1`):
 | Item events | `/v1/article-item-events` | Stock changes (movement, creation, deletion, lost, found) for event-tracked articles. |
 | Article events | `/v1/article-events` | History of what happened to articles: created, edited, activated, deactivated, partitions changed. |
 | User, user group, service account and partition events | `/v1/user-events`, `/v1/user-group-events`, `/v1/service-account-events`, `/v1/partition-events` | History of what happened to each of these entities. See [Events](../concepts/events.md). |
-| Container events | `/v1/container-events` | History of the capacity bands a container item moved through. See [Events](../concepts/events.md#container-events). |
+| Container events | `/v1/item-events` | History of the capacity bands a container item moved through. See [Events](../concepts/events.md#container-events). |
 | Partitions | `/v1/partitions` | The hierarchy used to scope and group data. |
 | Users | `/v1/users` | User accounts. |
 | User groups | `/v1/user-groups` | Collections of users that share permissions. |

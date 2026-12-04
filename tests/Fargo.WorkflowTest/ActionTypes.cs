@@ -26,7 +26,7 @@ internal static class ActionTypes
     public const int DeletePartition = 16;
     public const int EditPartition = 17;
     public const int ReadAuditLogs = 18;
-    public const int ReadItemEvents = 19;
+    public const int ReadArticleItemEvents = 19;
     public const int CreateServiceAccount = 20;
     public const int DeleteServiceAccount = 21;
     public const int EditServiceAccount = 22;
@@ -66,7 +66,7 @@ internal static class ActionTypes
     public const int ReadPartitionEvents = 56;
     public const int ReadSettings = 57;
     public const int EditSettings = 58;
-    public const int ReadContainerEvents = 59;
+    public const int ReadItemEvents = 59;
     public const int MarkItemLost = 60;
 
     public static string Name(int code) => code switch
@@ -89,7 +89,7 @@ internal static class ActionTypes
         DeletePartition => "DeletePartition",
         EditPartition => "EditPartition",
         ReadAuditLogs => "ReadAuditLogs",
-        ReadItemEvents => "ReadItemEvents",
+        ReadArticleItemEvents => "ReadArticleItemEvents",
         CreateServiceAccount => "CreateServiceAccount",
         DeleteServiceAccount => "DeleteServiceAccount",
         EditServiceAccount => "EditServiceAccount",
@@ -129,7 +129,7 @@ internal static class ActionTypes
         ReadPartitionEvents => "ReadPartitionEvents",
         ReadSettings => "ReadSettings",
         EditSettings => "EditSettings",
-        ReadContainerEvents => "ReadContainerEvents",
+        ReadItemEvents => "ReadItemEvents",
         MarkItemLost => "MarkItemLost",
         _ => $"Action({code})",
     };

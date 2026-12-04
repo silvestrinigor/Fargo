@@ -6,15 +6,15 @@ namespace Fargo.Application.Inbox;
 public static class InboxMessageTypes
 {
     // Event-tracked stock: one message is one stock event.
-    public const string ItemEventCreated = "ItemEventCreated";
+    public const string ArticleItemEventCreated = "ItemEventCreated";
 
-    public const string ItemEventMoved = "ItemEventMoved";
+    public const string ArticleItemEventMoved = "ItemEventMoved";
 
-    public const string ItemEventDeleted = "ItemEventDeleted";
+    public const string ArticleItemEventDeleted = "ItemEventDeleted";
 
-    public const string ItemEventLost = "ItemEventLost";
+    public const string ArticleItemEventLost = "ItemEventLost";
 
-    public const string ItemEventFound = "ItemEventFound";
+    public const string ArticleItemEventFound = "ItemEventFound";
 
     // Entity-tracked items.
     public const string ItemLost = "ItemLost";

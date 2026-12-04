@@ -21,11 +21,11 @@ public static class InboxServiceCollectionExtensions
             services.AddScoped<InboxMessageProcessor>();
 
             services
-            .AddInboxMessage(InboxMessageTypes.ItemEventCreated, StockHandler(ItemEventType.Creation))
-            .AddInboxMessage(InboxMessageTypes.ItemEventMoved, StockHandler(ItemEventType.Moviment))
-            .AddInboxMessage(InboxMessageTypes.ItemEventDeleted, StockHandler(ItemEventType.Deletion))
-            .AddInboxMessage(InboxMessageTypes.ItemEventLost, StockHandler(ItemEventType.Lost))
-            .AddInboxMessage(InboxMessageTypes.ItemEventFound, StockHandler(ItemEventType.Found))
+            .AddInboxMessage(InboxMessageTypes.ArticleItemEventCreated, StockHandler(ArticleItemEventType.Creation))
+            .AddInboxMessage(InboxMessageTypes.ArticleItemEventMoved, StockHandler(ArticleItemEventType.Moviment))
+            .AddInboxMessage(InboxMessageTypes.ArticleItemEventDeleted, StockHandler(ArticleItemEventType.Deletion))
+            .AddInboxMessage(InboxMessageTypes.ArticleItemEventLost, StockHandler(ArticleItemEventType.Lost))
+            .AddInboxMessage(InboxMessageTypes.ArticleItemEventFound, StockHandler(ArticleItemEventType.Found))
             .AddInboxMessage<InboxItemLostPayload>(
                 InboxMessageTypes.ItemLost,
                 sp => new ItemLostInboxHandler(sp.GetRequiredService<ICommandHandler<ItemSetLostCommand>>()))
@@ -49,6 +49,6 @@ public static class InboxServiceCollectionExtensions
         }
     }
 
-    private static Func<IServiceProvider, IInboxMessageHandler<InboxStockEventPayload>> StockHandler(ItemEventType eventType)
-        => sp => new StockEventInboxHandler(sp.GetRequiredService<ICommandHandler<ItemEventCreateCommand, Guid>>(), eventType);
+    private static Func<IServiceProvider, IInboxMessageHandler<InboxStockEventPayload>> StockHandler(ArticleItemEventType eventType)
+        => sp => new StockEventInboxHandler(sp.GetRequiredService<ICommandHandler<ArticleItemEventCreateCommand, Guid>>(), eventType);
 }

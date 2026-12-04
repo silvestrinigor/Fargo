@@ -34,7 +34,7 @@ Changes made outside the change tracker (raw SQL, `ExecuteUpdate`,
 
 ### Item events
 
-Stock changes are stored in one table, **`item_events`** (joined to the `events`
+Stock changes are stored in one table, **`article_item_events`** (joined to the `events`
 base table that holds `occurred_at`). Each row is a movement of a `quantity` (a
 `Scalar` persisted as `double precision`) from an origin container to a
 destination container (`from_item_container_guid` / `to_item_container_guid`).
@@ -48,10 +48,10 @@ kept as history. Where a container was deleted before the guids stopped being cl
 the guid is `NULL`. Indexed by `article_guid`, `item_guid`, both container guids, `occurred_at`,
 and by article and time together to support point-in-time inventory.
 
-`item_events.article_guid` is a foreign key to the article with **cascade delete**:
-an event belongs to its article. Because `item_events` is the derived table of a
+`article_item_events.article_guid` is a foreign key to the article with **cascade delete**:
+an event belongs to its article. Because `article_item_events` is the derived table of a
 table-per-type mapping, the cascade only reaches that table, so the trigger
-`tr_item_events_delete_base_row` deletes the matching `events` row. `item_guid`
+`tr_article_item_events_delete_base_row` deletes the matching `events` row. `item_guid`
 is not a foreign key, so deleting an item keeps its events. The base table also
 holds `actor_guid`, the actor that caused the event. It is not a foreign key
 either, so the event stays when the actor is deleted; rows that predate actor
@@ -75,7 +75,7 @@ means and rejects numbers that are not members of the enum.
 | --- | --- | --- |
 | `entity_types` | `EntityType` | `entities.entity_type` |
 | `event_types` | `EventType` | `events.event_type` |
-| `item_event_types` | `ItemEventType` | `item_events.item_event_type` |
+| `article_item_event_types` | `ArticleItemEventType` | `article_item_events.article_item_event_type` |
 | `item_status_types` | `ItemStatus` | `items.status` |
 | `actor_types` | `ActorType` | `actors.actor_type` |
 | `article_types` | `ArticleType` | `articles.article_type` |
@@ -113,7 +113,7 @@ Read queries apply the actor's partition access as a filter and project directly
 to DTOs, so reads never over-fetch or leak entities the actor cannot see.
 
 Inventory for event-tracked articles is computed with raw recursive SQL
-(every row of `item_events` of an event-tracked article, whatever its type) as the **net of signed
+(every row of `article_item_events` of an event-tracked article, whatever its type) as the **net of signed
 quantities** — quantity moved into a container minus quantity moved out —
 optionally bounded by an `occurred_at <= at` instant and expanded over the live
 container subtree. A creation only has a destination and a deletion only an origin, so

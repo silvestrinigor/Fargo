@@ -274,8 +274,8 @@ public class OutboxSaveChangesInterceptorTests
         {
             context.Items.Add(bin);
             context.Attach(sand);
-            context.ItemEvents.Add(ItemEvent.NewCreationEvent(sand, bin, Scalar.FromAmount(12.5), Instant, Actor));
-            context.ItemEvents.Add(ItemEvent.NewOpeningBalanceEvent(sand.Guid, bin.Guid, 3, Instant));
+            context.ArticleItemEvents.Add(ArticleItemEvent.NewCreationEvent(sand, bin, Scalar.FromAmount(12.5), Instant, Actor));
+            context.ArticleItemEvents.Add(ArticleItemEvent.NewOpeningBalanceEvent(sand.Guid, bin.Guid, 3, Instant));
             await context.SaveChangesAsync();
         }
 

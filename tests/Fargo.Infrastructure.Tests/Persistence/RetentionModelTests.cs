@@ -46,10 +46,10 @@ public class RetentionModelTests
     [Fact]
     public void Compactions_AreOnePerArticleAndDeletedWithIt()
     {
-        var entity = RelationalModel().FindEntityType(typeof(ItemEventCompaction))!;
+        var entity = RelationalModel().FindEntityType(typeof(ArticleItemEventCompaction))!;
 
-        Assert.Equal("item_event_compactions", entity.GetTableName());
-        Assert.Contains(entity.GetIndexes(), i => i.IsUnique && i.Properties.Single().Name == nameof(ItemEventCompaction.ArticleGuid));
+        Assert.Equal("article_item_event_compactions", entity.GetTableName());
+        Assert.Contains(entity.GetIndexes(), i => i.IsUnique && i.Properties.Single().Name == nameof(ArticleItemEventCompaction.ArticleGuid));
 
         var foreignKey = entity.GetForeignKeys().Single(fk => fk.PrincipalEntityType.ClrType == typeof(Article));
         Assert.Equal(DeleteBehavior.Cascade, foreignKey.DeleteBehavior);

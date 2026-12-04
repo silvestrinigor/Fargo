@@ -18,7 +18,7 @@ public class ItemSetLocationCommandHandlerTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     private ItemSetLocationCommandHandler CreateHandler()
@@ -54,9 +54,9 @@ public class ItemSetLocationCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, parentContainer.Guid));
 
         Assert.Equal(parentContainer.Guid, item.ParentItemContainerGuid);
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == item.Guid
-                 && e.ItemEventType == ItemEventType.Moviment
+                 && e.ArticleItemEventType == ArticleItemEventType.Moviment
                  && e.FromItemContainerGuid == null
                  && e.ToItemContainerGuid == parentContainer.Guid));
     }
@@ -74,7 +74,7 @@ public class ItemSetLocationCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, parentContainer.Guid));
 
         Assert.Equal(parentContainer.Guid, item.ParentItemContainerGuid);
-        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
         await itemRepository.DidNotReceive().AcquireContainmentLockAsync(Arg.Any<CancellationToken>());
     }
 
@@ -191,7 +191,7 @@ public class ItemSetLocationCommandHandlerTests
             () => CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, shelf.Guid, EnforceMaxMass: true)));
 
         Assert.Null(crate.ParentItemContainerGuid);
-        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
 
         // Without the flag the same move is allowed.
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, shelf.Guid));
@@ -218,7 +218,7 @@ public class ItemSetLocationCommandHandlerTests
             () => CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, floor.Guid, EnforceMaxVolume: true)));
 
         Assert.Null(crate.ParentItemContainerGuid);
-        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
         await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
 
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, floor.Guid));

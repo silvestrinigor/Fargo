@@ -18,7 +18,7 @@ public sealed class MetadataCommand : Command
         Add(Catalog("actor-types", "List the actor types.", ct => m.ActorTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("article-types", "List the article types.", ct => m.ArticleTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("article-tracking-modes", "List the article tracking modes.", ct => m.ArticleTrackingModes.GetAsync(cancellationToken: ct)));
-        Add(Catalog("item-event-types", "List the item event types.", ct => m.ItemEventTypes.GetAsync(cancellationToken: ct)));
+        Add(Catalog("article-item-event-types", "List the item event types.", ct => m.ArticleItemEventTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("supply-order-statuses", "List the supply order statuses.", ct => m.SupplyOrderStatuses.GetAsync(cancellationToken: ct)));
         Add(Catalog("audit-source-types", "List the audit source types.", ct => m.AuditSourceTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("article-event-types", "List the article event types.", ct => m.ArticleEventTypes.GetAsync(cancellationToken: ct)));
@@ -28,7 +28,7 @@ public sealed class MetadataCommand : Command
         Add(Catalog("partition-event-types", "List the partition event types.", ct => m.PartitionEventTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("setting-keys", "List the setting keys.", ct => m.SettingKeys.GetAsync(cancellationToken: ct)));
         Add(Catalog("event-types", "List the event types, the scopes of an event retention.", ct => m.EventTypes.GetAsync(cancellationToken: ct)));
-        Add(Catalog("container-event-types", "List the container event types.", ct => m.ContainerEventTypes.GetAsync(cancellationToken: ct)));
+        Add(Catalog("item-event-types", "List the container event types.", ct => m.ItemEventTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("capacity-bands", "List the capacity bands of a container.", ct => m.CapacityBands.GetAsync(cancellationToken: ct)));
         Add(Catalog("error-types", "List the error types.", ct => m.ErrorTypes.GetAsync(cancellationToken: ct)));
     }

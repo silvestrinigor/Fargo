@@ -72,7 +72,7 @@ internal static class ContainerMetricsCalculator
                 stock.container_guid,
                 stock_event.article_guid,
                 SUM(stock.quantity) AS net
-            FROM item_events AS stock_event
+            FROM article_item_events AS stock_event
             CROSS JOIN LATERAL
             (
                 VALUES

@@ -4,8 +4,8 @@ using Fargo.Client.V1.ArticleEvents;
 using Fargo.Client.V1.ArticleItemEvents;
 using Fargo.Client.V1.Articles;
 using Fargo.Client.V1.AuditLogs;
-using Fargo.Client.V1.ContainerEvents;
 using Fargo.Client.V1.Identity;
+using Fargo.Client.V1.ItemEvents;
 using Fargo.Client.V1.Items;
 using Fargo.Client.V1.Metadata;
 using Fargo.Client.V1.PartitionEvents;
@@ -52,15 +52,15 @@ namespace Fargo.Client.V1
         {
             get => new global::Fargo.Client.V1.AuditLogs.AuditLogsRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The containerEvents property</summary>
-        public global::Fargo.Client.V1.ContainerEvents.ContainerEventsRequestBuilder ContainerEvents
-        {
-            get => new global::Fargo.Client.V1.ContainerEvents.ContainerEventsRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>The identity property</summary>
         public global::Fargo.Client.V1.Identity.IdentityRequestBuilder Identity
         {
             get => new global::Fargo.Client.V1.Identity.IdentityRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The itemEvents property</summary>
+        public global::Fargo.Client.V1.ItemEvents.ItemEventsRequestBuilder ItemEvents
+        {
+            get => new global::Fargo.Client.V1.ItemEvents.ItemEventsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The items property</summary>
         public global::Fargo.Client.V1.Items.ItemsRequestBuilder Items

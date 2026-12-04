@@ -71,7 +71,7 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
             var handler = new RecalculateContainerMetricsCommandHandler(
                 new ContainerMetricsRepository(context),
                 new ItemRepository(context),
-                new ContainerEventRepository(context),
+                new ItemEventRepository(context),
                 TimeProvider.System);
 
             var taken = await handler.HandleAsync(new RecalculateContainerMetricsCommand(500));
@@ -86,11 +86,11 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
         }
     }
 
-    private async Task<List<ContainerEvent>> EventsAsync(Item container)
+    private async Task<List<ItemEvent>> EventsAsync(Item container)
     {
         await using var context = postgres.CreateContext();
 
-        return await context.ContainerEvents.AsNoTracking()
+        return await context.ItemEvents.AsNoTracking()
             .Where(e => e.ContainerGuid == container.Guid)
             .OrderBy(e => e.OccurredAt)
             .ToListAsync();
@@ -306,9 +306,9 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
         await DrainAsync();
 
         await using var context = postgres.CreateContext();
-        var repository = new ContainerEventRepository(context);
+        var repository = new ItemEventRepository(context);
 
-        var all = await repository.GetManyInfoAsync(new Pagination(), null, shelf.Guid, ContainerEventType.CapacityChanged);
+        var all = await repository.GetManyInfoAsync(new Pagination(), null, shelf.Guid, ItemEventType.CapacityChanged);
         var hidden = await repository.GetManyInfoAsync(new Pagination(), [Guid.NewGuid()], shelf.Guid);
         var nothing = await repository.GetManyInfoAsync(new Pagination(), [], shelf.Guid);
         var other = await repository.GetManyInfoAsync(new Pagination(), null, Guid.NewGuid());
@@ -339,7 +339,7 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
         await DrainAsync();
 
         await using var read = postgres.CreateContext();
-        var repository = new ContainerEventRepository(read);
+        var repository = new ItemEventRepository(read);
 
         Assert.Equal(1, (await repository.GetManyInfoAsync(
             new Pagination(), [FargoCoreWellKnowGuids.GlobalPartitionGuid], shelf.Guid)).TotalCount);

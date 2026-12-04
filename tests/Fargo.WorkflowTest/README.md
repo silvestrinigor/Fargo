@@ -71,7 +71,7 @@ Pallet (container)             <- 1 item directly
     and the article total = 6 (moves never change the total).
 18. **Event-tracked path guard** (`POST /v1/article-item-events`): recording a movement
     or creation event against an *entity-tracked* article is correctly rejected
-    (400 — "not event-tracked"); listing events (requires `ReadItemEvents`)
+    (400 — "not event-tracked"); listing events (requires `ReadArticleItemEvents`)
     succeeds and returns none for that article.
 
 Each assertion is logged individually; the process exits non-zero if any
@@ -95,9 +95,9 @@ asserting the values round-trip. See `ArticlePropertiesScenario.cs`.
 
 ## Event-tracked item-events scenario
 
-Toggle with `Workflow:RunItemEventScenarios`. Creates an event-tracked article
+Toggle with `Workflow:RunArticleItemEventScenarios`. Creates an event-tracked article
 and two containers, records creation/movement/deletion events, and asserts the
-computed event-based inventory. See `ItemEventScenario.cs`.
+computed event-based inventory. See `ArticleItemEventScenario.cs`.
 
 Movement plan (article total on the right):
 
@@ -184,7 +184,7 @@ not in code:
 | `RunIdentityScenarios` | When `true`, also run the identity/authorization scenario |
 | `RunInventoryScenarios` | When `true`, also run the inventory calculation scenario |
 | `RunArticlePropertyScenarios` | When `true`, also run the article-property coverage scenario |
-| `RunItemEventScenarios` | When `true`, also run the event-tracked item-events scenario |
+| `RunArticleItemEventScenarios` | When `true`, also run the event-tracked item-events scenario |
 
 The settings are bound and **validated at startup** (`ValidateOnStart`); a
 missing or invalid value fails the run with a clear message.
