@@ -25,11 +25,11 @@ internal static class MeasurementColumns
             name, table, "unit_length_types", "millimeters",
             MeasurementUnits.Length.Select(u => ((short)u.Type, u.MillimetersPerUnit)));
 
-    public static void HasArea<TEntity>(this EntityTypeBuilder<TEntity> builder, string name, string table)
+    public static void HasVolume<TEntity>(this EntityTypeBuilder<TEntity> builder, string name, string table)
         where TEntity : class
-        => builder.HasMeasurement<TEntity, AreaUnitType>(
-            name, table, "unit_area_types", "squareMillimeters",
-            MeasurementUnits.Area.Select(u => ((short)u.Type, u.SquareMillimetersPerUnit)));
+        => builder.HasMeasurement<TEntity, VolumeUnitType>(
+            name, table, "unit_volume_types", "cubicMillimeters",
+            MeasurementUnits.Volume.Select(u => ((short)u.Type, u.CubicMillimetersPerUnit)));
 
     /// <summary>
     /// The SQL of the generated base-unit column: the value times the factor of its unit, from the same table the code

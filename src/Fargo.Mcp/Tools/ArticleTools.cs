@@ -187,7 +187,7 @@ public static class ArticleTools
         [Description("Kit components, each as '<article-guid>' or '<article-guid>:<quantity>'. Implies a kit article.")] string[]? kitComponents = null,
         [Description("Create the article as a container.")] bool isContainer = false,
         [Description("For container articles, the maximum mass the container can hold, as value+unit, e.g. '25kg'. Units: mg, g, kg, t, oz, lb (any case). Implies a container article.")] string? containerMaxMass = null,
-        [Description("For container articles, the maximum floor space the container can use, as value+unit, e.g. '2m2'. Units: mm2, cm2, m2, in2, ft2 (any case). It is compared with the sum of the footprints (the first two dimensions multiplied) of what is directly inside. Implies a container article.")] string? containerMaxArea = null,
+        [Description("For container articles, the maximum volume the container can use, as value+unit, e.g. '2m3'. Units: mm3, cm3, m3, in3, ft3 (any case). It is compared with the sum of the volumes (its three dimensions multiplied) of what is directly inside. Implies a container article.")] string? containerMaxVolume = null,
         [Description("For container articles, the articles allowed inside, each as '<article-guid>' or '<article-guid>:<max-quantity>'. When any are given, only those articles may be inserted. The max quantity is optional and only valid for an entity-tracked article. Implies a container article.")] string[]? allowedArticles = null,
         [Description("GUIDs of the partitions to associate the article with.")] Guid[]? partitionsToAdd = null,
         CancellationToken cancellationToken = default)
@@ -198,7 +198,7 @@ public static class ArticleTools
             variationPresent: variationFromArticleGuid is not null,
             packPresent: packFromArticleGuid is not null || packQuantity is not null,
             kitPresent: kitComponents is { Length: > 0 },
-            containerPresent: isContainer || !string.IsNullOrWhiteSpace(containerMaxMass) || !string.IsNullOrWhiteSpace(containerMaxArea) || allowedArticles is { Length: > 0 });
+            containerPresent: isContainer || !string.IsNullOrWhiteSpace(containerMaxMass) || !string.IsNullOrWhiteSpace(containerMaxVolume) || allowedArticles is { Length: > 0 });
 
         var articleType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleTypes.GetAsync, articleTypeName, cancellationToken);
 
@@ -268,7 +268,7 @@ public static class ArticleTools
                 })];
         }
 
-        var container = BuildContainer(containerMaxMass, containerMaxArea, allowedArticles);
+        var container = BuildContainer(containerMaxMass, containerMaxVolume, allowedArticles);
         if (container is not null)
         {
             body.Container = container;
@@ -439,7 +439,7 @@ public static class ArticleTools
             (variationPresent, "Variation", "variationFromArticleGuid"),
             (packPresent, "Pack", "packFromArticleGuid / packQuantity"),
             (kitPresent, "Kit", "kitComponents"),
-            (containerPresent, "Container", "isContainer / containerMaxMass / containerMaxArea / allowedArticles"),
+            (containerPresent, "Container", "isContainer / containerMaxMass / containerMaxVolume / allowedArticles"),
         };
 
         var present = signals.Where(s => s.Present).ToList();
@@ -530,13 +530,13 @@ public static class ArticleTools
         return dimension;
     }
 
-    private static ArticleContainerDto? BuildContainer(string? containerMaxMass, string? containerMaxArea, string[]? allowedArticles)
+    private static ArticleContainerDto? BuildContainer(string? containerMaxMass, string? containerMaxVolume, string[]? allowedArticles)
     {
         var hasMaxMass = !string.IsNullOrWhiteSpace(containerMaxMass);
-        var hasMaxArea = !string.IsNullOrWhiteSpace(containerMaxArea);
+        var hasMaxVolume = !string.IsNullOrWhiteSpace(containerMaxVolume);
         var hasAllowed = allowedArticles is { Length: > 0 };
 
-        if (!hasMaxMass && !hasMaxArea && !hasAllowed)
+        if (!hasMaxMass && !hasMaxVolume && !hasAllowed)
         {
             return null;
         }
@@ -549,10 +549,10 @@ public static class ArticleTools
             container.MaxMass = new ArticleContainerDto_maxMass { Value = value, Unit = unit };
         }
 
-        if (hasMaxArea)
+        if (hasMaxVolume)
         {
-            var (value, unit) = ToolInput.ParseMeasure(containerMaxArea!, nameof(containerMaxArea));
-            container.MaxArea = new ArticleContainerDto_maxArea { Value = value, Unit = unit };
+            var (value, unit) = ToolInput.ParseMeasure(containerMaxVolume!, nameof(containerMaxVolume));
+            container.MaxVolume = new ArticleContainerDto_maxVolume { Value = value, Unit = unit };
         }
 
         if (hasAllowed)

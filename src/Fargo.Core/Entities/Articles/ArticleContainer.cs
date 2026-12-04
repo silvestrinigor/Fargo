@@ -24,14 +24,14 @@ public sealed class ArticleContainer
     private MassUnitType? maxMassUnit;
 
     /// <summary>
-    /// The floor space the direct contents may take, as the sum of their footprints (see
-    /// <see cref="Article.Footprint"/>). <see langword="null"/> when no maximum area applies.
+    /// The volume the direct contents may take, as the sum of their volumes (see
+    /// <see cref="Article.Volume"/>). <see langword="null"/> when no maximum volume applies.
     /// </summary>
-    public Area? MaxArea => MeasurementUnits.ToArea(maxAreaValue, maxAreaUnit);
+    public Volume? MaxVolume => MeasurementUnits.ToVolume(maxVolumeValue, maxVolumeUnit);
 
-    private double? maxAreaValue;
+    private double? maxVolumeValue;
 
-    private AreaUnitType? maxAreaUnit;
+    private VolumeUnitType? maxVolumeUnit;
 
     /// <summary>
     /// The allow-list of articles, each with an optional maximum quantity.
@@ -80,19 +80,19 @@ public sealed class ArticleContainer
     /// Pass <see langword="null"/> to remove the constraint.
     /// </summary>
     /// <exception cref="FargoCoreException">
-    /// <paramref name="maxArea"/> is less than or equal to zero, or its unit is not one of the defined area units.
+    /// <paramref name="maxVolume"/> is less than or equal to zero, or its unit is not one of the defined volume units.
     /// </exception>
-    internal void SetMaxArea(Area? maxArea)
+    internal void SetMaxVolume(Volume? maxVolume)
     {
-        if (maxArea is not null && maxArea.Value <= Area.Zero)
+        if (maxVolume is not null && maxVolume.Value <= Volume.Zero)
         {
             throw new FargoCoreException(
-                "The maximum area of a container must be greater than zero.",
+                "The maximum volume of a container must be greater than zero.",
                 FargoErrorType.InvalidOperation);
         }
 
-        maxAreaUnit = maxArea is { } area ? MeasurementUnits.Of(area.Unit).Type : null;
-        maxAreaValue = maxArea?.Value;
+        maxVolumeUnit = maxVolume is { } volume ? MeasurementUnits.Of(volume.Unit).Type : null;
+        maxVolumeValue = maxVolume?.Value;
     }
 
     /// <summary>

@@ -61,7 +61,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 24 | container-max-mass-enforcement | (new, from FEATURE-GAPS quick wins) | Done. Opt-in per request (`enforceMaxMass`). |
 | 25 | container-usage-information | container_usage_information | Done. Triggers mark containers, the maintenance service recalculates them; plan 24's check uses the stored figures. |
 | 26 | container-capacity-events | container_capacity_change_event_and_outbox_message | Done. A capacity event is recorded when a container changes band; the maintenance service records it. |
-| 27 | container-area-capacity | article_container_area_capacity | Done. Area is the footprint (the first two dimensions multiplied) of the direct contents. |
+| 27 | container-volume-capacity | article_container_volume_capacity | Done. Volume is the three dimensions multiplied, summed over the direct contents. |
 | **Phase 7: item lifecycle** | | | |
 | 28 | item-lost-found | item_operations_implementation | Done. A lost item is detached from its container and remembers it; no background operation. |
 | 29 | shelf-life-service | new_shelflife_service | Done. The production date is optional and given at creation (`producedAt`); no date, no expiry. |
@@ -103,7 +103,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
    enforce the rule only for new events.
 3. **Plan 18:** decided: compact into `OpeningBalance` events with a compaction record, never a plain delete.
 4. **Plan 28:** synchronous lost/found in one transaction (recommended) or the background operation from the task.
-5. **Plan 27:** what "area" means. Recommended: footprint of the base face, `X * Y` of the article dimension.
+5. **Plan 27:** decided: volume, the three dimensions of the article multiplied (an earlier version used the base area).
 
 ## Not planned
 

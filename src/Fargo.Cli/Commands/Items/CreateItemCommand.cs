@@ -63,8 +63,8 @@ public sealed class CreateItemCommand : Command
         var enforceMaxMassOption = EnforceMaxMassOption.Create();
         Add(enforceMaxMassOption);
 
-        var enforceMaxAreaOption = EnforceMaxAreaOption.Create();
-        Add(enforceMaxAreaOption);
+        var enforceMaxVolumeOption = EnforceMaxVolumeOption.Create();
+        Add(enforceMaxVolumeOption);
         Add(idempotencyKey.Option);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -79,7 +79,7 @@ public sealed class CreateItemCommand : Command
                 ParentItemContainerGuid = container,
                 PartitionsToAdd = partitions?.Select(g => (Guid?)g).ToList(),
                 EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption),
-                EnforceMaxArea = parseResult.GetValue(enforceMaxAreaOption),
+                EnforceMaxVolume = parseResult.GetValue(enforceMaxVolumeOption),
                 ProducedAt = parseResult.GetValue(producedAtOption),
                 ProducedNow = parseResult.GetValue(producedNowOption)
             };

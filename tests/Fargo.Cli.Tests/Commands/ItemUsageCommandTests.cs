@@ -19,10 +19,10 @@ public class ItemUsageCommandTests
     }
 
     [Fact]
-    public void FormatMeasure_ShouldShowTheAreaAndItsUnit()
+    public void FormatMeasure_ShouldShowTheVolumeAndItsUnit()
     {
-        Assert.Equal("2.5 m2", ItemUsageCommand.FormatMeasure(new Area { Value = 2.5, Unit = "m2" }));
-        Assert.Null(ItemUsageCommand.FormatMeasure((Area?)null));
+        Assert.Equal("2.5 m3", ItemUsageCommand.FormatMeasure(new Volume { Value = 2.5, Unit = "m3" }));
+        Assert.Null(ItemUsageCommand.FormatMeasure((Volume?)null));
     }
 
     [Theory]

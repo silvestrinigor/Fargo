@@ -25,15 +25,15 @@ internal sealed class ItemContainerMetrics
     public int UnknownMassCount { get; set; }
 
     /// <summary>
-    /// The footprints of the items and event-tracked stock directly inside the container, as floor space. Without a
-    /// known footprint they count as zero.
+    /// The volumes of the items and event-tracked stock directly inside the container. Without a
+    /// known volume they count as zero.
     /// </summary>
-    public double DirectContainedAreaInSquareMillimeters { get; set; }
+    public double DirectContainedVolumeInCubicMillimeters { get; set; }
 
     /// <summary>
-    /// How many items, or event-tracked articles, directly inside the container have no footprint.
+    /// How many items, or event-tracked articles, directly inside the container have no volume.
     /// </summary>
-    public int UnknownAreaCount { get; set; }
+    public int UnknownVolumeCount { get; set; }
 
     public DateTimeOffset CalculatedAt { get; set; }
 

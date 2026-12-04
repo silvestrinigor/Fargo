@@ -4,27 +4,27 @@ using Microsoft.EntityFrameworkCore;
 namespace Fargo.Infrastructure.Persistence.Repositories;
 
 /// <summary>
-/// The mass and the floor space of what is directly inside containers, calculated from the items and the stock events.
+/// The mass and the volume of what is directly inside containers, calculated from the items and the stock events.
 /// </summary>
 internal static class ContainerMetricsCalculator
 {
     /// <param name="DirectContainedMassInGrams">What is directly inside, without the contents of nested containers.</param>
     /// <param name="UnknownMassCount">Items and event-tracked articles without a mass, counted as zero.</param>
-    /// <param name="DirectContainedAreaInSquareMillimeters">The footprints of what is directly inside.</param>
-    /// <param name="UnknownAreaCount">Items and event-tracked articles without a footprint, counted as zero.</param>
+    /// <param name="DirectContainedVolumeInCubicMillimeters">The volumes of what is directly inside.</param>
+    /// <param name="UnknownVolumeCount">Items and event-tracked articles without a volume, counted as zero.</param>
     internal sealed record Figure(
         Guid ContainerGuid,
         double DirectContainedMassInGrams,
         int UnknownMassCount,
-        double DirectContainedAreaInSquareMillimeters,
-        int UnknownAreaCount);
+        double DirectContainedVolumeInCubicMillimeters,
+        int UnknownVolumeCount);
 
     /// <summary>
     /// A figure for each of <paramref name="containerGuids"/> that is a container item. Other guids give no row.
     /// </summary>
     /// <remarks>
-    /// An item counts as the mass and the footprint (the first two dimensions multiplied) of its article.
-    /// Event-tracked stock counts as its net quantity in the container times the unit mass and footprint; a net that is
+    /// An item counts as the mass and the volume (its three dimensions multiplied) of its article.
+    /// Event-tracked stock counts as its net quantity in the container times the unit mass and volume; a net that is
     /// zero or negative counts as nothing. The statement reads one snapshot, so the items and the events it combines are
     /// consistent with each other.
     /// </remarks>
@@ -56,8 +56,8 @@ internal static class ContainerMetricsCalculator
                 item.parent_item_container_guid AS container_guid,
                 COALESCE(SUM(article.mass_in_grams), 0) AS mass,
                 COUNT(*) FILTER (WHERE article.mass_in_grams IS NULL) AS unknown,
-                COALESCE(SUM(dimension.x_in_millimeters * dimension.y_in_millimeters), 0) AS area,
-                COUNT(*) FILTER (WHERE dimension.x_in_millimeters IS NULL OR dimension.y_in_millimeters IS NULL) AS unknown_area
+                COALESCE(SUM(dimension.x_in_millimeters * dimension.y_in_millimeters * dimension.z_in_millimeters), 0) AS volume,
+                COUNT(*) FILTER (WHERE dimension.x_in_millimeters IS NULL OR dimension.y_in_millimeters IS NULL OR dimension.z_in_millimeters IS NULL) AS unknown_volume
             FROM items AS item
             INNER JOIN articles AS article
                 ON article.guid = item.article_guid
@@ -90,8 +90,8 @@ internal static class ContainerMetricsCalculator
                 net.container_guid,
                 COALESCE(SUM(net.net * article.mass_in_grams), 0) AS mass,
                 COUNT(*) FILTER (WHERE article.mass_in_grams IS NULL) AS unknown,
-                COALESCE(SUM(net.net * dimension.x_in_millimeters * dimension.y_in_millimeters), 0) AS area,
-                COUNT(*) FILTER (WHERE dimension.x_in_millimeters IS NULL OR dimension.y_in_millimeters IS NULL) AS unknown_area
+                COALESCE(SUM(net.net * dimension.x_in_millimeters * dimension.y_in_millimeters * dimension.z_in_millimeters), 0) AS volume,
+                COUNT(*) FILTER (WHERE dimension.x_in_millimeters IS NULL OR dimension.y_in_millimeters IS NULL OR dimension.z_in_millimeters IS NULL) AS unknown_volume
             FROM event_net AS net
             INNER JOIN articles AS article
                 ON article.guid = net.article_guid
@@ -103,8 +103,8 @@ internal static class ContainerMetricsCalculator
             container.guid AS container_guid,
             (COALESCE(item_stock.mass, 0) + COALESCE(event_stock.mass, 0))::double precision AS direct_contained_mass_in_grams,
             (COALESCE(item_stock.unknown, 0) + COALESCE(event_stock.unknown, 0))::integer AS unknown_mass_count,
-            (COALESCE(item_stock.area, 0) + COALESCE(event_stock.area, 0))::double precision AS direct_contained_area_in_square_millimeters,
-            (COALESCE(item_stock.unknown_area, 0) + COALESCE(event_stock.unknown_area, 0))::integer AS unknown_area_count
+            (COALESCE(item_stock.volume, 0) + COALESCE(event_stock.volume, 0))::double precision AS direct_contained_volume_in_cubic_millimeters,
+            (COALESCE(item_stock.unknown_volume, 0) + COALESCE(event_stock.unknown_volume, 0))::integer AS unknown_volume_count
         FROM containers AS container
         LEFT JOIN item_stock
             ON item_stock.container_guid = container.guid
@@ -132,26 +132,26 @@ internal static class ContainerMetricsCalculator
         var guids = figures.Select(f => f.ContainerGuid).ToArray();
         var masses = figures.Select(f => f.DirectContainedMassInGrams).ToArray();
         var unknowns = figures.Select(f => f.UnknownMassCount).ToArray();
-        var areas = figures.Select(f => f.DirectContainedAreaInSquareMillimeters).ToArray();
-        var unknownAreas = figures.Select(f => f.UnknownAreaCount).ToArray();
+        var volumes = figures.Select(f => f.DirectContainedVolumeInCubicMillimeters).ToArray();
+        var unknownVolumes = figures.Select(f => f.UnknownVolumeCount).ToArray();
 
         FormattableString statement = $"""
         INSERT INTO item_container_metrics
             (container_guid, direct_contained_mass_in_grams, unknown_mass_count,
-             direct_contained_area_in_square_millimeters, unknown_area_count, calculated_at)
-        SELECT figure.container_guid, figure.mass, figure.unknown, figure.area, figure.unknown_area, {calculatedAt}
+             direct_contained_volume_in_cubic_millimeters, unknown_volume_count, calculated_at)
+        SELECT figure.container_guid, figure.mass, figure.unknown, figure.volume, figure.unknown_volume, {calculatedAt}
         FROM unnest(
                 {guids}::uuid[],
                 {masses}::double precision[],
                 {unknowns}::integer[],
-                {areas}::double precision[],
-                {unknownAreas}::integer[])
-            AS figure(container_guid, mass, unknown, area, unknown_area)
+                {volumes}::double precision[],
+                {unknownVolumes}::integer[])
+            AS figure(container_guid, mass, unknown, volume, unknown_volume)
         ON CONFLICT (container_guid) DO UPDATE SET
             direct_contained_mass_in_grams = EXCLUDED.direct_contained_mass_in_grams,
             unknown_mass_count = EXCLUDED.unknown_mass_count,
-            direct_contained_area_in_square_millimeters = EXCLUDED.direct_contained_area_in_square_millimeters,
-            unknown_area_count = EXCLUDED.unknown_area_count,
+            direct_contained_volume_in_cubic_millimeters = EXCLUDED.direct_contained_volume_in_cubic_millimeters,
+            unknown_volume_count = EXCLUDED.unknown_volume_count,
             calculated_at = EXCLUDED.calculated_at;
         """;
 

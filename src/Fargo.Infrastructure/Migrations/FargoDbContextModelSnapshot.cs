@@ -407,25 +407,17 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("article_guid");
 
-                    b.Property<double?>("MaxAreaInSquareMillimeters")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("double precision")
-                        .HasColumnName("max_area_in_square_millimeters")
-                        .HasComputedColumnSql("CASE max_area_unit WHEN 1 THEN max_area_value * 1 WHEN 2 THEN max_area_value * 100 WHEN 3 THEN max_area_value * 1000000 WHEN 4 THEN max_area_value * 645.16 WHEN 5 THEN max_area_value * 92903.04 END", true);
-
                     b.Property<double?>("MaxMassInGrams")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("double precision")
                         .HasColumnName("max_mass_in_grams")
                         .HasComputedColumnSql("CASE max_mass_unit WHEN 1 THEN max_mass_value * 0.001 WHEN 2 THEN max_mass_value * 1 WHEN 3 THEN max_mass_value * 1000 WHEN 4 THEN max_mass_value * 1000000 WHEN 5 THEN max_mass_value * 28.349523125 WHEN 6 THEN max_mass_value * 453.59237 END", true);
 
-                    b.Property<short?>("maxAreaUnit")
-                        .HasColumnType("smallint")
-                        .HasColumnName("max_area_unit");
-
-                    b.Property<double?>("maxAreaValue")
+                    b.Property<double?>("MaxVolumeInCubicMillimeters")
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("double precision")
-                        .HasColumnName("max_area_value");
+                        .HasColumnName("max_volume_in_cubic_millimeters")
+                        .HasComputedColumnSql("CASE max_volume_unit WHEN 1 THEN max_volume_value * 1 WHEN 2 THEN max_volume_value * 1000 WHEN 3 THEN max_volume_value * 1000000000 WHEN 4 THEN max_volume_value * 16387.064 WHEN 5 THEN max_volume_value * 28316846.592 END", true);
 
                     b.Property<short?>("maxMassUnit")
                         .HasColumnType("smallint")
@@ -435,20 +427,28 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("max_mass_value");
 
+                    b.Property<short?>("maxVolumeUnit")
+                        .HasColumnType("smallint")
+                        .HasColumnName("max_volume_unit");
+
+                    b.Property<double?>("maxVolumeValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("max_volume_value");
+
                     b.HasKey("ArticleGuid")
                         .HasName("pk_article_containers");
-
-                    b.HasIndex("maxAreaUnit")
-                        .HasDatabaseName("ix_article_containers_max_area_unit");
 
                     b.HasIndex("maxMassUnit")
                         .HasDatabaseName("ix_article_containers_max_mass_unit");
 
+                    b.HasIndex("maxVolumeUnit")
+                        .HasDatabaseName("ix_article_containers_max_volume_unit");
+
                     b.ToTable("article_containers", null, t =>
                         {
-                            t.HasCheckConstraint("ck_article_containers_max_area_value_and_unit", "(max_area_value IS NULL) = (max_area_unit IS NULL)");
-
                             t.HasCheckConstraint("ck_article_containers_max_mass_value_and_unit", "(max_mass_value IS NULL) = (max_mass_unit IS NULL)");
+
+                            t.HasCheckConstraint("ck_article_containers_max_volume_value_and_unit", "(max_volume_value IS NULL) = (max_volume_unit IS NULL)");
                         });
                 });
 
@@ -996,25 +996,25 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("calculated_at");
 
-                    b.Property<double>("DirectContainedAreaInSquareMillimeters")
-                        .HasColumnType("double precision")
-                        .HasColumnName("direct_contained_area_in_square_millimeters");
-
                     b.Property<double>("DirectContainedMassInGrams")
                         .HasColumnType("double precision")
                         .HasColumnName("direct_contained_mass_in_grams");
+
+                    b.Property<double>("DirectContainedVolumeInCubicMillimeters")
+                        .HasColumnType("double precision")
+                        .HasColumnName("direct_contained_volume_in_cubic_millimeters");
 
                     b.Property<short>("LastReportedBand")
                         .HasColumnType("smallint")
                         .HasColumnName("last_reported_band");
 
-                    b.Property<int>("UnknownAreaCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("unknown_area_count");
-
                     b.Property<int>("UnknownMassCount")
                         .HasColumnType("integer")
                         .HasColumnName("unknown_mass_count");
+
+                    b.Property<int>("UnknownVolumeCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("unknown_volume_count");
 
                     b.HasKey("ContainerGuid")
                         .HasName("pk_item_container_metrics");
@@ -2571,55 +2571,6 @@ namespace Fargo.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.AreaUnitType>", b =>
-                {
-                    b.Property<short>("Id")
-                        .HasColumnType("smallint")
-                        .HasColumnName("id");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("name");
-
-                    b.HasKey("Id")
-                        .HasName("pk_unit_area_types");
-
-                    b.HasIndex("Name")
-                        .IsUnique()
-                        .HasDatabaseName("ix_unit_area_types_name");
-
-                    b.ToTable("unit_area_types", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = (short)1,
-                            Name = "SquareMillimeter"
-                        },
-                        new
-                        {
-                            Id = (short)2,
-                            Name = "SquareCentimeter"
-                        },
-                        new
-                        {
-                            Id = (short)3,
-                            Name = "SquareMeter"
-                        },
-                        new
-                        {
-                            Id = (short)4,
-                            Name = "SquareInch"
-                        },
-                        new
-                        {
-                            Id = (short)5,
-                            Name = "SquareFoot"
-                        });
-                });
-
             modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.LengthUnitType>", b =>
                 {
                     b.Property<short>("Id")
@@ -2720,6 +2671,55 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)6,
                             Name = "Pound"
+                        });
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.VolumeUnitType>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_unit_volume_types");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_unit_volume_types_name");
+
+                    b.ToTable("unit_volume_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "CubicMillimeter"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "CubicCentimeter"
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            Name = "CubicMeter"
+                        },
+                        new
+                        {
+                            Id = (short)4,
+                            Name = "CubicInch"
+                        },
+                        new
+                        {
+                            Id = (short)5,
+                            Name = "CubicFoot"
                         });
                 });
 
@@ -3455,17 +3455,17 @@ namespace Fargo.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_article_containers_articles_article_guid");
 
-                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.AreaUnitType>", null)
-                        .WithMany()
-                        .HasForeignKey("maxAreaUnit")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_article_containers_unit_area_types_max_area_unit");
-
                     b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.MassUnitType>", null)
                         .WithMany()
                         .HasForeignKey("maxMassUnit")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_article_containers_unit_mass_types_max_mass_unit");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.VolumeUnitType>", null)
+                        .WithMany()
+                        .HasForeignKey("maxVolumeUnit")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_article_containers_unit_volume_types_max_volume_unit");
 
                     b.Navigation("Article");
                 });

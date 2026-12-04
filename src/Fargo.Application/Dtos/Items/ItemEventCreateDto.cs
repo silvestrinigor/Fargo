@@ -23,9 +23,9 @@ namespace Fargo.Application.Dtos.Items;
 /// For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the
 /// quantity times the article's mass). Off by default.
 /// </param>
-/// <param name="EnforceMaxArea">
-/// For a creation or a movement, reject the event when the destination container would exceed its maximum area (the
-/// quantity times the footprint of the article). Off by default.
+/// <param name="EnforceMaxVolume">
+/// For a creation or a movement, reject the event when the destination container would exceed its maximum volume (the
+/// quantity times the volume of the article). Off by default.
 /// </param>
 public sealed record ItemEventCreateDto(
     ItemEventType EventType,
@@ -35,5 +35,5 @@ public sealed record ItemEventCreateDto(
     Guid? ItemContainerGuid = null,
     DateTimeOffset? OccurredAt = null,
     bool EnforceMaxMass = false,
-    bool EnforceMaxArea = false
+    bool EnforceMaxVolume = false
 );

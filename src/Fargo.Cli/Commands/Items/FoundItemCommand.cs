@@ -14,7 +14,7 @@ public sealed class FoundItemCommand : Command
             The item goes into the container given with --container, or back into the
             container it was lost from, or stays loose when that container no longer
             exists or is lost itself. The placement is checked like a move: cycles,
-            the allowed articles, and with --enforce-max-mass and --enforce-max-area
+            the allowed articles, and with --enforce-max-mass and --enforce-max-volume
             the capacity of the container. Marking an item that is not lost found
             does nothing. Requires the "mark item lost" permission.
 
@@ -39,8 +39,8 @@ public sealed class FoundItemCommand : Command
         var enforceMaxMassOption = EnforceMaxMassOption.Create();
         Add(enforceMaxMassOption);
 
-        var enforceMaxAreaOption = EnforceMaxAreaOption.Create();
-        Add(enforceMaxAreaOption);
+        var enforceMaxVolumeOption = EnforceMaxVolumeOption.Create();
+        Add(enforceMaxVolumeOption);
 
         SetAction(async (parseResult, cancellationToken) =>
         {
@@ -52,7 +52,7 @@ public sealed class FoundItemCommand : Command
                     IsLost = false,
                     ParentItemContainerGuid = parseResult.GetValue(containerOption),
                     EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption),
-                    EnforceMaxArea = parseResult.GetValue(enforceMaxAreaOption),
+                    EnforceMaxVolume = parseResult.GetValue(enforceMaxVolumeOption),
                 },
                 cancellationToken: cancellationToken);
 

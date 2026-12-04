@@ -51,16 +51,16 @@ public interface IItemRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// The floor space of what is directly inside a container: the footprints of its items and of its event-tracked
+    /// The volume of what is directly inside a container: the volumes of its items and of its event-tracked
     /// stock. What is inside a nested container is not counted, because it stands in that container.
     /// </summary>
     /// <remarks>
-    /// An item counts as the footprint of its article, and event-tracked stock as its net quantity times it. Items
-    /// and articles without a footprint count as zero and are counted in <see cref="ContentsArea.UnknownAreaCount"/>.
+    /// An item counts as the volume of its article, and event-tracked stock as its net quantity times it. Items
+    /// and articles without a volume count as zero and are counted in <see cref="ContentsVolume.UnknownVolumeCount"/>.
     /// Read from the stored figure, calculated on the spot when it is waiting to be recalculated, like
     /// <see cref="GetContentsMassAsync"/>. Zero for an item that is not a container.
     /// </remarks>
-    Task<ContentsArea> GetDirectContentsAreaAsync(
+    Task<ContentsVolume> GetDirectContentsVolumeAsync(
         Guid itemContainerGuid,
         CancellationToken cancellationToken = default);
 

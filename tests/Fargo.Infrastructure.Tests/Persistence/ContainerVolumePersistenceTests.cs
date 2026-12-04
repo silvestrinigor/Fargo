@@ -12,9 +12,9 @@ using UnitsNet;
 namespace Fargo.Infrastructure.Tests.Persistence;
 
 /// <summary>
-/// The floor space of container contents is calculated and stored by SQL, so it is checked against PostgreSQL.
+/// The volume of container contents is calculated and stored by SQL, so it is checked against PostgreSQL.
 /// </summary>
-public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
+public class ContainerVolumePersistenceTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private static readonly DateTimeOffset Instant = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
@@ -34,13 +34,13 @@ public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFix
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private static Item Floor(double? maxSquareMeters = null)
+    private static Item Floor(double? maxCubicMeters = null)
         => Item.CreateItem(Article.NewArticleContainer(
             new Name($"Floor {Guid.NewGuid()}"),
-            maxArea: maxSquareMeters is { } m2 ? Area.FromSquareMeters(m2) : null));
+            maxVolume: maxCubicMeters is { } m3 ? Volume.FromCubicMeters(m3) : null));
 
     /// <summary>
-    /// An item of an article that is <paramref name="x"/> by <paramref name="y"/> meters, or without a footprint.
+    /// An item of an article that is <paramref name="x"/> by <paramref name="y"/> meters and one meter high, or without a volume.
     /// </summary>
     private static Item Thing(double? x, double? y)
     {
@@ -49,7 +49,7 @@ public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFix
             null,
             x is { } lx ? Length.FromMeters(lx) : null,
             y is { } ly ? Length.FromMeters(ly) : null,
-            null);
+            Length.FromMeters(1));
 
         return Item.CreateItem(article);
     }
@@ -97,47 +97,47 @@ public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFix
             $"DELETE FROM item_container_metrics_dirty WHERE container_guid = ANY({guids}::uuid[])");
     }
 
-    private async Task<ContentsArea> DirectAreaAsync(Item container)
+    private async Task<ContentsVolume> DirectVolumeAsync(Item container)
     {
         await using var context = postgres.CreateContext();
 
-        return await new ItemRepository(context).GetDirectContentsAreaAsync(container.Guid);
+        return await new ItemRepository(context).GetDirectContentsVolumeAsync(container.Guid);
     }
 
     [Fact]
-    public async Task TheDirectArea_IsTheSumOfTheFootprints_AndUnknownFootprintsAreCounted()
+    public async Task TheDirectVolume_IsTheSumOfTheVolumes_AndUnknownVolumesAreCounted()
     {
         var floor = Floor();
         await SaveAsync(floor);
         await AddToAsync(floor, Thing(2, 3), Thing(1, 1), Thing(1, null), Thing(null, null));
 
-        var area = await DirectAreaAsync(floor);
+        var volume = await DirectVolumeAsync(floor);
 
-        Assert.Equal(7, area.Total.SquareMeters, 6);
-        Assert.Equal(2, area.UnknownAreaCount);
+        Assert.Equal(7, volume.Total.CubicMeters, 6);
+        Assert.Equal(2, volume.UnknownVolumeCount);
     }
 
     [Fact]
-    public async Task WhatIsInsideANestedContainer_TakesNoFloorSpaceOfItsOwn()
+    public async Task WhatIsInsideANestedContainer_AddsNothingToTheOuterContainer()
     {
         var floor = Floor();
         var crate = Item.CreateItem(Article.NewArticleContainer(new Name($"Crate {Guid.NewGuid()}")));
-        crate.Article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(2), null);
+        crate.Article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(2), Length.FromMeters(1));
         crate.PlaceInsideContainer(floor);
         await SaveAsync(floor, crate);
         await AddToAsync(crate, Thing(10, 10));
 
-        Assert.Equal(2, (await DirectAreaAsync(floor)).Total.SquareMeters, 6);
-        Assert.Equal(100, (await DirectAreaAsync(crate)).Total.SquareMeters, 6);
+        Assert.Equal(2, (await DirectVolumeAsync(floor)).Total.CubicMeters, 6);
+        Assert.Equal(100, (await DirectVolumeAsync(crate)).Total.CubicMeters, 6);
     }
 
     [Fact]
-    public async Task EventStock_CountsItsNetQuantityTimesTheFootprint()
+    public async Task EventStock_CountsItsNetQuantityTimesTheVolume()
     {
         var floor = Floor();
         var other = Floor();
         var tiles = Article.NewArticle(new Name($"Tiles {Guid.NewGuid()}"), ArticleTrackingMode.Event);
-        tiles.SetMetrics(null, Length.FromMeters(0.5), Length.FromMeters(0.5), null);
+        tiles.SetMetrics(null, Length.FromMeters(0.5), Length.FromMeters(0.5), Length.FromMeters(1));
         var plain = Article.NewArticle(new Name($"Plain {Guid.NewGuid()}"), ArticleTrackingMode.Event);
         await SaveAsync(tiles, plain, floor, other);
 
@@ -156,16 +156,16 @@ public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFix
             await context.SaveChangesAsync();
         }
 
-        // 32 tiles of 0.25 m2 are left on the floor, and the plain stock has no footprint.
-        var area = await DirectAreaAsync(floor);
-        Assert.Equal(8, area.Total.SquareMeters, 6);
-        Assert.Equal(1, area.UnknownAreaCount);
+        // 32 tiles of 0.25 m3 are left on the floor, and the plain stock has no volume.
+        var volume = await DirectVolumeAsync(floor);
+        Assert.Equal(8, volume.Total.CubicMeters, 6);
+        Assert.Equal(1, volume.UnknownVolumeCount);
 
-        Assert.Equal(2, (await DirectAreaAsync(other)).Total.SquareMeters, 6);
+        Assert.Equal(2, (await DirectVolumeAsync(other)).Total.CubicMeters, 6);
     }
 
     [Fact]
-    public async Task TheStoredFigure_HoldsTheArea_AndTheReadUsesItWhileNothingIsMarked()
+    public async Task TheStoredFigure_HoldsTheVolume_AndTheReadUsesItWhileNothingIsMarked()
     {
         var floor = Floor();
         await SaveAsync(floor);
@@ -176,14 +176,14 @@ public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFix
         await using (var context = postgres.CreateContext())
         {
             await context.Database.ExecuteSqlInterpolatedAsync(
-                $"UPDATE item_container_metrics SET direct_contained_area_in_square_millimeters = 123000000 WHERE container_guid = {floor.Guid}");
+                $"UPDATE item_container_metrics SET direct_contained_volume_in_cubic_millimeters = 123000000000 WHERE container_guid = {floor.Guid}");
         }
 
-        Assert.Equal(123, (await DirectAreaAsync(floor)).Total.SquareMeters, 6);
+        Assert.Equal(123, (await DirectVolumeAsync(floor)).Total.CubicMeters, 6);
     }
 
     [Fact]
-    public async Task ChangingTheDimensionsOfAnArticle_MarksItsContainers_AndTheNewFootprintIsRead()
+    public async Task ChangingTheDimensionsOfAnArticle_MarksItsContainers_AndTheNewVolumeIsRead()
     {
         var floor = Floor();
         var thing = Thing(1, 1);
@@ -195,7 +195,7 @@ public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFix
         await using (var context = postgres.CreateContext())
         {
             (await context.Articles.Include(a => a.Dimension).SingleAsync(a => a.Guid == thing.ArticleGuid))
-                .SetMetrics(null, Length.FromMeters(3), Length.FromMeters(4), null);
+                .SetMetrics(null, Length.FromMeters(3), Length.FromMeters(4), Length.FromMeters(1));
             await context.SaveChangesAsync();
         }
 
@@ -205,11 +205,11 @@ public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFix
             .ToListAsync();
 
         Assert.Equal([floor.Guid], marked);
-        Assert.Equal(12, (await DirectAreaAsync(floor)).Total.SquareMeters, 6);
+        Assert.Equal(12, (await DirectVolumeAsync(floor)).Total.CubicMeters, 6);
     }
 
     [Fact]
-    public async Task ChangingAnUnrelatedDimension_MarksNothing()
+    public async Task ChangingTheUnitOfADimension_WithoutChangingItsSize_MarksNothing()
     {
         var floor = Floor();
         var thing = Thing(1, 1);
@@ -220,9 +220,9 @@ public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFix
 
         await using (var context = postgres.CreateContext())
         {
-            // Only the height changes: the footprint does not.
+            // The length is written in another unit but is the same size, so the volume does not change.
             (await context.Articles.Include(a => a.Dimension).SingleAsync(a => a.Guid == thing.ArticleGuid))
-                .SetMetrics(null, Length.FromMeters(1), Length.FromMeters(1), Length.FromMeters(9));
+                .SetMetrics(null, Length.FromCentimeters(100), Length.FromMeters(1), Length.FromMeters(1));
             await context.SaveChangesAsync();
         }
 
@@ -233,22 +233,22 @@ public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFix
     }
 
     [Fact]
-    public async Task TheMaximumArea_IsStoredWithItsUnit_AndReadBack()
+    public async Task TheMaximumVolume_IsStoredWithItsUnit_AndReadBack()
     {
         var floor = Item.CreateItem(Article.NewArticleContainer(
-            new Name($"Floor {Guid.NewGuid()}"), Mass.FromKilograms(100), maxArea: Area.FromSquareFeet(50)));
+            new Name($"Floor {Guid.NewGuid()}"), Mass.FromKilograms(100), maxVolume: Volume.FromCubicFeet(50)));
         await SaveAsync(floor);
 
         await using var context = postgres.CreateContext();
         var container = await context.Articles.Include(a => a.Container).Select(a => a.Container!)
             .SingleAsync(c => c.ArticleGuid == floor.ArticleGuid);
-        var squareMillimeters = await context.Database
-            .SqlQuery<double>($"SELECT max_area_in_square_millimeters AS \"Value\" FROM article_containers WHERE article_guid = {floor.ArticleGuid}")
+        var cubicMillimeters = await context.Database
+            .SqlQuery<double>($"SELECT max_volume_in_cubic_millimeters AS \"Value\" FROM article_containers WHERE article_guid = {floor.ArticleGuid}")
             .SingleAsync();
 
-        Assert.Equal(Area.FromSquareFeet(50), container.MaxArea);
+        Assert.Equal(Volume.FromCubicFeet(50), container.MaxVolume);
         Assert.Equal(Mass.FromKilograms(100), container.MaxMass);
-        Assert.Equal(50 * 92_903.04, squareMillimeters, 3);
+        Assert.Equal(50 * 28_316_846.592, cubicMillimeters, 3);
     }
 
     [Fact]
@@ -256,7 +256,7 @@ public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFix
     {
         var floor = Floor(10);
         var crate = Item.CreateItem(Article.NewArticleContainer(new Name($"Crate {Guid.NewGuid()}")));
-        crate.Article.SetMetrics(null, Length.FromMeters(2), Length.FromMeters(2), null);
+        crate.Article.SetMetrics(null, Length.FromMeters(2), Length.FromMeters(2), Length.FromMeters(1));
         crate.PlaceInsideContainer(floor);
         await SaveAsync(floor, crate);
         await AddToAsync(crate, Thing(50, 50));
@@ -266,10 +266,10 @@ public class ContainerAreaPersistenceTests(PostgresFixture postgres) : IClassFix
         var service = new ItemService(new ItemRepository(context));
         var loaded = await context.Items.Include(i => i.Article).ThenInclude(a => a.Container).SingleAsync(i => i.Guid == floor.Guid);
 
-        // 4 m2 (the crate) and 6 m2 (a thing) are on the floor: 10 m2. What is inside the crate does not count.
-        await service.ValidateAreaCapacityAsync(loaded, new ContentsArea(Area.Zero, 0));
+        // 4 m3 (the crate) and 6 m3 (a thing) are on the floor: 10 m3. What is inside the crate does not count.
+        await service.ValidateVolumeCapacityAsync(loaded, new ContentsVolume(Volume.Zero, 0));
 
         await Assert.ThrowsAsync<FargoCoreException>(
-            () => service.ValidateAreaCapacityAsync(loaded, new ContentsArea(Area.FromSquareMeters(0.5), 0)));
+            () => service.ValidateVolumeCapacityAsync(loaded, new ContentsVolume(Volume.FromCubicMeters(0.5), 0)));
     }
 }

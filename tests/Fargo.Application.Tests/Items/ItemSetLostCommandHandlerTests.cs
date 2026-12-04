@@ -254,23 +254,23 @@ public class ItemSetLostCommandHandlerTests
     {
         Allowed();
         var article = Article.NewArticle(new Name("Anvil"));
-        article.SetMetrics(Mass.FromKilograms(5), Length.FromMeters(2), Length.FromMeters(2), null);
+        article.SetMetrics(Mass.FromKilograms(5), Length.FromMeters(2), Length.FromMeters(2), Length.FromMeters(1));
         var anvil = Existing(Item.CreateItem(article));
         anvil.MarkLost();
         var shelf = Existing(Item.CreateItem(Article.NewArticleContainer(
-            new Name("Shelf"), Mass.FromKilograms(10), maxArea: Area.FromSquareMeters(5))));
+            new Name("Shelf"), Mass.FromKilograms(10), maxVolume: Volume.FromCubicMeters(5))));
         itemRepository.GetContentsMassAsync(shelf.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(8), 0)));
-        itemRepository.GetDirectContentsAreaAsync(shelf.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(new ContentsArea(Area.FromSquareMeters(3), 0)));
+        itemRepository.GetDirectContentsVolumeAsync(shelf.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(3), 0)));
 
         // 5 kg on top of 8 kg is over 10 kg.
         await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(
             new ItemSetLostCommand(anvil.Guid, false, shelf.Guid, EnforceMaxMass: true)));
 
-        // 4 m2 on top of 3 m2 is over 5 m2.
+        // 4 m3 on top of 3 m3 is over 5 m3.
         await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(
-            new ItemSetLostCommand(anvil.Guid, false, shelf.Guid, EnforceMaxArea: true)));
+            new ItemSetLostCommand(anvil.Guid, false, shelf.Guid, EnforceMaxVolume: true)));
 
         Assert.Equal(ItemStatus.Lost, anvil.Status);
         await itemRepository.Received(2).AcquireContainerCapacityLockAsync(shelf.Guid, Arg.Any<CancellationToken>());

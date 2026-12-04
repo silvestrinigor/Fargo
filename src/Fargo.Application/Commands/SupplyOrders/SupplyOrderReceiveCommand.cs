@@ -63,7 +63,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
                 "The order has no receiving container, so its stock cannot be received. Set one while the order is a draft.",
                 FargoErrorType.InvalidOperation);
 
-        if (command.Receive.EnforceMaxMass || command.Receive.EnforceMaxArea)
+        if (command.Receive.EnforceMaxMass || command.Receive.EnforceMaxVolume)
         {
             // Every line goes into the same container, so it is checked once with their sum. Lines that are not on the
             // order are rejected below.
@@ -83,13 +83,13 @@ public sealed class SupplyOrderReceiveCommandHandler(
                 await itemService.ValidateMassCapacityAsync(container, received, cancellationToken);
             }
 
-            if (command.Receive.EnforceMaxArea)
+            if (command.Receive.EnforceMaxVolume)
             {
                 var received = onOrder.Aggregate(
-                    ContentsArea.Zero,
-                    (sum, pair) => sum + ItemService.AreaOf(pair.OrderLine!.Article, pair.Line.Quantity.Value));
+                    ContentsVolume.Zero,
+                    (sum, pair) => sum + ItemService.VolumeOf(pair.OrderLine!.Article, pair.Line.Quantity.Value));
 
-                await itemService.ValidateAreaCapacityAsync(container, received, cancellationToken);
+                await itemService.ValidateVolumeCapacityAsync(container, received, cancellationToken);
             }
         }
 

@@ -136,7 +136,7 @@ public sealed class ArticleCreateCommandHandler(
                         command.Create.Name,
                         command.Create.Container?.MaxMass,
                         allowedArticles,
-                        command.Create.Container?.MaxArea);
+                        command.Create.Container?.MaxVolume);
 
                     break;
                 }

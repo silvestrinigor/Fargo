@@ -92,7 +92,7 @@ Commands:
                                 The item goes into the container given with --container, or back into the
                                 container it was lost from, or stays loose when that container no longer
                                 exists or is lost itself. The placement is checked like a move: cycles,
-                                the allowed articles, and with --enforce-max-mass and --enforce-max-area
+                                the allowed articles, and with --enforce-max-mass and --enforce-max-volume
                                 the capacity of the container. Marking an item that is not lost found
                                 does nothing. Requires the "mark item lost" permission.
   
@@ -255,7 +255,7 @@ Options:
   --container <container>              GUID of the parent container item.
   --partitions <partitions>            Partition GUIDs to associate (space-separated).
   --enforce-max-mass                   Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
-  --enforce-max-area                   Reject the request when the destination container would exceed its maximum area, the footprints of what is directly inside it. Off by default: without it the container can end up over its maximum.
+  --enforce-max-volume                 Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
   --idempotency-key <idempotency-key>  A GUID that makes the request safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.
   --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
@@ -319,7 +319,7 @@ Arguments:
 Options:
   --to <to> (REQUIRED)   GUID of the destination container item.
   --enforce-max-mass     Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
-  --enforce-max-area     Reject the request when the destination container would exceed its maximum area, the footprints of what is directly inside it. Off by default: without it the container can end up over its maximum.
+  --enforce-max-volume   Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help         Show help and usage information
@@ -581,7 +581,7 @@ Description:
   The item goes into the container given with --container, or back into the
   container it was lost from, or stays loose when that container no longer
   exists or is lost itself. The placement is checked like a move: cycles,
-  the allowed articles, and with --enforce-max-mass and --enforce-max-area
+  the allowed articles, and with --enforce-max-mass and --enforce-max-volume
   the capacity of the container. Marking an item that is not lost found
   does nothing. Requires the "mark item lost" permission.
   
@@ -598,7 +598,7 @@ Arguments:
 Options:
   --container <container>  GUID of the container to put the item in. Defaults to the container it was lost from.
   --enforce-max-mass       Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
-  --enforce-max-area       Reject the request when the destination container would exceed its maximum area, the footprints of what is directly inside it. Off by default: without it the container can end up over its maximum.
+  --enforce-max-volume     Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
   --username <username>    Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>    Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help           Show help and usage information

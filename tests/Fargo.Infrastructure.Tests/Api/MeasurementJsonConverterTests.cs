@@ -11,7 +11,7 @@ public class MeasurementJsonConverterTests
 {
     private static readonly JsonSerializerOptions Options = new()
     {
-        Converters = { new MassJsonConverter(), new LengthJsonConverter(), new AreaJsonConverter() },
+        Converters = { new MassJsonConverter(), new LengthJsonConverter(), new VolumeJsonConverter() },
     };
 
     [Theory]
@@ -56,37 +56,37 @@ public class MeasurementJsonConverterTests
         => Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Mass>(json, Options));
 
     [Theory]
-    [InlineData("mm2", "mm2")]
-    [InlineData("CM2", "cm2")]
-    [InlineData("M2", "m2")]
-    [InlineData("in2", "in2")]
-    [InlineData("FT2", "ft2")]
-    public void Area_RoundTripsWithTheCanonicalAbbreviation(string sent, string returned)
+    [InlineData("mm3", "mm3")]
+    [InlineData("CM3", "cm3")]
+    [InlineData("M3", "m3")]
+    [InlineData("in3", "in3")]
+    [InlineData("FT3", "ft3")]
+    public void Volume_RoundTripsWithTheCanonicalAbbreviation(string sent, string returned)
     {
-        var area = JsonSerializer.Deserialize<Area>($$"""{"value":2.5,"unit":"{{sent}}"}""", Options);
+        var volume = JsonSerializer.Deserialize<Volume>($$"""{"value":2.5,"unit":"{{sent}}"}""", Options);
 
-        Assert.Equal(2.5, area.Value);
-        Assert.Equal($$"""{"value":2.5,"unit":"{{returned}}"}""", JsonSerializer.Serialize(area, Options));
+        Assert.Equal(2.5, volume.Value);
+        Assert.Equal($$"""{"value":2.5,"unit":"{{returned}}"}""", JsonSerializer.Serialize(volume, Options));
     }
 
     [Theory]
     [InlineData("""{"value":1,"unit":2}""")]
     [InlineData("""{"value":1,"unit":"m"}""")]
     [InlineData("""{"value":1,"unit":"kg"}""")]
-    [InlineData("""{"value":1,"unit":"square meter"}""")]
+    [InlineData("""{"value":1,"unit":"cubic meter"}""")]
     [InlineData("""{"value":1}""")]
-    [InlineData("""{"unit":"m2"}""")]
+    [InlineData("""{"unit":"m3"}""")]
     [InlineData("1")]
-    public void Area_RejectsAnythingButANumberAndADefinedAbbreviation(string json)
-        => Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Area>(json, Options));
+    public void Volume_RejectsAnythingButANumberAndADefinedAbbreviation(string json)
+        => Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Volume>(json, Options));
 
     [Fact]
-    public void Area_ErrorListsTheAllowedUnits()
+    public void Volume_ErrorListsTheAllowedUnits()
     {
         var exception = Assert.Throws<JsonException>(
-            () => JsonSerializer.Deserialize<Area>("""{"value":1,"unit":"acre"}""", Options));
+            () => JsonSerializer.Deserialize<Volume>("""{"value":1,"unit":"acre"}""", Options));
 
-        Assert.Contains("mm2, cm2, m2, in2, ft2", exception.Message);
+        Assert.Contains("mm3, cm3, m3, in3, ft3", exception.Message);
     }
 
     [Fact]

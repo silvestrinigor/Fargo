@@ -450,7 +450,7 @@
           "Items"
         ],
         "summary": "Places an item inside a container",
-        "description": "Sets the parent container of the item, recording a movement. Placing an item in the container it is already in does nothing. Requires the MoveItem permission, which is separate from the edit permission. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).",
+        "description": "Sets the parent container of the item, recording a movement. Placing an item in the container it is already in does nothing. Requires the MoveItem permission, which is separate from the edit permission. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
         "operationId": "SetItemLocation",
         "consumes": [
           "application/json"
@@ -691,7 +691,7 @@
           "Items"
         ],
         "summary": "Creates a new item",
-        "description": "Creates a new item with optional partitions and an optional production date (producedAt, never in the future), which is when the unit was produced and not when it is created here: the shelf life of its article counts from it, and without it the item does not expire. It cannot be changed afterwards. Set producedNow to true instead when the unit was produced when the item is created: the production date is then the instant of the creation (the same as the time of its creation event); it cannot be combined with producedAt. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).",
+        "description": "Creates a new item with optional partitions and an optional production date (producedAt, never in the future), which is when the unit was produced and not when it is created here: the shelf life of its article counts from it, and without it the item does not expire. It cannot be changed afterwards. Set producedNow to true instead when the unit was produced when the item is created: the production date is then the instant of the creation (the same as the time of its creation event); it cannot be combined with producedAt. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
         "operationId": "CreateItem",
         "consumes": [
           "application/json"
@@ -779,7 +779,7 @@
           "Items"
         ],
         "summary": "Marks an item lost or found",
-        "description": "Marks the item lost (isLost true) or found (isLost false). A lost item leaves its container, which it remembers, so it is in no inventory and takes no capacity; it cannot be moved or placed in a container until it is found, and nothing can be placed inside a lost container. What is inside a lost container stays inside it. A fixed item cannot be marked lost. Finding an item puts it in parentItemContainerGuid when given, otherwise back in the container it was lost from, or leaves it loose when that container no longer exists or is lost. A placement is checked like a move: cycles, the allow-list, and, with enforceMaxMass and enforceMaxArea, the capacity of the container (see the location endpoint). Asking for the state the item already has does nothing. Each change records a lost or found item event. Requires the MarkItemLost permission. Lost event-tracked stock is recorded as item events of the lost and found types instead.",
+        "description": "Marks the item lost (isLost true) or found (isLost false). A lost item leaves its container, which it remembers, so it is in no inventory and takes no capacity; it cannot be moved or placed in a container until it is found, and nothing can be placed inside a lost container. What is inside a lost container stays inside it. A fixed item cannot be marked lost. Finding an item puts it in parentItemContainerGuid when given, otherwise back in the container it was lost from, or leaves it loose when that container no longer exists or is lost. A placement is checked like a move: cycles, the allow-list, and, with enforceMaxMass and enforceMaxVolume, the capacity of the container (see the location endpoint). Asking for the state the item already has does nothing. Each change records a lost or found item event. Requires the MarkItemLost permission. Lost event-tracked stock is recorded as item events of the lost and found types instead.",
         "operationId": "SetItemLost",
         "consumes": [
           "application/json"
@@ -960,7 +960,7 @@
           "ItemEvents"
         ],
         "summary": "Records an item event of an article",
-        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container, or stock that was lost (it leaves the container, like a deletion) or found (it enters one, like a creation); the lost and found types need the MarkItemLost permission instead of CreateItem. The maintenance service records an expired event for each item whose shelf life ended; it moves nothing. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).",
+        "description": "Records a new item event for an event-tracked article. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container, or stock that was lost (it leaves the container, like a deletion) or found (it enters one, like a creation); the lost and found types need the MarkItemLost permission instead of CreateItem. The maintenance service records an expired event for each item whose shelf life ended; it moves nothing. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
         "operationId": "CreateItemEvent",
         "consumes": [
           "application/json"
@@ -3303,14 +3303,14 @@
         }
       }
     },
-    "/v1/metadata/area-units": {
+    "/v1/metadata/volume-units": {
       "get": {
         "tags": [
           "Metadata"
         ],
-        "summary": "Gets the area units",
-        "description": "Gets the area units as abbreviation and name pairs. A measurement's unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.",
-        "operationId": "GetAreaUnits",
+        "summary": "Gets the volume units",
+        "description": "Gets the volume units as abbreviation and name pairs. A measurement's unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.",
+        "operationId": "GetVolumeUnits",
         "produces": [
           "application/json"
         ],
@@ -3921,7 +3921,7 @@
           "SupplyOrders"
         ],
         "summary": "Receives goods against a supply order",
-        "description": "Receives the given quantities, effecting the stock change into the order's receiving container and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum area is not enforced by default either: set enforceMaxArea to true to reject the request when the footprints of what is directly inside the destination container would exceed it (the footprint of an article is its first two dimensions multiplied, stock is not stacked, a moved container takes its own footprint only, event-tracked stock counts as quantity times footprint, and articles without a footprint count as zero).",
+        "description": "Receives the given quantities, effecting the stock change into the order's receiving container and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
         "operationId": "ReceiveSupplyOrder",
         "consumes": [
           "application/json"
@@ -4033,23 +4033,6 @@
     "ActorType": {
       "type": "integer"
     },
-    "Area": {
-      "type": "object",
-      "required": [
-        "value",
-        "unit"
-      ],
-      "properties": {
-        "value": {
-          "type": "number"
-        },
-        "unit": {
-          "type": "string",
-          "description": "One of: mm2, cm2, m2, in2, ft2. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/area-units.",
-          "example": "m2"
-        }
-      }
-    },
     "ArticleContainerAllowedArticleDto": {
       "type": "object",
       "required": [
@@ -4098,9 +4081,9 @@
           },
           "x-nullable": true
         },
-        "maxArea": {
+        "maxVolume": {
           "type": "object",
-          "description": "The floor space the direct contents may take, as the sum of their footprints (the first two dimensions of each\r\narticle multiplied). `null` means no limit.",
+          "description": "The volume the direct contents may take, as the sum of their volumes (the three dimensions of each\r\narticle multiplied). `null` means no limit.",
           "required": [
             "value",
             "unit"
@@ -4111,8 +4094,8 @@
             },
             "unit": {
               "type": "string",
-              "description": "One of: mm2, cm2, m2, in2, ft2. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/area-units.",
-              "example": "m2"
+              "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
+              "example": "m3"
             }
           }
         }
@@ -4856,32 +4839,6 @@
         }
       }
     },
-    "ItemContainerAreaUsageDto": {
-      "type": "object",
-      "required": [
-        "used",
-        "maximum",
-        "utilizationPercentage"
-      ],
-      "properties": {
-        "used": {
-          "$ref": "#/definitions/Area"
-        },
-        "maximum": {
-          "allOf": [
-            {
-              "x-nullable": true
-            }
-          ]
-        },
-        "utilizationPercentage": {
-          "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
-          "format": "double",
-          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-          "x-nullable": true
-        }
-      }
-    },
     "ItemContainerInventoryDto": {
       "type": "object",
       "required": [
@@ -4931,9 +4888,9 @@
       "required": [
         "containerGuid",
         "mass",
-        "area",
+        "volume",
         "containsItemsWithoutMass",
-        "containsItemsWithoutArea",
+        "containsItemsWithoutVolume",
         "calculatedAt"
       ],
       "properties": {
@@ -4944,21 +4901,47 @@
         "mass": {
           "$ref": "#/definitions/ItemContainerMassUsageDto"
         },
-        "area": {
-          "$ref": "#/definitions/ItemContainerAreaUsageDto"
+        "volume": {
+          "$ref": "#/definitions/ItemContainerVolumeUsageDto"
         },
         "containsItemsWithoutMass": {
           "type": "boolean",
           "description": "Whether something inside the container, at any depth, has no known mass. It counts as zero in\r\nMass, so the used mass is then a lower bound."
         },
-        "containsItemsWithoutArea": {
+        "containsItemsWithoutVolume": {
           "type": "boolean",
-          "description": "Whether something directly inside the container has no footprint (its article lacks the first two dimensions). It\r\ncounts as zero in Area, so the used area is then a lower bound."
+          "description": "Whether something directly inside the container has no volume (its article lacks a dimension). It\r\ncounts as zero in Volume, so the used volume is then a lower bound."
         },
         "calculatedAt": {
           "type": "string",
           "description": "When the oldest stored figure behind the result was calculated.",
           "format": "date-time"
+        }
+      }
+    },
+    "ItemContainerVolumeUsageDto": {
+      "type": "object",
+      "required": [
+        "used",
+        "maximum",
+        "utilizationPercentage"
+      ],
+      "properties": {
+        "used": {
+          "$ref": "#/definitions/Volume"
+        },
+        "maximum": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "utilizationPercentage": {
+          "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
+          "format": "double",
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+          "x-nullable": true
         }
       }
     },
@@ -4990,9 +4973,9 @@
           "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\r\nrequest succeeds even when the container ends up over its maximum.",
           "default": false
         },
-        "enforceMaxArea": {
+        "enforceMaxVolume": {
           "type": "boolean",
-          "description": "Reject the request when the destination container would exceed its maximum area, the sum of the footprints of what\r\nis directly inside it. Off by default.",
+          "description": "Reject the request when the destination container would exceed its maximum volume, the sum of the volumes of what\r\nis directly inside it. Off by default.",
           "default": false
         },
         "producedAt": {
@@ -5137,9 +5120,9 @@
           "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the\r\nquantity times the article's mass). Off by default.",
           "default": false
         },
-        "enforceMaxArea": {
+        "enforceMaxVolume": {
           "type": "boolean",
-          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum area (the\r\nquantity times the footprint of the article). Off by default.",
+          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum volume (the\r\nquantity times the volume of the article). Off by default.",
           "default": false
         }
       }
@@ -5250,9 +5233,9 @@
           "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\r\nrequest succeeds even when the container ends up over its maximum.",
           "default": false
         },
-        "enforceMaxArea": {
+        "enforceMaxVolume": {
           "type": "boolean",
-          "description": "Reject the request when the destination container would exceed its maximum area. A moved container takes its own\r\nfootprint only. Off by default.",
+          "description": "Reject the request when the destination container would exceed its maximum volume. A moved container takes its own\r\nvolume only. Off by default.",
           "default": false
         }
       }
@@ -5278,9 +5261,9 @@
           "description": "Only when marking found into a container: reject the request when the container would exceed its maximum mass. Off by\r\ndefault.",
           "default": false
         },
-        "enforceMaxArea": {
+        "enforceMaxVolume": {
           "type": "boolean",
-          "description": "Only when marking found into a container: reject the request when the container would exceed its maximum area. Off by\r\ndefault.",
+          "description": "Only when marking found into a container: reject the request when the container would exceed its maximum volume. Off by\r\ndefault.",
           "default": false
         }
       }
@@ -6756,9 +6739,9 @@
           "description": "Reject the receipt when the receiving container would exceed its maximum mass with every line received. Off by\r\ndefault.",
           "default": false
         },
-        "enforceMaxArea": {
+        "enforceMaxVolume": {
           "type": "boolean",
-          "description": "Reject the receipt when the receiving container would exceed its maximum area with every line received. Off by\r\ndefault.",
+          "description": "Reject the receipt when the receiving container would exceed its maximum volume with every line received. Off by\r\ndefault.",
           "default": false
         }
       }
@@ -7232,6 +7215,23 @@
         "description": {
           "type": "string",
           "maxLength": 500
+        }
+      }
+    },
+    "Volume": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
+          "example": "m3"
         }
       }
     }

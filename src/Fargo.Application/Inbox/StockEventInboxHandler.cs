@@ -27,7 +27,7 @@ public sealed class StockEventInboxHandler(
             payload.ItemContainerGuid,
             payload.OccurredAt,
             payload.EnforceMaxMass,
-            payload.EnforceMaxArea);
+            payload.EnforceMaxVolume);
 
         await handler.HandleAsync(new ItemEventCreateCommand(payload.ArticleGuid, create, messageId), cancellationToken);
     }
@@ -51,7 +51,7 @@ public sealed class ItemFoundInboxHandler(ICommandHandler<ItemSetLostCommand> ha
 
         return handler.HandleAsync(
             new ItemSetLostCommand(
-                payload.ItemGuid, false, payload.ParentItemContainerGuid, payload.EnforceMaxMass, payload.EnforceMaxArea),
+                payload.ItemGuid, false, payload.ParentItemContainerGuid, payload.EnforceMaxMass, payload.EnforceMaxVolume),
             cancellationToken);
     }
 }

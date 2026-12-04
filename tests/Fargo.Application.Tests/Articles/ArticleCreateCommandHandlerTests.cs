@@ -170,7 +170,7 @@ public class ArticleCreateCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WhenContainerWithMaximums_ShouldKeepTheMaximumMassAndTheMaximumArea()
+    public async Task HandleAsync_WhenContainerWithMaximums_ShouldKeepTheMaximumMassAndTheMaximumVolume()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
 
@@ -179,14 +179,14 @@ public class ArticleCreateCommandHandlerTests
             ArticleType: ArticleType.Container,
             Container: new ArticleContainerDto(
                 MaxMass: Mass.FromKilograms(500),
-                MaxArea: Area.FromSquareMeters(12))));
+                MaxVolume: Volume.FromCubicMeters(12))));
 
         await CreateHandler().HandleAsync(command);
 
         articleRepository.Received(1).Add(
             Arg.Is<Article>(a =>
                 a!.Container!.MaxMass == Mass.FromKilograms(500) &&
-                a.Container.MaxArea == Area.FromSquareMeters(12)));
+                a.Container.MaxVolume == Volume.FromCubicMeters(12)));
     }
 
     [Fact]

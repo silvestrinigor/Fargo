@@ -106,13 +106,13 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         return contents?.Mass ?? ContentsMass.Zero;
     }
 
-    public async Task<ContentsArea> GetDirectContentsAreaAsync(
+    public async Task<ContentsVolume> GetDirectContentsVolumeAsync(
         Guid itemContainerGuid,
         CancellationToken cancellationToken = default)
     {
         var contents = await ReadContainerContentsAsync(itemContainerGuid, includeDescendants: false, cancellationToken);
 
-        return contents?.DirectArea ?? ContentsArea.Zero;
+        return contents?.DirectVolume ?? ContentsVolume.Zero;
     }
 
     public Task<ContainerContents?> GetContainerContentsAsync(
@@ -153,8 +153,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             member.guid AS container_guid,
             metrics.direct_contained_mass_in_grams,
             metrics.unknown_mass_count,
-            metrics.direct_contained_area_in_square_millimeters,
-            metrics.unknown_area_count,
+            metrics.direct_contained_volume_in_cubic_millimeters,
+            metrics.unknown_volume_count,
             metrics.calculated_at,
             (metrics.container_guid IS NULL
                 OR EXISTS (SELECT 1 FROM item_container_metrics_dirty AS mark WHERE mark.container_guid = member.guid)) AS is_stale,
@@ -178,8 +178,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
         double grams = 0;
         var unknown = 0;
-        double rootSquareMillimeters = 0;
-        var rootUnknownArea = 0;
+        double rootCubicMillimeters = 0;
+        var rootUnknownVolume = 0;
         var calculatedAt = DateTimeOffset.MaxValue;
 
         foreach (var row in rows)
@@ -194,8 +194,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
                     if (row.ContainerGuid == itemContainerGuid)
                     {
-                        rootSquareMillimeters = figure.DirectContainedAreaInSquareMillimeters;
-                        rootUnknownArea = figure.UnknownAreaCount;
+                        rootCubicMillimeters = figure.DirectContainedVolumeInCubicMillimeters;
+                        rootUnknownVolume = figure.UnknownVolumeCount;
                     }
                 }
 
@@ -208,18 +208,18 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
                 if (row.ContainerGuid == itemContainerGuid)
                 {
-                    rootSquareMillimeters = row.DirectContainedAreaInSquareMillimeters ?? 0;
-                    rootUnknownArea = row.UnknownAreaCount ?? 0;
+                    rootCubicMillimeters = row.DirectContainedVolumeInCubicMillimeters ?? 0;
+                    rootUnknownVolume = row.UnknownVolumeCount ?? 0;
                 }
 
                 calculatedAt = row.CalculatedAt is { } at && at < calculatedAt ? at : calculatedAt;
             }
         }
 
-        // The footprint of what is directly inside the container itself: what is inside a nested one stands in it.
+        // The volume of what is directly inside the container itself: what is inside a nested one stands in it.
         return new ContainerContents(
             new ContentsMass(UnitsNet.Mass.FromGrams(grams), unknown),
-            new ContentsArea(UnitsNet.Area.FromSquareMillimeters(rootSquareMillimeters), rootUnknownArea),
+            new ContentsVolume(UnitsNet.Volume.FromCubicMillimeters(rootCubicMillimeters), rootUnknownVolume),
             calculatedAt);
     }
 
@@ -227,8 +227,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         Guid ContainerGuid,
         double? DirectContainedMassInGrams,
         int? UnknownMassCount,
-        double? DirectContainedAreaInSquareMillimeters,
-        int? UnknownAreaCount,
+        double? DirectContainedVolumeInCubicMillimeters,
+        int? UnknownVolumeCount,
         DateTimeOffset? CalculatedAt,
         bool IsStale,
         DateTimeOffset ReadAt);

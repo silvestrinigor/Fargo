@@ -2,8 +2,8 @@ using UnitsNet;
 
 namespace Fargo.Application.Dtos.Articles;
 
-/// <param name="MaxArea">
-/// The floor space the direct contents may take, as the sum of their footprints (the first two dimensions of each
+/// <param name="MaxVolume">
+/// The volume the direct contents may take, as the sum of their volumes (the three dimensions of each
 /// article multiplied). <see langword="null"/> means no limit.
 /// </param>
 /// <param name="AllowedArticles">
@@ -12,5 +12,5 @@ namespace Fargo.Application.Dtos.Articles;
 public sealed record ArticleContainerDto(
     Mass? MaxMass = null,
     IReadOnlyCollection<ArticleContainerAllowedArticleDto>? AllowedArticles = null,
-    Area? MaxArea = null
+    Volume? MaxVolume = null
 );

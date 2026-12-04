@@ -6,21 +6,21 @@ using UnitsNet;
 namespace Fargo.Api.JsonConverters;
 
 /// <summary>
-/// An Area is <c>{ "value": 2.5, "unit": "m2" }</c>. The unit is an abbreviation from
-/// <see cref="MeasurementUnits.Area"/>, accepted in any case and always written in its canonical spelling; numbers,
+/// An Volume is <c>{ "value": 2.5, "unit": "m3" }</c>. The unit is an abbreviation from
+/// <see cref="MeasurementUnits.Volume"/>, accepted in any case and always written in its canonical spelling; numbers,
 /// other abbreviations and other UnitsNet units are rejected. The value is kept as given, with no conversion.
 /// </summary>
-public sealed class AreaJsonConverter : JsonConverter<Area>
+public sealed class VolumeJsonConverter : JsonConverter<Volume>
 {
-    public override Area Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override Volume Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.StartObject)
         {
-            throw new JsonException("Area must be an object with 'value' (number) and 'unit' (string) fields.");
+            throw new JsonException("Volume must be an object with 'value' (number) and 'unit' (string) fields.");
         }
 
         double? value = null;
-        AreaUnitDefinition? unit = null;
+        VolumeUnitDefinition? unit = null;
 
         while (reader.Read())
         {
@@ -31,7 +31,7 @@ public sealed class AreaJsonConverter : JsonConverter<Area>
 
             if (reader.TokenType != JsonTokenType.PropertyName)
             {
-                throw new JsonException("Expected a property name inside the area object.");
+                throw new JsonException("Expected a property name inside the volume object.");
             }
 
             var propertyName = reader.GetString()!;
@@ -42,7 +42,7 @@ public sealed class AreaJsonConverter : JsonConverter<Area>
                 case "value":
                     if (reader.TokenType != JsonTokenType.Number)
                     {
-                        throw new JsonException("Area 'value' must be a number.");
+                        throw new JsonException("Volume 'value' must be a number.");
                     }
 
                     value = reader.GetDouble();
@@ -50,10 +50,10 @@ public sealed class AreaJsonConverter : JsonConverter<Area>
 
                 case "unit":
                     if (reader.TokenType != JsonTokenType.String
-                        || !MeasurementUnits.TryParseArea(reader.GetString(), out var parsed))
+                        || !MeasurementUnits.TryParseVolume(reader.GetString(), out var parsed))
                     {
                         throw new JsonException(
-                            $"Area 'unit' must be one of: {MeasurementUnits.AreaAbbreviations}.");
+                            $"Volume 'unit' must be one of: {MeasurementUnits.VolumeAbbreviations}.");
                     }
 
                     unit = parsed;
@@ -67,13 +67,13 @@ public sealed class AreaJsonConverter : JsonConverter<Area>
 
         if (value is null || unit is null)
         {
-            throw new JsonException("Area needs both 'value' and 'unit'.");
+            throw new JsonException("Volume needs both 'value' and 'unit'.");
         }
 
-        return Area.From(value.Value, unit.UnitsNetUnit);
+        return Volume.From(value.Value, unit.UnitsNetUnit);
     }
 
-    public override void Write(Utf8JsonWriter writer, Area value, JsonSerializerOptions options)
+    public override void Write(Utf8JsonWriter writer, Volume value, JsonSerializerOptions options)
     {
         writer.WriteStartObject();
         writer.WriteNumber("value", value.Value);

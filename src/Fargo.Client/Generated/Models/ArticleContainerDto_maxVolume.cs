@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace Fargo.Client.Models
 {
+    /// <summary>
+    /// The volume the direct contents may take, as the sum of their volumes (the three dimensions of eacharticle multiplied). `null` means no limit.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
-    public partial class Area : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
+    public partial class ArticleContainerDto_maxVolume : IAdditionalDataHolder, IParsable
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>One of: mm2, cm2, m2, in2, ft2. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/area-units.</summary>
+        /// <summary>One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Unit { get; set; }
@@ -25,21 +26,21 @@ namespace Fargo.Client.Models
         /// <summary>The value property</summary>
         public double? Value { get; set; }
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.Models.Area"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.Models.ArticleContainerDto_maxVolume"/> and sets the default values.
         /// </summary>
-        public Area()
+        public ArticleContainerDto_maxVolume()
         {
             AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.Models.Area"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.Models.ArticleContainerDto_maxVolume"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Fargo.Client.Models.Area CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Fargo.Client.Models.ArticleContainerDto_maxVolume CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Fargo.Client.Models.Area();
+            return new global::Fargo.Client.Models.ArticleContainerDto_maxVolume();
         }
         /// <summary>
         /// The deserialization information for the current model

@@ -140,11 +140,11 @@ public sealed class ArticleCreateCommand : Command
                 + "Implies the article is a container."
         };
 
-        var containerMaxAreaOption = new Option<string?>("--container-max-area")
+        var containerMaxVolumeOption = new Option<string?>("--container-max-volume")
         {
             Description =
-                "Maximum floor space the container can use, as value+unit, e.g. '2m2'. Units: mm2, cm2, m2, in2, ft2 (any case). "
-                + "It is compared with the sum of the footprints (the first two dimensions multiplied) of what is directly inside. "
+                "Maximum volume the container can use, as value+unit, e.g. '2m3'. Units: mm3, cm3, m3, in3, ft3 (any case). "
+                + "It is compared with the sum of the volumes (its three dimensions multiplied) of what is directly inside. "
                 + "Implies the article is a container."
         };
 
@@ -201,7 +201,7 @@ public sealed class ArticleCreateCommand : Command
         Add(packQuantityOption);
         Add(isContainerOption);
         Add(containerMaxMassOption);
-        Add(containerMaxAreaOption);
+        Add(containerMaxVolumeOption);
         Add(allowedArticleOption);
         Add(externalIdOption);
         Add(trackingModeOption);
@@ -224,7 +224,7 @@ public sealed class ArticleCreateCommand : Command
             var packQuantity = parseResult.GetValue(packQuantityOption);
             var isContainer = parseResult.GetValue(isContainerOption);
             var containerMaxMass = parseResult.GetValue(containerMaxMassOption);
-            var containerMaxArea = parseResult.GetValue(containerMaxAreaOption);
+            var containerMaxVolume = parseResult.GetValue(containerMaxVolumeOption);
             var allowedArticles = parseResult.GetValue(allowedArticleOption);
             var externalId = parseResult.GetValue(externalIdOption);
             var trackingModeRaw = parseResult.GetValue(trackingModeOption);
@@ -240,7 +240,7 @@ public sealed class ArticleCreateCommand : Command
                     variationPresent: variationFrom is not null,
                     packPresent: packFrom is not null || packQuantity is not null,
                     kitPresent: kitComponents is { Length: > 0 },
-                    containerPresent: isContainer || containerMaxMass is not null || containerMaxArea is not null || allowedArticles is { Length: > 0 });
+                    containerPresent: isContainer || containerMaxMass is not null || containerMaxVolume is not null || allowedArticles is { Length: > 0 });
             }
             catch (FormatException ex)
             {
@@ -310,7 +310,7 @@ public sealed class ArticleCreateCommand : Command
                     };
                 }
 
-                if (containerMaxMass is not null || containerMaxArea is not null || allowedArticles is { Length: > 0 })
+                if (containerMaxMass is not null || containerMaxVolume is not null || allowedArticles is { Length: > 0 })
                 {
                     var container = new ArticleContainerDto();
 
@@ -320,10 +320,10 @@ public sealed class ArticleCreateCommand : Command
                         container.MaxMass = new ArticleContainerDto_maxMass { Value = value, Unit = unit };
                     }
 
-                    if (containerMaxArea is not null)
+                    if (containerMaxVolume is not null)
                     {
-                        var (value, unit) = MeasureParser.ParseMeasure(containerMaxArea, "--container-max-area");
-                        container.MaxArea = new ArticleContainerDto_maxArea { Value = value, Unit = unit };
+                        var (value, unit) = MeasureParser.ParseMeasure(containerMaxVolume, "--container-max-volume");
+                        container.MaxVolume = new ArticleContainerDto_maxVolume { Value = value, Unit = unit };
                     }
 
                     if (allowedArticles is { Length: > 0 })

@@ -4,8 +4,8 @@ namespace Fargo.Application.Dtos.Items;
 /// Reject the request when the destination container would exceed its maximum mass. Off by default: without it the
 /// request succeeds even when the container ends up over its maximum.
 /// </param>
-/// <param name="EnforceMaxArea">
-/// Reject the request when the destination container would exceed its maximum area, the sum of the footprints of what
+/// <param name="EnforceMaxVolume">
+/// Reject the request when the destination container would exceed its maximum volume, the sum of the volumes of what
 /// is directly inside it. Off by default.
 /// </param>
 /// <param name="ProducedAt">
@@ -23,7 +23,7 @@ public sealed record ItemCreateDto(
     Guid? ParentItemContainerGuid = null,
     IReadOnlyCollection<Guid>? PartitionsToAdd = null,
     bool EnforceMaxMass = false,
-    bool EnforceMaxArea = false,
+    bool EnforceMaxVolume = false,
     DateTimeOffset? ProducedAt = null,
     bool ProducedNow = false
 );

@@ -56,10 +56,10 @@ public sealed class ItemUsageCommand : Command
             .Field("Maximum mass", FormatMass(usage.Mass?.Maximum))
             .Field("Mass utilization", FormatPercentage(usage.Mass?.UtilizationPercentage))
             .Field("Contains items without mass", usage.ContainsItemsWithoutMass)
-            .Field("Used area", FormatMeasure(usage.Area?.Used))
-            .Field("Maximum area", FormatMeasure(usage.Area?.Maximum))
-            .Field("Area utilization", FormatPercentage(usage.Area?.UtilizationPercentage))
-            .Field("Contains items without footprint", usage.ContainsItemsWithoutArea)
+            .Field("Used volume", FormatMeasure(usage.Volume?.Used))
+            .Field("Maximum volume", FormatMeasure(usage.Volume?.Maximum))
+            .Field("Volume utilization", FormatPercentage(usage.Volume?.UtilizationPercentage))
+            .Field("Contains items without volume", usage.ContainsItemsWithoutVolume)
             .Field("Calculated at", usage.CalculatedAt?.ToString("u", CultureInfo.InvariantCulture))
             .Write();
     }
@@ -67,8 +67,8 @@ public sealed class ItemUsageCommand : Command
     internal static string? FormatMass(Mass? mass)
         => FormatMeasure(mass?.Value, mass?.Unit);
 
-    internal static string? FormatMeasure(Area? area)
-        => FormatMeasure(area?.Value, area?.Unit);
+    internal static string? FormatMeasure(Volume? volume)
+        => FormatMeasure(volume?.Value, volume?.Unit);
 
     private static string? FormatMeasure(double? value, string? unit)
         => value is { } number ? $"{number.ToString(CultureInfo.InvariantCulture)} {unit}".Trim() : null;

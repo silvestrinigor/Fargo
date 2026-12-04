@@ -10,11 +10,11 @@ public enum MeasurementKind
 {
     Mass = 1,
     Length = 2,
-    Area = 3,
+    Volume = 3,
 }
 
 /// <summary>
-/// The units a mass, a length or an area can be given in. Units are abbreviations in the API, so the list has no numeric code.
+/// The units a mass, a length or an volume can be given in. Units are abbreviations in the API, so the list has no numeric code.
 /// </summary>
 public sealed record MeasurementUnitsQuery(MeasurementKind Kind) : IQuery<IReadOnlyList<MeasurementUnitDto>>;
 
@@ -26,14 +26,14 @@ public sealed class MeasurementUnitsQueryHandler : IQueryHandler<MeasurementUnit
     private static readonly IReadOnlyList<MeasurementUnitDto> length =
         [.. MeasurementUnits.Length.Select(u => new MeasurementUnitDto(u.Abbreviation, u.Name))];
 
-    private static readonly IReadOnlyList<MeasurementUnitDto> area =
-        [.. MeasurementUnits.Area.Select(u => new MeasurementUnitDto(u.Abbreviation, u.Name))];
+    private static readonly IReadOnlyList<MeasurementUnitDto> volume =
+        [.. MeasurementUnits.Volume.Select(u => new MeasurementUnitDto(u.Abbreviation, u.Name))];
 
     public Task<IReadOnlyList<MeasurementUnitDto>> HandleAsync(MeasurementUnitsQuery query, CancellationToken cancellationToken = default)
         => Task.FromResult(query.Kind switch
         {
             MeasurementKind.Mass => mass,
             MeasurementKind.Length => length,
-            _ => area,
+            _ => volume,
         });
 }
