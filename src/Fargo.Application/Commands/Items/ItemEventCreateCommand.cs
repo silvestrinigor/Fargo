@@ -106,8 +106,8 @@ public sealed class ItemEventCreateCommandHandler(
         };
 
         // Stock that enters a container (a creation or a movement) can be checked against the container's maximum mass and
-        // maximum area.
-        if ((create.EnforceMaxMass || create.EnforceMaxArea) && itemEvent.ToItemContainerGuid is { } destinationGuid)
+        // maximum volume.
+        if ((create.EnforceMaxMass || create.EnforceMaxVolume) && itemEvent.ToItemContainerGuid is { } destinationGuid)
         {
             var destination = await itemRepository.GetByGuidAsync(destinationGuid, cancellationToken);
 
@@ -121,10 +121,10 @@ public sealed class ItemEventCreateCommandHandler(
                     destination, ItemService.MassOf(article, create.Quantity.Value), cancellationToken);
             }
 
-            if (create.EnforceMaxArea)
+            if (create.EnforceMaxVolume)
             {
-                await itemService.ValidateAreaCapacityAsync(
-                    destination, ItemService.AreaOf(article, create.Quantity.Value), cancellationToken);
+                await itemService.ValidateVolumeCapacityAsync(
+                    destination, ItemService.VolumeOf(article, create.Quantity.Value), cancellationToken);
             }
         }
 

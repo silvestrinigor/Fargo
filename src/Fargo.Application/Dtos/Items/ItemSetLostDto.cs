@@ -12,13 +12,13 @@ namespace Fargo.Application.Dtos.Items;
 /// Only when marking found into a container: reject the request when the container would exceed its maximum mass. Off by
 /// default.
 /// </param>
-/// <param name="EnforceMaxArea">
-/// Only when marking found into a container: reject the request when the container would exceed its maximum area. Off by
+/// <param name="EnforceMaxVolume">
+/// Only when marking found into a container: reject the request when the container would exceed its maximum volume. Off by
 /// default.
 /// </param>
 public sealed record ItemSetLostDto(
     bool IsLost,
     Guid? ParentItemContainerGuid = null,
     bool EnforceMaxMass = false,
-    bool EnforceMaxArea = false
+    bool EnforceMaxVolume = false
 );

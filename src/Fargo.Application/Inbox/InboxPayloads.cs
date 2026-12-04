@@ -16,7 +16,7 @@ public sealed record InboxStockEventPayload(
     Guid? ToItemContainerGuid = null,
     DateTimeOffset? OccurredAt = null,
     bool EnforceMaxMass = false,
-    bool EnforceMaxArea = false);
+    bool EnforceMaxVolume = false);
 
 public sealed record InboxItemLostPayload(Guid ItemGuid);
 
@@ -25,4 +25,4 @@ public sealed record InboxItemFoundPayload(
     Guid ItemGuid,
     Guid? ParentItemContainerGuid = null,
     bool EnforceMaxMass = false,
-    bool EnforceMaxArea = false);
+    bool EnforceMaxVolume = false);

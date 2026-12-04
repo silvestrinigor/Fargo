@@ -15,12 +15,12 @@ public sealed record SupplyOrderReceiveLineDto(
 /// Reject the receipt when the receiving container would exceed its maximum mass with every line received. Off by
 /// default.
 /// </param>
-/// <param name="EnforceMaxArea">
-/// Reject the receipt when the receiving container would exceed its maximum area with every line received. Off by
+/// <param name="EnforceMaxVolume">
+/// Reject the receipt when the receiving container would exceed its maximum volume with every line received. Off by
 /// default.
 /// </param>
 public sealed record SupplyOrderReceiveDto(
     IReadOnlyCollection<SupplyOrderReceiveLineDto> Lines,
     bool EnforceMaxMass = false,
-    bool EnforceMaxArea = false
+    bool EnforceMaxVolume = false
 );

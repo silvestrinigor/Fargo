@@ -55,8 +55,8 @@ public sealed class CreateItemEventCommand : Command
         var enforceMaxMassOption = EnforceMaxMassOption.Create();
         Add(enforceMaxMassOption);
 
-        var enforceMaxAreaOption = EnforceMaxAreaOption.Create();
-        Add(enforceMaxAreaOption);
+        var enforceMaxVolumeOption = EnforceMaxVolumeOption.Create();
+        Add(enforceMaxVolumeOption);
         Add(idempotencyKey.Option);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -73,7 +73,7 @@ public sealed class CreateItemEventCommand : Command
                 ItemContainerGuid = container,
                 OccurredAt = at,
                 EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption),
-                EnforceMaxArea = parseResult.GetValue(enforceMaxAreaOption)
+                EnforceMaxVolume = parseResult.GetValue(enforceMaxVolumeOption)
             };
 
             var guid = await client.V1.Articles[article!.Value.ToString()].ItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);

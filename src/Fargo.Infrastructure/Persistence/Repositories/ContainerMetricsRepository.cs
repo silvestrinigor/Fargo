@@ -69,8 +69,8 @@ public sealed class ContainerMetricsRepository(FargoDbContext context) : IContai
                     container_guid,
                     direct_contained_mass_in_grams,
                     unknown_mass_count,
-                    direct_contained_area_in_square_millimeters,
-                    unknown_area_count
+                    direct_contained_volume_in_cubic_millimeters,
+                    unknown_volume_count
                 FROM item_container_metrics
                 WHERE container_guid = ANY({guids}::uuid[])
                 """)
@@ -84,9 +84,9 @@ public sealed class ContainerMetricsRepository(FargoDbContext context) : IContai
             .. figures
                 .Where(f => !stored.TryGetValue(f.ContainerGuid, out var before)
                     || before.UnknownMassCount != f.UnknownMassCount
-                    || before.UnknownAreaCount != f.UnknownAreaCount
+                    || before.UnknownVolumeCount != f.UnknownVolumeCount
                     || Math.Abs(before.DirectContainedMassInGrams - f.DirectContainedMassInGrams) > 1e-9
-                    || Math.Abs(before.DirectContainedAreaInSquareMillimeters - f.DirectContainedAreaInSquareMillimeters) > 1e-6)
+                    || Math.Abs(before.DirectContainedVolumeInCubicMillimeters - f.DirectContainedVolumeInCubicMillimeters) > 1e-6)
                 .Select(f => f.ContainerGuid)
         ];
     }

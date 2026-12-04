@@ -9,32 +9,32 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
-namespace Fargo.Client.V1.Metadata.AreaUnits
+namespace Fargo.Client.V1.Metadata.VolumeUnits
 {
     /// <summary>
-    /// Builds and executes requests for operations under \v1\metadata\area-units
+    /// Builds and executes requests for operations under \v1\metadata\volume-units
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class AreaUnitsRequestBuilder : BaseRequestBuilder
+    public partial class VolumeUnitsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.Metadata.AreaUnits.AreaUnitsRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.Metadata.VolumeUnits.VolumeUnitsRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public AreaUnitsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/metadata/area-units", pathParameters)
+        public VolumeUnitsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/metadata/volume-units", pathParameters)
         {
         }
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.Metadata.AreaUnits.AreaUnitsRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.Metadata.VolumeUnits.VolumeUnitsRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public AreaUnitsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/metadata/area-units", rawUrl)
+        public VolumeUnitsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/metadata/volume-units", rawUrl)
         {
         }
         /// <summary>
-        /// Gets the area units as abbreviation and name pairs. A measurement&apos;s unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.
+        /// Gets the volume units as abbreviation and name pairs. A measurement&apos;s unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.
         /// </summary>
         /// <returns>A List&lt;global::Fargo.Client.Models.MeasurementUnitDto&gt;</returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -53,7 +53,7 @@ namespace Fargo.Client.V1.Metadata.AreaUnits
             return collectionResult?.AsList();
         }
         /// <summary>
-        /// Gets the area units as abbreviation and name pairs. A measurement&apos;s unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.
+        /// Gets the volume units as abbreviation and name pairs. A measurement&apos;s unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -74,18 +74,18 @@ namespace Fargo.Client.V1.Metadata.AreaUnits
         /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.V1.Metadata.AreaUnits.AreaUnitsRequestBuilder"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.V1.Metadata.VolumeUnits.VolumeUnitsRequestBuilder"/></returns>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
-        public global::Fargo.Client.V1.Metadata.AreaUnits.AreaUnitsRequestBuilder WithUrl(string rawUrl)
+        public global::Fargo.Client.V1.Metadata.VolumeUnits.VolumeUnitsRequestBuilder WithUrl(string rawUrl)
         {
-            return new global::Fargo.Client.V1.Metadata.AreaUnits.AreaUnitsRequestBuilder(rawUrl, RequestAdapter);
+            return new global::Fargo.Client.V1.Metadata.VolumeUnits.VolumeUnitsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class AreaUnitsRequestBuilderGetRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class VolumeUnitsRequestBuilderGetRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

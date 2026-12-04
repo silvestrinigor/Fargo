@@ -12,11 +12,11 @@ public sealed record MassUnitDefinition(MassUnitType Type, MassUnit UnitsNetUnit
 public sealed record LengthUnitDefinition(LengthUnitType Type, LengthUnit UnitsNetUnit, string Abbreviation, string Name, double MillimetersPerUnit);
 
 /// <param name="Abbreviation">The one spelling the API writes, and accepts in any case.</param>
-/// <param name="SquareMillimetersPerUnit">Factor to the base unit, used for the stored <c>*_in_square_millimeters</c> columns.</param>
-public sealed record AreaUnitDefinition(AreaUnitType Type, AreaUnit UnitsNetUnit, string Abbreviation, string Name, double SquareMillimetersPerUnit);
+/// <param name="CubicMillimetersPerUnit">Factor to the base unit, used for the stored <c>*_in_cubic_millimeters</c> columns.</param>
+public sealed record VolumeUnitDefinition(VolumeUnitType Type, VolumeUnit UnitsNetUnit, string Abbreviation, string Name, double CubicMillimetersPerUnit);
 
 /// <summary>
-/// The defined mass, length and area units: the only ones accepted, their abbreviations, and how they map to UnitsNet, which
+/// The defined mass, length and volume units: the only ones accepted, their abbreviations, and how they map to UnitsNet, which
 /// the code keeps using for arithmetic.
 /// </summary>
 /// <remarks>
@@ -45,13 +45,13 @@ public static class MeasurementUnits
         new(LengthUnitType.Foot, LengthUnit.Foot, "ft", "Foot", 304.8),
     ];
 
-    public static IReadOnlyList<AreaUnitDefinition> Area { get; } =
+    public static IReadOnlyList<VolumeUnitDefinition> Volume { get; } =
     [
-        new(AreaUnitType.SquareMillimeter, AreaUnit.SquareMillimeter, "mm2", "Square millimeter", 1),
-        new(AreaUnitType.SquareCentimeter, AreaUnit.SquareCentimeter, "cm2", "Square centimeter", 100),
-        new(AreaUnitType.SquareMeter, AreaUnit.SquareMeter, "m2", "Square meter", 1_000_000),
-        new(AreaUnitType.SquareInch, AreaUnit.SquareInch, "in2", "Square inch", 645.16),
-        new(AreaUnitType.SquareFoot, AreaUnit.SquareFoot, "ft2", "Square foot", 92_903.04),
+        new(VolumeUnitType.CubicMillimeter, VolumeUnit.CubicMillimeter, "mm3", "Cubic millimeter", 1),
+        new(VolumeUnitType.CubicCentimeter, VolumeUnit.CubicCentimeter, "cm3", "Cubic centimeter", 1_000),
+        new(VolumeUnitType.CubicMeter, VolumeUnit.CubicMeter, "m3", "Cubic meter", 1_000_000_000),
+        new(VolumeUnitType.CubicInch, VolumeUnit.CubicInch, "in3", "Cubic inch", 16_387.064),
+        new(VolumeUnitType.CubicFoot, VolumeUnit.CubicFoot, "ft3", "Cubic foot", 28_316_846.592),
     ];
 
     /// <summary>The accepted mass abbreviations, for error messages and help: <c>mg, g, kg, t, oz, lb</c>.</summary>
@@ -60,8 +60,8 @@ public static class MeasurementUnits
     /// <summary>The accepted length abbreviations: <c>mm, cm, m, in, ft</c>.</summary>
     public static string LengthAbbreviations { get; } = string.Join(", ", Length.Select(u => u.Abbreviation));
 
-    /// <summary>The accepted area abbreviations: <c>mm2, cm2, m2, in2, ft2</c>.</summary>
-    public static string AreaAbbreviations { get; } = string.Join(", ", Area.Select(u => u.Abbreviation));
+    /// <summary>The accepted volume abbreviations: <c>mm3, cm3, m3, in3, ft3</c>.</summary>
+    public static string VolumeAbbreviations { get; } = string.Join(", ", Volume.Select(u => u.Abbreviation));
 
     /// <summary>Accepts the abbreviation in any case; anything else, including a number, is rejected.</summary>
     public static bool TryParseMass(string? abbreviation, out MassUnitDefinition unit)
@@ -80,9 +80,9 @@ public static class MeasurementUnits
     }
 
     /// <inheritdoc cref="TryParseMass"/>
-    public static bool TryParseArea(string? abbreviation, out AreaUnitDefinition unit)
+    public static bool TryParseVolume(string? abbreviation, out VolumeUnitDefinition unit)
     {
-        unit = Area.FirstOrDefault(u => string.Equals(u.Abbreviation, abbreviation?.Trim(), StringComparison.OrdinalIgnoreCase))!;
+        unit = Volume.FirstOrDefault(u => string.Equals(u.Abbreviation, abbreviation?.Trim(), StringComparison.OrdinalIgnoreCase))!;
 
         return unit is not null;
     }
@@ -101,16 +101,16 @@ public static class MeasurementUnits
                 $"The length unit '{unit}' is not supported. Use one of: {LengthAbbreviations}.",
                 FargoErrorType.InvalidOperation);
 
-    /// <exception cref="FargoCoreException">The UnitsNet unit is not one of the defined area units.</exception>
-    public static AreaUnitDefinition Of(AreaUnit unit)
-        => Area.FirstOrDefault(u => u.UnitsNetUnit == unit)
+    /// <exception cref="FargoCoreException">The UnitsNet unit is not one of the defined volume units.</exception>
+    public static VolumeUnitDefinition Of(VolumeUnit unit)
+        => Volume.FirstOrDefault(u => u.UnitsNetUnit == unit)
             ?? throw new FargoCoreException(
-                $"The area unit '{unit}' is not supported. Use one of: {AreaAbbreviations}.",
+                $"The volume unit '{unit}' is not supported. Use one of: {VolumeAbbreviations}.",
                 FargoErrorType.InvalidOperation);
 
-    public static AreaUnitDefinition Of(AreaUnitType type)
-        => Area.FirstOrDefault(u => u.Type == type)
-            ?? throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown area unit type.");
+    public static VolumeUnitDefinition Of(VolumeUnitType type)
+        => Volume.FirstOrDefault(u => u.Type == type)
+            ?? throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown volume unit type.");
 
     public static MassUnitDefinition Of(MassUnitType type)
         => Mass.FirstOrDefault(u => u.Type == type)
@@ -127,8 +127,8 @@ public static class MeasurementUnits
         => value is { } v && unit is { } u ? UnitsNet.Mass.From(v, Of(u).UnitsNetUnit) : null;
 
     /// <inheritdoc cref="ToMass"/>
-    public static UnitsNet.Area? ToArea(double? value, AreaUnitType? unit)
-        => value is { } v && unit is { } u ? UnitsNet.Area.From(v, Of(u).UnitsNetUnit) : null;
+    public static UnitsNet.Volume? ToVolume(double? value, VolumeUnitType? unit)
+        => value is { } v && unit is { } u ? UnitsNet.Volume.From(v, Of(u).UnitsNetUnit) : null;
 
     /// <inheritdoc cref="ToMass"/>
     public static UnitsNet.Length? ToLength(double? value, LengthUnitType? unit)

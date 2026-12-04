@@ -144,16 +144,16 @@ when several maintenance instances run, one does the work and the others skip.
 
 ### Container usage figures
 
-The mass and the floor space of what is directly inside each container are stored, so
+The mass and the volume of what is directly inside each container are stored, so
 [container usage](../concepts/articles-and-items.md#container-usage) and the
-maximum mass and maximum area checks of enforced requests do not add up every item. Nested
+maximum mass and maximum volume checks of enforced requests do not add up every item. Nested
 containers are not part of a stored figure; a result is the sum over a container
 and the containers inside it.
 
 Database triggers keep a queue of containers to recalculate. They mark a
 container, in the transaction of the change, when an item is added to it, removed
 from it or moved in or out, when event-tracked stock is recorded in or removed
-from it, and when the mass or the footprint (the first two dimensions) of an article
+from it, and when the mass or the volume (the three dimensions) of an article
 inside it changes. Triggers also see
 changes the application never tracks, such as items deleted with their container
 and events deleted by retention.

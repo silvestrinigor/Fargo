@@ -164,21 +164,21 @@ public static class ToolResults
                 dto.Mass.Used.ToSummary(),
                 dto.Mass.Maximum.ToSummary(),
                 dto.Mass.UtilizationPercentage),
-        dto.Area is null
+        dto.Volume is null
             ? null
-            : new ContainerAreaUsageSummary(
-                dto.Area.Used.ToSummary(),
-                dto.Area.Maximum.ToSummary(),
-                dto.Area.UtilizationPercentage),
+            : new ContainerVolumeUsageSummary(
+                dto.Volume.Used.ToSummary(),
+                dto.Volume.Maximum.ToSummary(),
+                dto.Volume.UtilizationPercentage),
         dto.ContainsItemsWithoutMass,
-        dto.ContainsItemsWithoutArea,
+        dto.ContainsItemsWithoutVolume,
         dto.CalculatedAt);
 
     internal static MassSummary? ToSummary(this Mass? mass)
         => mass is null ? null : new MassSummary(mass.Value, mass.Unit);
 
-    internal static AreaSummary? ToSummary(this Area? area)
-        => area is null ? null : new AreaSummary(area.Value, area.Unit);
+    internal static VolumeSummary? ToSummary(this Volume? volume)
+        => volume is null ? null : new VolumeSummary(volume.Value, volume.Unit);
 
     public static ItemMovimentSummary ToSummary(this ItemMovimentDto dto) => new(
         dto.MovedToItemContainerGuid,
@@ -335,22 +335,22 @@ public sealed record ContainerEventSummary(
     MassSummary? UsedMass,
     MassSummary? MaxMass);
 
-/// <param name="Area">
-/// The floor space used by what is directly inside the container, against its maximum area.
+/// <param name="Volume">
+/// The volume used by what is directly inside the container, against its maximum volume.
 /// </param>
 /// <param name="ContainsItemsWithoutMass">
 /// Whether something inside the container has no known mass and counts as zero, so the used mass is a lower bound.
 /// </param>
-/// <param name="ContainsItemsWithoutArea">
-/// Whether something directly inside the container has no footprint and counts as zero, so the used area is a lower
+/// <param name="ContainsItemsWithoutVolume">
+/// Whether something directly inside the container has no volume and counts as zero, so the used volume is a lower
 /// bound.
 /// </param>
 public sealed record ItemContainerUsageSummary(
     Guid? ContainerGuid,
     ContainerMassUsageSummary? Mass,
-    ContainerAreaUsageSummary? Area,
+    ContainerVolumeUsageSummary? Volume,
     bool? ContainsItemsWithoutMass,
-    bool? ContainsItemsWithoutArea,
+    bool? ContainsItemsWithoutVolume,
     DateTimeOffset? CalculatedAt);
 
 /// <param name="Maximum">Null when the container has no maximum mass.</param>
@@ -360,18 +360,18 @@ public sealed record ContainerMassUsageSummary(
     MassSummary? Maximum,
     double? UtilizationPercentage);
 
-/// <param name="Maximum">Null when the container has no maximum area.</param>
+/// <param name="Maximum">Null when the container has no maximum volume.</param>
 /// <param name="UtilizationPercentage">Above 100 when over the maximum. Null without a maximum.</param>
-public sealed record ContainerAreaUsageSummary(
-    AreaSummary? Used,
-    AreaSummary? Maximum,
+public sealed record ContainerVolumeUsageSummary(
+    VolumeSummary? Used,
+    VolumeSummary? Maximum,
     double? UtilizationPercentage);
 
 public sealed record MassSummary(
     double? Value,
     string? Unit);
 
-public sealed record AreaSummary(
+public sealed record VolumeSummary(
     double? Value,
     string? Unit);
 

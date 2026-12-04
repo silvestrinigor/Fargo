@@ -320,26 +320,26 @@ public class ItemEventCreateCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WithEnforceMaxArea_ShouldCheckQuantityTimesFootprintAgainstTheDestination()
+    public async Task HandleAsync_WithEnforceMaxVolume_ShouldCheckQuantityTimesVolumeAgainstTheDestination()
     {
         var article = ConfigureEventArticle();
-        article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(2), null);
-        var yard = Item.CreateItem(Article.NewArticleContainer(new Name("Yard"), maxArea: Area.FromSquareMeters(100)));
+        article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(2), Length.FromMeters(1));
+        var yard = Item.CreateItem(Article.NewArticleContainer(new Name("Yard"), maxVolume: Volume.FromCubicMeters(100)));
         itemRepository.GetByGuidAsync(yard.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(yard));
-        itemRepository.GetDirectContentsAreaAsync(yard.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(new ContentsArea(Area.FromSquareMeters(60), 0)));
+        itemRepository.GetDirectContentsVolumeAsync(yard.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(60), 0)));
 
-        // 21 units of 2 m2 is 42 m2, on top of 60 m2, over 100 m2.
+        // 21 units of 2 m3 is 42 m3, on top of 60 m3, over 100 m3.
         await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemEventCreateCommand(
             article.Guid,
-            new ItemEventCreateDto(ItemEventType.Creation, Qty(21), ItemContainerGuid: yard.Guid, EnforceMaxArea: true))));
+            new ItemEventCreateDto(ItemEventType.Creation, Qty(21), ItemContainerGuid: yard.Guid, EnforceMaxVolume: true))));
 
         itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
 
-        // 20 units is 40 m2, exactly the room left.
+        // 20 units is 40 m3, exactly the room left.
         await CreateHandler().HandleAsync(new ItemEventCreateCommand(
             article.Guid,
-            new ItemEventCreateDto(ItemEventType.Creation, Qty(20), ItemContainerGuid: yard.Guid, EnforceMaxArea: true)));
+            new ItemEventCreateDto(ItemEventType.Creation, Qty(20), ItemContainerGuid: yard.Guid, EnforceMaxVolume: true)));
 
         itemEventRepository.Received(1).Add(Arg.Any<ItemEvent>());
         await itemRepository.Received(2).AcquireContainerCapacityLockAsync(yard.Guid, Arg.Any<CancellationToken>());

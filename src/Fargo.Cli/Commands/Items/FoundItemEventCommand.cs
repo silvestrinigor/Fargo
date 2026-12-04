@@ -12,8 +12,8 @@ public sealed class FoundItemEventCommand : Command
             Record a found event: a quantity of lost stock of an event-tracked article
             that was found, entering a container. It is the opposite of 'item event lost'.
 
-            --container is required. With --enforce-max-mass and --enforce-max-area the
-            event is refused when the container would exceed its maximum mass or area.
+            --container is required. With --enforce-max-mass and --enforce-max-volume the
+            event is refused when the container would exceed its maximum mass or volume.
             Requires the "mark item lost" permission. Prints the recorded event's GUID.
 
             Example:
@@ -53,8 +53,8 @@ public sealed class FoundItemEventCommand : Command
         var enforceMaxMassOption = EnforceMaxMassOption.Create();
         Add(enforceMaxMassOption);
 
-        var enforceMaxAreaOption = EnforceMaxAreaOption.Create();
-        Add(enforceMaxAreaOption);
+        var enforceMaxVolumeOption = EnforceMaxVolumeOption.Create();
+        Add(enforceMaxVolumeOption);
         Add(idempotencyKey.Option);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -71,7 +71,7 @@ public sealed class FoundItemEventCommand : Command
                 ItemContainerGuid = container,
                 OccurredAt = at,
                 EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption),
-                EnforceMaxArea = parseResult.GetValue(enforceMaxAreaOption)
+                EnforceMaxVolume = parseResult.GetValue(enforceMaxVolumeOption)
             };
 
             var guid = await client.V1.Articles[article!.Value.ToString()].ItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);

@@ -79,7 +79,7 @@ public sealed class ItemCreateCommandHandler(
 
             await itemService.ValidateAllowedInContainerAsync(parentItemContainer, item, cancellationToken);
 
-            if (command.Create.EnforceMaxMass || command.Create.EnforceMaxArea)
+            if (command.Create.EnforceMaxMass || command.Create.EnforceMaxVolume)
             {
                 await itemRepository.AcquireContainerCapacityLockAsync(parentItemContainer.Guid, cancellationToken);
             }
@@ -90,10 +90,10 @@ public sealed class ItemCreateCommandHandler(
                     parentItemContainer, ItemService.MassOf(article, 1), cancellationToken);
             }
 
-            if (command.Create.EnforceMaxArea)
+            if (command.Create.EnforceMaxVolume)
             {
-                await itemService.ValidateAreaCapacityAsync(
-                    parentItemContainer, ItemService.AreaOf(article, 1), cancellationToken);
+                await itemService.ValidateVolumeCapacityAsync(
+                    parentItemContainer, ItemService.VolumeOf(article, 1), cancellationToken);
             }
 
             item.PlaceInsideContainer(parentItemContainer);

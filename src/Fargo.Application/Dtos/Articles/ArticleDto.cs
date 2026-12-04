@@ -71,7 +71,7 @@ public static class ArticleDtoMapping
                     article.Container.AllowedArticles
                         .Select(a => new ArticleContainerAllowedArticleDto(a.AllowedArticleGuid, a.MaxQuantity))
                         .ToArray(),
-                    article.Container.MaxArea)
+                    article.Container.MaxVolume)
                 : null,
             ExternalId: article.ExternalId,
             Partitions: article.Partitions.Select(partition => partition.PartitionGuid).ToArray()

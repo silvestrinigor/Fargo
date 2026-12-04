@@ -22,7 +22,7 @@ The first release handles stock that is tracked by events, and lost and found it
 
 The `ItemEvent*` messages are the same as `POST /v1/articles/{guid}/events`: they
 run `ItemEventCreateCommand`, and every optional field of that request exists here
-too (`occurredAt`, `enforceMaxMass`, `enforceMaxArea`). `quantity` is a plain
+too (`occurredAt`, `enforceMaxMass`, `enforceMaxVolume`). `quantity` is a plain
 number of units. `ItemLost` and `ItemFound` run `ItemSetLostCommand`, as
 `PUT /v1/items/{guid}/lost` does; see [Lost and found](../concepts/articles-and-items.md).
 Other message types are rejected.

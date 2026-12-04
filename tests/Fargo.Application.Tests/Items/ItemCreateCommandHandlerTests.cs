@@ -299,21 +299,21 @@ public class ItemCreateCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WithEnforceMaxArea_ShouldCheckTheFootprintAgainstTheDestination()
+    public async Task HandleAsync_WithEnforceMaxVolume_ShouldCheckTheVolumeAgainstTheDestination()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
         var article = Article.NewArticle(new Name("Pallet"));
-        article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(1), null);
+        article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(1), Length.FromMeters(1));
         articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Article?>(article));
-        var floor = Item.CreateItem(Article.NewArticleContainer(new Name("Floor"), maxArea: Area.FromSquareMeters(10)));
+        var floor = Item.CreateItem(Article.NewArticleContainer(new Name("Floor"), maxVolume: Volume.FromCubicMeters(10)));
         itemRepository.GetByGuidAsync(floor.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(floor));
-        itemRepository.GetDirectContentsAreaAsync(floor.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(new ContentsArea(Area.FromSquareMeters(9.5), 0)));
+        itemRepository.GetDirectContentsVolumeAsync(floor.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(9.5), 0)));
 
-        // 1 m2 on top of 9.5 m2 is over 10 m2.
+        // 1 m3 on top of 9.5 m3 is over 10 m3.
         await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
-            new ItemCreateDto(article.Guid, ParentItemContainerGuid: floor.Guid, EnforceMaxArea: true))));
+            new ItemCreateDto(article.Guid, ParentItemContainerGuid: floor.Guid, EnforceMaxVolume: true))));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
         await itemRepository.Received(1).AcquireContainerCapacityLockAsync(floor.Guid, Arg.Any<CancellationToken>());
@@ -324,7 +324,7 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateDto(article.Guid, ParentItemContainerGuid: floor.Guid)));
 
         itemRepository.Received(1).Add(Arg.Any<Item>());
-        await itemRepository.Received(1).GetDirectContentsAreaAsync(floor.Guid, Arg.Any<CancellationToken>());
+        await itemRepository.Received(1).GetDirectContentsVolumeAsync(floor.Guid, Arg.Any<CancellationToken>());
     }
 
     [Fact]

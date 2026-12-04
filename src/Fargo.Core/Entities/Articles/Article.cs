@@ -69,15 +69,10 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     private MassUnitType? massUnit;
 
     /// <summary>
+    /// The space one unit takes: its three dimensions multiplied. It ignores stacking and rotation.
     /// <see langword="null"/> unless all three dimensions are set.
     /// </summary>
     public Volume? Volume => Dimension.X * Dimension.Y * Dimension.Z;
-
-    /// <summary>
-    /// The floor space one unit takes: its base, the first two dimensions multiplied. It ignores stacking and rotation.
-    /// <see langword="null"/> unless the first two dimensions are set.
-    /// </summary>
-    public Area? Footprint => Dimension.X * Dimension.Y;
 
     /// <summary>
     /// <see langword="null"/> unless both the mass and the volume are known.
@@ -202,7 +197,7 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         Name name,
         Mass? maxMass = null,
         IReadOnlyCollection<(Article Article, Scalar? MaxQuantity)>? allowedArticles = null,
-        Area? maxArea = null)
+        Volume? maxVolume = null)
     {
         var articleContainer = new Article(isContainer: true)
         {
@@ -210,7 +205,7 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         };
 
         articleContainer.Container!.SetMaxMass(maxMass);
-        articleContainer.Container!.SetMaxArea(maxArea);
+        articleContainer.Container!.SetMaxVolume(maxVolume);
 
         if (allowedArticles is not null)
         {

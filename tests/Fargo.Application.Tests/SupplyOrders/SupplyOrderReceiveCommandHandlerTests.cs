@@ -149,25 +149,25 @@ public class SupplyOrderReceiveCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WithEnforceMaxArea_ShouldCheckTheSumOfEveryLineOnce()
+    public async Task HandleAsync_WithEnforceMaxVolume_ShouldCheckTheSumOfEveryLineOnce()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReceiveSupplyOrder]);
         var tiles = Article.NewArticle(new Name("Tiles"), ArticleTrackingMode.Event);
-        tiles.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(1), null);
-        var dock = Item.CreateItem(Article.NewArticleContainer(new Name("Dock"), maxArea: Area.FromSquareMeters(100)));
+        tiles.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(1), Length.FromMeters(1));
+        var dock = Item.CreateItem(Article.NewArticleContainer(new Name("Dock"), maxVolume: Volume.FromCubicMeters(100)));
         var order = PlacedOrder(tiles, Qty(500), dock);
-        itemRepository.GetDirectContentsAreaAsync(dock.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(new ContentsArea(Area.FromSquareMeters(30), 0)));
+        itemRepository.GetDirectContentsVolumeAsync(dock.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(30), 0)));
 
         await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
             order.Guid,
-            new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(tiles.Guid, Qty(71))], EnforceMaxArea: true))));
+            new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(tiles.Guid, Qty(71))], EnforceMaxVolume: true))));
 
         itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
 
         await CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
             order.Guid,
-            new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(tiles.Guid, Qty(70))], EnforceMaxArea: true)));
+            new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(tiles.Guid, Qty(70))], EnforceMaxVolume: true)));
 
         itemEventRepository.Received(1).Add(Arg.Any<ItemEvent>());
         await itemRepository.Received(2).AcquireContainerCapacityLockAsync(dock.Guid, Arg.Any<CancellationToken>());

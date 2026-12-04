@@ -34,6 +34,8 @@ internal static class ContainerMetricsTriggerMigrationExtensions
     private const string MaxMassTrigger = "tr_item_container_metrics_mark_max_mass";
     private const string FootprintFunction = "fn_item_container_metrics_mark_footprint";
     private const string FootprintTrigger = "tr_item_container_metrics_mark_footprint";
+    private const string VolumeFunction = "fn_item_container_metrics_mark_volume";
+    private const string VolumeTrigger = "tr_item_container_metrics_mark_volume";
 
     public static void CreateContainerMetricsTriggers(this MigrationBuilder migrationBuilder)
     {
@@ -227,6 +229,52 @@ internal static class ContainerMetricsTriggerMigrationExtensions
         migrationBuilder.Sql($"DROP FUNCTION IF EXISTS {FootprintFunction}();");
     }
 
+    /// <summary>
+    /// Marks the containers that hold an article when its volume changes, so the volume inside them is calculated
+    /// again.
+    /// </summary>
+    public static void CreateArticleVolumeTrigger(this MigrationBuilder migrationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+        migrationBuilder.Sql(
+            $"""
+            CREATE FUNCTION {VolumeFunction}() RETURNS trigger AS $$
+            BEGIN
+                IF OLD.x_in_millimeters IS DISTINCT FROM NEW.x_in_millimeters
+                    OR OLD.y_in_millimeters IS DISTINCT FROM NEW.y_in_millimeters
+                    OR OLD.z_in_millimeters IS DISTINCT FROM NEW.z_in_millimeters THEN
+                    INSERT INTO {MarkTable} (container_guid)
+                    SELECT DISTINCT parent_item_container_guid FROM items
+                    WHERE article_guid = NEW.article_guid AND parent_item_container_guid IS NOT NULL
+                    ON CONFLICT DO NOTHING;
+
+                    INSERT INTO {MarkTable} (container_guid)
+                    SELECT DISTINCT to_item_container_guid FROM item_events
+                    WHERE article_guid = NEW.article_guid AND item_guid IS NULL AND to_item_container_guid IS NOT NULL
+                    ON CONFLICT DO NOTHING;
+                END IF;
+
+                RETURN NULL;
+            END;
+            $$ LANGUAGE plpgsql;
+            """);
+
+        migrationBuilder.Sql(
+            $"""
+            CREATE TRIGGER {VolumeTrigger}
+            AFTER UPDATE OF x_value, x_unit, y_value, y_unit, z_value, z_unit ON article_dimensions
+            FOR EACH ROW EXECUTE FUNCTION {VolumeFunction}();
+            """);
+    }
+
+    public static void DropArticleVolumeTrigger(this MigrationBuilder migrationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+        migrationBuilder.Sql($"DROP TRIGGER IF EXISTS {VolumeTrigger} ON article_dimensions;");
+        migrationBuilder.Sql($"DROP FUNCTION IF EXISTS {VolumeFunction}();");
+    }
     public static void DropContainerMetricsTriggers(this MigrationBuilder migrationBuilder)
     {
         ArgumentNullException.ThrowIfNull(migrationBuilder);

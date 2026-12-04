@@ -17,7 +17,7 @@ namespace Fargo.Application.Commands.Items;
 /// Idempotent: asking for the state the item already has does nothing and records no event. Finding an item puts it in
 /// <paramref name="ParentItemContainerGuid"/>, or in the container it was lost from when that still exists and is not
 /// lost, or leaves it loose. A placement is checked like a move: cycles, the allow-list, and with
-/// <paramref name="EnforceMaxMass"/> and <paramref name="EnforceMaxArea"/> the capacity of the container.
+/// <paramref name="EnforceMaxMass"/> and <paramref name="EnforceMaxVolume"/> the capacity of the container.
 /// </para>
 /// <para>
 /// Implements <see cref="ITransactionalCommand"/>: the containment lock and the capacity lock of the destination are held
@@ -29,7 +29,7 @@ public sealed record ItemSetLostCommand(
     bool IsLost,
     Guid? ParentItemContainerGuid = null,
     bool EnforceMaxMass = false,
-    bool EnforceMaxArea = false
+    bool EnforceMaxVolume = false
 ) : ITransactionalCommand;
 
 public sealed class ItemSetLostCommandHandler(
@@ -140,7 +140,7 @@ public sealed class ItemSetLostCommandHandler(
 
         await itemService.ValidateAllowedInContainerAsync(destination, item, cancellationToken);
 
-        if (command.EnforceMaxMass || command.EnforceMaxArea)
+        if (command.EnforceMaxMass || command.EnforceMaxVolume)
         {
             await itemRepository.AcquireContainerCapacityLockAsync(destination.Guid, cancellationToken);
         }
@@ -151,9 +151,9 @@ public sealed class ItemSetLostCommandHandler(
                 destination, await itemService.GetPlacedMassAsync(item, cancellationToken), cancellationToken);
         }
 
-        if (command.EnforceMaxArea)
+        if (command.EnforceMaxVolume)
         {
-            await itemService.ValidateAreaCapacityAsync(destination, ItemService.GetPlacedArea(item), cancellationToken);
+            await itemService.ValidateVolumeCapacityAsync(destination, ItemService.GetPlacedVolume(item), cancellationToken);
         }
     }
 }

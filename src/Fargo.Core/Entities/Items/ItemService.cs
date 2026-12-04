@@ -165,64 +165,64 @@ public sealed class ItemService(IItemRepository itemRepository)
     }
 
     /// <summary>
-    /// The floor space that placing <paramref name="memberItem"/> adds to a container: the footprint of its article. A
-    /// container takes its own footprint only, because what is inside it stands in it.
+    /// The volume that placing <paramref name="memberItem"/> adds to a container: the volume of its article. A
+    /// container takes its own volume only, because what is inside it stands in it.
     /// </summary>
-    public static ContentsArea GetPlacedArea(Item memberItem)
+    public static ContentsVolume GetPlacedVolume(Item memberItem)
     {
         ArgumentNullException.ThrowIfNull(memberItem);
 
-        return AreaOf(memberItem.Article, 1);
+        return VolumeOf(memberItem.Article, 1);
     }
 
     /// <summary>
-    /// The floor space of <paramref name="quantity"/> units of <paramref name="article"/>, zero (and reported) when the
-    /// article has no footprint.
+    /// The volume of <paramref name="quantity"/> units of <paramref name="article"/>, zero (and reported) when the
+    /// article has no volume.
     /// </summary>
-    public static ContentsArea AreaOf(Article article, double quantity)
+    public static ContentsVolume VolumeOf(Article article, double quantity)
     {
         ArgumentNullException.ThrowIfNull(article);
 
-        return article.Footprint is { } footprint
-            ? new ContentsArea(footprint * Math.Max(quantity, 0), 0)
-            : new ContentsArea(Area.Zero, 1);
+        return article.Volume is { } volume
+            ? new ContentsVolume(volume * Math.Max(quantity, 0), 0)
+            : new ContentsVolume(Volume.Zero, 1);
     }
 
     /// <summary>
-    /// Checks that <paramref name="added"/> fits in the container's maximum area, on top of what is directly inside it.
-    /// Does nothing when the container has no maximum area.
+    /// Checks that <paramref name="added"/> fits in the container's maximum volume, on top of what is directly inside it.
+    /// Does nothing when the container has no maximum volume.
     /// </summary>
     /// <remarks>
-    /// Only the direct contents count, each with its own footprint: stock is not stacked, and what is inside a nested
+    /// Only the direct contents count, each with its own volume: stock is not stacked, and what is inside a nested
     /// container stands in that container. Take <see cref="IItemRepository.AcquireContainerCapacityLockAsync"/> first, so
     /// a concurrent placement into the same container cannot pass on the same contents.
     /// </remarks>
-    /// <exception cref="FargoCoreException">The container would exceed its maximum area.</exception>
-    public async Task ValidateAreaCapacityAsync(
+    /// <exception cref="FargoCoreException">The container would exceed its maximum volume.</exception>
+    public async Task ValidateVolumeCapacityAsync(
         Item parentContainerItem,
-        ContentsArea added,
+        ContentsVolume added,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(parentContainerItem);
         ArgumentNullException.ThrowIfNull(added);
 
-        if (parentContainerItem.Article.Container?.MaxArea is not { } maxArea)
+        if (parentContainerItem.Article.Container?.MaxVolume is not { } maxVolume)
         {
             return;
         }
 
-        var current = await itemRepository.GetDirectContentsAreaAsync(parentContainerItem.Guid, cancellationToken);
+        var current = await itemRepository.GetDirectContentsVolumeAsync(parentContainerItem.Guid, cancellationToken);
 
         var projected = current + added;
 
-        if (projected.Total > maxArea)
+        if (projected.Total > maxVolume)
         {
-            var unknown = projected.UnknownAreaCount == 0
+            var unknown = projected.UnknownVolumeCount == 0
                 ? string.Empty
-                : $" {projected.UnknownAreaCount} of the items or articles have no footprint and count as zero.";
+                : $" {projected.UnknownVolumeCount} of the items or articles have no volume and count as zero.";
 
             throw new FargoCoreException(
-                $"Container '{parentContainerItem.Guid}' would use {projected.Total.ToUnit(maxArea.Unit)} of floor space, more than its maximum area of {maxArea}.{unknown}",
+                $"Container '{parentContainerItem.Guid}' would hold {projected.Total.ToUnit(maxVolume.Unit)}, more than its maximum volume of {maxVolume}.{unknown}",
                 FargoErrorType.InvalidOperation);
         }
     }

@@ -22,7 +22,7 @@ Update and delete use the article GUID.
 ### Mass and dimensions
 
 An article's mass, its three dimensions, and a container's maximum mass and maximum
-area are each a number with a unit:
+volume are each a number with a unit:
 
 ```json
 { "mass": { "value": 2.5, "unit": "kg" } }
@@ -39,18 +39,18 @@ Only these units are accepted, as their abbreviation, in any case:
 | `oz` | ounce | `ft` | foot |
 | `lb` | pound | | |
 
-An area is given in one of `mm2`, `cm2`, `m2`, `in2` and `ft2` (square millimeter,
+A volume is given in one of `mm3`, `cm3`, `m3`, `in3` and `ft3` (cubic millimeter,
 centimeter, meter, inch and foot).
 
 Any other unit, or a unit given as a number, is rejected with `400 Bad Request`.
 The value is kept in the unit it was given in, and responses always write the
 unit in the spelling above (`KG` comes back as `kg`). The lists are also
 available from `GET /v1/metadata/mass-units`, `GET /v1/metadata/length-units` and
-`GET /v1/metadata/area-units`.
+`GET /v1/metadata/volume-units`.
 
-The **footprint** of an article is the floor space one unit takes: its first two
-dimensions multiplied (`x` times `y`). It ignores height, stacking and rotation, and
-it is unknown when either dimension is missing.
+The **volume** of an article is the space one unit takes: its three dimensions
+multiplied (`x` times `y` times `z`). It ignores stacking and rotation, and it is
+unknown when any dimension is missing.
 Articles come in a few **types**, which capture how one article relates to
 others:
 
@@ -258,34 +258,32 @@ Requests without the flag never wait for it. A change made inside a nested
 container is not covered by that lock, so a request into an outer container can
 still pass on contents that change at the same moment.
 
-### Maximum area
+### Maximum volume
 
-A container article can also have a **maximum area**, the floor space its direct
+A container article can also have a **maximum volume**, the space its direct
 contents may take. It works like the maximum mass: it is **not enforced by default**,
-and a request asks for it with `enforceMaxArea: true` (CLI: `--enforce-max-area`) on
+and a request asks for it with `enforceMaxVolume: true` (CLI: `--enforce-max-volume`) on
 the same requests as `enforceMaxMass`. The request is refused with `400 Bad Request`
 when the container would end up over its maximum, and the error names the container,
-its maximum and the projected area. A request that asks for both is checked against
+its maximum and the projected volume. A request that asks for both is checked against
 both.
 
-How the area is counted:
+How the volume is counted:
 
-- An item counts as the footprint of its article. A moved container counts as its
-  **own** footprint: what is inside it stands in it and takes no floor space of its
-  own.
-- Event-tracked stock counts as its quantity times the footprint of the article.
-- Only what is **directly** inside the destination counts. Stock is not stacked, so
-  nothing inside a nested container adds to the floor space of the container that
-  holds it.
-- An article without a footprint counts as zero, and the error says how many such
-  items or articles were counted.
+- An item counts as the volume of its article. A moved container counts as its
+  **own** volume: what is inside it stands in it and takes no volume of its own.
+- Event-tracked stock counts as its quantity times the volume of the article.
+- Only what is **directly** inside the destination counts. Stock is not stacked or
+  packed, so nothing inside a nested container adds to the volume of the container
+  that holds it.
+- An article without a volume (a dimension is missing) counts as zero, and the error
+  says how many such items or articles were counted.
 
 Enforced requests into the same container take the same lock as for the maximum
 mass.
-
 ### Container usage
 
-A container reports how much of its maximum mass and maximum area it uses through the
+A container reports how much of its maximum mass and maximum volume it uses through the
 `GET /v1/items/{guid}/usage` endpoint, `fargo item usage <guid>`, or the
 `fargo_items_get_usage` MCP tool. It needs the read item permission and access
 to the item's partition, and answers `400 Bad Request` for an item that is not a
@@ -296,14 +294,14 @@ container.
 | `mass.used` | The mass of everything inside, counted as described above, nested containers included. In the unit of the maximum, or in kilograms when there is none. |
 | `mass.maximum` | The maximum mass of the container article. `null` when it has none. |
 | `mass.utilizationPercentage` | `used` as a percentage of `maximum`. Above 100 when the container is over its maximum. `null` without a maximum. |
-| `area.used` | The floor space of what is directly inside, counted as described above. In the unit of the maximum area, or in square meters when there is none. |
-| `area.maximum` | The maximum area of the container article. `null` when it has none. |
-| `area.utilizationPercentage` | `area.used` as a percentage of `area.maximum`. Above 100 when the container is over it. `null` without a maximum. |
+| `volume.used` | The volume of what is directly inside, counted as described above. In the unit of the maximum volume, or in cubic meters when there is none. |
+| `volume.maximum` | The maximum volume of the container article. `null` when it has none. |
+| `volume.utilizationPercentage` | `volume.used` as a percentage of `volume.maximum`. Above 100 when the container is over it. `null` without a maximum. |
 | `containsItemsWithoutMass` | Whether anything inside has no mass and so counts as zero. When `true`, `mass.used` is a lower bound. |
-| `containsItemsWithoutArea` | Whether anything directly inside has no footprint and so counts as zero. When `true`, `area.used` is a lower bound. |
+| `containsItemsWithoutVolume` | Whether anything directly inside has no volume and so counts as zero. When `true`, `volume.used` is a lower bound. |
 | `calculatedAt` | When the oldest stored figure behind the result was calculated. |
 
-Fargo keeps the mass and the floor space of what is directly inside each container up
+Fargo keeps the mass and the volume of what is directly inside each container up
 to date in the background, so a request does not add up every item. A container that is waiting
 to be recalculated is calculated on the spot, so the result reflects every change
 that was saved. See [Container usage figures](../server/operations.md#container-usage-figures)
@@ -332,7 +330,7 @@ inventory.
 into `parentItemContainerGuid` when given, otherwise back into the container it
 was lost from, or it stays loose when that container is gone or is lost itself.
 The placement is checked like a move: cycles, the allowed articles and, with
-`enforceMaxMass` and `enforceMaxArea`, the capacity of the container. Marking an
+`enforceMaxMass` and `enforceMaxVolume`, the capacity of the container. Marking an
 item lost or found twice does nothing and records nothing.
 
 Each change records an item event, `Lost` leaving the container and `Found`
