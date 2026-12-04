@@ -5,7 +5,7 @@ namespace Fargo.Cli.Commands.Articles;
 
 /// <summary>
 /// Declares the options that map onto <see cref="ArticleUpdateDto"/> and builds the DTO from a
-/// parse result. Shared by <c>update</c> and <c>update-by-barcode</c> so both expose an identical
+/// parse result. Shared by <c>update</c> and <c>update-by-external-id</c> so both expose an identical
 /// surface.
 /// </summary>
 internal sealed class ArticleUpdateOptions
@@ -80,14 +80,14 @@ internal sealed class ArticleUpdateOptions
         Description = "Clear the existing Z dimension. Takes precedence over --length-z."
     };
 
-    public Option<string?> BarcodeEan13 { get; } = new("--barcode-ean13")
+    public Option<string?> ExternalId { get; } = new("--external-id")
     {
-        Description = "New EAN-13 barcode. Leaves the existing barcode unchanged when omitted."
+        Description = "New external id. Leaves the existing external id unchanged when omitted."
     };
 
-    public Option<bool> RemoveBarcode { get; } = new("--remove-barcode")
+    public Option<bool> RemoveExternalId { get; } = new("--remove-external-id")
     {
-        Description = "Clear the existing EAN-13 barcode. Takes precedence over --barcode-ean13."
+        Description = "Clear the existing external id. Takes precedence over --external-id."
     };
 
     public void AddTo(Command command)
@@ -106,8 +106,8 @@ internal sealed class ArticleUpdateOptions
         command.Add(RemoveLengthX);
         command.Add(RemoveLengthY);
         command.Add(RemoveLengthZ);
-        command.Add(BarcodeEan13);
-        command.Add(RemoveBarcode);
+        command.Add(ExternalId);
+        command.Add(RemoveExternalId);
     }
 
     /// <summary>
@@ -143,10 +143,15 @@ internal sealed class ArticleUpdateOptions
             dto.Dimension = dimension;
         }
 
-        var barcode = BuildBarcode(parseResult);
-        if (barcode is not null)
+        var externalId = parseResult.GetValue(ExternalId);
+        if (!string.IsNullOrWhiteSpace(externalId))
         {
-            dto.Barcode = barcode;
+            dto.ExternalId = externalId;
+        }
+
+        if (parseResult.GetValue(RemoveExternalId))
+        {
+            dto.RemoveExternalId = true;
         }
 
         return dto;
@@ -193,22 +198,5 @@ internal sealed class ArticleUpdateOptions
         }
 
         return dimension;
-    }
-
-    private ArticleBarcodeUpdateDto? BuildBarcode(ParseResult parseResult)
-    {
-        var ean13 = parseResult.GetValue(BarcodeEan13);
-        var removeBarcode = parseResult.GetValue(RemoveBarcode);
-
-        if (string.IsNullOrWhiteSpace(ean13) && !removeBarcode)
-        {
-            return null;
-        }
-
-        return new ArticleBarcodeUpdateDto
-        {
-            Ean13 = string.IsNullOrWhiteSpace(ean13) ? null : ean13,
-            RemoveEan13 = removeBarcode ? true : null
-        };
     }
 }

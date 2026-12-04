@@ -401,28 +401,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.ToTable("user_user_groups", (string)null);
                 });
 
-            modelBuilder.Entity("Fargo.Core.Entities.Articles.ArticleBarcode", b =>
-                {
-                    b.Property<Guid>("ArticleGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("article_guid");
-
-                    b.Property<string>("Ean13")
-                        .HasMaxLength(13)
-                        .HasColumnType("character varying(13)")
-                        .HasColumnName("ean13");
-
-                    b.HasKey("ArticleGuid")
-                        .HasName("pk_article_barcodes");
-
-                    b.HasIndex("Ean13")
-                        .IsUnique()
-                        .HasDatabaseName("ix_article_barcodes_ean13")
-                        .HasFilter("ean13 IS NOT NULL");
-
-                    b.ToTable("article_barcodes", (string)null);
-                });
-
             modelBuilder.Entity("Fargo.Core.Entities.Articles.ArticleContainer", b =>
                 {
                     b.Property<Guid>("ArticleGuid")
@@ -2803,6 +2781,11 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("description");
 
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("external_id");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasDefaultValue(true)
@@ -2848,6 +2831,11 @@ namespace Fargo.Infrastructure.Migrations
 
                     b.HasIndex("ArticleType")
                         .HasDatabaseName("ix_articles_article_type");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_articles_external_id")
+                        .HasFilter("external_id IS NOT NULL");
 
                     b.HasIndex("TrackingMode")
                         .HasDatabaseName("ix_articles_tracking_mode");
@@ -3456,18 +3444,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.Navigation("User");
 
                     b.Navigation("UserGroup");
-                });
-
-            modelBuilder.Entity("Fargo.Core.Entities.Articles.ArticleBarcode", b =>
-                {
-                    b.HasOne("Fargo.Core.Entities.Articles.Article", "Article")
-                        .WithOne("Barcode")
-                        .HasForeignKey("Fargo.Core.Entities.Articles.ArticleBarcode", "ArticleGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_article_barcodes_articles_article_guid");
-
-                    b.Navigation("Article");
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.Articles.ArticleContainer", b =>
@@ -4226,9 +4202,6 @@ namespace Fargo.Infrastructure.Migrations
 
             modelBuilder.Entity("Fargo.Core.Entities.Articles.Article", b =>
                 {
-                    b.Navigation("Barcode")
-                        .IsRequired();
-
                     b.Navigation("Container");
 
                     b.Navigation("Dimension")

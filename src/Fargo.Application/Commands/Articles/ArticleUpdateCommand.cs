@@ -116,17 +116,17 @@ public sealed class ArticleUpdateCommandHandler(
             changedFields.Add("lengthZ");
         }
 
-        if (articleUpdateDto.Barcode?.RemoveEan13 is true)
+        if (articleUpdateDto.RemoveExternalId)
         {
-            article.Barcode.Ean13 = null;
-            changedFields.Add("barcode");
+            article.ExternalId = null;
+            changedFields.Add("externalId");
         }
-        else if (articleUpdateDto.Barcode?.Ean13 is { } ean13)
+        else if (articleUpdateDto.ExternalId is { } externalId && externalId != article.ExternalId)
         {
-            await articleService.ValidateEan13IsAvailableAsync(ean13, cancellationToken);
+            await articleService.ValidateExternalIdIsAvailableAsync(externalId, cancellationToken);
 
-            article.Barcode.Ean13 = ean13;
-            changedFields.Add("barcode");
+            article.ExternalId = externalId;
+            changedFields.Add("externalId");
         }
 
         if (changedFields.Count > 0)

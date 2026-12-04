@@ -1,5 +1,4 @@
 using Fargo.Application.Common.Paging;
-using Fargo.Core.Barcodes;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Identity.Tokens;
 using Fargo.Core.Informations;
@@ -14,9 +13,10 @@ namespace Fargo.Api.OpenApi;
 public static class FargoOpenApiSchemaTransformers
 {
     /// <summary>
-    /// Replaces a nullable property that references an integer schema (a nullable enum, such as <c>EventType?</c>) with
-    /// a plain nullable integer. The generator writes it as <c>oneOf: [null, $ref]</c>, which Kiota turns into an empty
-    /// object class instead of an integer; every other enum already reaches clients as an integer.
+    /// Replaces a nullable property that references an integer or string schema (a nullable enum, such as
+    /// <c>EventType?</c>, or a nullable value object, such as <c>ExternalId?</c>) with the plain nullable type. The
+    /// generator writes it as <c>oneOf: [null, $ref]</c>, which Kiota turns into an empty object class; every other
+    /// enum already reaches clients as an integer.
     /// </summary>
     public static void InlineNullableIntegerReferences(OpenApiDocument document)
     {
@@ -39,16 +39,26 @@ public static class FargoOpenApiSchemaTransformers
                     || oneOf.OfType<OpenApiSchemaReference>().SingleOrDefault() is not { } reference
                     || reference.Reference.Id is not { } id
                     || !schemas.TryGetValue(id, out var target)
-                    || target.Type != JsonSchemaType.Integer)
+                    || (target.Type != JsonSchemaType.Integer && target.Type != JsonSchemaType.String))
                 {
                     continue;
                 }
 
-                properties[name] = new OpenApiSchema
+                var inlined = new OpenApiSchema
                 {
-                    Type = JsonSchemaType.Integer | JsonSchemaType.Null,
+                    Type = target.Type | JsonSchemaType.Null,
                     Description = reference.Description ?? wrapper.Description ?? target.Description,
                 };
+
+                if (target.Type == JsonSchemaType.String)
+                {
+                    inlined.MinLength = target.MinLength;
+                    inlined.MaxLength = target.MaxLength;
+                    inlined.Pattern = target.Pattern;
+                    inlined.Format = target.Format;
+                }
+
+                properties[name] = inlined;
             }
         }
     }
@@ -119,12 +129,11 @@ public static class FargoOpenApiSchemaTransformers
             schema.MaxLength = Token.MaxLength;
         }
 
-        if (type == typeof(Ean13))
+        if (type == typeof(ExternalId))
         {
             schema.Type = JsonSchemaType.String;
-            schema.MinLength = Ean13.CodeLength;
-            schema.MaxLength = Ean13.CodeLength;
-            schema.Pattern = @"^\d{13}$";
+            schema.MinLength = ExternalId.MinLength;
+            schema.MaxLength = ExternalId.MaxLength;
         }
 
         // Serialized as a CSS hex color string, e.g. "#RRGGBB".
@@ -185,11 +194,12 @@ public static class FargoOpenApiSchemaTransformers
 
     public static void ApplyFargoParameters(OpenApiSchema schema, Type? parameterType)
     {
-        if (parameterType == typeof(Barcode))
+        if (parameterType == typeof(ExternalId))
         {
             schema.Type = JsonSchemaType.String;
-            schema.Pattern = @".+:(ean13)$";
-            schema.Example = JsonValue.Create("7891234567895:ean13");
+            schema.MinLength = ExternalId.MinLength;
+            schema.MaxLength = ExternalId.MaxLength;
+            schema.Example = JsonValue.Create("7891234567895");
         }
 
         if (parameterType == typeof(Page?))

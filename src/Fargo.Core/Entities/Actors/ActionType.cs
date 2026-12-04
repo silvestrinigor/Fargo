@@ -134,7 +134,7 @@ public enum ActionType
     ReadArticleEvents = 47,
 
     /// <summary>
-    /// Reads articles, their inventory and their barcodes.
+    /// Reads articles, their inventory and their external ids.
     /// </summary>
     ReadArticle = 48,
 

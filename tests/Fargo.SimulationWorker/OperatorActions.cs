@@ -76,10 +76,10 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
             PartitionsToAdd = [ctx.Account.PartitionGuid],
         };
 
-        // Half the time attach a unique EAN-13 to exercise the barcode path.
+        // Half the time attach a unique external id (an EAN-13) to exercise that path.
         if (ctx.Random.Next(100) < 50)
         {
-            dto.Barcode = new ArticleBarcodeDto { Ean13 = _names.Ean13() };
+            dto.ExternalId = _names.Ean13();
         }
 
         var articleGuid = await ctx.Client.V1.Articles.PostAsync(dto, cancellationToken: ct)

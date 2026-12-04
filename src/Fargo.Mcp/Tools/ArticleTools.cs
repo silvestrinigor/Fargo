@@ -7,8 +7,8 @@ using System.ComponentModel;
 namespace Fargo.Mcp.Tools;
 
 /// <summary>
-/// Only reading supports addressing an article by barcode; update, delete and inventory are addressed by
-/// GUID (the server exposes no barcode route for them).
+/// Only reading supports addressing an article by external id; update, delete and inventory are addressed by
+/// GUID (the server exposes no external id route for them).
 /// </summary>
 [McpServerToolType]
 public static class ArticleTools
@@ -150,17 +150,17 @@ public static class ArticleTools
         return article?.ToSummary();
     }
 
-    [McpServerTool(Name = "fargo_articles_get_by_barcode")]
-    [Description("Get a single article by one of its barcodes, given as {value}:{type} (e.g. 1234567890128:ean13). Use this to find an article's GUID, which the update, delete and inventory tools require.")]
-    public static async Task<ArticleSummary?> GetArticleByBarcodeAsync(
+    [McpServerTool(Name = "fargo_articles_get_by_external_id")]
+    [Description("Get a single article by its external id, the identifier another system uses for it, such as a barcode (e.g. 1234567890128). Use this to find an article's GUID, which the update, delete and inventory tools require.")]
+    public static async Task<ArticleSummary?> GetArticleByExternalIdAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
-        [Description("The barcode in {value}:{type} format, e.g. 1234567890128:ean13.")] string barcode,
+        [Description("The external id of the article, e.g. 1234567890128.")] string externalId,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
-        var article = await client.V1.Articles[barcode].GetAsync(cancellationToken: cancellationToken);
+        var article = await client.V1.Articles.ExternalId[externalId].GetAsync(cancellationToken: cancellationToken);
 
         return article?.ToSummary();
     }
@@ -180,7 +180,7 @@ public static class ArticleTools
         [Description("Optional dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthX = null,
         [Description("Optional dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthY = null,
         [Description("Optional dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthZ = null,
-        [Description("Optional EAN-13 barcode to assign to the article.")] string? barcodeEan13 = null,
+        [Description("Optional identifier of the article in another system, such as a barcode. Must be unique among articles.")] string? externalId = null,
         [Description("GUID of the source article this is a variation of. Implies a variation article.")] Guid? variationFromArticleGuid = null,
         [Description("GUID of the source article this pack is composed of. Implies a pack article.")] Guid? packFromArticleGuid = null,
         [Description("Quantity of the source article contained in the pack. Implies a pack article.")] double? packQuantity = null,
@@ -235,9 +235,9 @@ public static class ArticleTools
             body.Dimension = dimension;
         }
 
-        if (!string.IsNullOrWhiteSpace(barcodeEan13))
+        if (!string.IsNullOrWhiteSpace(externalId))
         {
-            body.Barcode = new ArticleBarcodeDto { Ean13 = barcodeEan13 };
+            body.ExternalId = externalId;
         }
 
         if (variationFromArticleGuid is not null)
@@ -278,7 +278,7 @@ public static class ArticleTools
     }
 
     [McpServerTool(Name = "fargo_articles_delete")]
-    [Description("Delete an article by its GUID. To delete by barcode, first resolve the GUID with fargo_articles_get_by_barcode.")]
+    [Description("Delete an article by its GUID. To delete by external id, first resolve the GUID with fargo_articles_get_by_external_id.")]
     public static async Task<string> DeleteArticleAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -293,7 +293,7 @@ public static class ArticleTools
     }
 
     [McpServerTool(Name = "fargo_articles_update")]
-    [Description("Update an existing article by its GUID. Only the supplied fields are changed; omitted fields are left as-is. To clear a mass, shelf life, dimension or barcode, use the matching remove flag. To update by barcode, first resolve the GUID with fargo_articles_get_by_barcode.")]
+    [Description("Update an existing article by its GUID. Only the supplied fields are changed; omitted fields are left as-is. To clear a mass, shelf life, dimension or external id, use the matching remove flag. To update by external id, first resolve the GUID with fargo_articles_get_by_external_id.")]
     public static async Task<string> UpdateArticleAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -312,8 +312,8 @@ public static class ArticleTools
         [Description("Set true to clear the Y dimension.")] bool? removeLengthY = null,
         [Description("The new dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthZ = null,
         [Description("Set true to clear the Z dimension.")] bool? removeLengthZ = null,
-        [Description("The new EAN-13 barcode.")] string? barcodeEan13 = null,
-        [Description("Set true to clear the EAN-13 barcode.")] bool? removeBarcodeEan13 = null,
+        [Description("The new external id.")] string? externalId = null,
+        [Description("Set true to clear the external id.")] bool? removeExternalId = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
@@ -341,13 +341,14 @@ public static class ArticleTools
             body.Dimension = dimension;
         }
 
-        if (!string.IsNullOrWhiteSpace(barcodeEan13) || removeBarcodeEan13 is not null)
+        if (!string.IsNullOrWhiteSpace(externalId))
         {
-            body.Barcode = new ArticleBarcodeUpdateDto
-            {
-                Ean13 = string.IsNullOrWhiteSpace(barcodeEan13) ? null : barcodeEan13,
-                RemoveEan13 = removeBarcodeEan13
-            };
+            body.ExternalId = externalId;
+        }
+
+        if (removeExternalId is not null)
+        {
+            body.RemoveExternalId = removeExternalId;
         }
 
         await client.V1.Articles[articleGuid.ToString()].PatchAsync(body, cancellationToken: cancellationToken);

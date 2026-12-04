@@ -16,14 +16,6 @@ namespace Fargo.Client.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The articleType property</summary>
         public int? ArticleType { get; set; }
-        /// <summary>The barcode property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Fargo.Client.Models.ArticleBarcodeDto? Barcode { get; set; }
-#nullable restore
-#else
-        public global::Fargo.Client.Models.ArticleBarcodeDto Barcode { get; set; }
-#endif
         /// <summary>The color property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -55,6 +47,14 @@ namespace Fargo.Client.Models
 #nullable restore
 #else
         public global::Fargo.Client.Models.ArticleDimensionDto Dimension { get; set; }
+#endif
+        /// <summary>The externalId property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? ExternalId { get; set; }
+#nullable restore
+#else
+        public string ExternalId { get; set; }
 #endif
         /// <summary>Required when ArticleType is ArticleType.Kit.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -142,11 +142,11 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "articleType", n => { ArticleType = n.GetIntValue(); } },
-                { "barcode", n => { Barcode = n.GetObjectValue<global::Fargo.Client.Models.ArticleBarcodeDto>(global::Fargo.Client.Models.ArticleBarcodeDto.CreateFromDiscriminatorValue); } },
                 { "color", n => { Color = n.GetStringValue(); } },
                 { "container", n => { Container = n.GetObjectValue<global::Fargo.Client.Models.ArticleContainerDto>(global::Fargo.Client.Models.ArticleContainerDto.CreateFromDiscriminatorValue); } },
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "dimension", n => { Dimension = n.GetObjectValue<global::Fargo.Client.Models.ArticleDimensionDto>(global::Fargo.Client.Models.ArticleDimensionDto.CreateFromDiscriminatorValue); } },
+                { "externalId", n => { ExternalId = n.GetStringValue(); } },
                 { "kitComponents", n => { KitComponents = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.ArticleKitComponentDto>(global::Fargo.Client.Models.ArticleKitComponentDto.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "mass", n => { Mass = n.GetObjectValue<global::Fargo.Client.Models.ArticleCreateDto_mass>(global::Fargo.Client.Models.ArticleCreateDto_mass.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
@@ -166,11 +166,11 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("articleType", ArticleType);
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleBarcodeDto>("barcode", Barcode);
             writer.WriteStringValue("color", Color);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleContainerDto>("container", Container);
             writer.WriteStringValue("description", Description);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleDimensionDto>("dimension", Dimension);
+            writer.WriteStringValue("externalId", ExternalId);
             writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.ArticleKitComponentDto>("kitComponents", KitComponents);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleCreateDto_mass>("mass", Mass);
             writer.WriteStringValue("name", Name);

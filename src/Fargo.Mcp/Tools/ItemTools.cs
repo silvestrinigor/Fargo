@@ -17,7 +17,7 @@ public static class ItemTools
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
         [Description("Maximum number of items to return per page.")] int? limit = null,
         [Description("Only return items that belong to any of these partition GUIDs.")] Guid[]? partitions = null,
-        [Description("Case-insensitive text to match against the article barcode of the item.")] string? search = null,
+        [Description("Case-insensitive text to match against the article external id of the item.")] string? search = null,
         [Description("Sort field, optionally prefixed with '-' for descending (e.g. -guid). Fields: guid, article, parentcontainer, isfixed, expiresat.")] string? sort = null,
         [Description("Only return items with this status id: 1 active, 2 lost. A lost item is in no container; its lostFromContainerGuid says where it was.")] int? status = null,
         [Description("Only return items that expire at or before this instant (ISO 8601 UTC): use the current time for the items that already expired, or a later one for those that expire soon. An item without a production date, or whose article has no shelf life, never expires. Sort by expiresat to see the first to expire.")] DateTimeOffset? expiresBefore = null,

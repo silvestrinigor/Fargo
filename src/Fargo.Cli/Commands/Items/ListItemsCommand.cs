@@ -48,7 +48,7 @@ public sealed class ListItemsCommand : Command
 
         var searchOption = new Option<string?>("--search")
         {
-            Description = "Case-insensitive text to match against the article barcode of the item."
+            Description = "Case-insensitive text to match against the article external id of the item."
         };
 
         Add(pageOption);

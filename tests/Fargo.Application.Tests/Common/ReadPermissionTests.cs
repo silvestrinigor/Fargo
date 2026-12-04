@@ -27,7 +27,7 @@ public class ReadPermissionTests
     public static TheoryData<string, ActionType> Queries => new()
     {
         { "article", ActionType.ReadArticle },
-        { "article-by-barcode", ActionType.ReadArticle },
+        { "article-by-external-id", ActionType.ReadArticle },
         { "article-inventory", ActionType.ReadArticle },
         { "articles", ActionType.ReadArticle },
         { "item", ActionType.ReadItem },
@@ -58,8 +58,8 @@ public class ReadPermissionTests
         {
             "article" => new ArticleQueryHandler(resolver, articles, currentActor)
                 .HandleAsync(new ArticleByGuidQuery(guid)),
-            "article-by-barcode" => new ArticleQueryHandler(resolver, articles, currentActor)
-                .HandleAsync(new ArticleByBarcodeQuery(new Fargo.Core.Barcodes.Barcode())),
+            "article-by-external-id" => new ArticleQueryHandler(resolver, articles, currentActor)
+                .HandleAsync(new ArticleByExternalIdQuery(new Fargo.Core.Informations.ExternalId("1"))),
             "article-inventory" => new ArticleInventoryQueryHandler(resolver, articles, Substitute.For<IItemStockHistoryRepository>(), currentActor)
                 .HandleAsync(new ArticleInventoryByGuidQuery(guid)),
             "articles" => new ArticlesQueryHandler(resolver, articles, currentActor)

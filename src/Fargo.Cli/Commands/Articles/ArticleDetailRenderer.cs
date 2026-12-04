@@ -6,7 +6,7 @@ namespace Fargo.Cli.Commands.Articles;
 
 /// <summary>
 /// Renders an <see cref="ArticleDto"/> as a key/value block. Shared by <c>get</c> and
-/// <c>get-by-barcode</c> so both show the same detail.
+/// <c>get-by-external-id</c> so both show the same detail.
 /// </summary>
 internal static class ArticleDetailRenderer
 {
@@ -22,8 +22,8 @@ internal static class ArticleDetailRenderer
             .Field("Active", article.IsActive)
             .Field("Shelf life", article.ShelfLife)
             .Field("Unit value score", article.UnitValueScore)
-            .Field("Barcode (EAN-13)", article.Barcodes?.Ean13)
-            .Field("Color", FormatColor(article.Color))
+            .Field("External id", article.ExternalId)
+            .Field("Color", article.Color)
             .Field("Dimension", FormatDimension(article.Dimension))
             .Field("Mass", FormatMeasure(article.Mass?.Unit, article.Mass?.Value))
             .Field("Container max mass", FormatMeasure(article.Container?.MaxMass?.Unit, article.Container?.MaxMass?.Value))
@@ -95,18 +95,6 @@ internal static class ArticleDetailRenderer
         }
 
         return $"X: {x ?? "-"}, Y: {y ?? "-"}, Z: {z ?? "-"}";
-    }
-
-    private static string? FormatColor(Color? color)
-    {
-        if (color?.AdditionalData is not { Count: > 0 } data)
-        {
-            return null;
-        }
-
-        var parts = data.Select(kv => $"{kv.Key}: {kv.Value}");
-
-        return string.Join(", ", parts);
     }
 
     private static string? FormatKitComponents(IEnumerable<ArticleKitComponentDto>? components)

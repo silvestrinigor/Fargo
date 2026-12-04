@@ -3,7 +3,6 @@ using Fargo.Api.ExceptionHandlers;
 using Fargo.Api.Hosting;
 using Fargo.Api.JsonConverters;
 using Fargo.Api.RateLimiting;
-using Fargo.Api.Routes;
 using Fargo.Api.Versioning;
 using Fargo.Application.DependencyInjection;
 using Fargo.Infrastructure.DependencyInjection;
@@ -17,7 +16,6 @@ builder.AddFargoServiceDefaults();
 
 builder.Services.AddResponseCompression();
 
-builder.Services.AddFargoRouteConstraints();
 
 builder.Services.AddFargoApiVersioning();
 

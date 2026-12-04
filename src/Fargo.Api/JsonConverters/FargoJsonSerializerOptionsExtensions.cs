@@ -20,7 +20,7 @@ public static class FargoJsonSerializerOptionsExtensions
         options.Converters.Add(new AreaJsonConverter());
         options.Converters.Add(new DensityJsonConverter());
         options.Converters.Add(new ColorJsonConverter());
-        options.Converters.Add(new Ean13JsonConverter());
+        options.Converters.Add(new ExternalIdJsonConverter());
         options.Converters.Add(new UnitValueScoreJsonConverter());
         options.Converters.Add(new ScalarJsonConverter());
         options.Converters.Add(new AuditValueJsonConverter());

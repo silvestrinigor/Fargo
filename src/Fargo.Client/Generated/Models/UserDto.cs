@@ -33,10 +33,10 @@ namespace Fargo.Client.Models
         /// <summary>The firstName property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.FirstName? FirstName { get; set; }
+        public string? FirstName { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.FirstName FirstName { get; set; }
+        public string FirstName { get; set; }
 #endif
         /// <summary>The guid property</summary>
         public Guid? Guid { get; set; }
@@ -47,10 +47,10 @@ namespace Fargo.Client.Models
         /// <summary>The lastName property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.LastName? LastName { get; set; }
+        public string? LastName { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.LastName LastName { get; set; }
+        public string LastName { get; set; }
 #endif
         /// <summary>A case-insensitive identifier of 3 to 100 characters, stored in lower case. It may contain onlyletters, digits, &apos;.&apos;, &apos;_&apos; and &apos;-&apos;, must start and end with a letter or digit, and cannotcontain consecutive special characters.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -119,11 +119,11 @@ namespace Fargo.Client.Models
             {
                 { "authentication", n => { Authentication = n.GetObjectValue<global::Fargo.Client.Models.UserAuthenticationDto>(global::Fargo.Client.Models.UserAuthenticationDto.CreateFromDiscriminatorValue); } },
                 { "description", n => { Description = n.GetStringValue(); } },
-                { "firstName", n => { FirstName = n.GetObjectValue<global::Fargo.Client.Models.FirstName>(global::Fargo.Client.Models.FirstName.CreateFromDiscriminatorValue); } },
+                { "firstName", n => { FirstName = n.GetStringValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "isActive", n => { IsActive = n.GetBoolValue(); } },
                 { "isAdmin", n => { IsAdmin = n.GetBoolValue(); } },
-                { "lastName", n => { LastName = n.GetObjectValue<global::Fargo.Client.Models.LastName>(global::Fargo.Client.Models.LastName.CreateFromDiscriminatorValue); } },
+                { "lastName", n => { LastName = n.GetStringValue(); } },
                 { "nameid", n => { Nameid = n.GetStringValue(); } },
                 { "partitionAccesses", n => { PartitionAccesses = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "partitions", n => { Partitions = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
@@ -140,11 +140,11 @@ namespace Fargo.Client.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Fargo.Client.Models.UserAuthenticationDto>("authentication", Authentication);
             writer.WriteStringValue("description", Description);
-            writer.WriteObjectValue<global::Fargo.Client.Models.FirstName>("firstName", FirstName);
+            writer.WriteStringValue("firstName", FirstName);
             writer.WriteGuidValue("guid", Guid);
             writer.WriteBoolValue("isActive", IsActive);
             writer.WriteBoolValue("isAdmin", IsAdmin);
-            writer.WriteObjectValue<global::Fargo.Client.Models.LastName>("lastName", LastName);
+            writer.WriteStringValue("lastName", LastName);
             writer.WriteStringValue("nameid", Nameid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionAccesses", PartitionAccesses);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitions", Partitions);

@@ -19,6 +19,7 @@ public static class ToolResults
         dto.TrackingMode,
         dto.IsActive,
         dto.UnitValueScore,
+        dto.ExternalId,
         dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray());
 
     public static ArticleEventSummary ToSummary(this ArticleEventDto dto) => new(
@@ -208,6 +209,7 @@ public sealed record ArticleSummary(
     int? TrackingMode,
     bool? IsActive,
     int? UnitValueScore,
+    string? ExternalId,
     Guid[]? Partitions);
 
 public sealed record ArticleEventSummary(

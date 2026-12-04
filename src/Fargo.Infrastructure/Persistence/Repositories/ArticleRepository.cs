@@ -1,7 +1,7 @@
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Persistence.Repositories;
-using Fargo.Core.Barcodes;
+using Fargo.Core.Informations;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Events;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +19,6 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         .Include(article => article.KitComponents)
         .Include(article => article.Container)
             .ThenInclude(container => container!.AllowedArticles)
-        .Include(article => article.Barcode)
         .Include(article => article.Dimension)
         .Include(article => article.Partitions)
         .SingleOrDefaultAsync(article => article.Guid == entityGuid, cancellationToken);
@@ -41,10 +40,10 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             cancellationToken);
     }
 
-    public Task<bool> ExistsByEan13Async(Ean13 ean13, CancellationToken cancellationToken = default)
+    public Task<bool> ExistsByExternalIdAsync(ExternalId externalId, CancellationToken cancellationToken = default)
     {
         return context.Articles
-        .AnyAsync(a => a.Barcode.Ean13 == ean13, cancellationToken);
+        .AnyAsync(a => a.ExternalId == externalId, cancellationToken);
     }
 
     public void Add(Article article)
@@ -74,8 +73,8 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         return article;
     }
 
-    public Task<ArticleDto?> GetInfoByBarcodeAsync(
-        Barcode barcode,
+    public Task<ArticleDto?> GetInfoByExternalIdAsync(
+        ExternalId externalId,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         CancellationToken cancellationToken = default)
     {
@@ -83,7 +82,8 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             context.Articles.AsNoTracking(),
             childOfAnyOfThesePartitions);
 
-        var articleTask = ApplyBarcodeFilter(articleQueryFiltered, barcode)
+        var articleTask = articleQueryFiltered
+            .Where(a => a.ExternalId == externalId)
             .Select(ArticleDtoMapping.Projection)
             .SingleOrDefaultAsync(cancellationToken);
 
@@ -158,21 +158,6 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             partitionGuids,
             article => article.Partitions,
             partition => partition.PartitionGuid);
-
-    private static IQueryable<Article> ApplyBarcodeFilter(IQueryable<Article> query, Barcode barcode)
-    {
-
-        return barcode.BarcodeFormat switch
-        {
-            BarcodeFormat.Ean13 =>
-                query.Where(a => a.Barcode.Ean13 == (Ean13)barcode.Value),
-
-            _ => throw new ArgumentOutOfRangeException(
-                nameof(barcode),
-                barcode.BarcodeFormat,
-                "Unsupported barcode format.")
-        };
-    }
 
     public async Task<ArticleInventoryDto> GetInventoryInfoByGuidAsync(
         Guid articleGuid,

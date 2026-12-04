@@ -5,7 +5,7 @@ using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Queries.Articles;
-using Fargo.Core.Barcodes;
+using Fargo.Core.Informations;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Fargo.Api.Endpoints;
@@ -18,7 +18,7 @@ public static class ArticleEndpointRouteBuilderExtension
 
         group.MapGetArticleByGuid();
 
-        group.MapGetArticleByBarcode();
+        group.MapGetArticleByExternalId();
 
         group.MapGetArticleInventoryByGuid();
 
@@ -74,26 +74,26 @@ public static class ArticleEndpointRouteBuilderExtension
 
     #endregion
 
-    #region Get By Barcode
+    #region Get By External Id
 
-    private static IEndpointRouteBuilder MapGetArticleByBarcode(this IEndpointRouteBuilder builder)
+    private static IEndpointRouteBuilder MapGetArticleByExternalId(this IEndpointRouteBuilder builder)
     {
-        builder.MapGet("/{articleBarcode:barcode}", GetArticleByBarcodeAsync)
-            .WithName("GetArticleByBarcode")
-            .WithSummary("Gets a single article by barcode")
-            .WithDescription("Retrieves a single article by barcode and barcode type using the {barcode}:{type} route value.")
+        builder.MapGet("/external-id/{articleExternalId}", GetArticleByExternalIdAsync)
+            .WithName("GetArticleByExternalId")
+            .WithSummary("Gets a single article by external id")
+            .WithDescription("Retrieves a single article by the identifier assigned to it by another system, such as a barcode.")
             .Produces<ArticleDto>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status404NotFound);
 
         return builder;
     }
 
-    private static async Task<Results<Ok<ArticleDto>, NotFound>> GetArticleByBarcodeAsync(
-        Barcode articleBarcode,
-        IQueryHandler<ArticleByBarcodeQuery, ArticleDto?> handler,
+    private static async Task<Results<Ok<ArticleDto>, NotFound>> GetArticleByExternalIdAsync(
+        ExternalId articleExternalId,
+        IQueryHandler<ArticleByExternalIdQuery, ArticleDto?> handler,
         CancellationToken cancellationToken)
     {
-        var query = new ArticleByBarcodeQuery(articleBarcode);
+        var query = new ArticleByExternalIdQuery(articleExternalId);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 
@@ -177,7 +177,7 @@ public static class ArticleEndpointRouteBuilderExtension
         builder.MapPost("/", CreateArticleAsync)
             .WithName("CreateArticle")
             .WithSummary("Creates a new article")
-            .WithDescription("Creates a new article with optional partitions, barcodes, and active state. Returns the generated identifier.")
+            .WithDescription("Creates a new article with optional partitions, external id, and active state. Returns the generated identifier.")
             .Produces<Guid>(StatusCodes.Status200OK);
 
         return builder;

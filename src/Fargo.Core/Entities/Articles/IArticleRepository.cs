@@ -1,4 +1,4 @@
-using Fargo.Core.Barcodes;
+using Fargo.Core.Informations;
 
 namespace Fargo.Core.Entities.Articles;
 
@@ -6,7 +6,7 @@ public interface IArticleRepository
 {
     Task<Article?> GetByGuidAsync(Guid articleGuid, CancellationToken cancellationToken = default);
 
-    Task<bool> ExistsByEan13Async(Ean13 ean13, CancellationToken cancellationToken = default);
+    Task<bool> ExistsByExternalIdAsync(ExternalId externalId, CancellationToken cancellationToken = default);
 
     Task<bool> HasItemsAssociatedAsync(Guid articleGuid, CancellationToken cancellationToken = default);
 

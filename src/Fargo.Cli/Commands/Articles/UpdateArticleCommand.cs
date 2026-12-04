@@ -16,8 +16,8 @@ public sealed class UpdateArticleCommand : Command
             Examples:
               fargo article update 11111111-1111-1111-1111-111111111111 --name "New name"
               fargo article update 11111111-1111-1111-1111-111111111111 --mass 3kg --length-x 12cm
-              fargo article update 11111111-1111-1111-1111-111111111111 --remove-mass --remove-barcode
-              fargo article update 11111111-1111-1111-1111-111111111111 --barcode-ean13 1234567890128
+              fargo article update 11111111-1111-1111-1111-111111111111 --remove-mass --remove-external-id
+              fargo article update 11111111-1111-1111-1111-111111111111 --external-id 1234567890128
               fargo article update 11111111-1111-1111-1111-111111111111 --description "Steel widget"
             """)
     {

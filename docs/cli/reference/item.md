@@ -190,7 +190,7 @@ Options:
   --limit <limit>                    Maximum number of items per page. Disables interactive paging.
   --partitions <partitions>          Only show items under these partition GUIDs (space-separated).
   --sort <sort>                      Sort field, optionally prefixed with '-' for descending (e.g. -name). Fields: guid, article, parentcontainer, isfixed, expiresat.
-  --search <search>                  Case-insensitive text to match against the article barcode of the item.
+  --search <search>                  Case-insensitive text to match against the article external id of the item.
   --status <status>                  Only show items with this status id: 1 active, 2 lost. A lost item is in no container.
   --expires-before <expires-before>  Only show items that expire at or before this instant (ISO 8601 UTC). Use the current time for the items that already expired. An item without a production date, or whose article has no shelf life, never expires.
   --username <username>              Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.

@@ -18,7 +18,6 @@ public sealed class MetadataCommand : Command
         Add(Catalog("actor-types", "List the actor types.", ct => m.ActorTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("article-types", "List the article types.", ct => m.ArticleTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("article-tracking-modes", "List the article tracking modes.", ct => m.ArticleTrackingModes.GetAsync(cancellationToken: ct)));
-        Add(Catalog("barcode-formats", "List the barcode formats.", ct => m.BarcodeFormats.GetAsync(cancellationToken: ct)));
         Add(Catalog("item-event-types", "List the item event types.", ct => m.ItemEventTypes.GetAsync(cancellationToken: ct)));
         Add(Catalog("supply-order-statuses", "List the supply order statuses.", ct => m.SupplyOrderStatuses.GetAsync(cancellationToken: ct)));
         Add(Catalog("audit-source-types", "List the audit source types.", ct => m.AuditSourceTypes.GetAsync(cancellationToken: ct)));

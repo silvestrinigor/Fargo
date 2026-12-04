@@ -2,7 +2,6 @@ using Fargo.Application.Inbox;
 using Fargo.Application.Idempotency;
 using Fargo.Application.IntegrationEvents;
 using Fargo.Core.Audits;
-using Fargo.Core.Barcodes;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
@@ -135,9 +134,9 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .HaveConversion<TimeSpanTicksConverter>();
 
         configurationBuilder
-        .Properties<Ean13>()
-        .HaveMaxLength(Ean13.CodeLength)
-        .HaveConversion<Ean13StringConverter>();
+        .Properties<ExternalId>()
+        .HaveMaxLength(ExternalId.MaxLength)
+        .HaveConversion<ExternalIdStringConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -146,7 +145,6 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new EntityConfiguration())
         .ApplyConfiguration(new EventConfiguration())
         .ApplyConfiguration(new ArticleConfiguration())
-        .ApplyConfiguration(new ArticleBarcodeConfiguration())
         .ApplyConfiguration(new ArticleDimensionConfiguration())
         .ApplyConfiguration(new ArticleVariationConfiguration())
         .ApplyConfiguration(new ArticlePackConfiguration())

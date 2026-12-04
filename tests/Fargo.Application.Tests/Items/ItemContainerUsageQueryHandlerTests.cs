@@ -51,7 +51,7 @@ public class ItemContainerUsageQueryHandlerTests
             null,
             null,
             type == ArticleType.Container ? new ArticleContainerDto(maxMass, null, maxArea) : null,
-            new ArticleBarcodeDto(),
+            null,
             []);
 
     private Guid StubContainer(Mass? maxMass, ContainerContents? contents, ArticleType type = ArticleType.Container, Area? maxArea = null)

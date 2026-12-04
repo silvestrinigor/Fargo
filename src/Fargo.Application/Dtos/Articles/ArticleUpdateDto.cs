@@ -17,5 +17,6 @@ public sealed record ArticleUpdateDto(
     Mass? Mass = null,
     bool RemoveMass = false,
     ArticleDimensionUpdateDto? Dimension = null,
-    ArticleBarcodeUpdateDto? Barcode = null
+    ExternalId? ExternalId = null,
+    bool RemoveExternalId = false
 );

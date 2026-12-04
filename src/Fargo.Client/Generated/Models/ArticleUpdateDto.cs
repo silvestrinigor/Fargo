@@ -15,14 +15,6 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The barcode property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Fargo.Client.Models.ArticleBarcodeUpdateDto? Barcode { get; set; }
-#nullable restore
-#else
-        public global::Fargo.Client.Models.ArticleBarcodeUpdateDto Barcode { get; set; }
-#endif
         /// <summary>The description property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -38,6 +30,14 @@ namespace Fargo.Client.Models
 #nullable restore
 #else
         public global::Fargo.Client.Models.ArticleDimensionUpdateDto Dimension { get; set; }
+#endif
+        /// <summary>The externalId property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? ExternalId { get; set; }
+#nullable restore
+#else
+        public string ExternalId { get; set; }
 #endif
         /// <summary>The mass property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -55,6 +55,8 @@ namespace Fargo.Client.Models
 #else
         public string Name { get; set; }
 #endif
+        /// <summary>The removeExternalId property</summary>
+        public bool? RemoveExternalId { get; set; }
         /// <summary>The removeMass property</summary>
         public bool? RemoveMass { get; set; }
         /// <summary>The removeShelfLife property</summary>
@@ -77,6 +79,7 @@ namespace Fargo.Client.Models
         public ArticleUpdateDto()
         {
             AdditionalData = new Dictionary<string, object>();
+            RemoveExternalId = false;
             RemoveMass = false;
             RemoveShelfLife = false;
             RemoveUnitValueScore = false;
@@ -99,11 +102,12 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "barcode", n => { Barcode = n.GetObjectValue<global::Fargo.Client.Models.ArticleBarcodeUpdateDto>(global::Fargo.Client.Models.ArticleBarcodeUpdateDto.CreateFromDiscriminatorValue); } },
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "dimension", n => { Dimension = n.GetObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto>(global::Fargo.Client.Models.ArticleDimensionUpdateDto.CreateFromDiscriminatorValue); } },
+                { "externalId", n => { ExternalId = n.GetStringValue(); } },
                 { "mass", n => { Mass = n.GetObjectValue<global::Fargo.Client.Models.ArticleUpdateDto_mass>(global::Fargo.Client.Models.ArticleUpdateDto_mass.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
+                { "removeExternalId", n => { RemoveExternalId = n.GetBoolValue(); } },
                 { "removeMass", n => { RemoveMass = n.GetBoolValue(); } },
                 { "removeShelfLife", n => { RemoveShelfLife = n.GetBoolValue(); } },
                 { "removeUnitValueScore", n => { RemoveUnitValueScore = n.GetBoolValue(); } },
@@ -118,11 +122,12 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleBarcodeUpdateDto>("barcode", Barcode);
             writer.WriteStringValue("description", Description);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto>("dimension", Dimension);
+            writer.WriteStringValue("externalId", ExternalId);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleUpdateDto_mass>("mass", Mass);
             writer.WriteStringValue("name", Name);
+            writer.WriteBoolValue("removeExternalId", RemoveExternalId);
             writer.WriteBoolValue("removeMass", RemoveMass);
             writer.WriteBoolValue("removeShelfLife", RemoveShelfLife);
             writer.WriteBoolValue("removeUnitValueScore", RemoveUnitValueScore);
