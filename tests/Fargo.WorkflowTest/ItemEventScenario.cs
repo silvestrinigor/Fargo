@@ -102,15 +102,16 @@ internal sealed class ItemEventScenario(
         // A movement or deletion without its containers is rejected: stock always lives in a container.
         await _check.DeniedAsync(
             "a creation without a container is rejected",
-            () => _admin.V1.Articles[article.ToString()].ItemEvents.PostAsync(
-                new ItemEventCreateDto { EventType = EventCreation, Quantity = new Scalar { Double = 1 } },
+            () => _admin.V1.ArticleItemEvents.PostAsync(
+                new ItemEventCreateDto { ArticleGuid = article, EventType = EventCreation, Quantity = new Scalar { Double = 1 } },
                 cancellationToken: cancellationToken),
             400);
         await _check.DeniedAsync(
             "a movement with only a destination is rejected",
-            () => _admin.V1.Articles[article.ToString()].ItemEvents.PostAsync(
+            () => _admin.V1.ArticleItemEvents.PostAsync(
                 new ItemEventCreateDto
                 {
+                    ArticleGuid = article,
                     EventType = EventMoviment,
                     Quantity = new Scalar { Double = 1 },
                     ToItemContainerGuid = containerA,
@@ -172,7 +173,7 @@ internal sealed class ItemEventScenario(
         // All events for the article: 1 creation + 1 moviment + 1 deletion = 3.
         await _check.AllowedAsync("admin lists item events for the article", async () =>
         {
-            var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
+            var page = await _admin.V1.ArticleItemEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = article;
                 cfg.QueryParameters.Page = 1;
@@ -185,7 +186,7 @@ internal sealed class ItemEventScenario(
         // Filter to movement events only: 1.
         await _check.AllowedAsync("admin lists movement events only", async () =>
         {
-            var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
+            var page = await _admin.V1.ArticleItemEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = article;
                 cfg.QueryParameters.EventType = EventMoviment;
@@ -199,7 +200,8 @@ internal sealed class ItemEventScenario(
 
     private async Task PostEventAsync(Guid articleGuid, ItemEventCreateDto dto, CancellationToken cancellationToken)
     {
-        var guid = await _admin.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(dto, cancellationToken: cancellationToken);
+        dto.ArticleGuid = articleGuid;
+        var guid = await _admin.V1.ArticleItemEvents.PostAsync(dto, cancellationToken: cancellationToken);
 
         if (guid is null || guid == Guid.Empty)
         {

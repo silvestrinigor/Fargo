@@ -41,7 +41,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 | 08 | audit-logs-command-based | audit_logs_command_based | Done. |
 | 09 | request-audit-metadata | new_request_audit_metadatas | Done. |
 | **Phase 3: event model** | | | |
-| 10 | events-entity-related | event_are_entity_related | Done: `/articles/{guid}/item-events` and `/item-events`. |
+| 10 | events-entity-related | event_are_entity_related | Done: `/article-item-events`. |
 | 11 | article-deletion-removes-events | article_deletion_removes_all_item_events_... | Done. |
 | 12 | event-based-items-always-in-container | item_event_based_dont_exist_outiside_container | Done. |
 | 13 | item-events-remove-container-fks | remove_item_events_from_to_container_relation | Done. |
@@ -96,9 +96,7 @@ The analysis was done on the code at commit `f489ba70` (server in `src/Fargo.*`,
 
 ## Decisions needed from you
 
-1. **Plan 10:** keep the type name `ItemEvent` and move the path to `/item-events` (recommended), or rename it
-   to article events at `/article-item-events` as the task says. An item event can belong to an entity-tracked
-   item, which outlives nothing but its article, so "article item event" is accurate but long.
+1. **Plan 10:** decided: keep the type name `ItemEvent` and use the path `/article-item-events`, as the task says. An item event can belong to an entity-tracked item, which outlives nothing but its article.
 2. **Plan 12:** how to treat existing rows whose origin or destination is null. Recommended: leave history as is,
    enforce the rule only for new events.
 3. **Plan 18:** decided: compact into `OpeningBalance` events with a compaction record, never a plain delete.

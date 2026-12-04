@@ -14,8 +14,8 @@ Original: `event_are_entity_related.txt`. Verdict: valid. The rename needs your 
 
 ## Decision (done)
 
-Keep the type name `ItemEvent`. The events of one article are at `GET|POST /articles/{articleGuid}/item-events`, and
-`GET /item-events` lists across every article the caller can access. The old `/item/events` route was removed.
+Keep the type name `ItemEvent`. All item events are at `GET|POST /article-item-events`; the article is in the body of a `POST` and the
+`articleGuid` filter of a `GET`. The list covers every article the caller can access. The old `/item/events` route was removed.
 
 ## Plan
 

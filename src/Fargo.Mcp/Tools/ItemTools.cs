@@ -247,13 +247,14 @@ public static class ItemTools
 
         var body = new ItemEventCreateDto
         {
+            ArticleGuid = articleGuid,
             EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ItemEventTypes.GetAsync, "Lost", cancellationToken),
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
             OccurredAt = occurredAt,
         };
 
-        var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
+        var guid = await client.V1.ArticleItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
 
         return $"Lost event '{guid}' recorded for article '{articleGuid}'.";
     }
@@ -276,6 +277,7 @@ public static class ItemTools
 
         var body = new ItemEventCreateDto
         {
+            ArticleGuid = articleGuid,
             EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ItemEventTypes.GetAsync, "Found", cancellationToken),
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
@@ -284,7 +286,7 @@ public static class ItemTools
             EnforceMaxVolume = enforceMaxVolume,
         };
 
-        var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
+        var guid = await client.V1.ArticleItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
 
         return $"Found event '{guid}' recorded for article '{articleGuid}'.";
     }
@@ -345,6 +347,7 @@ public static class ItemTools
 
         var body = new ItemEventCreateDto
         {
+            ArticleGuid = articleGuid,
             EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ItemEventTypes.GetAsync, "Moviment", cancellationToken),
             Quantity = new Scalar { Double = quantity },
             FromItemContainerGuid = fromItemContainerGuid,
@@ -354,7 +357,7 @@ public static class ItemTools
             EnforceMaxVolume = enforceMaxVolume
         };
 
-        var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
+        var guid = await client.V1.ArticleItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
 
         return $"Movement event '{guid}' recorded for article '{articleGuid}'.";
     }
@@ -377,6 +380,7 @@ public static class ItemTools
 
         var body = new ItemEventCreateDto
         {
+            ArticleGuid = articleGuid,
             EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ItemEventTypes.GetAsync, "Creation", cancellationToken),
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
@@ -385,7 +389,7 @@ public static class ItemTools
             EnforceMaxVolume = enforceMaxVolume
         };
 
-        var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
+        var guid = await client.V1.ArticleItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
 
         return $"Creation event '{guid}' recorded for article '{articleGuid}'.";
     }
@@ -406,13 +410,14 @@ public static class ItemTools
 
         var body = new ItemEventCreateDto
         {
+            ArticleGuid = articleGuid,
             EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ItemEventTypes.GetAsync, "Deletion", cancellationToken),
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
             OccurredAt = occurredAt
         };
 
-        var guid = await client.V1.Articles[articleGuid.ToString()].ItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
+        var guid = await client.V1.ArticleItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
 
         return $"Deletion event '{guid}' recorded for article '{articleGuid}'.";
     }
@@ -434,7 +439,7 @@ public static class ItemTools
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
-        var result = await client.V1.ItemEvents.GetAsync(request =>
+        var result = await client.V1.ArticleItemEvents.GetAsync(request =>
         {
             if (!string.IsNullOrWhiteSpace(sort))
             {
