@@ -2308,6 +2308,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)1,
                             Name = "CapacityChanged"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "PartitionsChanged"
                         });
                 });
 
@@ -3110,13 +3115,13 @@ namespace Fargo.Infrastructure.Migrations
                 {
                     b.HasBaseType("Fargo.Core.Events.Event");
 
-                    b.Property<Guid>("ContainerGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("container_guid");
-
                     b.Property<short>("ItemEventType")
                         .HasColumnType("smallint")
                         .HasColumnName("item_event_type");
+
+                    b.Property<Guid>("ItemGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_guid");
 
                     b.Property<double?>("MaxMassInGrams")
                         .ValueGeneratedOnAddOrUpdate()
@@ -3124,11 +3129,11 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnName("max_mass_in_grams")
                         .HasComputedColumnSql("CASE max_mass_unit WHEN 1 THEN max_mass_value * 0.001 WHEN 2 THEN max_mass_value * 1 WHEN 3 THEN max_mass_value * 1000 WHEN 4 THEN max_mass_value * 1000000 WHEN 5 THEN max_mass_value * 28.349523125 WHEN 6 THEN max_mass_value * 453.59237 END", true);
 
-                    b.Property<short>("NewBand")
+                    b.Property<short?>("NewBand")
                         .HasColumnType("smallint")
                         .HasColumnName("new_band");
 
-                    b.Property<short>("PreviousBand")
+                    b.Property<short?>("PreviousBand")
                         .HasColumnType("smallint")
                         .HasColumnName("previous_band");
 
@@ -3154,11 +3159,11 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("used_mass_value");
 
-                    b.HasIndex("ContainerGuid")
-                        .HasDatabaseName("ix_item_events_container_guid");
-
                     b.HasIndex("ItemEventType")
                         .HasDatabaseName("ix_item_events_item_event_type");
+
+                    b.HasIndex("ItemGuid")
+                        .HasDatabaseName("ix_item_events_item_guid");
 
                     b.HasIndex("NewBand")
                         .HasDatabaseName("ix_item_events_new_band");
@@ -4020,13 +4025,6 @@ namespace Fargo.Infrastructure.Migrations
 
             modelBuilder.Entity("Fargo.Core.Events.ItemEvent", b =>
                 {
-                    b.HasOne("Fargo.Core.Entities.Items.Item", "Container")
-                        .WithMany()
-                        .HasForeignKey("ContainerGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_item_events_items_container_guid");
-
                     b.HasOne("Fargo.Core.Events.Event", null)
                         .WithOne()
                         .HasForeignKey("Fargo.Core.Events.ItemEvent", "Guid")
@@ -4041,18 +4039,23 @@ namespace Fargo.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_item_events_item_event_types_item_event_type");
 
+                    b.HasOne("Fargo.Core.Entities.Items.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_item_events_items_item_guid");
+
                     b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.CapacityBand>", null)
                         .WithMany()
                         .HasForeignKey("NewBand")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_item_events_capacity_bands_new_band");
 
                     b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.CapacityBand>", null)
                         .WithMany()
                         .HasForeignKey("PreviousBand")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_item_events_capacity_bands_previous_band");
 
                     b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.MassUnitType>", null)
@@ -4067,7 +4070,7 @@ namespace Fargo.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_item_events_unit_mass_types_used_mass_unit");
 
-                    b.Navigation("Container");
+                    b.Navigation("Item");
                 });
 
             modelBuilder.Entity("Fargo.Core.Events.PartitionEvent", b =>

@@ -307,7 +307,7 @@ to be recalculated is calculated on the spot, so the result reflects every chang
 that was saved. See [Container usage figures](../server/operations.md#container-usage-figures)
 for how the figures are kept. A container that moves into another capacity band
 against its maximum mass also records a
-[container event](events.md#container-events).
+[item event](events.md#item-events).
 ### Lost and found
 
 An item that cannot be found is marked **lost**: `PUT /v1/items/{guid}/lost` with

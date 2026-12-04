@@ -10,7 +10,7 @@ namespace Fargo.Application.Queries.Containers;
 
 public sealed record ItemEventsQuery(
     Pagination WithPagination,
-    Guid? ContainerGuid = null,
+    Guid? ItemGuid = null,
     ItemEventType? EventType = null,
     Guid? ActorGuid = null,
     DateTimeOffset? PeriodStart = null,
@@ -19,12 +19,12 @@ public sealed record ItemEventsQuery(
 ) : IQuery<PagedResult<ItemEventDto>>;
 
 /// <remarks>
-/// Requires <see cref="ActionType.ReadItemEvents"/>, and only returns events of container items accessible
+/// Requires <see cref="ActionType.ReadItemEvents"/>, and only returns events of items accessible
 /// through one of the actor's partitions.
 /// </remarks>
 public sealed class ItemEventsQueryHandler(
     ActorResolver actorResolver,
-    IItemEventQueryRepository containerEventQueryRepository,
+    IItemEventQueryRepository itemEventQueryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ItemEventsQuery, PagedResult<ItemEventDto>>
 {
@@ -37,10 +37,10 @@ public sealed class ItemEventsQueryHandler(
 
         actor.ThrowIfPermissionDenied(ActionType.ReadItemEvents);
 
-        return await containerEventQueryRepository.GetManyInfoAsync(
+        return await itemEventQueryRepository.GetManyInfoAsync(
             query.WithPagination,
             actor.PartitionAccessGuids,
-            query.ContainerGuid,
+            query.ItemGuid,
             query.EventType,
             query.ActorGuid,
             query.PeriodStart,

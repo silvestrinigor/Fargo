@@ -120,16 +120,21 @@ internal static class IntegrationEventDetector
             IntegrationEntityTypes.Partition, e.PartitionGuid, PartitionOwnerKind.Partition, e.PartitionGuid,
             ChangedFields(e.ChangedFields)),
 
-        ItemEvent e => Stored(
+        ItemEvent { ItemEventType: ItemEventType.CapacityChanged } e => Stored(
             e, IntegrationEventTypes.For(IntegrationEntityTypes.Container, e.ItemEventType),
-            IntegrationEntityTypes.Container, e.ContainerGuid, PartitionOwnerKind.Item, e.ContainerGuid,
+            IntegrationEntityTypes.Container, e.ItemGuid, PartitionOwnerKind.Item, e.ItemGuid,
             new JsonObject
             {
                 ["previousBand"] = e.PreviousBand.ToString(),
                 ["newBand"] = e.NewBand.ToString(),
-                ["usedMass"] = MassData(e.UsedMass),
-                ["maxMass"] = MassData(e.MaxMass),
+                ["usedMass"] = MassData(e.UsedMass!.Value),
+                ["maxMass"] = MassData(e.MaxMass!.Value),
             }),
+
+        ItemEvent e => Stored(
+            e, IntegrationEventTypes.For(IntegrationEntityTypes.Item, e.ItemEventType),
+            IntegrationEntityTypes.Item, e.ItemGuid, PartitionOwnerKind.Item, e.ItemGuid,
+            ChangedFields([])),
 
         _ => null,
     };

@@ -89,7 +89,7 @@ public class ContainerMetricsCommandHandlerTests
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
         eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
-            e.ContainerGuid == shelf.Guid
+            e.ItemGuid == shelf.Guid
             && e.PreviousBand == CapacityBand.Half
             && e.NewBand == CapacityBand.High
             && e.UsedMass == Mass.FromKilograms(8.5)
@@ -116,8 +116,8 @@ public class ContainerMetricsCommandHandlerTests
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
-        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.UsedMass.Unit == UnitsNet.Units.MassUnit.Pound
-            && Math.Abs(e.UsedMass.Pounds - 60) < 1e-6));
+        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.UsedMass!.Value.Unit == UnitsNet.Units.MassUnit.Pound
+            && Math.Abs(e.UsedMass!.Value.Pounds - 60) < 1e-6));
     }
 
     [Fact]
@@ -217,7 +217,7 @@ public class ContainerMetricsCommandHandlerTests
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
-        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ContainerGuid == shelf.Guid && e.NewBand == CapacityBand.Half));
+        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ItemGuid == shelf.Guid && e.NewBand == CapacityBand.Half));
     }
 
     [Fact]

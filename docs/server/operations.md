@@ -165,7 +165,7 @@ Every few hours it also recalculates every container, which repairs a figure
 that was missed, for example after a manual change to the data.
 
 The same transaction that stores the figures records the
-[container events](../concepts/events.md#container-events). After a batch, the
+[item events](../concepts/events.md#item-events). After a batch, the
 service checks the capacity band of every container in it that has a maximum
 mass, and of the containers that hold one whose figure changed, up to 32 levels
 up. A band that changed is stored and recorded as an event by the system actor,

@@ -9,8 +9,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 namespace Fargo.Api.Endpoints;
 
 /// <remarks>
-/// The history of what happened to container items: so far, the changes of capacity band. It belongs to the item and
-/// is deleted with it, so there is no deletion event.
+/// The history of what happened to items: the changes of capacity band of container items and the changes of the
+/// partitions of an item. It belongs to the item and is deleted with it, so there is no deletion event.
 /// </remarks>
 public static class ItemEventEndpointRouteBuilderExtension
 {
@@ -25,15 +25,15 @@ public static class ItemEventEndpointRouteBuilderExtension
         group
         .MapGet("/", GetManyItemEventsAsync)
         .WithName("GetItemEvents")
-        .WithSummary("Gets container events")
-        .WithDescription("Retrieves a paginated list of container events of every container item the caller can access, optionally filtered by container, event type, actor, and time period, oldest first by default, including the total number of matching entries. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band, so a container near a threshold does not report every time it crosses. A container without a maximum mass records no events. The event carries the previous and the new band, the used mass and the maximum mass. Use sort to order the list: occurredat, itemeventtype or containerguid, prefixed with - for descending. Container events belong to their container item and are deleted with it, so there is no deletion event. The maintenance service records them, so the actor is the system actor. Requires the ReadItemEvents permission.")
+        .WithSummary("Gets item events")
+        .WithDescription("Retrieves a paginated list of item events of every item the caller can access, optionally filtered by item, event type, actor, and time period, oldest first by default, including the total number of matching entries. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band, so a container near a threshold does not report every time it crosses. A container without a maximum mass records no capacity events. A capacity event carries the previous and the new band, the used mass and the maximum mass; the maintenance service records it, so the actor is the system actor. A partitions changed event is recorded when the partitions of an item change, and carries no band or mass; its actor is the one that changed them. Use sort to order the list: occurredat, itemeventtype or itemguid, prefixed with - for descending. Item events belong to their item and are deleted with it, so there is no deletion event. Requires the ReadItemEvents permission.")
         .Produces<PagedResult<ItemEventDto>>(StatusCodes.Status200OK);
     }
 
     private static async Task<Ok<PagedResult<ItemEventDto>>> GetManyItemEventsAsync(
         Page? page,
         Limit? limit,
-        Guid? containerGuid,
+        Guid? itemGuid,
         ItemEventType? eventType,
         Guid? actorGuid,
         DateTimeOffset? periodStart,
@@ -44,7 +44,7 @@ public static class ItemEventEndpointRouteBuilderExtension
     {
         var withPagination = new Pagination(page ?? Page.FirstPage, limit ?? Limit.MaxLimit);
 
-        var query = new ItemEventsQuery(withPagination, containerGuid, eventType, actorGuid, periodStart, periodEnd, sort);
+        var query = new ItemEventsQuery(withPagination, itemGuid, eventType, actorGuid, periodStart, periodEnd, sort);
 
         return TypedResults.Ok(await handler.HandleAsync(query, cancellationToken));
     }

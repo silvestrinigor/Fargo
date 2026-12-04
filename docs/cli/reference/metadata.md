@@ -43,7 +43,7 @@ Commands:
   
                                Examples:
                                  fargo metadata article-tracking-modes
-  article-item-event-types             List the item event types.
+  article-item-event-types     List the item event types.
   
                                Examples:
                                  fargo metadata article-item-event-types
@@ -83,7 +83,7 @@ Commands:
   
                                Examples:
                                  fargo metadata event-types
-  item-event-types        List the container event types.
+  item-event-types             List the container event types.
   
                                Examples:
                                  fargo metadata item-event-types

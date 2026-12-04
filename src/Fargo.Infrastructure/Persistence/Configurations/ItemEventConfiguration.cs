@@ -10,13 +10,13 @@ public class ItemEventConfiguration : IEntityTypeConfiguration<ItemEvent>
     {
         builder.ToTable("item_events");
 
-        builder.HasIndex(x => x.ContainerGuid);
+        builder.HasIndex(x => x.ItemGuid);
 
-        // A container event belongs to its container item: deleting the item deletes its events.
+        // An item event belongs to its item: deleting the item deletes its events.
         builder
-        .HasOne(x => x.Container)
+        .HasOne(x => x.Item)
         .WithMany()
-        .HasForeignKey(x => x.ContainerGuid)
+        .HasForeignKey(x => x.ItemGuid)
         .OnDelete(DeleteBehavior.Cascade);
 
         builder.Ignore(x => x.UsedMass);
