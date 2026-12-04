@@ -9,6 +9,7 @@ using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
 
@@ -19,6 +20,7 @@ public class ItemSetPartitionsCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
+    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     private ItemSetPartitionsCommandHandler CreateHandler()
@@ -26,7 +28,9 @@ public class ItemSetPartitionsCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             partitionRepository,
-            currentActor);
+            currentActor,
+            itemEventRepository,
+            TimeProvider.System);
 
     private static Item NewTarget()
         => Item.CreateItem(Article.NewArticle(new Name("Widget")));
@@ -66,6 +70,10 @@ public class ItemSetPartitionsCommandHandlerTests
 
         Assert.Contains(toAdd.Guid, target.PartitionGuids);
         Assert.DoesNotContain(toRemove.Guid, target.PartitionGuids);
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+            e.ItemGuid == target.Guid
+            && e.ItemEventType == ItemEventType.PartitionsChanged
+            && e.ActorGuid == currentActor.Guid));
     }
 
     [Fact]

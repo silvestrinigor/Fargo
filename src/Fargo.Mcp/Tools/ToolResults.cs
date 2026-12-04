@@ -147,7 +147,7 @@ public static class ToolResults
 
     public static ItemEventSummary ToSummary(this ItemEventDto dto) => new(
         dto.Guid,
-        dto.ContainerGuid,
+        dto.ItemGuid,
         dto.ActorGuid,
         dto.EventType,
         dto.OccurredAt,
@@ -326,7 +326,7 @@ public sealed record ItemContainerInventorySummary(
 /// <param name="NewBand">The capacity band after.</param>
 public sealed record ItemEventSummary(
     Guid? Guid,
-    Guid? ContainerGuid,
+    Guid? ItemGuid,
     Guid? ActorGuid,
     int? EventType,
     DateTimeOffset? OccurredAt,

@@ -24,4 +24,22 @@ internal static class EnumLookupBuilderExtensions
 
         return builder;
     }
+
+    /// <summary>
+    /// The same for a nullable enum column: the foreign key is optional.
+    /// </summary>
+    public static EntityTypeBuilder<TEntity> HasOptionalEnumForeignKey<TEntity, TEnum>(
+        this EntityTypeBuilder<TEntity> builder,
+        Expression<Func<TEntity, TEnum?>> property)
+        where TEntity : class
+        where TEnum : struct, Enum
+    {
+        builder
+        .HasOne<EnumLookup<TEnum>>()
+        .WithMany()
+        .HasForeignKey(((MemberExpression)property.Body).Member.Name)
+        .OnDelete(DeleteBehavior.Restrict);
+
+        return builder;
+    }
 }

@@ -52,7 +52,7 @@ public class ItemUsageSummaryTests
         var summary = new ItemEventDto
         {
             Guid = Guid.NewGuid(),
-            ContainerGuid = container,
+            ItemGuid = container,
             EventType = 1,
             PreviousBand = 1,
             NewBand = 2,
@@ -61,7 +61,7 @@ public class ItemUsageSummaryTests
             OccurredAt = CalculatedAt,
         }.ToSummary();
 
-        Assert.Equal(container, summary.ContainerGuid);
+        Assert.Equal(container, summary.ItemGuid);
         Assert.Equal(1, summary.PreviousBand);
         Assert.Equal(2, summary.NewBand);
         Assert.Equal(new MassSummary(8.5, "kg"), summary.UsedMass);

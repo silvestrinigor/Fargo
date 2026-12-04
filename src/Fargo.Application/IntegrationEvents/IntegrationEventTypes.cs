@@ -10,8 +10,9 @@ public static class IntegrationEntityTypes
     public const string Article = "article";
 
     /// <summary>
-    /// A stock event. For an entity-tracked item the entity is the item; for the stock of an event-tracked article,
-    /// which has no item, the message names the article as the entity.
+    /// A stock event, or a change of the item itself such as its partitions. For an entity-tracked item the entity is
+    /// the item; for the stock of an event-tracked article, which has no item, the message names the article as the
+    /// entity.
     /// </summary>
     public const string Item = "item";
 

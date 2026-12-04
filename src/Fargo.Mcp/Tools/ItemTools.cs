@@ -528,28 +528,28 @@ public static class ItemTools
         return result?.ToSummary();
     }
 
-    [McpServerTool(Name = "fargo_container_events_list")]
-    [Description("List container events: the history of what happened to container items, optionally filtered by container, event type, actor, and time period. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass (none below 50%, half 50%, high 80%, critical 90%, reached 100%, exceeded above 100%). A container without a maximum mass records none. Each event carries the previous and the new band, the used mass and the maximum mass. The maintenance service records them, so the actor is the system actor. The events belong to their container item and are deleted with it, so there is no deletion event. Requires the ReadItemEvents permission; only events of container items accessible to the caller are returned.")]
+    [McpServerTool(Name = "fargo_item_events_list")]
+    [Description("List item events: the history of what happened to items, optionally filtered by item, event type, actor, and time period. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass (none below 50%, half 50%, high 80%, critical 90%, reached 100%, exceeded above 100%). A container without a maximum mass records none. A capacity event carries the previous and the new band, the used mass and the maximum mass, and is recorded by the maintenance service, so its actor is the system actor. A partitions changed event is recorded when the partitions of an item change, and its actor is the one that changed them. The events belong to their item and are deleted with it, so there is no deletion event. Requires the ReadItemEvents permission; only events of items accessible to the caller are returned.")]
     public static async Task<ListResult<ItemEventSummary>> ListItemEventsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
-        [Description("Only return events of this container item GUID.")] Guid? containerGuid = null,
+        [Description("Only return events of this item GUID.")] Guid? itemGuid = null,
         [Description("Only return events of this type id (see fargo_metadata_get, catalog 'item-event-types').")] int? eventType = null,
         [Description("Only return events caused by this actor GUID.")] Guid? actorGuid = null,
         [Description("Only return events that occurred at or after this instant (ISO 8601 UTC).")] DateTimeOffset? periodStart = null,
         [Description("Only return events that occurred at or before this instant (ISO 8601 UTC).")] DateTimeOffset? periodEnd = null,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
         [Description("Maximum number of events to return per page.")] int? limit = null,
-        [Description("Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, containerguid. Default: occurredat.")] string? sort = null,
+        [Description("Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, itemguid. Default: occurredat.")] string? sort = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
         var result = await client.V1.ItemEvents.GetAsync(request =>
         {
-            if (containerGuid.HasValue)
+            if (itemGuid.HasValue)
             {
-                request.QueryParameters.ContainerGuid = containerGuid.Value;
+                request.QueryParameters.ItemGuid = itemGuid.Value;
             }
 
             if (eventType.HasValue)
