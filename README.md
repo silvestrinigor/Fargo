@@ -46,7 +46,7 @@ with arguments:
 # Install a specific version
 $s = "$env:TEMP\fargo-install.ps1"
 irm https://raw.githubusercontent.com/silvestrinigor/Fargo/master/scripts/install.ps1 -OutFile $s
-& $s -Version 0.1.0-alpha.1
+& $s -Version 0.1.0-alpha.4
 
 # Uninstall (removes the binary and the PATH entry)
 & $s -Uninstall
@@ -68,7 +68,7 @@ Install a specific version, pick a different install directory, or uninstall:
 
 ```bash
 # Install a specific version
-curl -fsSL https://raw.githubusercontent.com/silvestrinigor/Fargo/master/scripts/install.sh | sh -s -- --version 0.1.0-alpha.1
+curl -fsSL https://raw.githubusercontent.com/silvestrinigor/Fargo/master/scripts/install.sh | sh -s -- --version 0.1.0-alpha.4
 
 # Install system-wide (needs sudo)
 curl -fsSL https://raw.githubusercontent.com/silvestrinigor/Fargo/master/scripts/install.sh | sudo sh -s -- --prefix /usr/local/bin
