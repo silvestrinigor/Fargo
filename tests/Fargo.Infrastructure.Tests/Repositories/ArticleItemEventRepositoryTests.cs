@@ -29,9 +29,9 @@ public class ArticleItemEventRepositoryTests
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Silo")));
         itemRepo.Add(container);
 
-        var older = ArticleItemEvent.NewCreationEvent(
+        var older = ArticleItemEvent.NewAddedEvent(
             article, container, Qty(10), DateTimeOffset.UtcNow.AddHours(-2), Guid.NewGuid());
-        var newer = ArticleItemEvent.NewDeletionEvent(
+        var newer = ArticleItemEvent.NewRemovedEvent(
             article, container, Qty(4), DateTimeOffset.UtcNow.AddHours(-1), Guid.NewGuid());
         eventRepo.Add(newer);
         eventRepo.Add(older);
@@ -46,7 +46,7 @@ public class ArticleItemEventRepositoryTests
         // Ordered oldest-first.
         Assert.True(page.Items.First().OccurredAt <= page.Items.Last().OccurredAt);
         Assert.All(page.Items, e => Assert.Equal(article.Guid, e.ArticleGuid));
-        Assert.Equal([ArticleItemEventType.Creation, ArticleItemEventType.Deletion], page.Items.Select(e => e.EventType));
+        Assert.Equal([ArticleItemEventType.Added, ArticleItemEventType.Removed], page.Items.Select(e => e.EventType));
         Assert.All(page.Items, e => Assert.Null(e.ItemGuid));
     }
 
@@ -61,9 +61,9 @@ public class ArticleItemEventRepositoryTests
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Silo")));
         itemRepo.Add(container);
 
-        var old = ArticleItemEvent.NewCreationEvent(
+        var old = ArticleItemEvent.NewAddedEvent(
             article, container, Qty(10), DateTimeOffset.UtcNow.AddDays(-10), Guid.NewGuid());
-        var recent = ArticleItemEvent.NewCreationEvent(
+        var recent = ArticleItemEvent.NewAddedEvent(
             article, container, Qty(5), DateTimeOffset.UtcNow.AddDays(-1), Guid.NewGuid());
         eventRepo.Add(old);
         eventRepo.Add(recent);

@@ -2135,17 +2135,17 @@ namespace Fargo.Infrastructure.Migrations
                         new
                         {
                             Id = (short)1,
-                            Name = "Moviment"
+                            Name = "Moved"
                         },
                         new
                         {
                             Id = (short)2,
-                            Name = "Creation"
+                            Name = "Added"
                         },
                         new
                         {
                             Id = (short)3,
-                            Name = "Deletion"
+                            Name = "Removed"
                         },
                         new
                         {
@@ -2161,11 +2161,6 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)6,
                             Name = "Found"
-                        },
-                        new
-                        {
-                            Id = (short)7,
-                            Name = "Expired"
                         });
                 });
 
@@ -2313,6 +2308,31 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)2,
                             Name = "PartitionsChanged"
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            Name = "Created"
+                        },
+                        new
+                        {
+                            Id = (short)4,
+                            Name = "Moved"
+                        },
+                        new
+                        {
+                            Id = (short)5,
+                            Name = "Lost"
+                        },
+                        new
+                        {
+                            Id = (short)6,
+                            Name = "Found"
+                        },
+                        new
+                        {
+                            Id = (short)7,
+                            Name = "Expired"
                         });
                 });
 
@@ -3115,6 +3135,10 @@ namespace Fargo.Infrastructure.Migrations
                 {
                     b.HasBaseType("Fargo.Core.Events.Event");
 
+                    b.Property<Guid?>("FromItemContainerGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("from_item_container_guid");
+
                     b.Property<short>("ItemEventType")
                         .HasColumnType("smallint")
                         .HasColumnName("item_event_type");
@@ -3136,6 +3160,10 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<short?>("PreviousBand")
                         .HasColumnType("smallint")
                         .HasColumnName("previous_band");
+
+                    b.Property<Guid?>("ToItemContainerGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_item_container_guid");
 
                     b.Property<double?>("UsedMassInGrams")
                         .ValueGeneratedOnAddOrUpdate()

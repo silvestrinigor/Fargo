@@ -138,7 +138,11 @@ Commands:
                                   fargo item usage 22222222-2222-2222-2222-222222222222
   item-events                   List item events as a table.
   
-                                Item events are the history of what happened to an item. A capacity
+                                Item events are the history of what happened to an entity-tracked item.
+                                Created, moved, lost and found events record the item entering or leaving a
+                                container, and are recorded with the matching event of the article (see
+                                'fargo item event list'). An expired event is recorded when the shelf life
+                                of the item ends. A capacity
                                 event is recorded when the mass inside a container, nested containers
                                 included, moves it into another capacity band against its maximum mass:
                                 none (below 50%), half (50%), high (80%), critical (90%), reached (100%)
@@ -494,165 +498,56 @@ Options:
 
 ```
 
-## `fargo item container-events`
+## `fargo item item-events`
 
 ```text
 Description:
-  Manage items - physical instances of articles and their locations.
+  List item events as a table.
+  
+  Item events are the history of what happened to an entity-tracked item.
+  Created, moved, lost and found events record the item entering or leaving a
+  container, and are recorded with the matching event of the article (see
+  'fargo item event list'). An expired event is recorded when the shelf life
+  of the item ends. A capacity
+  event is recorded when the mass inside a container, nested containers
+  included, moves it into another capacity band against its maximum mass:
+  none (below 50%), half (50%), high (80%), critical (90%), reached (100%)
+  or exceeded (above 100%). A container without a maximum mass records none.
+  A partitions changed event is recorded when the partitions of an item
+  change. The events belong to their item and are deleted with it, so
+  there is no deletion event.
+  Results can be filtered by item, event type, actor, and time period.
+  Requires the "read item events" permission; only events of items you
+  can access are returned.
+  
+  By default the list is paged interactively: a page of entries is shown
+  and you can press 'n' for the next page, 'p' for the previous page, or
+  'q' to quit (press Enter after the key). Passing --page or --limit
+  switches to a single, non-interactive fetch of exactly that page.
+  
+  Examples:
+    fargo item item-events
+    fargo item item-events --item 22222222-2222-2222-2222-222222222222
+    fargo item item-events --type 1 --from 2026-03-01T00:00:00Z
+    fargo item item-events --sort -occurredat --limit 20
 
 Usage:
-  fargo item [command] [options]
+  fargo item item-events [options]
 
 Options:
+  --item <item>          Only show events of this item GUID.
+  --type <type>          Only show events of this type id (see 'fargo metadata item-event-types').
+  --actor <actor>        Only show events caused by this actor GUID. Capacity events are caused by the system actor.
+  --from <from>          Only show events at or after this instant (ISO 8601 UTC).
+  --to <to>              Only show events at or before this instant (ISO 8601 UTC).
+  --page <page>          Page number to retrieve (starts at 1). Disables interactive paging.
+  --limit <limit>        Maximum number of events per page. Disables interactive paging.
+  --sort <sort>          Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, itemguid. Default: occurredat.
   --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help         Show help and usage information
   --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
   -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
-Commands:
-  list                          List items as a table.
-  
-                                By default the list is paged interactively: a page of items is shown
-                                and you can press 'n' for the next page, 'p' for the previous page, or
-                                'q' to quit (press Enter after the key). Passing --page or --limit
-                                switches to a single, non-interactive fetch of exactly that page.
-  
-                                Examples:
-                                  fargo item list
-                                  fargo item list --page 2
-                                  fargo item list --page 1 --limit 50
-                                  fargo item list --partitions 00000000-0000-0000-0000-000000000001
-                                  fargo item list --status 2
-                                  fargo item list --expires-before 2026-04-01T00:00:00Z --sort expiresat
-  get <guid>                    Show the full details of a single item.
-  
-                                Examples:
-                                  fargo item get 22222222-2222-2222-2222-222222222222
-  create                        Create a new item (an instance of an article).
-  
-                                --produced-at gives the date the unit was produced, which is not the time it is
-                                created here: the shelf life of its article counts from it. Without it the
-                                item does not expire, and it cannot be given afterwards. It cannot be in the
-                                future. --produced-now says the unit was produced when the item is created, and
-                                uses the instant of the creation; it cannot be combined with --produced-at.
-  
-                                Examples:
-                                  fargo item create --article 11111111-1111-1111-1111-111111111111
-                                  fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222
-                                  fargo item create --article 11111111-1111-1111-1111-111111111111 --container 22222222-2222-2222-2222-222222222222 --enforce-max-mass
-                                  fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-at 2026-03-01T00:00:00Z
-                                  fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-now
-                                  fargo item create --article 11111111-1111-1111-1111-111111111111 --idempotency-key 3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091
-  set-partitions <guid>         Change the partitions of an item.
-  
-                                This is a separate operation from update and requires the ChangeItemPartitions
-                                permission. You need access to every partition you touch.
-  
-                                Examples:
-                                  fargo item set-partitions 22222222-2222-2222-2222-222222222222 --add 00000000-0000-0000-0000-000000000002
-                                  fargo item set-partitions 22222222-2222-2222-2222-222222222222 --add 00000000-0000-0000-0000-000000000002 --remove 00000000-0000-0000-0000-000000000005
-  move <guid>                   Place an item inside a container.
-  
-                                This is a separate operation from update and requires its own permission.
-                                To move stock of an event-tracked article, use 'item event move' instead.
-                                With --enforce-max-mass the move is refused when the destination would
-                                exceed its maximum mass; a moved container weighs everything inside it.
-  
-                                Examples:
-                                  fargo item move 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333
-                                  fargo item move 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333 --enforce-max-mass
-  remove-from-container <guid>  Remove an item from its current container.
-  
-                                This is a separate operation from update and requires its own permission.
-  
-                                Examples:
-                                  fargo item remove-from-container 22222222-2222-2222-2222-222222222222
-  lost <guid>                   Mark an item lost.
-  
-                                A lost item leaves its container, which it remembers, so it is in no
-                                inventory and takes no capacity. It cannot be moved until it is found
-                                ('fargo item found'). What is inside a lost container stays inside it.
-                                A fixed item cannot be marked lost. Marking a lost item lost does nothing.
-                                Requires the "mark item lost" permission. To record lost stock of an
-                                event-tracked article, use 'item event create' with the lost type.
-  
-                                Examples:
-                                  fargo item lost 22222222-2222-2222-2222-222222222222
-  found <guid>                  Mark a lost item found.
-  
-                                The item goes into the container given with --container, or back into the
-                                container it was lost from, or stays loose when that container no longer
-                                exists or is lost itself. The placement is checked like a move: cycles,
-                                the allowed articles, and with --enforce-max-mass and --enforce-max-volume
-                                the capacity of the container. Marking an item that is not lost found
-                                does nothing. Requires the "mark item lost" permission.
-  
-                                Examples:
-                                  fargo item found 22222222-2222-2222-2222-222222222222
-                                  fargo item found 22222222-2222-2222-2222-222222222222 --container 33333333-3333-3333-3333-333333333333
-  delete <guid>                 Delete an item by GUID.
-  
-                                Examples:
-                                  fargo item delete 22222222-2222-2222-2222-222222222222
-  location <guid>               Show where an item is located as a nested container tree, from the
-                                outermost container inward to the item itself.
-  
-                                Pass --at to reconstruct the location as it was at a specific
-                                instant, using the item's containment history, instead of the
-                                current location.
-  
-                                Examples:
-                                  fargo item location 22222222-2222-2222-2222-222222222222
-                                  fargo item location 22222222-2222-2222-2222-222222222222 --at 2026-03-01T12:00:00Z
-  moviments <guid>              Show the movement history for an item (when it changed containers).
-  
-                                Examples:
-                                  fargo item moviments 22222222-2222-2222-2222-222222222222
-  inventory <guid>              Show the article inventory contained inside a container item.
-  
-                                Pass --at to reconstruct the inventory as it was at a specific
-                                instant, using the item containment history, instead of the current
-                                inventory.
-  
-                                Examples:
-                                  fargo item inventory 22222222-2222-2222-2222-222222222222
-                                  fargo item inventory 22222222-2222-2222-2222-222222222222 --at 2026-03-01T12:00:00Z
-  usage <guid>                  Show how much of its maximum mass a container item uses.
-  
-                                The mass counts everything inside the container, including the
-                                containers nested in it. Items without a known mass count as zero,
-                                and the output says when there are any. The figure is kept up to
-                                date in the background; "Calculated at" is the age of the oldest
-                                stored figure behind it.
-  
-                                Examples:
-                                  fargo item usage 22222222-2222-2222-2222-222222222222
-  item-events                   List item events as a table.
-  
-                                Item events are the history of what happened to an item. A capacity
-                                event is recorded when the mass inside a container, nested containers
-                                included, moves it into another capacity band against its maximum mass:
-                                none (below 50%), half (50%), high (80%), critical (90%), reached (100%)
-                                or exceeded (above 100%). A container without a maximum mass records none.
-                                A partitions changed event is recorded when the partitions of an item
-                                change. The events belong to their item and are deleted with it, so
-                                there is no deletion event.
-                                Results can be filtered by item, event type, actor, and time period.
-                                Requires the "read item events" permission; only events of items you
-                                can access are returned.
-  
-                                By default the list is paged interactively: a page of entries is shown
-                                and you can press 'n' for the next page, 'p' for the previous page, or
-                                'q' to quit (press Enter after the key). Passing --page or --limit
-                                switches to a single, non-interactive fetch of exactly that page.
-  
-                                Examples:
-                                  fargo item item-events
-                                  fargo item item-events --item 22222222-2222-2222-2222-222222222222
-                                  fargo item item-events --type 1 --from 2026-03-01T00:00:00Z
-                                  fargo item item-events --sort -occurredat --limit 20
-  event                         Record and query item events - stock changes for event-tracked articles. Events are append-only: the API never edits or deletes them; only event retention, when set, compacts old ones into opening balances.
 
 ```
 

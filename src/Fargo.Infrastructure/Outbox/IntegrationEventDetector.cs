@@ -43,13 +43,16 @@ internal sealed record DetectedEvent(
 /// <remarks>
 /// <list type="bullet">
 ///   <item><description>
-///     Every added stored event (article, item, user, user group, service account, partition and container events)
-///     produces one event of the same type. Opening balances are skipped: compaction changes no stock.
+///     Every added stored event (article, article item, item, user, user group, service account and partition events)
+///     produces one event of the same type. Article item events are <c>article-item.*</c>, about the article, and item
+///     events are <c>item.*</c>, about the item, so a change of an entity-tracked item, which records both, is published
+///     twice under two types. Opening balances are skipped: compaction changes no stock.
 ///   </description></item>
 ///   <item><description>
 ///     A deleted article, user, service account, user group or partition produces <c>&lt;entity&gt;.deleted</c>. Its
-///     events go with it, so there is no stored event to mirror. A deleted item needs nothing: the item deletion event
-///     the handler records produces <c>item.deleted</c>.
+///     events go with it, so there is no stored event to mirror. A deleted item has no item event either: the stock
+///     removal the handler records for it produces <c>item.deleted</c> as well as <c>article-item.removed</c>, which
+///     also covers the items deleted inside a deleted container.
 ///   </description></item>
 /// </list>
 /// Changes made outside the change tracker (raw SQL, <c>ExecuteUpdate</c>/<c>ExecuteDelete</c>, database cascades of
@@ -68,23 +71,38 @@ internal static class IntegrationEventDetector
 
         foreach (var entry in changeTracker.Entries())
         {
-            var item = entry.State switch
+            switch (entry.State)
             {
-                EntityState.Added => FromStoredEvent(entry.Entity),
-                EntityState.Deleted => FromDeletion(entry.Entity),
-                _ => null,
-            };
+                case EntityState.Added:
+                    detected.AddRange(FromStoredEvent(entry.Entity));
+                    break;
 
-            if (item is not null)
-            {
-                detected.Add(item);
+                case EntityState.Deleted when FromDeletion(entry.Entity) is { } deletion:
+                    detected.Add(deletion);
+                    break;
             }
         }
 
         return detected;
     }
 
-    private static DetectedEvent? FromStoredEvent(object entity) => entity switch
+    private static IEnumerable<DetectedEvent> FromStoredEvent(object entity)
+    {
+        if (entity is ArticleItemEvent { ArticleItemEventType: ArticleItemEventType.Removed, ItemGuid: { } removedItemGuid } removal)
+        {
+            yield return new DetectedEvent(
+                Guid.Empty, IntegrationEventTypes.ItemDeleted, IntegrationEntityTypes.Item, removedItemGuid,
+                PartitionOwnerKind.Item, removedItemGuid, removal.ActorGuid, removal.OccurredAt,
+                new JsonObject { ["articleGuid"] = removal.ArticleGuid });
+        }
+
+        if (FromStoredEventOfItsType(entity) is { } stored)
+        {
+            yield return stored;
+        }
+    }
+
+    private static DetectedEvent? FromStoredEventOfItsType(object entity) => entity switch
     {
         ArticleEvent e => Stored(
             e, IntegrationEventTypes.For(IntegrationEntityTypes.Article, e.ArticleEventType),
@@ -94,11 +112,10 @@ internal static class IntegrationEventDetector
         ArticleItemEvent { ArticleItemEventType: ArticleItemEventType.OpeningBalance } => null,
 
         ArticleItemEvent e => Stored(
-            e, ArticleItemEventTypeOf(e.ArticleItemEventType),
-            e.ItemGuid is null ? IntegrationEntityTypes.Article : IntegrationEntityTypes.Item,
-            e.ItemGuid ?? e.ArticleGuid,
+            e, IntegrationEventTypes.For(IntegrationEntityTypes.ArticleItem, e.ArticleItemEventType),
+            IntegrationEntityTypes.ArticleItem, e.ArticleGuid,
             PartitionOwnerKind.Article, e.ArticleGuid,
-            ItemData(e)),
+            StockData(e)),
 
         UserEvent e => Stored(
             e, IntegrationEventTypes.For(IntegrationEntityTypes.User, e.UserEventType),
@@ -134,7 +151,7 @@ internal static class IntegrationEventDetector
         ItemEvent e => Stored(
             e, IntegrationEventTypes.For(IntegrationEntityTypes.Item, e.ItemEventType),
             IntegrationEntityTypes.Item, e.ItemGuid, PartitionOwnerKind.Item, e.ItemGuid,
-            ChangedFields([])),
+            ItemData(e)),
 
         _ => null,
     };
@@ -171,15 +188,7 @@ internal static class IntegrationEventDetector
     private static DetectedEvent Deleted(string entityType, Guid guid, PartitionOwnerKind ownerKind)
         => new(Guid.Empty, IntegrationEventTypes.Deleted(entityType), entityType, guid, ownerKind, guid, null, null, null);
 
-    private static string ArticleItemEventTypeOf(ArticleItemEventType type) => type switch
-    {
-        ArticleItemEventType.Creation => IntegrationEventTypes.ItemCreated,
-        ArticleItemEventType.Moviment => IntegrationEventTypes.ItemMoved,
-        ArticleItemEventType.Deletion => IntegrationEventTypes.ItemDeleted,
-        _ => IntegrationEventTypes.For(IntegrationEntityTypes.Item, type),
-    };
-
-    private static JsonObject ItemData(ArticleItemEvent e)
+    private static JsonObject StockData(ArticleItemEvent e)
     {
         var data = new JsonObject
         {
@@ -197,6 +206,30 @@ internal static class IntegrationEventDetector
         }
 
         return data;
+    }
+
+    // The article is known only when the item is loaded, which it is for every event a handler records.
+    private static JsonObject? ItemData(ItemEvent e)
+    {
+        var data = new JsonObject();
+
+        if (e.Item is { } item)
+        {
+            data["articleGuid"] = item.ArticleGuid;
+        }
+
+        if (e.ItemEventType is ItemEventType.Created or ItemEventType.Moved or ItemEventType.Lost or ItemEventType.Found)
+        {
+            data["fromItemContainerGuid"] = e.FromItemContainerGuid;
+            data["toItemContainerGuid"] = e.ToItemContainerGuid;
+        }
+
+        if (e is { ItemEventType: ItemEventType.Created, Item.ProducedAt: { } producedAt })
+        {
+            data["producedAt"] = producedAt;
+        }
+
+        return data.Count == 0 ? null : data;
     }
 
     private static JsonObject MassData(UnitsNet.Mass mass)

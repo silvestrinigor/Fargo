@@ -133,12 +133,12 @@ Event-tracked stock always lives in a container. There are three kinds of event,
 and each carries a positive **quantity** and the **instant** it occurred (which
 may be back-dated, e.g. when importing historical data):
 
-- A **creation** adds stock to a **container** (its destination).
-- A **movement** moves stock from one container (the origin) to another (the
+- An **addition** (`Added`) adds stock to a **container** (its destination).
+- A **movement** (`Moved`) moves stock from one container (the origin) to another (the
   destination); both are required, and they must differ.
-- A **deletion** takes stock out of a **container** (its origin). The stock is then
-  out of the system. Moving stock to "no container" is not possible: record a
-  deletion instead.
+- A **removal** (`Removed`) takes stock out of a **container** (its origin). The
+  stock is then out of the system. Moving stock to "no container" is not possible:
+  record a removal instead.
 
 Because event-based stock is not unit-tracked, these are not tied to an item
 identity, so one event can cover many units at once. The stock inside a
@@ -146,18 +146,20 @@ container that is deleted is out of the system too, and no longer counts in any
 inventory. Events recorded before this rule, with no
 container on a side where one is now required, stay as history.
 
-All three kinds count toward the inventory: a creation adds its quantity to its
-container, a deletion subtracts it, and a movement does both. (Earlier versions
-counted only movements, so creations and deletions recorded back then, including
+All three kinds count toward the inventory: an addition adds its quantity to its
+container, a removal subtracts it, and a movement does both. (Earlier versions
+counted only movements, so additions and removals recorded back then, including
 goods received against a supply order, now appear in the totals.)
 
 All item events are recorded the same way: a `POST` to
 **`/article-item-events`** with the `articleGuid` in the body, whose
-`eventType` selects the kind (movement, creation, deletion, lost, or found). There is no
-separate verb for deletion — it is just an event with `eventType = deletion`.
+`eventType` selects the kind (moved, added, removed, lost, or found). There is no
+separate verb for a removal: it is just an event with `eventType = removed`.
 Each call returns the identifier of the recorded event. (The CLI exposes this as
 `fargo item event create|delete|move|lost|found`.) Creating or deleting an *entity-tracked*
 item is unrelated and still goes through `POST /items` / `DELETE /items/{guid}`.
+Fargo then records the article item event itself, and the item gets its own
+[item event](events.md#item-events) too.
 
 **Item events belong to their article.** They are listed at
 `GET /article-item-events`, for every article you can access or for one article with the
@@ -204,8 +206,8 @@ plus the shelf life, shown as `expiresAt`.
   reported stays reported.
 - Event-tracked stock has no items, so it does not expire.
 
-When an item expires, the maintenance service records an **Expired** item event for
-it, dated at the instant its shelf life ended, and the event is published as
+When an item expires, the maintenance service records an **Expired**
+[item event](events.md#item-events) for it, dated at the instant its shelf life ended, and the event is published as
 `item.expired`. It is recorded once per item, up to a few minutes after the expiry,
 and not for a lost item. It moves nothing: the item stays where it is. The list above
 does not depend on the service, so it is right even when the service is stopped. See
@@ -333,15 +335,16 @@ The placement is checked like a move: cycles, the allowed articles and, with
 `enforceMaxMass` and `enforceMaxVolume`, the capacity of the container. Marking an
 item lost or found twice does nothing and records nothing.
 
-Each change records an item event, `Lost` leaving the container and `Found`
-entering one, which is published as `item.lost` and `item.found`. The lost items
+Each change records an item event and an article item event, `Lost` leaving the
+container and `Found` entering one, published as `item.lost` and `item.found`,
+and as `article-item.lost` and `article-item.found`. The lost items
 are listed with `GET /v1/items?status=2`, which also gives the container each
 was lost from.
 
 Stock of an **event-tracked** article has no item to mark. Its lost and found
 quantities are item events of the `Lost` and `Found` types, recorded with the same
 `POST` as the other types (CLI: `fargo item event lost|found`). Lost stock leaves
-the container like a deletion does, and found stock enters one like a creation,
+the container like a removal does, and found stock enters one like an addition,
 so the inventory and the container figures follow. They need the same permission.
 
 ## Movement and history
@@ -353,7 +356,7 @@ reconstructed for any past instant.
 
 **Item events are append-only.** Once recorded, an item event is never edited or
 deleted through the API. To correct stock, record a new event that moves or
-removes the quantity. Recording that stock left (a *deletion event*) adds an
+removes the quantity. Recording that stock left (a *removed event*) adds an
 event; it does not remove an earlier one.
 
 ## Inventory

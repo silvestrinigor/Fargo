@@ -27,7 +27,8 @@ public sealed class ItemSetLocationCommandHandler(
     ItemService itemService,
     ActorResolver actorService,
     IItemRepository itemRepository,
-    IArticleItemEventRepository itemEventRepository,
+    IArticleItemEventRepository articleItemEventRepository,
+    IItemEventRepository itemEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemSetLocationCommand>
@@ -102,6 +103,9 @@ public sealed class ItemSetLocationCommandHandler(
 
         item.PlaceInsideContainer(parentItemContainer);
 
-        itemEventRepository.Add(ArticleItemEvent.NewItemMovedEvent(item, previousParentGuid, timeProvider.GetUtcNow(), actor.Guid));
+        var now = timeProvider.GetUtcNow();
+
+        articleItemEventRepository.Add(ArticleItemEvent.NewItemMovedEvent(item, previousParentGuid, now, actor.Guid));
+        itemEventRepository.Add(ItemEvent.NewMovedEvent(item, previousParentGuid, now, actor.Guid));
     }
 }

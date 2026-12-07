@@ -53,7 +53,8 @@ public sealed record IntegrationEventMessage(
     /// <remarks>
     /// Version 2 added the partitions to article events. Version 3 is the common format of every entity: it adds
     /// <see cref="ActorGuid"/>, <see cref="EntityType"/>, <see cref="EntityGuid"/> (replacing <c>articleGuid</c>) and
-    /// <see cref="Data"/>.
+    /// <see cref="Data"/>. Version 4 moves the stock events to <c>article-item.*</c>, about the article, and keeps
+    /// <c>item.*</c> for the history of an entity-tracked item.
     /// </remarks>
-    public const int SchemaVersion = 3;
+    public const int SchemaVersion = 4;
 }

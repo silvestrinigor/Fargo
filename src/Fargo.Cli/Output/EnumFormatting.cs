@@ -250,13 +250,12 @@ public enum ActionType
 /// </summary>
 public enum ArticleItemEventType
 {
-    Moviment = 1,
-    Creation = 2,
-    Deletion = 3,
+    Moved = 1,
+    Added = 2,
+    Removed = 3,
     OpeningBalance = 4,
     Lost = 5,
     Found = 6,
-    Expired = 7,
 }
 
 /// <summary>
@@ -287,6 +286,12 @@ public enum EventType
 public enum ItemEventType
 {
     CapacityChanged = 1,
+    PartitionsChanged = 2,
+    Created = 3,
+    Moved = 4,
+    Lost = 5,
+    Found = 6,
+    Expired = 7,
 }
 
 /// <summary>

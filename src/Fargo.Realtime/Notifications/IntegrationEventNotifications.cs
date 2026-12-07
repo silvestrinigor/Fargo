@@ -14,8 +14,8 @@ public static class IntegrationEventNotifications
     /// <remarks>
     /// A <c>.created</c> event is <see cref="EntityChangedNotification.ChangeTypes.Created"/>, a <c>.deleted</c> one is
     /// <see cref="EntityChangedNotification.ChangeTypes.Deleted"/>, and every other change is
-    /// <see cref="EntityChangedNotification.ChangeTypes.Edited"/>. An item event of an event-tracked article names the
-    /// article, and is <see cref="EntityChangedNotification.ChangeTypes.StockChanged"/>.
+    /// <see cref="EntityChangedNotification.ChangeTypes.Edited"/>. A stock event (<c>article-item.*</c>) names the article,
+    /// and is <see cref="EntityChangedNotification.ChangeTypes.StockChanged"/>.
     /// </remarks>
     public static EntityChangedNotification? ToNotification(IntegrationEventMessage message)
     {
@@ -23,7 +23,7 @@ public static class IntegrationEventNotifications
 
         var entityType = message.EntityType switch
         {
-            IntegrationEntityTypes.Article => EntityChangedNotification.EntityTypes.Article,
+            IntegrationEntityTypes.Article or IntegrationEntityTypes.ArticleItem => EntityChangedNotification.EntityTypes.Article,
             IntegrationEntityTypes.Item => EntityChangedNotification.EntityTypes.Item,
             IntegrationEntityTypes.User => EntityChangedNotification.EntityTypes.User,
             IntegrationEntityTypes.UserGroup => EntityChangedNotification.EntityTypes.UserGroup,
@@ -37,8 +37,7 @@ public static class IntegrationEventNotifications
             return null;
         }
 
-        var isStock = IntegrationEventTypes.EntityOf(message.EventType) == IntegrationEntityTypes.Item
-            && message.EntityType == IntegrationEntityTypes.Article;
+        var isStock = message.EntityType == IntegrationEntityTypes.ArticleItem;
 
         var changeType =
             isStock ? EntityChangedNotification.ChangeTypes.StockChanged

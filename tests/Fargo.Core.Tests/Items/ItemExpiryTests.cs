@@ -89,9 +89,9 @@ public class ItemExpiryTests
     {
         var item = Item.CreateItem(Milk(TimeSpan.FromDays(1)), Produced);
 
-        var expired = ArticleItemEvent.NewItemExpiredEvent(item, Produced.AddDays(1));
+        var expired = ItemEvent.NewExpiredEvent(item, Produced.AddDays(1));
 
-        Assert.Equal(ArticleItemEventType.Expired, expired.ArticleItemEventType);
+        Assert.Equal(ItemEventType.Expired, expired.ItemEventType);
         Assert.Equal(item.Guid, expired.ItemGuid);
         Assert.Null(expired.FromItemContainerGuid);
         Assert.Null(expired.ToItemContainerGuid);

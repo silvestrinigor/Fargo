@@ -13,7 +13,7 @@ public sealed class MoveArticleItemEventCommand : Command
             from one container to another.
 
             Event-tracked stock always lives in a container, so both --from and --to
-            are required. To take stock out of a container for good, record a deletion
+            are required. To take stock out of a container for good, record a removed
             event (fargo item event delete). With --enforce-max-mass the movement is
             refused when --to would exceed its maximum mass. Prints the recorded
             event's GUID.
@@ -78,7 +78,7 @@ public sealed class MoveArticleItemEventCommand : Command
             var dto = new ArticleItemEventCreateDto
             {
                 ArticleGuid = article!.Value,
-                EventType = (int)ArticleItemEventType.Moviment,
+                EventType = (int)ArticleItemEventType.Moved,
                 Quantity = new Scalar { Double = quantity },
                 FromItemContainerGuid = from,
                 ToItemContainerGuid = to,

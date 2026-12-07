@@ -19,7 +19,7 @@ namespace Fargo.Application.Commands.SupplyOrders;
 ///
 /// An entity-tracked article materializes one <see cref="Item"/> per received unit, in the order's
 /// receiving container, so the quantity must be a whole number. An event-tracked
-/// article records a single <see cref="ArticleItemEventType.Creation"/> event, which may be fractional.
+/// article records a single <see cref="ArticleItemEventType.Added"/> event, which may be fractional.
 /// </remarks>
 public sealed record SupplyOrderReceiveCommand(
     Guid SupplyOrderGuid,
@@ -32,7 +32,8 @@ public sealed class SupplyOrderReceiveCommandHandler(
     ActorResolver actorService,
     ISupplyOrderRepository supplyOrderRepository,
     IItemRepository itemRepository,
-    IArticleItemEventRepository itemEventRepository,
+    IArticleItemEventRepository articleItemEventRepository,
+    IItemEventRepository itemEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<SupplyOrderReceiveCommand>
@@ -110,9 +111,9 @@ public sealed class SupplyOrderReceiveCommandHandler(
             }
             else
             {
-                var itemEvent = ArticleItemEvent.NewCreationEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow(), actor.Guid);
+                var itemEvent = ArticleItemEvent.NewAddedEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow(), actor.Guid);
 
-                itemEventRepository.Add(itemEvent);
+                articleItemEventRepository.Add(itemEvent);
             }
 
             order.RegisterReceipt(receiveLine.ArticleGuid, receiveLine.Quantity);
@@ -142,7 +143,10 @@ public sealed class SupplyOrderReceiveCommandHandler(
             }
 
             itemRepository.Add(item);
-            itemEventRepository.Add(ArticleItemEvent.NewItemCreatedEvent(item, timeProvider.GetUtcNow(), actorGuid));
+            var now = timeProvider.GetUtcNow();
+
+            articleItemEventRepository.Add(ArticleItemEvent.NewItemCreatedEvent(item, now, actorGuid));
+            itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actorGuid));
         }
     }
 }

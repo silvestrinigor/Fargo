@@ -20,6 +20,7 @@ public class ItemSetLostCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
     private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
+    private readonly IItemEventRepository itemHistoryRepository = Substitute.For<IItemEventRepository>();
     private readonly TestCurrentActor currentActor = new();
     private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
@@ -29,6 +30,7 @@ public class ItemSetLostCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
+            itemHistoryRepository,
             currentActor,
             clock);
 

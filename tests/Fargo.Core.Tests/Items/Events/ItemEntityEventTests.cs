@@ -24,7 +24,7 @@ public class ItemEntityEventTests
 
         var itemEvent = ArticleItemEvent.NewItemCreatedEvent(item, Instant, Actor);
 
-        Assert.Equal(ArticleItemEventType.Creation, itemEvent.ArticleItemEventType);
+        Assert.Equal(ArticleItemEventType.Added, itemEvent.ArticleItemEventType);
         Assert.Equal(item.Guid, itemEvent.ItemGuid);
         Assert.Equal(item.ArticleGuid, itemEvent.ArticleGuid);
         Assert.Equal(1, itemEvent.Quantity.Amount);
@@ -53,7 +53,7 @@ public class ItemEntityEventTests
 
         var itemEvent = ArticleItemEvent.NewItemMovedEvent(item, first.Guid, Instant, Actor);
 
-        Assert.Equal(ArticleItemEventType.Moviment, itemEvent.ArticleItemEventType);
+        Assert.Equal(ArticleItemEventType.Moved, itemEvent.ArticleItemEventType);
         Assert.Equal(first.Guid, itemEvent.FromItemContainerGuid);
         Assert.NotNull(itemEvent.FromItemContainerGuid);
         Assert.Equal(second.Guid, itemEvent.ToItemContainerGuid);
@@ -83,7 +83,7 @@ public class ItemEntityEventTests
 
         var itemEvent = ArticleItemEvent.NewItemDeletedEvent(item, Instant, Actor);
 
-        Assert.Equal(ArticleItemEventType.Deletion, itemEvent.ArticleItemEventType);
+        Assert.Equal(ArticleItemEventType.Removed, itemEvent.ArticleItemEventType);
         Assert.Equal(container.Guid, itemEvent.FromItemContainerGuid);
         Assert.Null(itemEvent.ToItemContainerGuid);
     }

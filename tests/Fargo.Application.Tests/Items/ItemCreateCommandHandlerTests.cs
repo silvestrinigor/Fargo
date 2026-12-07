@@ -22,6 +22,7 @@ public class ItemCreateCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
     private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
+    private readonly IItemEventRepository itemHistoryRepository = Substitute.For<IItemEventRepository>();
     private readonly IArticleRepository articleRepository = Substitute.For<IArticleRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
@@ -33,6 +34,7 @@ public class ItemCreateCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
+            itemHistoryRepository,
             articleRepository,
             partitionRepository,
             currentActor,
@@ -52,7 +54,7 @@ public class ItemCreateCommandHandlerTests
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.Guid == result && i.ArticleGuid == article.Guid));
         itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == result
-                 && e.ArticleItemEventType == ArticleItemEventType.Creation
+                 && e.ArticleItemEventType == ArticleItemEventType.Added
                  && e.ToItemContainerGuid == null));
     }
 
@@ -74,7 +76,7 @@ public class ItemCreateCommandHandlerTests
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.ParentItemContainerGuid == parentContainer.Guid));
         itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
-            e => e!.ArticleItemEventType == ArticleItemEventType.Creation
+            e => e!.ArticleItemEventType == ArticleItemEventType.Added
                  && e.ToItemContainerGuid == parentContainer.Guid
                  && e.ToItemContainerGuid != null));
     }
@@ -240,7 +242,7 @@ public class ItemCreateCommandHandlerTests
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.ParentItemContainerGuid == parentContainer.Guid));
         itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
-            e => e!.ArticleItemEventType == ArticleItemEventType.Creation
+            e => e!.ArticleItemEventType == ArticleItemEventType.Added
                  && e.ToItemContainerGuid == parentContainer.Guid
                  && e.ToItemContainerGuid != null));
     }
@@ -340,7 +342,7 @@ public class ItemCreateCommandHandlerTests
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == producedAt && i.ExpiresAt == producedAt.AddDays(7)));
         itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ArticleItemEventType == ArticleItemEventType.Creation && e.ProducedAt == producedAt));
+            e.ArticleItemEventType == ArticleItemEventType.Added && e.ProducedAt == producedAt));
     }
 
     [Fact]

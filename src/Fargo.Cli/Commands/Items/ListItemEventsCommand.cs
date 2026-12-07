@@ -11,7 +11,11 @@ public sealed class ListItemEventsCommand : Command
         : base("item-events", """
             List item events as a table.
 
-            Item events are the history of what happened to an item. A capacity
+            Item events are the history of what happened to an entity-tracked item.
+            Created, moved, lost and found events record the item entering or leaving a
+            container, and are recorded with the matching event of the article (see
+            'fargo item event list'). An expired event is recorded when the shelf life
+            of the item ends. A capacity
             event is recorded when the mass inside a container, nested containers
             included, moves it into another capacity band against its maximum mass:
             none (below 50%), half (50%), high (80%), critical (90%), reached (100%)
@@ -160,8 +164,12 @@ public sealed class ListItemEventsCommand : Command
             .Column("GUID", e => e.Guid?.ToString())
             .Column("ITEM", e => e.ItemGuid?.ToString())
             .Column("TYPE", e => EnumFormatting.Format<ItemEventType>(e.EventType))
-            .Column("FROM", e => EnumFormatting.Format<CapacityBand>(e.PreviousBand))
-            .Column("TO", e => EnumFormatting.Format<CapacityBand>(e.NewBand))
+            .Column("FROM", e => e.PreviousBand is not null
+                ? EnumFormatting.Format<CapacityBand>(e.PreviousBand)
+                : e.FromItemContainerGuid?.ToString())
+            .Column("TO", e => e.NewBand is not null
+                ? EnumFormatting.Format<CapacityBand>(e.NewBand)
+                : e.ToItemContainerGuid?.ToString())
             .Column("USED", e => ItemUsageCommand.FormatMass(e.UsedMass))
             .Column("MAX", e => ItemUsageCommand.FormatMass(e.MaxMass))
             .Column("OCCURRED AT", e => e.OccurredAt?.ToString("u"))

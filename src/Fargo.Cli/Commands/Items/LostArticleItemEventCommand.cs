@@ -10,8 +10,8 @@ public sealed class LostArticleItemEventCommand : Command
     public LostArticleItemEventCommand(FargoApiClient client)
         : base("lost", """
             Record a lost event: a quantity of an event-tracked article that cannot be
-            found, leaving the container it was in. Like a deletion it leaves the stock of
-            the container, and unlike a deletion it can come back with 'item event found'.
+            found, leaving the container it was in. Like a removal it leaves the stock of
+            the container, and unlike a removal it can come back with 'item event found'.
 
             --container is required. Requires the "mark item lost" permission. Prints the
             recorded event's GUID.

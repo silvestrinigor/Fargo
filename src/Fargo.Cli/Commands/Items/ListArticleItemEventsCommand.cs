@@ -43,7 +43,7 @@ public sealed class ListArticleItemEventsCommand : Command
 
         var typeOption = new Option<int?>("--type")
         {
-            Description = "Only show events of this type (1 = moviment, 2 = creation, 3 = deletion)."
+            Description = "Only show events of this type (1 = moved, 2 = added, 3 = removed, 4 = opening balance, 5 = lost, 6 = found)."
         };
 
         var fromOption = new Option<DateTimeOffset?>("--from")

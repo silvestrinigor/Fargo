@@ -45,7 +45,7 @@ public class ItemDeleteCommandHandlerTests
         itemRepository.Received(1).Remove(item);
         itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == item.Guid
-                 && e.ArticleItemEventType == ArticleItemEventType.Deletion
+                 && e.ArticleItemEventType == ArticleItemEventType.Removed
                  && e.ToItemContainerGuid == null));
     }
 
@@ -65,7 +65,7 @@ public class ItemDeleteCommandHandlerTests
         itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == inner.ItemGuid
                  && e.ArticleGuid == inner.ArticleGuid
-                 && e.ArticleItemEventType == ArticleItemEventType.Deletion
+                 && e.ArticleItemEventType == ArticleItemEventType.Removed
                  && e.FromItemContainerGuid == container.Guid));
         itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e!.ItemGuid == container.Guid));
     }

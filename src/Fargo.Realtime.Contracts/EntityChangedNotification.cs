@@ -48,7 +48,7 @@ public sealed record EntityChangedNotification(
         public const string Edited = "edited";
 
         /// <summary>
-        /// The stock of an event-tracked article changed. The entity is the article; read its inventory again.
+        /// The stock of an article changed. The entity is the article; read its inventory again.
         /// </summary>
         public const string StockChanged = "stock-changed";
 

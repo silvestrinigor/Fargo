@@ -12,7 +12,7 @@ namespace Fargo.Application.Tests.Items;
 public class ItemExpireBatchCommandHandlerTests
 {
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
+    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
     private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
     private ItemExpireBatchCommandHandler CreateHandler() => new(itemRepository, itemEventRepository, clock);
@@ -38,12 +38,12 @@ public class ItemExpireBatchCommandHandlerTests
         Assert.Equal(2, count);
         Assert.Equal(clock.GetUtcNow(), first.ExpiredNotifiedAt);
         Assert.Equal(clock.GetUtcNow(), second.ExpiredNotifiedAt);
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
             e.ItemGuid == first.Guid
-            && e.ArticleItemEventType == ArticleItemEventType.Expired
+            && e.ItemEventType == ItemEventType.Expired
             && e.OccurredAt == first.ExpiresAt
             && e.ActorGuid == FargoCoreWellKnowGuids.SystemActorGuid));
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e.ItemGuid == second.Guid && e.OccurredAt == second.ExpiresAt));
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ItemGuid == second.Guid && e.OccurredAt == second.ExpiresAt));
     }
 
     [Fact]

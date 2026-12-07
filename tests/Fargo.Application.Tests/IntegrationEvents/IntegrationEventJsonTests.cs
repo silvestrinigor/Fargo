@@ -67,8 +67,8 @@ public class IntegrationEventJsonTests
         => Assert.Null(IntegrationEventJson.Deserialize(Encoding.UTF8.GetBytes(body)));
 
     [Fact]
-    public void SchemaVersion_ShouldBeThree()
-        => Assert.Equal(3, IntegrationEventMessage.SchemaVersion);
+    public void SchemaVersion_ShouldBeFour()
+        => Assert.Equal(4, IntegrationEventMessage.SchemaVersion);
 
     [Fact]
     public void EventTypes_ShouldBeEntityThenKebabCaseChange()
@@ -98,7 +98,7 @@ public class IntegrationEventJsonTests
         Assert.Equal(EventId, message.EventId);
         Assert.Equal(ArticleGuid, message.AggregateGuid);
         Assert.Equal(ActorGuid, message.ActorGuid);
-        Assert.Equal(3, message.SchemaVersion);
+        Assert.Equal(4, message.SchemaVersion);
         Assert.Equal(EditedJson, message.Body);
         Assert.Equal(ActorGuid, message.ToOutboundEvent().ActorGuid);
     }

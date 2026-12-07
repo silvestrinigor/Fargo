@@ -9,7 +9,7 @@ public sealed class DeleteArticleItemEventCommand : Command
 {
     public DeleteArticleItemEventCommand(FargoApiClient client)
         : base("delete", """
-            Record a deletion event: a quantity of an event-tracked article that
+            Record a removed event: a quantity of an event-tracked article that
             left stock from a container, so the stock is out of the system.
 
             Event-tracked stock always lives in a container, so --container is
@@ -42,7 +42,7 @@ public sealed class DeleteArticleItemEventCommand : Command
 
         var atOption = new Option<DateTimeOffset?>("--at")
         {
-            Description = "Instant (ISO 8601 UTC) at which the deletion occurred. Defaults to now."
+            Description = "Instant (ISO 8601 UTC) at which the stock was removed. Defaults to now."
         };
 
         Add(articleOption);
@@ -63,7 +63,7 @@ public sealed class DeleteArticleItemEventCommand : Command
             var dto = new ArticleItemEventCreateDto
             {
                 ArticleGuid = article!.Value,
-                EventType = (int)ArticleItemEventType.Deletion,
+                EventType = (int)ArticleItemEventType.Removed,
                 Quantity = new Scalar { Double = quantity },
                 ItemContainerGuid = container,
                 OccurredAt = at
@@ -72,7 +72,7 @@ public sealed class DeleteArticleItemEventCommand : Command
             var guid = await client.V1.ArticleItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);
 
             StatusWriter.Success(
-                "Item deletion event recorded.",
+                "Removed event recorded.",
                 ("Event", guid?.ToString()),
                 ("Article", article?.ToString()),
                 ("Quantity", quantity?.ToString()),

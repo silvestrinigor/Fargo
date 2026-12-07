@@ -21,7 +21,7 @@ CLI_GROUPS=(
     "config|Config|set-server get-server set-realtime-server get-realtime-server show"
     "identity|Identity|login logout change-password"
     "article|Article|list tree get get-by-external-id inventory create update update-by-external-id set-active set-partitions events delete delete-by-external-id"
-    "item|Item|list get create set-partitions move remove-from-container delete location moviments inventory usage container-events lost found"
+    "item|Item|list get create set-partitions move remove-from-container delete location moviments inventory usage item-events lost found"
     "partition|Partition|list tree get create update set-parent events delete"
     "user-group|User Group|list tree get create update set-active set-permissions set-partitions set-parent remove-parent events delete"
     "user|User|list get create update set-active set-permissions set-groups set-partitions reset-password set-password-expiration remove-password-expiration events delete"

@@ -76,14 +76,14 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
             {
                 case 0:
                     var created = random.Next(1, 50);
-                    context.ArticleItemEvents.Add(ArticleItemEvent.NewCreationEvent(article, containers[c], Qty(created), at, Actor));
+                    context.ArticleItemEvents.Add(ArticleItemEvent.NewAddedEvent(article, containers[c], Qty(created), at, Actor));
                     stock[c] += created;
                     break;
 
                 case 1 when stock[c] > 0:
                     var to = (c + 1 + random.Next(containers.Length - 1)) % containers.Length;
                     var moved = random.Next(1, (int)stock[c] + 1);
-                    context.ArticleItemEvents.Add(ArticleItemEvent.NewMovimentEvent(article, containers[c], containers[to], Qty(moved), at, Actor));
+                    context.ArticleItemEvents.Add(ArticleItemEvent.NewMovedEvent(article, containers[c], containers[to], Qty(moved), at, Actor));
                     stock[c] -= moved;
                     stock[to] += moved;
                     break;
@@ -91,7 +91,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
                 default:
                     // Sometimes more than is there, so negative nets are exercised too.
                     var deleted = random.Next(1, 30);
-                    context.ArticleItemEvents.Add(ArticleItemEvent.NewDeletionEvent(article, containers[c], Qty(deleted), at, Actor));
+                    context.ArticleItemEvents.Add(ArticleItemEvent.NewRemovedEvent(article, containers[c], Qty(deleted), at, Actor));
                     stock[c] -= deleted;
                     break;
             }

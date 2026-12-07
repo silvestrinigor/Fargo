@@ -83,7 +83,9 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var from = loaded.ParentItemContainerGuid;
 
         loaded.MarkLost();
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemLostEvent(loaded, from, DateTimeOffset.UtcNow, Actor));
+        var now = DateTimeOffset.UtcNow;
+        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemLostEvent(loaded, from, now, Actor));
+        context.ItemEvents.Add(ItemEvent.NewLostEvent(loaded, from, now, Actor));
 
         await context.SaveChangesAsync();
     }
@@ -98,7 +100,9 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
             : null;
 
         loaded.MarkFound(destination);
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemFoundEvent(loaded, DateTimeOffset.UtcNow, Actor));
+        var now = DateTimeOffset.UtcNow;
+        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemFoundEvent(loaded, now, Actor));
+        context.ItemEvents.Add(ItemEvent.NewFoundEvent(loaded, now, Actor));
 
         await context.SaveChangesAsync();
     }
@@ -276,7 +280,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
             var loadedBox = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == box.Guid);
 
             context.ArticleItemEvents.AddRange(
-                ArticleItemEvent.NewCreationEvent(loadedSand, loadedBox, Scalar.FromAmount(10), Instant, Actor),
+                ArticleItemEvent.NewAddedEvent(loadedSand, loadedBox, Scalar.FromAmount(10), Instant, Actor),
                 ArticleItemEvent.NewLostEvent(loadedSand, loadedBox, Scalar.FromAmount(4), Instant.AddMinutes(1), Actor),
                 ArticleItemEvent.NewFoundEvent(loadedSand, loadedBox, Scalar.FromAmount(1), Instant.AddMinutes(2), Actor));
 
