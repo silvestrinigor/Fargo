@@ -1,4 +1,4 @@
-using Fargo.Client;
+﻿using Fargo.Client;
 using Fargo.Client.Models;
 
 namespace Fargo.WorkflowTest;
@@ -92,12 +92,12 @@ internal sealed class InventoryScenario(
         Log.Step("Inventory: verifying article inventory counts");
 
         // Total across the whole system (no container filter).
-        var total = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory
+        var total = await _admin.V1.Articles[layout.ArticleGuid].Inventory
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(6d, total?.TotalCount, "article total inventory = 6");
 
         // Pallet only (direct, no descendants): 1.
-        var pallet = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var pallet = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Pallet];
             cfg.QueryParameters.IncludeDescendents = false;
@@ -106,7 +106,7 @@ internal sealed class InventoryScenario(
 
         // Shelf direct only (descendants OFF): the 2 items placed directly in Shelf
         // (Tote itself is a container, not an item of this article).
-        var shelfDirect = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var shelfDirect = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Shelf];
             cfg.QueryParameters.IncludeDescendents = false;
@@ -114,7 +114,7 @@ internal sealed class InventoryScenario(
         _check.Equal(2d, shelfDirect?.TotalCount, "article inventory in Shelf (direct only) = 2");
 
         // Shelf including descendants (Tote nested inside): 2 + 3 = 5.
-        var shelfDeep = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var shelfDeep = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Shelf];
             cfg.QueryParameters.IncludeDescendents = true;
@@ -122,7 +122,7 @@ internal sealed class InventoryScenario(
         _check.Equal(5d, shelfDeep?.TotalCount, "article inventory in Shelf (incl. descendants) = 5");
 
         // Two containers at once (Shelf subtree + Pallet): 5 + 1 = 6.
-        var union = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var union = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Shelf, layout.Pallet];
             cfg.QueryParameters.IncludeDescendents = true;
@@ -191,14 +191,14 @@ internal sealed class InventoryScenario(
         }
 
         // Live: Tote now holds 0, Pallet holds 1 + 3 = 4.
-        var toteNow = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var toteNow = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Tote];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
         _check.Equal(0d, toteNow?.TotalCount, "live: Tote now holds 0 of the article");
 
-        var palletNow = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var palletNow = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Pallet];
             cfg.QueryParameters.IncludeDescendents = false;
@@ -206,7 +206,7 @@ internal sealed class InventoryScenario(
         _check.Equal(4d, palletNow?.TotalCount, "live: Pallet now holds 4 of the article");
 
         // As-of the snapshot: Tote still held its original 3.
-        var toteThen = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var toteThen = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Tote];
             cfg.QueryParameters.IncludeDescendents = false;
@@ -215,7 +215,7 @@ internal sealed class InventoryScenario(
         _check.Equal(3d, toteThen?.TotalCount, "point-in-time: Tote held 3 at the snapshot");
 
         // The article total is unchanged by moves (6 then and now).
-        var totalThen = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var totalThen = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
             cfg.QueryParameters.At = snapshot, cancellationToken);
         _check.Equal(6d, totalThen?.TotalCount, "point-in-time: article total was 6 at the snapshot");
     }

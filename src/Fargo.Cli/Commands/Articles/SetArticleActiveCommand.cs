@@ -1,4 +1,4 @@
-using Fargo.Cli.Output;
+﻿using Fargo.Cli.Output;
 using Fargo.Client;
 using Fargo.Client.Models;
 using System.CommandLine;
@@ -42,7 +42,7 @@ public sealed class SetArticleActiveCommand : Command
             var guid = parseResult.GetValue(guidArgument);
             var active = parseResult.GetValue(activeArgument);
 
-            await client.V1.Articles[guid.ToString()].IsActive.PutAsync(
+            await client.V1.Articles[guid].IsActive.PutAsync(
                 new ActiveStateDto { IsActive = active },
                 cancellationToken: cancellationToken);
 

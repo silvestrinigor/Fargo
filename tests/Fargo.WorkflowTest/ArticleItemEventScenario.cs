@@ -1,4 +1,4 @@
-using Fargo.Client;
+﻿using Fargo.Client;
 using Fargo.Client.Models;
 
 namespace Fargo.WorkflowTest;
@@ -121,12 +121,12 @@ internal sealed class ArticleItemEventScenario(
         // ----- Assertions on the computed (live) inventory -----
 
         // Article total across the whole system = created (100) − deleted (10) = 90.
-        var total = await _admin.V1.Articles[article.ToString()].Inventory
+        var total = await _admin.V1.Articles[article].Inventory
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(90d, total?.TotalCount, "event article total inventory = 90 (100 created − 10 deleted)");
 
         // Container A net = +100 (creation) − 40 (transfer out) = 60.
-        var invA = await _admin.V1.Articles[article.ToString()].Inventory.GetAsync(cfg =>
+        var invA = await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [containerA];
             cfg.QueryParameters.IncludeDescendents = false;
@@ -134,7 +134,7 @@ internal sealed class ArticleItemEventScenario(
         _check.Equal(60d, invA?.TotalCount, "Container A net = 60 (+100 −40)");
 
         // Container B net = +40 (transfer in) − 10 (deletion) = 30.
-        var invB = await _admin.V1.Articles[article.ToString()].Inventory.GetAsync(cfg =>
+        var invB = await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [containerB];
             cfg.QueryParameters.IncludeDescendents = false;
@@ -155,13 +155,13 @@ internal sealed class ArticleItemEventScenario(
         // ----- Point-in-time assertions -----
 
         // Before any event: computed inventory = 0.
-        var atBeforeEvents = await _admin.V1.Articles[article.ToString()].Inventory.GetAsync(cfg =>
+        var atBeforeEvents = await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
             cfg.QueryParameters.At = beforeEvents, cancellationToken);
         _check.Equal(0d, atBeforeEvents?.TotalCount,
             "point-in-time before any event = 0");
 
         // Just after the creation (before transfer/deletion): total = 100.
-        var atAfterCreation = await _admin.V1.Articles[article.ToString()].Inventory.GetAsync(cfg =>
+        var atAfterCreation = await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
             cfg.QueryParameters.At = afterCreation, cancellationToken);
         _check.Equal(100d, atAfterCreation?.TotalCount,
             "point-in-time after creation = 100 (before the deletion)");

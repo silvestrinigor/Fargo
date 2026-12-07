@@ -1,4 +1,4 @@
-using Fargo.Cli.Output;
+﻿using Fargo.Cli.Output;
 using Fargo.Client;
 using System.CommandLine;
 
@@ -25,7 +25,7 @@ public sealed class DeleteArticleCommand : Command
         {
             var guid = parseResult.GetValue(guidArgument);
 
-            await client.V1.Articles[guid.ToString()].DeleteAsync(cancellationToken: cancellationToken);
+            await client.V1.Articles[guid].DeleteAsync(cancellationToken: cancellationToken);
 
             StatusWriter.Success("Article deleted.", ("GUID", guid.ToString()));
 

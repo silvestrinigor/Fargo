@@ -1,4 +1,4 @@
-using Fargo.Client;
+﻿using Fargo.Client;
 using Fargo.Client.Models;
 
 namespace Fargo.WorkflowTest;
@@ -77,7 +77,7 @@ internal sealed class ArticlePropertiesScenario(
 
         Log.Success($"Created article {Short(guid)}");
 
-        var dto = await _admin.V1.Articles[guid.ToString()].GetAsync(cancellationToken: cancellationToken);
+        var dto = await _admin.V1.Articles[guid].GetAsync(cancellationToken: cancellationToken);
         _check.That(dto is not null, "fully-populated article is retrievable");
 
         _check.Equal(name, dto?.Name, "article name round-trips");
@@ -118,7 +118,7 @@ internal sealed class ArticlePropertiesScenario(
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create variation article.");
 
-        var variationDto = await _admin.V1.Articles[variationGuid.ToString()]
+        var variationDto = await _admin.V1.Articles[variationGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypeVariation, variationDto?.ArticleType, "variation article type");
         _check.Equal(baseGuid, variationDto?.Variation?.FromArticleGuid, "variation references base article");
@@ -138,7 +138,7 @@ internal sealed class ArticlePropertiesScenario(
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create pack article.");
 
-        var packDto = await _admin.V1.Articles[packGuid.ToString()]
+        var packDto = await _admin.V1.Articles[packGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypePack, packDto?.ArticleType, "pack article type");
         _check.Equal(baseGuid, packDto?.Pack?.FromArticleGuid, "pack references base article");
@@ -160,7 +160,7 @@ internal sealed class ArticlePropertiesScenario(
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create kit article.");
 
-        var kitDto = await _admin.V1.Articles[kitGuid.ToString()]
+        var kitDto = await _admin.V1.Articles[kitGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypeKit, kitDto?.ArticleType, "kit article type");
         _check.Equal(1, kitDto?.KitComponents?.Count ?? 0, "kit has 1 component");
@@ -183,7 +183,7 @@ internal sealed class ArticlePropertiesScenario(
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create container article.");
 
-        var containerDto = await _admin.V1.Articles[containerGuid.ToString()]
+        var containerDto = await _admin.V1.Articles[containerGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypeContainer, containerDto?.ArticleType, "container article type");
         _check.That(containerDto?.Container is not null, "container payload present");
@@ -207,7 +207,7 @@ internal sealed class ArticlePropertiesScenario(
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create event-tracked article.");
 
-        var dto = await _admin.V1.Articles[guid.ToString()].GetAsync(cancellationToken: cancellationToken);
+        var dto = await _admin.V1.Articles[guid].GetAsync(cancellationToken: cancellationToken);
         _check.Equal(TrackingEvent, dto?.TrackingMode, "article was created as Event-tracked");
     }
 

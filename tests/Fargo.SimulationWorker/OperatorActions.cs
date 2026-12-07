@@ -1,4 +1,4 @@
-using Fargo.Client.Models;
+﻿using Fargo.Client.Models;
 
 namespace Fargo.SimulationWorker;
 
@@ -281,7 +281,7 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         // Occasionally verify the computed inventory stays non-negative.
         if (_options.EnableConsistencyChecks && ctx.Random.Next(100) < 15)
         {
-            var inv = await ctx.Client.V1.Articles[article.Value.ToString()].Inventory
+            var inv = await ctx.Client.V1.Articles[article.Value].Inventory
                 .GetAsync(cancellationToken: ct);
             _check.That(ctx.Who, (inv?.TotalCount ?? 0) >= 0, "bulk article inventory is non-negative");
         }

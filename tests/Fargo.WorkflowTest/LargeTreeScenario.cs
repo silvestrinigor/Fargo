@@ -1,4 +1,4 @@
-using Fargo.Client;
+﻿using Fargo.Client;
 using Fargo.Client.ErrorHandling;
 using Fargo.Client.Models;
 using System.Collections.Concurrent;
@@ -419,7 +419,7 @@ internal sealed class LargeTreeScenario(
         if (tracked is not null)
         {
             var expected = _items.Count(i => i.ArticleGuid == tracked.Guid);
-            var inv = await _admin.V1.Articles[tracked.Guid.ToString()].Inventory
+            var inv = await _admin.V1.Articles[tracked.Guid].Inventory
                 .GetAsync(cancellationToken: cancellationToken);
             _check.Equal((double)expected, inv?.TotalCount,
                 $"article {tracked.Name} inventory equals the {expected} items created");
@@ -508,7 +508,7 @@ internal sealed class LargeTreeScenario(
             ItemContainerGuid = cB,
         }, cancellationToken);
 
-        var total = await _admin.V1.Articles[eventArticle.Guid.ToString()].Inventory
+        var total = await _admin.V1.Articles[eventArticle.Guid].Inventory
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(90d, total?.TotalCount, "event-tracked article total = 90 (100 created − 10 deleted)");
 
@@ -584,7 +584,7 @@ internal sealed class LargeTreeScenario(
 
                 await _check.DeniedAsync(
                     $"'{directAccessUser.Nameid}' cannot read an article outside its partition", () =>
-                    client.V1.Articles[foreign.Guid.ToString()].GetAsync(cancellationToken: cancellationToken),
+                    client.V1.Articles[foreign.Guid].GetAsync(cancellationToken: cancellationToken),
                     401, 403, 404);
             }
         }
@@ -681,7 +681,7 @@ internal sealed class LargeTreeScenario(
         await Task.WhenAll(itemTasks);
         _check.Equal(degree, createdItemGuids.Count, $"all {degree} concurrent item creates succeeded");
 
-        var ccInventory = await _admin.V1.Articles[ccArticle.ToString()].Inventory
+        var ccInventory = await _admin.V1.Articles[ccArticle].Inventory
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal((double)createdItemGuids.Count, ccInventory?.TotalCount,
             "article inventory equals the number of concurrently created items");

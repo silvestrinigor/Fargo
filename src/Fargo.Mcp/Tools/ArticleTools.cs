@@ -1,4 +1,4 @@
-using Fargo.Client;
+﻿using Fargo.Client;
 using Fargo.Client.Models;
 using Fargo.Mcp.Authentication;
 using ModelContextProtocol.Server;
@@ -145,7 +145,7 @@ public static class ArticleTools
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
-        var article = await client.V1.Articles[articleGuid.ToString()].GetAsync(cancellationToken: cancellationToken);
+        var article = await client.V1.Articles[articleGuid].GetAsync(cancellationToken: cancellationToken);
 
         return article?.ToSummary();
     }
@@ -287,7 +287,7 @@ public static class ArticleTools
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
-        await client.V1.Articles[articleGuid.ToString()].DeleteAsync(cancellationToken: cancellationToken);
+        await client.V1.Articles[articleGuid].DeleteAsync(cancellationToken: cancellationToken);
 
         return $"Article '{articleGuid}' deleted.";
     }
@@ -351,7 +351,7 @@ public static class ArticleTools
             body.RemoveExternalId = removeExternalId;
         }
 
-        await client.V1.Articles[articleGuid.ToString()].PatchAsync(body, cancellationToken: cancellationToken);
+        await client.V1.Articles[articleGuid].PatchAsync(body, cancellationToken: cancellationToken);
 
         return $"Article '{articleGuid}' updated.";
     }
@@ -367,7 +367,7 @@ public static class ArticleTools
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
-        await client.V1.Articles[articleGuid.ToString()].IsActive.PutAsync(
+        await client.V1.Articles[articleGuid].IsActive.PutAsync(
             new ActiveStateDto { IsActive = isActive },
             cancellationToken: cancellationToken);
 
@@ -392,7 +392,7 @@ public static class ArticleTools
             PartitionsToRemove = ToolInput.ToGuidList(partitionsToRemove)
         };
 
-        await client.V1.Articles[articleGuid.ToString()].Partitions.PutAsync(body, cancellationToken: cancellationToken);
+        await client.V1.Articles[articleGuid].Partitions.PutAsync(body, cancellationToken: cancellationToken);
 
         return $"Article '{articleGuid}' partitions updated.";
     }
@@ -410,7 +410,7 @@ public static class ArticleTools
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
-        var inventory = await client.V1.Articles[articleGuid.ToString()].Inventory.GetAsync(request =>
+        var inventory = await client.V1.Articles[articleGuid].Inventory.GetAsync(request =>
         {
             if (insideItemContainerGuids is { Length: > 0 })
             {

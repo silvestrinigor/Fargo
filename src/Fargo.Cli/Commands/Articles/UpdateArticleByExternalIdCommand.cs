@@ -1,4 +1,4 @@
-using Fargo.Cli.Output;
+﻿using Fargo.Cli.Output;
 using Fargo.Client;
 using System.CommandLine;
 
@@ -51,7 +51,7 @@ public sealed class UpdateArticleByExternalIdCommand : Command
                 return 1;
             }
 
-            await client.V1.Articles[guid.ToString()].PatchAsync(dto, cancellationToken: cancellationToken);
+            await client.V1.Articles[guid].PatchAsync(dto, cancellationToken: cancellationToken);
 
             StatusWriter.Success("Article updated.", ("External id", externalId));
 
