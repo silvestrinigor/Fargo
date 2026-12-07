@@ -1,8 +1,10 @@
+using Fargo.Cli.Authentication;
 using Fargo.Cli.Commands.Config;
 using Fargo.Cli.Configurations;
 using Fargo.Cli.ErrorHandling;
 using Fargo.Client.Authentication;
 using Fargo.Client.Realtime;
+using Fargo.Realtime.Contracts;
 using System.CommandLine;
 using System.Net;
 
@@ -13,11 +15,16 @@ public sealed class WatchRealtimeCommand : Command
     public WatchRealtimeCommand(
         IFargoCliConfigurationStore configurationStore,
         FargoTokenRefresher tokenRefresher,
-        ITokenStore tokenStore)
+        ITokenStore tokenStore,
+        RealtimeAddressResolver addressResolver,
+        ActiveServerContext activeServer)
         : base("watch", """
             Print each change, as it happens, to the entities your user can read.
 
             Connects to the Fargo real-time service and keeps running until Ctrl+C.
+            The service address is --realtime-server, else the one set with
+            'fargo config set-realtime-server', else the one the server announces
+            (see 'fargo server info').
             Only changes to entities in partitions you can access are shown; today
             these are article changes (created, edited, deleted). The line shows
             what changed; read the entity with the matching get command for its
@@ -38,7 +45,7 @@ public sealed class WatchRealtimeCommand : Command
     {
         var realtimeServerOption = new Option<string?>("--realtime-server")
         {
-            Description = "The real-time service URL. Defaults to 'fargo config get-realtime-server'."
+            Description = "The real-time service URL. Defaults to the configured one, else the one the server announces."
         };
 
         var jsonOption = new Option<bool>("--json")
@@ -54,7 +61,7 @@ public sealed class WatchRealtimeCommand : Command
             var realtimeServerValue = parseResult.GetValue(realtimeServerOption);
             var json = parseResult.GetValue(jsonOption);
 
-            Uri? realtimeServer;
+            Uri? optionServer = null;
 
             if (realtimeServerValue is not null)
             {
@@ -65,21 +72,27 @@ public sealed class WatchRealtimeCommand : Command
                     return 1;
                 }
 
-                realtimeServer = parsed;
-            }
-            else
-            {
-                realtimeServer = configurationStore.Load().RealtimeServer;
+                optionServer = parsed;
             }
 
-            if (realtimeServer is null)
+            var address = await addressResolver.ResolveAsync(
+                optionServer,
+                configurationStore.Load().RealtimeServer,
+                activeServer.Server,
+                cancellationToken);
+
+            if (address.Url is not { } realtimeServer)
             {
-                Console.Error.WriteLine(
-                    "No real-time server is configured. Set one with "
-                    + "'fargo config set-realtime-server --url <url>' or pass --realtime-server <url>.");
+                Console.Error.WriteLine(address.Error);
                 return 1;
             }
 
+            if (address.Status == FargoDiscovery.Statuses.Down)
+            {
+                // The status can be 30 seconds old, so try anyway.
+                Console.Error.WriteLine(
+                    $"The server reports the real-time service at {realtimeServer} as down. Trying to connect anyway...");
+            }
             if (await tokenStore.GetAsync(cancellationToken) is null)
             {
                 Console.Error.WriteLine(
@@ -142,7 +155,7 @@ public sealed class WatchRealtimeCommand : Command
             {
                 Console.Error.WriteLine(
                     $"Could not connect to the real-time service at {client.HubUri}. Make sure it is running "
-                    + "and the URL is correct (check 'fargo config show' or pass --realtime-server <url>).");
+                    + "and the address is correct (check 'fargo config show' or pass --realtime-server <url>).");
                 ApiErrorReporter.WriteVerboseDiagnostics(exception);
                 return 1;
             }

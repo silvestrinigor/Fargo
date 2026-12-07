@@ -84,6 +84,7 @@ in whole seconds, rounded up. The login throttle
 | Login | `IdentityLogin` | 10 / minute | client IP |
 | Token refresh | `IdentityRefresh` | 30 / minute | client IP |
 | Other identity endpoints | `IdentityDefault` | 10 / minute | client IP |
+| Discovery document | `Discovery` | 60 / minute | client IP |
 
 Each setting has `PermitLimit`, `WindowSeconds` and `QueueLimit` (`0`
 rejects at once instead of queueing). `RateLimiting:Enabled = false` turns rate

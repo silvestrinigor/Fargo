@@ -26,6 +26,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Fargo.Realtime.Contracts\Fargo.Realtime.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Fargo.Client.Tests" />
   </ItemGroup>
 

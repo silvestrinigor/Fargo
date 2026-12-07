@@ -22,6 +22,9 @@ Commands:
   watch  Print each change, as it happens, to the entities your user can read.
   
          Connects to the Fargo real-time service and keeps running until Ctrl+C.
+         The service address is --realtime-server, else the one set with
+         'fargo config set-realtime-server', else the one the server announces
+         (see 'fargo server info').
          Only changes to entities in partitions you can access are shown; today
          these are article changes (created, edited, deleted). The line shows
          what changed; read the entity with the matching get command for its
@@ -48,6 +51,9 @@ Description:
   Print each change, as it happens, to the entities your user can read.
   
   Connects to the Fargo real-time service and keeps running until Ctrl+C.
+  The service address is --realtime-server, else the one set with
+  'fargo config set-realtime-server', else the one the server announces
+  (see 'fargo server info').
   Only changes to entities in partitions you can access are shown; today
   these are article changes (created, edited, deleted). The line shows
   what changed; read the entity with the matching get command for its
@@ -69,7 +75,7 @@ Usage:
   fargo realtime watch [options]
 
 Options:
-  --realtime-server <realtime-server>  The real-time service URL. Defaults to 'fargo config get-realtime-server'.
+  --realtime-server <realtime-server>  The real-time service URL. Defaults to the configured one, else the one the server announces.
   --json                               Write each change as a single-line JSON object.
   --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.

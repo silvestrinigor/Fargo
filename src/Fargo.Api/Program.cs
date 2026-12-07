@@ -1,3 +1,4 @@
+using Fargo.Api.Discovery;
 using Fargo.Api.Endpoints;
 using Fargo.Api.ExceptionHandlers;
 using Fargo.Api.Hosting;
@@ -40,6 +41,8 @@ builder.Services.AddFargoRateLimiter(builder.Configuration);
 builder.Services.AddFargoIdempotency(builder.Configuration);
 
 builder.Services.AddFargoForwardedHeaders(builder.Configuration);
+
+builder.Services.AddFargoDiscovery(builder.Configuration);
 
 builder.Services.AddHealthChecks().AddDbContextCheck<FargoDbContext>();
 
@@ -103,6 +106,8 @@ app.MapFargoMetadata();
 app.MapFargoServiceAccount();
 
 app.MapFargoSupplyOrder();
+
+app.MapFargoDiscovery();
 
 app.MapFargoDefaultEndpoints();
 

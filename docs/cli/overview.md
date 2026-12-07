@@ -45,6 +45,7 @@ fargo article create --help
 | `users` | Manage user accounts. |
 | `audit` | View audit logs — a record of actions performed in the system. |
 | `realtime` | Watch changes pushed live by the real-time service (see below). |
+| `server` | Show what the server announces: its services and, for integrators, its messaging names. |
 
 ## Global options
 
@@ -115,11 +116,11 @@ Watching https://localhost:7571/hubs/fargo. Press Ctrl+C to stop.
 - **What you see:** only changes to entities in partitions you can access.
   Today those are article changes. A line shows what changed; use
   `fargo article get <guid>` for the details.
-- **Where it connects:** the real-time service is separate from the API, so it
-  has its own URL. Set it with
-  `fargo config set-realtime-server --url <url>`, or pass `--realtime-server`.
-  A fresh configuration defaults to `https://localhost:7571`.
-- **Scripting:** `--json` writes one JSON object per line on standard output.
+- **Where it connects:** you only need the API address. The CLI asks the server
+  where the real-time service is (`fargo server info` shows it), and honors
+  `--server`. To override that, pass `--realtime-server`, or keep a URL with
+  `fargo config set-realtime-server --url <url>`, which takes precedence over
+  the server until `fargo config clear-realtime-server`.- **Scripting:** `--json` writes one JSON object per line on standard output.
   Connection messages go to standard error, so the output can be piped.
 - **Sessions:** it uses your logged-in session or `--username`/`--password`, and
   refreshes the access token while it runs, so a long watch outlives the token.

@@ -12,6 +12,7 @@ public sealed class ConfigCommand : Command
         Add(new GetServerCommand(configurationStore));
         Add(new SetRealtimeServerCommand(configurationStore));
         Add(new GetRealtimeServerCommand(configurationStore));
+        Add(new ClearRealtimeServerCommand(configurationStore));
         Add(new ShowConfigCommand(configurationStore));
     }
 }

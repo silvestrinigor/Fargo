@@ -44,6 +44,9 @@ public static class DependencyInjectionExtension
 
         services.AddTransient(sp => sp.GetRequiredService<FargoClientFactory>().GetClient());
 
+        // Anonymous and unversioned, so it has no token handler and no base address.
+        services.AddHttpClient<Discovery.FargoDiscoveryClient>();
+
         return services;
     }
 }

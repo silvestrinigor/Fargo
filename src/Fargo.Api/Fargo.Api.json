@@ -9955,6 +9955,78 @@
           }
         }
       }
+    },
+    "/v1/discovery": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Gets the server version and the messaging names",
+        "description": "Returns the version of the server and the names an integrator needs to exchange messages with it: the integration events exchange, their schema version and entity types, and the inbox exchange, queue and message types. It holds no broker address and no credentials. The addresses of the services are in the public document at /.well-known/fargo.",
+        "operationId": "GetServerDiscovery",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerDiscoveryDto"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10976,6 +11048,55 @@
         "properties": {
           "refreshToken": {
             "$ref": "#/components/schemas/Token"
+          }
+        }
+      },
+      "InboxDiscoveryDto": {
+        "required": [
+          "exchange",
+          "queue",
+          "messageTypes"
+        ],
+        "type": "object",
+        "properties": {
+          "exchange": {
+            "type": "string"
+          },
+          "queue": {
+            "type": "string"
+          },
+          "messageTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "IntegrationEventsDiscoveryDto": {
+        "required": [
+          "exchange",
+          "schemaVersion",
+          "entityTypes"
+        ],
+        "type": "object",
+        "properties": {
+          "exchange": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "entityTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -12780,6 +12901,43 @@
           }
         ]
       },
+      "ServerDiscoveryDto": {
+        "required": [
+          "server",
+          "events",
+          "inbox"
+        ],
+        "type": "object",
+        "properties": {
+          "server": {
+            "$ref": "#/components/schemas/ServerInfoDto"
+          },
+          "events": {
+            "$ref": "#/components/schemas/IntegrationEventsDiscoveryDto"
+          },
+          "inbox": {
+            "$ref": "#/components/schemas/InboxDiscoveryDto"
+          }
+        }
+      },
+      "ServerInfoDto": {
+        "required": [
+          "version",
+          "apiVersions"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "apiVersions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "ServiceAccountCreatedDto": {
         "required": [
           "guid",
@@ -13846,6 +14004,9 @@
     },
     {
       "name": "SupplyOrders"
+    },
+    {
+      "name": "Discovery"
     }
   ]
 }

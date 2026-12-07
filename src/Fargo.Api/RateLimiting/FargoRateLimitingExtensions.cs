@@ -10,6 +10,7 @@ public static class FargoRateLimitingExtensions
     public const string IdentityLoginPolicy = "identity-login";
     public const string IdentityRefreshPolicy = "identity-refresh";
     public const string IdentityDefaultPolicy = "identity-default";
+    public const string DiscoveryPolicy = "discovery";
 
     public static IServiceCollection AddFargoRateLimiter(
         this IServiceCollection services,
@@ -66,6 +67,7 @@ public static class FargoRateLimitingExtensions
                 AddNoOpPolicy(limiter, IdentityLoginPolicy);
                 AddNoOpPolicy(limiter, IdentityRefreshPolicy);
                 AddNoOpPolicy(limiter, IdentityDefaultPolicy);
+                AddNoOpPolicy(limiter, DiscoveryPolicy);
                 return;
             }
 
@@ -89,6 +91,9 @@ public static class FargoRateLimitingExtensions
 
             limiter.AddPolicy(IdentityDefaultPolicy, context =>
                 FixedWindow(GetClientIp(context), options.IdentityDefault));
+
+            limiter.AddPolicy(DiscoveryPolicy, context =>
+                FixedWindow(GetClientIp(context), options.Discovery));
         });
 
         return services;

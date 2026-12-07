@@ -29,11 +29,31 @@ var initializer = builder
 .WithReference(migrator)
 .WaitForCompletion(migrator);
 
+// Real-time push (SignalR). It does not wait for the broker: the hub serves
+// connections while the broker is down and its consumer retries until it is up.
+var realtime = builder
+.AddProject<Projects.Fargo_Realtime>("fargo-realtime")
+.WithHttpHealthCheck("/health")
+.WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
+.WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
+.WithReference(databaseFargo)
+.WithReference(rabbitmq)
+.WithReference(migrator)
+.WaitForCompletion(migrator);
+// The launch profile decides which endpoints the real-time project has: the http profile has no https one.
+var realtimeEndpointName = realtime.Resource.TryGetEndpoints(out var realtimeEndpoints)
+    && realtimeEndpoints.Any(endpoint => endpoint.Name == "https")
+    ? "https"
+    : "http";
+
 _ = builder
 .AddProject<Projects.Fargo_Api>("fargo-api")
 .WithHttpHealthCheck("/health")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
 .WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
+// Public address of the real-time service, served in the discovery document. The API does not wait for it:
+// discovery reports it as down until it is up.
+.WithEnvironment("Discovery__Realtime__Url", realtime.GetEndpoint(realtimeEndpointName))
 .WithReference(databaseFargo)
 .WithReference(migrator)
 .WithReference(initializer)
@@ -71,16 +91,5 @@ _ = builder
 .WithReference(migrator)
 .WaitForCompletion(migrator);
 
-// Real-time push (SignalR). It does not wait for the broker: the hub serves
-// connections while the broker is down and its consumer retries until it is up.
-_ = builder
-.AddProject<Projects.Fargo_Realtime>("fargo-realtime")
-.WithHttpHealthCheck("/health")
-.WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
-.WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
-.WithReference(databaseFargo)
-.WithReference(rabbitmq)
-.WithReference(migrator)
-.WaitForCompletion(migrator);
 
 builder.Build().Run();

@@ -7467,6 +7467,58 @@
           }
         }
       }
+    },
+    "/v1/discovery": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Gets the server version and the messaging names",
+        "description": "Returns the version of the server and the names an integrator needs to exchange messages with it: the integration events exchange, their schema version and entity types, and the inbox exchange, queue and message types. It holds no broker address and no credentials. The addresses of the services are in the public document at /.well-known/fargo.",
+        "operationId": "GetServerDiscovery",
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ServerDiscoveryDto"
+            }
+          }
+        }
+      }
     }
   },
   "definitions": {
@@ -7538,7 +7590,7 @@
         },
         "maxVolume": {
           "type": "object",
-          "description": "The volume the direct contents may take, as the sum of their volumes (the three dimensions of each\r\narticle multiplied). `null` means no limit.",
+          "description": "The volume the direct contents may take, as the sum of their volumes (the three dimensions of each\narticle multiplied). `null` means no limit.",
           "required": [
             "value",
             "unit"
@@ -7717,7 +7769,7 @@
     },
     "ArticleDimensionUpdateDto": {
       "type": "object",
-      "description": "For each axis, `null` leaves the length unchanged and the matching\r\n`Remove*` flag clears it. The flag takes precedence over the new length.",
+      "description": "For each axis, `null` leaves the length unchanged and the matching\n`Remove*` flag clears it. The flag takes precedence over the new length.",
       "properties": {
         "lengthX": {
           "type": "object",
@@ -7915,7 +7967,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -7944,7 +7996,7 @@
       ],
       "properties": {
         "totalCount": {
-          "description": "Whole number for entity-tracked articles; for event-tracked articles the net of movement\r\nevents (received minus dispatched), which may be fractional.",
+          "description": "Whole number for entity-tracked articles; for event-tracked articles the net of movement\nevents (received minus dispatched), which may be fractional.",
           "format": "double",
           "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
         }
@@ -7961,7 +8013,7 @@
       "properties": {
         "compactedThrough": {
           "type": "string",
-          "description": "The stock history horizon of the article: the opening balance replaces every stock event before it, and stock at an\r\nearlier instant is no longer known.",
+          "description": "The stock history horizon of the article: the opening balance replaces every stock event before it, and stock at an\nearlier instant is no longer known.",
           "format": "date-time"
         },
         "compactedEventCount": {
@@ -8026,12 +8078,12 @@
         },
         "enforceMaxMass": {
           "type": "boolean",
-          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the\r\nquantity times the article's mass). Off by default.",
+          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the\nquantity times the article's mass). Off by default.",
           "default": false
         },
         "enforceMaxVolume": {
           "type": "boolean",
-          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum volume (the\r\nquantity times the volume of the article). Off by default.",
+          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum volume (the\nquantity times the volume of the article). Off by default.",
           "default": false
         }
       }
@@ -8060,7 +8112,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -8081,13 +8133,13 @@
         },
         "fromItemContainerGuid": {
           "type": "string",
-          "description": "`null` when the event has no origin: a creation, an item that was loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
+          "description": "`null` when the event has no origin: a creation, an item that was loose, or an event recorded\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
           "format": "uuid",
           "x-nullable": true
         },
         "toItemContainerGuid": {
           "type": "string",
-          "description": "`null` when the event has no destination: a deletion, an item that is loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
+          "description": "`null` when the event has no destination: a deletion, an item that is loose, or an event recorded\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
           "format": "uuid",
           "x-nullable": true
         },
@@ -8143,14 +8195,14 @@
     },
     "ArticleTrackingMode": {
       "type": "integer",
-      "description": "How the stock of an Article is tracked; chosen per article and fixed for its\r\nlifetime."
+      "description": "How the stock of an Article is tracked; chosen per article and fixed for its\nlifetime."
     },
     "ArticleType": {
       "type": "integer"
     },
     "ArticleUpdateDto": {
       "type": "object",
-      "description": "`null` leaves a value unchanged. The `Remove*` flags clear the value and take\r\n        precedence over the matching new value.",
+      "description": "`null` leaves a value unchanged. The `Remove*` flags clear the value and take\n        precedence over the matching new value.",
       "properties": {
         "name": {
           "type": "string",
@@ -8277,7 +8329,7 @@
     },
     "AuditLogType": {
       "type": "integer",
-      "description": "The command an audit log records, one member per audited command. The member is named after the command\r\nwithout its Command suffix."
+      "description": "The command an audit log records, one member per audited command. The member is named after the command\nwithout its Command suffix."
     },
     "AuditSourceType": {
       "type": "integer"
@@ -8400,6 +8452,51 @@
         }
       }
     },
+    "InboxDiscoveryDto": {
+      "type": "object",
+      "required": [
+        "exchange",
+        "queue",
+        "messageTypes"
+      ],
+      "properties": {
+        "exchange": {
+          "type": "string"
+        },
+        "queue": {
+          "type": "string"
+        },
+        "messageTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "IntegrationEventsDiscoveryDto": {
+      "type": "object",
+      "required": [
+        "exchange",
+        "schemaVersion",
+        "entityTypes"
+      ],
+      "properties": {
+        "exchange": {
+          "type": "string"
+        },
+        "schemaVersion": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "entityTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ItemContainerInventoryDto": {
       "type": "object",
       "required": [
@@ -8412,7 +8509,7 @@
           "format": "uuid"
         },
         "totalCount": {
-          "description": "Whole number for entity-tracked articles; for event-tracked articles the net of movement\r\nevents (received minus dispatched), which may be fractional.",
+          "description": "Whole number for entity-tracked articles; for event-tracked articles the net of movement\nevents (received minus dispatched), which may be fractional.",
           "format": "double",
           "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
         }
@@ -8467,11 +8564,11 @@
         },
         "containsItemsWithoutMass": {
           "type": "boolean",
-          "description": "Whether something inside the container, at any depth, has no known mass. It counts as zero in\r\nMass, so the used mass is then a lower bound."
+          "description": "Whether something inside the container, at any depth, has no known mass. It counts as zero in\nMass, so the used mass is then a lower bound."
         },
         "containsItemsWithoutVolume": {
           "type": "boolean",
-          "description": "Whether something directly inside the container has no volume (its article lacks a dimension). It\r\ncounts as zero in Volume, so the used volume is then a lower bound."
+          "description": "Whether something directly inside the container has no volume (its article lacks a dimension). It\ncounts as zero in Volume, so the used volume is then a lower bound."
         },
         "calculatedAt": {
           "type": "string",
@@ -8531,23 +8628,23 @@
         },
         "enforceMaxMass": {
           "type": "boolean",
-          "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\r\nrequest succeeds even when the container ends up over its maximum.",
+          "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\nrequest succeeds even when the container ends up over its maximum.",
           "default": false
         },
         "enforceMaxVolume": {
           "type": "boolean",
-          "description": "Reject the request when the destination container would exceed its maximum volume, the sum of the volumes of what\r\nis directly inside it. Off by default.",
+          "description": "Reject the request when the destination container would exceed its maximum volume, the sum of the volumes of what\nis directly inside it. Off by default.",
           "default": false
         },
         "producedAt": {
           "type": "string",
-          "description": "When the unit was produced, if it is known; the shelf life of its article counts from it. It is not the time the item\r\nis created in the system, and it cannot be changed afterwards. Without it the item does not expire. It cannot be in\r\nthe future.",
+          "description": "When the unit was produced, if it is known; the shelf life of its article counts from it. It is not the time the item\nis created in the system, and it cannot be changed afterwards. Without it the item does not expire. It cannot be in\nthe future.",
           "format": "date-time",
           "x-nullable": true
         },
         "producedNow": {
           "type": "boolean",
-          "description": "Says the unit was produced when the item is created: the production date is the instant of the creation, taken from\r\nthe server clock, the same as the time of the creation event. Off by default. It cannot be combined with\r\nProducedAt, which gives another date.",
+          "description": "Says the unit was produced when the item is created: the production date is the instant of the creation, taken from\nthe server clock, the same as the time of the creation event. Off by default. It cannot be combined with\nProducedAt, which gives another date.",
           "default": false
         }
       }
@@ -8590,7 +8687,7 @@
         },
         "lostFromContainerGuid": {
           "type": "string",
-          "description": "The container a lost item was in, where finding it puts it back. `null` when the item is not lost or\r\nwas loose. The container may have been deleted since.",
+          "description": "The container a lost item was in, where finding it puts it back. `null` when the item is not lost or\nwas loose. The container may have been deleted since.",
           "format": "uuid",
           "x-nullable": true
         },
@@ -8602,7 +8699,7 @@
         },
         "expiresAt": {
           "type": "string",
-          "description": "ProducedAt plus the shelf life of the article. `null` when the item does not expire:\r\n        it has no production date or its article has no shelf life.",
+          "description": "ProducedAt plus the shelf life of the article. `null` when the item does not expire:\n        it has no production date or its article has no shelf life.",
           "format": "date-time",
           "x-nullable": true
         }
@@ -8635,7 +8732,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. Capacity and expiry events are recorded by the maintenance service, so it is the\r\nsystem actor; the other events are caused by the actor that changed the item.\r\nThe guid is not a link: it may name an actor that no longer exists.",
+          "description": "The actor that caused the event. Capacity and expiry events are recorded by the maintenance service, so it is the\nsystem actor; the other events are caused by the actor that changed the item.\nThe guid is not a link: it may name an actor that no longer exists.",
           "format": "uuid"
         },
         "eventType": {
@@ -8647,13 +8744,13 @@
         },
         "fromItemContainerGuid": {
           "type": "string",
-          "description": "The container the item left, for a moved or lost event. `null` when it was loose, and for the other\r\ntypes. Not a link: the container may be deleted.",
+          "description": "The container the item left, for a moved or lost event. `null` when it was loose, and for the other\ntypes. Not a link: the container may be deleted.",
           "format": "uuid",
           "x-nullable": true
         },
         "toItemContainerGuid": {
           "type": "string",
-          "description": "The container the item entered, for a created, moved or found event. `null` when it is loose, and for\r\nthe other types. Not a link: the container may be deleted.",
+          "description": "The container the item entered, for a created, moved or found event. `null` when it is loose, and for\nthe other types. Not a link: the container may be deleted.",
           "format": "uuid",
           "x-nullable": true
         },
@@ -8716,12 +8813,12 @@
         },
         "enforceMaxMass": {
           "type": "boolean",
-          "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\r\nrequest succeeds even when the container ends up over its maximum.",
+          "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\nrequest succeeds even when the container ends up over its maximum.",
           "default": false
         },
         "enforceMaxVolume": {
           "type": "boolean",
-          "description": "Reject the request when the destination container would exceed its maximum volume. A moved container takes its own\r\nvolume only. Off by default.",
+          "description": "Reject the request when the destination container would exceed its maximum volume. A moved container takes its own\nvolume only. Off by default.",
           "default": false
         }
       }
@@ -8734,22 +8831,22 @@
       "properties": {
         "isLost": {
           "type": "boolean",
-          "description": "`true` to mark the item lost, `false` to mark it found. Asking for the state the item\r\n        already has does nothing."
+          "description": "`true` to mark the item lost, `false` to mark it found. Asking for the state the item\n        already has does nothing."
         },
         "parentItemContainerGuid": {
           "type": "string",
-          "description": "Only when marking found: the container to put the item in. Without it the item goes back to the container it was lost\r\nfrom, or stays loose when that container is gone or is itself lost.",
+          "description": "Only when marking found: the container to put the item in. Without it the item goes back to the container it was lost\nfrom, or stays loose when that container is gone or is itself lost.",
           "format": "uuid",
           "x-nullable": true
         },
         "enforceMaxMass": {
           "type": "boolean",
-          "description": "Only when marking found into a container: reject the request when the container would exceed its maximum mass. Off by\r\ndefault.",
+          "description": "Only when marking found into a container: reject the request when the container would exceed its maximum mass. Off by\ndefault.",
           "default": false
         },
         "enforceMaxVolume": {
           "type": "boolean",
-          "description": "Only when marking found into a container: reject the request when the container would exceed its maximum volume. Off by\r\ndefault.",
+          "description": "Only when marking found into a container: reject the request when the container would exceed its maximum volume. Off by\ndefault.",
           "default": false
         }
       }
@@ -8804,7 +8901,7 @@
     },
     "Nameid": {
       "type": "string",
-      "description": "A case-insensitive identifier of 3 to 100 characters, stored in lower case. It may contain only\r\nletters, digits, '.', '_' and '-', must start and end with a letter or digit, and cannot\r\ncontain consecutive special characters.",
+      "description": "A case-insensitive identifier of 3 to 100 characters, stored in lower case. It may contain only\nletters, digits, '.', '_' and '-', must start and end with a letter or digit, and cannot\ncontain consecutive special characters.",
       "maxLength": 100,
       "minLength": 3,
       "pattern": "^[a-z0-9][a-z0-9._-]*[a-z0-9]$"
@@ -9625,7 +9722,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -9649,7 +9746,7 @@
     },
     "PartitionMembershipsChangeDto": {
       "type": "object",
-      "description": "Request body of the dedicated partition endpoints of articles and items, which belong to partitions\r\nbut have no partition access of their own. At least one partition must be given, and none may be in\r\nboth lists.",
+      "description": "Request body of the dedicated partition endpoints of articles and items, which belong to partitions\nbut have no partition access of their own. At least one partition must be given, and none may be in\nboth lists.",
       "properties": {
         "partitionsToAdd": {
           "type": "array",
@@ -9671,7 +9768,7 @@
     },
     "PartitionsChangeDto": {
       "type": "object",
-      "description": "Request body of the dedicated partition endpoints. Membership is the partitions the target\r\nbelongs to; access is the partitions it may reach. At least one list must be given, and no\r\npartition may be in both the add and the remove list of the same kind.",
+      "description": "Request body of the dedicated partition endpoints. Membership is the partitions the target\nbelongs to; access is the partitions it may reach. At least one list must be given, and no\npartition may be in both the add and the remove list of the same kind.",
       "properties": {
         "partitionsToAdd": {
           "type": "array",
@@ -9723,14 +9820,14 @@
     },
     "Password": {
       "type": "string",
-      "description": "A plaintext password: 9 to 512 characters, no spaces, with at least one letter, one digit and\r\none special (non-letter, non-digit) character.",
+      "description": "A plaintext password: 9 to 512 characters, no spaces, with at least one letter, one digit and\none special (non-letter, non-digit) character.",
       "format": "password",
       "maxLength": 512,
       "minLength": 9
     },
     "PasswordExpirationDto": {
       "type": "object",
-      "description": "How long a user's password stays valid by default. The period is not named after the password so\r\nthe audit log does not redact it.",
+      "description": "How long a user's password stays valid by default. The period is not named after the password so\nthe audit log does not redact it.",
       "required": [
         "expirationPeriod"
       ],
@@ -9754,7 +9851,7 @@
     },
     "PermissionsChangeDto": {
       "type": "object",
-      "description": "Request body of the dedicated permission endpoints: the permissions to grant and to revoke in\r\none request. At least one must be given, and no permission may appear in both.",
+      "description": "Request body of the dedicated permission endpoints: the permissions to grant and to revoke in\none request. At least one must be given, and no permission may appear in both.",
       "properties": {
         "permissionsToAdd": {
           "type": "array",
@@ -9805,9 +9902,46 @@
         }
       ]
     },
+    "ServerDiscoveryDto": {
+      "type": "object",
+      "required": [
+        "server",
+        "events",
+        "inbox"
+      ],
+      "properties": {
+        "server": {
+          "$ref": "#/definitions/ServerInfoDto"
+        },
+        "events": {
+          "$ref": "#/definitions/IntegrationEventsDiscoveryDto"
+        },
+        "inbox": {
+          "$ref": "#/definitions/InboxDiscoveryDto"
+        }
+      }
+    },
+    "ServerInfoDto": {
+      "type": "object",
+      "required": [
+        "version",
+        "apiVersions"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "apiVersions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "ServiceAccountCreatedDto": {
       "type": "object",
-      "description": "Result of creating a service account or rotating its secret. The plaintext\r\nstring ServiceAccountCreatedDto.ClientSecret is returned exactly once and cannot be retrieved again.",
+      "description": "Result of creating a service account or rotating its secret. The plaintext\nstring ServiceAccountCreatedDto.ClientSecret is returned exactly once and cannot be retrieved again.",
       "required": [
         "guid",
         "clientId",
@@ -9939,7 +10073,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -9987,7 +10121,7 @@
     },
     "ServiceTokenResultDto": {
       "type": "object",
-      "description": "Unlike a user login, no refresh token is returned: the service re-exchanges its client\r\ncredentials when the access token nears expiry.",
+      "description": "Unlike a user login, no refresh token is returned: the service re-exchanges its client\ncredentials when the access token nears expiry.",
       "required": [
         "accessToken",
         "expiresAt"
@@ -10049,13 +10183,13 @@
         },
         "value": {
           "type": "string",
-          "description": "How long to keep the data, between 1 and 36500 days. `null` turns the setting off, so the data is\r\nkept forever (or, for a scoped event retention, the general value applies again).",
+          "description": "How long to keep the data, between 1 and 36500 days. `null` turns the setting off, so the data is\nkept forever (or, for a scoped event retention, the general value applies again).",
           "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
           "x-nullable": true
         },
         "acknowledgeDataLoss": {
           "type": "boolean",
-          "description": "Must be `true` when data older than the new value exists, because the next retention run deletes it\r\n(stock events are compacted into opening balances, so their detail is lost but not the stock).",
+          "description": "Must be `true` when data older than the new value exists, because the next retention run deletes it\n(stock events are compacted into opening balances, so their detail is lost but not the stock).",
           "default": false
         }
       }
@@ -10092,7 +10226,7 @@
         },
         "receivingContainerGuid": {
           "type": "string",
-          "description": "A container accessible to the caller. It may be missing on a draft, but the order cannot be placed without one:\r\nevent-tracked stock always lives in a container.",
+          "description": "A container accessible to the caller. It may be missing on a draft, but the order cannot be placed without one:\nevent-tracked stock always lives in a container.",
           "format": "uuid",
           "x-nullable": true
         },
@@ -10248,12 +10382,12 @@
         },
         "enforceMaxMass": {
           "type": "boolean",
-          "description": "Reject the receipt when the receiving container would exceed its maximum mass with every line received. Off by\r\ndefault.",
+          "description": "Reject the receipt when the receiving container would exceed its maximum mass with every line received. Off by\ndefault.",
           "default": false
         },
         "enforceMaxVolume": {
           "type": "boolean",
-          "description": "Reject the receipt when the receiving container would exceed its maximum volume with every line received. Off by\r\ndefault.",
+          "description": "Reject the receipt when the receiving container would exceed its maximum volume with every line received. Off by\ndefault.",
           "default": false
         }
       }
@@ -10290,11 +10424,11 @@
     },
     "SupplyOrderStatus": {
       "type": "integer",
-      "description": "Lifecycle of a SupplyOrder: Draft, then Placed, then PartiallyReceived or Received,\r\nthen Closed. An order can be Cancelled until it is received or closed."
+      "description": "Lifecycle of a SupplyOrder: Draft, then Placed, then PartiallyReceived or Received,\nthen Closed. An order can be Cancelled until it is received or closed."
     },
     "Token": {
       "type": "string",
-      "description": "An opaque security token (such as an access or refresh token): 50 to 4096 characters with no\r\nwhitespace. The domain does not interpret its value.",
+      "description": "An opaque security token (such as an access or refresh token): 50 to 4096 characters with no\nwhitespace. The domain does not interpret its value.",
       "maxLength": 4096,
       "minLength": 50
     },
@@ -10499,7 +10633,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -10646,7 +10780,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -10670,7 +10804,7 @@
     },
     "UserGroupsChangeDto": {
       "type": "object",
-      "description": "Request body of the dedicated user-group membership endpoint. At least one group must be given,\r\nand none may be in both lists.",
+      "description": "Request body of the dedicated user-group membership endpoint. At least one group must be given,\nand none may be in both lists.",
       "properties": {
         "userGroupsToAdd": {
           "type": "array",
@@ -10802,6 +10936,9 @@
     },
     {
       "name": "SupplyOrders"
+    },
+    {
+      "name": "Discovery"
     }
   ]
 }

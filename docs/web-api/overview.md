@@ -157,6 +157,18 @@ recorded event, since an event has no address of its own.
 | `Cache-Control` | Every response | `no-store`: responses are not cached unless an endpoint says otherwise. |
 | `X-Content-Type-Options` | Every response | `nosniff`. |
 
+## Discovery
+
+Two endpoints describe the server:
+
+- `GET /.well-known/fargo` needs no token and is not versioned. It gives the
+  API address and, when the deployment has one, the real-time service address
+  and status.
+- `GET /v1/discovery` needs a token. It gives the server version and the
+  messaging names for integrators.
+
+See [Discovery](../server/operations.md#discovery).
+
 ## Idempotency
 
 A few endpoints that create stock accept an `Idempotency-Key` header, so a

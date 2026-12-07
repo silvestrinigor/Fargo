@@ -65,6 +65,10 @@ Access is kept current in three ways:
 
 ## Connecting
 
+- **Finding the service:** a client given only the API address reads
+  `GET /.well-known/fargo`, which lists the real-time `url` and `hubPath`. See
+  [Discovery](operations.md#discovery) for how the API knows the address and
+  checks that the service is up.
 - **Hub:** `/hubs/fargo` on the real-time service (the `fargo-realtime`
   resource in Aspire).
 - **Authentication:** a Fargo access token, from a user or a service account.
