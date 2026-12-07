@@ -5,6 +5,7 @@ using Fargo.Application.Dtos;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Items;
 
@@ -14,7 +15,9 @@ public sealed class ItemSetPartitionsCommandHandler(
     ActorResolver actorService,
     IItemRepository itemRepository,
     IPartitionRepository partitionRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IItemEventRepository itemEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<ItemSetPartitionsCommand>
 {
     public async Task HandleAsync(
@@ -39,5 +42,7 @@ public sealed class ItemSetPartitionsCommandHandler(
             item.AddPartition,
             item.RemovePartition,
             cancellationToken);
+
+        itemEventRepository.Add(ItemEvent.NewPartitionsChangedEvent(item, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

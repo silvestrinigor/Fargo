@@ -154,13 +154,13 @@ public class ArticleItemEvent : Event
     /// </summary>
     /// <remarks>
     /// Event-tracked stock is always inside a container, so both containers are required. Use
-    /// <see cref="NewDeletionEvent"/> to take stock out of a container for good.
+    /// <see cref="NewRemovedEvent"/> to take stock out of a container for good.
     /// </remarks>
     /// <exception cref="FargoCoreException">
     /// The article is not event-tracked, the quantity is not strictly positive, origin and destination are the same
     /// container, or a container is not a container-type article.
     /// </exception>
-    public static ArticleItemEvent NewMovimentEvent(
+    public static ArticleItemEvent NewMovedEvent(
         Article article,
         Item fromContainer,
         Item toContainer,
@@ -182,7 +182,7 @@ public class ArticleItemEvent : Event
 
         return new ArticleItemEvent(
             article,
-            ArticleItemEventType.Moviment,
+            ArticleItemEventType.Moved,
             quantity,
             fromContainer,
             toContainer,
@@ -197,7 +197,7 @@ public class ArticleItemEvent : Event
     /// The article is not event-tracked or is inactive, the quantity is not strictly positive, or the container is not
     /// a container-type article.
     /// </exception>
-    public static ArticleItemEvent NewCreationEvent(
+    public static ArticleItemEvent NewAddedEvent(
         Article article,
         Item container,
         Scalar quantity,
@@ -212,7 +212,7 @@ public class ArticleItemEvent : Event
 
         return new(
             article,
-            ArticleItemEventType.Creation,
+            ArticleItemEventType.Added,
             quantity,
             fromContainer: null,
             toContainer: container,
@@ -228,7 +228,7 @@ public class ArticleItemEvent : Event
     /// The article is not event-tracked, the quantity is not strictly positive, or the container is not
     /// a container-type article.
     /// </exception>
-    public static ArticleItemEvent NewDeletionEvent(
+    public static ArticleItemEvent NewRemovedEvent(
         Article article,
         Item container,
         Scalar quantity,
@@ -239,7 +239,7 @@ public class ArticleItemEvent : Event
 
         return new(
             article,
-            ArticleItemEventType.Deletion,
+            ArticleItemEventType.Removed,
             quantity,
             fromContainer: container,
             toContainer: null,
@@ -317,7 +317,7 @@ public class ArticleItemEvent : Event
         return new ArticleItemEvent(
             item.Guid,
             item.ArticleGuid,
-            ArticleItemEventType.Creation,
+            ArticleItemEventType.Added,
             Scalar.FromAmount(1),
             fromContainerGuid: null,
             toContainerGuid: item.ParentItemContainerGuid,
@@ -340,34 +340,12 @@ public class ArticleItemEvent : Event
         return new ArticleItemEvent(
             item.Guid,
             item.ArticleGuid,
-            ArticleItemEventType.Moviment,
+            ArticleItemEventType.Moved,
             Scalar.FromAmount(1),
             fromContainerGuid,
             toContainerGuid: item.ParentItemContainerGuid,
             occurredAt,
             actorGuid);
-    }
-
-    /// <summary>
-    /// Records that <paramref name="item"/> reached the end of its shelf life. It has no origin and no destination: the item
-    /// stays where it is.
-    /// </summary>
-    /// <remarks>
-    /// Caused by the system actor, because the maintenance service finds the expired items.
-    /// </remarks>
-    public static ArticleItemEvent NewItemExpiredEvent(Item item, DateTimeOffset occurredAt)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-
-        return new ArticleItemEvent(
-            item.Guid,
-            item.ArticleGuid,
-            ArticleItemEventType.Expired,
-            Scalar.FromAmount(1),
-            fromContainerGuid: null,
-            toContainerGuid: null,
-            occurredAt,
-            FargoCoreWellKnowGuids.SystemActorGuid);
     }
 
     /// <summary>
@@ -422,7 +400,7 @@ public class ArticleItemEvent : Event
         return new ArticleItemEvent(
             item.Guid,
             item.ArticleGuid,
-            ArticleItemEventType.Deletion,
+            ArticleItemEventType.Removed,
             Scalar.FromAmount(1),
             fromContainerGuid: item.ParentItemContainerGuid,
             toContainerGuid: null,
@@ -442,7 +420,7 @@ public class ArticleItemEvent : Event
         => new(
             itemGuid,
             articleGuid,
-            ArticleItemEventType.Deletion,
+            ArticleItemEventType.Removed,
             Scalar.FromAmount(1),
             fromContainerGuid: parentContainerGuid,
             toContainerGuid: null,

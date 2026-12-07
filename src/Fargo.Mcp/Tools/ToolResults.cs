@@ -147,10 +147,12 @@ public static class ToolResults
 
     public static ItemEventSummary ToSummary(this ItemEventDto dto) => new(
         dto.Guid,
-        dto.ContainerGuid,
+        dto.ItemGuid,
         dto.ActorGuid,
         dto.EventType,
         dto.OccurredAt,
+        dto.FromItemContainerGuid,
+        dto.ToItemContainerGuid,
         dto.PreviousBand,
         dto.NewBand,
         dto.UsedMass.ToSummary(),
@@ -322,14 +324,18 @@ public sealed record ItemContainerInventorySummary(
     Guid? ArticleGuid,
     double? TotalCount);
 
+/// <param name="FromItemContainerGuid">The container the item left, for a moved or lost event. Null when it was loose.</param>
+/// <param name="ToItemContainerGuid">The container the item entered, for a created, moved or found event. Null when it is loose.</param>
 /// <param name="PreviousBand">The capacity band before, see the metadata catalog 'capacity-bands'.</param>
 /// <param name="NewBand">The capacity band after.</param>
 public sealed record ItemEventSummary(
     Guid? Guid,
-    Guid? ContainerGuid,
+    Guid? ItemGuid,
     Guid? ActorGuid,
     int? EventType,
     DateTimeOffset? OccurredAt,
+    Guid? FromItemContainerGuid,
+    Guid? ToItemContainerGuid,
     int? PreviousBand,
     int? NewBand,
     MassSummary? UsedMass,

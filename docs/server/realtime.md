@@ -92,7 +92,7 @@ Access is kept current in three ways:
 | `created` | A `.created` event. |
 | `deleted` | A `.deleted` event. |
 | `edited` | Any other change: an edit, an activation, a move, a permission or partition change, and so on. |
-| `stock-changed` | An item event of an event-tracked article. The entity is the article: read its inventory again. |
+| `stock-changed` | An `article-item.*` event: the stock of the article changed. The entity is the article: read its inventory again. |
 
 ### .NET client (`Fargo.Client.Realtime`)
 

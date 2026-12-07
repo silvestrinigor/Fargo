@@ -8,19 +8,24 @@ namespace Fargo.Cli.Commands.Items;
 public sealed class ListItemEventsCommand : Command
 {
     public ListItemEventsCommand(FargoApiClient client)
-        : base("container-events", """
-            List container events as a table.
+        : base("item-events", """
+            List item events as a table.
 
-            Container events are the history of what happened to container items. A
-            capacity event is recorded when the mass inside a container, nested
-            containers included, moves it into another capacity band against its
-            maximum mass: none (below 50%), half (50%), high (80%), critical (90%),
-            reached (100%) or exceeded (above 100%). A container without a maximum
-            mass records none. The events belong to their container item and are
-            deleted with it, so there is no deletion event.
-            Results can be filtered by container, event type, actor, and time period.
-            Requires the "read item events" permission; only events of container
-            items you can access are returned.
+            Item events are the history of what happened to an entity-tracked item.
+            Created, moved, lost and found events record the item entering or leaving a
+            container, and are recorded with the matching event of the article (see
+            'fargo item event list'). An expired event is recorded when the shelf life
+            of the item ends. A capacity
+            event is recorded when the mass inside a container, nested containers
+            included, moves it into another capacity band against its maximum mass:
+            none (below 50%), half (50%), high (80%), critical (90%), reached (100%)
+            or exceeded (above 100%). A container without a maximum mass records none.
+            A partitions changed event is recorded when the partitions of an item
+            change. The events belong to their item and are deleted with it, so
+            there is no deletion event.
+            Results can be filtered by item, event type, actor, and time period.
+            Requires the "read item events" permission; only events of items you
+            can access are returned.
 
             By default the list is paged interactively: a page of entries is shown
             and you can press 'n' for the next page, 'p' for the previous page, or
@@ -28,15 +33,15 @@ public sealed class ListItemEventsCommand : Command
             switches to a single, non-interactive fetch of exactly that page.
 
             Examples:
-              fargo item container-events
-              fargo item container-events --container 22222222-2222-2222-2222-222222222222
-              fargo item container-events --type 1 --from 2026-03-01T00:00:00Z
-              fargo item container-events --sort -occurredat --limit 20
+              fargo item item-events
+              fargo item item-events --item 22222222-2222-2222-2222-222222222222
+              fargo item item-events --type 1 --from 2026-03-01T00:00:00Z
+              fargo item item-events --sort -occurredat --limit 20
             """)
     {
-        var containerOption = new Option<Guid?>("--container")
+        var itemOption = new Option<Guid?>("--item")
         {
-            Description = "Only show events of this container item GUID."
+            Description = "Only show events of this item GUID."
         };
 
         var typeOption = new Option<int?>("--type")
@@ -71,10 +76,10 @@ public sealed class ListItemEventsCommand : Command
 
         var sortOption = new Option<string?>("--sort")
         {
-            Description = "Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, containerguid. Default: occurredat."
+            Description = "Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, itemguid. Default: occurredat."
         };
 
-        Add(containerOption);
+        Add(itemOption);
         Add(typeOption);
         Add(actorOption);
         Add(fromOption);
@@ -85,7 +90,7 @@ public sealed class ListItemEventsCommand : Command
 
         SetAction(async (parseResult, cancellationToken) =>
         {
-            var container = parseResult.GetValue(containerOption);
+            var item = parseResult.GetValue(itemOption);
             var type = parseResult.GetValue(typeOption);
             var actor = parseResult.GetValue(actorOption);
             var from = parseResult.GetValue(fromOption);
@@ -109,9 +114,9 @@ public sealed class ListItemEventsCommand : Command
                             request.QueryParameters.Sort = sort;
                         }
 
-                        if (container.HasValue)
+                        if (item.HasValue)
                         {
-                            request.QueryParameters.ContainerGuid = container.Value;
+                            request.QueryParameters.ItemGuid = item.Value;
                         }
 
                         if (type.HasValue)
@@ -157,14 +162,18 @@ public sealed class ListItemEventsCommand : Command
     {
         new TableWriter<ItemEventDto>()
             .Column("GUID", e => e.Guid?.ToString())
-            .Column("CONTAINER", e => e.ContainerGuid?.ToString())
+            .Column("ITEM", e => e.ItemGuid?.ToString())
             .Column("TYPE", e => EnumFormatting.Format<ItemEventType>(e.EventType))
-            .Column("FROM", e => EnumFormatting.Format<CapacityBand>(e.PreviousBand))
-            .Column("TO", e => EnumFormatting.Format<CapacityBand>(e.NewBand))
+            .Column("FROM", e => e.PreviousBand is not null
+                ? EnumFormatting.Format<CapacityBand>(e.PreviousBand)
+                : e.FromItemContainerGuid?.ToString())
+            .Column("TO", e => e.NewBand is not null
+                ? EnumFormatting.Format<CapacityBand>(e.NewBand)
+                : e.ToItemContainerGuid?.ToString())
             .Column("USED", e => ItemUsageCommand.FormatMass(e.UsedMass))
             .Column("MAX", e => ItemUsageCommand.FormatMass(e.MaxMass))
             .Column("OCCURRED AT", e => e.OccurredAt?.ToString("u"))
-            .EmptyMessage("No container events found.")
+            .EmptyMessage("No item events found.")
             .Write(items);
     }
 }

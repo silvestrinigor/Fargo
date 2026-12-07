@@ -1,3 +1,4 @@
+using Fargo.Core.Common;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Units;
 using UnitsNet;
@@ -5,39 +6,62 @@ using UnitsNet;
 namespace Fargo.Core.Events;
 
 /// <summary>
-/// Something that happened to a container item. Append-only history owned by the item: deleting it deletes its events,
-/// so there is no deletion event.
+/// Something that happened to an entity-tracked item: it was created, moved, lost, found or expired, its partitions
+/// changed, or its capacity band changed (container items only). Append-only history owned by the item: deleting it
+/// deletes its events, so there is no deletion event.
 /// </summary>
 /// <remarks>
-/// Seeing the events of a container needs access to the item.
+/// <para>
+/// Seeing the events of an item needs access to the item.
+/// </para>
+/// <para>
+/// Creating, moving, losing and finding an item also records an <see cref="ArticleItemEvent"/> in the stock of its
+/// article, in the same save. That one outlives the item and records its deletion.
+/// </para>
 /// </remarks>
 public class ItemEvent : Event
 {
-    public Guid ContainerGuid { get; private init; }
+    public Guid ItemGuid { get; private init; }
 
-    public Item Container { get; private init; }
+    public Item Item { get; private init; }
 
     public ItemEventType ItemEventType { get; private init; }
 
     /// <summary>
-    /// The band the container was reported in before.
+    /// The container the item left. <see langword="null"/> when it was loose, and for the types that record no movement.
+    /// Not a foreign key, so the event keeps naming a container after it is deleted.
     /// </summary>
-    public CapacityBand PreviousBand { get; private init; }
+    public Guid? FromItemContainerGuid { get; private init; }
 
     /// <summary>
-    /// The band the container is in now.
+    /// The container the item entered. <see langword="null"/> when it is loose, and for the types that record no
+    /// movement. Not a foreign key, so the event keeps naming a container after it is deleted.
     /// </summary>
-    public CapacityBand NewBand { get; private init; }
+    public Guid? ToItemContainerGuid { get; private init; }
+
+    /// <summary>
+    /// The band the container was reported in before. <see langword="null"/> unless the type is
+    /// <see cref="ItemEventType.CapacityChanged"/>.
+    /// </summary>
+    public CapacityBand? PreviousBand { get; private init; }
+
+    /// <summary>
+    /// The band the container is in now. <see langword="null"/> unless the type is
+    /// <see cref="ItemEventType.CapacityChanged"/>.
+    /// </summary>
+    public CapacityBand? NewBand { get; private init; }
 
     /// <summary>
     /// The mass inside the container, nested containers included, when the event was recorded.
+    /// <see langword="null"/> unless the type is <see cref="ItemEventType.CapacityChanged"/>.
     /// </summary>
-    public Mass UsedMass => MeasurementUnits.ToMass(usedMassValue, usedMassUnit)!.Value;
+    public Mass? UsedMass => MeasurementUnits.ToMass(usedMassValue, usedMassUnit);
 
     /// <summary>
     /// The maximum mass of the container when the event was recorded, in its own unit.
+    /// <see langword="null"/> unless the type is <see cref="ItemEventType.CapacityChanged"/>.
     /// </summary>
-    public Mass MaxMass => MeasurementUnits.ToMass(maxMassValue, maxMassUnit)!.Value;
+    public Mass? MaxMass => MeasurementUnits.ToMass(maxMassValue, maxMassUnit);
 
     // Stored as a value and a MassUnitType, like the maximum mass of a container article.
     private double? usedMassValue;
@@ -53,25 +77,31 @@ public class ItemEvent : Event
     private ItemEvent() { }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
 
+    private ItemEvent(Item item, ItemEventType type, DateTimeOffset occurredAt, Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        EventType = EventType.Container;
+
+        ItemGuid = item.Guid;
+        Item = item;
+
+        ItemEventType = type;
+
+        OccurredAt = occurredAt;
+        ActorGuid = actorGuid;
+    }
+
     private ItemEvent(
         Item container,
-        ItemEventType type,
         CapacityBand previousBand,
         CapacityBand newBand,
         Mass usedMass,
         Mass maxMass,
         DateTimeOffset occurredAt,
         Guid actorGuid)
+        : this(container, ItemEventType.CapacityChanged, occurredAt, actorGuid)
     {
-        ArgumentNullException.ThrowIfNull(container);
-
-        EventType = EventType.Container;
-
-        ContainerGuid = container.Guid;
-        Container = container;
-
-        ItemEventType = type;
-
         PreviousBand = previousBand;
         NewBand = newBand;
 
@@ -80,9 +110,6 @@ public class ItemEvent : Event
 
         maxMassUnit = MeasurementUnits.Of(maxMass.Unit).Type;
         maxMassValue = maxMass.Value;
-
-        OccurredAt = occurredAt;
-        ActorGuid = actorGuid;
     }
 
     /// <exception cref="ArgumentException">The bands are the same.</exception>
@@ -101,6 +128,68 @@ public class ItemEvent : Event
             throw new ArgumentException("A capacity event needs a band change.", nameof(newBand));
         }
 
-        return new(container, ItemEventType.CapacityChanged, previousBand, newBand, usedMass, maxMass, occurredAt, actorGuid);
+        return new(container, previousBand, newBand, usedMass, maxMass, occurredAt, actorGuid);
     }
+
+    public static ItemEvent NewPartitionsChangedEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.PartitionsChanged, occurredAt, actorGuid);
+
+    /// <summary>
+    /// Records the creation of <paramref name="item"/>, inside its parent container if it has one.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is placed in its first container.
+    /// </remarks>
+    public static ItemEvent NewCreatedEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Created, occurredAt, actorGuid)
+        {
+            ToItemContainerGuid = item.ParentItemContainerGuid,
+        };
+
+    /// <summary>
+    /// Records that <paramref name="item"/> moved from <paramref name="fromContainerGuid"/> to its current parent
+    /// container, or out of all containers.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is moved, with the parent it had before.
+    /// </remarks>
+    public static ItemEvent NewMovedEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Moved, occurredAt, actorGuid)
+        {
+            FromItemContainerGuid = fromContainerGuid,
+            ToItemContainerGuid = item.ParentItemContainerGuid,
+        };
+
+    /// <summary>
+    /// Records that <paramref name="item"/> was lost, leaving <paramref name="fromContainerGuid"/> if it was in one.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is marked lost, with the parent it had.
+    /// </remarks>
+    public static ItemEvent NewLostEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Lost, occurredAt, actorGuid)
+        {
+            FromItemContainerGuid = fromContainerGuid,
+        };
+
+    /// <summary>
+    /// Records that the lost <paramref name="item"/> was found, entering its parent container if it has one.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is marked found and placed.
+    /// </remarks>
+    public static ItemEvent NewFoundEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Found, occurredAt, actorGuid)
+        {
+            ToItemContainerGuid = item.ParentItemContainerGuid,
+        };
+
+    /// <summary>
+    /// Records that <paramref name="item"/> reached the end of its shelf life. The item stays where it is.
+    /// </summary>
+    /// <remarks>
+    /// Caused by the system actor, because the maintenance service finds the expired items.
+    /// </remarks>
+    public static ItemEvent NewExpiredEvent(Item item, DateTimeOffset occurredAt)
+        => new(item, ItemEventType.Expired, occurredAt, FargoCoreWellKnowGuids.SystemActorGuid);
 }

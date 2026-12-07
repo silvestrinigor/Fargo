@@ -47,9 +47,9 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
 
         // Creation of 100 in A, transfer of 40 to B, deletion of 10 from B.
         context.ArticleItemEvents.AddRange(
-            ArticleItemEvent.NewCreationEvent(sand, a, Qty(100), Start, Actor),
-            ArticleItemEvent.NewMovimentEvent(sand, a, b, Qty(40), Start.AddMinutes(1), Actor),
-            ArticleItemEvent.NewDeletionEvent(sand, b, Qty(10), Start.AddMinutes(2), Actor));
+            ArticleItemEvent.NewAddedEvent(sand, a, Qty(100), Start, Actor),
+            ArticleItemEvent.NewMovedEvent(sand, a, b, Qty(40), Start.AddMinutes(1), Actor),
+            ArticleItemEvent.NewRemovedEvent(sand, b, Qty(10), Start.AddMinutes(2), Actor));
 
         await context.SaveChangesAsync();
 

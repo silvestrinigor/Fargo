@@ -10,7 +10,7 @@ namespace Fargo.Application.Commands.Items;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Each item gets one <see cref="ArticleItemEventType.Expired"/> event, caused by the system actor, and is marked so it is
+/// Each item gets one <see cref="ItemEventType.Expired"/> item event, caused by the system actor, and is marked so it is
 /// reported once, whatever the number of runs or instances. The event is published as <c>item.expired</c>. An item that is
 /// lost, has no production date, or whose article has no shelf life does not expire.
 /// </para>
@@ -23,7 +23,7 @@ public sealed record ItemExpireBatchCommand(int BatchSize) : ICommand<int>, ITra
 
 public sealed class ItemExpireBatchCommandHandler(
     IItemRepository itemRepository,
-    IArticleItemEventRepository itemEventRepository,
+    IItemEventRepository itemEventRepository,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemExpireBatchCommand, int>
 {
@@ -41,7 +41,7 @@ public sealed class ItemExpireBatchCommandHandler(
             item.MarkExpiredNotified(now);
 
             // Dated at the instant the shelf life ended, not at the run that noticed it.
-            itemEventRepository.Add(ArticleItemEvent.NewItemExpiredEvent(item, item.ExpiresAt ?? now));
+            itemEventRepository.Add(ItemEvent.NewExpiredEvent(item, item.ExpiresAt ?? now));
         }
 
         return expired.Count;

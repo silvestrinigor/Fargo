@@ -17,6 +17,7 @@ public class ItemRemoveFromContainerCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
     private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
+    private readonly IItemEventRepository itemHistoryRepository = Substitute.For<IItemEventRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     private ItemRemoveFromContainerCommandHandler CreateHandler()
@@ -24,6 +25,7 @@ public class ItemRemoveFromContainerCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
+            itemHistoryRepository,
             currentActor,
             TimeProvider.System);
 
@@ -48,7 +50,7 @@ public class ItemRemoveFromContainerCommandHandlerTests
         Assert.Null(item.ParentItemContainerGuid);
         itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == item.Guid
-                 && e.ArticleItemEventType == ArticleItemEventType.Moviment
+                 && e.ArticleItemEventType == ArticleItemEventType.Moved
                  && e.FromItemContainerGuid == box.Guid
                  && e.ToItemContainerGuid == null));
     }

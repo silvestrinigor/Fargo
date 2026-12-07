@@ -136,18 +136,23 @@ Commands:
   
                                 Examples:
                                   fargo item usage 22222222-2222-2222-2222-222222222222
-  container-events              List container events as a table.
+  item-events                   List item events as a table.
   
-                                Container events are the history of what happened to container items. A
-                                capacity event is recorded when the mass inside a container, nested
-                                containers included, moves it into another capacity band against its
-                                maximum mass: none (below 50%), half (50%), high (80%), critical (90%),
-                                reached (100%) or exceeded (above 100%). A container without a maximum
-                                mass records none. The events belong to their container item and are
-                                deleted with it, so there is no deletion event.
-                                Results can be filtered by container, event type, actor, and time period.
-                                Requires the "read item events" permission; only events of container
-                                items you can access are returned.
+                                Item events are the history of what happened to an entity-tracked item.
+                                Created, moved, lost and found events record the item entering or leaving a
+                                container, and are recorded with the matching event of the article (see
+                                'fargo item event list'). An expired event is recorded when the shelf life
+                                of the item ends. A capacity
+                                event is recorded when the mass inside a container, nested containers
+                                included, moves it into another capacity band against its maximum mass:
+                                none (below 50%), half (50%), high (80%), critical (90%), reached (100%)
+                                or exceeded (above 100%). A container without a maximum mass records none.
+                                A partitions changed event is recorded when the partitions of an item
+                                change. The events belong to their item and are deleted with it, so
+                                there is no deletion event.
+                                Results can be filtered by item, event type, actor, and time period.
+                                Requires the "read item events" permission; only events of items you
+                                can access are returned.
   
                                 By default the list is paged interactively: a page of entries is shown
                                 and you can press 'n' for the next page, 'p' for the previous page, or
@@ -155,10 +160,10 @@ Commands:
                                 switches to a single, non-interactive fetch of exactly that page.
   
                                 Examples:
-                                  fargo item container-events
-                                  fargo item container-events --container 22222222-2222-2222-2222-222222222222
-                                  fargo item container-events --type 1 --from 2026-03-01T00:00:00Z
-                                  fargo item container-events --sort -occurredat --limit 20
+                                  fargo item item-events
+                                  fargo item item-events --item 22222222-2222-2222-2222-222222222222
+                                  fargo item item-events --type 1 --from 2026-03-01T00:00:00Z
+                                  fargo item item-events --sort -occurredat --limit 20
   event                         Record and query item events - stock changes for event-tracked articles. Events are append-only: the API never edits or deletes them; only event retention, when set, compacts old ones into opening balances.
 
 ```
@@ -493,22 +498,27 @@ Options:
 
 ```
 
-## `fargo item container-events`
+## `fargo item item-events`
 
 ```text
 Description:
-  List container events as a table.
+  List item events as a table.
   
-  Container events are the history of what happened to container items. A
-  capacity event is recorded when the mass inside a container, nested
-  containers included, moves it into another capacity band against its
-  maximum mass: none (below 50%), half (50%), high (80%), critical (90%),
-  reached (100%) or exceeded (above 100%). A container without a maximum
-  mass records none. The events belong to their container item and are
-  deleted with it, so there is no deletion event.
-  Results can be filtered by container, event type, actor, and time period.
-  Requires the "read item events" permission; only events of container
-  items you can access are returned.
+  Item events are the history of what happened to an entity-tracked item.
+  Created, moved, lost and found events record the item entering or leaving a
+  container, and are recorded with the matching event of the article (see
+  'fargo item event list'). An expired event is recorded when the shelf life
+  of the item ends. A capacity
+  event is recorded when the mass inside a container, nested containers
+  included, moves it into another capacity band against its maximum mass:
+  none (below 50%), half (50%), high (80%), critical (90%), reached (100%)
+  or exceeded (above 100%). A container without a maximum mass records none.
+  A partitions changed event is recorded when the partitions of an item
+  change. The events belong to their item and are deleted with it, so
+  there is no deletion event.
+  Results can be filtered by item, event type, actor, and time period.
+  Requires the "read item events" permission; only events of items you
+  can access are returned.
   
   By default the list is paged interactively: a page of entries is shown
   and you can press 'n' for the next page, 'p' for the previous page, or
@@ -516,28 +526,28 @@ Description:
   switches to a single, non-interactive fetch of exactly that page.
   
   Examples:
-    fargo item container-events
-    fargo item container-events --container 22222222-2222-2222-2222-222222222222
-    fargo item container-events --type 1 --from 2026-03-01T00:00:00Z
-    fargo item container-events --sort -occurredat --limit 20
+    fargo item item-events
+    fargo item item-events --item 22222222-2222-2222-2222-222222222222
+    fargo item item-events --type 1 --from 2026-03-01T00:00:00Z
+    fargo item item-events --sort -occurredat --limit 20
 
 Usage:
-  fargo item container-events [options]
+  fargo item item-events [options]
 
 Options:
-  --container <container>  Only show events of this container item GUID.
-  --type <type>            Only show events of this type id (see 'fargo metadata item-event-types').
-  --actor <actor>          Only show events caused by this actor GUID. Capacity events are caused by the system actor.
-  --from <from>            Only show events at or after this instant (ISO 8601 UTC).
-  --to <to>                Only show events at or before this instant (ISO 8601 UTC).
-  --page <page>            Page number to retrieve (starts at 1). Disables interactive paging.
-  --limit <limit>          Maximum number of events per page. Disables interactive paging.
-  --sort <sort>            Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, containerguid. Default: occurredat.
-  --username <username>    Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>    Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help           Show help and usage information
-  --server <server>        The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose            Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --item <item>          Only show events of this item GUID.
+  --type <type>          Only show events of this type id (see 'fargo metadata item-event-types').
+  --actor <actor>        Only show events caused by this actor GUID. Capacity events are caused by the system actor.
+  --from <from>          Only show events at or after this instant (ISO 8601 UTC).
+  --to <to>              Only show events at or before this instant (ISO 8601 UTC).
+  --page <page>          Page number to retrieve (starts at 1). Disables interactive paging.
+  --limit <limit>        Maximum number of events per page. Disables interactive paging.
+  --sort <sort>          Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, itemguid. Default: occurredat.
+  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help         Show help and usage information
+  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 

@@ -9,7 +9,7 @@ public sealed class CreateArticleItemEventCommand : Command
 {
     public CreateArticleItemEventCommand(FargoApiClient client)
         : base("create", """
-            Record a creation event: a quantity of an event-tracked article that
+            Record an added event: a quantity of an event-tracked article that
             entered stock inside a container.
 
             Event-tracked stock always lives in a container, so --container is
@@ -42,7 +42,7 @@ public sealed class CreateArticleItemEventCommand : Command
 
         var atOption = new Option<DateTimeOffset?>("--at")
         {
-            Description = "Instant (ISO 8601 UTC) at which the creation occurred. Defaults to now."
+            Description = "Instant (ISO 8601 UTC) at which the stock was added. Defaults to now."
         };
 
         Add(articleOption);
@@ -69,7 +69,7 @@ public sealed class CreateArticleItemEventCommand : Command
             var dto = new ArticleItemEventCreateDto
             {
                 ArticleGuid = article!.Value,
-                EventType = (int)ArticleItemEventType.Creation,
+                EventType = (int)ArticleItemEventType.Added,
                 Quantity = new Scalar { Double = quantity },
                 ItemContainerGuid = container,
                 OccurredAt = at,
@@ -80,7 +80,7 @@ public sealed class CreateArticleItemEventCommand : Command
             var guid = await client.V1.ArticleItemEvents.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);
 
             StatusWriter.Success(
-                "Item creation event recorded.",
+                "Added event recorded.",
                 ("Event", guid?.ToString()),
                 ("Article", article?.ToString()),
                 ("Quantity", quantity?.ToString()),

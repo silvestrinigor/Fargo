@@ -79,7 +79,7 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
         var events = await EventsOfAsync(context, item.Guid);
 
         Assert.Equal(
-            [ArticleItemEventType.Creation, ArticleItemEventType.Moviment, ArticleItemEventType.Deletion],
+            [ArticleItemEventType.Added, ArticleItemEventType.Moved, ArticleItemEventType.Removed],
             events.Select(e => e.ArticleItemEventType));
         Assert.Equal(first.Guid, events[0].ToItemContainerGuid);
         Assert.Equal(first.Guid, events[1].FromItemContainerGuid);
@@ -127,7 +127,7 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
         {
             var deletion = Assert.Single(await EventsOfAsync(context, deleted.Guid));
 
-            Assert.Equal(ArticleItemEventType.Deletion, deletion.ArticleItemEventType);
+            Assert.Equal(ArticleItemEventType.Removed, deletion.ArticleItemEventType);
             Assert.Null(deletion.ToItemContainerGuid);
         }
 
@@ -146,12 +146,12 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
         var item = Item.CreateItem(widget);
         item.PlaceInsideContainer(first);
         context.Items.AddRange(first, second, item);
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemCreatedEvent(item, Instant, Actor));
+        context.ItemEvents.Add(ItemEvent.NewCreatedEvent(item, Instant, Actor));
         await context.SaveChangesAsync();
 
         var previousParentGuid = item.ParentItemContainerGuid;
         item.PlaceInsideContainer(second);
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemMovedEvent(item, previousParentGuid, Instant, Actor));
+        context.ItemEvents.Add(ItemEvent.NewMovedEvent(item, previousParentGuid, Instant.AddMinutes(1), Actor));
         await context.SaveChangesAsync();
 
         var moviments = await new ItemRepository(context)
@@ -172,8 +172,8 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
         var silo = Item.CreateItem(Article.NewArticleContainer(new Name($"Silo {Guid.NewGuid()}")));
         context.Articles.AddRange(sand, gravel);
         context.Items.Add(silo);
-        var sandEvent = ArticleItemEvent.NewCreationEvent(sand, silo, UnitsNet.Scalar.FromAmount(10), Instant, Actor);
-        var gravelEvent = ArticleItemEvent.NewCreationEvent(gravel, silo, UnitsNet.Scalar.FromAmount(5), Instant, Actor);
+        var sandEvent = ArticleItemEvent.NewAddedEvent(sand, silo, UnitsNet.Scalar.FromAmount(10), Instant, Actor);
+        var gravelEvent = ArticleItemEvent.NewAddedEvent(gravel, silo, UnitsNet.Scalar.FromAmount(5), Instant, Actor);
         context.ArticleItemEvents.AddRange(sandEvent, gravelEvent);
         await context.SaveChangesAsync();
 
@@ -214,7 +214,7 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
         var silo = Item.CreateItem(Article.NewArticleContainer(new Name($"Silo {Guid.NewGuid()}")));
         context.Articles.Add(sand);
         context.Items.Add(silo);
-        var itemEvent = ArticleItemEvent.NewCreationEvent(sand, silo, UnitsNet.Scalar.FromAmount(1), Instant, Actor);
+        var itemEvent = ArticleItemEvent.NewAddedEvent(sand, silo, UnitsNet.Scalar.FromAmount(1), Instant, Actor);
         context.ArticleItemEvents.Add(itemEvent);
         await context.SaveChangesAsync();
 

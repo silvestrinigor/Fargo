@@ -892,7 +892,7 @@
           "ArticleItemEvents"
         ],
         "summary": "Gets item events",
-        "description": "Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleitemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadArticleItemEvents permission.",
+        "description": "Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleitemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. The types are Moved, Added, Removed, Lost, Found and OpeningBalance. Entity-tracked items get an event here too when they are created (Added), moved (Moved), lost, found or deleted (Removed), with their itemGuid; their own history, which is deleted with the item, is at /item-events. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadArticleItemEvents permission.",
         "operationId": "GetArticleItemEvents",
         "parameters": [
           {
@@ -979,7 +979,7 @@
           "ArticleItemEvents"
         ],
         "summary": "Records an item event of an article",
-        "description": "Records a new item event for the event-tracked article given by articleGuid in the body. The eventType selects the kind: a movement of a quantity between containers, or the creation or deletion of a quantity of stock in a container, or stock that was lost (it leaves the container, like a deletion) or found (it enters one, like a creation); the lost and found types need the MarkItemLost permission instead of CreateItem. The maintenance service records an expired event for each item whose shelf life ended; it moves nothing. Event-based stock is not unit-tracked, so a single creation or deletion can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
+        "description": "Records a new item event for the event-tracked article given by articleGuid in the body. The eventType selects the kind: Moved, a quantity moving between containers; Added or Removed, a quantity of stock entering or leaving a container; or stock that was Lost (it leaves the container, like a removal) or Found (it enters one, like an addition). The lost and found types need the MarkItemLost permission instead of CreateItem. Event-based stock is not unit-tracked, so a single addition or removal can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
         "operationId": "CreateArticleItemEvent",
         "parameters": [
           {
@@ -1475,8 +1475,8 @@
         "tags": [
           "ItemEvents"
         ],
-        "summary": "Gets container events",
-        "description": "Retrieves a paginated list of container events of every container item the caller can access, optionally filtered by container, event type, actor, and time period, oldest first by default, including the total number of matching entries. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band, so a container near a threshold does not report every time it crosses. A container without a maximum mass records no events. The event carries the previous and the new band, the used mass and the maximum mass. Use sort to order the list: occurredat, itemeventtype or containerguid, prefixed with - for descending. Container events belong to their container item and are deleted with it, so there is no deletion event. The maintenance service records them, so the actor is the system actor. Requires the ReadItemEvents permission.",
+        "summary": "Gets item events",
+        "description": "Retrieves a paginated list of item events of every item the caller can access, optionally filtered by item, event type, actor, and time period, oldest first by default, including the total number of matching entries. A created, moved, lost or found event records the item entering or leaving a container: fromItemContainerGuid is the container it left and toItemContainerGuid the one it entered, null when it was or is loose. Each of them is recorded together with the matching event of the article in /article-item-events. An expired event is recorded by the maintenance service when the shelf life of the item ends, dated at that instant, with the system actor and no containers. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band, so a container near a threshold does not report every time it crosses. A container without a maximum mass records no capacity events. A capacity event carries the previous and the new band, the used mass and the maximum mass; the maintenance service records it, so the actor is the system actor. A partitions changed event is recorded when the partitions of an item change, and carries no band or mass; its actor is the one that changed them. Use sort to order the list: occurredat, itemeventtype or itemguid, prefixed with - for descending. Item events belong to their item and are deleted with it, so there is no deletion event: the removed event of the article records it. Requires the ReadItemEvents permission.",
         "operationId": "GetItemEvents",
         "parameters": [
           {
@@ -1499,7 +1499,7 @@
             }
           },
           {
-            "name": "containerGuid",
+            "name": "itemGuid",
             "in": "query",
             "schema": {
               "type": "string",
@@ -5187,8 +5187,7 @@
         "type": "integer"
       },
       "CapacityBand": {
-        "type": "integer",
-        "description": "How full a container is, against its maximum mass."
+        "type": "integer"
       },
       "CatalogEntryDto": {
         "required": [
@@ -5559,10 +5558,12 @@
       "ItemEventDto": {
         "required": [
           "guid",
-          "containerGuid",
+          "itemGuid",
           "actorGuid",
           "eventType",
           "occurredAt",
+          "fromItemContainerGuid",
+          "toItemContainerGuid",
           "previousBand",
           "newBand",
           "usedMass",
@@ -5574,14 +5575,14 @@
             "type": "string",
             "format": "uuid"
           },
-          "containerGuid": {
+          "itemGuid": {
             "type": "string",
-            "description": "The container item the event is about.",
+            "description": "The item the event is about.",
             "format": "uuid"
           },
           "actorGuid": {
             "type": "string",
-            "description": "The actor that caused the event. Capacity events are recorded by the maintenance service, so it is the system actor.\r\nThe guid is not a link: it may name an actor that no longer exists.",
+            "description": "The actor that caused the event. Capacity and expiry events are recorded by the maintenance service, so it is the\r\nsystem actor; the other events are caused by the actor that changed the item.\r\nThe guid is not a link: it may name an actor that no longer exists.",
             "format": "uuid"
           },
           "eventType": {
@@ -5591,19 +5592,57 @@
             "type": "string",
             "format": "date-time"
           },
+          "fromItemContainerGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The container the item left, for a moved or lost event. `null` when it was loose, and for the other\r\ntypes. Not a link: the container may be deleted.",
+            "format": "uuid"
+          },
+          "toItemContainerGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The container the item entered, for a created, moved or found event. `null` when it is loose, and for\r\nthe other types. Not a link: the container may be deleted.",
+            "format": "uuid"
+          },
           "previousBand": {
-            "$ref": "#/components/schemas/CapacityBand"
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "`null` unless the type is ItemEventType.CapacityChanged."
           },
           "newBand": {
-            "$ref": "#/components/schemas/CapacityBand"
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "`null` unless the type is ItemEventType.CapacityChanged."
           },
           "usedMass": {
-            "description": "The mass inside the container, nested containers included, when the event was recorded. In the unit of\r\nMaxMass.",
-            "$ref": "#/components/schemas/Mass"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The mass inside the container, nested containers included, when the event was recorded. In the unit of\r\nMaxMass. `null` unless the type is ItemEventType.CapacityChanged.",
+                "$ref": "#/components/schemas/Mass"
+              }
+            ]
           },
           "maxMass": {
-            "description": "The maximum mass of the container when the event was recorded.",
-            "$ref": "#/components/schemas/Mass"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The maximum mass of the container when the event was recorded. `null` unless the type is\r\nItemEventType.CapacityChanged.",
+                "$ref": "#/components/schemas/Mass"
+              }
+            ]
           }
         }
       },

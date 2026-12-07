@@ -8,14 +8,14 @@ public interface IItemEventQueryRepository
 {
     /// <summary>
     /// Oldest first unless <paramref name="sort"/> says otherwise (allowed fields: occurredat, itemeventtype,
-    /// containerguid). Null <c>childOfAnyOfThesePartitions</c> applies no partition filter and an empty collection
-    /// matches nothing; the events of a container are visible through the partitions of the item.
+    /// itemguid). Null <c>childOfAnyOfThesePartitions</c> applies no partition filter and an empty collection
+    /// matches nothing; the events of an item are visible through the partitions of the item.
     /// <paramref name="periodStart"/> and <paramref name="periodEnd"/> are inclusive.
     /// </summary>
     Task<PagedResult<ItemEventDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
-        Guid? containerGuid = null,
+        Guid? itemGuid = null,
         ItemEventType? eventType = null,
         Guid? actorGuid = null,
         DateTimeOffset? periodStart = null,

@@ -16,15 +16,15 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
         {
             ["occurredat"] = e => e.OccurredAt,
             ["itemeventtype"] = e => e.ItemEventType,
-            ["containerguid"] = e => e.ContainerGuid,
+            ["itemguid"] = e => e.ItemGuid,
         };
 
-    public void Add(ItemEvent containerEvent) => context.ItemEvents.Add(containerEvent);
+    public void Add(ItemEvent itemEvent) => context.ItemEvents.Add(itemEvent);
 
     public async Task<PagedResult<ItemEventDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
-        Guid? containerGuid = null,
+        Guid? itemGuid = null,
         ItemEventType? eventType = null,
         Guid? actorGuid = null,
         DateTimeOffset? periodStart = null,
@@ -36,12 +36,12 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
             .AsNoTracking()
             .WherePartitionAccessible(
                 childOfAnyOfThesePartitions,
-                e => e.Container.Partitions,
+                e => e.Item.Partitions,
                 partition => partition.PartitionGuid);
 
-        if (containerGuid is not null)
+        if (itemGuid is not null)
         {
-            queryFiltered = queryFiltered.Where(e => e.ContainerGuid == containerGuid);
+            queryFiltered = queryFiltered.Where(e => e.ItemGuid == itemGuid);
         }
 
         if (eventType is not null)

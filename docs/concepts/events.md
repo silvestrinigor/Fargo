@@ -1,18 +1,18 @@
 # Events
 
 An **event** is a record of something that happened, kept as history. Fargo has
-events for the stock of event-tracked articles, and for articles, users, user groups,
-service accounts, partitions and containers themselves.
+events for the stock of articles, and for articles, items, users, user groups,
+service accounts and partitions themselves.
 
 | Events | Path | What they record | Permission |
 | --- | --- | --- | --- |
-| Item events | `/article-item-events` | Stock entering, moving between and leaving containers. See [Articles and Items](articles-and-items.md). | Read article item events |
+| Article item events | `/article-item-events` | Stock added to, moved between and removed from containers. See [Article item events](#article-item-events). | Read article item events |
 | Article events | `/article-events` | An article was created, edited, activated, deactivated, or had its partitions changed. | Read article events |
 | User events | `/user-events` | A user was created, edited, activated, deactivated, had its permissions, user groups or partitions changed, had its password reset, or had its password expiration changed. | Read user events |
 | User group events | `/user-group-events` | A user group was created, edited, activated, deactivated, or had its permissions, partitions or parent changed. | Read user group events |
 | Service account events | `/service-account-events` | A service account was created, edited, activated, deactivated, had its permissions or partitions changed, or had its secret rotated. | Read service account events |
 | Partition events | `/partition-events` | A partition was created, edited, or moved under another parent. | Read partition events |
-| Container events | `/item-events` | A container item moved into another capacity band. See [Container events](#container-events). | Read item events |
+| Item events | `/item-events` | An entity-tracked item was created, moved, lost, found or expired, had its partitions changed, or, for a container, moved into another capacity band. See [Item events](#item-events). | Read item events |
 
 ## Rules every event follows
 
@@ -75,13 +75,62 @@ others when you have access to a partition of the user, group or service account
 The types are available from the `user-event-types`, `user-group-event-types`,
 `service-account-event-types` and `partition-event-types` metadata catalogs.
 
-## Container events
+## Article item events
 
-A **container event** says that a container item is fuller or emptier than it
+An **article item event** is a change in the stock of an article. It belongs to the
+article, and is how the stock of an event-tracked article is counted.
+
+| Type | Recorded when |
+| --- | --- |
+| Added | A quantity enters stock in a container, or an entity-tracked item is created. |
+| Moved | A quantity moves from one container to another, or an entity-tracked item changes container. |
+| Removed | A quantity leaves stock from a container, or an entity-tracked item is deleted. |
+| Lost | Stock can't be found. It leaves its container like a removal, but can come back. |
+| Found | Lost stock is found and enters a container. |
+| OpeningBalance | [Retention](#retention) replaced older events with their net stock. |
+
+For an event-tracked article you record these yourself with a `POST` to
+`/article-item-events`. For an entity-tracked item Fargo records them, with the
+`itemGuid`, when the item is created, moved, lost, found or deleted. Because the
+events belong to the article, an item's `Removed` event stays after the item is
+gone. The types are available from the `article-item-event-types` metadata catalog.
+
+## Item events
+
+An **item event** is something that happened to an entity-tracked item itself. It
+belongs to the item and is deleted with it, so there is no deletion type; the
+`Removed` article item event records the deletion.
+
+| Type | Recorded when |
+| --- | --- |
+| Created | The item is created. `toItemContainerGuid` is its container, or `null` when loose. |
+| Moved | The item changes container. `fromItemContainerGuid` and `toItemContainerGuid` are `null` for loose. |
+| Lost | The item is marked lost, leaving `fromItemContainerGuid`. |
+| Found | The item is found, entering `toItemContainerGuid`. |
+| Expired | The shelf life of the item ends. See [Expired](#expired). |
+| PartitionsChanged | The partitions of the item change. See [Partitions changed](#partitions-changed). |
+| CapacityChanged | A container moves into another capacity band. See [Capacity changed](#capacity-changed). |
+
+Created, Moved, Lost and Found are recorded in the same save as the matching
+article item event, so an entity-tracked item has its change in both lists: the
+article's stock and the item's own history. `GET /v1/items/{guid}/moviments` reads
+the item's history. The types are available from the `item-event-types` metadata
+catalog.
+
+### Expired
+
+The maintenance service records an expired event for each item whose shelf life
+ended. It is dated at the instant the shelf life ended, has the system actor and no
+containers, and is recorded once per item. It changes no stock, so it has no article
+item event.
+
+### Capacity changed
+
+A capacity event says that a container item is fuller or emptier than it
 was. It is recorded when the mass inside a container, nested containers included,
 moves it into another **capacity band** against the maximum mass of its article.
-A container without a maximum mass records none. Only the mass is banded: the floor
-space of a container has no events.
+A container without a maximum mass records none. Only the mass is banded: the volume
+of a container has no events.
 
 | Band | Utilization |
 | --- | --- |
@@ -93,8 +142,7 @@ space of a container has no events.
 | Exceeded | Above 100%: capacity exceeded. |
 
 The event holds the previous and the new band, the mass inside the container and
-its maximum mass, in the unit of the maximum. The only type so far is
-`CapacityChanged`. The bands and types are available from the `capacity-bands`
+its maximum mass, in the unit of the maximum. The bands and types are available from the `capacity-bands`
 and `item-event-types` metadata catalogs.
 
 - **Only a change of band is recorded.** Adding stock inside a band records
@@ -113,23 +161,30 @@ and `item-event-types` metadata catalogs.
   in the background, so events appear a few seconds after the change that caused
   them. See [Container usage](articles-and-items.md#container-usage).
 
-A container event is visible to whoever can access a partition of the container
-item, and is deleted with it.
+### Partitions changed
+
+A partitions event is recorded when the partitions of any item change, container or not,
+with `PUT /v1/items/{guid}/partitions`. It holds no band, mass or container: those fields are `null`. The
+actor is the one that changed the partitions, and the event does not say which partitions
+were added or removed.
+
+An item event is visible to whoever can access a partition of the item, and is deleted
+with it.
 
 ## Retention
 
 Events are kept forever unless the `EventRetention` setting is set. It can have a
 general value and one value per kind of event (`item`, `article`, `user`,
 `user-group`, `service-account`, `partition`, `container`); the kind's own value
-wins. With a
+wins. `item` is the article item events and `container` is the item events. With a
 value, the maintenance service removes older events about once an hour.
 
 Most events are simply deleted. The stock of an event-tracked article is the sum
-of its item events, though, so deleting them would change the stock. Instead,
+of its article item events, though, so deleting them would change the stock. Instead,
 retention **compacts** them: for each container it replaces the events before the
 cutoff with one **opening balance** that holds their net quantity, so the stock
-stays exactly the same. For example, if an article had 10 created in container A,
-4 moved from A to B and 1 deleted from B, the compaction leaves an opening balance
+stays exactly the same. For example, if an article had 10 added in container A,
+4 moved from A to B and 1 removed from B, the compaction leaves an opening balance
 of 6 in A and one of 3 in B.
 
 What the opening balance tells you:
@@ -146,15 +201,15 @@ What is lost before the cutoff:
 - Stock at an earlier instant. The cutoff is the article's **stock history
   horizon**: asking for its inventory at an earlier instant returns
   `400 Bad Request` with the horizon in the message, and so does recording a
-  back-dated item event before it.
+  back-dated article item event before it.
 
-Events of entity-tracked items are history only (the item itself holds its
-location), so they are deleted like other events. Legacy events with no
+The article item events of entity-tracked items are history only (the item itself
+holds its location), so they are deleted like other events. Legacy events with no
 container, and the stock of deleted containers, do not count in today's stock,
 so they get no opening balance.
 
 Compaction is safe under concurrency. Each article is compacted in its own
-transaction that holds a lock on the article's stock. Recording an item event
+transaction that holds a lock on the article's stock. Recording an article item event
 takes the same lock in shared mode, so writers do not wait for each other but
 cannot slip a back-dated event behind a compaction. The opening balances are
 computed from exactly the rows that were deleted, in one statement. A setting that

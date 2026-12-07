@@ -232,7 +232,7 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_item_events_lost")]
-    [Description("Record a lost event: a quantity of an event-tracked article that cannot be found, leaving the container it was in (required). Like a deletion it leaves the stock of the container, and unlike a deletion it can come back with fargo_item_events_found. Requires the MarkItemLost permission. Returns the recorded event's GUID.")]
+    [Description("Record a lost event: a quantity of an event-tracked article that cannot be found, leaving the container it was in (required). Like a removal it leaves the stock of the container, and unlike a removal it can come back with fargo_item_events_found. Requires the MarkItemLost permission. Returns the recorded event's GUID.")]
     public static async Task<string> LostArticleItemEventAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -329,7 +329,7 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_item_events_move")]
-    [Description("Record a movement event: a quantity of an event-tracked article moved from one container to another. Event-tracked stock always lives in a container, so both containers are required; to take stock out of a container for good, record a deletion event. Events are append-only: they are never edited or deleted through the API. An event cannot be dated before the stock history horizon of the article (the cutoff of event retention). Returns the recorded event's GUID.")]
+    [Description("Record a movement event: a quantity of an event-tracked article moved from one container to another. Event-tracked stock always lives in a container, so both containers are required; to take stock out of a container for good, record a removed event. Events are append-only: they are never edited or deleted through the API. An event cannot be dated before the stock history horizon of the article (the cutoff of event retention). Returns the recorded event's GUID.")]
     public static async Task<string> MoveItemAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -348,7 +348,7 @@ public static class ItemTools
         var body = new ArticleItemEventCreateDto
         {
             ArticleGuid = articleGuid,
-            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleItemEventTypes.GetAsync, "Moviment", cancellationToken),
+            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleItemEventTypes.GetAsync, "Moved", cancellationToken),
             Quantity = new Scalar { Double = quantity },
             FromItemContainerGuid = fromItemContainerGuid,
             ToItemContainerGuid = toItemContainerGuid,
@@ -363,16 +363,16 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_item_events_create")]
-    [Description("Record a creation event: a quantity of an event-tracked article that entered stock inside a container (required). Event-based stock is not unit-tracked, so a single event can create many units at once. Events are append-only: they are never edited or deleted through the API. An event cannot be dated before the stock history horizon of the article (the cutoff of event retention). Returns the recorded event's GUID.")]
+    [Description("Record an added event: a quantity of an event-tracked article that entered stock inside a container (required). Event-based stock is not unit-tracked, so a single event can create many units at once. Events are append-only: they are never edited or deleted through the API. An event cannot be dated before the stock history horizon of the article (the cutoff of event retention). Returns the recorded event's GUID.")]
     public static async Task<string> CreateArticleItemEventAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The GUID of the event-tracked article.")] Guid articleGuid,
         [Description("The strictly positive quantity created.")] double quantity,
         [Description("The GUID of the container the quantity was created in.")] Guid itemContainerGuid,
-        [Description("Optional instant (ISO 8601 UTC) at which the creation occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
-        [Description("Reject the creation when the container would exceed its maximum mass (quantity times the article's mass). Off by default.")] bool enforceMaxMass = false,
-        [Description("Reject the creation when the container would exceed its maximum volume (quantity times the volume of the article, its three dimensions multiplied). Off by default.")] bool enforceMaxVolume = false,
+        [Description("Optional instant (ISO 8601 UTC) at which the stock was added. Defaults to now.")] DateTimeOffset? occurredAt = null,
+        [Description("Reject the addition when the container would exceed its maximum mass (quantity times the article's mass). Off by default.")] bool enforceMaxMass = false,
+        [Description("Reject the addition when the container would exceed its maximum volume (quantity times the volume of the article, its three dimensions multiplied). Off by default.")] bool enforceMaxVolume = false,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -381,7 +381,7 @@ public static class ItemTools
         var body = new ArticleItemEventCreateDto
         {
             ArticleGuid = articleGuid,
-            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleItemEventTypes.GetAsync, "Creation", cancellationToken),
+            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleItemEventTypes.GetAsync, "Added", cancellationToken),
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
             OccurredAt = occurredAt,
@@ -391,18 +391,18 @@ public static class ItemTools
 
         var guid = await client.V1.ArticleItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
 
-        return $"Creation event '{guid}' recorded for article '{articleGuid}'.";
+        return $"Added event '{guid}' recorded for article '{articleGuid}'.";
     }
 
     [McpServerTool(Name = "fargo_item_events_delete")]
-    [Description("Record a deletion event: a quantity of an event-tracked article that left stock from a container (required), so the stock is out of the system. Event-based stock is not unit-tracked, so you describe how much left and from where rather than an item GUID. This records that stock left; it does not delete an event, because events are append-only. Returns the recorded event's GUID.")]
+    [Description("Record a removed event: a quantity of an event-tracked article that left stock from a container (required), so the stock is out of the system. Event-based stock is not unit-tracked, so you describe how much left and from where rather than an item GUID. This records that stock left; it does not delete an event, because events are append-only. Returns the recorded event's GUID.")]
     public static async Task<string> DeleteArticleItemEventAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The GUID of the event-tracked article.")] Guid articleGuid,
         [Description("The strictly positive quantity deleted.")] double quantity,
         [Description("The GUID of the container the quantity was deleted from.")] Guid itemContainerGuid,
-        [Description("Optional instant (ISO 8601 UTC) at which the deletion occurred. Defaults to now.")] DateTimeOffset? occurredAt = null,
+        [Description("Optional instant (ISO 8601 UTC) at which the stock was removed. Defaults to now.")] DateTimeOffset? occurredAt = null,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -411,7 +411,7 @@ public static class ItemTools
         var body = new ArticleItemEventCreateDto
         {
             ArticleGuid = articleGuid,
-            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleItemEventTypes.GetAsync, "Deletion", cancellationToken),
+            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleItemEventTypes.GetAsync, "Removed", cancellationToken),
             Quantity = new Scalar { Double = quantity },
             ItemContainerGuid = itemContainerGuid,
             OccurredAt = occurredAt
@@ -419,7 +419,7 @@ public static class ItemTools
 
         var guid = await client.V1.ArticleItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
 
-        return $"Deletion event '{guid}' recorded for article '{articleGuid}'.";
+        return $"Removed event '{guid}' recorded for article '{articleGuid}'.";
     }
 
     [McpServerTool(Name = "fargo_item_events_list")]
@@ -528,28 +528,28 @@ public static class ItemTools
         return result?.ToSummary();
     }
 
-    [McpServerTool(Name = "fargo_container_events_list")]
-    [Description("List container events: the history of what happened to container items, optionally filtered by container, event type, actor, and time period. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass (none below 50%, half 50%, high 80%, critical 90%, reached 100%, exceeded above 100%). A container without a maximum mass records none. Each event carries the previous and the new band, the used mass and the maximum mass. The maintenance service records them, so the actor is the system actor. The events belong to their container item and are deleted with it, so there is no deletion event. Requires the ReadItemEvents permission; only events of container items accessible to the caller are returned.")]
+    [McpServerTool(Name = "fargo_item_events_list")]
+    [Description("List item events: the history of what happened to entity-tracked items, optionally filtered by item, event type, actor, and time period. A created, moved, lost or found event records the item entering or leaving a container (fromItemContainerGuid and toItemContainerGuid, null when loose), and is recorded together with the matching article item event. An expired event is recorded when the shelf life of the item ends, with the system actor. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass (none below 50%, half 50%, high 80%, critical 90%, reached 100%, exceeded above 100%). A container without a maximum mass records none. A capacity event carries the previous and the new band, the used mass and the maximum mass, and is recorded by the maintenance service, so its actor is the system actor. A partitions changed event is recorded when the partitions of an item change, and its actor is the one that changed them. The events belong to their item and are deleted with it, so there is no deletion event: the removed article item event records it. Requires the ReadItemEvents permission; only events of items accessible to the caller are returned.")]
     public static async Task<ListResult<ItemEventSummary>> ListItemEventsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
-        [Description("Only return events of this container item GUID.")] Guid? containerGuid = null,
+        [Description("Only return events of this item GUID.")] Guid? itemGuid = null,
         [Description("Only return events of this type id (see fargo_metadata_get, catalog 'item-event-types').")] int? eventType = null,
         [Description("Only return events caused by this actor GUID.")] Guid? actorGuid = null,
         [Description("Only return events that occurred at or after this instant (ISO 8601 UTC).")] DateTimeOffset? periodStart = null,
         [Description("Only return events that occurred at or before this instant (ISO 8601 UTC).")] DateTimeOffset? periodEnd = null,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
         [Description("Maximum number of events to return per page.")] int? limit = null,
-        [Description("Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, containerguid. Default: occurredat.")] string? sort = null,
+        [Description("Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, itemguid. Default: occurredat.")] string? sort = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
         var result = await client.V1.ItemEvents.GetAsync(request =>
         {
-            if (containerGuid.HasValue)
+            if (itemGuid.HasValue)
             {
-                request.QueryParameters.ContainerGuid = containerGuid.Value;
+                request.QueryParameters.ItemGuid = itemGuid.Value;
             }
 
             if (eventType.HasValue)

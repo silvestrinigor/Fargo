@@ -91,7 +91,7 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
         await using var context = postgres.CreateContext();
 
         return await context.ItemEvents.AsNoTracking()
-            .Where(e => e.ContainerGuid == container.Guid)
+            .Where(e => e.ItemGuid == container.Guid)
             .OrderBy(e => e.OccurredAt)
             .ToListAsync();
     }
@@ -130,7 +130,7 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
         var evt = Assert.Single(events);
         Assert.Equal(CapacityBand.Half, evt.PreviousBand);
         Assert.Equal(CapacityBand.Critical, evt.NewBand);
-        Assert.Equal(9, evt.UsedMass.Kilograms, 6);
+        Assert.Equal(9, evt.UsedMass!.Value.Kilograms, 6);
         Assert.Equal(Mass.FromKilograms(10), evt.MaxMass);
         Assert.Equal(FargoCoreWellKnowGuids.SystemActorGuid, evt.ActorGuid);
         Assert.Equal(EventType.Container, evt.EventType);

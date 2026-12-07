@@ -134,7 +134,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         Assert.Equal(InboxOutcome.Processed, result.Outcome);
 
         var itemEvent = Assert.Single(await StockEventsAsync());
-        Assert.Equal(ArticleItemEventType.Creation, itemEvent.ArticleItemEventType);
+        Assert.Equal(ArticleItemEventType.Added, itemEvent.ArticleItemEventType);
         Assert.Equal(boxGuid, itemEvent.ToItemContainerGuid);
         Assert.Equal(actorGuid, itemEvent.ActorGuid);
 
@@ -166,7 +166,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         Assert.Equal(InboxOutcome.Processed, moved.Outcome);
         Assert.Equal(InboxOutcome.Processed, deleted.Outcome);
         Assert.Equal(
-            new[] { ArticleItemEventType.Creation, ArticleItemEventType.Deletion, ArticleItemEventType.Moviment }.Order(),
+            new[] { ArticleItemEventType.Added, ArticleItemEventType.Removed, ArticleItemEventType.Moved }.Order(),
             (await StockEventsAsync()).Select(e => e.ArticleItemEventType).Order());
     }
 

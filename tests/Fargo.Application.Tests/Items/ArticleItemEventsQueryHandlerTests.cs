@@ -78,7 +78,7 @@ public class ArticleItemEventsQueryHandlerTests
         var query = new ArticleItemEventsQuery(
             pagination,
             ArticleGuid: articleGuid,
-            EventType: ArticleItemEventType.Moviment,
+            EventType: ArticleItemEventType.Moved,
             PeriodStart: periodStart,
             PeriodEnd: periodEnd);
 
@@ -90,7 +90,7 @@ public class ArticleItemEventsQueryHandlerTests
             pagination,
             Arg.Is<IReadOnlyCollection<Guid>?>(p => p != null && p.Contains(partition)),
             articleGuid,
-            ArticleItemEventType.Moviment,
+            ArticleItemEventType.Moved,
             Arg.Any<Guid?>(),
             periodStart,
             periodEnd,

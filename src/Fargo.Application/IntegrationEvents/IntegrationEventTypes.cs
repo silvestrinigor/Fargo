@@ -10,10 +10,17 @@ public static class IntegrationEntityTypes
     public const string Article = "article";
 
     /// <summary>
-    /// A stock event. For an entity-tracked item the entity is the item; for the stock of an event-tracked article,
-    /// which has no item, the message names the article as the entity.
+    /// An entity-tracked item, for the events of its own history: created, moved, lost, found, expired, partitions
+    /// changed, and deleted.
     /// </summary>
     public const string Item = "item";
+
+    /// <summary>
+    /// A stock event of an article: stock added, removed, moved, lost or found. The entity guid is the article. For an
+    /// entity-tracked item the data carries the item guid, and the same change is also published as an
+    /// <see cref="Item"/> event.
+    /// </summary>
+    public const string ArticleItem = "article-item";
 
     public const string User = "user";
 
@@ -35,8 +42,8 @@ public static class IntegrationEntityTypes
 /// </summary>
 /// <remarks>
 /// The change is the name of the stored event type (<c>ArticleEventType.PartitionsChanged</c> becomes
-/// <c>partitions-changed</c>), except for item events, whose names are <c>created</c>, <c>moved</c> and
-/// <c>deleted</c>. An entity that is deleted has no stored event, and gets <c>&lt;entity&gt;.deleted</c>.
+/// <c>partitions-changed</c>). An entity that is deleted has no stored event, and gets <c>&lt;entity&gt;.deleted</c>;
+/// for an item, the stock removal recorded with the deletion produces it.
 /// </remarks>
 public static class IntegrationEventTypes
 {

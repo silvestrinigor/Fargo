@@ -100,8 +100,8 @@ public class IntegrationEventHubNotifierTests
     [InlineData("item.created", "item", "item", "created")]
     [InlineData("item.moved", "item", "item", "edited")]
     [InlineData("item.deleted", "item", "item", "deleted")]
-    [InlineData("item.created", "article", "article", "stock-changed")]
-    [InlineData("item.deleted", "article", "article", "stock-changed")]
+    [InlineData("article-item.added", "article-item", "article", "stock-changed")]
+    [InlineData("article-item.removed", "article-item", "article", "stock-changed")]
     public void ToNotification_ShouldMapTheEntityAndTheChange(string eventType, string entityType, string expectedEntity, string expectedChange)
     {
         var notification = IntegrationEventNotifications.ToNotification(NewEvent(eventType, entityType, PartitionA));

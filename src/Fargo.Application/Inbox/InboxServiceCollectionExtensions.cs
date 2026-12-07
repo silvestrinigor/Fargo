@@ -21,9 +21,9 @@ public static class InboxServiceCollectionExtensions
             services.AddScoped<InboxMessageProcessor>();
 
             services
-            .AddInboxMessage(InboxMessageTypes.ArticleItemEventCreated, StockHandler(ArticleItemEventType.Creation))
-            .AddInboxMessage(InboxMessageTypes.ArticleItemEventMoved, StockHandler(ArticleItemEventType.Moviment))
-            .AddInboxMessage(InboxMessageTypes.ArticleItemEventDeleted, StockHandler(ArticleItemEventType.Deletion))
+            .AddInboxMessage(InboxMessageTypes.ArticleItemEventCreated, StockHandler(ArticleItemEventType.Added))
+            .AddInboxMessage(InboxMessageTypes.ArticleItemEventMoved, StockHandler(ArticleItemEventType.Moved))
+            .AddInboxMessage(InboxMessageTypes.ArticleItemEventDeleted, StockHandler(ArticleItemEventType.Removed))
             .AddInboxMessage(InboxMessageTypes.ArticleItemEventLost, StockHandler(ArticleItemEventType.Lost))
             .AddInboxMessage(InboxMessageTypes.ArticleItemEventFound, StockHandler(ArticleItemEventType.Found))
             .AddInboxMessage<InboxItemLostPayload>(

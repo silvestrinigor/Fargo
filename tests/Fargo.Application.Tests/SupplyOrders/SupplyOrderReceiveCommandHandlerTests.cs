@@ -23,6 +23,7 @@ public class SupplyOrderReceiveCommandHandlerTests
     private readonly ISupplyOrderRepository supplyOrderRepository = Substitute.For<ISupplyOrderRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
     private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
+    private readonly IItemEventRepository itemHistoryRepository = Substitute.For<IItemEventRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     private SupplyOrderReceiveCommandHandler CreateHandler()
@@ -32,6 +33,7 @@ public class SupplyOrderReceiveCommandHandlerTests
             supplyOrderRepository,
             itemRepository,
             itemEventRepository,
+            itemHistoryRepository,
             currentActor,
             TimeProvider.System);
 
@@ -61,7 +63,7 @@ public class SupplyOrderReceiveCommandHandlerTests
         await CreateHandler().HandleAsync(command);
 
         itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e!.ArticleGuid == article.Guid && e.ArticleItemEventType == ArticleItemEventType.Creation));
+            e!.ArticleGuid == article.Guid && e.ArticleItemEventType == ArticleItemEventType.Added));
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
     }
 

@@ -22,7 +22,7 @@ public class ItemEventTests
             shelf, CapacityBand.Half, CapacityBand.High, Mass.FromKilograms(8.5), Mass.FromKilograms(10), Instant,
             FargoCoreWellKnowGuids.SystemActorGuid);
 
-        Assert.Equal(shelf.Guid, evt.ContainerGuid);
+        Assert.Equal(shelf.Guid, evt.ItemGuid);
         Assert.Equal(EventType.Container, evt.EventType);
         Assert.Equal(ItemEventType.CapacityChanged, evt.ItemEventType);
         Assert.Equal(CapacityBand.Half, evt.PreviousBand);
@@ -30,6 +30,25 @@ public class ItemEventTests
         Assert.Equal(Mass.FromKilograms(8.5), evt.UsedMass);
         Assert.Equal(Mass.FromKilograms(10), evt.MaxMass);
         Assert.Equal(FargoCoreWellKnowGuids.SystemActorGuid, evt.ActorGuid);
+        Assert.Equal(Instant, evt.OccurredAt);
+    }
+
+    [Fact]
+    public void NewPartitionsChangedEvent_ShouldRecordTheItemAndTheActorWithoutBandsOrMasses()
+    {
+        var tool = Item.CreateItem(Article.NewArticle(new Name("Tool")));
+        var actor = Guid.NewGuid();
+
+        var evt = ItemEvent.NewPartitionsChangedEvent(tool, Instant, actor);
+
+        Assert.Equal(tool.Guid, evt.ItemGuid);
+        Assert.Equal(EventType.Container, evt.EventType);
+        Assert.Equal(ItemEventType.PartitionsChanged, evt.ItemEventType);
+        Assert.Null(evt.PreviousBand);
+        Assert.Null(evt.NewBand);
+        Assert.Null(evt.UsedMass);
+        Assert.Null(evt.MaxMass);
+        Assert.Equal(actor, evt.ActorGuid);
         Assert.Equal(Instant, evt.OccurredAt);
     }
 

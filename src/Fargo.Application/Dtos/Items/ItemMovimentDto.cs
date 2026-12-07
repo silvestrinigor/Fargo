@@ -9,8 +9,10 @@ public sealed record ItemMovimentDto(
 
 public static class ItemMovimentDtoMapping
 {
-    public static ItemMovimentDto ToMovimentDto(this ArticleItemEvent itemEvent)
+    public static ItemMovimentDto ToMovimentDto(this ItemEvent itemEvent)
     {
+        ArgumentNullException.ThrowIfNull(itemEvent);
+
         return new ItemMovimentDto(itemEvent.ToItemContainerGuid, itemEvent.OccurredAt);
     }
 }

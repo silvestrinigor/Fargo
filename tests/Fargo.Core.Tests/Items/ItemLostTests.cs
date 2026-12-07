@@ -197,13 +197,13 @@ public class ItemLostTests
         var lostBox = Box();
         lostBox.MarkLost();
 
-        Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewCreationEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who));
+        Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewAddedEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who));
         Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewFoundEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who));
-        Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewMovimentEvent(sand, healthy, lostBox, Scalar.FromAmount(1), Instant, Who));
+        Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewMovedEvent(sand, healthy, lostBox, Scalar.FromAmount(1), Instant, Who));
 
         // Stock can still leave it.
         ArticleItemEvent.NewLostEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who);
-        ArticleItemEvent.NewDeletionEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who);
-        ArticleItemEvent.NewMovimentEvent(sand, lostBox, healthy, Scalar.FromAmount(1), Instant, Who);
+        ArticleItemEvent.NewRemovedEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who);
+        ArticleItemEvent.NewMovedEvent(sand, lostBox, healthy, Scalar.FromAmount(1), Instant, Who);
     }
 }

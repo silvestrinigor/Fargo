@@ -19,7 +19,7 @@ create / delete / edit triple, plus a few targeted actions:
 | Partitions | read, create, delete, edit |
 | Audit logs | read |
 | Item events | read |
-| Article, user, user group, service account, partition and container events | read (one permission each) |
+| Article, user, user group, service account, partition and item events | read (one permission each) |
 | Settings | read, edit |
 
 Some actions are deliberately separated from the basic edit permission because

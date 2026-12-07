@@ -70,20 +70,20 @@ public sealed class ArticleItemEventCreateCommandHandler(
         // types) are enforced by the factories.
         var itemEvent = create.EventType switch
         {
-            ArticleItemEventType.Moviment => ArticleItemEvent.NewMovimentEvent(
+            ArticleItemEventType.Moved => ArticleItemEvent.NewMovedEvent(
                 article,
                 await ResolveRequiredContainerAsync(create.FromItemContainerGuid, "fromItemContainerGuid", create.EventType, actor, cancellationToken),
                 await ResolveRequiredContainerAsync(create.ToItemContainerGuid, "toItemContainerGuid", create.EventType, actor, cancellationToken),
                 create.Quantity,
                 occurredAt,
                 actor.Guid),
-            ArticleItemEventType.Creation => ArticleItemEvent.NewCreationEvent(
+            ArticleItemEventType.Added => ArticleItemEvent.NewAddedEvent(
                 article,
                 await ResolveRequiredContainerAsync(create.ItemContainerGuid, "itemContainerGuid", create.EventType, actor, cancellationToken),
                 create.Quantity,
                 occurredAt,
                 actor.Guid),
-            ArticleItemEventType.Deletion => ArticleItemEvent.NewDeletionEvent(
+            ArticleItemEventType.Removed => ArticleItemEvent.NewRemovedEvent(
                 article,
                 await ResolveRequiredContainerAsync(create.ItemContainerGuid, "itemContainerGuid", create.EventType, actor, cancellationToken),
                 create.Quantity,

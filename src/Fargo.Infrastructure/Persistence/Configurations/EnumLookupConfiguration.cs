@@ -58,8 +58,8 @@ internal static class EnumLookupConfiguration
         modelBuilder.Entity<ServiceAccountEvent>().HasEnumForeignKey(x => x.ServiceAccountEventType);
         modelBuilder.Entity<PartitionEvent>().HasEnumForeignKey(x => x.PartitionEventType);
         modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.ItemEventType);
-        modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.PreviousBand);
-        modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.NewBand);
+        modelBuilder.Entity<ItemEvent>().HasOptionalEnumForeignKey(x => x.PreviousBand);
+        modelBuilder.Entity<ItemEvent>().HasOptionalEnumForeignKey(x => x.NewBand);
         modelBuilder.Entity<ItemContainerMetrics>().HasEnumForeignKey(x => x.LastReportedBand);
         modelBuilder.Entity<Actor>().HasEnumForeignKey(x => x.ActorType);
         modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.AuditLogType);

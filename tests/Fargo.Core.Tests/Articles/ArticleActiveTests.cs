@@ -75,7 +75,7 @@ public class ArticleActiveTests
 
     [Fact]
     public void NewCreationEvent_WhenArticleInactive_ShouldThrow()
-        => Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewCreationEvent(
+        => Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewAddedEvent(
             Inactive(ArticleTrackingMode.Event),
             Item.CreateItem(Article.NewArticleContainer(new Name("Silo"))),
             Scalar.FromAmount(1),
@@ -88,8 +88,8 @@ public class ArticleActiveTests
         var article = Inactive(ArticleTrackingMode.Event);
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Silo")));
 
-        Assert.NotNull(ArticleItemEvent.NewMovimentEvent(article, container, Item.CreateItem(Article.NewArticleContainer(new Name("Other"))), Scalar.FromAmount(1), Instant, Actor));
-        Assert.NotNull(ArticleItemEvent.NewDeletionEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
+        Assert.NotNull(ArticleItemEvent.NewMovedEvent(article, container, Item.CreateItem(Article.NewArticleContainer(new Name("Other"))), Scalar.FromAmount(1), Instant, Actor));
+        Assert.NotNull(ArticleItemEvent.NewRemovedEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
     }
 
     [Fact]
