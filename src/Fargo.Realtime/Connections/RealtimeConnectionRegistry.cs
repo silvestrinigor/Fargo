@@ -28,6 +28,9 @@ public sealed class RealtimeConnectionRegistry
     public IReadOnlyList<RealtimeConnection> GetAll() => [.. connections.Values];
 
     public IReadOnlyList<string> GetConnectionIdsThatCanSee(IReadOnlyCollection<Guid> partitionGuids)
+        => [.. GetConnectionsThatCanSee(partitionGuids).Select(connection => connection.ConnectionId)];
+
+    public IReadOnlyList<RealtimeConnection> GetConnectionsThatCanSee(IReadOnlyCollection<Guid> partitionGuids)
     {
         ArgumentNullException.ThrowIfNull(partitionGuids);
 
@@ -36,8 +39,6 @@ public sealed class RealtimeConnectionRegistry
             return [];
         }
 
-        return [.. connections.Values
-            .Where(connection => connection.CanSee(partitionGuids))
-            .Select(connection => connection.ConnectionId)];
+        return [.. connections.Values.Where(connection => connection.CanSee(partitionGuids))];
     }
 }

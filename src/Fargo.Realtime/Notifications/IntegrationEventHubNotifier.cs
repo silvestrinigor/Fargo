@@ -11,9 +11,17 @@ namespace Fargo.Realtime.Notifications;
 /// whose actor can access at least one of the entity's partitions.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The partitions come from the event itself
 /// (<see cref="IntegrationEventMessage.PartitionGuids"/>), so routing needs no
 /// database read. An event with no partitions reaches nobody.
+/// </para>
+/// <para>
+/// What a connection learns beyond that the entity changed depends on its actor's permissions, see
+/// <see cref="NotificationDataPolicy"/>: the connections are split by whether they may read the name and the details,
+/// and each group gets the <c>Data</c> it may see. A connection that may see neither gets the notification without
+/// <c>Data</c>.
+/// </para>
 /// </remarks>
 public sealed class IntegrationEventHubNotifier(
     IHubContext<FargoHub, IFargoRealtimeClient> hubContext,
@@ -32,15 +40,33 @@ public sealed class IntegrationEventHubNotifier(
             return;
         }
 
-        var connectionIds = registry.GetConnectionIdsThatCanSee(message.PartitionGuids);
+        var connections = registry.GetConnectionsThatCanSee(message.PartitionGuids);
 
-        if (connectionIds.Count == 0)
+        if (connections.Count == 0)
         {
             return;
         }
 
-        await hubContext.Clients.Clients(connectionIds).EntityChanged(notification);
+        var namePermission = NotificationDataPolicy.NamePermission(message.EntityType);
+        var detailsPermission = NotificationDataPolicy.DetailsPermission(message.EntityType);
 
-        logger.NotificationSent(message.EventId, message.EventType, connectionIds.Count);
-    }
+        // Each connection reads its snapshot once, so a refresh in between cannot split its answers.
+        var groups = connections.GroupBy(connection =>
+        {
+            var permissions = connection.Access.Permissions;
+
+            return (
+                Name: namePermission is { } name && permissions.Contains(name),
+                Details: detailsPermission is { } details && permissions.Contains(details));
+        });
+
+        foreach (var group in groups)
+        {
+            var ids = group.Select(connection => connection.ConnectionId).ToList();
+            var data = NotificationDataPolicy.Filter(notification.Data, group.Key.Name, group.Key.Details);
+
+            await hubContext.Clients.Clients(ids).EntityChanged(notification with { Data = data });
+        }
+
+        logger.NotificationSent(message.EventId, message.EventType, connections.Count);    }
 }

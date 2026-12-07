@@ -100,7 +100,7 @@ Messages have schema version **4**, the same format for every entity:
   "entityType": "article",
   "entityGuid": "a3e9d1c2-0000-4000-8000-000000000002",
   "partitionGuids": ["10000000-0000-4000-8000-000000000001"],
-  "data": { "changedFields": ["name"] }
+  "data": { "name": "Screw M6", "changedFields": ["name"] }
 }
 ```
 

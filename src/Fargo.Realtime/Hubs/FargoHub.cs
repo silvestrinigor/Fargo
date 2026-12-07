@@ -19,7 +19,7 @@ namespace Fargo.Realtime.Hubs;
 /// query parameter, accepted only under <c>/hubs</c>.
 /// </para>
 /// <para>
-/// On connect the actor's partition access is resolved and kept with the connection; an actor that is
+/// On connect the actor's partition access and permissions are resolved and kept with the connection; an actor that is
 /// not found or is inactive is disconnected. <see cref="Services.RealtimeAccessRefreshService"/> refreshes
 /// the access periodically and disconnects actors that became inactive. The connection closes when the
 /// token expires.
@@ -56,7 +56,7 @@ public sealed class FargoHub(
             Context.ConnectionId,
             principal.Guid,
             principal.ActorType,
-            principal.PartitionAccessGuids,
+            RealtimeAccess.Of(principal),
             Context.Abort));
 
         logger.ConnectionOpened(Context.ConnectionId, principal.Guid, principal.ActorType);

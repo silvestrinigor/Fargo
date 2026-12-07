@@ -25,10 +25,17 @@ Commands:
          The service address is --realtime-server, else the one set with
          'fargo config set-realtime-server', else the one the server announces
          (see 'fargo server info').
-         Only changes to entities in partitions you can access are shown; today
-         these are article changes (created, edited, deleted). The line shows
-         what changed; read the entity with the matching get command for its
-         details.
+         Only changes to entities in partitions you can access are shown:
+         articles (including stock changes), items, users, user groups,
+         service accounts and partitions.
+         
+         Each change is shown as a block with what the real-time service sent:
+         when it happened, the event type (such as item.moved or
+         user.permissions-changed), the entity's name, the entity type, the
+         entity GUID, the kind of change, the GUID of the user or service
+         account that made it, and details such as the changed fields or the
+         containers of a move. The service sends the name and the details only
+         when your user may read them. Nothing is read from the API.
   
          Changes are written to standard output; connection messages go to
          standard error, so --json output can be piped. Changes made while the
@@ -54,10 +61,17 @@ Description:
   The service address is --realtime-server, else the one set with
   'fargo config set-realtime-server', else the one the server announces
   (see 'fargo server info').
-  Only changes to entities in partitions you can access are shown; today
-  these are article changes (created, edited, deleted). The line shows
-  what changed; read the entity with the matching get command for its
-  details.
+  Only changes to entities in partitions you can access are shown:
+  articles (including stock changes), items, users, user groups,
+  service accounts and partitions.
+  
+  Each change is shown as a block with what the real-time service sent:
+  when it happened, the event type (such as item.moved or
+  user.permissions-changed), the entity's name, the entity type, the
+  entity GUID, the kind of change, the GUID of the user or service
+  account that made it, and details such as the changed fields or the
+  containers of a move. The service sends the name and the details only
+  when your user may read them. Nothing is read from the API.
   
   Changes are written to standard output; connection messages go to
   standard error, so --json output can be piped. Changes made while the

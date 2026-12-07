@@ -2,6 +2,7 @@ using Fargo.Realtime.Contracts;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Concurrent;
+using System.Text.Json.Nodes;
 
 namespace Fargo.Client.Realtime.Tests;
 
@@ -18,6 +19,8 @@ public sealed class FargoRealtimeClientTests : IAsyncLifetime
             EntityChangedNotification.EntityTypes.Article,
             Guid.NewGuid(),
             EntityChangedNotification.ChangeTypes.Edited,
+            "article.edited",
+            Guid.NewGuid(),
             eventId ?? Guid.CreateVersion7(),
             new DateTimeOffset(2026, 11, 6, 14, 3, 22, TimeSpan.Zero));
 
@@ -36,6 +39,27 @@ public sealed class FargoRealtimeClientTests : IAsyncLifetime
         await Wait.UntilAsync(() => !received.IsEmpty, "the notification arrives");
         Assert.Equal(sent, Assert.Single(received));
         Assert.Equal(HubConnectionState.Connected, client.State);
+    }
+
+    [Fact]
+    public async Task EntityChanged_ShouldDeliverTheDataOfTheNotification()
+    {
+        var tokens = new CountingTokenSource();
+        await using var client = server.CreateClient(tokens);
+        var received = new ConcurrentQueue<EntityChangedNotification>();
+        client.EntityChanged += n => { received.Enqueue(n); return Task.CompletedTask; };
+
+        await client.StartAsync();
+        await server.Hub.Clients.All.EntityChanged(NewNotification() with
+        {
+            Data = new JsonObject { ["name"] = "Widget", ["changedFields"] = new JsonArray("name"), ["quantity"] = 5 },
+        });
+
+        await Wait.UntilAsync(() => !received.IsEmpty, "the notification arrives");
+        var data = Assert.Single(received).Data;
+        Assert.Equal("Widget", (string?)data!["name"]);
+        Assert.Equal("name", (string?)data["changedFields"]![0]);
+        Assert.Equal(5, (int?)data["quantity"]);
     }
 
     [Fact]

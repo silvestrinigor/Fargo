@@ -3,16 +3,16 @@ using Fargo.Core.Entities.Actors;
 namespace Fargo.Realtime.Connections;
 
 /// <summary>
-/// One open hub connection and the partition access of the actor behind it.
+/// One open hub connection and the access of the actor behind it.
 /// </summary>
 public sealed class RealtimeConnection(
     string connectionId,
     Guid actorGuid,
     ActorType actorType,
-    IReadOnlySet<Guid> partitionAccessGuids,
+    RealtimeAccess access,
     Action abort)
 {
-    private IReadOnlySet<Guid> partitionAccessGuids = partitionAccessGuids;
+    private RealtimeAccess access = access;
 
     public string ConnectionId { get; } = connectionId;
 
@@ -21,16 +21,18 @@ public sealed class RealtimeConnection(
     public ActorType ActorType { get; } = actorType;
 
     /// <summary>
-    /// The partitions the actor can access, as last resolved. Replaced as a whole by <see cref="UpdateAccess"/>,
-    /// so a reader always sees one consistent set.
+    /// The partitions and permissions of the actor, as last resolved. Replaced as a whole by <see cref="UpdateAccess"/>,
+    /// so a reader that keeps the reference sees one consistent snapshot.
     /// </summary>
-    public IReadOnlySet<Guid> PartitionAccessGuids => Volatile.Read(ref partitionAccessGuids);
+    public RealtimeAccess Access => Volatile.Read(ref access);
 
-    public void UpdateAccess(IReadOnlySet<Guid> accessGuids)
+    public IReadOnlySet<Guid> PartitionAccessGuids => Access.PartitionGuids;
+
+    public void UpdateAccess(RealtimeAccess newAccess)
     {
-        ArgumentNullException.ThrowIfNull(accessGuids);
+        ArgumentNullException.ThrowIfNull(newAccess);
 
-        Volatile.Write(ref partitionAccessGuids, accessGuids);
+        Volatile.Write(ref access, newAccess);
     }
 
     /// <summary>
@@ -47,11 +49,11 @@ public sealed class RealtimeConnection(
     {
         ArgumentNullException.ThrowIfNull(partitionGuids);
 
-        var access = PartitionAccessGuids;
+        var partitionAccess = PartitionAccessGuids;
 
         foreach (var partitionGuid in partitionGuids)
         {
-            if (access.Contains(partitionGuid))
+            if (partitionAccess.Contains(partitionGuid))
             {
                 return true;
             }

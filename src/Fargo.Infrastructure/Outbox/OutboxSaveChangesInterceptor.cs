@@ -3,9 +3,12 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
+using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Informations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using System.Text.Json.Nodes;
 
 namespace Fargo.Infrastructure.Outbox;
 
@@ -24,6 +27,11 @@ namespace Fargo.Infrastructure.Outbox;
 /// Each message carries the partitions the entity belonged to before or after the change: the links stored in the
 /// database before the save, plus every tracked link of the entity. Reading the stored links makes the result
 /// independent of whether the caller loaded the partitions.
+/// </para>
+/// <para>
+/// Each message also carries the name of its entity (<see cref="IntegrationEventMessage.NameKey"/>), as the entity is when
+/// it is saved: the new name after a rename, and the last one for a deletion. The change tracker supplies it; an entity
+/// that is not tracked (for example the article of an item event) is read from the database.
 /// </para>
 /// </remarks>
 /// <param name="currentActorGuid">
@@ -44,8 +52,14 @@ public sealed class OutboxSaveChangesInterceptor(
         if (eventData.Context is { } context && DetectEvents(context) is { Count: > 0 } detected)
         {
             var stored = StoredLinks(context, detected).ToList();
+            var names = TrackedNames(context, detected);
 
-            EnqueueEvents(context, detected, stored);
+            foreach (var row in NameQueries(context, detected, names).SelectMany(query => query.ToList()))
+            {
+                names.TryAdd((row.Kind, row.Guid), row.Text);
+            }
+
+            EnqueueEvents(context, detected, stored, names);
         }
 
         return result;
@@ -65,7 +79,17 @@ public sealed class OutboxSaveChangesInterceptor(
                 stored.AddRange(await query.ToListAsync(cancellationToken));
             }
 
-            EnqueueEvents(context, detected, stored);
+            var names = TrackedNames(context, detected);
+
+            foreach (var query in NameQueries(context, detected, names))
+            {
+                foreach (var row in await query.ToListAsync(cancellationToken))
+                {
+                    names.TryAdd((row.Kind, row.Guid), row.Text);
+                }
+            }
+
+            EnqueueEvents(context, detected, stored, names);
         }
 
         return result;
@@ -119,7 +143,11 @@ public sealed class OutboxSaveChangesInterceptor(
         }
     }
 
-    private void EnqueueEvents(DbContext context, IReadOnlyList<DetectedEvent> detected, IReadOnlyList<PartitionLink> storedLinks)
+    private void EnqueueEvents(
+        DbContext context,
+        IReadOnlyList<DetectedEvent> detected,
+        IReadOnlyList<PartitionLink> storedLinks,
+        IReadOnlyDictionary<(PartitionOwnerKind, Guid), string> names)
     {
         var partitions = CollectPartitions(context, detected, storedLinks);
 
@@ -161,12 +189,134 @@ public sealed class OutboxSaveChangesInterceptor(
                 item.EntityType,
                 item.EntityGuid,
                 [.. partitions[(item.OwnerKind, item.OwnerGuid)].Order()],
-                item.Data);
+                WithName(item.Data, names.GetValueOrDefault((item.OwnerKind, item.OwnerGuid))));
 
             context.Add(OutboxMessage.FromEvent(message));
         }
     }
 
+    private static JsonObject? WithName(JsonObject? data, string? name)
+    {
+        if (name is null)
+        {
+            return data;
+        }
+
+        var named = (JsonObject?)data?.DeepClone() ?? [];
+        named[IntegrationEventMessage.NameKey] = name;
+
+        return named;
+    }
+
+    private static Dictionary<(PartitionOwnerKind, Guid), string> TrackedNames(
+        DbContext context,
+        IReadOnlyList<DetectedEvent> detected)
+    {
+        var wanted = detected.Select(d => (d.OwnerKind, d.OwnerGuid)).ToHashSet();
+        var names = new Dictionary<(PartitionOwnerKind, Guid), string>();
+        var tracker = context.ChangeTracker;
+
+        // The article names of all tracked articles, as an item is named after its article.
+        var articleNames = tracker.Entries<Article>()
+            .Where(entry => entry.State != EntityState.Detached)
+            .ToDictionary(entry => entry.Entity.Guid, entry => entry.Entity.Name.Value);
+
+        foreach (var (guid, name) in articleNames)
+        {
+            if (wanted.Contains((PartitionOwnerKind.Article, guid)))
+            {
+                names[(PartitionOwnerKind.Article, guid)] = name;
+            }
+        }
+
+        foreach (var entry in tracker.Entries<Item>().Where(entry => entry.State != EntityState.Detached))
+        {
+            if (wanted.Contains((PartitionOwnerKind.Item, entry.Entity.Guid))
+                && articleNames.TryGetValue(entry.Entity.ArticleGuid, out var articleName))
+            {
+                names[(PartitionOwnerKind.Item, entry.Entity.Guid)] = articleName;
+            }
+        }
+
+        foreach (var entry in tracker.Entries<Actor>().Where(entry => entry.State != EntityState.Detached))
+        {
+            if (wanted.Contains((PartitionOwnerKind.Actor, entry.Entity.Guid)))
+            {
+                names[(PartitionOwnerKind.Actor, entry.Entity.Guid)] = entry.Entity.Nameid.Value;
+            }
+        }
+
+        foreach (var entry in tracker.Entries<UserGroup>().Where(entry => entry.State != EntityState.Detached))
+        {
+            if (wanted.Contains((PartitionOwnerKind.UserGroup, entry.Entity.Guid)))
+            {
+                names[(PartitionOwnerKind.UserGroup, entry.Entity.Guid)] = entry.Entity.Nameid.Value;
+            }
+        }
+
+        foreach (var entry in tracker.Entries<Partition>().Where(entry => entry.State != EntityState.Detached))
+        {
+            if (wanted.Contains((PartitionOwnerKind.Partition, entry.Entity.Guid)))
+            {
+                names[(PartitionOwnerKind.Partition, entry.Entity.Guid)] = entry.Entity.Name.Value;
+            }
+        }
+
+        return names;
+    }
+
+    // The names the change tracker did not have. The converted name properties are read whole and unwrapped after the
+    // query, as the database cannot translate a member of a value converted type.
+    private static IEnumerable<IQueryable<NameRow>> NameQueries(
+        DbContext context,
+        IReadOnlyList<DetectedEvent> detected,
+        IReadOnlyDictionary<(PartitionOwnerKind, Guid), string> known)
+    {
+        List<Guid> Missing(PartitionOwnerKind kind)
+            => [.. detected
+                .Where(d => d.OwnerKind == kind && !known.ContainsKey((kind, d.OwnerGuid)))
+                .Select(d => d.OwnerGuid)
+                .Distinct()];
+
+        if (Missing(PartitionOwnerKind.Article) is { Count: > 0 } articles)
+        {
+            yield return context.Set<Article>().AsNoTracking()
+                .Where(article => articles.Contains(article.Guid))
+                .Select(article => new NameRow(PartitionOwnerKind.Article, article.Guid, article.Name, null));
+        }
+
+        if (Missing(PartitionOwnerKind.Item) is { Count: > 0 } items)
+        {
+            yield return context.Set<Item>().AsNoTracking()
+                .Where(item => items.Contains(item.Guid))
+                .Join(
+                    context.Set<Article>().AsNoTracking(),
+                    item => item.ArticleGuid,
+                    article => article.Guid,
+                    (item, article) => new NameRow(PartitionOwnerKind.Item, item.Guid, article.Name, null));
+        }
+
+        if (Missing(PartitionOwnerKind.Actor) is { Count: > 0 } actors)
+        {
+            yield return context.Set<Actor>().AsNoTracking()
+                .Where(actor => actors.Contains(actor.Guid))
+                .Select(actor => new NameRow(PartitionOwnerKind.Actor, actor.Guid, null, actor.Nameid));
+        }
+
+        if (Missing(PartitionOwnerKind.UserGroup) is { Count: > 0 } groups)
+        {
+            yield return context.Set<UserGroup>().AsNoTracking()
+                .Where(group => groups.Contains(group.Guid))
+                .Select(group => new NameRow(PartitionOwnerKind.UserGroup, group.Guid, null, group.Nameid));
+        }
+
+        if (Missing(PartitionOwnerKind.Partition) is { Count: > 0 } partitions)
+        {
+            yield return context.Set<Partition>().AsNoTracking()
+                .Where(partition => partitions.Contains(partition.Guid))
+                .Select(partition => new NameRow(PartitionOwnerKind.Partition, partition.Guid, partition.Name, null));
+        }
+    }
     private static Dictionary<(PartitionOwnerKind, Guid), HashSet<Guid>> CollectPartitions(
         DbContext context,
         IReadOnlyList<DetectedEvent> detected,
@@ -211,4 +361,9 @@ public sealed class OutboxSaveChangesInterceptor(
     }
 
     private sealed record PartitionLink(PartitionOwnerKind OwnerKind, Guid OwnerGuid, Guid PartitionGuid);
+
+    private sealed record NameRow(PartitionOwnerKind Kind, Guid Guid, Name? Name, Nameid? Nameid)
+    {
+        public string Text => Name?.Value ?? Nameid!.Value.Value;
+    }
 }

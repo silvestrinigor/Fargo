@@ -1,9 +1,10 @@
 # Real-time Updates (SignalR)
 
 Clients such as live dashboards can receive a push when an entity changes,
-instead of polling the list endpoints. The push carries no entity data: the
-client reads the entity again through the REST API, which applies the actor's
-permissions and partition access to that read.
+instead of polling the list endpoints. The push says what happened, to which entity and who did it, and
+adds its name and the details of the change when the actor may read them (see [Data](#data)). It never carries
+the entity: the client reads the entity again through the REST API, which applies the actor's permissions and
+partition access to that read.
 
 Articles, items, users, user groups, service accounts and partitions produce
 events.
@@ -80,11 +81,19 @@ Access is kept current in three ways:
 
 ```json
 {
-  "entityType": "article",
+  "entityType": "item",
   "guid": "a3e9d1c2-0000-4000-8000-000000000002",
   "changeType": "edited",
+  "eventType": "item.moved",
+  "actorGuid": "0a1b2c3d-0000-4000-8000-000000000003",
   "eventId": "6f1c2b3a-0000-7000-8000-000000000001",
-  "occurredAt": "2026-11-06T14:03:22+00:00"
+  "occurredAt": "2026-11-06T14:03:22+00:00",
+  "data": {
+    "name": "Screw M6",
+    "articleGuid": "5b1f0e7a-0000-4000-8000-000000000010",
+    "fromItemContainerGuid": "8c2d4f11-0000-4000-8000-000000000011",
+    "toItemContainerGuid": "9d3e5a22-0000-4000-8000-000000000012"
+  }
 }
 ```
 
@@ -98,6 +107,43 @@ Access is kept current in three ways:
 | `edited` | Any other change: an edit, an activation, a move, a permission or partition change, and so on. |
 | `stock-changed` | An `article-item.*` event: the stock of the article changed. The entity is the article: read its inventory again. |
 
+`eventType` says what happened, in the form `<entity>.<change>` (the routing key of the integration
+event, see [Integration Events](integration-events.md)): for example `item.moved`,
+`user.permissions-changed`, `partition.parent-changed` or `article-item.removed`. New values can appear:
+treat an unknown one like its `changeType`. `actorGuid` is the user or service account that made the change
+(the system actor when neither did). A capacity change of a container (`container.capacity-changed`) is sent
+as an `item`.
+
+### Data
+
+`data` is the `data` of the [integration event](integration-events.md), so a client can show what changed
+without a request. It is `null` when the event has no details or the actor may not read them. A key that is
+not known must be ignored.
+
+| Key | Meaning |
+| --- | --- |
+| `name` | The name of the entity, as it was when the change was saved (for an item and a container, the name of its article). It is the only way to name a deleted entity. |
+| `changedFields` | The names, never the values, of the fields an edit changed. |
+| `articleGuid`, `itemGuid`, `quantity`, `fromItemContainerGuid`, `toItemContainerGuid`, `producedAt` | Stock and item events, as they apply to the event. |
+| `previousBand`, `newBand`, `usedMass`, `maxMass` | A capacity change of a container. |
+
+The hub checks what the actor may read through the API. It sends each part of `data` only to a connection
+whose actor holds the permission for it:
+
+| Entity of the event | `name` needs | the other keys need |
+| --- | --- | --- |
+| `article` | `ReadArticle` | `ReadArticleEvents` |
+| `article-item` | `ReadArticle` | `ReadArticleItemEvents` |
+| `item`, `container` | `ReadArticle` | `ReadItemEvents` |
+| `user` | `ReadUser` | `ReadUserEvents` |
+| `user-group` | `ReadUserGroup` | `ReadUserGroupEvents` |
+| `service-account` | `ReadServiceAccount` | `ReadServiceAccountEvents` |
+| `partition` | `ReadPartition` | `ReadPartitionEvents` |
+
+> **Access.** A notification reaches a connection only when its actor can access one of the entity's
+> partitions. The permissions are resolved when the connection opens and read again every
+> `Realtime:AccessRefreshInterval`, like the partition access, so a permission that was revoked stops
+> showing details within one interval. The entity itself is never sent: read it through the REST API.
 ### .NET client (`Fargo.Client.Realtime`)
 
 `Fargo.Client.Realtime` wraps the SignalR connection. It depends only on SignalR

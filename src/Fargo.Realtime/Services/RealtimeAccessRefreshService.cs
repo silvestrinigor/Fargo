@@ -7,7 +7,7 @@ namespace Fargo.Realtime.Services;
 
 /// <summary>
 /// Reads again, every <see cref="RealtimeOptions.AccessRefreshInterval"/>, the
-/// partition access of each actor with an open connection.
+/// partition access and permissions of each actor with an open connection.
 /// </summary>
 /// <remarks>
 /// Access is otherwise resolved only when a connection opens. An access change reaches open connections
@@ -39,8 +39,9 @@ public sealed class RealtimeAccessRefreshService(
                     await RefreshAsync(
                         registry,
                         async (actorGuid, actorType, cancellationToken) =>
-                            (await actorResolver.GetActorByGuidAndTypeAsync(actorGuid, actorType, cancellationToken))
-                                ?.PartitionAccessGuids,
+                            (await actorResolver.GetActorByGuidAndTypeAsync(actorGuid, actorType, cancellationToken)) is { } principal
+                                ? RealtimeAccess.Of(principal)
+                                : null,
                         stoppingToken);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -67,7 +68,7 @@ public sealed class RealtimeAccessRefreshService(
     /// </summary>
     internal static async Task RefreshAsync(
         RealtimeConnectionRegistry registry,
-        Func<Guid, ActorType, CancellationToken, Task<IReadOnlySet<Guid>?>> resolveAccess,
+        Func<Guid, ActorType, CancellationToken, Task<RealtimeAccess?>> resolveAccess,
         CancellationToken cancellationToken)
     {
         var byActor = registry.GetAll().GroupBy(connection => (connection.ActorGuid, connection.ActorType));

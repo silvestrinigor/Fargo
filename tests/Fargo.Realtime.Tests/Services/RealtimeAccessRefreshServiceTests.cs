@@ -22,13 +22,14 @@ public class RealtimeAccessRefreshServiceTests
 
         await RealtimeAccessRefreshService.RefreshAsync(
             registry,
-            (_, _, _) => Task.FromResult<IReadOnlySet<Guid>?>(new HashSet<Guid> { PartitionB }),
+            (_, _, _) => Task.FromResult<RealtimeAccess?>(RealtimeConnectionRegistryTests.NewAccess([PartitionB], [ActionType.ReadArticle])),
             CancellationToken.None);
 
         Assert.All([first, second], c =>
         {
             Assert.False(c.CanSee([PartitionA]));
             Assert.True(c.CanSee([PartitionB]));
+            Assert.Contains(ActionType.ReadArticle, c.Access.Permissions);
         });
     }
 
@@ -44,8 +45,8 @@ public class RealtimeAccessRefreshServiceTests
 
         await RealtimeAccessRefreshService.RefreshAsync(
             registry,
-            (actorGuid, _, _) => Task.FromResult<IReadOnlySet<Guid>?>(
-                actorGuid == gone ? null : new HashSet<Guid> { PartitionA }),
+            (actorGuid, _, _) => Task.FromResult<RealtimeAccess?>(
+                actorGuid == gone ? null : RealtimeConnectionRegistryTests.NewAccess([PartitionA])),
             CancellationToken.None);
 
         Assert.Equal(["gone"], aborted);
@@ -67,7 +68,7 @@ public class RealtimeAccessRefreshServiceTests
             {
                 calls.Add((actorGuid, actorType));
 
-                return Task.FromResult<IReadOnlySet<Guid>?>(new HashSet<Guid> { PartitionA });
+                return Task.FromResult<RealtimeAccess?>(RealtimeConnectionRegistryTests.NewAccess([PartitionA]));
             },
             CancellationToken.None);
 

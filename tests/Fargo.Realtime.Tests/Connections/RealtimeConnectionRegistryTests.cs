@@ -18,8 +18,15 @@ public class RealtimeConnectionRegistryTests
         string id,
         Guid actorGuid,
         Guid[] access,
-        Action? abort = null)
-        => new(id, actorGuid, ActorType.User, access.ToHashSet(), abort ?? (() => { }));
+        Action? abort = null,
+        ActionType[]? permissions = null)
+        => new(id, actorGuid, ActorType.User, NewAccess(access, permissions), abort ?? (() => { }));
+
+    internal static RealtimeConnection NewConnectionWithPermissions(string id, Guid[] access, params ActionType[] permissions)
+        => NewConnection(id, Guid.NewGuid(), access, permissions: permissions);
+
+    internal static RealtimeAccess NewAccess(Guid[] partitions, ActionType[]? permissions = null)
+        => new(partitions.ToHashSet(), (permissions ?? []).ToHashSet());
 
     [Fact]
     public void CanSee_WhenAnyPartitionIsAccessible_ShouldBeTrue()
@@ -52,10 +59,11 @@ public class RealtimeConnectionRegistryTests
     {
         var connection = NewConnection("c1", PartitionA);
 
-        connection.UpdateAccess(new HashSet<Guid> { PartitionB });
+        connection.UpdateAccess(NewAccess([PartitionB], [ActionType.ReadArticle]));
 
         Assert.False(connection.CanSee([PartitionA]));
         Assert.True(connection.CanSee([PartitionB]));
+        Assert.Contains(ActionType.ReadArticle, connection.Access.Permissions);
     }
 
     [Fact]

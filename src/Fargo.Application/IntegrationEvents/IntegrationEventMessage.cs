@@ -35,7 +35,9 @@ namespace Fargo.Application.IntegrationEvents;
 /// <param name="Data">
 /// Details of the change, or <see langword="null"/>. An edit has <c>changedFields</c> (names only, never values). An
 /// item event has <c>articleGuid</c>, <c>itemGuid</c>, <c>quantity</c>, <c>fromItemContainerGuid</c> and
-/// <c>toItemContainerGuid</c>.
+/// <c>toItemContainerGuid</c>. Every event whose entity has a name also has <see cref="NameKey"/>, the name at the time of
+/// the change (for an item or a container, the name of its article), which is the only way to name a deleted entity.
+/// A consumer must ignore a key it does not know: keys are added without a new <see cref="SchemaVersion"/>.
 /// </param>
 public sealed record IntegrationEventMessage(
     Guid EventId,
@@ -57,4 +59,9 @@ public sealed record IntegrationEventMessage(
     /// <c>item.*</c> for the history of an entity-tracked item.
     /// </remarks>
     public const int SchemaVersion = 4;
+
+    /// <summary>
+    /// The key of the name of the entity in <see cref="Data"/>.
+    /// </summary>
+    public const string NameKey = "name";
 }
