@@ -1,4 +1,4 @@
-﻿using Fargo.Client;
+using Fargo.Client;
 using Fargo.Client.ErrorHandling;
 using Fargo.Client.Models;
 using System.Collections.Concurrent;
@@ -305,14 +305,11 @@ internal sealed class LargeTreeScenario(
         {
             await _check.AllowedAsync($"login as freshly created user '{user.Nameid}'", async () =>
             {
-                var client = await _clientBuilder.CreateAuthenticatedClientAsync(
+                // Logging in is the proof: it issues a token for the account. No read call
+                // follows, because these users hold only the permissions of their group
+                // bundle, which does not include a read that every user shares.
+                _ = await _clientBuilder.CreateAuthenticatedClientAsync(
                     user.Nameid, _options.NewUserPassword, cancellationToken);
-                // A trivially-authorized self read: listing own-visible partitions.
-                await client.V1.Partitions.GetAsync(cfg =>
-                {
-                    cfg.QueryParameters.Page = 1;
-                    cfg.QueryParameters.Limit = 1;
-                }, cancellationToken);
             });
         }
 
@@ -822,14 +819,14 @@ internal sealed class LargeTreeScenario(
             $"audit log records at least {_partitions.Count} partition creations " +
             $"(saw {partitionCreates})");
 
-        // 9c. We deactivated then reactivated a user, so there must be user update
+        // 9c. We deactivated then reactivated a user, so there must be user set-active
         // entries in the window.
         var trackedUser = _users.LastOrDefault();
         if (trackedUser is not null)
         {
             _check.That(
-                windowLogs?.Items?.Any(l => l.AuditLogType == AuditLogTypes.UserUpdate) == true,
-                "audit log records a user update");
+                windowLogs?.Items?.Any(l => l.AuditLogType == AuditLogTypes.UserSetActive) == true,
+                "audit log records a user set-active");
         }
 
         // 9d. The users we deleted must appear as deletions.

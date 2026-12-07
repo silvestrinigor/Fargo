@@ -53,6 +53,7 @@ internal static class AuditLogTypes
 {
     public const int PartitionCreate = 301;
     public const int UserUpdate = 402;
+    public const int UserSetActive = 403;
     public const int UserDelete = 410;
     public const int ArticleItemEventCreate = 206;
     public const int UserSetPermissions = 404;
@@ -61,6 +62,7 @@ internal static class AuditLogTypes
     {
         PartitionCreate => "PartitionCreate",
         UserUpdate => "UserUpdate",
+        UserSetActive => "UserSetActive",
         UserDelete => "UserDelete",
         ArticleItemEventCreate => "ArticleItemEventCreate",
         UserSetPermissions => "UserSetPermissions",

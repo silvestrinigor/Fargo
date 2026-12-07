@@ -1,4 +1,4 @@
-﻿using Fargo.Client;
+using Fargo.Client;
 using Fargo.Client.Models;
 
 namespace Fargo.WorkflowTest;
@@ -253,19 +253,21 @@ internal sealed class InventoryScenario(
                 cancellationToken: cancellationToken),
             400, 403, 404);
 
-        // Listing item events (ReadArticleItemEvents permission) works for the admin and,
-        // filtered to this entity-tracked article, returns no events.
+        // Listing item events (ReadArticleItemEvents permission) works for the admin. The
+        // server records an Added event for every entity-tracked item it creates (and a Moved
+        // event for each relocation), so the 6 items of this article have at least 6 events.
         await _check.AllowedAsync("admin lists item events (ReadArticleItemEvents)", async () =>
         {
             var page = await _admin.V1.ArticleItemEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = layout.ArticleGuid;
                 cfg.QueryParameters.Page = 1;
-                cfg.QueryParameters.Limit = 10;
+                cfg.QueryParameters.Limit = 100;
             }, cancellationToken);
 
-            _check.Equal(0, page?.Items?.Count ?? 0,
-                "no item events exist for the entity-tracked article");
+            _check.That((page?.Items?.Count ?? 0) >= 6,
+                "the server records stock events for the entity-tracked article's items "
+                + $"(saw {page?.Items?.Count ?? 0}, expected at least 6)");
         });
     }
 
