@@ -39,6 +39,11 @@ namespace Fargo.Client.V1.ItemEvents
         /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfItemEventDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 401 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 403 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 429 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public async Task<global::Fargo.Client.Models.PagedResultOfItemEventDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.ItemEvents.ItemEventsRequestBuilder.ItemEventsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
@@ -49,7 +54,15 @@ namespace Fargo.Client.V1.ItemEvents
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfItemEventDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfItemEventDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "401", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "403", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfItemEventDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfItemEventDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Retrieves a paginated list of item events of every item the caller can access, optionally filtered by item, event type, actor, and time period, oldest first by default, including the total number of matching entries. A created, moved, lost or found event records the item entering or leaving a container: fromItemContainerGuid is the container it left and toItemContainerGuid the one it entered, null when it was or is loose. Each of them is recorded together with the matching event of the article in /article-item-events. An expired event is recorded by the maintenance service when the shelf life of the item ends, dated at that instant, with the system actor and no containers. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band, so a container near a threshold does not report every time it crosses. A container without a maximum mass records no capacity events. A capacity event carries the previous and the new band, the used mass and the maximum mass; the maintenance service records it, so the actor is the system actor. A partitions changed event is recorded when the partitions of an item change, and carries no band or mass; its actor is the one that changed them. Use sort to order the list: occurredat, itemeventtype or itemguid, prefixed with - for descending. Item events belong to their item and are deleted with it, so there is no deletion event: the removed event of the article records it. Requires the ReadItemEvents permission.

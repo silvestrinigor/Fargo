@@ -102,16 +102,23 @@ with `Content-Type: application/problem+json`. A typical body:
   "title": "Permission denied.",
   "detail": "Action 'CreatePartition' permission denied for actor '...' of type 'User'.",
   "instance": "/v1/partitions",
-  "traceId": "00-...-01",
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
   "errorType": "..."
 }
 ```
+
+Every error response has `status`, `title`, `instance` and `traceId`, whether
+the API or the framework wrote it. `traceId` is the same value as the
+`X-Request-Id` response header; quote it when reporting a problem. `errorType`
+and other members, such as `entityGuid` or `actorGuid`, appear where they
+apply.
 
 Common status codes:
 
 | Status | Meaning |
 | --- | --- |
 | `200 OK` | The request succeeded and a body is returned. |
+| `201 Created` | The request created a resource. The `Location` header is its address and the body is its identifier. |
 | `204 No Content` | The request succeeded with no body (e.g. an empty list or a successful update/delete). |
 | `400 Bad Request` | The request was malformed or failed validation. |
 | `401 Unauthorized` | Authentication is required, missing, or expired. |
@@ -119,7 +126,36 @@ Common status codes:
 | `404 Not Found` | The requested resource does not exist or is not accessible. |
 | `409 Conflict` | The request conflicts with the current state, for example a duplicate or a concurrent change. |
 | `422 Unprocessable Content` | An idempotency key was reused for a different endpoint. |
-| `429 Too Many Requests` | A rate limit was exceeded. |
+| `429 Too Many Requests` | A rate limit was exceeded. The `Retry-After` header says how long to wait. |
+
+## Creating resources
+
+Creating a resource returns `201 Created`. The body is the identifier of the
+new resource, and the `Location` header is its address:
+
+```http
+HTTP/1.1 201 Created
+Location: /v1/articles/3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091
+Content-Type: application/json
+
+"3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091"
+```
+
+Creating a service account returns its identifier and client secret in the
+body. `POST /v1/article-item-events` returns `200 OK` with the identifier of the
+recorded event, since an event has no address of its own.
+
+## Response headers
+
+| Header | Where | Meaning |
+| --- | --- | --- |
+| `X-Request-Id` | Every response | The trace id of the request, the same as `traceId` in an error body. |
+| `Location` | `201 Created` | The address of the new resource. |
+| `Retry-After` | `429 Too Many Requests`, and a `409 Conflict` for a request that raced another with the same idempotency key | Whole seconds to wait before retrying. |
+| `Idempotency-Replayed` | Replayed idempotent requests | `true` when the response is the stored result of an earlier request. See [Idempotency Keys](idempotency.md). |
+| `api-supported-versions` | Every versioned endpoint | The versions the endpoint supports. |
+| `Cache-Control` | Every response | `no-store`: responses are not cached unless an endpoint says otherwise. |
+| `X-Content-Type-Options` | Every response | `nosniff`. |
 
 ## Idempotency
 
@@ -129,7 +165,9 @@ retried request is not applied twice. See [Idempotency Keys](idempotency.md).
 ## Rate limiting
 
 Authentication endpoints and general authenticated traffic are rate limited.
-Exceeding a limit returns `429 Too Many Requests`.
+Exceeding a limit returns `429 Too Many Requests` with a problem details body
+and a `Retry-After` header. Repeated failed logins for one account return the
+same status and header.
 
 ## Next steps
 

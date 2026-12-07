@@ -53,3 +53,63 @@ public sealed class BadRequestApiException : FargoApiException
     {
     }
 }
+
+/// <summary>
+/// Thrown when the API responds with HTTP 404 (Not Found).
+/// </summary>
+public sealed class NotFoundApiException : FargoApiException
+{
+    public NotFoundApiException(FargoProblemDetails? problem, string message)
+        : base(404, problem, message)
+    {
+    }
+}
+
+/// <summary>
+/// Thrown when the API responds with HTTP 409 (Conflict), for example a value that must be unique is
+/// already in use or the entity was changed by another request.
+/// </summary>
+public sealed class ConflictApiException : FargoApiException
+{
+    public ConflictApiException(FargoProblemDetails? problem, string message, TimeSpan? retryAfter = null)
+        : base(409, problem, message)
+    {
+        RetryAfter = retryAfter;
+    }
+
+    /// <summary>
+    /// How long the server asks to wait before retrying, when it says so. It does for a request that raced
+    /// another with the same idempotency key.
+    /// </summary>
+    public TimeSpan? RetryAfter { get; }
+}
+
+/// <summary>
+/// Thrown when the API responds with HTTP 422 (Unprocessable Content), for example an idempotency key
+/// reused for a different request.
+/// </summary>
+public sealed class UnprocessableEntityApiException : FargoApiException
+{
+    public UnprocessableEntityApiException(FargoProblemDetails? problem, string message)
+        : base(422, problem, message)
+    {
+    }
+}
+
+/// <summary>
+/// Thrown when the API responds with HTTP 429 (Too Many Requests).
+/// </summary>
+public sealed class TooManyRequestsApiException : FargoApiException
+{
+    public TooManyRequestsApiException(FargoProblemDetails? problem, string message, TimeSpan? retryAfter)
+        : base(429, problem, message)
+    {
+        RetryAfter = retryAfter;
+    }
+
+    /// <summary>
+    /// How long to wait before retrying, from the <c>Retry-After</c> header. <c>null</c> when the server did
+    /// not send it.
+    /// </summary>
+    public TimeSpan? RetryAfter { get; }
+}

@@ -23,9 +23,11 @@ internal static class IdempotencyEndpointExtensions
         }
     }
 
+    /// <summary>
+    /// Documents the errors specific to idempotent requests. The 400 is declared once for every endpoint.
+    /// </summary>
     public static RouteHandlerBuilder ProducesIdempotencyErrors(this RouteHandlerBuilder builder)
         => builder
-            .Produces(StatusCodes.Status400BadRequest)
-            .Produces(StatusCodes.Status409Conflict)
-            .Produces(StatusCodes.Status422UnprocessableEntity);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 }

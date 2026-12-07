@@ -1,3 +1,4 @@
+using Fargo.Api.Hosting;
 using Fargo.Core.Common;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,9 +7,9 @@ namespace Fargo.Api.ExceptionHandlers;
 internal static class ProblemDetailsWriter
 {
     /// <summary>
-    /// Writes <paramref name="problem"/> for the given exception, stamping the
-    /// request path and trace identifier and, when the exception carries a
-    /// <see cref="FargoErrorType"/>, the error type.
+    /// Writes <paramref name="problem"/> for the given exception and, when the exception carries a
+    /// <see cref="FargoErrorType"/>, adds the error type. The instance and trace id are added for every
+    /// problem by <see cref="ProblemDetailsHostingExtensions.AddFargoProblemDetails"/>.
     /// </summary>
     public static ValueTask WriteAsync(
         IProblemDetailsService problemDetailsService,
@@ -19,12 +20,9 @@ internal static class ProblemDetailsWriter
     {
         httpContext.Response.StatusCode = problem.Status ?? StatusCodes.Status400BadRequest;
 
-        problem.Instance = httpContext.Request.Path;
-        problem.Extensions["traceId"] = httpContext.TraceIdentifier;
-
         if (errorType is not null)
         {
-            problem.Extensions["errorType"] = errorType;
+            problem.Extensions[ProblemDetailsExtensionNames.ErrorType] = errorType;
         }
 
         return problemDetailsService.WriteAsync(new ProblemDetailsContext

@@ -41,7 +41,7 @@ public static class AuditLogEndpointRouteBuilderExtension
         .WithSummary("Gets a single audit log")
         .WithDescription("Retrieves a single audit log by its unique identifier, including its metadata. Requires the ReadAuditLogs permission; returns 404 when the audit log belongs to an actor the caller cannot access.")
         .Produces<AuditLogDto>(StatusCodes.Status200OK)
-        .Produces(StatusCodes.Status404NotFound);
+        .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }

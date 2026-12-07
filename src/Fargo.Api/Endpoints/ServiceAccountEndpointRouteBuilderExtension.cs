@@ -53,7 +53,7 @@ public static class ServiceAccountEndpointRouteBuilderExtension
             .WithSummary("Gets a single service account")
             .WithDescription("Retrieves a single service account by its unique identifier. Never returns the secret.")
             .Produces<ServiceAccountDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -108,19 +108,20 @@ public static class ServiceAccountEndpointRouteBuilderExtension
             .WithName("CreateServiceAccount")
             .WithSummary("Creates a new service account")
             .WithDescription("Creates a service account and returns its generated client secret EXACTLY ONCE. Store the secret securely; it cannot be retrieved later (only rotated). Granting permissions requires ChangeServiceAccountPermissions, and adding partitions or partition access requires ChangeServiceAccountPartitions.")
-            .Produces<ServiceAccountCreatedDto>(StatusCodes.Status200OK);
+            .Produces<ServiceAccountCreatedDto>(StatusCodes.Status201Created);
 
         return builder;
     }
 
-    private static async Task<Ok<ServiceAccountCreatedDto>> Create(
+    private static async Task<Created<ServiceAccountCreatedDto>> Create(
         ServiceAccountCreateDto request,
+        HttpRequest httpRequest,
         ICommandHandler<ServiceAccountCreateCommand, ServiceAccountCreatedDto> handler,
         CancellationToken cancellationToken)
     {
         var response = await handler.HandleAsync(new ServiceAccountCreateCommand(request), cancellationToken);
 
-        return TypedResults.Ok(response);
+        return httpRequest.CreatedChild(response.Guid, response);
     }
 
     #endregion
@@ -160,7 +161,7 @@ public static class ServiceAccountEndpointRouteBuilderExtension
             .WithSummary("Activates or deactivates a service account")
             .WithDescription("Sets whether the service account is active. Requires the ActivateServiceAccount permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -186,7 +187,7 @@ public static class ServiceAccountEndpointRouteBuilderExtension
             .WithSummary("Grants and revokes permissions of a service account")
             .WithDescription("Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. A caller cannot change its own permissions. Requires the ChangeServiceAccountPermissions permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -212,7 +213,7 @@ public static class ServiceAccountEndpointRouteBuilderExtension
             .WithSummary("Changes the partitions of a service account")
             .WithDescription("Adds and removes the partitions the account belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeServiceAccountPartitions permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -238,7 +239,7 @@ public static class ServiceAccountEndpointRouteBuilderExtension
             .WithSummary("Rotates a service account's secret")
             .WithDescription("Generates a new client secret (returned EXACTLY ONCE) and invalidates all tokens previously issued to the account. Requires the RotateServiceAccountSecret permission, which is separate from the edit permission.")
             .Produces<ServiceAccountCreatedDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }

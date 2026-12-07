@@ -56,7 +56,7 @@ public static class UserGroupEndpointRouteBuilderExtension
             .WithSummary("Gets a single user group")
             .WithDescription("Retrieves a single user group by its unique identifier.")
             .Produces<UserGroupDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound
+            .ProducesProblem(StatusCodes.Status404NotFound
         );
 
         return builder;
@@ -124,19 +124,20 @@ public static class UserGroupEndpointRouteBuilderExtension
             .WithName("CreateUserGroup")
             .WithSummary("Creates a new user group")
             .WithDescription("Creates a new user group with optional partitions and permissions. Returns the generated identifier. Granting permissions requires ChangeUserGroupPermissions, adding partitions or partition access requires ChangeUserGroupPartitions, and setting a parent requires ChangeUserGroupParent.")
-            .Produces<Guid>(StatusCodes.Status200OK);
+            .Produces<Guid>(StatusCodes.Status201Created);
 
         return builder;
     }
 
-    private static async Task<Ok<Guid>> CreateUserGroup(
+    private static async Task<Created<Guid>> CreateUserGroup(
         UserGroupCreateDto request,
+        HttpRequest httpRequest,
         ICommandHandler<UserGroupCreateCommand, Guid> handler,
         CancellationToken cancellationToken)
     {
         var response = await handler.HandleAsync(new UserGroupCreateCommand(request), cancellationToken);
 
-        return TypedResults.Ok(response);
+        return httpRequest.CreatedChild(response, response);
     }
 
     #endregion Create
@@ -176,7 +177,7 @@ public static class UserGroupEndpointRouteBuilderExtension
             .WithSummary("Activates or deactivates a user group")
             .WithDescription("Sets whether the user group is active. Requires the ActivateUserGroup permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -202,7 +203,7 @@ public static class UserGroupEndpointRouteBuilderExtension
             .WithSummary("Grants and revokes permissions of a user group")
             .WithDescription("Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. Requires the ChangeUserGroupPermissions permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -228,7 +229,7 @@ public static class UserGroupEndpointRouteBuilderExtension
             .WithSummary("Changes the partitions of a user group")
             .WithDescription("Adds and removes the partitions the group belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserGroupPartitions permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -250,7 +251,7 @@ public static class UserGroupEndpointRouteBuilderExtension
             .WithSummary("Places a user group under a parent")
             .WithDescription("Sets the parent of the group. Members of the group inherit the permissions of the parent and of its ancestors, so the caller must hold all of them. Rejects an assignment that would create a cycle. Setting the parent the group already has does nothing. Requires the ChangeUserGroupParent permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -272,7 +273,7 @@ public static class UserGroupEndpointRouteBuilderExtension
             .WithSummary("Removes the parent of a user group")
             .WithDescription("Detaches the group from its parent, so its members stop inheriting the permissions of the parent. A group without a parent is left as it is. Requires the ChangeUserGroupParent permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }

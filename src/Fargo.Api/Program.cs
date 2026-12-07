@@ -33,7 +33,7 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddFargoExceptionHandler();
 
-builder.Services.AddProblemDetails();
+builder.Services.AddFargoProblemDetails();
 
 builder.Services.AddFargoRateLimiter(builder.Configuration);
 
@@ -44,6 +44,8 @@ builder.Services.AddFargoForwardedHeaders(builder.Configuration);
 builder.Services.AddHealthChecks().AddDbContextCheck<FargoDbContext>();
 
 var app = builder.Build();
+
+app.UseFargoResponseHeaders();
 
 // Must run first so the real client IP and scheme (from the proxy) are seen by
 // HTTPS redirection, authentication, and the rate limiter. No-op unless enabled

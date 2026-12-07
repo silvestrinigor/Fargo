@@ -47,7 +47,7 @@ public static class SupplyOrderEndpointRouteBuilderExtension
             .WithSummary("Gets a single supply order")
             .WithDescription("Retrieves a single supply order, including its lines and receiving container, by its unique identifier.")
             .Produces<SupplyOrderDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -104,19 +104,20 @@ public static class SupplyOrderEndpointRouteBuilderExtension
             .WithName("CreateSupplyOrder")
             .WithSummary("Creates a supply order")
             .WithDescription("Creates a new draft supply order with optional lines, receiving container, and partitions. The order needs a receiving container before it can be placed. Returns the generated identifier.")
-            .Produces<Guid>(StatusCodes.Status200OK);
+            .Produces<Guid>(StatusCodes.Status201Created);
 
         return builder;
     }
 
-    private static async Task<Ok<Guid>> CreateSupplyOrder(
+    private static async Task<Created<Guid>> CreateSupplyOrder(
         SupplyOrderCreateDto request,
+        HttpRequest httpRequest,
         ICommandHandler<SupplyOrderCreateCommand, Guid> handler,
         CancellationToken cancellationToken)
     {
         var response = await handler.HandleAsync(new SupplyOrderCreateCommand(request), cancellationToken);
 
-        return TypedResults.Ok(response);
+        return httpRequest.CreatedChild(response, response);
     }
 
     #endregion

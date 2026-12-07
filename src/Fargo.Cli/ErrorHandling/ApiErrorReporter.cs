@@ -40,6 +40,18 @@ public static class ApiErrorReporter
                 WriteVerboseDetails(badRequest);
                 return 1;
 
+            case TooManyRequestsApiException tooMany:
+                WriteProblem(tooMany);
+
+                if (tooMany.RetryAfter is { } retryAfter)
+                {
+                    Console.Error.WriteLine(
+                        $"Try again in {Math.Ceiling(retryAfter.TotalSeconds):0} second(s).");
+                }
+
+                WriteVerboseDetails(tooMany);
+                return 1;
+
             case FargoApiException api:
                 Console.Error.WriteLine(api.Message);
                 WriteVerboseDetails(api);

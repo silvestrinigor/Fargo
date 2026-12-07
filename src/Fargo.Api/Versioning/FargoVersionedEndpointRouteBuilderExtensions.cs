@@ -40,6 +40,15 @@ public static class FargoVersionedEndpointRouteBuilderExtensions
             group.HasApiVersion(version);
         }
 
+        // Errors every endpoint can return, so the OpenAPI document and the generated clients describe them
+        // once here. Endpoints declare only the errors specific to them (404, 409, 422).
+        group
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
+
         return group;
     }
 }
