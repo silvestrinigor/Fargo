@@ -13,6 +13,9 @@ public sealed class DefinedMeasurementUnitsMigrationTests : IAsyncLifetime
 {
     private const string BeforeMigration = "20261201184506_AddOutboxActorGuid";
 
+    // Later migrations change the measurement columns, so the checks run right after this one.
+    private const string UnitsMigration = "20261201201641_DefinedMeasurementUnits";
+
     private static readonly Guid Widget = Guid.Parse("6f2b0c1e-0000-4000-8000-0000000000a1");
 
     private static readonly Guid Crate = Guid.Parse("6f2b0c1e-0000-4000-8000-0000000000a2");
@@ -25,21 +28,22 @@ public sealed class DefinedMeasurementUnitsMigrationTests : IAsyncLifetime
 
     private static async Task SeedAsync(DbContext context, string widgetMassUnit)
     {
-        // The interpolated values are this test's own constants.
+        // The interpolated values are this test's own constants. ExecuteSqlRaw formats the text, so the jsonb values are
+        // built with jsonb_build_object instead of literals with braces.
 #pragma warning disable EF1002
         await context.Database.ExecuteSqlRawAsync(
             $$"""
             INSERT INTO entities (guid, entity_type) VALUES ('{{Widget}}', 0), ('{{Crate}}', 0);
 
             INSERT INTO articles (guid, article_type, tracking_mode, is_active, name, description, mass)
-            VALUES ('{{Widget}}', 1, 1, true, 'Widget', '', '{"value": 2.5, "unit": "{{widgetMassUnit}}"}'),
+            VALUES ('{{Widget}}', 1, 1, true, 'Widget', '', jsonb_build_object('value', 2.5, 'unit', '{{widgetMassUnit}}')),
                    ('{{Crate}}', 5, 1, true, 'Crate', '', NULL);
 
             INSERT INTO article_dimensions (article_guid, x, y, z)
-            VALUES ('{{Widget}}', '{"value": 10, "unit": "cm"}', '{"value": 2, "unit": "in"}', NULL);
+            VALUES ('{{Widget}}', jsonb_build_object('value', 10, 'unit', 'cm'), jsonb_build_object('value', 2, 'unit', 'in'), NULL);
 
             INSERT INTO article_containers (article_guid, max_mass)
-            VALUES ('{{Crate}}', '{"value": 30, "unit": "lb"}');
+            VALUES ('{{Crate}}', jsonb_build_object('value', 30, 'unit', 'lb'));
             """);
 #pragma warning restore EF1002
     }
@@ -56,7 +60,7 @@ public sealed class DefinedMeasurementUnitsMigrationTests : IAsyncLifetime
         await migrator.MigrateAsync(BeforeMigration);
         await SeedAsync(context, "KG");
 
-        await migrator.MigrateAsync();
+        await migrator.MigrateAsync(UnitsMigration);
 
         Assert.Equal([2.5, 3, 2500], await QueryDoublesAsync(context,
             $"SELECT unnest(ARRAY[mass_value, mass_unit::double precision, mass_in_grams]) AS \"Value\" FROM articles WHERE guid = '{Widget}'"));
@@ -82,7 +86,7 @@ public sealed class DefinedMeasurementUnitsMigrationTests : IAsyncLifetime
         await migrator.MigrateAsync(BeforeMigration);
         await SeedAsync(context, "st");
 
-        var exception = await Assert.ThrowsAnyAsync<Exception>(() => migrator.MigrateAsync());
+        var exception = await Assert.ThrowsAnyAsync<Exception>(() => migrator.MigrateAsync(UnitsMigration));
 
         Assert.Contains("articles.mass: st", exception.ToString());
     }

@@ -177,7 +177,10 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
         context.ArticleItemEvents.AddRange(sandEvent, gravelEvent);
         await context.SaveChangesAsync();
 
-        context.Articles.Remove(sand);
+        // A request loads only the article, so the database deletes the events: when tracked, EF would delete their
+        // base rows after the trigger already did.
+        context.ChangeTracker.Clear();
+        context.Articles.Remove(await context.Articles.SingleAsync(a => a.Guid == sand.Guid));
         await context.SaveChangesAsync();
 
         Assert.False(await context.ArticleItemEvents.AnyAsync(e => e.Guid == sandEvent.Guid));

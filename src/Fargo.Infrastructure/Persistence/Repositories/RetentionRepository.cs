@@ -27,8 +27,9 @@ public sealed class RetentionRepository(FargoDbContext context) : IRetentionRepo
 
         try
         {
+            // SingleAsync wraps the query and reads the column "Value", so the alias must be quoted to keep its case.
             var acquired = await context.Database
-                .SqlQuery<bool>($"SELECT pg_try_advisory_lock({key}) AS value")
+                .SqlQuery<bool>($"SELECT pg_try_advisory_lock({key}) AS \"Value\"")
                 .SingleAsync(cancellationToken);
 
             if (acquired)
