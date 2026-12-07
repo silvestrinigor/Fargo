@@ -14,7 +14,7 @@ namespace Fargo.SimulationWorker;
 ///    and product articles, concrete items, placement, relocation, removal and
 ///    deletion.
 ///  • Event-tracked bulk flow (BulkHandler): an event-tracked article plus
-///    receipt / transfer / dispatch movement events and lifecycle events.
+///    creation, transfer and deletion events (event-tracked stock always lives in a container).
 ///  • Read-only flow (Auditor): inventory, movements, item-event and audit-log
 ///    queries.
 /// </summary>
@@ -76,10 +76,10 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
             PartitionsToAdd = [ctx.Account.PartitionGuid],
         };
 
-        // Half the time attach a unique EAN-13 to exercise the barcode path.
+        // Half the time attach a unique external id (an EAN-13) to exercise that path.
         if (ctx.Random.Next(100) < 50)
         {
-            dto.Barcode = new ArticleBarcodeDto { Ean13 = _names.Ean13() };
+            dto.ExternalId = _names.Ean13();
         }
 
         var articleGuid = await ctx.Client.V1.Articles.PostAsync(dto, cancellationToken: ct)
@@ -215,13 +215,13 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
             return await CreateBulkArticleAsync(ctx, ct);
         }
 
-        await ctx.Client.V1.Item.Events.PostAsync(
-            new ItemEventCreateDto
+        await ctx.Client.V1.ArticleItemEvents.PostAsync(
+            new ArticleItemEventCreateDto
             {
                 ArticleGuid = article.Value,
-                EventType = FargoCodes.EventMoviment,
+                EventType = FargoCodes.EventCreation,
                 Quantity = new Scalar { Double = ctx.Random.Next(10, 200) },
-                ToItemContainerGuid = container.Value,
+                ItemContainerGuid = container.Value,
             },
             cancellationToken: ct);
 
@@ -245,8 +245,8 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         }
         while (to == from);
 
-        await ctx.Client.V1.Item.Events.PostAsync(
-            new ItemEventCreateDto
+        await ctx.Client.V1.ArticleItemEvents.PostAsync(
+            new ArticleItemEventCreateDto
             {
                 ArticleGuid = article.Value,
                 EventType = FargoCodes.EventMoviment,
@@ -268,20 +268,20 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
             return await BulkReceiptAsync(ctx, ct);
         }
 
-        await ctx.Client.V1.Item.Events.PostAsync(
-            new ItemEventCreateDto
+        await ctx.Client.V1.ArticleItemEvents.PostAsync(
+            new ArticleItemEventCreateDto
             {
                 ArticleGuid = article.Value,
-                EventType = FargoCodes.EventMoviment,
+                EventType = FargoCodes.EventDeletion,
                 Quantity = new Scalar { Double = ctx.Random.Next(1, 10) },
-                FromItemContainerGuid = container.Value,
+                ItemContainerGuid = container.Value,
             },
             cancellationToken: ct);
 
         // Occasionally verify the computed inventory stays non-negative.
         if (_options.EnableConsistencyChecks && ctx.Random.Next(100) < 15)
         {
-            var inv = await ctx.Client.V1.Articles[article.Value.ToString()].Inventory
+            var inv = await ctx.Client.V1.Articles[article.Value].Inventory
                 .GetAsync(cancellationToken: ct);
             _check.That(ctx.Who, (inv?.TotalCount ?? 0) >= 0, "bulk article inventory is non-negative");
         }
@@ -312,7 +312,7 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
                 return "audit-list-items";
 
             case 2:
-                await ctx.Client.V1.Item.Events.GetAsync(cfg =>
+                await ctx.Client.V1.ArticleItemEvents.GetAsync(cfg =>
                 {
                     cfg.QueryParameters.Page = 1;
                     cfg.QueryParameters.Limit = 20;

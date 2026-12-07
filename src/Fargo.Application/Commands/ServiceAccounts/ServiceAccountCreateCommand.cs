@@ -6,6 +6,7 @@ using Fargo.Application.Exceptions.ServiceAccounts;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Informations;
 
@@ -22,7 +23,9 @@ public sealed class ServiceAccountCreateCommandHandler(
     IPartitionRepository partitionRepository,
     IClientSecretGenerator secretGenerator,
     IPasswordHasher passwordHasher,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IServiceAccountEventRepository serviceAccountEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<ServiceAccountCreateCommand, ServiceAccountCreatedDto>
 {
     public async Task<ServiceAccountCreatedDto> HandleAsync(ServiceAccountCreateCommand command, CancellationToken cancellationToken = default)
@@ -103,6 +106,8 @@ public sealed class ServiceAccountCreateCommandHandler(
         }
 
         serviceAccountRepository.Add(account);
+
+        serviceAccountEventRepository.Add(ServiceAccountEvent.NewCreatedEvent(accountActor, timeProvider.GetUtcNow(), actor.Guid));
 
         return new ServiceAccountCreatedDto(accountActor.Guid, accountActor.Nameid.ToString(), secret.Value);
     }

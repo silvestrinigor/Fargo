@@ -29,6 +29,7 @@ internal static class HttpMcpHost
 
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddFargoHttpClient(options.Server);
+        builder.Services.AddLlmClientHeader();
         builder.Services.AddScopedFargoAuthentication(options);
 
         builder.Services

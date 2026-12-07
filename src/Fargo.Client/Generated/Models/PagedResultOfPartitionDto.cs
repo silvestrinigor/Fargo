@@ -30,6 +30,14 @@ namespace Fargo.Client.Models
         public int? Limit { get; set; }
         /// <summary>1-based.</summary>
         public int? Page { get; set; }
+        /// <summary>The sort property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.Sort? Sort { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.Sort Sort { get; set; }
+#endif
         /// <summary>Matches across all pages, ignoring pagination.</summary>
         public int? TotalCount { get; set; }
         /// <summary>The totalPages property</summary>
@@ -64,6 +72,7 @@ namespace Fargo.Client.Models
                 { "items", n => { Items = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.PartitionDto>(global::Fargo.Client.Models.PartitionDto.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "limit", n => { Limit = n.GetIntValue(); } },
                 { "page", n => { Page = n.GetIntValue(); } },
+                { "sort", n => { Sort = n.GetObjectValue<global::Fargo.Client.Models.Sort>(global::Fargo.Client.Models.Sort.CreateFromDiscriminatorValue); } },
                 { "totalCount", n => { TotalCount = n.GetIntValue(); } },
                 { "totalPages", n => { TotalPages = n.GetIntValue(); } },
             };
@@ -80,6 +89,7 @@ namespace Fargo.Client.Models
             writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.PartitionDto>("items", Items);
             writer.WriteIntValue("limit", Limit);
             writer.WriteIntValue("page", Page);
+            writer.WriteObjectValue<global::Fargo.Client.Models.Sort>("sort", Sort);
             writer.WriteIntValue("totalCount", TotalCount);
             writer.WriteIntValue("totalPages", TotalPages);
             writer.WriteAdditionalData(AdditionalData);

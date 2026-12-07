@@ -1,6 +1,7 @@
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Informations;
+using Fargo.Core.Units;
 using System.Drawing;
 using UnitsNet;
 
@@ -26,17 +27,49 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </summary>
     public ArticleTrackingMode TrackingMode { get; private init; } = ArticleTrackingMode.Entity;
 
+    /// <summary>
+    /// An inactive article cannot get new items, creation events, variations, packs, kits, or container allow-list
+    /// entries. Existing items and stock stay and can still be moved and deleted.
+    /// </summary>
+    public bool IsActive { get; private set; } = true;
+
     public TimeSpan? ShelfLife { get; set; }
+
+    /// <summary>
+    /// <see langword="null"/> when the user has not valued the article.
+    /// </summary>
+    public UnitValueScore? UnitValueScore { get; private set; }
 
     public Color? Color { get; set; }
 
-    public ArticleBarcode Barcode { get; private init; }
+    /// <summary>
+    /// The identifier of the article in another system, such as a barcode. Unique among articles;
+    /// <see langword="null"/> when not set.
+    /// </summary>
+    public ExternalId? ExternalId { get; set; }
 
     public ArticleDimension Dimension { get; private init; }
 
-    public Mass? Mass { get; private set; }
+    /// <remarks>
+    /// Stored as a value and a <see cref="MassUnitType"/>; only the units in <see cref="MeasurementUnits"/> are accepted.
+    /// </remarks>
+    /// <exception cref="FargoCoreException">Set to a unit that is not one of the defined mass units.</exception>
+    public Mass? Mass
+    {
+        get => MeasurementUnits.ToMass(massValue, massUnit);
+        private set
+        {
+            massUnit = value is { } mass ? MeasurementUnits.Of(mass.Unit).Type : null;
+            massValue = value?.Value;
+        }
+    }
+
+    private double? massValue;
+
+    private MassUnitType? massUnit;
 
     /// <summary>
+    /// The space one unit takes: its three dimensions multiplied. It ignores stacking and rotation.
     /// <see langword="null"/> unless all three dimensions are set.
     /// </summary>
     public Volume? Volume => Dimension.X * Dimension.Y * Dimension.Z;
@@ -66,7 +99,6 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     {
         EntityType = EntityType.Article;
 
-        Barcode = new ArticleBarcode(this);
         Dimension = new ArticleDimension(this);
 
         // Every article must belong to the global partition.
@@ -164,7 +196,8 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     public static Article NewArticleContainer(
         Name name,
         Mass? maxMass = null,
-        IReadOnlyCollection<(Article Article, Scalar? MaxQuantity)>? allowedArticles = null)
+        IReadOnlyCollection<(Article Article, Scalar? MaxQuantity)>? allowedArticles = null,
+        Volume? maxVolume = null)
     {
         var articleContainer = new Article(isContainer: true)
         {
@@ -172,6 +205,7 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         };
 
         articleContainer.Container!.SetMaxMass(maxMass);
+        articleContainer.Container!.SetMaxVolume(maxVolume);
 
         if (allowedArticles is not null)
         {
@@ -182,6 +216,33 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         }
 
         return articleContainer;
+    }
+
+    /// <summary>
+    /// Pass <see langword="null"/> to clear the score.
+    /// </summary>
+    public void SetUnitValueScore(UnitValueScore? score)
+        => UnitValueScore = score;
+
+    /// <remarks>
+    /// Idempotent.
+    /// </remarks>
+    public void Activate() => IsActive = true;
+
+    /// <remarks>
+    /// Idempotent.
+    /// </remarks>
+    public void Deactivate() => IsActive = false;
+
+    /// <exception cref="FargoCoreException">The article is inactive.</exception>
+    internal void ThrowIfInactive(string purpose)
+    {
+        if (!IsActive)
+        {
+            throw new FargoCoreException(
+                $"Article '{Guid}' is inactive and cannot be used {purpose}.",
+                FargoErrorType.InvalidOperation);
+        }
     }
 
     public void SetMetrics(Mass? mass, Length? lengthX, Length? lengthY, Length? lengthZ)

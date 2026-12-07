@@ -11,5 +11,9 @@
         <PackageReference Include="UnitsNet" Version="5.75.1" />
         <PackageReference Include="UnitsNet.NumberExtensions" Version="5.75.1" />
     </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
+        <AdditionalFiles Include="BannedSymbols.txt" />
+    </ItemGroup>
 
 </Project>

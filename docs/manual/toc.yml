@@ -15,6 +15,8 @@
       href: ../concepts/users-and-groups.md
     - name: Permissions
       href: ../concepts/permissions.md
+    - name: Events
+      href: ../concepts/events.md
     - name: Audit Logs
       href: ../concepts/audit-logs.md
 - name: Server
@@ -38,6 +40,8 @@
       href: ../server/idempotency.md
     - name: Integration Events
       href: ../server/integration-events.md
+    - name: Inbox
+      href: ../server/inbox.md
     - name: Real-time Updates (SignalR)
       href: ../server/realtime.md
 - name: CLI
@@ -70,6 +74,8 @@
           href: ../cli/reference/service-account.md
         - name: Audit
           href: ../cli/reference/audit.md
+        - name: Setting
+          href: ../cli/reference/setting.md
         - name: Metadata
           href: ../cli/reference/metadata.md
         - name: Realtime

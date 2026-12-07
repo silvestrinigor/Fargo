@@ -1,5 +1,6 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Actors;
+using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Items;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Entities.Actors;
@@ -23,6 +24,7 @@ public sealed class ItemContainerInventoryQueryHandler(
     ActorResolver actorService,
     IItemQueryRepository itemQueryRepository,
     IItemRepository itemRepository,
+    IItemStockHistoryRepository stockHistoryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ItemContainerInventoryByGuidQuery, IReadOnlyCollection<ItemContainerInventoryDto>?>
 {
@@ -30,11 +32,21 @@ public sealed class ItemContainerInventoryQueryHandler(
     {
         var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
+        actor.ThrowIfPermissionDenied(ActionType.ReadItem);
+
         var itemExist = await itemQueryRepository.ExistByGuidAsync(query.ItemContainerGuid, actor.PartitionAccessGuids, cancellationToken);
 
         if (itemExist is false)
         {
             return null;
+        }
+
+        // The event-tracked stock before the latest horizon among the articles asked for is no longer known.
+        if (query.At is { } instant
+            && await stockHistoryRepository.GetLatestHorizonAsync(query.ArticleGuids, cancellationToken) is { } horizon
+            && instant < horizon)
+        {
+            throw StockHistoryHorizon.Before(instant, horizon);
         }
 
         IReadOnlyCollection<ItemContainerInventoryDto>? inventory;

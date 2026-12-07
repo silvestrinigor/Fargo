@@ -20,7 +20,7 @@ public class EnumLookupTests(PostgresFixture postgres) : IClassFixture<PostgresF
     {
         { "entity_types", typeof(EntityType) },
         { "event_types", typeof(EventType) },
-        { "item_event_types", typeof(ItemEventType) },
+        { "article_item_event_types", typeof(ArticleItemEventType) },
         { "actor_types", typeof(ActorType) },
         { "article_types", typeof(ArticleType) },
         { "article_tracking_modes", typeof(ArticleTrackingMode) },

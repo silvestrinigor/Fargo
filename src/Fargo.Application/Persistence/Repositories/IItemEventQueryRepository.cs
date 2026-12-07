@@ -1,5 +1,5 @@
 using Fargo.Application.Common.Paging;
-using Fargo.Application.Dtos.Items;
+using Fargo.Application.Dtos.Containers;
 using Fargo.Core.Events;
 
 namespace Fargo.Application.Persistence.Repositories;
@@ -7,17 +7,20 @@ namespace Fargo.Application.Persistence.Repositories;
 public interface IItemEventQueryRepository
 {
     /// <summary>
-    /// Ordered by occurrence time. Null <c>childOfAnyOfThesePartitions</c> applies no partition filter and
-    /// an empty collection matches nothing; <paramref name="periodStart"/> and
-    /// <paramref name="periodEnd"/> are inclusive.
+    /// Oldest first unless <paramref name="sort"/> says otherwise (allowed fields: occurredat, itemeventtype,
+    /// itemguid). Null <c>childOfAnyOfThesePartitions</c> applies no partition filter and an empty collection
+    /// matches nothing; the events of an item are visible through the partitions of the item.
+    /// <paramref name="periodStart"/> and <paramref name="periodEnd"/> are inclusive.
     /// </summary>
-    Task<PagedResult<ItemEventDto>> GetManyInfoOrderedByOccuredAtAsync(
+    Task<PagedResult<ItemEventDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
-        Guid? articleGuid = null,
+        Guid? itemGuid = null,
         ItemEventType? eventType = null,
+        Guid? actorGuid = null,
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
+        Sort? sort = null,
         CancellationToken cancellationToken = default
     );
 }

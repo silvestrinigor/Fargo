@@ -1,4 +1,5 @@
-using System.Globalization;
+using Fargo.Api.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using System.Threading.RateLimiting;
 
 namespace Fargo.Api.RateLimiting;
@@ -9,6 +10,7 @@ public static class FargoRateLimitingExtensions
     public const string IdentityLoginPolicy = "identity-login";
     public const string IdentityRefreshPolicy = "identity-refresh";
     public const string IdentityDefaultPolicy = "identity-default";
+    public const string DiscoveryPolicy = "discovery";
 
     public static IServiceCollection AddFargoRateLimiter(
         this IServiceCollection services,
@@ -29,17 +31,32 @@ public static class FargoRateLimitingExtensions
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
             // Emit a Retry-After header so clients (including the Fargo CLI) know
-            // how long to wait before retrying.
-            limiter.OnRejected = (context, cancellationToken) =>
+            // how long to wait before retrying, and a problem details body like every other error.
+            limiter.OnRejected = async (context, cancellationToken) =>
             {
+                var httpContext = context.HttpContext;
+
+                var detail = "Too many requests. Try again later.";
+
                 if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
                 {
-                    context.HttpContext.Response.Headers.RetryAfter =
-                        ((int)Math.Ceiling(retryAfter.TotalSeconds))
-                            .ToString(NumberFormatInfo.InvariantInfo);
+                    httpContext.Response.SetRetryAfter(retryAfter);
+
+                    detail = $"Too many requests. Try again in {httpContext.Response.Headers.RetryAfter} seconds.";
                 }
 
-                return ValueTask.CompletedTask;
+                await httpContext.RequestServices
+                    .GetRequiredService<IProblemDetailsService>()
+                    .TryWriteAsync(new ProblemDetailsContext
+                    {
+                        HttpContext = httpContext,
+                        ProblemDetails = new ProblemDetails
+                        {
+                            Status = StatusCodes.Status429TooManyRequests,
+                            Title = "Too many requests.",
+                            Detail = detail,
+                        },
+                    });
             };
 
             // When disabled, register the named policies as no-op limiters so the
@@ -50,6 +67,7 @@ public static class FargoRateLimitingExtensions
                 AddNoOpPolicy(limiter, IdentityLoginPolicy);
                 AddNoOpPolicy(limiter, IdentityRefreshPolicy);
                 AddNoOpPolicy(limiter, IdentityDefaultPolicy);
+                AddNoOpPolicy(limiter, DiscoveryPolicy);
                 return;
             }
 
@@ -73,6 +91,9 @@ public static class FargoRateLimitingExtensions
 
             limiter.AddPolicy(IdentityDefaultPolicy, context =>
                 FixedWindow(GetClientIp(context), options.IdentityDefault));
+
+            limiter.AddPolicy(DiscoveryPolicy, context =>
+                FixedWindow(GetClientIp(context), options.Discovery));
         });
 
         return services;

@@ -1,9 +1,8 @@
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Persistence.Repositories;
-using Fargo.Core.Barcodes;
 using Fargo.Core.Entities.Articles;
-using Fargo.Core.Events;
+using Fargo.Core.Informations;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
@@ -19,7 +18,6 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         .Include(article => article.KitComponents)
         .Include(article => article.Container)
             .ThenInclude(container => container!.AllowedArticles)
-        .Include(article => article.Barcode)
         .Include(article => article.Dimension)
         .Include(article => article.Partitions)
         .SingleOrDefaultAsync(article => article.Guid == entityGuid, cancellationToken);
@@ -41,10 +39,10 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             cancellationToken);
     }
 
-    public Task<bool> ExistsByEan13Async(Ean13 ean13, CancellationToken cancellationToken = default)
+    public Task<bool> ExistsByExternalIdAsync(ExternalId externalId, CancellationToken cancellationToken = default)
     {
         return context.Articles
-        .AnyAsync(a => a.Barcode.Ean13 == ean13, cancellationToken);
+        .AnyAsync(a => a.ExternalId == externalId, cancellationToken);
     }
 
     public void Add(Article article)
@@ -74,8 +72,8 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         return article;
     }
 
-    public Task<ArticleDto?> GetInfoByBarcodeAsync(
-        Barcode barcode,
+    public Task<ArticleDto?> GetInfoByExternalIdAsync(
+        ExternalId externalId,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         CancellationToken cancellationToken = default)
     {
@@ -83,7 +81,8 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             context.Articles.AsNoTracking(),
             childOfAnyOfThesePartitions);
 
-        var articleTask = ApplyBarcodeFilter(articleQueryFiltered, barcode)
+        var articleTask = articleQueryFiltered
+            .Where(a => a.ExternalId == externalId)
             .Select(ArticleDtoMapping.Projection)
             .SingleOrDefaultAsync(cancellationToken);
 
@@ -93,6 +92,8 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
     // Whitelist of fields an article list may be sorted by, mapping each
     // query-string name to its key selector. Only scalar columns the database can
     // order by are included; requesting anything else is rejected with 400.
+    private static readonly Sort DefaultSort = new("name", SortDirection.Ascending);
+
     private static readonly IReadOnlyDictionary<string, Expression<Func<Article, object?>>> ArticleSortFields =
         new Dictionary<string, Expression<Func<Article, object?>>>
         {
@@ -119,7 +120,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         var totalCount = await articleQueryFiltered.CountAsync(cancellationToken);
 
         var articles = await articleQueryFiltered
-            .ApplySort(sort, ArticleSortFields, a => a.Name, a => a.Guid)
+            .ApplySort(sort, ArticleSortFields, DefaultSort, a => a.Guid)
             .WithPagination(pagination)
             .Select(ArticleDtoMapping.Projection)
             .ToListAsync(cancellationToken);
@@ -128,7 +129,8 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             articles,
             totalCount,
             pagination.Page.Value,
-            pagination.Limit.Value);
+            pagination.Limit.Value,
+            sort ?? DefaultSort);
     }
 
     // Case-insensitive substring match on the article's name or description via
@@ -155,21 +157,6 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             partitionGuids,
             article => article.Partitions,
             partition => partition.PartitionGuid);
-
-    private static IQueryable<Article> ApplyBarcodeFilter(IQueryable<Article> query, Barcode barcode)
-    {
-
-        return barcode.BarcodeFormat switch
-        {
-            BarcodeFormat.Ean13 =>
-                query.Where(a => a.Barcode.Ean13 == (Ean13)barcode.Value),
-
-            _ => throw new ArgumentOutOfRangeException(
-                nameof(barcode),
-                barcode.BarcodeFormat,
-                "Unsupported barcode format.")
-        };
-    }
 
     public async Task<ArticleInventoryDto> GetInventoryInfoByGuidAsync(
         Guid articleGuid,
@@ -375,21 +362,24 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             // No container filter: the net stock of the article across the whole
             // system is the quantity that entered containers minus the quantity
             // that left them. A transfer between two containers contributes +q
-            // (destination) and -q (origin) and so nets to zero, leaving only
-            // receipts (from outside) and dispatches (to outside).
+            // (destination) and -q (origin) and so nets to zero, leaving creations
+            // and deletions. Event-tracked stock always lives in a container, and the
+            // stock inside a container that was deleted is out of the system, so only
+            // containers that still exist count.
             FormattableString allQuery = $"""
             SELECT COALESCE(SUM(
-                CASE WHEN moviment.to_item_container_guid IS NOT NULL THEN moviment.quantity ELSE 0 END
+                CASE WHEN EXISTS (SELECT 1 FROM items AS destination WHERE destination.guid = moviment.to_item_container_guid)
+                     THEN moviment.quantity ELSE 0 END
                 -
-                CASE WHEN moviment.from_item_container_guid IS NOT NULL THEN moviment.quantity ELSE 0 END
+                CASE WHEN EXISTS (SELECT 1 FROM items AS origin WHERE origin.guid = moviment.from_item_container_guid)
+                     THEN moviment.quantity ELSE 0 END
             ), 0) AS value
-            FROM item_events AS moviment
+            FROM article_item_events AS moviment
             INNER JOIN events AS event
                 ON event.guid = moviment.guid
             WHERE moviment.article_guid = {articleGuid}
               AND moviment.item_guid IS NULL
-              AND moviment.item_event_type = {(short)ItemEventType.Moviment}
-              AND event.occured_at <= {upperBound}
+              AND event.occurred_at <= {upperBound}
             """;
 
             var allNet = await context.Database
@@ -430,13 +420,12 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
                 ELSE 0
             END
         ), 0) AS value
-        FROM item_events AS moviment
+        FROM article_item_events AS moviment
         INNER JOIN events AS event
             ON event.guid = moviment.guid
         WHERE moviment.article_guid = {articleGuid}
           AND moviment.item_guid IS NULL
-          AND moviment.item_event_type = {(short)ItemEventType.Moviment}
-          AND event.occured_at <= {upperBound}
+          AND event.occurred_at <= {upperBound}
         """;
 
         var net = await context.Database

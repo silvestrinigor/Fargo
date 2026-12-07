@@ -28,6 +28,46 @@ builder.Services
 
 builder.Services.AddHostedService<OutboxPurgeService>();
 
+builder.Services
+.AddOptions<InboxPurgeOptions>()
+.Bind(builder.Configuration.GetSection(InboxPurgeOptions.SectionName))
+.ValidateDataAnnotations()
+.ValidateOnStart();
+
+builder.Services.AddHostedService<InboxPurgeService>();
+
+builder.Services
+.AddOptions<EventRetentionOptions>()
+.Bind(builder.Configuration.GetSection(EventRetentionOptions.SectionName))
+.ValidateDataAnnotations()
+.ValidateOnStart();
+
+builder.Services.AddHostedService<EventRetentionService>();
+
+builder.Services
+.AddOptions<AuditLogRetentionOptions>()
+.Bind(builder.Configuration.GetSection(AuditLogRetentionOptions.SectionName))
+.ValidateDataAnnotations()
+.ValidateOnStart();
+
+builder.Services.AddHostedService<AuditLogRetentionService>();
+
+builder.Services
+.AddOptions<ContainerMetricsOptions>()
+.Bind(builder.Configuration.GetSection(ContainerMetricsOptions.SectionName))
+.ValidateDataAnnotations()
+.ValidateOnStart();
+
+builder.Services.AddHostedService<ContainerMetricsService>();
+
+builder.Services
+.AddOptions<ShelfLifeOptions>()
+.Bind(builder.Configuration.GetSection(ShelfLifeOptions.SectionName))
+.ValidateDataAnnotations()
+.ValidateOnStart();
+
+builder.Services.AddHostedService<ShelfLifeService>();
+
 var host = builder.Build();
 
 host.Run();

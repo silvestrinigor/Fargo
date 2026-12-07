@@ -14,7 +14,7 @@ public sealed class AuthenticationAttemptService(
     {
         var lastSuccessAuth = await attemptRepository.GetLastSuccessAuthenticationAttemptAsync(ipAddress, identifier, cancellationToken);
 
-        var attemptCount = await attemptRepository.GetAuthenticationAttemptFailCountAsync(ipAddress, identifier, lastSuccessAuth?.OccuredAt ?? null, cancellationToken);
+        var attemptCount = await attemptRepository.GetAuthenticationAttemptFailCountAsync(ipAddress, identifier, lastSuccessAuth?.OccurredAt ?? null, cancellationToken);
 
         var lastFailAuth = await attemptRepository.GetLastFailAuthenticationAttemptAsync(ipAddress, identifier, cancellationToken);
 
@@ -23,23 +23,23 @@ public sealed class AuthenticationAttemptService(
         var retryAfter = TimeSpan.Zero;
 
         if (attemptCount.IpAddressAndUserIdentifierAttemptCount >= 5 &&
-            lastFailAuth?.OccuredAt >= now - TimeSpan.FromMinutes(5))
+            lastFailAuth?.OccurredAt >= now - TimeSpan.FromMinutes(5))
         {
-            var remaining = TimeSpan.FromMinutes(5) - (now - lastFailAuth.OccuredAt);
+            var remaining = TimeSpan.FromMinutes(5) - (now - lastFailAuth.OccurredAt);
             retryAfter = Max(retryAfter, remaining);
         }
 
         if (attemptCount.IpAddressAttemptCount >= 20 &&
-            lastFailAuth?.OccuredAt >= now - TimeSpan.FromMinutes(1))
+            lastFailAuth?.OccurredAt >= now - TimeSpan.FromMinutes(1))
         {
-            var remaining = TimeSpan.FromMinutes(1) - (now - lastFailAuth.OccuredAt);
+            var remaining = TimeSpan.FromMinutes(1) - (now - lastFailAuth.OccurredAt);
             retryAfter = Max(retryAfter, remaining);
         }
 
         if (attemptCount.ActorIdentifierAttemptCount >= 5 &&
-            lastFailAuth?.OccuredAt >= now - TimeSpan.FromMinutes(15))
+            lastFailAuth?.OccurredAt >= now - TimeSpan.FromMinutes(15))
         {
-            var remaining = TimeSpan.FromMinutes(15) - (now - lastFailAuth.OccuredAt);
+            var remaining = TimeSpan.FromMinutes(15) - (now - lastFailAuth.OccurredAt);
             retryAfter = Max(retryAfter, remaining);
         }
 

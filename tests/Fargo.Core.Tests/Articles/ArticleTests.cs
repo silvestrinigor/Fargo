@@ -238,4 +238,29 @@ public class ArticleTests
 
         Assert.Equal(Entities.EntityType.Article, article.EntityType);
     }
+
+    [Fact]
+    public void NewArticle_ShouldHaveNoUnitValueScore()
+        => Assert.Null(Article.NewArticle(Aname).UnitValueScore);
+
+    [Fact]
+    public void SetUnitValueScore_ShouldStoreIt()
+    {
+        var article = Article.NewArticle(Aname);
+
+        article.SetUnitValueScore(new UnitValueScore(5));
+
+        Assert.Equal(new UnitValueScore(5), article.UnitValueScore);
+    }
+
+    [Fact]
+    public void SetUnitValueScore_WhenNull_ShouldClearIt()
+    {
+        var article = Article.NewArticle(Aname);
+        article.SetUnitValueScore(new UnitValueScore(6));
+
+        article.SetUnitValueScore(null);
+
+        Assert.Null(article.UnitValueScore);
+    }
 }

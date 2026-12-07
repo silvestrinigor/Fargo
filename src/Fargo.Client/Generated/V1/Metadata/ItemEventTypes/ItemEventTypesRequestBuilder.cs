@@ -34,11 +34,16 @@ namespace Fargo.Client.V1.Metadata.ItemEventTypes
         {
         }
         /// <summary>
-        /// Gets the item event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.
+        /// Gets the container event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.
         /// </summary>
         /// <returns>A List&lt;global::Fargo.Client.Models.CatalogEntryDto&gt;</returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 401 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 403 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 429 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public async Task<List<global::Fargo.Client.Models.CatalogEntryDto>?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
@@ -49,11 +54,19 @@ namespace Fargo.Client.V1.Metadata.ItemEventTypes
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var collectionResult = await RequestAdapter.SendCollectionAsync<global::Fargo.Client.Models.CatalogEntryDto>(requestInfo, global::Fargo.Client.Models.CatalogEntryDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "401", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "403", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            var collectionResult = await RequestAdapter.SendCollectionAsync<global::Fargo.Client.Models.CatalogEntryDto>(requestInfo, global::Fargo.Client.Models.CatalogEntryDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
             return collectionResult?.AsList();
         }
         /// <summary>
-        /// Gets the item event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.
+        /// Gets the container event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

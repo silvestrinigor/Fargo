@@ -65,6 +65,11 @@ namespace Fargo.Client.V1.UserGroups
         /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfUserGroupDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 401 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 403 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 429 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public async Task<global::Fargo.Client.Models.PagedResultOfUserGroupDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.UserGroups.UserGroupsRequestBuilder.UserGroupsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
@@ -75,7 +80,15 @@ namespace Fargo.Client.V1.UserGroups
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfUserGroupDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfUserGroupDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "401", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "403", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfUserGroupDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfUserGroupDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Creates a new user group with optional partitions and permissions. Returns the generated identifier. Granting permissions requires ChangeUserGroupPermissions, adding partitions or partition access requires ChangeUserGroupPartitions, and setting a parent requires ChangeUserGroupParent.
@@ -84,6 +97,11 @@ namespace Fargo.Client.V1.UserGroups
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 401 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 403 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 429 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public async Task<Guid?> PostAsync(global::Fargo.Client.Models.UserGroupCreateDto body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
@@ -95,7 +113,15 @@ namespace Fargo.Client.V1.UserGroups
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPostRequestInformation(body, requestConfiguration);
-            return await RequestAdapter.SendPrimitiveAsync<Guid?>(requestInfo, default, cancellationToken).ConfigureAwait(false);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "401", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "403", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            return await RequestAdapter.SendPrimitiveAsync<Guid?>(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Retrieves a paginated list of user groups, including the total number of matching entries.

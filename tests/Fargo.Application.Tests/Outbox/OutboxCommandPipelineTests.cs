@@ -24,7 +24,7 @@ public class OutboxCommandPipelineTests
     {
         var inner = Substitute.For<ICommandHandler<PurgeProcessedOutboxCommand, int>>();
         var decorator = new AuditCommandHandlerDecorator<PurgeProcessedOutboxCommand, int>(
-            inner, new TestCurrentActor { IsAuthenticated = true }, auditLogRepository);
+            inner, new TestCurrentActor { IsAuthenticated = true }, auditLogRepository, TimeProvider.System);
 
         await decorator.HandleAsync(new PurgeProcessedOutboxCommand(DateTimeOffset.UtcNow));
 

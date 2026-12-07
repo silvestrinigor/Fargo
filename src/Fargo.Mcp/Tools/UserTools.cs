@@ -14,7 +14,7 @@ public static class UserTools
 {
     [McpServerTool(Name = "fargo_users_list")]
     [Description("List users, optionally paginated, searched, sorted and filtered to those under specific partitions.")]
-    public static async Task<IReadOnlyList<UserSummary>> ListUsersAsync(
+    public static async Task<ListResult<UserSummary>> ListUsersAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
@@ -55,7 +55,13 @@ public static class UserTools
             }
         }, cancellationToken);
 
-        return result?.Items?.Select(u => u.ToSummary()).ToArray() ?? [];
+        return ListResult<UserSummary>.From(
+            result?.Items?.Select(u => u.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
     }
 
     [McpServerTool(Name = "fargo_users_get")]
@@ -299,5 +305,74 @@ public static class UserTools
         await client.V1.Users[userGuid].DeleteAsync(cancellationToken: cancellationToken);
 
         return $"User '{userGuid}' deleted.";
+    }
+
+    [McpServerTool(Name = "fargo_user_events_list")]
+    [Description("List user events: the history of what happened to users (created, edited, activated, deactivated, permissions changed, user groups changed, partitions changed, password reset, password expiration changed), optionally filtered by user, event type, actor, and time period. An edit lists the names of the changed fields, never their values. Each event carries the GUID of the actor that caused it (the system actor when no user or service account did). The events belong to their user and are deleted with it, so there is no deletion event. Requires the ReadUserEvents permission; only events of users accessible to the caller are returned.")]
+    public static async Task<ListResult<UserEventSummary>> ListUserEventsAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("Only return events of this user GUID.")] Guid? userGuid = null,
+        [Description("Only return events of this type id (see fargo_metadata_get, catalog 'user-event-types').")] int? eventType = null,
+        [Description("Only return events caused by this actor GUID. Events keep the actor GUID after the actor is deleted.")] Guid? actorGuid = null,
+        [Description("Only return events that occurred at or after this instant (ISO 8601 UTC).")] DateTimeOffset? periodStart = null,
+        [Description("Only return events that occurred at or before this instant (ISO 8601 UTC).")] DateTimeOffset? periodEnd = null,
+        [Description("Page number to retrieve, starting at 1.")] int? page = null,
+        [Description("Maximum number of events to return per page.")] int? limit = null,
+        [Description("Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, usereventtype, userguid. Default: occurredat.")] string? sort = null,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var result = await client.V1.UserEvents.GetAsync(request =>
+        {
+            if (userGuid.HasValue)
+            {
+                request.QueryParameters.UserGuid = userGuid.Value;
+            }
+
+            if (eventType.HasValue)
+            {
+                request.QueryParameters.EventType = eventType.Value;
+            }
+
+            if (actorGuid.HasValue)
+            {
+                request.QueryParameters.ActorGuid = actorGuid.Value;
+            }
+
+            if (periodStart.HasValue)
+            {
+                request.QueryParameters.PeriodStart = periodStart.Value;
+            }
+
+            if (periodEnd.HasValue)
+            {
+                request.QueryParameters.PeriodEnd = periodEnd.Value;
+            }
+
+            if (page.HasValue)
+            {
+                request.QueryParameters.Page = page.Value;
+            }
+
+            if (limit.HasValue)
+            {
+                request.QueryParameters.Limit = limit.Value;
+            }
+
+            if (!string.IsNullOrWhiteSpace(sort))
+            {
+                request.QueryParameters.Sort = sort;
+            }
+        }, cancellationToken);
+
+        return ListResult<UserEventSummary>.From(
+            result?.Items?.Select(e => e.ToSummary()).ToArray(),
+            result?.TotalCount,
+            result?.Page,
+            result?.TotalPages,
+            result?.HasNextPage,
+            result?.Sort);
     }
 }

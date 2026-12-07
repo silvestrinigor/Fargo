@@ -84,6 +84,7 @@ internal sealed class WorldBootstrapper(
         // is read-only.
         var entityWriteBundle = new[]
         {
+            FargoCodes.ReadArticle, FargoCodes.ReadItem,
             FargoCodes.CreateArticle, FargoCodes.EditArticle,
             FargoCodes.CreateItem, FargoCodes.EditItem, FargoCodes.MoveItem, FargoCodes.DeleteItem,
         };
@@ -94,10 +95,10 @@ internal sealed class WorldBootstrapper(
             [OperatorRole.PutAway] = entityWriteBundle,
             [OperatorRole.Picker] = entityWriteBundle,
             [OperatorRole.BulkHandler] =
-                [FargoCodes.CreateArticle, FargoCodes.EditArticle, FargoCodes.CreateItem,
-                 FargoCodes.EditItem, FargoCodes.MoveItem, FargoCodes.ReadItemEvents],
+                [FargoCodes.ReadArticle, FargoCodes.ReadItem, FargoCodes.CreateArticle, FargoCodes.EditArticle, FargoCodes.CreateItem,
+                 FargoCodes.EditItem, FargoCodes.MoveItem, FargoCodes.ReadArticleItemEvents],
             [OperatorRole.Auditor] =
-                [FargoCodes.ReadAuditLogs, FargoCodes.ReadItemEvents],
+                [FargoCodes.ReadArticle, FargoCodes.ReadItem, FargoCodes.ReadAuditLogs, FargoCodes.ReadArticleItemEvents],
         };
 
         var groupByRole = new Dictionary<OperatorRole, Guid>();

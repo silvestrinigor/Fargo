@@ -77,7 +77,7 @@ internal sealed class LargeTreeScenario(
         await CreateUserGroupsAsync(cancellationToken);
         await CreateUsersAsync(cancellationToken);
         await CreateArticlesAndItemsAsync(cancellationToken);
-        await RecordItemEventsAsync(cancellationToken);
+        await RecordArticleItemEventsAsync(cancellationToken);
         await VerifyAccessBoundariesAsync(cancellationToken);
         await RunConcurrencyTestsAsync(cancellationToken);
         await VerifyDeletionsAsync(cancellationToken);
@@ -171,11 +171,11 @@ internal sealed class LargeTreeScenario(
         // A rotating catalogue of permission bundles so groups differ meaningfully.
         int[][] bundles =
         [
-            [ActionTypes.CreateArticle, ActionTypes.EditArticle, ActionTypes.CreateItem, ActionTypes.EditItem],
-            [ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.DeleteItem],
-            [ActionTypes.CreateArticle, ActionTypes.DeleteArticle],
-            [ActionTypes.ReadAuditLogs, ActionTypes.ReadItemEvents],
-            [ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.ReadItemEvents],
+            [ActionTypes.ReadArticle, ActionTypes.ReadItem, ActionTypes.CreateArticle, ActionTypes.EditArticle, ActionTypes.CreateItem, ActionTypes.EditItem],
+            [ActionTypes.ReadItem, ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.DeleteItem],
+            [ActionTypes.ReadArticle, ActionTypes.CreateArticle, ActionTypes.DeleteArticle],
+            [ActionTypes.ReadAuditLogs, ActionTypes.ReadArticleItemEvents],
+            [ActionTypes.ReadItem, ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.ReadArticleItemEvents],
         ];
 
         // Scope each group to a leaf-ish partition so access tests have real reach.
@@ -305,14 +305,11 @@ internal sealed class LargeTreeScenario(
         {
             await _check.AllowedAsync($"login as freshly created user '{user.Nameid}'", async () =>
             {
-                var client = await _clientBuilder.CreateAuthenticatedClientAsync(
+                // Logging in is the proof: it issues a token for the account. No read call
+                // follows, because these users hold only the permissions of their group
+                // bundle, which does not include a read that every user shares.
+                _ = await _clientBuilder.CreateAuthenticatedClientAsync(
                     user.Nameid, _options.NewUserPassword, cancellationToken);
-                // A trivially-authorized self read: listing own-visible partitions.
-                await client.V1.Partitions.GetAsync(cfg =>
-                {
-                    cfg.QueryParameters.Page = 1;
-                    cfg.QueryParameters.Limit = 1;
-                }, cancellationToken);
             });
         }
 
@@ -419,7 +416,7 @@ internal sealed class LargeTreeScenario(
         if (tracked is not null)
         {
             var expected = _items.Count(i => i.ArticleGuid == tracked.Guid);
-            var inv = await _admin.V1.Articles[tracked.Guid.ToString()].Inventory
+            var inv = await _admin.V1.Articles[tracked.Guid].Inventory
                 .GetAsync(cancellationToken: cancellationToken);
             _check.Equal((double)expected, inv?.TotalCount,
                 $"article {tracked.Name} inventory equals the {expected} items created");
@@ -430,7 +427,7 @@ internal sealed class LargeTreeScenario(
     // 5. Item events & moviments
     // -------------------------------------------------------------------------
 
-    private async Task RecordItemEventsAsync(CancellationToken cancellationToken)
+    private async Task RecordArticleItemEventsAsync(CancellationToken cancellationToken)
     {
         Log.Step("Item events/moviments: relocating entity items and recording event-tracked movements");
 
@@ -487,58 +484,39 @@ internal sealed class LargeTreeScenario(
         var cA = await CreateContainerItemAsync(eventArticle.PartitionGuid, "evt-A", cancellationToken);
         var cB = await CreateContainerItemAsync(eventArticle.PartitionGuid, "evt-B", cancellationToken);
 
-        // Receipt +100 into A, transfer 40 A->B, dispatch 10 out of B.
-        await PostEventAsync(new ItemEventCreateDto
+        // Creation of 100 in A, transfer 40 A->B, deletion of 10 from B. Event-tracked stock always lives in a container.
+        await PostEventAsync(eventArticle.Guid, new ArticleItemEventCreateDto
         {
-            ArticleGuid = eventArticle.Guid,
-            EventType = EventMoviment,
+            EventType = EventCreation,
             Quantity = new Scalar { Double = 100 },
-            ToItemContainerGuid = cA,
+            ItemContainerGuid = cA,
         }, cancellationToken);
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(eventArticle.Guid, new ArticleItemEventCreateDto
         {
-            ArticleGuid = eventArticle.Guid,
             EventType = EventMoviment,
             Quantity = new Scalar { Double = 40 },
             FromItemContainerGuid = cA,
             ToItemContainerGuid = cB,
         }, cancellationToken);
-        await PostEventAsync(new ItemEventCreateDto
+        await PostEventAsync(eventArticle.Guid, new ArticleItemEventCreateDto
         {
-            ArticleGuid = eventArticle.Guid,
-            EventType = EventMoviment,
-            Quantity = new Scalar { Double = 10 },
-            FromItemContainerGuid = cB,
-        }, cancellationToken);
-        // Lifecycle events must not move the computed stock.
-        await PostEventAsync(new ItemEventCreateDto
-        {
-            ArticleGuid = eventArticle.Guid,
-            EventType = EventCreation,
-            Quantity = new Scalar { Double = 500 },
-            ItemContainerGuid = cA,
-        }, cancellationToken);
-        await PostEventAsync(new ItemEventCreateDto
-        {
-            ArticleGuid = eventArticle.Guid,
             EventType = EventDeletion,
-            Quantity = new Scalar { Double = 20 },
-            ItemContainerGuid = cA,
+            Quantity = new Scalar { Double = 10 },
+            ItemContainerGuid = cB,
         }, cancellationToken);
 
-        var total = await _admin.V1.Articles[eventArticle.Guid.ToString()].Inventory
+        var total = await _admin.V1.Articles[eventArticle.Guid].Inventory
             .GetAsync(cancellationToken: cancellationToken);
-        _check.Equal(90d, total?.TotalCount, "event-tracked article total = 90 (100 in − 10 out)");
+        _check.Equal(90d, total?.TotalCount, "event-tracked article total = 90 (100 created − 10 deleted)");
 
-        var events = await _admin.V1.Item.Events.GetAsync(cfg =>
+        var events = await _admin.V1.ArticleItemEvents.GetAsync(cfg =>
         {
             cfg.QueryParameters.ArticleGuid = eventArticle.Guid;
             cfg.QueryParameters.Page = 1;
             cfg.QueryParameters.Limit = 50;
         }, cancellationToken);
-        _check.Equal(5, events?.Items?.Count ?? 0, "event-tracked article has 5 recorded events");
+        _check.Equal(3, events?.Items?.Count ?? 0, "event-tracked article has 3 recorded events");
     }
-
     // -------------------------------------------------------------------------
     // 6. Access & deletion boundaries
     // -------------------------------------------------------------------------
@@ -603,7 +581,7 @@ internal sealed class LargeTreeScenario(
 
                 await _check.DeniedAsync(
                     $"'{directAccessUser.Nameid}' cannot read an article outside its partition", () =>
-                    client.V1.Articles[foreign.Guid.ToString()].GetAsync(cancellationToken: cancellationToken),
+                    client.V1.Articles[foreign.Guid].GetAsync(cancellationToken: cancellationToken),
                     401, 403, 404);
             }
         }
@@ -700,7 +678,7 @@ internal sealed class LargeTreeScenario(
         await Task.WhenAll(itemTasks);
         _check.Equal(degree, createdItemGuids.Count, $"all {degree} concurrent item creates succeeded");
 
-        var ccInventory = await _admin.V1.Articles[ccArticle.ToString()].Inventory
+        var ccInventory = await _admin.V1.Articles[ccArticle].Inventory
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal((double)createdItemGuids.Count, ccInventory?.TotalCount,
             "article inventory equals the number of concurrently created items");
@@ -836,27 +814,24 @@ internal sealed class LargeTreeScenario(
             cfg.QueryParameters.Limit = 1000;
         }, cancellationToken);
         var partitionCreates = windowLogs?.Items?
-            .Count(l => l.AuditLogType == AuditLogTypes.EntityCreated
-                && l.CommandName == "PartitionCreateCommand") ?? 0;
+            .Count(l => l.AuditLogType == AuditLogTypes.PartitionCreate) ?? 0;
         _check.That(partitionCreates >= _partitions.Count,
             $"audit log records at least {_partitions.Count} partition creations " +
             $"(saw {partitionCreates})");
 
-        // 9c. We deactivated then reactivated a user, so there must be user update
+        // 9c. We deactivated then reactivated a user, so there must be user set-active
         // entries in the window.
         var trackedUser = _users.LastOrDefault();
         if (trackedUser is not null)
         {
             _check.That(
-                windowLogs?.Items?.Any(l => l.AuditLogType == AuditLogTypes.EntityUpdated
-                    && l.CommandName == "UserUpdateCommand") == true,
-                "audit log records a user update");
+                windowLogs?.Items?.Any(l => l.AuditLogType == AuditLogTypes.UserSetActive) == true,
+                "audit log records a user set-active");
         }
 
         // 9d. The users we deleted must appear as deletions.
         var userDeletes = windowLogs?.Items?
-            .Count(l => l.AuditLogType == AuditLogTypes.EntityDeleted
-                && l.CommandName == "UserDeleteCommand") ?? 0;
+            .Count(l => l.AuditLogType == AuditLogTypes.UserDelete) ?? 0;
         _check.That(userDeletes >= 1,
             $"audit log records user deletions (saw {userDeletes})");
 
@@ -893,10 +868,10 @@ internal sealed class LargeTreeScenario(
             _check.Equal(entryGuid, single?.Guid, "a single audit entry is retrievable by GUID");
         }
 
-        // 9g. Item-event recording leaves an ItemEventRecorded audit trail.
+        // 9g. Item-event recording leaves an ArticleItemEventCreate audit trail.
         var itemEventEntries = windowLogs?.Items?
-            .Count(l => l.AuditLogType == AuditLogTypes.ItemEventRecorded) ?? 0;
-        Log.Info($"ItemEvent audit entries: {itemEventEntries}");
+            .Count(l => l.AuditLogType == AuditLogTypes.ArticleItemEventCreate) ?? 0;
+        Log.Info($"ArticleItemEvent audit entries: {itemEventEntries}");
 
         // 9h. Replaying an item creation with the same Idempotency-Key returns the first result.
         var idempotencyPartition = _partitions.First(p => p.Level >= 1 || p.ParentGuid is null).Guid;
@@ -943,9 +918,10 @@ internal sealed class LargeTreeScenario(
             ?? throw new InvalidOperationException($"Failed to create '{baseName}' container item.");
     }
 
-    private async Task PostEventAsync(ItemEventCreateDto dto, CancellationToken cancellationToken)
+    private async Task PostEventAsync(Guid articleGuid, ArticleItemEventCreateDto dto, CancellationToken cancellationToken)
     {
-        var guid = await _admin.V1.Item.Events.PostAsync(dto, cancellationToken: cancellationToken);
+        dto.ArticleGuid = articleGuid;
+        var guid = await _admin.V1.ArticleItemEvents.PostAsync(dto, cancellationToken: cancellationToken);
         if (guid is null || guid == Guid.Empty)
         {
             throw new InvalidOperationException("Item event creation returned no identifier.");

@@ -1,3 +1,4 @@
+using Fargo.Application.Inbox;
 using Fargo.Application.Persistence;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Audits;
@@ -11,13 +12,17 @@ using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Events;
 using Fargo.Core.Identity.Authentication;
 using Fargo.Core.Identity.Tokens;
+using Fargo.Core.Settings;
 using Fargo.Infrastructure.Outbox;
 using Fargo.Infrastructure.Persistence;
 using Fargo.Infrastructure.Persistence.Repositories;
+using Fargo.Infrastructure.Security;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace Fargo.Infrastructure.DependencyInjection;
 
@@ -35,7 +40,21 @@ public static class PersistenceServiceCollectionExtensions
         {
             // Stateless, so one instance serves every context.
             services.TryAddSingleton(TimeProvider.System);
-            services.TryAddSingleton<OutboxSaveChangesInterceptor>();
+            services
+            .AddOptions<OutboxEventOptions>()
+            .Bind(configuration.GetSection(OutboxEventOptions.SectionName));
+
+            // The caller is read from the request through IHttpContextAccessor, which is safe from a singleton. Hosts
+            // without requests (maintenance, initializer) have no caller, and deletions there name the system actor.
+            services.TryAddSingleton(sp =>
+            {
+                var http = sp.GetService<IHttpContextAccessor>();
+
+                return new OutboxSaveChangesInterceptor(
+                    sp.GetRequiredService<TimeProvider>(),
+                    sp.GetRequiredService<IOptions<OutboxEventOptions>>().Value,
+                    () => http?.HttpContext?.User.GetFargoActorGuid() is { } guid && guid != Guid.Empty ? guid : null);
+            });
             services.TryAddSingleton<AuthorizationStampSaveChangesInterceptor>();
 
             return services.AddDbContext<FargoDbContext>((sp, opt) =>
@@ -62,8 +81,20 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IArticleQueryRepository, ArticleRepository>()
         .AddScoped<IItemRepository, ItemRepository>()
         .AddScoped<IItemQueryRepository, ItemRepository>()
+        .AddScoped<IArticleItemEventRepository, ArticleItemEventRepository>()
+        .AddScoped<IArticleEventRepository, ArticleEventRepository>()
+        .AddScoped<IArticleEventQueryRepository, ArticleEventRepository>()
+        .AddScoped<IUserEventRepository, UserEventRepository>()
+        .AddScoped<IUserEventQueryRepository, UserEventRepository>()
+        .AddScoped<IUserGroupEventRepository, UserGroupEventRepository>()
+        .AddScoped<IUserGroupEventQueryRepository, UserGroupEventRepository>()
+        .AddScoped<IServiceAccountEventRepository, ServiceAccountEventRepository>()
+        .AddScoped<IServiceAccountEventQueryRepository, ServiceAccountEventRepository>()
+        .AddScoped<IPartitionEventRepository, PartitionEventRepository>()
+        .AddScoped<IPartitionEventQueryRepository, PartitionEventRepository>()
         .AddScoped<IItemEventRepository, ItemEventRepository>()
         .AddScoped<IItemEventQueryRepository, ItemEventRepository>()
+        .AddScoped<IArticleItemEventQueryRepository, ArticleItemEventRepository>()
         .AddScoped<IUserRepository, UserRepository>()
         .AddScoped<IUserQueryRepository, UserRepository>()
         .AddScoped<IUserGroupRepository, UserGroupRepository>()
@@ -78,7 +109,12 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IServiceAccountQueryRepository, ServiceAccountRepository>()
         .AddScoped<ISupplyOrderRepository, SupplyOrderRepository>()
         .AddScoped<ISupplyOrderQueryRepository, SupplyOrderRepository>()
-        .AddScoped<IIdempotencyRecordRepository, IdempotencyRecordRepository>();
+        .AddScoped<IIdempotencyRecordRepository, IdempotencyRecordRepository>()
+        .AddScoped<IInboxMessageRepository, InboxMessageRepository>()
+        .AddScoped<ISettingRepository, SettingRepository>()
+        .AddScoped<IItemStockHistoryRepository, ItemStockHistoryRepository>()
+        .AddScoped<IRetentionRepository, RetentionRepository>()
+        .AddScoped<IContainerMetricsRepository, ContainerMetricsRepository>();
 
         private IServiceCollection AddFargoOutboxRepository() =>
             services.AddScoped<IOutboxRepository, OutboxRepository>();

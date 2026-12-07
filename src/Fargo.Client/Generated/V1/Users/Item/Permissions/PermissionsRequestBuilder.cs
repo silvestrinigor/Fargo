@@ -39,6 +39,12 @@ namespace Fargo.Client.V1.Users.Item.Permissions
         /// <param name="body">Request body of the dedicated permission endpoints: the permissions to grant and to revoke inone request. At least one must be given, and no permission may appear in both.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 401 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 403 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 404 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 429 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public async Task PutAsync(global::Fargo.Client.Models.PermissionsChangeDto body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
@@ -50,7 +56,16 @@ namespace Fargo.Client.V1.Users.Item.Permissions
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPutRequestInformation(body, requestConfiguration);
-            await RequestAdapter.SendNoContentAsync(requestInfo, default, cancellationToken).ConfigureAwait(false);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "401", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "403", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "404", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.
@@ -70,6 +85,7 @@ namespace Fargo.Client.V1.Users.Item.Permissions
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = new RequestInformation(Method.PUT, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "application/problem+json");
             requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
             return requestInfo;
         }

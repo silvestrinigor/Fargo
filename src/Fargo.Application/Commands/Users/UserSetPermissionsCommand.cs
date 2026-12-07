@@ -5,6 +5,7 @@ using Fargo.Application.Dtos;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Users;
 
@@ -13,7 +14,9 @@ public sealed record UserSetPermissionsCommand(Guid UserGuid, PermissionsChangeD
 public sealed class UserSetPermissionsCommandHandler(
     ActorResolver actorService,
     IUserRepository userRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserEventRepository userEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserSetPermissionsCommand>
 {
     public async Task HandleAsync(
@@ -35,5 +38,7 @@ public sealed class UserSetPermissionsCommandHandler(
         actor.ThrowIfChangingOwnPermissions(user.ActorGuid, ActorType.User);
 
         actor.ApplyPermissionsChange(toAdd, toRemove, user.Actor.AddPermission, user.Actor.RemovePermission);
+
+        userEventRepository.Add(UserEvent.NewPermissionsChangedEvent(user.Actor, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

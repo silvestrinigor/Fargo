@@ -13,11 +13,13 @@ public static class ArticleServiceCollectionExtensions
         public IServiceCollection AddFargoArticleApplication() => services
         .AddFargoCommandHandler<ArticleCreateCommand, Guid, ArticleCreateCommandHandler>()
         .AddFargoCommandHandler<ArticleUpdateCommand, ArticleUpdateCommandHandler>()
+        .AddFargoCommandHandler<ArticleSetActiveCommand, ArticleSetActiveCommandHandler>()
         .AddFargoCommandHandler<ArticleSetPartitionsCommand, ArticleSetPartitionsCommandHandler>()
         .AddFargoCommandHandler<ArticleDeleteCommand, ArticleDeleteCommandHandler>()
         .AddFargoQueryHandler<ArticleByGuidQuery, ArticleDto?, ArticleQueryHandler>()
-        .AddFargoQueryHandler<ArticleByBarcodeQuery, ArticleDto?, ArticleQueryHandler>()
+        .AddFargoQueryHandler<ArticleByExternalIdQuery, ArticleDto?, ArticleQueryHandler>()
         .AddFargoQueryHandler<ArticlesQuery, PagedResult<ArticleDto>, ArticlesQueryHandler>()
+        .AddFargoQueryHandler<ArticleEventsQuery, PagedResult<ArticleEventDto>, ArticleEventsQueryHandler>()
         .AddFargoQueryHandler<ArticleInventoryByGuidQuery, ArticleInventoryDto?, ArticleInventoryQueryHandler>();
     }
 }

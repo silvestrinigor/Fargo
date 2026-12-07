@@ -26,13 +26,13 @@ fargo
 │  ├─ list
 │  ├─ tree
 │  ├─ get
-│  ├─ get-by-barcode
+│  ├─ get-by-external-id
 │  ├─ inventory
 │  ├─ create
 │  ├─ update
-│  ├─ update-by-barcode
+│  ├─ update-by-external-id
 │  ├─ delete
-│  └─ delete-by-barcode
+│  └─ delete-by-external-id
 ├─ items          Manage items
 │  ├─ list
 │  ├─ get
@@ -70,6 +70,9 @@ fargo
 ├─ audit          View audit logs
 │  ├─ list
 │  └─ get
+├─ setting        View and change retention settings
+│  ├─ list
+│  └─ set
 └─ realtime       Watch changes pushed live
    └─ watch
 ```

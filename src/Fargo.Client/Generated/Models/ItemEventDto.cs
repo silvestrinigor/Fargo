@@ -12,34 +12,42 @@ namespace Fargo.Client.Models
     public partial class ItemEventDto : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     {
+        /// <summary>The actor that caused the event. Capacity and expiry events are recorded by the maintenance service, so it is thesystem actor; the other events are caused by the actor that changed the item.The guid is not a link: it may name an actor that no longer exists.</summary>
+        public Guid? ActorGuid { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The articleGuid property</summary>
-        public Guid? ArticleGuid { get; set; }
         /// <summary>The eventType property</summary>
         public int? EventType { get; set; }
-        /// <summary>`null` when there was no origin container or it has since been deleted; see        FromNoContainer.</summary>
+        /// <summary>The container the item left, for a moved or lost event. `null` when it was loose, and for the othertypes. Not a link: the container may be deleted.</summary>
         public Guid? FromItemContainerGuid { get; set; }
-        /// <summary>The fromNoContainer property</summary>
-        public bool? FromNoContainer { get; set; }
         /// <summary>The guid property</summary>
         public Guid? Guid { get; set; }
-        /// <summary>`null` for an event-tracked article. For an item, it stays after the item is deleted.</summary>
+        /// <summary>The item the event is about.</summary>
         public Guid? ItemGuid { get; set; }
-        /// <summary>The occuredAt property</summary>
-        public DateTimeOffset? OccuredAt { get; set; }
-        /// <summary>The quantity property</summary>
+        /// <summary>The maxMass property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.Scalar? Quantity { get; set; }
+        public global::Fargo.Client.Models.Mass? MaxMass { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.Scalar Quantity { get; set; }
+        public global::Fargo.Client.Models.Mass MaxMass { get; set; }
 #endif
-        /// <summary>`null` when there was no destination container or it has since been deleted; see        ToNoContainer.</summary>
+        /// <summary>`null` unless the type is ItemEventType.CapacityChanged.</summary>
+        public int? NewBand { get; set; }
+        /// <summary>The occurredAt property</summary>
+        public DateTimeOffset? OccurredAt { get; set; }
+        /// <summary>`null` unless the type is ItemEventType.CapacityChanged.</summary>
+        public int? PreviousBand { get; set; }
+        /// <summary>The container the item entered, for a created, moved or found event. `null` when it is loose, and forthe other types. Not a link: the container may be deleted.</summary>
         public Guid? ToItemContainerGuid { get; set; }
-        /// <summary>The toNoContainer property</summary>
-        public bool? ToNoContainer { get; set; }
+        /// <summary>The usedMass property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.Mass? UsedMass { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.Mass UsedMass { get; set; }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemEventDto"/> and sets the default values.
         /// </summary>
@@ -65,16 +73,17 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
+                { "actorGuid", n => { ActorGuid = n.GetGuidValue(); } },
                 { "eventType", n => { EventType = n.GetIntValue(); } },
                 { "fromItemContainerGuid", n => { FromItemContainerGuid = n.GetGuidValue(); } },
-                { "fromNoContainer", n => { FromNoContainer = n.GetBoolValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "itemGuid", n => { ItemGuid = n.GetGuidValue(); } },
-                { "occuredAt", n => { OccuredAt = n.GetDateTimeOffsetValue(); } },
-                { "quantity", n => { Quantity = n.GetObjectValue<global::Fargo.Client.Models.Scalar>(global::Fargo.Client.Models.Scalar.CreateFromDiscriminatorValue); } },
+                { "maxMass", n => { MaxMass = n.GetObjectValue<global::Fargo.Client.Models.Mass>(global::Fargo.Client.Models.Mass.CreateFromDiscriminatorValue); } },
+                { "newBand", n => { NewBand = n.GetIntValue(); } },
+                { "occurredAt", n => { OccurredAt = n.GetDateTimeOffsetValue(); } },
+                { "previousBand", n => { PreviousBand = n.GetIntValue(); } },
                 { "toItemContainerGuid", n => { ToItemContainerGuid = n.GetGuidValue(); } },
-                { "toNoContainer", n => { ToNoContainer = n.GetBoolValue(); } },
+                { "usedMass", n => { UsedMass = n.GetObjectValue<global::Fargo.Client.Models.Mass>(global::Fargo.Client.Models.Mass.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -84,16 +93,17 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteGuidValue("articleGuid", ArticleGuid);
+            writer.WriteGuidValue("actorGuid", ActorGuid);
             writer.WriteIntValue("eventType", EventType);
             writer.WriteGuidValue("fromItemContainerGuid", FromItemContainerGuid);
-            writer.WriteBoolValue("fromNoContainer", FromNoContainer);
             writer.WriteGuidValue("guid", Guid);
             writer.WriteGuidValue("itemGuid", ItemGuid);
-            writer.WriteDateTimeOffsetValue("occuredAt", OccuredAt);
-            writer.WriteObjectValue<global::Fargo.Client.Models.Scalar>("quantity", Quantity);
+            writer.WriteObjectValue<global::Fargo.Client.Models.Mass>("maxMass", MaxMass);
+            writer.WriteIntValue("newBand", NewBand);
+            writer.WriteDateTimeOffsetValue("occurredAt", OccurredAt);
+            writer.WriteIntValue("previousBand", PreviousBand);
             writer.WriteGuidValue("toItemContainerGuid", ToItemContainerGuid);
-            writer.WriteBoolValue("toNoContainer", ToNoContainer);
+            writer.WriteObjectValue<global::Fargo.Client.Models.Mass>("usedMass", UsedMass);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

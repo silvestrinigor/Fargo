@@ -5,6 +5,7 @@ using Fargo.Application.Dtos;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.UserGroups;
 
@@ -14,7 +15,9 @@ public sealed class UserGroupSetPartitionsCommandHandler(
     ActorResolver actorService,
     IUserGroupRepository userGroupRepository,
     IPartitionRepository partitionRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserGroupEventRepository userGroupEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserGroupSetPartitionsCommand>
 {
     public async Task HandleAsync(
@@ -41,5 +44,7 @@ public sealed class UserGroupSetPartitionsCommandHandler(
             userGroup.AddPartitionAccess,
             userGroup.RemovePartitionAccess,
             cancellationToken);
+
+        userGroupEventRepository.Add(UserGroupEvent.NewPartitionsChangedEvent(userGroup, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

@@ -3,8 +3,10 @@
 using Fargo.Client.Models;
 using Fargo.Client.V1.Items.Item.Inventory;
 using Fargo.Client.V1.Items.Item.Location;
+using Fargo.Client.V1.Items.Item.Lost;
 using Fargo.Client.V1.Items.Item.Moviments;
 using Fargo.Client.V1.Items.Item.Partitions;
+using Fargo.Client.V1.Items.Item.Usage;
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
@@ -31,6 +33,11 @@ namespace Fargo.Client.V1.Items.Item
         {
             get => new global::Fargo.Client.V1.Items.Item.Location.LocationRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The lost property</summary>
+        public global::Fargo.Client.V1.Items.Item.Lost.LostRequestBuilder Lost
+        {
+            get => new global::Fargo.Client.V1.Items.Item.Lost.LostRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The moviments property</summary>
         public global::Fargo.Client.V1.Items.Item.Moviments.MovimentsRequestBuilder Moviments
         {
@@ -40,6 +47,11 @@ namespace Fargo.Client.V1.Items.Item
         public global::Fargo.Client.V1.Items.Item.Partitions.PartitionsRequestBuilder Partitions
         {
             get => new global::Fargo.Client.V1.Items.Item.Partitions.PartitionsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The usage property</summary>
+        public global::Fargo.Client.V1.Items.Item.Usage.UsageRequestBuilder Usage
+        {
+            get => new global::Fargo.Client.V1.Items.Item.Usage.UsageRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.V1.Items.Item.WithItemGuItemRequestBuilder"/> and sets the default values.
@@ -62,6 +74,11 @@ namespace Fargo.Client.V1.Items.Item
         /// </summary>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 401 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 403 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 429 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public async Task DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
@@ -72,7 +89,15 @@ namespace Fargo.Client.V1.Items.Item
         {
 #endif
             var requestInfo = ToDeleteRequestInformation(requestConfiguration);
-            await RequestAdapter.SendNoContentAsync(requestInfo, default, cancellationToken).ConfigureAwait(false);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "401", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "403", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Retrieves a single item by its unique identifier.
@@ -80,6 +105,12 @@ namespace Fargo.Client.V1.Items.Item
         /// <returns>A <see cref="global::Fargo.Client.Models.ItemDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 401 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 403 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 404 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 429 status code</exception>
+        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public async Task<global::Fargo.Client.Models.ItemDto?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
@@ -90,7 +121,16 @@ namespace Fargo.Client.V1.Items.Item
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.ItemDto>(requestInfo, global::Fargo.Client.Models.ItemDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "401", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "403", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "404", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.ItemDto>(requestInfo, global::Fargo.Client.Models.ItemDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Deletes the specified item from the system.
@@ -108,6 +148,7 @@ namespace Fargo.Client.V1.Items.Item
 #endif
             var requestInfo = new RequestInformation(Method.DELETE, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "application/problem+json");
             return requestInfo;
         }
         /// <summary>

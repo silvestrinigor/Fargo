@@ -29,7 +29,7 @@ internal static class EntityTypes
     public const int UserGroup = 3;
     public const int Partition = 4;
     public const int AuditLog = 5;
-    public const int ItemEvent = 6;
+    public const int ArticleItemEvent = 6;
 
     public static string Name(int? code) => code switch
     {
@@ -39,7 +39,7 @@ internal static class EntityTypes
         UserGroup => "UserGroup",
         Partition => "Partition",
         AuditLog => "AuditLog",
-        ItemEvent => "ItemEvent",
+        ArticleItemEvent => "ArticleItemEvent",
         null => "(none)",
         _ => $"EntityType({code})",
     };
@@ -51,19 +51,21 @@ internal static class EntityTypes
 /// </summary>
 internal static class AuditLogTypes
 {
-    public const int EntityCreated = 1;
-    public const int EntityUpdated = 2;
-    public const int EntityDeleted = 3;
-    public const int ItemEventRecorded = 4;
-    public const int PermissionsChanged = 16;
+    public const int PartitionCreate = 301;
+    public const int UserUpdate = 402;
+    public const int UserSetActive = 403;
+    public const int UserDelete = 410;
+    public const int ArticleItemEventCreate = 206;
+    public const int UserSetPermissions = 404;
 
     public static string Name(int? code) => code switch
     {
-        EntityCreated => "EntityCreated",
-        EntityUpdated => "EntityUpdated",
-        EntityDeleted => "EntityDeleted",
-        ItemEventRecorded => "ItemEventRecorded",
-        PermissionsChanged => "PermissionsChanged",
+        PartitionCreate => "PartitionCreate",
+        UserUpdate => "UserUpdate",
+        UserSetActive => "UserSetActive",
+        UserDelete => "UserDelete",
+        ArticleItemEventCreate => "ArticleItemEventCreate",
+        UserSetPermissions => "UserSetPermissions",
         null => "(none)",
         _ => $"AuditLogType({code})",
     };

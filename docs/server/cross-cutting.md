@@ -27,10 +27,21 @@ also return a consistent response.
 | An infrastructure failure (`FargoInfrastructureException`) | `503 Service Unavailable` |
 | A malformed request (`BadHttpRequestException`), and other domain or application errors | `400 Bad Request` |
 
-Every problem response includes a `title`, a `detail`, the request `instance`,
-and extension members: a `traceId` for correlation, an `errorType`, and any
-context identifiers relevant to the error (for example the actor, action, or
-entity involved).
+Every problem response includes a `title`, a `detail`, the request `instance`
+and a `traceId`, whoever wrote it: `AddFargoProblemDetails` adds `instance` and
+`traceId` to every problem, including the 404 of a status code page and the 429
+of the rate limiter. The exception handlers add an `errorType` and any context
+identifiers relevant to the error (for example the actor, action, or entity
+involved). Their names are the constants of `ProblemDetailsExtensionNames`.
+
+The `traceId` is the W3C trace id of the request when it is traced, so it
+matches the logs and traces, and the ASP.NET Core trace identifier otherwise.
+`UseFargoResponseHeaders`, the first middleware, returns the same value in the
+`X-Request-Id` header of every response. It adds the header when the response
+starts, because the exception handler clears the response headers before it
+writes an error. The middleware also sets `X-Content-Type-Options: nosniff` and,
+unless the endpoint sets its own, `Cache-Control: no-store`. A request id sent by
+the caller is not echoed.
 
 ```json
 {
@@ -38,17 +49,33 @@ entity involved).
   "title": "Permission denied.",
   "detail": "Action 'CreatePartition' permission denied for actor '...' of type 'User'.",
   "instance": "/partitions",
-  "traceId": "00-...-01",
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
   "errorType": "..."
 }
 ```
+
+## Successful responses
+
+Endpoints return `TypedResults`. A create returns `201 Created` through
+`CreatedChild`, which sets `Location` to the new resource under the collection
+the request was sent to, so the get-by-guid endpoint must sit at `/{guid}` of
+the same group. `POST /article-item-events` is the exception: events have no
+get-by-guid endpoint, so it returns `200 OK`. Updates, deletes and the other
+commands without a result return `204 No Content`.
+
+`MapVersionedGroup` declares the errors every endpoint can return (400, 401,
+403, 429 and 500, as `application/problem+json`) so the OpenAPI document and the
+generated client describe them once. An endpoint declares only its own errors
+with `ProducesProblem`, such as 404 or, through `ProducesIdempotencyErrors`, 409
+and 422.
 
 ## Rate limiting
 
 Rate limiting is configured by `AddFargoRateLimiter` from the `RateLimiting`
 section and applied with `UseRateLimiter`. Rejected requests receive
-`429 Too Many Requests`, with a `Retry-After` header when known. All limiters
-are fixed-window.
+`429 Too Many Requests` with a problem details body and a `Retry-After` header
+in whole seconds, rounded up. The login throttle
+(`AuthenticationRateLimit`) sets the same header. All limiters are fixed-window.
 
 | Scope | Setting | Default limit | Partitioned by |
 | --- | --- | --- | --- |
@@ -57,6 +84,7 @@ are fixed-window.
 | Login | `IdentityLogin` | 10 / minute | client IP |
 | Token refresh | `IdentityRefresh` | 30 / minute | client IP |
 | Other identity endpoints | `IdentityDefault` | 10 / minute | client IP |
+| Discovery document | `Discovery` | 60 / minute | client IP |
 
 Each setting has `PermitLimit`, `WindowSeconds` and `QueueLimit` (`0`
 rejects at once instead of queueing). `RateLimiting:Enabled = false` turns rate

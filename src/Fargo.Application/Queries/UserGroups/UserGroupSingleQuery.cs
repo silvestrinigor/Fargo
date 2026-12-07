@@ -24,6 +24,8 @@ public sealed class UserGroupSingleQueryHandler(
 
         ActorNotFoundFargoApplicationException.ThrowIfNull(actor, currentActor.Guid, currentActor.ActorType);
 
+        actor.ThrowIfPermissionDenied(ActionType.ReadUserGroup);
+
         var userGroup = await userGroupRepository.GetInfoByGuidAsync(
             query.UserGroupGuid,
             actor.PartitionAccessGuids,

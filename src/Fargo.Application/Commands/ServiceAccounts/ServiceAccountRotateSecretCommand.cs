@@ -5,6 +5,7 @@ using Fargo.Application.Dtos.ServiceAccounts;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
+using Fargo.Core.Events;
 using Fargo.Core.Identity.Credentials;
 
 namespace Fargo.Application.Commands.ServiceAccounts;
@@ -19,7 +20,9 @@ public sealed class ServiceAccountRotateSecretCommandHandler(
     IServiceAccountRepository serviceAccountRepository,
     IClientSecretGenerator secretGenerator,
     IPasswordHasher passwordHasher,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IServiceAccountEventRepository serviceAccountEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<ServiceAccountRotateSecretCommand, ServiceAccountCreatedDto>
 {
     public async Task<ServiceAccountCreatedDto> HandleAsync(ServiceAccountRotateSecretCommand command, CancellationToken cancellationToken = default)
@@ -37,6 +40,8 @@ public sealed class ServiceAccountRotateSecretCommandHandler(
         var secret = secretGenerator.Generate();
 
         account.RotateSecret(passwordHasher.Hash(secret));
+
+        serviceAccountEventRepository.Add(ServiceAccountEvent.NewSecretRotatedEvent(account.Actor, timeProvider.GetUtcNow(), actor.Guid));
 
         return new ServiceAccountCreatedDto(account.ActorGuid, account.Actor.Nameid.ToString(), secret.Value);
     }

@@ -2,14 +2,26 @@
 #pragma warning disable CS0618
 using Fargo.Client.V1.Metadata.ActionTypes;
 using Fargo.Client.V1.Metadata.ActorTypes;
+using Fargo.Client.V1.Metadata.ArticleEventTypes;
+using Fargo.Client.V1.Metadata.ArticleItemEventTypes;
 using Fargo.Client.V1.Metadata.ArticleTrackingModes;
 using Fargo.Client.V1.Metadata.ArticleTypes;
 using Fargo.Client.V1.Metadata.AuditLogTypes;
-using Fargo.Client.V1.Metadata.BarcodeFormats;
+using Fargo.Client.V1.Metadata.AuditSourceTypes;
+using Fargo.Client.V1.Metadata.CapacityBands;
 using Fargo.Client.V1.Metadata.EntityTypes;
 using Fargo.Client.V1.Metadata.ErrorTypes;
+using Fargo.Client.V1.Metadata.EventTypes;
 using Fargo.Client.V1.Metadata.ItemEventTypes;
+using Fargo.Client.V1.Metadata.LengthUnits;
+using Fargo.Client.V1.Metadata.MassUnits;
+using Fargo.Client.V1.Metadata.PartitionEventTypes;
+using Fargo.Client.V1.Metadata.ServiceAccountEventTypes;
+using Fargo.Client.V1.Metadata.SettingKeys;
 using Fargo.Client.V1.Metadata.SupplyOrderStatuses;
+using Fargo.Client.V1.Metadata.UserEventTypes;
+using Fargo.Client.V1.Metadata.UserGroupEventTypes;
+using Fargo.Client.V1.Metadata.VolumeUnits;
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
 using System.Collections.Generic;
@@ -34,6 +46,16 @@ namespace Fargo.Client.V1.Metadata
         {
             get => new global::Fargo.Client.V1.Metadata.ActorTypes.ActorTypesRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The articleEventTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.ArticleEventTypes.ArticleEventTypesRequestBuilder ArticleEventTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.ArticleEventTypes.ArticleEventTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The articleItemEventTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.ArticleItemEventTypes.ArticleItemEventTypesRequestBuilder ArticleItemEventTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.ArticleItemEventTypes.ArticleItemEventTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The articleTrackingModes property</summary>
         public global::Fargo.Client.V1.Metadata.ArticleTrackingModes.ArticleTrackingModesRequestBuilder ArticleTrackingModes
         {
@@ -49,10 +71,15 @@ namespace Fargo.Client.V1.Metadata
         {
             get => new global::Fargo.Client.V1.Metadata.AuditLogTypes.AuditLogTypesRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The barcodeFormats property</summary>
-        public global::Fargo.Client.V1.Metadata.BarcodeFormats.BarcodeFormatsRequestBuilder BarcodeFormats
+        /// <summary>The auditSourceTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.AuditSourceTypes.AuditSourceTypesRequestBuilder AuditSourceTypes
         {
-            get => new global::Fargo.Client.V1.Metadata.BarcodeFormats.BarcodeFormatsRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Fargo.Client.V1.Metadata.AuditSourceTypes.AuditSourceTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The capacityBands property</summary>
+        public global::Fargo.Client.V1.Metadata.CapacityBands.CapacityBandsRequestBuilder CapacityBands
+        {
+            get => new global::Fargo.Client.V1.Metadata.CapacityBands.CapacityBandsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The entityTypes property</summary>
         public global::Fargo.Client.V1.Metadata.EntityTypes.EntityTypesRequestBuilder EntityTypes
@@ -64,15 +91,60 @@ namespace Fargo.Client.V1.Metadata
         {
             get => new global::Fargo.Client.V1.Metadata.ErrorTypes.ErrorTypesRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The eventTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.EventTypes.EventTypesRequestBuilder EventTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.EventTypes.EventTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The itemEventTypes property</summary>
         public global::Fargo.Client.V1.Metadata.ItemEventTypes.ItemEventTypesRequestBuilder ItemEventTypes
         {
             get => new global::Fargo.Client.V1.Metadata.ItemEventTypes.ItemEventTypesRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The lengthUnits property</summary>
+        public global::Fargo.Client.V1.Metadata.LengthUnits.LengthUnitsRequestBuilder LengthUnits
+        {
+            get => new global::Fargo.Client.V1.Metadata.LengthUnits.LengthUnitsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The massUnits property</summary>
+        public global::Fargo.Client.V1.Metadata.MassUnits.MassUnitsRequestBuilder MassUnits
+        {
+            get => new global::Fargo.Client.V1.Metadata.MassUnits.MassUnitsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The partitionEventTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.PartitionEventTypes.PartitionEventTypesRequestBuilder PartitionEventTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.PartitionEventTypes.PartitionEventTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The serviceAccountEventTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.ServiceAccountEventTypes.ServiceAccountEventTypesRequestBuilder ServiceAccountEventTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.ServiceAccountEventTypes.ServiceAccountEventTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The settingKeys property</summary>
+        public global::Fargo.Client.V1.Metadata.SettingKeys.SettingKeysRequestBuilder SettingKeys
+        {
+            get => new global::Fargo.Client.V1.Metadata.SettingKeys.SettingKeysRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The supplyOrderStatuses property</summary>
         public global::Fargo.Client.V1.Metadata.SupplyOrderStatuses.SupplyOrderStatusesRequestBuilder SupplyOrderStatuses
         {
             get => new global::Fargo.Client.V1.Metadata.SupplyOrderStatuses.SupplyOrderStatusesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The userEventTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.UserEventTypes.UserEventTypesRequestBuilder UserEventTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.UserEventTypes.UserEventTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The userGroupEventTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.UserGroupEventTypes.UserGroupEventTypesRequestBuilder UserGroupEventTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.UserGroupEventTypes.UserGroupEventTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The volumeUnits property</summary>
+        public global::Fargo.Client.V1.Metadata.VolumeUnits.VolumeUnitsRequestBuilder VolumeUnits
+        {
+            get => new global::Fargo.Client.V1.Metadata.VolumeUnits.VolumeUnitsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.V1.Metadata.MetadataRequestBuilder"/> and sets the default values.

@@ -1,3 +1,4 @@
+using Fargo.Cli.Authentication;
 using Fargo.Cli.Commands.Articles;
 using Fargo.Cli.Commands.Audits;
 using Fargo.Cli.Commands.Config;
@@ -6,12 +7,15 @@ using Fargo.Cli.Commands.Items;
 using Fargo.Cli.Commands.Metadata;
 using Fargo.Cli.Commands.Partitions;
 using Fargo.Cli.Commands.Realtime;
+using Fargo.Cli.Commands.Server;
 using Fargo.Cli.Commands.ServiceAccounts;
+using Fargo.Cli.Commands.Settings;
 using Fargo.Cli.Commands.UserGroups;
 using Fargo.Cli.Commands.Users;
 using Fargo.Cli.Configurations;
 using Fargo.Client;
 using Fargo.Client.Authentication;
+using Fargo.Client.Discovery;
 using Microsoft.Extensions.DependencyInjection;
 using System.CommandLine;
 
@@ -71,8 +75,13 @@ public static class CommandFactory
             new UsersCommand(client),
             new ServiceAccountsCommand(client),
             new AuditLogsCommand(client),
+            new SettingsCommand(client),
             new MetadataCommand(client),
-            new RealtimeCommand(configurationStore, tokenRefresher, tokenStore),
+            new RealtimeCommand(configurationStore, tokenRefresher, tokenStore,
+                new RealtimeAddressResolver(services.GetRequiredService<FargoDiscoveryClient>()),
+                services.GetRequiredService<ActiveServerContext>()),
+            new ServerCommand(client, services.GetRequiredService<FargoDiscoveryClient>(),
+                services.GetRequiredService<ActiveServerContext>()),
         };
 
         foreach (var group in credentialGroups)

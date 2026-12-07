@@ -1,0 +1,4 @@
+P:System.DateTime.UtcNow;Read the clock from TimeProvider instead.
+P:System.DateTime.Now;Read the clock from TimeProvider instead.
+P:System.DateTimeOffset.UtcNow;Read the clock from TimeProvider instead.
+P:System.DateTimeOffset.Now;Read the clock from TimeProvider instead.

@@ -7,6 +7,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
 
@@ -14,6 +15,7 @@ namespace Fargo.Application.Tests.UserGroups;
 
 public class UserGroupSetPermissionsCommandHandlerTests
 {
+    private readonly IUserGroupEventRepository userGroupEventRepository = Substitute.For<IUserGroupEventRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IUserGroupRepository userGroupRepository = Substitute.For<IUserGroupRepository>();
     private readonly TestCurrentActor currentActor = new();
@@ -22,7 +24,9 @@ public class UserGroupSetPermissionsCommandHandlerTests
         => new(
             ActorTestFactory.Resolver(userRepository),
             userGroupRepository,
-            currentActor);
+            currentActor,
+            userGroupEventRepository,
+            TimeProvider.System);
 
     private static UserGroup NewUserGroup()
         => UserGroup.CreateUserGroup(new Nameid("editors"));

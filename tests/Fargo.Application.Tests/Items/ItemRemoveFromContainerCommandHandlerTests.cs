@@ -16,7 +16,8 @@ public class ItemRemoveFromContainerCommandHandlerTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
+    private readonly IItemEventRepository itemHistoryRepository = Substitute.For<IItemEventRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     private ItemRemoveFromContainerCommandHandler CreateHandler()
@@ -24,7 +25,9 @@ public class ItemRemoveFromContainerCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
-            currentActor);
+            itemHistoryRepository,
+            currentActor,
+            TimeProvider.System);
 
     private static Item NewItem()
         => Item.CreateItem(Article.NewArticle(new Name("Widget")));
@@ -45,11 +48,11 @@ public class ItemRemoveFromContainerCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemRemoveFromContainerCommand(item.Guid));
 
         Assert.Null(item.ParentItemContainerGuid);
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == item.Guid
-                 && e.ItemEventType == ItemEventType.Moviment
+                 && e.ArticleItemEventType == ArticleItemEventType.Moved
                  && e.FromItemContainerGuid == box.Guid
-                 && e.ToNoContainer));
+                 && e.ToItemContainerGuid == null));
     }
 
     [Fact]
@@ -62,7 +65,7 @@ public class ItemRemoveFromContainerCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemRemoveFromContainerCommand(item.Guid));
 
         Assert.Null(item.ParentItemContainerGuid);
-        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
     }
 
     [Fact]

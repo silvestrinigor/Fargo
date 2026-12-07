@@ -29,6 +29,8 @@ public sealed class ArticleKitComponent
         ArgumentNullException.ThrowIfNull(kitArticle);
         ArgumentNullException.ThrowIfNull(fromArticle);
 
+        fromArticle.ThrowIfInactive("as a kit component");
+
         if (kitArticle.Guid == fromArticle.Guid)
         {
             throw new FargoCoreException(

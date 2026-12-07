@@ -83,6 +83,26 @@ Commands:
   
                               Examples:
                                 fargo service-account rotate-secret 00000000-0000-0000-0000-000000000010
+  events                      List service account events as a table.
+  
+                              Service account events are the history of what happened to service accounts:
+                              created, edited, activated, deactivated, permissions changed, partitions changed, or secret rotated.
+                              An edit lists the names of the fields that changed, never their values.
+                              The events belong to their service account and are deleted with it, so there is no deletion event.
+                              Results can be filtered by service account, event type, actor, and time period.
+                              Requires the "read service account events" permission; only events of service accounts you
+                              can access are returned.
+  
+                              By default the list is paged interactively: a page of entries is shown
+                              and you can press 'n' for the next page, 'p' for the previous page, or
+                              'q' to quit (press Enter after the key). Passing --page or --limit
+                              switches to a single, non-interactive fetch of exactly that page.
+  
+                              Examples:
+                                fargo service-account events
+                                fargo service-account events --service-account 11111111-1111-1111-1111-111111111111
+                                fargo service-account events --type 2 --actor 22222222-2222-2222-2222-222222222222
+                                fargo service-account events --sort -occurredat --limit 20
   delete <guid>               Delete a service account by GUID. Any tokens it holds stop validating.
   
                               Examples:
@@ -321,6 +341,51 @@ Options:
   -?, -h, --help         Show help and usage information
   --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
   -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo service-account events`
+
+```text
+Description:
+  List service account events as a table.
+  
+  Service account events are the history of what happened to service accounts:
+  created, edited, activated, deactivated, permissions changed, partitions changed, or secret rotated.
+  An edit lists the names of the fields that changed, never their values.
+  The events belong to their service account and are deleted with it, so there is no deletion event.
+  Results can be filtered by service account, event type, actor, and time period.
+  Requires the "read service account events" permission; only events of service accounts you
+  can access are returned.
+  
+  By default the list is paged interactively: a page of entries is shown
+  and you can press 'n' for the next page, 'p' for the previous page, or
+  'q' to quit (press Enter after the key). Passing --page or --limit
+  switches to a single, non-interactive fetch of exactly that page.
+  
+  Examples:
+    fargo service-account events
+    fargo service-account events --service-account 11111111-1111-1111-1111-111111111111
+    fargo service-account events --type 2 --actor 22222222-2222-2222-2222-222222222222
+    fargo service-account events --sort -occurredat --limit 20
+
+Usage:
+  fargo service-account events [options]
+
+Options:
+  --service-account <service-account>  Only show events of this service account GUID.
+  --type <type>                        Only show events of this type id (see 'fargo metadata service-account-event-types').
+  --actor <actor>                      Only show events caused by this actor GUID. Events keep the actor GUID after the actor is deleted.
+  --from <from>                        Only show events at or after this instant (ISO 8601 UTC).
+  --to <to>                            Only show events at or before this instant (ISO 8601 UTC).
+  --page <page>                        Page number to retrieve (starts at 1). Disables interactive paging.
+  --limit <limit>                      Maximum number of events per page. Disables interactive paging.
+  --sort <sort>                        Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, serviceaccounteventtype, serviceaccountguid. Default: occurredat.
+  --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help                       Show help and usage information
+  --server <server>                    The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  -v, --verbose                        Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 

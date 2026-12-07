@@ -60,7 +60,7 @@ public static class UserEndpointRouteBuilderExtension
             .WithSummary("Gets a single user")
             .WithDescription("Retrieves a single user by its unique identifier.")
             .Produces<UserDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound
+            .ProducesProblem(StatusCodes.Status404NotFound
         );
 
         return builder;
@@ -129,13 +129,14 @@ public static class UserEndpointRouteBuilderExtension
             .WithName("CreateUser")
             .WithSummary("Creates a new user")
             .WithDescription("Creates a new user with optional partitions, user groups, and permissions. Returns the generated identifier. Granting permissions requires ChangeUserPermissions, adding partitions or partition access requires ChangeUserPartitions, and adding user groups requires ChangeUserGroupMembers.")
-            .Produces<Guid>(StatusCodes.Status200OK);
+            .Produces<Guid>(StatusCodes.Status201Created);
 
         return builder;
     }
 
-    private static async Task<Ok<Guid>> CreateUser(
+    private static async Task<Created<Guid>> CreateUser(
         UserCreateDto request,
+        HttpRequest httpRequest,
         ICommandHandler<UserCreateCommand, Guid> handler,
         CancellationToken cancellationToken)
     {
@@ -143,7 +144,7 @@ public static class UserEndpointRouteBuilderExtension
 
         var response = await handler.HandleAsync(command, cancellationToken);
 
-        return TypedResults.Ok(response);
+        return httpRequest.CreatedChild(response, response);
     }
 
     #endregion Create
@@ -185,7 +186,7 @@ public static class UserEndpointRouteBuilderExtension
             .WithSummary("Activates or deactivates a user")
             .WithDescription("Sets whether the user is active. Requires the ActivateUser permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -211,7 +212,7 @@ public static class UserEndpointRouteBuilderExtension
             .WithSummary("Grants and revokes permissions of a user")
             .WithDescription("Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -237,7 +238,7 @@ public static class UserEndpointRouteBuilderExtension
             .WithSummary("Adds and removes the groups of a user")
             .WithDescription("Adds the user to and removes it from user groups in one request. At least one group is required and none may be in both lists. Joining a group hands the user the permissions of that group and of its ancestors, so the caller must hold all of them. Requires the ChangeUserGroupMembers permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -259,7 +260,7 @@ public static class UserEndpointRouteBuilderExtension
             .WithSummary("Changes the partitions of a user")
             .WithDescription("Adds and removes the partitions the user belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -281,7 +282,7 @@ public static class UserEndpointRouteBuilderExtension
             .WithSummary("Resets the password of a user")
             .WithDescription("Sets a new password and requires the user to change it at the next sign-in. A caller cannot reset its own password here; use the identity password change instead. Requires the ChangeAnotherUserPassword permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -303,7 +304,7 @@ public static class UserEndpointRouteBuilderExtension
             .WithSummary("Sets how long the passwords of a user last")
             .WithDescription("Sets the default period after which the password of the user expires. It applies the next time the password is changed; zero means it must be changed immediately. Requires the ChangeAnotherUserPassword permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -325,7 +326,7 @@ public static class UserEndpointRouteBuilderExtension
             .WithSummary("Removes the password expiration of a user")
             .WithDescription("Clears the default password expiration period, so the passwords of the user no longer expire by default. Requires the ChangeAnotherUserPassword permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }

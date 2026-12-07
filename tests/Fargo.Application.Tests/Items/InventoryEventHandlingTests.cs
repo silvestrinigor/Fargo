@@ -1,9 +1,11 @@
+using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Dtos.Items;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Application.Queries.Articles;
 using Fargo.Application.Queries.Items;
 using Fargo.Application.Tests.Common;
+using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
@@ -14,6 +16,7 @@ namespace Fargo.Application.Tests.Items;
 public class InventoryEventHandlingTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
+    private readonly IItemStockHistoryRepository stockHistory = Substitute.For<IItemStockHistoryRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     // --- Container inventory: entity + event merge -------------------------
@@ -21,7 +24,7 @@ public class InventoryEventHandlingTests
     [Fact]
     public async Task ContainerInventory_ShouldMergeEntityAndEventCounts()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadArticle, ActionType.ReadItem]);
 
         var itemQueryRepository = Substitute.For<IItemQueryRepository>();
         var itemRepository = Substitute.For<IItemRepository>();
@@ -50,6 +53,7 @@ public class InventoryEventHandlingTests
             ActorTestFactory.Resolver(userRepository),
             itemQueryRepository,
             itemRepository,
+            stockHistory,
             currentActor);
 
         var result = await handler.HandleAsync(new ItemContainerInventoryByGuidQuery(container));
@@ -65,7 +69,7 @@ public class InventoryEventHandlingTests
     [Fact]
     public async Task ArticleInventory_WhenEventTracked_ShouldUseEventQuery()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadArticle, ActionType.ReadItem]);
 
         var articleRepository = Substitute.For<IArticleQueryRepository>();
         var article = Guid.NewGuid();
@@ -80,6 +84,7 @@ public class InventoryEventHandlingTests
         var handler = new ArticleInventoryQueryHandler(
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
+            stockHistory,
             currentActor);
 
         var result = await handler.HandleAsync(new ArticleInventoryByGuidQuery(article));
@@ -93,7 +98,7 @@ public class InventoryEventHandlingTests
     [Fact]
     public async Task ArticleInventory_WhenEntityTracked_ShouldUseItemQuery()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadArticle, ActionType.ReadItem]);
 
         var articleRepository = Substitute.For<IArticleQueryRepository>();
         var article = Guid.NewGuid();
@@ -108,6 +113,7 @@ public class InventoryEventHandlingTests
         var handler = new ArticleInventoryQueryHandler(
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
+            stockHistory,
             currentActor);
 
         var result = await handler.HandleAsync(new ArticleInventoryByGuidQuery(article));
@@ -121,7 +127,7 @@ public class InventoryEventHandlingTests
     [Fact]
     public async Task ArticleInventory_WhenArticleMissing_ShouldReturnNull()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadArticle, ActionType.ReadItem]);
 
         var articleRepository = Substitute.For<IArticleQueryRepository>();
         var article = Guid.NewGuid();
@@ -132,10 +138,62 @@ public class InventoryEventHandlingTests
         var handler = new ArticleInventoryQueryHandler(
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
+            stockHistory,
             currentActor);
 
         var result = await handler.HandleAsync(new ArticleInventoryByGuidQuery(article));
 
         Assert.Null(result);
+    }
+
+    // --- Stock history horizon ----------------------------------------------
+
+    [Fact]
+    public async Task ArticleInventory_WhenEventTrackedAndAskedBeforeTheHorizon_ShouldReject()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadArticle]);
+
+        var articleRepository = Substitute.For<IArticleQueryRepository>();
+        var article = Guid.NewGuid();
+        var horizon = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
+        articleRepository.GetTrackingModeByGuidAsync(article, Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<ArticleTrackingMode?>(ArticleTrackingMode.Event));
+        stockHistory.GetHorizonAsync(article, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<DateTimeOffset?>(horizon));
+
+        var handler = new ArticleInventoryQueryHandler(
+            ActorTestFactory.Resolver(userRepository), articleRepository, stockHistory, currentActor);
+
+        await Assert.ThrowsAsync<FargoApplicationException>(
+            () => handler.HandleAsync(new ArticleInventoryByGuidQuery(article, At: horizon.AddSeconds(-1))));
+
+        // At the horizon the stock is exact.
+        await handler.HandleAsync(new ArticleInventoryByGuidQuery(article, At: horizon));
+    }
+
+    [Fact]
+    public async Task ContainerInventory_WhenAskedBeforeTheLatestHorizon_ShouldReject()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadItem]);
+
+        var itemQueryRepository = Substitute.For<IItemQueryRepository>();
+        var container = Guid.NewGuid();
+        var horizon = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
+        itemQueryRepository.ExistByGuidAsync(container, Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(true));
+        stockHistory.GetLatestHorizonAsync(Arg.Any<IReadOnlyCollection<Guid>?>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<DateTimeOffset?>(horizon));
+
+        var handler = new ItemContainerInventoryQueryHandler(
+            ActorTestFactory.Resolver(userRepository),
+            itemQueryRepository,
+            Substitute.For<IItemRepository>(),
+            stockHistory,
+            currentActor);
+
+        await Assert.ThrowsAsync<FargoApplicationException>(
+            () => handler.HandleAsync(new ItemContainerInventoryByGuidQuery(container, At: horizon.AddSeconds(-1))));
     }
 }

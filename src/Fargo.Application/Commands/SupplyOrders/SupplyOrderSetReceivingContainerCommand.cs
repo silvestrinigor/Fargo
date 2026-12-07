@@ -8,7 +8,7 @@ using Fargo.Core.Entities.SupplyOrders;
 namespace Fargo.Application.Commands.SupplyOrders;
 
 /// <summary>
-/// A <see langword="null"/> container receives goods at the root.
+/// A <see langword="null"/> container clears it; the order cannot be placed without one.
 /// </summary>
 public sealed record SupplyOrderSetReceivingContainerCommand(
     Guid SupplyOrderGuid,

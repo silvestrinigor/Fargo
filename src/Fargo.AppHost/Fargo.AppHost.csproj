@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Fargo.Api\Fargo.Api.csproj" />
+    <ProjectReference Include="..\Fargo.InboxWorker\Fargo.InboxWorker.csproj" />
     <ProjectReference Include="..\Fargo.Maintenance\Fargo.Maintenance.csproj" />
     <ProjectReference Include="..\Fargo.Migrator\Fargo.Migrator.csproj" />
     <ProjectReference Include="..\Fargo.OutboxRelay\Fargo.OutboxRelay.csproj" />

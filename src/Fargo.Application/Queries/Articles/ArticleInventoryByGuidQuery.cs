@@ -1,5 +1,6 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Actors;
+using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Entities.Actors;
@@ -21,12 +22,15 @@ public sealed record ArticleInventoryByGuidQuery(
 public sealed class ArticleInventoryQueryHandler(
     ActorResolver actorService,
     IArticleQueryRepository articleRepository,
+    IItemStockHistoryRepository stockHistoryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ArticleInventoryByGuidQuery, ArticleInventoryDto?>
 {
     public async Task<ArticleInventoryDto?> HandleAsync(ArticleInventoryByGuidQuery query, CancellationToken cancellationToken = default)
     {
         var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+
+        actor.ThrowIfPermissionDenied(ActionType.ReadArticle);
 
         // Resolving the tracking mode also serves as the existence/access check:
         // a null result means the article does not exist (or is not accessible)
@@ -38,6 +42,13 @@ public sealed class ArticleInventoryQueryHandler(
 
         if (trackingMode is ArticleTrackingMode.Event)
         {
+            if (query.At is { } instant
+                && await stockHistoryRepository.GetHorizonAsync(query.ArticleGuid, cancellationToken) is { } horizon
+                && instant < horizon)
+            {
+                throw StockHistoryHorizon.Before(instant, horizon);
+            }
+
             // Event-tracked articles have no item rows; inventory is the net of
             // signed movement quantities derived from the event stream.
             inventory = await articleRepository.GetEventInventoryInfoByGuidAsync(

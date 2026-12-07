@@ -1,4 +1,3 @@
-using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Events;
@@ -8,6 +7,10 @@ namespace Fargo.Core.Tests.Items.Events;
 
 public class ItemEntityEventTests
 {
+    private static readonly DateTimeOffset Instant = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
+    private static readonly Guid Actor = Guid.Parse("7a1c0000-0000-4000-8000-0000000000ac");
+
     private static Item Widget() => Item.CreateItem(Article.NewArticle(new Name("Widget")));
 
     private static Item Container() => Item.CreateItem(Article.NewArticleContainer(new Name("Box")));
@@ -19,24 +22,24 @@ public class ItemEntityEventTests
         var container = Container();
         item.PlaceInsideContainer(container);
 
-        var itemEvent = ItemEvent.NewItemCreatedEvent(item);
+        var itemEvent = ArticleItemEvent.NewItemCreatedEvent(item, Instant, Actor);
 
-        Assert.Equal(ItemEventType.Creation, itemEvent.ItemEventType);
+        Assert.Equal(ArticleItemEventType.Added, itemEvent.ArticleItemEventType);
         Assert.Equal(item.Guid, itemEvent.ItemGuid);
         Assert.Equal(item.ArticleGuid, itemEvent.ArticleGuid);
         Assert.Equal(1, itemEvent.Quantity.Amount);
-        Assert.True(itemEvent.FromNoContainer);
+        Assert.Null(itemEvent.FromItemContainerGuid);
         Assert.Equal(container.Guid, itemEvent.ToItemContainerGuid);
-        Assert.False(itemEvent.ToNoContainer);
+        Assert.NotNull(itemEvent.ToItemContainerGuid);
     }
 
     [Fact]
     public void NewItemCreatedEvent_WhenNotInAContainer_ShouldFlagNoDestination()
     {
-        var itemEvent = ItemEvent.NewItemCreatedEvent(Widget());
+        var itemEvent = ArticleItemEvent.NewItemCreatedEvent(Widget(), Instant, Actor);
 
         Assert.Null(itemEvent.ToItemContainerGuid);
-        Assert.True(itemEvent.ToNoContainer);
+        Assert.Null(itemEvent.ToItemContainerGuid);
     }
 
     [Fact]
@@ -48,11 +51,11 @@ public class ItemEntityEventTests
         item.PlaceInsideContainer(first);
         item.PlaceInsideContainer(second);
 
-        var itemEvent = ItemEvent.NewItemMovedEvent(item, first.Guid);
+        var itemEvent = ArticleItemEvent.NewItemMovedEvent(item, first.Guid, Instant, Actor);
 
-        Assert.Equal(ItemEventType.Moviment, itemEvent.ItemEventType);
+        Assert.Equal(ArticleItemEventType.Moved, itemEvent.ArticleItemEventType);
         Assert.Equal(first.Guid, itemEvent.FromItemContainerGuid);
-        Assert.False(itemEvent.FromNoContainer);
+        Assert.NotNull(itemEvent.FromItemContainerGuid);
         Assert.Equal(second.Guid, itemEvent.ToItemContainerGuid);
     }
 
@@ -64,11 +67,11 @@ public class ItemEntityEventTests
         item.PlaceInsideContainer(container);
         item.RemoveFromContainers();
 
-        var itemEvent = ItemEvent.NewItemMovedEvent(item, container.Guid);
+        var itemEvent = ArticleItemEvent.NewItemMovedEvent(item, container.Guid, Instant, Actor);
 
         Assert.Equal(container.Guid, itemEvent.FromItemContainerGuid);
         Assert.Null(itemEvent.ToItemContainerGuid);
-        Assert.True(itemEvent.ToNoContainer);
+        Assert.Null(itemEvent.ToItemContainerGuid);
     }
 
     [Fact]
@@ -78,24 +81,25 @@ public class ItemEntityEventTests
         var container = Container();
         item.PlaceInsideContainer(container);
 
-        var itemEvent = ItemEvent.NewItemDeletedEvent(item);
+        var itemEvent = ArticleItemEvent.NewItemDeletedEvent(item, Instant, Actor);
 
-        Assert.Equal(ItemEventType.Deletion, itemEvent.ItemEventType);
+        Assert.Equal(ArticleItemEventType.Removed, itemEvent.ArticleItemEventType);
         Assert.Equal(container.Guid, itemEvent.FromItemContainerGuid);
-        Assert.True(itemEvent.ToNoContainer);
+        Assert.Null(itemEvent.ToItemContainerGuid);
     }
 
     [Fact]
-    public void NewContainedItemDeletedEvent_ShouldKeepOnlyTheFlagOfTheDeletedContainer()
+    public void NewContainedItemDeletedEvent_ShouldRecordTheParentTheItemHad()
     {
         var itemGuid = Guid.NewGuid();
         var articleGuid = Guid.NewGuid();
+        var parentGuid = Guid.NewGuid();
 
-        var itemEvent = ItemEvent.NewContainedItemDeletedEvent(itemGuid, articleGuid);
+        var itemEvent = ArticleItemEvent.NewContainedItemDeletedEvent(itemGuid, articleGuid, parentGuid, Instant, Actor);
 
         Assert.Equal(itemGuid, itemEvent.ItemGuid);
         Assert.Equal(articleGuid, itemEvent.ArticleGuid);
-        Assert.Null(itemEvent.FromItemContainerGuid);
-        Assert.False(itemEvent.FromNoContainer);
+        Assert.Equal(parentGuid, itemEvent.FromItemContainerGuid);
+        Assert.Null(itemEvent.ToItemContainerGuid);
     }
 }

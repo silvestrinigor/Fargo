@@ -18,8 +18,8 @@ namespace Fargo.Application.Commands.SupplyOrders;
 /// token instead of double-counting.
 ///
 /// An entity-tracked article materializes one <see cref="Item"/> per received unit, in the order's
-/// receiving container (or at the root), so the quantity must be a whole number. An event-tracked
-/// article records a single <see cref="ItemEventType.Creation"/> event, which may be fractional.
+/// receiving container, so the quantity must be a whole number. An event-tracked
+/// article records a single <see cref="ArticleItemEventType.Added"/> event, which may be fractional.
 /// </remarks>
 public sealed record SupplyOrderReceiveCommand(
     Guid SupplyOrderGuid,
@@ -28,11 +28,14 @@ public sealed record SupplyOrderReceiveCommand(
 ) : ITransactionalCommand, IIdempotentCommand;
 
 public sealed class SupplyOrderReceiveCommandHandler(
+    ItemService itemService,
     ActorResolver actorService,
     ISupplyOrderRepository supplyOrderRepository,
     IItemRepository itemRepository,
+    IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    TimeProvider timeProvider
 ) : ICommandHandler<SupplyOrderReceiveCommand>
 {
     public async Task HandleAsync(SupplyOrderReceiveCommand command, CancellationToken cancellationToken = default)
@@ -54,8 +57,42 @@ public sealed class SupplyOrderReceiveCommandHandler(
                 FargoErrorType.InvalidOperation);
         }
 
-        // The destination is fixed on the order (null = received at the root).
-        var container = order.ReceivingContainer;
+        // The destination is fixed on the order. An order placed before a container was required can have none, and
+        // event-tracked stock cannot be received outside a container.
+        var container = order.ReceivingContainer
+            ?? throw new FargoApplicationException(
+                "The order has no receiving container, so its stock cannot be received. Set one while the order is a draft.",
+                FargoErrorType.InvalidOperation);
+
+        if (command.Receive.EnforceMaxMass || command.Receive.EnforceMaxVolume)
+        {
+            // Every line goes into the same container, so it is checked once with their sum. Lines that are not on the
+            // order are rejected below.
+            var onOrder = receiveLines
+                .Select(line => (Line: line, OrderLine: order.Lines.SingleOrDefault(l => l.ArticleGuid == line.ArticleGuid)))
+                .Where(pair => pair.OrderLine is not null)
+                .ToList();
+
+            await itemRepository.AcquireContainerCapacityLockAsync(container.Guid, cancellationToken);
+
+            if (command.Receive.EnforceMaxMass)
+            {
+                var received = onOrder.Aggregate(
+                    ContentsMass.Zero,
+                    (sum, pair) => sum + ItemService.MassOf(pair.OrderLine!.Article, pair.Line.Quantity.Value));
+
+                await itemService.ValidateMassCapacityAsync(container, received, cancellationToken);
+            }
+
+            if (command.Receive.EnforceMaxVolume)
+            {
+                var received = onOrder.Aggregate(
+                    ContentsVolume.Zero,
+                    (sum, pair) => sum + ItemService.VolumeOf(pair.OrderLine!.Article, pair.Line.Quantity.Value));
+
+                await itemService.ValidateVolumeCapacityAsync(container, received, cancellationToken);
+            }
+        }
 
         foreach (var receiveLine in receiveLines)
         {
@@ -70,20 +107,20 @@ public sealed class SupplyOrderReceiveCommandHandler(
             // order. Both commit in the single transaction owned by the pipeline.
             if (article.TrackingMode == ArticleTrackingMode.Entity)
             {
-                ReceiveEntityTracked(article, container, receiveLine.Quantity);
+                ReceiveEntityTracked(article, container, receiveLine.Quantity, actor.Guid);
             }
             else
             {
-                var itemEvent = ItemEvent.NewCreationEvent(article, container, receiveLine.Quantity);
+                var itemEvent = ArticleItemEvent.NewAddedEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow(), actor.Guid);
 
-                itemEventRepository.Add(itemEvent);
+                articleItemEventRepository.Add(itemEvent);
             }
 
             order.RegisterReceipt(receiveLine.ArticleGuid, receiveLine.Quantity);
         }
     }
 
-    private void ReceiveEntityTracked(Article article, Item? container, Scalar quantity)
+    private void ReceiveEntityTracked(Article article, Item? container, Scalar quantity, Guid actorGuid)
     {
         var units = quantity.Value;
 
@@ -106,7 +143,10 @@ public sealed class SupplyOrderReceiveCommandHandler(
             }
 
             itemRepository.Add(item);
-            itemEventRepository.Add(ItemEvent.NewItemCreatedEvent(item));
+            var now = timeProvider.GetUtcNow();
+
+            articleItemEventRepository.Add(ArticleItemEvent.NewItemCreatedEvent(item, now, actorGuid));
+            itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actorGuid));
         }
     }
 }

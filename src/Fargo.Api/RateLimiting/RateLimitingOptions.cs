@@ -66,6 +66,17 @@ public sealed class RateLimitingOptions
         WindowSeconds = 60,
         QueueLimit = 0,
     };
+
+    /// <summary>
+    /// The public discovery document, partitioned by client IP. It is anonymous, and clients read it once per run.
+    /// </summary>
+    [ValidateObjectMembers]
+    public RateLimitPolicyOptions Discovery { get; init; } = new()
+    {
+        PermitLimit = 60,
+        WindowSeconds = 60,
+        QueueLimit = 0,
+    };
 }
 
 public sealed class RateLimitPolicyOptions

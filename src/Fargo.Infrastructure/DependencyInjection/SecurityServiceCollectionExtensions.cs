@@ -1,5 +1,6 @@
 using Fargo.Application.Common;
 using Fargo.Application.Common.Actors;
+using Fargo.Application.Common.Requests;
 using Fargo.Application.Security;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
 using Fargo.Core.Identity.Credentials;
@@ -51,6 +52,7 @@ public static class SecurityServiceCollectionExtensions
 
             return services
             .AddScoped<ICurrentActor, CurrentUserActor>()
+            .AddScoped<IRequestContext, HttpRequestContext>()
             .AddScoped<IClientContext, HttpClientContext>();
         }
     }

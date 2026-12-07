@@ -4,12 +4,12 @@ using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Persistence;
 using Fargo.Application.Tests.Common;
-using Fargo.Core.Barcodes;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
 using UnitsNet;
@@ -23,6 +23,7 @@ public class ArticleCreateCommandHandlerTests
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly TestCurrentActor currentActor = new();
+    private readonly IArticleEventRepository articleEventRepository = Substitute.For<IArticleEventRepository>();
 
     private ArticleCreateCommandHandler CreateHandler()
         => new(
@@ -30,7 +31,9 @@ public class ArticleCreateCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
             partitionRepository,
-            currentActor);
+            currentActor,
+            articleEventRepository,
+            TimeProvider.System);
 
     private static ArticleCreateCommand DefaultCommand()
         => new(new ArticleCreateDto(new Name("Widget")));
@@ -167,6 +170,26 @@ public class ArticleCreateCommandHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_WhenContainerWithMaximums_ShouldKeepTheMaximumMassAndTheMaximumVolume()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+
+        var command = new ArticleCreateCommand(new ArticleCreateDto(
+            new Name("Floor"),
+            ArticleType: ArticleType.Container,
+            Container: new ArticleContainerDto(
+                MaxMass: Mass.FromKilograms(500),
+                MaxVolume: Volume.FromCubicMeters(12))));
+
+        await CreateHandler().HandleAsync(command);
+
+        articleRepository.Received(1).Add(
+            Arg.Is<Article>(a =>
+                a!.Container!.MaxMass == Mass.FromKilograms(500) &&
+                a.Container.MaxVolume == Volume.FromCubicMeters(12)));
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenContainerAllowedArticleNotFound_ShouldThrow()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
@@ -204,21 +227,55 @@ public class ArticleCreateCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WhenEan13AlreadyAssigned_ShouldThrowDomainException()
+    public async Task HandleAsync_WhenExternalIdAlreadyAssigned_ShouldThrowDomainException()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
-        var ean13 = new Ean13("0000000000000");
-        articleRepository.ExistsByEan13Async(ean13, Arg.Any<CancellationToken>())
+        var externalId = new ExternalId("0000000000000");
+        articleRepository.ExistsByExternalIdAsync(externalId, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
 
         var command = new ArticleCreateCommand(new ArticleCreateDto(
             new Name("Widget"),
-            Barcode: new ArticleBarcodeDto(ean13)));
+            ExternalId: externalId));
 
         await Assert.ThrowsAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(command));
 
         articleRepository.DidNotReceive().Add(Arg.Any<Article>());
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenUnitValueScoreProvided_ShouldStoreIt()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+
+        await CreateHandler().HandleAsync(
+            new ArticleCreateCommand(new ArticleCreateDto(new Name("Widget"), UnitValueScore: new UnitValueScore(7))));
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a => a!.UnitValueScore == new UnitValueScore(7)));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenUnitValueScoreNotProvided_ShouldLeaveItNull()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+
+        await CreateHandler().HandleAsync(DefaultCommand());
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a => a!.UnitValueScore == null));
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldRecordACreatedEventWithTheCaller()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+
+        var result = await CreateHandler().HandleAsync(DefaultCommand());
+
+        articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e =>
+            e!.ArticleGuid == result
+            && e.ArticleEventType == ArticleEventType.Created
+            && e.ActorGuid == currentActor.Guid));
     }
 }

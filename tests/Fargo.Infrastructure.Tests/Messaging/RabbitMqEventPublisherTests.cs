@@ -15,20 +15,22 @@ public class RabbitMqEventPublisherPropertiesTests
     {
         var outboundEvent = new OutboundEvent(
             Guid.Parse("6f1c2b3a-0000-7000-8000-000000000001"),
-            ArticleEventTypes.Deleted,
+            IntegrationEventTypes.ArticleDeleted,
             3,
             new DateTimeOffset(2026, 11, 6, 14, 3, 22, TimeSpan.Zero),
+            Guid.Parse("7a1c0000-0000-4000-8000-0000000000ac"),
             "{}");
 
         var properties = RabbitMqEventPublisher.CreateProperties(outboundEvent);
 
         Assert.Equal("6f1c2b3a-0000-7000-8000-000000000001", properties.MessageId);
-        Assert.Equal(ArticleEventTypes.Deleted, properties.Type);
+        Assert.Equal(IntegrationEventTypes.ArticleDeleted, properties.Type);
         Assert.Equal("application/json", properties.ContentType);
         Assert.Equal("utf-8", properties.ContentEncoding);
         Assert.Equal(DeliveryModes.Persistent, properties.DeliveryMode);
         Assert.Equal(outboundEvent.OccurredAt.ToUnixTimeSeconds(), properties.Timestamp.UnixTime);
         Assert.Equal(3, properties.Headers![RabbitMqEventPublisher.SchemaVersionHeader]);
+        Assert.Equal("7a1c0000-0000-4000-8000-0000000000ac", properties.Headers![RabbitMqEventPublisher.ActorGuidHeader]);
     }
 }
 
@@ -65,14 +67,15 @@ public sealed class RabbitMqEventPublisherTests : IAsyncLifetime
 
     private static OutboundEvent NewArticleEvent(string eventType)
     {
-        var message = new ArticleEventMessage(
-            Guid.CreateVersion7(), eventType, DateTimeOffset.UtcNow, Guid.NewGuid(), [Guid.NewGuid()]);
+        var message = new IntegrationEventMessage(
+            Guid.CreateVersion7(), eventType, DateTimeOffset.UtcNow, Guid.NewGuid(), IntegrationEntityTypes.Article, Guid.NewGuid(), [Guid.NewGuid()]);
 
         return new OutboundEvent(
             message.EventId,
             message.EventType,
-            ArticleEventMessage.SchemaVersion,
+            IntegrationEventMessage.SchemaVersion,
             message.OccurredAt,
+            message.ActorGuid,
             IntegrationEventJson.Serialize(message));
     }
 
@@ -111,19 +114,19 @@ public sealed class RabbitMqEventPublisherTests : IAsyncLifetime
         var (channel, queue) = await BindQueueAsync(exchange, "article.#");
         await using var _ = channel;
         await using var publisher = CreatePublisher(exchange);
-        var outboundEvent = NewArticleEvent(ArticleEventTypes.Created);
+        var outboundEvent = NewArticleEvent(IntegrationEventTypes.ArticleCreated);
 
         await publisher.PublishAsync(outboundEvent);
 
         var received = await GetAsync(channel, queue);
         Assert.NotNull(received);
-        Assert.Equal(ArticleEventTypes.Created, received.RoutingKey);
+        Assert.Equal(IntegrationEventTypes.ArticleCreated, received.RoutingKey);
         Assert.Equal(outboundEvent.Body, Encoding.UTF8.GetString(received.Body.Span));
         Assert.Equal(outboundEvent.EventId.ToString(), received.BasicProperties.MessageId);
-        Assert.Equal(ArticleEventTypes.Created, received.BasicProperties.Type);
+        Assert.Equal(IntegrationEventTypes.ArticleCreated, received.BasicProperties.Type);
         Assert.Equal(DeliveryModes.Persistent, received.BasicProperties.DeliveryMode);
         Assert.Equal(
-            ArticleEventMessage.SchemaVersion,
+            IntegrationEventMessage.SchemaVersion,
             received.BasicProperties.Headers![RabbitMqEventPublisher.SchemaVersionHeader]);
     }
 
@@ -131,12 +134,12 @@ public sealed class RabbitMqEventPublisherTests : IAsyncLifetime
     public async Task PublishAsync_ShouldRouteByEventType()
     {
         const string exchange = "fargo.events.routing";
-        var (channel, deletedQueue) = await BindQueueAsync(exchange, ArticleEventTypes.Deleted);
+        var (channel, deletedQueue) = await BindQueueAsync(exchange, IntegrationEventTypes.ArticleDeleted);
         await using var _ = channel;
         await using var publisher = CreatePublisher(exchange);
 
-        await publisher.PublishAsync(NewArticleEvent(ArticleEventTypes.Edited));
-        var deleted = NewArticleEvent(ArticleEventTypes.Deleted);
+        await publisher.PublishAsync(NewArticleEvent(IntegrationEventTypes.ArticleEdited));
+        var deleted = NewArticleEvent(IntegrationEventTypes.ArticleDeleted);
         await publisher.PublishAsync(deleted);
 
         var received = await GetAsync(channel, deletedQueue);
@@ -160,7 +163,7 @@ public sealed class RabbitMqEventPublisherTests : IAsyncLifetime
         await using var publisher = CreatePublisher(exchange);
 
         await Assert.ThrowsAsync<OperationInterruptedException>(
-            () => publisher.PublishAsync(NewArticleEvent(ArticleEventTypes.Created)));
+            () => publisher.PublishAsync(NewArticleEvent(IntegrationEventTypes.ArticleCreated)));
 
         // Once the conflict is gone, the publisher opens a new channel and works.
         await using (var setup = await connection.CreateChannelAsync())
@@ -171,7 +174,7 @@ public sealed class RabbitMqEventPublisherTests : IAsyncLifetime
         var (channel, queue) = await BindQueueAsync(exchange, "article.#");
         await using var _ = channel;
 
-        await publisher.PublishAsync(NewArticleEvent(ArticleEventTypes.Created));
+        await publisher.PublishAsync(NewArticleEvent(IntegrationEventTypes.ArticleCreated));
 
         Assert.NotNull(await GetAsync(channel, queue));
     }

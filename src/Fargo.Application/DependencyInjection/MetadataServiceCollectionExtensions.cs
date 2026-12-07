@@ -9,6 +9,7 @@ public static class MetadataServiceCollectionExtensions
     extension(IServiceCollection services)
     {
         public IServiceCollection AddFargoMetadataApplication() => services
-        .AddFargoQueryHandler<CatalogQuery, IReadOnlyList<CatalogEntryDto>, CatalogQueryHandler>();
+        .AddFargoQueryHandler<CatalogQuery, IReadOnlyList<CatalogEntryDto>, CatalogQueryHandler>()
+        .AddFargoQueryHandler<MeasurementUnitsQuery, IReadOnlyList<MeasurementUnitDto>, MeasurementUnitsQueryHandler>();
     }
 }

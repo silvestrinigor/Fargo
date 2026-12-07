@@ -64,6 +64,8 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
         return userGroup;
     }
 
+    private static readonly Sort DefaultSort = new("nameid", SortDirection.Ascending);
+
     private static readonly IReadOnlyDictionary<string, Expression<Func<UserGroup, object?>>> UserGroupSortFields =
         new Dictionary<string, Expression<Func<UserGroup, object?>>>
         {
@@ -90,7 +92,7 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
         var result = await queryFiltered
-            .ApplySort(sort, UserGroupSortFields, g => g.Nameid, g => g.Guid)
+            .ApplySort(sort, UserGroupSortFields, DefaultSort, g => g.Guid)
             .WithPagination(pagination)
             .Select(UserGroupDtoMappings.Projection)
             .ToListAsync(cancellationToken);
@@ -99,7 +101,8 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
             result,
             totalCount,
             pagination.Page.Value,
-            pagination.Limit.Value);
+            pagination.Limit.Value,
+            sort ?? DefaultSort);
     }
 
     private static IQueryable<UserGroup> ApplySearch(IQueryable<UserGroup> query, string? search)

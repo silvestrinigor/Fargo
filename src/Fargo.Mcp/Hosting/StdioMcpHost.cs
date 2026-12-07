@@ -27,6 +27,7 @@ internal static class StdioMcpHost
         builder.Services.AddSingleton(options);
 
         builder.Services.AddFargoHttpClient(options.Server);
+        builder.Services.AddLlmClientHeader();
 
         builder.Services.AddSingleton<FargoAuthenticator>();
 

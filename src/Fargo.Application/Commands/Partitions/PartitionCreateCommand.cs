@@ -5,6 +5,7 @@ using Fargo.Application.Dtos.Partitions;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 
 namespace Fargo.Application.Commands.Partitions;
@@ -14,7 +15,9 @@ public sealed record PartitionCreateCommand(PartitionCreateDto Create) : IComman
 public sealed class PartitionCreateCommandHandler(
     ActorResolver actorService,
     IPartitionRepository partitionRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IPartitionEventRepository partitionEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<PartitionCreateCommand, Guid>
 {
     public async Task<Guid> HandleAsync(
@@ -50,6 +53,8 @@ public sealed class PartitionCreateCommandHandler(
         newPartition.Description = command.Create.Description ?? Description.Empty;
 
         partitionRepository.Add(newPartition);
+
+        partitionEventRepository.Add(PartitionEvent.NewCreatedEvent(newPartition, timeProvider.GetUtcNow(), actor.Guid));
 
         return newPartition.Guid;
     }

@@ -56,7 +56,8 @@ public sealed class ArticleCreateCommand : Command
                 --pack-from 11111111-1111-1111-1111-111111111111 --pack-quantity 6
               fargo article create --name "Blue Widget" \
                 --variation-from 11111111-1111-1111-1111-111111111111
-              fargo article create --name "Widget" --barcode-ean13 1234567890128
+              fargo article create --name "Widget" --unit-value-score 7
+              fargo article create --name "Widget" --external-id 1234567890128
               fargo article create --name "Bulk sand" --tracking-mode event
             """)
     {
@@ -76,6 +77,11 @@ public sealed class ArticleCreateCommand : Command
             Description = "Optional shelf life (e.g. an ISO-8601 duration like 'P30D')."
         };
 
+        var unitValueScoreOption = new Option<int?>("--unit-value-score")
+        {
+            Description = "Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion you choose), not a priority."
+        };
+
         var colorOption = new Option<string?>("--color")
         {
             Description = "Optional color of the article (e.g. a hex code like '#FF0000')."
@@ -83,22 +89,22 @@ public sealed class ArticleCreateCommand : Command
 
         var massOption = new Option<string?>("--mass")
         {
-            Description = "Optional mass as value+unit, e.g. '2.5kg'."
+            Description = "Optional mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case)."
         };
 
         var lengthXOption = new Option<string?>("--length-x")
         {
-            Description = "Optional dimension along X as value+unit, e.g. '10cm'."
+            Description = "Optional dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case)."
         };
 
         var lengthYOption = new Option<string?>("--length-y")
         {
-            Description = "Optional dimension along Y as value+unit, e.g. '5cm'."
+            Description = "Optional dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case)."
         };
 
         var lengthZOption = new Option<string?>("--length-z")
         {
-            Description = "Optional dimension along Z as value+unit, e.g. '2cm'."
+            Description = "Optional dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case)."
         };
 
         var variationFromOption = new Option<Guid?>("--variation-from")
@@ -130,7 +136,15 @@ public sealed class ArticleCreateCommand : Command
         var containerMaxMassOption = new Option<string?>("--container-max-mass")
         {
             Description =
-                "Maximum mass the container can hold, as value+unit, e.g. '25kg'. "
+                "Maximum mass the container can hold, as value+unit, e.g. '25kg'. Units: mg, g, kg, t, oz, lb (any case). "
+                + "Implies the article is a container."
+        };
+
+        var containerMaxVolumeOption = new Option<string?>("--container-max-volume")
+        {
+            Description =
+                "Maximum volume the container can use, as value+unit, e.g. '2m3'. Units: mm3, cm3, m3, in3, ft3 (any case). "
+                + "It is compared with the sum of the volumes (its three dimensions multiplied) of what is directly inside. "
                 + "Implies the article is a container."
         };
 
@@ -145,9 +159,9 @@ public sealed class ArticleCreateCommand : Command
             AllowMultipleArgumentsPerToken = true
         };
 
-        var barcodeEan13Option = new Option<string?>("--barcode-ean13")
+        var externalIdOption = new Option<string?>("--external-id")
         {
-            Description = "Optional EAN-13 barcode to assign to the article."
+            Description = "Optional identifier of the article in another system, such as a barcode. Must be unique among articles."
         };
 
         var trackingModeOption = new Option<string?>("--tracking-mode")
@@ -176,6 +190,7 @@ public sealed class ArticleCreateCommand : Command
         Add(nameOption);
         Add(descriptionOption);
         Add(shelfLifeOption);
+        Add(unitValueScoreOption);
         Add(colorOption);
         Add(massOption);
         Add(lengthXOption);
@@ -186,8 +201,9 @@ public sealed class ArticleCreateCommand : Command
         Add(packQuantityOption);
         Add(isContainerOption);
         Add(containerMaxMassOption);
+        Add(containerMaxVolumeOption);
         Add(allowedArticleOption);
-        Add(barcodeEan13Option);
+        Add(externalIdOption);
         Add(trackingModeOption);
         Add(kitComponentOption);
         Add(partitionsOption);
@@ -197,6 +213,7 @@ public sealed class ArticleCreateCommand : Command
             var name = parseResult.GetValue(nameOption)!;
             var description = parseResult.GetValue(descriptionOption);
             var shelfLife = parseResult.GetValue(shelfLifeOption);
+            var unitValueScore = parseResult.GetValue(unitValueScoreOption);
             var color = parseResult.GetValue(colorOption);
             var mass = parseResult.GetValue(massOption);
             var lengthX = parseResult.GetValue(lengthXOption);
@@ -207,8 +224,9 @@ public sealed class ArticleCreateCommand : Command
             var packQuantity = parseResult.GetValue(packQuantityOption);
             var isContainer = parseResult.GetValue(isContainerOption);
             var containerMaxMass = parseResult.GetValue(containerMaxMassOption);
+            var containerMaxVolume = parseResult.GetValue(containerMaxVolumeOption);
             var allowedArticles = parseResult.GetValue(allowedArticleOption);
-            var barcodeEan13 = parseResult.GetValue(barcodeEan13Option);
+            var externalId = parseResult.GetValue(externalIdOption);
             var trackingModeRaw = parseResult.GetValue(trackingModeOption);
             var kitComponents = parseResult.GetValue(kitComponentOption);
             var partitions = parseResult.GetValue(partitionsOption);
@@ -222,7 +240,7 @@ public sealed class ArticleCreateCommand : Command
                     variationPresent: variationFrom is not null,
                     packPresent: packFrom is not null || packQuantity is not null,
                     kitPresent: kitComponents is { Length: > 0 },
-                    containerPresent: isContainer || containerMaxMass is not null || allowedArticles is { Length: > 0 });
+                    containerPresent: isContainer || containerMaxMass is not null || containerMaxVolume is not null || allowedArticles is { Length: > 0 });
             }
             catch (FormatException ex)
             {
@@ -259,6 +277,7 @@ public sealed class ArticleCreateCommand : Command
                 TrackingMode = trackingMode,
                 Description = description,
                 ShelfLife = shelfLife,
+                UnitValueScore = unitValueScore,
                 Color = color,
                 PartitionsToAdd = partitions?.Select(g => (Guid?)g).ToList()
             };
@@ -291,7 +310,7 @@ public sealed class ArticleCreateCommand : Command
                     };
                 }
 
-                if (containerMaxMass is not null || allowedArticles is { Length: > 0 })
+                if (containerMaxMass is not null || containerMaxVolume is not null || allowedArticles is { Length: > 0 })
                 {
                     var container = new ArticleContainerDto();
 
@@ -299,6 +318,12 @@ public sealed class ArticleCreateCommand : Command
                     {
                         var (value, unit) = MeasureParser.ParseMeasure(containerMaxMass, "--container-max-mass");
                         container.MaxMass = new ArticleContainerDto_maxMass { Value = value, Unit = unit };
+                    }
+
+                    if (containerMaxVolume is not null)
+                    {
+                        var (value, unit) = MeasureParser.ParseMeasure(containerMaxVolume, "--container-max-volume");
+                        container.MaxVolume = new ArticleContainerDto_maxVolume { Value = value, Unit = unit };
                     }
 
                     if (allowedArticles is { Length: > 0 })
@@ -320,9 +345,9 @@ public sealed class ArticleCreateCommand : Command
                     dto.Container = container;
                 }
 
-                if (!string.IsNullOrWhiteSpace(barcodeEan13))
+                if (!string.IsNullOrWhiteSpace(externalId))
                 {
-                    dto.Barcode = new ArticleBarcodeDto { Ean13 = barcodeEan13 };
+                    dto.ExternalId = externalId;
                 }
 
                 if (kitComponents is { Length: > 0 })

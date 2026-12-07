@@ -1,6 +1,6 @@
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Articles;
-using Fargo.Core.Barcodes;
+using Fargo.Core.Informations;
 
 namespace Fargo.Application.Persistence.Repositories;
 
@@ -17,8 +17,8 @@ public interface IArticleQueryRepository
         CancellationToken cancellationToken = default
     );
 
-    Task<ArticleDto?> GetInfoByBarcodeAsync(
-        Barcode articleBarcode,
+    Task<ArticleDto?> GetInfoByExternalIdAsync(
+        ExternalId articleExternalId,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         CancellationToken cancellationToken = default
     );

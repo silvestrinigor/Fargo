@@ -1,7 +1,7 @@
 using Fargo.Application.Idempotency;
+using Fargo.Application.Inbox;
 using Fargo.Application.IntegrationEvents;
 using Fargo.Core.Audits;
-using Fargo.Core.Barcodes;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
@@ -16,6 +16,7 @@ using Fargo.Core.Identity.Authentication;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Identity.Tokens;
 using Fargo.Core.Informations;
+using Fargo.Core.Settings;
 using Fargo.Infrastructure.Persistence.Configurations;
 using Fargo.Infrastructure.Persistence.ValueConverters;
 using Microsoft.EntityFrameworkCore;
@@ -35,7 +36,20 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
 
     public DbSet<Item> Items { get; set; }
 
+    public DbSet<ArticleItemEvent> ArticleItemEvents { get; set; }
+
+    public DbSet<ArticleEvent> ArticleEvents { get; set; }
+
+    public DbSet<UserEvent> UserEvents { get; set; }
+
+    public DbSet<UserGroupEvent> UserGroupEvents { get; set; }
+
+    public DbSet<ServiceAccountEvent> ServiceAccountEvents { get; set; }
+
+    public DbSet<PartitionEvent> PartitionEvents { get; set; }
+
     public DbSet<ItemEvent> ItemEvents { get; set; }
+
     public DbSet<User> Users { get; set; }
 
     public DbSet<Actor> Actors { get; set; }
@@ -61,6 +75,10 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
     public DbSet<AuthorizationStamp> AuthorizationStamps { get; set; }
 
     public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; }
+
+    public DbSet<InboxMessage> InboxMessages { get; set; }
+    public DbSet<ArticleItemEventCompaction> ArticleItemEventCompactions { get; set; }
+    public DbSet<Setting> Settings { get; set; }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -100,14 +118,8 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .HaveConversion<LastNameStringConverter>();
 
         configurationBuilder
-        .Properties<Mass>()
-        .HaveConversion<MassJsonConverter>()
-        .HaveColumnType("jsonb");
-
-        configurationBuilder
-        .Properties<Length>()
-        .HaveConversion<LengthJsonConverter>()
-        .HaveColumnType("jsonb");
+        .Properties<UnitValueScore>()
+        .HaveConversion<UnitValueScoreIntConverter>();
 
         configurationBuilder
         .Properties<Scalar>()
@@ -122,9 +134,9 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .HaveConversion<TimeSpanTicksConverter>();
 
         configurationBuilder
-        .Properties<Ean13>()
-        .HaveMaxLength(Ean13.CodeLength)
-        .HaveConversion<Ean13StringConverter>();
+        .Properties<ExternalId>()
+        .HaveMaxLength(ExternalId.MaxLength)
+        .HaveConversion<ExternalIdStringConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -133,7 +145,6 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new EntityConfiguration())
         .ApplyConfiguration(new EventConfiguration())
         .ApplyConfiguration(new ArticleConfiguration())
-        .ApplyConfiguration(new ArticleBarcodeConfiguration())
         .ApplyConfiguration(new ArticleDimensionConfiguration())
         .ApplyConfiguration(new ArticleVariationConfiguration())
         .ApplyConfiguration(new ArticlePackConfiguration())
@@ -158,6 +169,12 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new AuditLogConfiguration())
         .ApplyConfiguration(new AuthenticationAttemptConfiguration())
         .ApplyConfiguration(new ServiceAccountConfiguration())
+        .ApplyConfiguration(new ArticleItemEventConfiguration())
+        .ApplyConfiguration(new ArticleEventConfiguration())
+        .ApplyConfiguration(new UserEventConfiguration())
+        .ApplyConfiguration(new UserGroupEventConfiguration())
+        .ApplyConfiguration(new ServiceAccountEventConfiguration())
+        .ApplyConfiguration(new PartitionEventConfiguration())
         .ApplyConfiguration(new ItemEventConfiguration())
         .ApplyConfiguration(new SupplyOrderConfiguration())
         .ApplyConfiguration(new SupplyOrderLineConfiguration())
@@ -165,8 +182,13 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new OutboxMessageConfiguration())
         .ApplyConfiguration(new AuthorizationStampConfiguration())
         .ApplyConfiguration(new IdempotencyRecordConfiguration())
+        .ApplyConfiguration(new InboxMessageConfiguration())
         .ApplyConfiguration(new ActorPermissionConfiguration())
         .ApplyConfiguration(new UserGroupPermissionConfiguration())
+        .ApplyConfiguration(new ArticleItemEventCompactionConfiguration())
+        .ApplyConfiguration(new SettingConfiguration())
+        .ApplyConfiguration(new ItemContainerMetricsConfiguration())
+        .ApplyConfiguration(new ItemContainerMetricsMarkConfiguration())
         .ApplyEnumLookups();
 
         // Optimistic concurrency: map the PostgreSQL xmin system column as a

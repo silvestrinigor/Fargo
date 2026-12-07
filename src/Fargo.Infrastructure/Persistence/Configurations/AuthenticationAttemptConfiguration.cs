@@ -12,6 +12,6 @@ public sealed class AuthenticationAttemptConfiguration : IEntityTypeConfiguratio
 
         builder.HasKey(x => x.Guid);
 
-        builder.HasIndex(x => new { x.IpAddress, x.ActorIdentifier, x.OccuredAt, x.Successful });
+        builder.HasIndex(x => new { x.IpAddress, x.ActorIdentifier, x.OccurredAt, x.Successful });
     }
 }

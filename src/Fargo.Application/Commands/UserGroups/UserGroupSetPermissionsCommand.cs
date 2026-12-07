@@ -4,6 +4,7 @@ using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.UserGroups;
 
@@ -17,7 +18,9 @@ public sealed record UserGroupSetPermissionsCommand(Guid UserGroupGuid, Permissi
 public sealed class UserGroupSetPermissionsCommandHandler(
     ActorResolver actorService,
     IUserGroupRepository userGroupRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserGroupEventRepository userGroupEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserGroupSetPermissionsCommand>
 {
     public async Task HandleAsync(
@@ -37,5 +40,7 @@ public sealed class UserGroupSetPermissionsCommandHandler(
         actor.ThrowIfAccessDenied(userGroup);
 
         actor.ApplyPermissionsChange(toAdd, toRemove, userGroup.AddPermission, userGroup.RemovePermission);
+
+        userGroupEventRepository.Add(UserGroupEvent.NewPermissionsChangedEvent(userGroup, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

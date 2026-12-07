@@ -9,7 +9,7 @@ public sealed class ArticleQueryHandler(
     ActorResolver actorService, IArticleQueryRepository articleRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ArticleByGuidQuery, ArticleDto?>,
-    IQueryHandler<ArticleByBarcodeQuery, ArticleDto?>
+    IQueryHandler<ArticleByExternalIdQuery, ArticleDto?>
 {
     public async Task<ArticleDto?> HandleAsync(
         ArticleByGuidQuery query, CancellationToken cancellationToken = default)
@@ -22,10 +22,10 @@ public sealed class ArticleQueryHandler(
     }
 
     public async Task<ArticleDto?> HandleAsync(
-        ArticleByBarcodeQuery query, CancellationToken cancellationToken = default)
+        ArticleByExternalIdQuery query, CancellationToken cancellationToken = default)
     {
         var article = await QueryAsync(
-            (repository, partitions, ct) => repository.GetInfoByBarcodeAsync(query.ArticleBarcode, partitions, ct),
+            (repository, partitions, ct) => repository.GetInfoByExternalIdAsync(query.ArticleExternalId, partitions, ct),
             cancellationToken);
 
         return article;
@@ -36,6 +36,8 @@ public sealed class ArticleQueryHandler(
         CancellationToken cancellationToken)
     {
         var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+
+        actor.ThrowIfPermissionDenied(ActionType.ReadArticle);
 
         return await lookup(articleRepository, actor.PartitionAccessGuids, cancellationToken);
     }

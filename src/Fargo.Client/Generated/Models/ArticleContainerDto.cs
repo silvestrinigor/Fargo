@@ -30,6 +30,14 @@ namespace Fargo.Client.Models
 #else
         public global::Fargo.Client.Models.ArticleContainerDto_maxMass MaxMass { get; set; }
 #endif
+        /// <summary>The volume the direct contents may take, as the sum of their volumes (the three dimensions of eacharticle multiplied). `null` means no limit.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.ArticleContainerDto_maxVolume? MaxVolume { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.ArticleContainerDto_maxVolume MaxVolume { get; set; }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ArticleContainerDto"/> and sets the default values.
         /// </summary>
@@ -57,6 +65,7 @@ namespace Fargo.Client.Models
             {
                 { "allowedArticles", n => { AllowedArticles = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.ArticleContainerAllowedArticleDto>(global::Fargo.Client.Models.ArticleContainerAllowedArticleDto.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "maxMass", n => { MaxMass = n.GetObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxMass>(global::Fargo.Client.Models.ArticleContainerDto_maxMass.CreateFromDiscriminatorValue); } },
+                { "maxVolume", n => { MaxVolume = n.GetObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxVolume>(global::Fargo.Client.Models.ArticleContainerDto_maxVolume.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -68,6 +77,7 @@ namespace Fargo.Client.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.ArticleContainerAllowedArticleDto>("allowedArticles", AllowedArticles);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxMass>("maxMass", MaxMass);
+            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxVolume>("maxVolume", MaxVolume);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

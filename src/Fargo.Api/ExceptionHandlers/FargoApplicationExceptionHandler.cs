@@ -1,3 +1,4 @@
+using Fargo.Api.Hosting;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Exceptions.Identity;
@@ -32,10 +33,10 @@ public sealed class FargoApplicationExceptionHandler(IProblemDetailsService prob
                     Detail = ex.Message,
                 };
 
-                problem.Extensions["actorGuid"] = ex.ActorGuid;
-                problem.Extensions["actorType"] = ex.ActorType;
-                problem.Extensions["entityGuid"] = ex.EntityGuid;
-                problem.Extensions["entityType"] = ex.EntityType;
+                problem.Extensions[ProblemDetailsExtensionNames.ActorGuid] = ex.ActorGuid;
+                problem.Extensions[ProblemDetailsExtensionNames.ActorType] = ex.ActorType;
+                problem.Extensions[ProblemDetailsExtensionNames.EntityGuid] = ex.EntityGuid;
+                problem.Extensions[ProblemDetailsExtensionNames.EntityType] = ex.EntityType;
                 break;
 
             case ActorPermissionDeniedFargoApplicationException ex:
@@ -47,9 +48,9 @@ public sealed class FargoApplicationExceptionHandler(IProblemDetailsService prob
                     Detail = ex.Message,
                 };
 
-                problem.Extensions["actorId"] = ex.ActorGuid;
-                problem.Extensions["actorType"] = ex.ActorType;
-                problem.Extensions["actionType"] = ex.ActionType;
+                problem.Extensions[ProblemDetailsExtensionNames.ActorGuid] = ex.ActorGuid;
+                problem.Extensions[ProblemDetailsExtensionNames.ActorType] = ex.ActorType;
+                problem.Extensions[ProblemDetailsExtensionNames.ActionType] = ex.ActionType;
                 break;
 
             case EntityNotFoundFargoApplicationException ex:
@@ -61,8 +62,8 @@ public sealed class FargoApplicationExceptionHandler(IProblemDetailsService prob
                     Detail = ex.Message,
                 };
 
-                problem.Extensions["entityGuid"] = ex.EntityGuid;
-                problem.Extensions["entityType"] = ex.EntityType;
+                problem.Extensions[ProblemDetailsExtensionNames.EntityGuid] = ex.EntityGuid;
+                problem.Extensions[ProblemDetailsExtensionNames.EntityType] = ex.EntityType;
                 break;
 
             case ActorNotFoundFargoApplicationException ex:
@@ -74,8 +75,8 @@ public sealed class FargoApplicationExceptionHandler(IProblemDetailsService prob
                     Detail = ex.Message,
                 };
 
-                problem.Extensions["actorGuid"] = ex.ActorGuid;
-                problem.Extensions["actorType"] = ex.ActorType;
+                problem.Extensions[ProblemDetailsExtensionNames.ActorGuid] = ex.ActorGuid;
+                problem.Extensions[ProblemDetailsExtensionNames.ActorType] = ex.ActorType;
 
                 break;
 
@@ -99,7 +100,7 @@ public sealed class FargoApplicationExceptionHandler(IProblemDetailsService prob
                     Detail = ex.Message,
                 };
 
-                problem.Extensions["userGuid"] = ex.UserGuid;
+                problem.Extensions[ProblemDetailsExtensionNames.UserGuid] = ex.UserGuid;
 
                 break;
 
@@ -112,7 +113,9 @@ public sealed class FargoApplicationExceptionHandler(IProblemDetailsService prob
                     Detail = ex.Message
                 };
 
-                problem.Extensions["retryAfter"] = ex.RetryAfter;
+                problem.Extensions[ProblemDetailsExtensionNames.RetryAfter] = ex.RetryAfter;
+
+                httpContext.Response.SetRetryAfter(ex.RetryAfter);
 
                 break;
 

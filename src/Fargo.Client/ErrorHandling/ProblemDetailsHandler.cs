@@ -4,8 +4,8 @@ using System.Text.Json;
 namespace Fargo.Client.ErrorHandling;
 
 /// <summary>
-/// Converts non-success responses into typed <see cref="FargoApiException"/>s: 400, 401 and 403
-/// have dedicated types and any other error status gets the generic one. The message is the
+/// Converts non-success responses into typed <see cref="FargoApiException"/>s: 400, 401, 403, 404, 409,
+/// 422 and 429 have dedicated types and any other error status gets the generic one. The message is the
 /// problem details' detail (prefixed by its title when present); without a detail, a default.
 /// </summary>
 public sealed class ProblemDetailsHandler : DelegatingHandler
@@ -56,6 +56,35 @@ public sealed class ProblemDetailsHandler : DelegatingHandler
                                     defaultMessage:
                                     "Forbidden (403): you do not have permission to perform "
                                     + "this action.")),
+            HttpStatusCode.NotFound => new NotFoundApiException(
+                                problem,
+                                BuildMessage(
+                                    problem,
+                                    defaultMessage:
+                                    "Not found (404): the requested resource does not exist "
+                                    + "or you do not have access to it.")),
+            HttpStatusCode.Conflict => new ConflictApiException(
+                                problem,
+                                BuildMessage(
+                                    problem,
+                                    defaultMessage:
+                                    "Conflict (409): the request conflicts with the current "
+                                    + "state of the resource."),
+                                ReadRetryAfter(response)),
+            HttpStatusCode.UnprocessableEntity => new UnprocessableEntityApiException(
+                                problem,
+                                BuildMessage(
+                                    problem,
+                                    defaultMessage:
+                                    "Unprocessable request (422): the server understood the "
+                                    + "request but cannot process it.")),
+            HttpStatusCode.TooManyRequests => new TooManyRequestsApiException(
+                                problem,
+                                BuildMessage(
+                                    problem,
+                                    defaultMessage:
+                                    "Too many requests (429): wait a moment and try again."),
+                                ReadRetryAfter(response)),
             _ => new FargoApiException(
                                 status,
                                 problem,
@@ -65,6 +94,34 @@ public sealed class ProblemDetailsHandler : DelegatingHandler
                                     $"The server returned an error ({status} "
                                     + $"{response.ReasonPhrase}).")),
         };
+    }
+
+    /// <summary>
+    /// Reads the <c>Retry-After</c> header, which is either a number of seconds or an HTTP date. A date in
+    /// the past gives zero. Returns <c>null</c> when the header is absent.
+    /// </summary>
+    internal static TimeSpan? ReadRetryAfter(HttpResponseMessage response, TimeProvider? timeProvider = null)
+    {
+        var retryAfter = response.Headers.RetryAfter;
+
+        if (retryAfter is null)
+        {
+            return null;
+        }
+
+        if (retryAfter.Delta is { } delta)
+        {
+            return delta;
+        }
+
+        if (retryAfter.Date is { } date)
+        {
+            var wait = date - (timeProvider ?? TimeProvider.System).GetUtcNow();
+
+            return wait > TimeSpan.Zero ? wait : TimeSpan.Zero;
+        }
+
+        return null;
     }
 
     private static async Task<FargoProblemDetails?> TryReadProblemDetailsAsync(

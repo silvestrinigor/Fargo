@@ -11,7 +11,8 @@ public sealed record SupplyOrderPlaceCommand(Guid SupplyOrderGuid) : ICommand;
 public sealed class SupplyOrderPlaceCommandHandler(
     ActorResolver actorService,
     ISupplyOrderRepository supplyOrderRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    TimeProvider timeProvider
 ) : ICommandHandler<SupplyOrderPlaceCommand>
 {
     public async Task HandleAsync(SupplyOrderPlaceCommand command, CancellationToken cancellationToken = default)
@@ -26,6 +27,6 @@ public sealed class SupplyOrderPlaceCommandHandler(
 
         actor.ThrowIfAccessDenied(order);
 
-        order.Place();
+        order.Place(timeProvider.GetUtcNow());
     }
 }

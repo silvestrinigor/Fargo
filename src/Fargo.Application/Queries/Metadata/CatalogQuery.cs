@@ -1,13 +1,13 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Dtos.Metadata;
 using Fargo.Core.Audits;
-using Fargo.Core.Barcodes;
 using Fargo.Core.Common;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.SupplyOrders;
 using Fargo.Core.Events;
+using Fargo.Core.Settings;
 
 namespace Fargo.Application.Queries.Metadata;
 
@@ -23,10 +23,19 @@ public enum MetadataCatalog
     ActorTypes = 4,
     ArticleTypes = 5,
     ArticleTrackingModes = 6,
-    BarcodeFormats = 7,
-    ItemEventTypes = 8,
+    ArticleItemEventTypes = 8,
     SupplyOrderStatuses = 9,
     ErrorTypes = 10,
+    AuditSourceTypes = 11,
+    ArticleEventTypes = 12,
+    UserEventTypes = 13,
+    UserGroupEventTypes = 14,
+    ServiceAccountEventTypes = 15,
+    PartitionEventTypes = 16,
+    SettingKeys = 17,
+    EventTypes = 18,
+    ItemEventTypes = 19,
+    CapacityBands = 20,
 }
 
 public sealed record CatalogQuery(MetadataCatalog Catalog) : IQuery<IReadOnlyList<CatalogEntryDto>>;
@@ -46,10 +55,19 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.ActorTypes] = Describe<ActorType>(),
             [MetadataCatalog.ArticleTypes] = Describe<ArticleType>(),
             [MetadataCatalog.ArticleTrackingModes] = Describe<ArticleTrackingMode>(),
-            [MetadataCatalog.BarcodeFormats] = Describe<BarcodeFormat>(),
-            [MetadataCatalog.ItemEventTypes] = Describe<ItemEventType>(),
+            [MetadataCatalog.ArticleItemEventTypes] = Describe<ArticleItemEventType>(),
             [MetadataCatalog.SupplyOrderStatuses] = Describe<SupplyOrderStatus>(),
             [MetadataCatalog.ErrorTypes] = Describe<FargoErrorType>(),
+            [MetadataCatalog.AuditSourceTypes] = Describe<AuditSourceType>(),
+            [MetadataCatalog.ArticleEventTypes] = Describe<ArticleEventType>(),
+            [MetadataCatalog.UserEventTypes] = Describe<UserEventType>(),
+            [MetadataCatalog.UserGroupEventTypes] = Describe<UserGroupEventType>(),
+            [MetadataCatalog.ServiceAccountEventTypes] = Describe<ServiceAccountEventType>(),
+            [MetadataCatalog.PartitionEventTypes] = Describe<PartitionEventType>(),
+            [MetadataCatalog.SettingKeys] = Describe<SettingKey>(),
+            [MetadataCatalog.EventTypes] = Describe<EventType>(),
+            [MetadataCatalog.ItemEventTypes] = Describe<ItemEventType>(),
+            [MetadataCatalog.CapacityBands] = Describe<CapacityBand>(),
         };
 
     public Task<IReadOnlyList<CatalogEntryDto>> HandleAsync(CatalogQuery query, CancellationToken cancellationToken = default)

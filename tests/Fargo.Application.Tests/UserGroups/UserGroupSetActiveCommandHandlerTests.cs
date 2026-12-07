@@ -6,6 +6,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
 
@@ -13,6 +14,7 @@ namespace Fargo.Application.Tests.UserGroups;
 
 public class UserGroupSetActiveCommandHandlerTests
 {
+    private readonly IUserGroupEventRepository userGroupEventRepository = Substitute.For<IUserGroupEventRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IUserGroupRepository userGroupRepository = Substitute.For<IUserGroupRepository>();
     private readonly TestCurrentActor currentActor = new();
@@ -21,7 +23,9 @@ public class UserGroupSetActiveCommandHandlerTests
         => new(
             ActorTestFactory.Resolver(userRepository),
             userGroupRepository,
-            currentActor);
+            currentActor,
+            userGroupEventRepository,
+            TimeProvider.System);
 
     private static UserGroup NewUserGroup()
         => UserGroup.CreateUserGroup(new Nameid("editors"));
@@ -103,5 +107,32 @@ public class UserGroupSetActiveCommandHandlerTests
             () => CreateHandler().HandleAsync(new UserGroupSetActiveCommand(administrators.Guid, false)));
 
         Assert.True(administrators.IsActive);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenStateChanges_ShouldRecordTheEvent()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ActivateUserGroup]);
+        var userGroup = NewUserGroup();
+        Existing(userGroup);
+
+        await CreateHandler().HandleAsync(new UserGroupSetActiveCommand(userGroup.Guid, false));
+
+        userGroupEventRepository.Received(1).Add(Arg.Is<UserGroupEvent>(e =>
+            e.UserGroupGuid == userGroup.Guid
+            && e.UserGroupEventType == UserGroupEventType.Deactivated
+            && e.ActorGuid == currentActor.Guid));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenStateIsUnchanged_ShouldRecordNothing()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ActivateUserGroup]);
+        var userGroup = NewUserGroup();
+        Existing(userGroup);
+
+        await CreateHandler().HandleAsync(new UserGroupSetActiveCommand(userGroup.Guid, userGroup.IsActive));
+
+        userGroupEventRepository.DidNotReceive().Add(Arg.Any<UserGroupEvent>());
     }
 }

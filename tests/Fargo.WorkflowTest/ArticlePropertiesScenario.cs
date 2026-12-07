@@ -7,7 +7,7 @@ namespace Fargo.WorkflowTest;
 /// Creates articles with every optional property populated and across every
 /// article type, then reads each one back and asserts the server persisted and
 /// returned the values. Covers: description, shelf life, color, mass, the three
-/// dimensions, the EAN-13 barcode, the tracking mode, and the type-specific
+/// dimensions, the external id, the tracking mode, and the type-specific
 /// payloads (variation from-article, pack from-article + quantity, kit
 /// components, container). This exercises "set all properties of the article
 /// entity" end to end through the public client.
@@ -49,7 +49,7 @@ internal sealed class ArticlePropertiesScenario(
         const string massUnit = "kg";
         const double lenX = 0.10, lenY = 0.20, lenZ = 0.30; // metres
         const string lengthUnit = "m";
-        // A unique, valid EAN-13 derived from the run tag (barcodes are unique
+        // A unique, valid EAN-13 derived from the run tag (external ids are unique
         // per article, so repeated runs must not reuse the same code).
         var ean13 = GenerateEan13(_tag);
         const string shelfLife = "30.00:00:00";             // 30 days (TimeSpan 'c')
@@ -70,14 +70,14 @@ internal sealed class ArticlePropertiesScenario(
                     LengthY = new ArticleDimensionDto_lengthY { Value = lenY, Unit = lengthUnit },
                     LengthZ = new ArticleDimensionDto_lengthZ { Value = lenZ, Unit = lengthUnit },
                 },
-                Barcode = new ArticleBarcodeDto { Ean13 = ean13 },
+                ExternalId = ean13,
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create fully-populated article.");
 
         Log.Success($"Created article {Short(guid)}");
 
-        var dto = await _admin.V1.Articles[guid.ToString()].GetAsync(cancellationToken: cancellationToken);
+        var dto = await _admin.V1.Articles[guid].GetAsync(cancellationToken: cancellationToken);
         _check.That(dto is not null, "fully-populated article is retrievable");
 
         _check.Equal(name, dto?.Name, "article name round-trips");
@@ -85,7 +85,7 @@ internal sealed class ArticlePropertiesScenario(
         _check.Equal(ArticleTypeDefault, dto?.ArticleType, "article type is Default");
         _check.Equal(TrackingEntity, dto?.TrackingMode, "tracking mode is Entity");
         _check.Equal(shelfLife, dto?.ShelfLife, "shelf life round-trips");
-        _check.Equal(ean13, dto?.Barcodes?.Ean13, "EAN-13 barcode round-trips");
+        _check.Equal(ean13, dto?.ExternalId, "external id round-trips");
 
         // Mass comes back as a {value, unit} object; the server normalises units,
         // so assert the mass is present and positive rather than an exact unit.
@@ -118,7 +118,7 @@ internal sealed class ArticlePropertiesScenario(
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create variation article.");
 
-        var variationDto = await _admin.V1.Articles[variationGuid.ToString()]
+        var variationDto = await _admin.V1.Articles[variationGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypeVariation, variationDto?.ArticleType, "variation article type");
         _check.Equal(baseGuid, variationDto?.Variation?.FromArticleGuid, "variation references base article");
@@ -138,7 +138,7 @@ internal sealed class ArticlePropertiesScenario(
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create pack article.");
 
-        var packDto = await _admin.V1.Articles[packGuid.ToString()]
+        var packDto = await _admin.V1.Articles[packGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypePack, packDto?.ArticleType, "pack article type");
         _check.Equal(baseGuid, packDto?.Pack?.FromArticleGuid, "pack references base article");
@@ -160,7 +160,7 @@ internal sealed class ArticlePropertiesScenario(
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create kit article.");
 
-        var kitDto = await _admin.V1.Articles[kitGuid.ToString()]
+        var kitDto = await _admin.V1.Articles[kitGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypeKit, kitDto?.ArticleType, "kit article type");
         _check.Equal(1, kitDto?.KitComponents?.Count ?? 0, "kit has 1 component");
@@ -183,7 +183,7 @@ internal sealed class ArticlePropertiesScenario(
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create container article.");
 
-        var containerDto = await _admin.V1.Articles[containerGuid.ToString()]
+        var containerDto = await _admin.V1.Articles[containerGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypeContainer, containerDto?.ArticleType, "container article type");
         _check.That(containerDto?.Container is not null, "container payload present");
@@ -207,7 +207,7 @@ internal sealed class ArticlePropertiesScenario(
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create event-tracked article.");
 
-        var dto = await _admin.V1.Articles[guid.ToString()].GetAsync(cancellationToken: cancellationToken);
+        var dto = await _admin.V1.Articles[guid].GetAsync(cancellationToken: cancellationToken);
         _check.Equal(TrackingEvent, dto?.TrackingMode, "article was created as Event-tracked");
     }
 

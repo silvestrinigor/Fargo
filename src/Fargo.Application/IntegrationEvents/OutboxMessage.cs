@@ -30,7 +30,16 @@ public sealed class OutboxMessage
 
     public int SchemaVersion { get; private init; }
 
+    /// <summary>
+    /// The entity the event is about.
+    /// </summary>
     public Guid AggregateGuid { get; private init; }
+
+    /// <summary>
+    /// The actor that caused the change. Not a foreign key, so the message stays when the actor is deleted. Messages
+    /// written before it existed have the system actor.
+    /// </summary>
+    public Guid ActorGuid { get; private init; }
 
     public DateTimeOffset OccurredAt { get; private init; }
 
@@ -53,7 +62,7 @@ public sealed class OutboxMessage
     // Required by EF Core.
     private OutboxMessage() { }
 
-    public static OutboxMessage FromArticleEvent(ArticleEventMessage message)
+    public static OutboxMessage FromEvent(IntegrationEventMessage message)
     {
         ArgumentNullException.ThrowIfNull(message);
 
@@ -61,15 +70,16 @@ public sealed class OutboxMessage
         {
             EventId = message.EventId,
             EventType = message.EventType,
-            SchemaVersion = ArticleEventMessage.SchemaVersion,
-            AggregateGuid = message.ArticleGuid,
+            SchemaVersion = IntegrationEventMessage.SchemaVersion,
+            AggregateGuid = message.EntityGuid,
+            ActorGuid = message.ActorGuid,
             OccurredAt = message.OccurredAt,
             Body = IntegrationEventJson.Serialize(message),
         };
     }
 
     public OutboundEvent ToOutboundEvent()
-        => new(EventId, EventType, SchemaVersion, OccurredAt, Body);
+        => new(EventId, EventType, SchemaVersion, OccurredAt, ActorGuid, Body);
 
     public void MarkProcessed(DateTimeOffset processedAt)
     {

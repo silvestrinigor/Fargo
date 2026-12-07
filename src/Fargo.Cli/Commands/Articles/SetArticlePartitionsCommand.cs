@@ -50,7 +50,7 @@ public sealed class SetArticlePartitionsCommand : Command
                 PartitionsToRemove = ToGuidList(parseResult.GetValue(removeOption))
             };
 
-            await client.V1.Articles[guid.ToString()].Partitions.PutAsync(dto, cancellationToken: cancellationToken);
+            await client.V1.Articles[guid].Partitions.PutAsync(dto, cancellationToken: cancellationToken);
 
             StatusWriter.Success("Article partitions updated.", ("GUID", guid.ToString()));
 

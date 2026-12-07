@@ -11,19 +11,26 @@ namespace Fargo.Application.Commands.Items;
 /// <remarks>
 /// Implements <see cref="ITransactionalCommand"/>: the handler takes a containment advisory lock on
 /// the move path that must be held until commit. Placing an item in the container it is already in
-/// does nothing and records no movement.
+/// does nothing and records no movement. With <paramref name="EnforceMaxMass"/>, the move is rejected when the
+/// destination would exceed its maximum mass; a moved container weighs its own mass plus everything inside it. With
+/// <paramref name="EnforceMaxVolume"/>, it is rejected when the destination would exceed its maximum volume; a moved
+/// container takes its own volume only.
 /// </remarks>
 public sealed record ItemSetLocationCommand(
     Guid ItemGuid,
-    Guid ParentItemContainerGuid
+    Guid ParentItemContainerGuid,
+    bool EnforceMaxMass = false,
+    bool EnforceMaxVolume = false
 ) : ITransactionalCommand;
 
 public sealed class ItemSetLocationCommandHandler(
     ItemService itemService,
     ActorResolver actorService,
     IItemRepository itemRepository,
+    IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    TimeProvider timeProvider
 ) : ICommandHandler<ItemSetLocationCommand>
 {
     // This handler's command implements ITransactionalCommand, so the registration
@@ -75,10 +82,30 @@ public sealed class ItemSetLocationCommandHandler(
 
         await itemService.ValidateAllowedInContainerAsync(parentItemContainer, item, cancellationToken);
 
+        if (command.EnforceMaxMass || command.EnforceMaxVolume)
+        {
+            await itemRepository.AcquireContainerCapacityLockAsync(parentItemContainer.Guid, cancellationToken);
+        }
+
+        if (command.EnforceMaxMass)
+        {
+            await itemService.ValidateMassCapacityAsync(
+                parentItemContainer, await itemService.GetPlacedMassAsync(item, cancellationToken), cancellationToken);
+        }
+
+        if (command.EnforceMaxVolume)
+        {
+            await itemService.ValidateVolumeCapacityAsync(
+                parentItemContainer, ItemService.GetPlacedVolume(item), cancellationToken);
+        }
+
         var previousParentGuid = item.ParentItemContainerGuid;
 
         item.PlaceInsideContainer(parentItemContainer);
 
-        itemEventRepository.Add(ItemEvent.NewItemMovedEvent(item, previousParentGuid));
+        var now = timeProvider.GetUtcNow();
+
+        articleItemEventRepository.Add(ArticleItemEvent.NewItemMovedEvent(item, previousParentGuid, now, actor.Guid));
+        itemEventRepository.Add(ItemEvent.NewMovedEvent(item, previousParentGuid, now, actor.Guid));
     }
 }

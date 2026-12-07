@@ -17,7 +17,7 @@ public class ItemDeleteCommandHandlerTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly TestCurrentActor currentActor = new();
 
@@ -26,7 +26,8 @@ public class ItemDeleteCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
-            currentActor);
+            currentActor,
+            TimeProvider.System);
 
     private static Item NewItem()
         => Item.CreateItem(Article.NewArticle(new Name("Widget")));
@@ -42,10 +43,10 @@ public class ItemDeleteCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemDeleteCommand(item.Guid));
 
         itemRepository.Received(1).Remove(item);
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == item.Guid
-                 && e.ItemEventType == ItemEventType.Deletion
-                 && e.ToNoContainer));
+                 && e.ArticleItemEventType == ArticleItemEventType.Removed
+                 && e.ToItemContainerGuid == null));
     }
 
     [Fact]
@@ -55,18 +56,18 @@ public class ItemDeleteCommandHandlerTests
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Box")));
         itemRepository.GetByGuidAsync(container.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Item?>(container));
-        var inner = new ContainedItem(Guid.NewGuid(), Guid.NewGuid());
+        var inner = new ContainedItem(Guid.NewGuid(), Guid.NewGuid(), container.Guid);
         itemRepository.GetContainedItemsAsync(container.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<ContainedItem>>([inner]));
 
         await CreateHandler().HandleAsync(new ItemDeleteCommand(container.Guid));
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == inner.ItemGuid
                  && e.ArticleGuid == inner.ArticleGuid
-                 && e.ItemEventType == ItemEventType.Deletion
-                 && e.FromItemContainerGuid == null));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e!.ItemGuid == container.Guid));
+                 && e.ArticleItemEventType == ArticleItemEventType.Removed
+                 && e.FromItemContainerGuid == container.Guid));
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e!.ItemGuid == container.Guid));
     }
 
     [Fact]

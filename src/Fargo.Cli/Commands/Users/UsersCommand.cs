@@ -19,6 +19,7 @@ public sealed class UsersCommand : Command
         Add(new ResetUserPasswordCommand(client));
         Add(new SetUserPasswordExpirationCommand(client));
         Add(new RemoveUserPasswordExpirationCommand(client));
+        Add(new ListUserEventsCommand(client));
         Add(new DeleteUserCommand(client));
     }
 }

@@ -20,7 +20,7 @@ public class IdempotentCommandsTests
         // A deliberate list: adding a command here is a decision, not a side effect. These are the ones with no
         // natural guard against a retry: they create stock or physical items.
         Assert.Equal(
-            [typeof(ItemCreateCommand), typeof(ItemEventCreateCommand), typeof(SupplyOrderReceiveCommand)],
+            [typeof(ArticleItemEventCreateCommand), typeof(ItemCreateCommand), typeof(SupplyOrderReceiveCommand)],
             IdempotentCommands());
     }
 

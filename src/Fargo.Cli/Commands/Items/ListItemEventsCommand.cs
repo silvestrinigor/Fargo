@@ -8,14 +8,24 @@ namespace Fargo.Cli.Commands.Items;
 public sealed class ListItemEventsCommand : Command
 {
     public ListItemEventsCommand(FargoApiClient client)
-        : base("list", """
+        : base("item-events", """
             List item events as a table.
 
-            Item events record stock changes for event-tracked articles - for
-            example a movement of a quantity between containers. Results can be
-            filtered by article, event type, and time period. Requires the
-            "read item events" permission; only events whose article you can
-            access are returned.
+            Item events are the history of what happened to an entity-tracked item.
+            Created, moved, lost and found events record the item entering or leaving a
+            container, and are recorded with the matching event of the article (see
+            'fargo item event list'). An expired event is recorded when the shelf life
+            of the item ends. A capacity
+            event is recorded when the mass inside a container, nested containers
+            included, moves it into another capacity band against its maximum mass:
+            none (below 50%), half (50%), high (80%), critical (90%), reached (100%)
+            or exceeded (above 100%). A container without a maximum mass records none.
+            A partitions changed event is recorded when the partitions of an item
+            change. The events belong to their item and are deleted with it, so
+            there is no deletion event.
+            Results can be filtered by item, event type, actor, and time period.
+            Requires the "read item events" permission; only events of items you
+            can access are returned.
 
             By default the list is paged interactively: a page of entries is shown
             and you can press 'n' for the next page, 'p' for the previous page, or
@@ -23,20 +33,25 @@ public sealed class ListItemEventsCommand : Command
             switches to a single, non-interactive fetch of exactly that page.
 
             Examples:
-              fargo item event list
-              fargo item event list --article 11111111-1111-1111-1111-111111111111
-              fargo item event list --from 2026-01-01T00:00:00Z --to 2026-02-01T00:00:00Z
-              fargo item event list --page 1 --limit 50
+              fargo item item-events
+              fargo item item-events --item 22222222-2222-2222-2222-222222222222
+              fargo item item-events --type 1 --from 2026-03-01T00:00:00Z
+              fargo item item-events --sort -occurredat --limit 20
             """)
     {
-        var articleOption = new Option<Guid?>("--article")
+        var itemOption = new Option<Guid?>("--item")
         {
-            Description = "Only show events for this event-tracked article GUID."
+            Description = "Only show events of this item GUID."
         };
 
         var typeOption = new Option<int?>("--type")
         {
-            Description = "Only show events of this type (1 = moviment)."
+            Description = "Only show events of this type id (see 'fargo metadata item-event-types')."
+        };
+
+        var actorOption = new Option<Guid?>("--actor")
+        {
+            Description = "Only show events caused by this actor GUID. Capacity events are caused by the system actor."
         };
 
         var fromOption = new Option<DateTimeOffset?>("--from")
@@ -59,40 +74,59 @@ public sealed class ListItemEventsCommand : Command
             Description = "Maximum number of events per page. Disables interactive paging."
         };
 
-        Add(articleOption);
+        var sortOption = new Option<string?>("--sort")
+        {
+            Description = "Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, itemguid. Default: occurredat."
+        };
+
+        Add(itemOption);
         Add(typeOption);
+        Add(actorOption);
         Add(fromOption);
         Add(toOption);
         Add(pageOption);
         Add(limitOption);
+        Add(sortOption);
 
         SetAction(async (parseResult, cancellationToken) =>
         {
-            var article = parseResult.GetValue(articleOption);
+            var item = parseResult.GetValue(itemOption);
             var type = parseResult.GetValue(typeOption);
+            var actor = parseResult.GetValue(actorOption);
             var from = parseResult.GetValue(fromOption);
             var to = parseResult.GetValue(toOption);
             var page = parseResult.GetValue(pageOption);
             var limit = parseResult.GetValue(limitOption);
+            var sort = parseResult.GetValue(sortOption);
 
             await PagedListView.RunAsync(
                 page,
                 limit,
                 fetch: async (p, l) =>
                 {
-                    var result = await client.V1.Item.Events.GetAsync(request =>
+                    var result = await client.V1.ItemEvents.GetAsync(request =>
                     {
                         request.QueryParameters.Page = p;
                         request.QueryParameters.Limit = l;
 
-                        if (article.HasValue)
+                        if (!string.IsNullOrWhiteSpace(sort))
                         {
-                            request.QueryParameters.ArticleGuid = article.Value;
+                            request.QueryParameters.Sort = sort;
+                        }
+
+                        if (item.HasValue)
+                        {
+                            request.QueryParameters.ItemGuid = item.Value;
                         }
 
                         if (type.HasValue)
                         {
                             request.QueryParameters.EventType = type.Value;
+                        }
+
+                        if (actor.HasValue)
+                        {
+                            request.QueryParameters.ActorGuid = actor.Value;
                         }
 
                         if (from.HasValue)
@@ -114,7 +148,8 @@ public sealed class ListItemEventsCommand : Command
                             result.Page ?? p,
                             result.TotalPages ?? 0,
                             result.HasNextPage ?? false,
-                            result.HasPreviousPage ?? false);
+                            result.HasPreviousPage ?? false,
+                            SortDescription.Describe(result.Sort));
                 },
                 renderer: Render,
                 cancellationToken);
@@ -127,13 +162,17 @@ public sealed class ListItemEventsCommand : Command
     {
         new TableWriter<ItemEventDto>()
             .Column("GUID", e => e.Guid?.ToString())
-            .Column("ARTICLE", e => e.ArticleGuid?.ToString())
-            .Column("TYPE", e => EnumFormatting.Format<ItemEventType>(e.EventType))
             .Column("ITEM", e => e.ItemGuid?.ToString())
-            .Column("QUANTITY", e => e.Quantity?.Double?.ToString())
-            .Column("FROM", e => e.FromItemContainerGuid?.ToString())
-            .Column("TO", e => e.ToItemContainerGuid?.ToString())
-            .Column("OCCURRED AT", e => e.OccuredAt?.ToString("u"))
+            .Column("TYPE", e => EnumFormatting.Format<ItemEventType>(e.EventType))
+            .Column("FROM", e => e.PreviousBand is not null
+                ? EnumFormatting.Format<CapacityBand>(e.PreviousBand)
+                : e.FromItemContainerGuid?.ToString())
+            .Column("TO", e => e.NewBand is not null
+                ? EnumFormatting.Format<CapacityBand>(e.NewBand)
+                : e.ToItemContainerGuid?.ToString())
+            .Column("USED", e => ItemUsageCommand.FormatMass(e.UsedMass))
+            .Column("MAX", e => ItemUsageCommand.FormatMass(e.MaxMass))
+            .Column("OCCURRED AT", e => e.OccurredAt?.ToString("u"))
             .EmptyMessage("No item events found.")
             .Write(items);
     }

@@ -4,11 +4,11 @@ using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Persistence;
 using Fargo.Application.Tests.Common;
-using Fargo.Core.Barcodes;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
 
@@ -20,13 +20,16 @@ public class ArticleUpdateCommandHandlerTests
     private readonly IArticleRepository articleRepository = Substitute.For<IArticleRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly TestCurrentActor currentActor = new();
+    private readonly IArticleEventRepository articleEventRepository = Substitute.For<IArticleEventRepository>();
 
     private ArticleUpdateCommandHandler CreateHandler()
         => new(
             ActorTestFactory.Resolver(userRepository),
             new ArticleService(articleRepository),
             articleRepository,
-            currentActor);
+            currentActor,
+            articleEventRepository,
+            TimeProvider.System);
 
     [Fact]
     public async Task HandleAsync_WhenValid_ShouldUpdateArticleAndAuditAndSave()
@@ -87,22 +90,92 @@ public class ArticleUpdateCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WhenEan13AlreadyAssigned_ShouldThrowDomainException()
+    public async Task HandleAsync_WhenExternalIdAlreadyAssigned_ShouldThrowDomainException()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.EditArticle]);
         var article = Article.NewArticle(new Name("Widget"));
         articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Article?>(article));
-        var ean13 = new Ean13("0000000000000");
-        articleRepository.ExistsByEan13Async(ean13, Arg.Any<CancellationToken>())
+        var externalId = new ExternalId("0000000000000");
+        articleRepository.ExistsByExternalIdAsync(externalId, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
 
         var command = new ArticleUpdateCommand(
-            article.Guid, new ArticleUpdateDto(Barcode: new ArticleBarcodeUpdateDto(Ean13: ean13)));
+            article.Guid, new ArticleUpdateDto(ExternalId: externalId));
 
         await Assert.ThrowsAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(command));
 
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    private Article ConfigureArticle()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.EditArticle]);
+        var article = Article.NewArticle(new Name("Widget"));
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Article?>(article));
+        return article;
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenUnitValueScoreProvided_ShouldSetIt()
+    {
+        var article = ConfigureArticle();
+
+        await CreateHandler().HandleAsync(
+            new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto(UnitValueScore: new UnitValueScore(4))));
+
+        Assert.Equal(new UnitValueScore(4), article.UnitValueScore);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenUnitValueScoreNotProvided_ShouldKeepIt()
+    {
+        var article = ConfigureArticle();
+        article.SetUnitValueScore(new UnitValueScore(9));
+
+        await CreateHandler().HandleAsync(
+            new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto(Name: new Name("Renamed"))));
+
+        Assert.Equal(new UnitValueScore(9), article.UnitValueScore);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenRemoveUnitValueScore_ShouldClearItEvenIfAValueIsGiven()
+    {
+        var article = ConfigureArticle();
+        article.SetUnitValueScore(new UnitValueScore(9));
+
+        await CreateHandler().HandleAsync(new ArticleUpdateCommand(
+            article.Guid, new ArticleUpdateDto(UnitValueScore: new UnitValueScore(3), RemoveUnitValueScore: true)));
+
+        Assert.Null(article.UnitValueScore);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldRecordAnEditedEventNamingOnlyTheChangedFields()
+    {
+        var article = ConfigureArticle();
+
+        await CreateHandler().HandleAsync(new ArticleUpdateCommand(
+            article.Guid,
+            new ArticleUpdateDto(Name: new Name("Renamed"), UnitValueScore: new UnitValueScore(4), RemoveShelfLife: true)));
+
+        articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e =>
+            e!.ArticleGuid == article.Guid
+            && e.ArticleEventType == ArticleEventType.Edited
+            && e.ActorGuid == currentActor.Guid
+            && e.ChangedFields.SequenceEqual(new[] { "name", "shelfLife", "unitValueScore" })));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenNothingChanges_ShouldRecordNoEvent()
+    {
+        var article = ConfigureArticle();
+
+        await CreateHandler().HandleAsync(new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto()));
+
+        articleEventRepository.DidNotReceive().Add(Arg.Any<ArticleEvent>());
     }
 }

@@ -48,6 +48,8 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
         return user;
     }
 
+    private static readonly Sort DefaultSort = new("nameid", SortDirection.Ascending);
+
     private static readonly IReadOnlyDictionary<string, Expression<Func<User, object?>>> UserSortFields =
         new Dictionary<string, Expression<Func<User, object?>>>
         {
@@ -75,7 +77,7 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
         var result = await queryFiltered
-            .ApplySort(sort, UserSortFields, u => u.Actor.Nameid, u => u.ActorGuid)
+            .ApplySort(sort, UserSortFields, DefaultSort, u => u.ActorGuid)
             .WithPagination(pagination)
             .Select(UserDtoMappings.Projection)
             .ToListAsync(cancellationToken);
@@ -84,7 +86,8 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
             result,
             totalCount,
             pagination.Page.Value,
-            pagination.Limit.Value);
+            pagination.Limit.Value,
+            sort ?? DefaultSort);
     }
 
     private static IQueryable<User> ApplySearch(IQueryable<User> query, string? search)

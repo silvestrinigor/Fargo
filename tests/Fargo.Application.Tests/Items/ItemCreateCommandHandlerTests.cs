@@ -9,8 +9,8 @@ using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
-using Fargo.Core.Events;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
 using UnitsNet;
@@ -21,7 +21,8 @@ public class ItemCreateCommandHandlerTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
+    private readonly IItemEventRepository itemHistoryRepository = Substitute.For<IItemEventRepository>();
     private readonly IArticleRepository articleRepository = Substitute.For<IArticleRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
@@ -33,9 +34,11 @@ public class ItemCreateCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
+            itemHistoryRepository,
             articleRepository,
             partitionRepository,
-            currentActor);
+            currentActor,
+            TimeProvider.System);
 
     [Fact]
     public async Task HandleAsync_WhenValid_ShouldAddItemAndAuditAndSave()
@@ -49,10 +52,10 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateCommand(new ItemCreateDto(article.Guid)));
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.Guid == result && i.ArticleGuid == article.Guid));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
             e => e!.ItemGuid == result
-                 && e.ItemEventType == ItemEventType.Creation
-                 && e.ToNoContainer));
+                 && e.ArticleItemEventType == ArticleItemEventType.Added
+                 && e.ToItemContainerGuid == null));
     }
 
     [Fact]
@@ -72,10 +75,10 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateCommand(new ItemCreateDto(article.Guid, ParentItemContainerGuid: parentContainer.Guid)));
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.ParentItemContainerGuid == parentContainer.Guid));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
-            e => e!.ItemEventType == ItemEventType.Creation
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
+            e => e!.ArticleItemEventType == ArticleItemEventType.Added
                  && e.ToItemContainerGuid == parentContainer.Guid
-                 && !e.ToNoContainer));
+                 && e.ToItemContainerGuid != null));
     }
 
     [Fact]
@@ -238,9 +241,183 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateCommand(new ItemCreateDto(article.Guid, ParentItemContainerGuid: parentContainer.Guid)));
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.ParentItemContainerGuid == parentContainer.Guid));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(
-            e => e!.ItemEventType == ItemEventType.Creation
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
+            e => e!.ArticleItemEventType == ArticleItemEventType.Added
                  && e.ToItemContainerGuid == parentContainer.Guid
-                 && !e.ToNoContainer));
+                 && e.ToItemContainerGuid != null));
+    }
+
+    private (Article Article, Item Container) MassSetup(double articleKg, double maxKg, double holdsKg)
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Anvil"));
+        article.SetMetrics(Mass.FromKilograms(articleKg), null, null, null);
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Article?>(article));
+
+        var container = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf"), Mass.FromKilograms(maxKg)));
+        itemRepository.GetByGuidAsync(container.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Item?>(container));
+        itemRepository.GetContentsMassAsync(container.Guid, true, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(holdsKg), 0)));
+
+        return (article, container);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithoutEnforceMaxMass_ShouldOverfillWithoutChecking()
+    {
+        var (article, container) = MassSetup(articleKg: 50, maxKg: 10, holdsKg: 9);
+
+        await CreateHandler().HandleAsync(
+            new ItemCreateCommand(new ItemCreateDto(article.Guid, ParentItemContainerGuid: container.Guid)));
+
+        itemRepository.Received(1).Add(Arg.Any<Item>());
+        await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
+        await itemRepository.DidNotReceiveWithAnyArgs().AcquireContainerCapacityLockAsync(default);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxMass_WhenOverTheMaximum_ShouldRejectAndAddNothing()
+    {
+        var (article, container) = MassSetup(articleKg: 2, maxKg: 10, holdsKg: 9);
+
+        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ParentItemContainerGuid: container.Guid, EnforceMaxMass: true))));
+
+        itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+        await itemRepository.Received(1).AcquireContainerCapacityLockAsync(container.Guid, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxMass_WhenItFits_ShouldCreate()
+    {
+        var (article, container) = MassSetup(articleKg: 1, maxKg: 10, holdsKg: 9);
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ParentItemContainerGuid: container.Guid, EnforceMaxMass: true)));
+
+        itemRepository.Received(1).Add(Arg.Any<Item>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxVolume_ShouldCheckTheVolumeAgainstTheDestination()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Pallet"));
+        article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(1), Length.FromMeters(1));
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Article?>(article));
+        var floor = Item.CreateItem(Article.NewArticleContainer(new Name("Floor"), maxVolume: Volume.FromCubicMeters(10)));
+        itemRepository.GetByGuidAsync(floor.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(floor));
+        itemRepository.GetDirectContentsVolumeAsync(floor.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(9.5), 0)));
+
+        // 1 m3 on top of 9.5 m3 is over 10 m3.
+        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ParentItemContainerGuid: floor.Guid, EnforceMaxVolume: true))));
+
+        itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+        await itemRepository.Received(1).AcquireContainerCapacityLockAsync(floor.Guid, Arg.Any<CancellationToken>());
+        await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
+
+        // Without the flag the same request goes through and nothing is checked.
+        await CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ParentItemContainerGuid: floor.Guid)));
+
+        itemRepository.Received(1).Add(Arg.Any<Item>());
+        await itemRepository.Received(1).GetDirectContentsVolumeAsync(floor.Guid, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithAProductionDate_ShouldKeepItOnTheItemAndItsCreationEvent()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        article.ShelfLife = TimeSpan.FromDays(7);
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+        var producedAt = DateTimeOffset.UtcNow.AddDays(-3);
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid, ProducedAt: producedAt)));
+
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == producedAt && i.ExpiresAt == producedAt.AddDays(7)));
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
+            e.ArticleItemEventType == ArticleItemEventType.Added && e.ProducedAt == producedAt));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithoutAProductionDate_ShouldCreateAnItemThatDoesNotExpire()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        article.ShelfLife = TimeSpan.FromDays(7);
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid)));
+
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == null && i.ExpiresAt == null));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithAProductionDateInTheFuture_ShouldBeRejected_ButAFewMinutesAreTolerated()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+
+        await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ProducedAt: DateTimeOffset.UtcNow.AddHours(1)))));
+
+        itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ProducedAt: DateTimeOffset.UtcNow.AddMinutes(1))));
+
+        itemRepository.Received(1).Add(Arg.Any<Item>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithProducedNow_ShouldProduceTheItemAtTheInstantOfItsCreation()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        article.ShelfLife = TimeSpan.FromDays(7);
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+        var before = DateTimeOffset.UtcNow;
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid, ProducedNow: true)));
+
+        var after = DateTimeOffset.UtcNow;
+        itemRepository.Received(1).Add(Arg.Is<Item>(i =>
+            i.ProducedAt >= before && i.ProducedAt <= after && i.ExpiresAt == i.ProducedAt!.Value.AddDays(7)));
+
+        // The production date and the creation event share the same instant.
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e.ProducedAt != null && e.ProducedAt == e.OccurredAt));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithProducedNow_AndAProductionDate_ShouldBeRejected()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+
+        await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+            new ItemCreateDto(article.Guid, ProducedAt: DateTimeOffset.UtcNow.AddDays(-1), ProducedNow: true))));
+
+        itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+        itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithoutProducedNow_ShouldLeaveTheProductionDateUnknown()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
+        var article = Article.NewArticle(new Name("Milk"));
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+
+        await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid, ProducedNow: false)));
+
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == null));
     }
 }

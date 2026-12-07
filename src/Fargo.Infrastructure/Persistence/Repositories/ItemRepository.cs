@@ -1,5 +1,4 @@
 using Fargo.Application.Common.Paging;
-using Fargo.Application.Dtos.Audits;
 using Fargo.Application.Dtos.Items;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Entities.Articles;
@@ -85,6 +84,181 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
     // takes the lock only when moving a (non-fixed) container item; leaf-item moves never contend.
     private const long ContainmentLockKey = 0x_7A60_C017_A10C_1701;
 
+    // The class key of the two-key advisory lock form, with the container guid hashed as the second key, so it never
+    // collides with ContainmentLockKey (single-key form). Two containers with the same hash only wait for each other.
+    private const int ContainerCapacityLockClass = 0x7A60_CA9A;
+
+    public async Task AcquireContainerCapacityLockAsync(Guid itemContainerGuid, CancellationToken cancellationToken = default)
+    {
+        // Transaction-scoped: released when the surrounding transaction ends, so callers are transactional commands.
+        FormattableString query = $"SELECT pg_advisory_xact_lock({ContainerCapacityLockClass}, hashtext({itemContainerGuid}::text))";
+
+        await context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+    }
+
+    public async Task<ContentsMass> GetContentsMassAsync(
+        Guid itemContainerGuid,
+        bool includeDescendants,
+        CancellationToken cancellationToken = default)
+    {
+        var contents = await ReadContainerContentsAsync(itemContainerGuid, includeDescendants, cancellationToken);
+
+        return contents?.Mass ?? ContentsMass.Zero;
+    }
+
+    public async Task<ContentsVolume> GetDirectContentsVolumeAsync(
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default)
+    {
+        var contents = await ReadContainerContentsAsync(itemContainerGuid, includeDescendants: false, cancellationToken);
+
+        return contents?.DirectVolume ?? ContentsVolume.Zero;
+    }
+
+    public Task<ContainerContents?> GetContainerContentsAsync(
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default)
+        => ReadContainerContentsAsync(itemContainerGuid, includeDescendants: true, cancellationToken);
+
+    // Adds up the stored figure of the container and, with descendants, of every container inside it. A container whose
+    // figure is missing or marked for recalculation is calculated here instead, so the result reflects every committed
+    // change without waiting for the recalculation.
+    private async Task<ContainerContents?> ReadContainerContentsAsync(
+        Guid itemContainerGuid,
+        bool includeDescendants,
+        CancellationToken cancellationToken)
+    {
+        FormattableString query = $"""
+        WITH RECURSIVE container_set AS
+        (
+            SELECT item.guid
+            FROM items AS item
+            INNER JOIN articles AS article
+                ON article.guid = item.article_guid
+            WHERE item.guid = {itemContainerGuid}
+              AND article.article_type = {(int)ArticleType.Container}
+
+            UNION ALL
+
+            SELECT child.guid
+            FROM items AS child
+            INNER JOIN container_set AS parent
+                ON child.parent_item_container_guid = parent.guid
+            INNER JOIN articles AS child_article
+                ON child_article.guid = child.article_guid
+            WHERE {includeDescendants}
+              AND child_article.article_type = {(int)ArticleType.Container}
+        )
+        SELECT
+            member.guid AS container_guid,
+            metrics.direct_contained_mass_in_grams,
+            metrics.unknown_mass_count,
+            metrics.direct_contained_volume_in_cubic_millimeters,
+            metrics.unknown_volume_count,
+            metrics.calculated_at,
+            (metrics.container_guid IS NULL
+                OR EXISTS (SELECT 1 FROM item_container_metrics_dirty AS mark WHERE mark.container_guid = member.guid)) AS is_stale,
+            clock_timestamp() AS read_at
+        FROM container_set AS member
+        LEFT JOIN item_container_metrics AS metrics
+            ON metrics.container_guid = member.guid;
+        """;
+
+        var rows = await context.Database.SqlQuery<StoredContainerFigure>(query).ToListAsync(cancellationToken);
+
+        if (rows.Count == 0)
+        {
+            return null;
+        }
+
+        var stale = rows.Where(r => r.IsStale).Select(r => r.ContainerGuid).ToList();
+
+        var fresh = (await ContainerMetricsCalculator.CalculateAsync(context, stale, cancellationToken))
+            .ToDictionary(f => f.ContainerGuid);
+
+        double grams = 0;
+        var unknown = 0;
+        double rootCubicMillimeters = 0;
+        var rootUnknownVolume = 0;
+        var calculatedAt = DateTimeOffset.MaxValue;
+
+        foreach (var row in rows)
+        {
+            if (row.IsStale)
+            {
+                // A container deleted since the first statement has no fresh figure and counts as empty.
+                if (fresh.TryGetValue(row.ContainerGuid, out var figure))
+                {
+                    grams += figure.DirectContainedMassInGrams;
+                    unknown += figure.UnknownMassCount;
+
+                    if (row.ContainerGuid == itemContainerGuid)
+                    {
+                        rootCubicMillimeters = figure.DirectContainedVolumeInCubicMillimeters;
+                        rootUnknownVolume = figure.UnknownVolumeCount;
+                    }
+                }
+
+                calculatedAt = DateTimeOffset.Compare(row.ReadAt, calculatedAt) < 0 ? row.ReadAt : calculatedAt;
+            }
+            else
+            {
+                grams += row.DirectContainedMassInGrams ?? 0;
+                unknown += row.UnknownMassCount ?? 0;
+
+                if (row.ContainerGuid == itemContainerGuid)
+                {
+                    rootCubicMillimeters = row.DirectContainedVolumeInCubicMillimeters ?? 0;
+                    rootUnknownVolume = row.UnknownVolumeCount ?? 0;
+                }
+
+                calculatedAt = row.CalculatedAt is { } at && at < calculatedAt ? at : calculatedAt;
+            }
+        }
+
+        // The volume of what is directly inside the container itself: what is inside a nested one stands in it.
+        return new ContainerContents(
+            new ContentsMass(UnitsNet.Mass.FromGrams(grams), unknown),
+            new ContentsVolume(UnitsNet.Volume.FromCubicMillimeters(rootCubicMillimeters), rootUnknownVolume),
+            calculatedAt);
+    }
+
+    private sealed record StoredContainerFigure(
+        Guid ContainerGuid,
+        double? DirectContainedMassInGrams,
+        int? UnknownMassCount,
+        double? DirectContainedVolumeInCubicMillimeters,
+        int? UnknownVolumeCount,
+        DateTimeOffset? CalculatedAt,
+        bool IsStale,
+        DateTimeOffset ReadAt);
+
+    public async Task<IReadOnlyList<Item>> TakeExpiredAsync(
+        DateTimeOffset now,
+        int batchSize,
+        CancellationToken cancellationToken = default)
+    {
+        // The rows are locked by the select, and loaded as tracked entities by the second statement. SKIP LOCKED: an item
+        // another instance is reporting is left to it.
+        FormattableString query = $"""
+        SELECT item.guid
+        FROM items AS item
+        WHERE item.expires_at <= {now}
+          AND item.expired_notified_at IS NULL
+          AND item.status = {(short)ItemStatus.Active}
+        ORDER BY item.expires_at, item.guid
+        LIMIT {batchSize}
+        FOR UPDATE SKIP LOCKED;
+        """;
+
+        var guids = await context.Database.SqlQuery<Guid>(query).ToListAsync(cancellationToken);
+
+        return await context.Items
+            .Where(i => guids.Contains(i.Guid))
+            .OrderBy(i => i.ExpiresAt)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task AcquireContainmentLockAsync(CancellationToken cancellationToken = default)
     {
         // Transaction-scoped advisory lock: released when the surrounding transaction ends, so it must run
@@ -102,18 +276,18 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         FormattableString query = $"""
         WITH RECURSIVE item_tree AS
         (
-            SELECT child.guid AS item_guid, child.article_guid
+            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid
             FROM items AS child
             WHERE child.parent_item_container_guid = {itemContainerGuid}
 
             UNION ALL
 
-            SELECT child.guid AS item_guid, child.article_guid
+            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid
             FROM items AS child
             INNER JOIN item_tree AS parent
                 ON child.parent_item_container_guid = parent.item_guid
         )
-        SELECT item_guid, article_guid
+        SELECT item_guid, article_guid, parent_item_guid
         FROM item_tree;
         """;
 
@@ -143,6 +317,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         return itemTask;
     }
 
+    private static readonly Sort DefaultSort = new("guid", SortDirection.Ascending);
+
     private static readonly IReadOnlyDictionary<string, Expression<Func<Item, object?>>> ItemSortFields =
         new Dictionary<string, Expression<Func<Item, object?>>>
         {
@@ -150,6 +326,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             ["article"] = i => i.ArticleGuid,
             ["parentcontainer"] = i => i.ParentItemContainerGuid,
             ["isfixed"] = i => i.IsFixed,
+            ["expiresat"] = i => i.ExpiresAt,
         };
 
     public async Task<PagedResult<ItemDto>> GetManyInfoOrderedByGuidAsync(
@@ -157,6 +334,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
         string? search = null,
+        ItemStatus? status = null,
+        DateTimeOffset? expiresBefore = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -165,10 +344,21 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
         queryFiltered = ApplySearch(queryFiltered, search);
 
+        if (status is not null)
+        {
+            queryFiltered = queryFiltered.Where(i => i.Status == status);
+        }
+
+        // An item without an expiry never matches.
+        if (expiresBefore is not null)
+        {
+            queryFiltered = queryFiltered.Where(i => i.ExpiresAt != null && i.ExpiresAt <= expiresBefore);
+        }
+
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
         var items = await queryFiltered
-            .ApplySort(sort, ItemSortFields, i => i.Guid, i => i.Guid)
+            .ApplySort(sort, ItemSortFields, DefaultSort, i => i.Guid)
             .WithPagination(pagination)
             .Select(ItemDtoMappings.Projection)
             .ToListAsync(cancellationToken);
@@ -177,10 +367,11 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             items,
             totalCount,
             pagination.Page.Value,
-            pagination.Limit.Value);
+            pagination.Limit.Value,
+            sort ?? DefaultSort);
     }
 
-    // Items have no text field of their own; a search matches the EAN-13 barcode
+    // Items have no text field of their own; a search matches the external id
     // of the item's article (case-insensitive substring).
     private static IQueryable<Item> ApplySearch(IQueryable<Item> query, string? search)
     {
@@ -192,7 +383,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
 
         return query.Where(i =>
-            EF.Functions.ILike((string)i.Article.Barcode.Ean13!, pattern, SearchPattern.EscapeChar));
+            EF.Functions.ILike((string)i.Article.ExternalId!, pattern, SearchPattern.EscapeChar));
     }
 
     private static IQueryable<Item> ApplyPartitionFilter(
@@ -321,13 +512,16 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             return null;
         }
 
-        // The creation of an item inside a container counts as its first movement.
+        // The history of the item: its creation inside a container counts as its first movement. Losing an item is a
+        // movement out of its container, and finding it a movement in, or out to nowhere for a loose item.
         var itemEvents = await context.ItemEvents
         .AsNoTracking()
         .Where(e => e.ItemGuid == itemGuid
-            && (e.ItemEventType == ItemEventType.Moviment
-                || (e.ItemEventType == ItemEventType.Creation && !e.ToNoContainer)))
-        .OrderBy(e => e.OccuredAt)
+            && (e.ItemEventType == ItemEventType.Moved
+                || e.ItemEventType == ItemEventType.Lost
+                || e.ItemEventType == ItemEventType.Found
+                || (e.ItemEventType == ItemEventType.Created && e.ToItemContainerGuid != null)))
+        .OrderBy(e => e.OccurredAt)
         .ToListAsync(cancellationToken);
 
         return [.. itemEvents.Select(e => e.ToMovimentDto())];
@@ -450,6 +644,10 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         // between two containers that are both in the set nets to zero, which is
         // correct for the aggregate container view. Only non-zero nets are
         // returned.
+        //
+        // Every event type counts: a creation has only a destination, a deletion only
+        // an origin, and a movement both. The container set is built from live items,
+        // so the stock inside a container that was deleted is not counted anywhere.
         var articleFilter = articleGuids is { Count: > 0 }
             ? articleGuids.ToArray()
             : null;
@@ -475,7 +673,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
               AND child_article.article_type = {(int)ArticleType.Container}
         )
         SELECT
-            event.article_guid AS article_guid,
+            moviment.article_guid AS article_guid,
             COALESCE(SUM(
                 CASE
                     WHEN moviment.to_item_container_guid IN (SELECT guid FROM container_set) THEN moviment.quantity
@@ -487,18 +685,17 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                     ELSE 0
                 END
             ), 0) AS total_count
-        FROM item_events AS moviment
+        FROM article_item_events AS moviment
         INNER JOIN events AS event
             ON event.guid = moviment.guid
         WHERE moviment.item_guid IS NULL
-          AND moviment.item_event_type = {(short)ItemEventType.Moviment}
-          AND event.occured_at <= {upperBound}
+          AND event.occurred_at <= {upperBound}
           AND (
                 moviment.to_item_container_guid IN (SELECT guid FROM container_set)
              OR moviment.from_item_container_guid IN (SELECT guid FROM container_set)
           )
-          AND ({articleFilter}::uuid[] IS NULL OR event.article_guid = ANY({articleFilter}::uuid[]))
-        GROUP BY event.article_guid
+          AND ({articleFilter}::uuid[] IS NULL OR moviment.article_guid = ANY({articleFilter}::uuid[]))
+        GROUP BY moviment.article_guid
         HAVING COALESCE(SUM(
             CASE
                 WHEN moviment.to_item_container_guid IN (SELECT guid FROM container_set) THEN moviment.quantity

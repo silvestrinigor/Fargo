@@ -12,13 +12,15 @@ create / delete / edit triple, plus a few targeted actions:
 
 | Area | Permissions |
 | --- | --- |
-| Articles | create, delete, edit |
-| Items | create, delete, edit |
-| Users | create, delete, edit, change another user's password |
-| User groups | create, delete, edit, change members |
-| Partitions | create, delete, edit |
+| Articles | read, create, delete, edit, activate |
+| Items | read, create, delete, edit, mark lost |
+| Users | read, create, delete, edit, change another user's password |
+| User groups | read, create, delete, edit, change members |
+| Partitions | read, create, delete, edit |
 | Audit logs | read |
 | Item events | read |
+| Article, user, user group, service account, partition and item events | read (one permission each) |
+| Settings | read, edit |
 
 Some actions are deliberately separated from the basic edit permission because
 they are more sensitive — for example, changing another user's password or
@@ -26,6 +28,14 @@ changing a group's membership are distinct from editing the user or group's
 other fields, and reading audit logs is its own permission rather than being
 implied by any edit right. Reading item events — the stream of stock changes
 recorded for event-tracked articles — is likewise a distinct read permission.
+
+Reading an entity needs its own read permission: read article, read item, read
+user, read user group or read partition. It covers getting one entity and listing
+them, and for articles and items also their inventory, location and movements. A
+user can always read their own profile without read user. The read permissions are
+granted to the Administrators group and the admin user when Fargo is initialized,
+and the migration that adds them grants them to those two only. Every other user or
+group must be granted them explicitly, otherwise reads return `403 Forbidden`.
 
 ## Direct and inherited grants
 

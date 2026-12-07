@@ -4,6 +4,7 @@ using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Articles;
 
@@ -15,7 +16,9 @@ public sealed record ArticleUpdateCommand(
 public sealed class ArticleUpdateCommandHandler(
     ActorResolver actorService, ArticleService articleService,
     IArticleRepository articleRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IArticleEventRepository articleEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<ArticleUpdateCommand>
 {
     public async Task HandleAsync(ArticleUpdateCommand command, CancellationToken cancellationToken = default)
@@ -32,23 +35,41 @@ public sealed class ArticleUpdateCommandHandler(
 
         var articleUpdateDto = command.Article;
 
+        // Only the names of the fields that were asked to change are recorded, never their values.
+        var changedFields = new List<string>();
+
         if (articleUpdateDto.Name is { } name)
         {
             article.Name = name;
+            changedFields.Add("name");
         }
 
         if (articleUpdateDto.Description is { } description)
         {
             article.Description = description;
+            changedFields.Add("description");
         }
 
         if (articleUpdateDto.RemoveShelfLife is true)
         {
             article.ShelfLife = null;
+            changedFields.Add("shelfLife");
         }
         else if (articleUpdateDto.ShelfLife is { } shelfLife)
         {
             article.ShelfLife = shelfLife;
+            changedFields.Add("shelfLife");
+        }
+
+        if (articleUpdateDto.RemoveUnitValueScore is true)
+        {
+            article.SetUnitValueScore(null);
+            changedFields.Add("unitValueScore");
+        }
+        else if (articleUpdateDto.UnitValueScore is { } unitValueScore)
+        {
+            article.SetUnitValueScore(unitValueScore);
+            changedFields.Add("unitValueScore");
         }
 
         if (
@@ -75,15 +96,43 @@ public sealed class ArticleUpdateCommandHandler(
                     ? null : articleUpdateDto.Dimension?.LengthZ ?? article.Dimension.Z);
         }
 
-        if (articleUpdateDto.Barcode?.RemoveEan13 is true)
+        if (articleUpdateDto.RemoveMass is true || articleUpdateDto.Mass is not null)
         {
-            article.Barcode.Ean13 = null;
+            changedFields.Add("mass");
         }
-        else if (articleUpdateDto.Barcode?.Ean13 is { } ean13)
-        {
-            await articleService.ValidateEan13IsAvailableAsync(ean13, cancellationToken);
 
-            article.Barcode.Ean13 = ean13;
+        if (articleUpdateDto.Dimension?.RemoveLengthX is true || articleUpdateDto.Dimension?.LengthX is not null)
+        {
+            changedFields.Add("lengthX");
+        }
+
+        if (articleUpdateDto.Dimension?.RemoveLengthY is true || articleUpdateDto.Dimension?.LengthY is not null)
+        {
+            changedFields.Add("lengthY");
+        }
+
+        if (articleUpdateDto.Dimension?.RemoveLengthZ is true || articleUpdateDto.Dimension?.LengthZ is not null)
+        {
+            changedFields.Add("lengthZ");
+        }
+
+        if (articleUpdateDto.RemoveExternalId)
+        {
+            article.ExternalId = null;
+            changedFields.Add("externalId");
+        }
+        else if (articleUpdateDto.ExternalId is { } externalId && externalId != article.ExternalId)
+        {
+            await articleService.ValidateExternalIdIsAvailableAsync(externalId, cancellationToken);
+
+            article.ExternalId = externalId;
+            changedFields.Add("externalId");
+        }
+
+        if (changedFields.Count > 0)
+        {
+            articleEventRepository.Add(
+                ArticleEvent.NewEditedEvent(article, changedFields, timeProvider.GetUtcNow(), actor.Guid));
         }
     }
 }

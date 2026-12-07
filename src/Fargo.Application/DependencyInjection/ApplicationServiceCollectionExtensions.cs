@@ -1,3 +1,4 @@
+using Fargo.Application.Inbox;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
@@ -32,6 +33,8 @@ public static class ApplicationServiceCollectionExtensions
         .AddFargoMetadataApplication()
         .AddFargoSupplyOrderApplication()
         .AddFargoOutboxApplication()
+        .AddFargoInboxApplication()
+        .AddFargoSettingApplication()
         .AddFargoIdempotencyApplication();
 
         private IServiceCollection AddFargoDomainServices()

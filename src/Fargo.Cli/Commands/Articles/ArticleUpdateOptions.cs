@@ -5,7 +5,7 @@ namespace Fargo.Cli.Commands.Articles;
 
 /// <summary>
 /// Declares the options that map onto <see cref="ArticleUpdateDto"/> and builds the DTO from a
-/// parse result. Shared by <c>update</c> and <c>update-by-barcode</c> so both expose an identical
+/// parse result. Shared by <c>update</c> and <c>update-by-external-id</c> so both expose an identical
 /// surface.
 /// </summary>
 internal sealed class ArticleUpdateOptions
@@ -30,9 +30,19 @@ internal sealed class ArticleUpdateOptions
         Description = "Clear the existing shelf life. Takes precedence over --shelf-life."
     };
 
+    public Option<int?> UnitValueScore { get; } = new("--unit-value-score")
+    {
+        Description = "New relative value of one unit, from 1 to 10. Leaves the existing value unchanged when omitted."
+    };
+
+    public Option<bool> RemoveUnitValueScore { get; } = new("--remove-unit-value-score")
+    {
+        Description = "Clear the existing unit value score. Takes precedence over --unit-value-score."
+    };
+
     public Option<string?> Mass { get; } = new("--mass")
     {
-        Description = "New mass as value+unit, e.g. '2.5kg'. Leaves the existing value unchanged when omitted."
+        Description = "New mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case). Leaves the existing value unchanged when omitted."
     };
 
     public Option<bool> RemoveMass { get; } = new("--remove-mass")
@@ -42,17 +52,17 @@ internal sealed class ArticleUpdateOptions
 
     public Option<string?> LengthX { get; } = new("--length-x")
     {
-        Description = "New dimension along X as value+unit, e.g. '10cm'."
+        Description = "New dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case)."
     };
 
     public Option<string?> LengthY { get; } = new("--length-y")
     {
-        Description = "New dimension along Y as value+unit, e.g. '5cm'."
+        Description = "New dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case)."
     };
 
     public Option<string?> LengthZ { get; } = new("--length-z")
     {
-        Description = "New dimension along Z as value+unit, e.g. '2cm'."
+        Description = "New dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case)."
     };
 
     public Option<bool> RemoveLengthX { get; } = new("--remove-length-x")
@@ -70,14 +80,14 @@ internal sealed class ArticleUpdateOptions
         Description = "Clear the existing Z dimension. Takes precedence over --length-z."
     };
 
-    public Option<string?> BarcodeEan13 { get; } = new("--barcode-ean13")
+    public Option<string?> ExternalId { get; } = new("--external-id")
     {
-        Description = "New EAN-13 barcode. Leaves the existing barcode unchanged when omitted."
+        Description = "New external id. Leaves the existing external id unchanged when omitted."
     };
 
-    public Option<bool> RemoveBarcode { get; } = new("--remove-barcode")
+    public Option<bool> RemoveExternalId { get; } = new("--remove-external-id")
     {
-        Description = "Clear the existing EAN-13 barcode. Takes precedence over --barcode-ean13."
+        Description = "Clear the existing external id. Takes precedence over --external-id."
     };
 
     public void AddTo(Command command)
@@ -86,6 +96,8 @@ internal sealed class ArticleUpdateOptions
         command.Add(Description);
         command.Add(ShelfLife);
         command.Add(RemoveShelfLife);
+        command.Add(UnitValueScore);
+        command.Add(RemoveUnitValueScore);
         command.Add(Mass);
         command.Add(RemoveMass);
         command.Add(LengthX);
@@ -94,8 +106,8 @@ internal sealed class ArticleUpdateOptions
         command.Add(RemoveLengthX);
         command.Add(RemoveLengthY);
         command.Add(RemoveLengthZ);
-        command.Add(BarcodeEan13);
-        command.Add(RemoveBarcode);
+        command.Add(ExternalId);
+        command.Add(RemoveExternalId);
     }
 
     /// <summary>
@@ -105,6 +117,7 @@ internal sealed class ArticleUpdateOptions
     {
         var removeShelfLife = parseResult.GetValue(RemoveShelfLife);
         var removeMass = parseResult.GetValue(RemoveMass);
+        var removeUnitValueScore = parseResult.GetValue(RemoveUnitValueScore);
 
         var dto = new ArticleUpdateDto
         {
@@ -112,6 +125,8 @@ internal sealed class ArticleUpdateOptions
             Description = parseResult.GetValue(Description),
             ShelfLife = parseResult.GetValue(ShelfLife),
             RemoveShelfLife = removeShelfLife ? true : null,
+            UnitValueScore = parseResult.GetValue(UnitValueScore),
+            RemoveUnitValueScore = removeUnitValueScore ? true : null,
             RemoveMass = removeMass ? true : null
         };
 
@@ -128,10 +143,15 @@ internal sealed class ArticleUpdateOptions
             dto.Dimension = dimension;
         }
 
-        var barcode = BuildBarcode(parseResult);
-        if (barcode is not null)
+        var externalId = parseResult.GetValue(ExternalId);
+        if (!string.IsNullOrWhiteSpace(externalId))
         {
-            dto.Barcode = barcode;
+            dto.ExternalId = externalId;
+        }
+
+        if (parseResult.GetValue(RemoveExternalId))
+        {
+            dto.RemoveExternalId = true;
         }
 
         return dto;
@@ -178,22 +198,5 @@ internal sealed class ArticleUpdateOptions
         }
 
         return dimension;
-    }
-
-    private ArticleBarcodeUpdateDto? BuildBarcode(ParseResult parseResult)
-    {
-        var ean13 = parseResult.GetValue(BarcodeEan13);
-        var removeBarcode = parseResult.GetValue(RemoveBarcode);
-
-        if (string.IsNullOrWhiteSpace(ean13) && !removeBarcode)
-        {
-            return null;
-        }
-
-        return new ArticleBarcodeUpdateDto
-        {
-            Ean13 = string.IsNullOrWhiteSpace(ean13) ? null : ean13,
-            RemoveEan13 = removeBarcode ? true : null
-        };
     }
 }

@@ -13,7 +13,7 @@ namespace Fargo.Core.Entities.SupplyOrders;
 /// <remarks>
 /// A supply order is pure intent: creating, placing or editing it changes no physical stock. Stock
 /// is created only when goods are received against it; the receiving operation effects the stock
-/// change (creating <c>Item</c>s or appending an <c>ItemEvent</c>) and then calls
+/// change (creating <c>Item</c>s or appending an <c>ArticleItemEvent</c>) and then calls
 /// <see cref="RegisterReceipt"/> to advance this order's bookkeeping.
 ///
 /// It always belongs to the global partition, which cannot be removed.
@@ -29,7 +29,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
 
     public SupplyOrderStatus Status { get; private set; } = SupplyOrderStatus.Draft;
 
-    public DateTimeOffset CreatedAt { get; private init; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset CreatedAt { get; private init; }
 
     /// <summary>
     /// <see langword="null"/> while the order is still a draft.
@@ -37,8 +37,8 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     public DateTimeOffset? PlacedAt { get; private set; }
 
     /// <summary>
-    /// The container item into which goods are received; <see langword="null"/> means the root,
-    /// outside any container.
+    /// The container item into which goods are received. A draft order may have none yet, but it cannot be placed
+    /// without one: event-tracked stock always lives in a container.
     /// </summary>
     /// <remarks>
     /// The command handler validates that the item is a container accessible to the acting principal
@@ -66,15 +66,16 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
         EntityType = EntityType.SupplyOrder;
     }
 
-    private SupplyOrder(Name reference)
+    private SupplyOrder(Name reference, DateTimeOffset createdAt)
         : this()
     {
         Reference = reference;
+        CreatedAt = createdAt;
 
         partitions.Add(new SupplyOrderPartition(this, FargoCoreWellKnowGuids.GlobalPartitionGuid));
     }
 
-    public static SupplyOrder NewSupplyOrder(Name reference) => new(reference);
+    public static SupplyOrder NewSupplyOrder(Name reference, DateTimeOffset createdAt) => new(reference, createdAt);
 
     /// <summary>
     /// Whether the lines and receiving container may be changed; only a draft order is editable.
@@ -99,6 +100,8 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
         ThrowIfNotEditable();
 
         ArgumentNullException.ThrowIfNull(article);
+
+        article.ThrowIfInactive("on a supply order");
 
         if (article.TrackingMode != ArticleTrackingMode.Event)
         {
@@ -149,7 +152,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     }
 
     /// <summary>
-    /// Pass <see langword="null"/> to receive goods at the root.
+    /// Pass <see langword="null"/> to clear the container while the order is still a draft.
     /// </summary>
     /// <remarks>
     /// Allowed only while the order is a draft: once placed, the receiving location is fixed so goods
@@ -175,12 +178,12 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     }
 
     /// <summary>
-    /// Commits the order, freezing its lines. Requires at least one line.
+    /// Commits the order, freezing its lines. Requires at least one line and a receiving container.
     /// </summary>
     /// <exception cref="FargoCoreException">
-    /// The order is not a draft or has no lines.
+    /// The order is not a draft, has no lines, or has no receiving container.
     /// </exception>
-    public void Place()
+    public void Place(DateTimeOffset placedAt)
     {
         if (Status != SupplyOrderStatus.Draft)
         {
@@ -196,8 +199,15 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
                 FargoErrorType.InvalidOperation);
         }
 
+        if (ReceivingContainerGuid is null)
+        {
+            throw new FargoCoreException(
+                "A supply order must have a receiving container before it can be placed: event-tracked stock always lives in a container.",
+                FargoErrorType.InvalidOperation);
+        }
+
         Status = SupplyOrderStatus.Placed;
-        PlacedAt = DateTimeOffset.UtcNow;
+        PlacedAt = placedAt;
     }
 
     /// <summary>

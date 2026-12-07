@@ -6,6 +6,7 @@ using UnitsNet;
 
 namespace Fargo.Application.Dtos.Articles;
 
+/// <param name="UnitValueScore">From 1 to 10, an abstract relative value of one unit. <see langword="null"/> when not valued.</param>
 /// <param name="Variation"><see langword="null"/> unless the article is a variation.</param>
 /// <param name="Pack"><see langword="null"/> unless the article is a pack.</param>
 /// <param name="KitComponents"><see langword="null"/> unless the article is a kit.</param>
@@ -16,7 +17,9 @@ public sealed record ArticleDto(
     Description Description,
     ArticleType ArticleType,
     ArticleTrackingMode TrackingMode,
+    bool IsActive,
     TimeSpan? ShelfLife,
+    UnitValueScore? UnitValueScore,
     Color? Color,
     Mass? Mass,
     ArticleDimensionDto Dimension,
@@ -24,7 +27,7 @@ public sealed record ArticleDto(
     ArticlePackDto? Pack,
     IReadOnlyCollection<ArticleKitComponentDto>? KitComponents,
     ArticleContainerDto? Container,
-    ArticleBarcodeDto Barcodes,
+    ExternalId? ExternalId,
     IReadOnlyCollection<Guid> Partitions
 );
 
@@ -40,7 +43,9 @@ public static class ArticleDtoMapping
             article.Description,
             article.ArticleType,
             article.TrackingMode,
+            article.IsActive,
             article.ShelfLife,
+            article.UnitValueScore,
             article.Color,
             article.Mass,
             Dimension: new ArticleDimensionDto(
@@ -65,10 +70,10 @@ public static class ArticleDtoMapping
                     article.Container.MaxMass,
                     article.Container.AllowedArticles
                         .Select(a => new ArticleContainerAllowedArticleDto(a.AllowedArticleGuid, a.MaxQuantity))
-                        .ToArray())
+                        .ToArray(),
+                    article.Container.MaxVolume)
                 : null,
-            Barcodes: new ArticleBarcodeDto(
-                article.Barcode.Ean13),
+            ExternalId: article.ExternalId,
             Partitions: article.Partitions.Select(partition => partition.PartitionGuid).ToArray()
         );
 }

@@ -5,6 +5,7 @@ using Fargo.Application.Tests.Common;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
 
@@ -12,6 +13,7 @@ namespace Fargo.Application.Tests.Users;
 
 public class UserSetActiveCommandHandlerTests
 {
+    private readonly IUserEventRepository userEventRepository = Substitute.For<IUserEventRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly TestCurrentActor currentActor = new();
 
@@ -19,7 +21,9 @@ public class UserSetActiveCommandHandlerTests
         => new(
             ActorTestFactory.Resolver(userRepository),
             userRepository,
-            currentActor);
+            currentActor,
+            userEventRepository,
+            TimeProvider.System);
 
     private void Existing(User user)
         => userRepository.GetByGuidAsync(user.ActorGuid, Arg.Any<CancellationToken>())
@@ -98,5 +102,32 @@ public class UserSetActiveCommandHandlerTests
             () => CreateHandler().HandleAsync(new UserSetActiveCommand(admin.ActorGuid, false)));
 
         Assert.True(admin.Actor.IsActive);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenStateChanges_ShouldRecordTheEvent()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ActivateUser]);
+        var user = Actor.NewUser(new Nameid("target")).User!;
+        Existing(user);
+
+        await CreateHandler().HandleAsync(new UserSetActiveCommand(user.ActorGuid, false));
+
+        userEventRepository.Received(1).Add(Arg.Is<UserEvent>(e =>
+            e.UserGuid == user.ActorGuid
+            && e.UserEventType == UserEventType.Deactivated
+            && e.ActorGuid == currentActor.Guid));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenStateIsUnchanged_ShouldRecordNothing()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ActivateUser]);
+        var user = Actor.NewUser(new Nameid("target")).User!;
+        Existing(user);
+
+        await CreateHandler().HandleAsync(new UserSetActiveCommand(user.ActorGuid, user.Actor.IsActive));
+
+        userEventRepository.DidNotReceive().Add(Arg.Any<UserEvent>());
     }
 }

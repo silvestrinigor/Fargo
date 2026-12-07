@@ -107,7 +107,7 @@ internal sealed class IdentityScenario(
                 Nameid = N("inventory-operators"),
                 Description = "Operators who manage items within Zone-A.",
                 IsActive = true,
-                PermissionsToAdd = [ActionTypes.CreateArticle, ActionTypes.CreateItem, ActionTypes.EditItem],
+                PermissionsToAdd = [ActionTypes.CreateArticle, ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.ReadItem, ActionTypes.ReadPartition],
                 PartitionAccessesToAdd = [zoneAGuid],
             },
             cancellationToken: cancellationToken)

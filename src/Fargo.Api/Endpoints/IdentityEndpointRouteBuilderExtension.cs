@@ -42,7 +42,6 @@ public static class IdentityEndpointRouteBuilderExtension
         .WithSummary("Authenticates a user")
         .WithDescription("Validates user credentials and returns an access token and refresh token.")
         .Produces<IdentityAuthResultDto>(StatusCodes.Status200OK)
-        .Produces(StatusCodes.Status401Unauthorized)
         .RequireRateLimiting("identity-login");
 
         return builder;
@@ -71,14 +70,13 @@ public static class IdentityEndpointRouteBuilderExtension
             .WithName("Logout")
             .WithSummary("Logs out the current user")
             .WithDescription("Invalidates the current refresh token or session.")
-            .Produces(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status204NoContent)
             .RequireRateLimiting("identity-default");
 
         return builder;
     }
 
-    private static async Task<Ok> Logout(
+    private static async Task<NoContent> Logout(
         IdentityLogOutDto request,
         ICommandHandler<IdentityLogoutCommand> handler,
         CancellationToken cancellationToken)
@@ -87,7 +85,7 @@ public static class IdentityEndpointRouteBuilderExtension
 
         await handler.HandleAsync(command, cancellationToken);
 
-        return TypedResults.Ok();
+        return TypedResults.NoContent();
     }
 
     #endregion
@@ -101,7 +99,6 @@ public static class IdentityEndpointRouteBuilderExtension
             .WithSummary("Refreshes the access token")
             .WithDescription("Uses a valid refresh token to generate a new access token.")
             .Produces<IdentityAuthResultDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status401Unauthorized)
             .RequireRateLimiting("identity-refresh");
 
         return builder;
@@ -131,8 +128,6 @@ public static class IdentityEndpointRouteBuilderExtension
         .WithSummary("Authenticates a service account")
         .WithDescription("Validates service-account client credentials (client id + secret) and returns a short-lived access token. Services re-exchange their credentials for a new token when the current one nears expiry; no refresh token is issued.")
         .Produces<ServiceTokenResultDto>(StatusCodes.Status200OK)
-        .Produces(StatusCodes.Status401Unauthorized)
-        .Produces(StatusCodes.Status429TooManyRequests)
         .RequireRateLimiting("identity-login");
 
         return builder;
@@ -161,8 +156,6 @@ public static class IdentityEndpointRouteBuilderExtension
             .WithSummary("Changes the password of the authenticated user")
             .WithDescription("Validates the current password and updates it with the new password.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status400BadRequest)
-            .Produces(StatusCodes.Status401Unauthorized)
             .RequireRateLimiting("identity-default");
 
         return builder;

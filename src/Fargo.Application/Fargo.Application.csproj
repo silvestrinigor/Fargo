@@ -17,5 +17,9 @@
     <ItemGroup>
         <ProjectReference Include="..\Fargo.Core\Fargo.Core.csproj" />
     </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
+        <AdditionalFiles Include="BannedSymbols.txt" />
+    </ItemGroup>
 
 </Project>

@@ -17,7 +17,50 @@ public static class ToolResults
         dto.Description,
         dto.ArticleType,
         dto.TrackingMode,
+        dto.IsActive,
+        dto.UnitValueScore,
+        dto.ExternalId,
         dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray());
+
+    public static ArticleEventSummary ToSummary(this ArticleEventDto dto) => new(
+        dto.Guid,
+        dto.ArticleGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
+
+    public static UserEventSummary ToSummary(this UserEventDto dto) => new(
+        dto.Guid,
+        dto.UserGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
+
+    public static UserGroupEventSummary ToSummary(this UserGroupEventDto dto) => new(
+        dto.Guid,
+        dto.UserGroupGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
+
+    public static ServiceAccountEventSummary ToSummary(this ServiceAccountEventDto dto) => new(
+        dto.Guid,
+        dto.ServiceAccountGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
+
+    public static PartitionEventSummary ToSummary(this PartitionEventDto dto) => new(
+        dto.Guid,
+        dto.PartitionGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
 
     public static PartitionSummary ToSummary(this PartitionDto dto) => new(
         dto.Guid,
@@ -31,7 +74,11 @@ public static class ToolResults
         dto.ArticleGuid,
         dto.ParentContainerGuid,
         dto.IsFixed,
-        dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray());
+        dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray(),
+        dto.Status,
+        dto.LostFromContainerGuid,
+        dto.ProducedAt,
+        dto.ExpiresAt);
 
     public static UserSummary ToSummary(this UserDto dto) => new(
         dto.Guid,
@@ -63,9 +110,10 @@ public static class ToolResults
     public static AuditLogSummary ToSummary(this AuditLogDto dto) => new(
         dto.Guid,
         dto.ActorGuid,
-        dto.ActorType,
         dto.AuditLogType,
-        dto.CommandName,
+        dto.SourceType,
+        dto.IpAddress,
+        dto.IsLlmRequest,
         dto.OccurredAt,
         dto.Metadata?.AdditionalData is { Count: > 0 } data
             ? data.ToDictionary(kv => kv.Key, kv => UntypedToPlain(kv.Value))
@@ -97,19 +145,62 @@ public static class ToolResults
         dto.ArticleGuid,
         dto.TotalCount);
 
+    public static ItemEventSummary ToSummary(this ItemEventDto dto) => new(
+        dto.Guid,
+        dto.ItemGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.FromItemContainerGuid,
+        dto.ToItemContainerGuid,
+        dto.PreviousBand,
+        dto.NewBand,
+        dto.UsedMass.ToSummary(),
+        dto.MaxMass.ToSummary());
+
+    public static ItemContainerUsageSummary ToSummary(this ItemContainerUsageDto dto) => new(
+        dto.ContainerGuid,
+        dto.Mass is null
+            ? null
+            : new ContainerMassUsageSummary(
+                dto.Mass.Used.ToSummary(),
+                dto.Mass.Maximum.ToSummary(),
+                dto.Mass.UtilizationPercentage),
+        dto.Volume is null
+            ? null
+            : new ContainerVolumeUsageSummary(
+                dto.Volume.Used.ToSummary(),
+                dto.Volume.Maximum.ToSummary(),
+                dto.Volume.UtilizationPercentage),
+        dto.ContainsItemsWithoutMass,
+        dto.ContainsItemsWithoutVolume,
+        dto.CalculatedAt);
+
+    internal static MassSummary? ToSummary(this Mass? mass)
+        => mass is null ? null : new MassSummary(mass.Value, mass.Unit);
+
+    internal static VolumeSummary? ToSummary(this Volume? volume)
+        => volume is null ? null : new VolumeSummary(volume.Value, volume.Unit);
+
     public static ItemMovimentSummary ToSummary(this ItemMovimentDto dto) => new(
         dto.MovedToItemContainerGuid,
         dto.OccurredAt);
 
-    public static ItemEventSummary ToSummary(this ItemEventDto dto) => new(
+    public static ArticleItemEventSummary ToSummary(this ArticleItemEventDto dto) => new(
         dto.Guid,
         dto.ArticleGuid,
+        dto.ActorGuid,
         dto.EventType,
-        dto.OccuredAt,
+        dto.OccurredAt,
         dto.ItemGuid,
         dto.Quantity?.Double,
         dto.FromItemContainerGuid,
-        dto.ToItemContainerGuid);
+        dto.ToItemContainerGuid,
+        dto.Compaction is { } compaction
+            ? new ArticleItemEventCompactionSummary(compaction.CompactedThrough, compaction.CompactedEventCount, compaction.RetentionPeriod, compaction.PerformedAt)
+            : null);
+
+    public static SettingSummary ToSummary(this SettingDto dto) => new(dto.Key, dto.Scope, dto.Value, dto.UpdatedAt, dto.UpdatedByActorGuid);
 }
 
 public sealed record ArticleSummary(
@@ -118,7 +209,50 @@ public sealed record ArticleSummary(
     string? Description,
     int? ArticleType,
     int? TrackingMode,
+    bool? IsActive,
+    int? UnitValueScore,
+    string? ExternalId,
     Guid[]? Partitions);
+
+public sealed record ArticleEventSummary(
+    Guid? Guid,
+    Guid? ArticleGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    string[]? ChangedFields);
+
+public sealed record UserEventSummary(
+    Guid? Guid,
+    Guid? UserGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    string[]? ChangedFields);
+
+public sealed record UserGroupEventSummary(
+    Guid? Guid,
+    Guid? UserGroupGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    string[]? ChangedFields);
+
+public sealed record ServiceAccountEventSummary(
+    Guid? Guid,
+    Guid? ServiceAccountGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    string[]? ChangedFields);
+
+public sealed record PartitionEventSummary(
+    Guid? Guid,
+    Guid? PartitionGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    string[]? ChangedFields);
 
 public sealed record PartitionSummary(
     Guid? Guid,
@@ -127,12 +261,20 @@ public sealed record PartitionSummary(
     bool? IsGlobalPartition,
     Guid? ParentPartitionGuid);
 
+/// <param name="Status">1 active, 2 lost. A lost item is in no container.</param>
+/// <param name="LostFromContainerGuid">Where a lost item was, so finding it can put it back.</param>
+/// <param name="ProducedAt">When the unit was produced, if it was given when the item was created.</param>
+/// <param name="ExpiresAt">Null when the item does not expire: it has no production date or its article has no shelf life.</param>
 public sealed record ItemSummary(
     Guid? Guid,
     Guid? ArticleGuid,
     Guid? ParentContainerGuid,
     bool? IsFixed,
-    Guid[]? Partitions);
+    Guid[]? Partitions,
+    int? Status,
+    Guid? LostFromContainerGuid,
+    DateTimeOffset? ProducedAt,
+    DateTimeOffset? ExpiresAt);
 
 public sealed record UserSummary(
     Guid? Guid,
@@ -168,9 +310,10 @@ public sealed record UserGroupSummary(
 public sealed record AuditLogSummary(
     Guid? Guid,
     Guid? ActorGuid,
-    int? ActorType,
     int? AuditLogType,
-    string? CommandName,
+    int? SourceType,
+    string? IpAddress,
+    bool? IsLlmRequest,
     DateTimeOffset? OccurredAt,
     IReadOnlyDictionary<string, object?>? Metadata);
 
@@ -181,16 +324,91 @@ public sealed record ItemContainerInventorySummary(
     Guid? ArticleGuid,
     double? TotalCount);
 
+/// <param name="FromItemContainerGuid">The container the item left, for a moved or lost event. Null when it was loose.</param>
+/// <param name="ToItemContainerGuid">The container the item entered, for a created, moved or found event. Null when it is loose.</param>
+/// <param name="PreviousBand">The capacity band before, see the metadata catalog 'capacity-bands'.</param>
+/// <param name="NewBand">The capacity band after.</param>
+public sealed record ItemEventSummary(
+    Guid? Guid,
+    Guid? ItemGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    Guid? FromItemContainerGuid,
+    Guid? ToItemContainerGuid,
+    int? PreviousBand,
+    int? NewBand,
+    MassSummary? UsedMass,
+    MassSummary? MaxMass);
+
+/// <param name="Volume">
+/// The volume used by what is directly inside the container, against its maximum volume.
+/// </param>
+/// <param name="ContainsItemsWithoutMass">
+/// Whether something inside the container has no known mass and counts as zero, so the used mass is a lower bound.
+/// </param>
+/// <param name="ContainsItemsWithoutVolume">
+/// Whether something directly inside the container has no volume and counts as zero, so the used volume is a lower
+/// bound.
+/// </param>
+public sealed record ItemContainerUsageSummary(
+    Guid? ContainerGuid,
+    ContainerMassUsageSummary? Mass,
+    ContainerVolumeUsageSummary? Volume,
+    bool? ContainsItemsWithoutMass,
+    bool? ContainsItemsWithoutVolume,
+    DateTimeOffset? CalculatedAt);
+
+/// <param name="Maximum">Null when the container has no maximum mass.</param>
+/// <param name="UtilizationPercentage">Above 100 when over the maximum. Null without a maximum.</param>
+public sealed record ContainerMassUsageSummary(
+    MassSummary? Used,
+    MassSummary? Maximum,
+    double? UtilizationPercentage);
+
+/// <param name="Maximum">Null when the container has no maximum volume.</param>
+/// <param name="UtilizationPercentage">Above 100 when over the maximum. Null without a maximum.</param>
+public sealed record ContainerVolumeUsageSummary(
+    VolumeSummary? Used,
+    VolumeSummary? Maximum,
+    double? UtilizationPercentage);
+
+public sealed record MassSummary(
+    double? Value,
+    string? Unit);
+
+public sealed record VolumeSummary(
+    double? Value,
+    string? Unit);
+
 public sealed record ItemMovimentSummary(
     Guid? MovedToItemContainerGuid,
     DateTimeOffset? OccurredAt);
 
-public sealed record ItemEventSummary(
+public sealed record ArticleItemEventSummary(
     Guid? Guid,
     Guid? ArticleGuid,
+    Guid? ActorGuid,
     int? EventType,
-    DateTimeOffset? OccuredAt,
+    DateTimeOffset? OccurredAt,
     Guid? ItemGuid,
     double? Quantity,
     Guid? FromItemContainerGuid,
-    Guid? ToItemContainerGuid);
+    Guid? ToItemContainerGuid,
+    ArticleItemEventCompactionSummary? Compaction);
+
+/// <summary>
+/// Why an opening balance exists: event retention replaced the older stock events of the article with it.
+/// </summary>
+public sealed record ArticleItemEventCompactionSummary(
+    DateTimeOffset? CompactedThrough,
+    long? CompactedEventCount,
+    string? RetentionPeriod,
+    DateTimeOffset? PerformedAt);
+
+public sealed record SettingSummary(
+    int? Key,
+    int? Scope,
+    string? Value,
+    DateTimeOffset? UpdatedAt,
+    Guid? UpdatedByActorGuid);

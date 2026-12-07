@@ -4,6 +4,7 @@ using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.UserGroups;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.UserGroups;
 
@@ -15,7 +16,9 @@ public sealed class UserGroupUpdateCommandHandler(
     ActorResolver actorService,
     UserGroupService userGroupService,
     IUserGroupRepository userGroupRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserGroupEventRepository userGroupEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserGroupUpdateCommand>
 {
     public async Task HandleAsync(
@@ -32,16 +35,26 @@ public sealed class UserGroupUpdateCommandHandler(
 
         actor.ThrowIfAccessDenied(userGroup);
 
+        // Only the names of the fields that were asked to change are recorded, never their values.
+        var changedFields = new List<string>();
+
         if (command.Update.Nameid is not null && userGroup.Nameid != command.Update.Nameid)
         {
             await userGroupService.ValidateUserGroupNameidIsAvailableAsync(command.Update.Nameid.Value, cancellationToken);
 
             userGroup.Nameid = command.Update.Nameid.Value;
+            changedFields.Add("nameid");
         }
 
         if (command.Update.Description is { } description)
         {
             userGroup.Description = description;
+            changedFields.Add("description");
+        }
+
+        if (changedFields.Count > 0)
+        {
+            userGroupEventRepository.Add(UserGroupEvent.NewEditedEvent(userGroup, changedFields, timeProvider.GetUtcNow(), actor.Guid));
         }
     }
 }

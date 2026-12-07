@@ -12,8 +12,11 @@ public sealed record ArticleUpdateDto(
     Description? Description = null,
     TimeSpan? ShelfLife = null,
     bool RemoveShelfLife = false,
+    UnitValueScore? UnitValueScore = null,
+    bool RemoveUnitValueScore = false,
     Mass? Mass = null,
     bool RemoveMass = false,
     ArticleDimensionUpdateDto? Dimension = null,
-    ArticleBarcodeUpdateDto? Barcode = null
+    ExternalId? ExternalId = null,
+    bool RemoveExternalId = false
 );

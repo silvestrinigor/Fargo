@@ -9,6 +9,7 @@ using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Informations;
 using NSubstitute;
@@ -17,6 +18,7 @@ namespace Fargo.Application.Tests.Users;
 
 public class UserCreateCommandHandlerTests
 {
+    private readonly IUserEventRepository userEventRepository = Substitute.For<IUserEventRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly IUserGroupRepository userGroupRepository = Substitute.For<IUserGroupRepository>();
@@ -33,7 +35,8 @@ public class UserCreateCommandHandlerTests
             userGroupRepository,
             currentActor,
             passwordHasher,
-            TimeProvider.System);
+            TimeProvider.System,
+            userEventRepository);
 
     private static UserCreateCommand SimpleCommand(string nameid = "newuser")
         => new(new UserCreateDto(new Nameid(nameid)));

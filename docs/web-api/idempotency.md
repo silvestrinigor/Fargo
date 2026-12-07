@@ -15,7 +15,7 @@ attempt.
 | Endpoint | What a repeat would do without a key |
 | --- | --- |
 | `POST /v1/supply-orders/{guid}/receive` | Receive the goods again. Over-receipt is allowed, so the quantity is counted twice. |
-| `POST /v1/item/events` | Record the stock event again. |
+| `POST /v1/article-item-events` | Record the stock event again. |
 | `POST /v1/items` | Create a second item. |
 
 ## How it works
@@ -52,7 +52,7 @@ the order and the delivery it is receiving.
 
 | Status | Meaning |
 | --- | --- |
-| `200 OK` or `204 No Content` | The normal result, whether the request ran now or is replayed. |
+| `200 OK`, `201 Created` or `204 No Content` | The normal result, whether the request ran now or is replayed. |
 | `400 Bad Request` | The key is not a GUID, or is the empty GUID (all zeros). |
 | `409 Conflict` | Another request with the same key is running or has just finished. The response has `Retry-After: 1`. Retry to receive its result. |
 | `422 Unprocessable Content` | The key was already used for a different endpoint. |

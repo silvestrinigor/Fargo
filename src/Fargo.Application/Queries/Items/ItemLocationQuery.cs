@@ -29,6 +29,8 @@ public sealed class ItemLocationQueryHandler(
     {
         var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
+        actor.ThrowIfPermissionDenied(ActionType.ReadItem);
+
         var item = query.At is { } at
             ? await itemRepository.GetLocationInfoByGuidAtInstantOrderedByDepthAsync(
                 query.ItemGuid,

@@ -34,15 +34,28 @@ Changes made outside the change tracker (raw SQL, `ExecuteUpdate`,
 
 ### Item events
 
-Stock changes are stored in one table, **`item_events`** (joined to the `events`
-base table that holds `occured_at`). Each row is a movement of a `quantity` (a
+Stock changes are stored in one table, **`article_item_events`** (joined to the `events`
+base table that holds `occurred_at`). Each row is a movement of a `quantity` (a
 `Scalar` persisted as `double precision`) from an origin container to a
-destination container (`from_item_container_guid` / `to_item_container_guid`),
-each with a `*_no_container` flag that preserves whether the event originally had
-no container on that side, since the FK is set to `NULL` if the container is
-deleted. The event type says what a missing side means: a creation has no origin,
-a deletion has no destination. Indexed by `article_guid`, `item_guid`, `occured_at`,
+destination container (`from_item_container_guid` / `to_item_container_guid`).
+The container guids are plain values, not foreign keys, so an event keeps naming a
+container after that container is deleted. A creation has no origin, a deletion has no
+destination, and a movement has both. Event-tracked stock always lives in a container,
+so the API requires the container of a creation, a deletion and both sides of a
+movement; the stock inside a deleted container is out of the system. Events recorded
+before that rule can have no origin or destination where it now requires one, and are
+kept as history. Where a container was deleted before the guids stopped being cleared,
+the guid is `NULL`. Indexed by `article_guid`, `item_guid`, both container guids, `occurred_at`,
 and by article and time together to support point-in-time inventory.
+
+`article_item_events.article_guid` is a foreign key to the article with **cascade delete**:
+an event belongs to its article. Because `article_item_events` is the derived table of a
+table-per-type mapping, the cascade only reaches that table, so the trigger
+`tr_article_item_events_delete_base_row` deletes the matching `events` row. `item_guid`
+is not a foreign key, so deleting an item keeps its events. The base table also
+holds `actor_guid`, the actor that caused the event. It is not a foreign key
+either, so the event stays when the actor is deleted; rows that predate actor
+tracking have the system actor `00000000-0000-0000-0000-000000000005`.
 
 - Event-tracked articles have no per-unit item, so clients record their stock
   through the API and `item_guid` is `NULL`.
@@ -51,8 +64,7 @@ and by article and time together to support point-in-time inventory.
   item's GUID and the quantity is 1. It is deliberately not a foreign key, so the
   events outlive the item. Deleting a container deletes the items inside it with
   a cascading foreign key, so the delete command first records a deletion for each
-  contained item. Those events keep no reference to the deleted container, only
-  the `from_no_container = false` flag.
+  contained item. Each of those events names the parent container the item had.
 ### Reference tables
 
 Every enum stored in a column has a **reference table** with `id` and `name`,
@@ -63,12 +75,14 @@ means and rejects numbers that are not members of the enum.
 | --- | --- | --- |
 | `entity_types` | `EntityType` | `entities.entity_type` |
 | `event_types` | `EventType` | `events.event_type` |
-| `item_event_types` | `ItemEventType` | `item_events.item_event_type` |
-| `actor_types` | `ActorType` | `actors.actor_type`, `audit_logs.actor_type` |
+| `article_item_event_types` | `ArticleItemEventType` | `article_item_events.article_item_event_type` |
+| `item_status_types` | `ItemStatus` | `items.status` |
+| `actor_types` | `ActorType` | `actors.actor_type` |
 | `article_types` | `ArticleType` | `articles.article_type` |
 | `article_tracking_modes` | `ArticleTrackingMode` | `articles.tracking_mode` |
 | `supply_order_statuses` | `SupplyOrderStatus` | `supply_orders.status` |
 | `audit_log_types` | `AuditLogType` | `audit_logs.audit_log_type` |
+| `audit_source_types` | `AuditSourceType` | `audit_logs.source_type` |
 | `action_types` | `ActionType` | `actor_permissions`, `user_group_permissions` |
 
 The enum is the only source of truth. The code uses it directly and never reads
@@ -99,10 +113,12 @@ Read queries apply the actor's partition access as a filter and project directly
 to DTOs, so reads never over-fetch or leak entities the actor cannot see.
 
 Inventory for event-tracked articles is computed with raw recursive SQL
-(movement rows of `item_events`, for event-tracked articles) as the **net of signed
+(every row of `article_item_events` of an event-tracked article, whatever its type) as the **net of signed
 quantities** — quantity moved into a container minus quantity moved out —
-optionally bounded by an `occured_at <= at` instant and expanded over the live
-container subtree. The article and container inventory query handlers branch on
+optionally bounded by an `occurred_at <= at` instant and expanded over the live
+container subtree. A creation only has a destination and a deletion only an origin, so
+creations add stock and deletions remove it. Only containers that still exist count: the stock
+inside a deleted container is out of the system. The article and container inventory query handlers branch on
 the article's tracking mode and merge entity-based counts with event-based net
 quantities per article.
 
@@ -111,8 +127,10 @@ quantities per article.
 Audit logs are stored in the `audit_logs` table. The metadata bag is serialized
 to a PostgreSQL **`jsonb`** column through a value converter, so arbitrary typed
 metadata (strings, numbers, booleans, nested objects and arrays) is stored
-without a fixed schema. Indexes support the common access patterns — by entity
-and time, by actor and time, and by time alone.
+without a fixed schema. The audit log type is one value per command, so the command
+name is not stored. The remote address is a PostgreSQL `inet` column. Indexes support the common access patterns — by actor
+and time, and by time alone. The `actor_guid` column is a foreign key to the
+actors table with cascade delete, so deleting an actor deletes its audit logs.
 
 ## Migrations
 

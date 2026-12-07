@@ -25,7 +25,7 @@ public enum ActionType
     DeletePartition = 16,
     EditPartition = 17,
     ReadAuditLogs = 18,
-    ReadItemEvents = 19,
+    ReadArticleItemEvents = 19,
     CreateServiceAccount = 20,
     DeleteServiceAccount = 21,
 
@@ -121,5 +121,57 @@ public enum ActionType
     /// <summary>
     /// Changes the partitions an item belongs to, which decides who can see and use it.
     /// </summary>
-    ChangeItemPartitions = 45
+    ChangeItemPartitions = 45,
+
+    /// <summary>
+    /// Activates or deactivates an article.
+    /// </summary>
+    ActivateArticle = 46,
+
+    /// <summary>
+    /// Reads the history of events of the articles the actor can access.
+    /// </summary>
+    ReadArticleEvents = 47,
+
+    /// <summary>
+    /// Reads articles, their inventory and their external ids.
+    /// </summary>
+    ReadArticle = 48,
+
+    /// <summary>
+    /// Reads items, their location, their movements and the inventory of containers.
+    /// </summary>
+    ReadItem = 49,
+
+    /// <summary>
+    /// Reads other users. A user can always read itself.
+    /// </summary>
+    ReadUser = 50,
+
+    ReadUserGroup = 51,
+
+    ReadPartition = 52,
+
+    ReadUserEvents = 53,
+
+    ReadUserGroupEvents = 54,
+
+    ReadServiceAccountEvents = 55,
+
+    ReadPartitionEvents = 56,
+
+    ReadSettings = 57,
+
+    EditSettings = 58,
+
+    /// <summary>
+    /// Reads the history of events of the container items the actor can access.
+    /// </summary>
+    ReadItemEvents = 59,
+
+    /// <summary>
+    /// Marks an item lost or found, and records lost or found event-tracked stock. It is an inventory adjustment, so it is
+    /// separate from moving an item.
+    /// </summary>
+    MarkItemLost = 60
 }

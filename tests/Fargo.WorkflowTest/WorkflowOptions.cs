@@ -86,7 +86,7 @@ public sealed class WorkflowOptions
     /// creating an event-tracked article, recording creation/movement/deletion
     /// events, and verifying the computed event-based inventory.
     /// </summary>
-    public bool RunItemEventScenarios { get; init; } = true;
+    public bool RunArticleItemEventScenarios { get; init; } = true;
 
     /// <summary>
     /// When true, the workflow runs the large-tree stress scenario: it builds a

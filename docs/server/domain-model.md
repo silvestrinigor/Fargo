@@ -14,15 +14,15 @@ Every domain entity has a `Guid` identity (`IEntity`) and reports its kind
 
 | Concept | Description |
 | --- | --- |
-| **Article** | A product definition in the catalog. Has a type, a tracking mode (entity or event), optional barcodes, dimensions, mass, color, and shelf life. |
-| **Item** | A physical instance of an **entity-tracked** article. May live inside a container item. Its creation, moves and deletion are recorded as item events. |
-| **ItemEvent** | A positive quantity of an article that was created, deleted, or moved between containers (or into/out of no container), and when. For an event-tracked article it is recorded by a client and is the source of event-based inventory. For an entity-tracked article the application records it when an item is created, moved or deleted, and it keeps the item's GUID after the item is gone. |
+| **Article** | A product definition in the catalog. Has a type, a tracking mode (entity or event), an optional external id (the identifier in another system), dimensions, mass, color, and shelf life. |
+| **Item** | A physical instance of an **entity-tracked** article. May live inside a container item. Its creation, moves, loss and deletion are recorded as item events. |
+| **ArticleItemEvent** | A positive quantity of an article that was created, deleted, or moved between containers (or into/out of no container), and when. For an event-tracked article it is recorded by a client and is the source of event-based inventory. For an entity-tracked article the application records it when an item is created, moved or deleted, and it keeps the item's GUID after the item is gone. |
 | **Partition** | A node in the access hierarchy. Scopes which actors can see which entities. |
 | **Actor** | An identity that authenticates and acts, carrying the authorization state shared by every kind of identity: directly granted **permissions**, partition **membership**, and partition **access**. Its kind (`ActorType`) is either a **User** or a **ServiceAccount**. |
 | **User** | The user-specific data owned by a user actor: its nameid, optional profile fields, authentication details, and user-group memberships. |
 | **ServiceAccount** | The service-account-specific data owned by a service-account actor: its client id, hashed secret, and token-invalidation version. A non-interactive machine identity. |
 | **UserGroup** | A collection of users that share permissions and partition access. Groups can be nested. |
-| **AuditLog** | An immutable record of a change to an entity. |
+| **AuditLog** | An immutable record of a command an actor executed. |
 
 > At runtime, authorization is evaluated against a `SecurityPrincipal` — the
 > resolved view of an actor's effective permissions and accessible partitions,
@@ -35,7 +35,7 @@ flowchart TD
     Partition["Partition<br/>(hierarchy)"]
     Article["Article"]
     Item["Item"]
-    ItemEvent["ItemEvent"]
+    ArticleItemEvent["ArticleItemEvent"]
     Actor["Actor"]
     User["User"]
     ServiceAccount["ServiceAccount"]
@@ -47,8 +47,8 @@ flowchart TD
     Item -->|instance of| Article
     Item -->|belongs to| Partition
     Item -->|contained in| Item
-    ItemEvent -->|records stock of| Article
-    ItemEvent -->|from / to| Item
+    ArticleItemEvent -->|records stock of| Article
+    ArticleItemEvent -->|from / to| Item
     Actor -->|is a| User
     Actor -->|is a| ServiceAccount
     Actor -->|has access to| Partition
@@ -56,8 +56,7 @@ flowchart TD
     User -->|member of| UserGroup
     UserGroup -->|parent of| UserGroup
     UserGroup -->|has access to| Partition
-    AuditLog -->|records a change to| Article
-    AuditLog -->|scoped by| Partition
+    AuditLog -->|belongs to| Actor
 ```
 
 ## Partitions and access inheritance
@@ -88,16 +87,18 @@ partitions, or if any of its partitions is one the actor can access.
 Validated value objects wrap primitive data so invalid values cannot exist in
 the domain: `Name`, `Description`, `Nameid`, `FirstName`, `LastName`. Physical
 quantities use [UnitsNet](https://github.com/angularsen/UnitsNet) types such as
-`Mass` and `Length`.
+`Mass` and `Length` in code, restricted to the units in `MeasurementUnits`. They are stored as
+a value column and a unit column (`MassUnitType`, `LengthUnitType`, with the `unit_mass_types`/
+`unit_length_types` reference tables), plus a generated column in grams or millimeters
+for queries. The unit numbers are only stored; the API uses the abbreviations.
 
 ## Audit logs
 
-An audit log is created for every create, update, and delete. It captures the
-acting actor, the affected entity and its type, the
-[`AuditLogType`](xref:Fargo.Core.Audits.AuditLogType), the time, and a metadata bag describing the
-change. Its partition scope is derived from the audited entity (for partition
-actions, from the affected partition's parent), so audit logs follow the same
-access rules as the entities they describe. Metadata is an open set of typed
+An audit log is created for every command that changes the system. It captures the
+acting actor, the [`AuditLogType`](xref:Fargo.Core.Audits.AuditLogType), the command
+name, the time, and a metadata bag describing the change. An audit log belongs to
+its actor: it is deleted when the actor is deleted, and it is visible to the
+actors that can access that actor. Metadata is an open set of typed
 values (string, number, boolean, null, object, array).
 
 See [Persistence](persistence.md#audit-logs) for how audit logs and their

@@ -33,6 +33,58 @@ public interface IItemRepository
         Guid articleGuid,
         CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The mass of what is inside a container: the items placed in it and the event-tracked stock recorded in it.
+    /// With <paramref name="includeDescendants"/>, also what is inside its nested containers. The container itself is
+    /// not counted.
+    /// </summary>
+    /// <remarks>
+    /// Each item counts as the mass of its article, and event-tracked stock as its net quantity times the article's
+    /// mass (a negative net counts as zero). Items and articles without a mass count as zero and are counted in
+    /// <see cref="ContentsMass.UnknownMassCount"/>. Read from the stored figure of each container, so the cost does
+    /// not grow with the number of items; a container whose figure is waiting to be recalculated is calculated on the
+    /// spot, so the result reflects every committed change. Zero for an item that is not a container.
+    /// </remarks>
+    Task<ContentsMass> GetContentsMassAsync(
+        Guid itemContainerGuid,
+        bool includeDescendants,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The volume of what is directly inside a container: the volumes of its items and of its event-tracked
+    /// stock. What is inside a nested container is not counted, because it stands in that container.
+    /// </summary>
+    /// <remarks>
+    /// An item counts as the volume of its article, and event-tracked stock as its net quantity times it. Items
+    /// and articles without a volume count as zero and are counted in <see cref="ContentsVolume.UnknownVolumeCount"/>.
+    /// Read from the stored figure, calculated on the spot when it is waiting to be recalculated, like
+    /// <see cref="GetContentsMassAsync"/>. Zero for an item that is not a container.
+    /// </remarks>
+    Task<ContentsVolume> GetDirectContentsVolumeAsync(
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The mass of everything inside a container at any depth, with the age of the stored figures behind it.
+    /// <see langword="null"/> when the item does not exist or is not a container.
+    /// </summary>
+    Task<ContainerContents?> GetContainerContentsAsync(
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Takes up to <paramref name="batchSize"/> active items whose expiry is at or before <paramref name="now"/> and was
+    /// not reported yet, oldest expiry first, and locks them until the transaction ends. Items another process holds are
+    /// skipped, so two instances never take the same item. It must be called inside a transaction.
+    /// </summary>
+    Task<IReadOnlyList<Item>> TakeExpiredAsync(DateTimeOffset now, int batchSize, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Takes a transaction-scoped lock on the mass capacity of one container, so two placements that check its
+    /// maximum mass cannot both pass on the same contents. It must be called inside a transaction.
+    /// </summary>
+    Task AcquireContainerCapacityLockAsync(Guid itemContainerGuid, CancellationToken cancellationToken = default);
+
     /// <remarks>
     /// Not persisted until the unit of work completes.
     /// </remarks>

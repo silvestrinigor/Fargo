@@ -1,32 +1,44 @@
 using Fargo.Application.IntegrationEvents;
-using Fargo.Core.Barcodes;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using Fargo.Infrastructure.Outbox;
 using Fargo.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using System.Text.Json;
+using UnitsNet;
 
 namespace Fargo.Infrastructure.Tests.Outbox;
 
 public class OutboxSaveChangesInterceptorTests
 {
+    private static readonly DateTimeOffset Instant = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
+    private static readonly Guid Actor = Guid.Parse("7a1c0000-0000-4000-8000-0000000000ac");
+
+    private static readonly Guid Caller = Guid.Parse("ca110000-0000-4000-8000-0000000000ca");
+
     private readonly string databaseName = Guid.NewGuid().ToString();
     private readonly FailingSaveInterceptor failingSave = new();
 
+    private OutboxEventOptions options = new();
+    private Guid? caller;
+
     private FargoDbContext CreateContext()
     {
-        var options = new DbContextOptionsBuilder<FargoDbContext>()
+        var builder = new DbContextOptionsBuilder<FargoDbContext>()
             .UseInMemoryDatabase(databaseName)
-            // The failing interceptor runs after the outbox interceptor, so it
-            // simulates a save that fails once the messages are queued.
-            .AddInterceptors(new OutboxSaveChangesInterceptor(TimeProvider.System), failingSave)
+            // The failing interceptor runs after the outbox interceptor, so it simulates a save that fails once the
+            // messages are queued.
+            .AddInterceptors(new OutboxSaveChangesInterceptor(TimeProvider.System, options, () => caller), failingSave)
             .Options;
 
-        return new FargoDbContext(options);
+        return new FargoDbContext(builder);
     }
 
     private async Task<List<OutboxMessage>> ReadOutboxAsync()
@@ -36,191 +48,66 @@ public class OutboxSaveChangesInterceptorTests
         return await context.OutboxMessages.OrderBy(m => m.Sequence).ToListAsync();
     }
 
-    private async Task<Article> SaveNewArticleAsync(string name = "Widget")
+    private static IntegrationEventMessage Read(OutboxMessage message)
+        => JsonSerializer.Deserialize<IntegrationEventMessage>(message.Body, IntegrationEventJson.Options)!;
+
+    private async Task<Article> SaveArticleAsync(Article? article = null)
     {
         await using var context = CreateContext();
 
-        var article = Article.NewArticle(new Name(name));
+        article ??= Article.NewArticle(new Name("Widget"));
         context.Articles.Add(article);
+        context.ArticleEvents.Add(ArticleEvent.NewCreatedEvent(article, Instant, Actor));
         await context.SaveChangesAsync();
 
         return article;
-    }
-
-    [Fact]
-    public async Task SaveChanges_WhenArticleAdded_ShouldQueueArticleCreated()
-    {
-        var article = await SaveNewArticleAsync();
-
-        var message = Assert.Single(await ReadOutboxAsync());
-        Assert.Equal(ArticleEventTypes.Created, message.EventType);
-        Assert.Equal(article.Guid, message.AggregateGuid);
-        Assert.Null(message.ProcessedAt);
-    }
-
-    [Fact]
-    public async Task SaveChanges_WhenArticleAdded_ShouldStoreBodyWithTheArticleGuidAndPartitions()
-    {
-        var article = await SaveNewArticleAsync();
-
-        var message = Assert.Single(await ReadOutboxAsync());
-        using var body = JsonDocument.Parse(message.Body);
-
-        Assert.Equal(
-            ["eventId", "eventType", "occurredAt", "articleGuid", "partitionGuids"],
-            body.RootElement.EnumerateObject().Select(p => p.Name));
-        Assert.Equal(message.EventId, body.RootElement.GetProperty("eventId").GetGuid());
-        Assert.Equal(ArticleEventTypes.Created, body.RootElement.GetProperty("eventType").GetString());
-        Assert.Equal(article.Guid, body.RootElement.GetProperty("articleGuid").GetGuid());
-        Assert.Equal(ArticleEventMessage.SchemaVersion, message.SchemaVersion);
-    }
-
-    [Fact]
-    public async Task SaveChanges_WhenArticleAdded_ShouldReportItsGlobalPartition()
-    {
-        await SaveNewArticleAsync();
-
-        var message = Assert.Single(await ReadOutboxAsync());
-
-        Assert.Equal([FargoCoreWellKnowGuids.GlobalPartitionGuid], ReadPartitions(message));
-    }
-
-    [Fact]
-    public async Task SaveChanges_WhenEditedWithoutLoadingPartitions_ShouldReportTheStoredPartitions()
-    {
-        var article = await SaveNewArticleAsync();
-
-        await using (var context = CreateContext())
-        {
-            // Partitions are not included: they must come from the database.
-            var loaded = await context.Articles.SingleAsync(a => a.Guid == article.Guid);
-            loaded.Name = new Name("Renamed");
-            await context.SaveChangesAsync();
-        }
-
-        var edited = (await ReadOutboxAsync()).Last();
-
-        Assert.Equal(ArticleEventTypes.Edited, edited.EventType);
-        Assert.Equal([FargoCoreWellKnowGuids.GlobalPartitionGuid], ReadPartitions(edited));
-    }
-
-    [Fact]
-    public async Task SaveChanges_WhenPartitionAdded_ShouldReportTheOldAndNewPartitions()
-    {
-        var article = await SaveNewArticleAsync();
-        var branch = await SaveBranchPartitionAsync();
-
-        await using (var context = CreateContext())
-        {
-            var loaded = await context.Articles
-                .Include(a => a.Partitions)
-                .SingleAsync(a => a.Guid == article.Guid);
-            loaded.AddPartition(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid));
-            await context.SaveChangesAsync();
-        }
-
-        var edited = (await ReadOutboxAsync()).Last();
-
-        Assert.Equal(
-            new[] { FargoCoreWellKnowGuids.GlobalPartitionGuid, branch.Guid }.Order(),
-            ReadPartitions(edited));
-    }
-
-    [Fact]
-    public async Task SaveChanges_WhenPartitionRemoved_ShouldStillReportTheRemovedPartition()
-    {
-        var article = await SaveNewArticleAsync();
-        var branch = await SaveBranchPartitionAsync();
-
-        await using (var context = CreateContext())
-        {
-            var loaded = await context.Articles
-                .Include(a => a.Partitions)
-                .SingleAsync(a => a.Guid == article.Guid);
-            loaded.AddPartition(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid));
-            await context.SaveChangesAsync();
-        }
-
-        await using (var context = CreateContext())
-        {
-            var loaded = await context.Articles
-                .Include(a => a.Partitions)
-                .SingleAsync(a => a.Guid == article.Guid);
-            loaded.RemovePartition(branch.Guid);
-            await context.SaveChangesAsync();
-        }
-
-        var removal = (await ReadOutboxAsync()).Last();
-
-        // Actors that could see the article only through the branch lose access
-        // with this change, and must still be told about it.
-        Assert.Equal(ArticleEventTypes.Edited, removal.EventType);
-        Assert.Contains(branch.Guid, ReadPartitions(removal));
-    }
-
-    [Fact]
-    public async Task SaveChanges_WhenArticleDeleted_ShouldReportThePartitionsItHad()
-    {
-        var article = await SaveNewArticleAsync();
-
-        await using (var context = CreateContext())
-        {
-            var loaded = await context.Articles
-                .Include(a => a.Barcode)
-                .Include(a => a.Dimension)
-                .Include(a => a.Partitions)
-                .SingleAsync(a => a.Guid == article.Guid);
-            context.Articles.Remove(loaded);
-            await context.SaveChangesAsync();
-        }
-
-        var deleted = (await ReadOutboxAsync()).Last();
-
-        Assert.Equal(ArticleEventTypes.Deleted, deleted.EventType);
-        Assert.Equal([FargoCoreWellKnowGuids.GlobalPartitionGuid], ReadPartitions(deleted));
     }
 
     private async Task<Partition> SaveBranchPartitionAsync()
     {
         await using var context = CreateContext();
 
-        var global = Partition.CreateGlobalPartition(new Name("Global"));
+        var global = await context.Partitions.SingleOrDefaultAsync(p => p.Guid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
+            ?? Partition.CreateGlobalPartition(new Name("Global"));
         var branch = Partition.CreatePartition(new Name("Branch"), global);
-        context.Partitions.AddRange(global, branch);
+        context.Partitions.Add(branch);
         await context.SaveChangesAsync();
 
         return branch;
     }
 
-    private static List<Guid> ReadPartitions(OutboxMessage message)
-    {
-        using var body = JsonDocument.Parse(message.Body);
-
-        return [.. body.RootElement.GetProperty("partitionGuids").EnumerateArray().Select(p => p.GetGuid())];
-    }
-
     [Fact]
-    public async Task SaveChanges_WhenArticleCreatedWithItsParts_ShouldQueueOnlyArticleCreated()
+    public async Task AStoredEvent_ShouldQueueOneMessageWithTheSameGuidTypeActorAndInstant()
     {
+        var article = Article.NewArticle(new Name("Widget"));
         await using (var context = CreateContext())
         {
-            var source = Article.NewArticle(new Name("Source"));
-            var variation = Article.NewArticleVariation(new Name("Variation"), source);
-            source.Barcode.Ean13 = new Ean13("4006381333931");
-            context.Articles.AddRange(source, variation);
+            context.Articles.Add(article);
+            var created = ArticleEvent.NewCreatedEvent(article, Instant, Actor);
+            context.ArticleEvents.Add(created);
             await context.SaveChangesAsync();
+
+            var stored = Assert.Single(await ReadOutboxAsync());
+            Assert.Equal(created.Guid, stored.EventId);
+            Assert.Equal(IntegrationEventTypes.ArticleCreated, stored.EventType);
+            Assert.Equal(article.Guid, stored.AggregateGuid);
+            Assert.Equal(Actor, stored.ActorGuid);
+            Assert.Equal(Instant, stored.OccurredAt);
+            Assert.Equal(IntegrationEventMessage.SchemaVersion, stored.SchemaVersion);
+            Assert.Null(stored.ProcessedAt);
+
+            var message = Read(stored);
+            Assert.Equal(IntegrationEntityTypes.Article, message.EntityType);
+            Assert.Equal(article.Guid, message.EntityGuid);
+            Assert.Equal([FargoCoreWellKnowGuids.GlobalPartitionGuid], message.PartitionGuids);
+            Assert.Null(message.Data);
         }
-
-        var messages = await ReadOutboxAsync();
-
-        Assert.Equal(2, messages.Count);
-        Assert.All(messages, m => Assert.Equal(ArticleEventTypes.Created, m.EventType));
     }
 
     [Fact]
-    public async Task SaveChanges_WhenArticlePropertyEdited_ShouldQueueArticleEdited()
+    public async Task AChangeWithoutAStoredEvent_ShouldQueueNothing()
     {
-        var article = await SaveNewArticleAsync();
+        var article = await SaveArticleAsync();
 
         await using (var context = CreateContext())
         {
@@ -229,132 +116,205 @@ public class OutboxSaveChangesInterceptorTests
             await context.SaveChangesAsync();
         }
 
-        var messages = await ReadOutboxAsync();
-
-        Assert.Equal(
-            [ArticleEventTypes.Created, ArticleEventTypes.Edited],
-            messages.Select(m => m.EventType));
-        Assert.Equal(article.Guid, messages[1].AggregateGuid);
-    }
-
-    [Fact]
-    public async Task SaveChanges_WhenOnlyBarcodeEdited_ShouldQueueArticleEdited()
-    {
-        var article = await SaveNewArticleAsync();
-
-        await using (var context = CreateContext())
-        {
-            var loaded = await context.Articles
-                .Include(a => a.Barcode)
-                .SingleAsync(a => a.Guid == article.Guid);
-            loaded.Barcode.Ean13 = new Ean13("4006381333931");
-            await context.SaveChangesAsync();
-        }
-
-        var edited = (await ReadOutboxAsync()).Last();
-        Assert.Equal(ArticleEventTypes.Edited, edited.EventType);
-        Assert.Equal(article.Guid, edited.AggregateGuid);
-    }
-
-    [Fact]
-    public async Task SaveChanges_WhenOnlyPartitionAdded_ShouldQueueArticleEdited()
-    {
-        var article = await SaveNewArticleAsync();
-
-        Partition branch;
-        await using (var context = CreateContext())
-        {
-            var global = Partition.CreateGlobalPartition(new Name("Global"));
-            branch = Partition.CreatePartition(new Name("Branch"), global);
-            context.Partitions.AddRange(global, branch);
-            await context.SaveChangesAsync();
-        }
-
-        // Saving partitions alone is not an article change.
         Assert.Single(await ReadOutboxAsync());
-
-        await using (var context = CreateContext())
-        {
-            var loaded = await context.Articles
-                .Include(a => a.Partitions)
-                .SingleAsync(a => a.Guid == article.Guid);
-            var loadedBranch = await context.Partitions.SingleAsync(p => p.Guid == branch.Guid);
-            loaded.AddPartition(loadedBranch);
-            await context.SaveChangesAsync();
-        }
-
-        var edited = (await ReadOutboxAsync()).Last();
-        Assert.Equal(ArticleEventTypes.Edited, edited.EventType);
-        Assert.Equal(article.Guid, edited.AggregateGuid);
     }
 
     [Fact]
-    public async Task SaveChanges_WhenArticleAndPartsEditedTogether_ShouldQueueOneArticleEdited()
+    public async Task AnEdit_ShouldCarryTheChangedFieldsAndTheStoredPartitions()
     {
-        var article = await SaveNewArticleAsync();
+        var article = await SaveArticleAsync();
 
         await using (var context = CreateContext())
         {
-            var loaded = await context.Articles
-                .Include(a => a.Barcode)
-                .SingleAsync(a => a.Guid == article.Guid);
-            loaded.Name = new Name("Renamed");
-            loaded.Description = new Description("New description");
-            loaded.Barcode.Ean13 = new Ean13("4006381333931");
-            await context.SaveChangesAsync();
-        }
-
-        var messages = await ReadOutboxAsync();
-        Assert.Equal(
-            [ArticleEventTypes.Created, ArticleEventTypes.Edited],
-            messages.Select(m => m.EventType));
-    }
-
-    [Fact]
-    public async Task SaveChanges_WhenArticleDeleted_ShouldQueueOnlyArticleDeleted()
-    {
-        var article = await SaveNewArticleAsync();
-
-        await using (var context = CreateContext())
-        {
-            var loaded = await context.Articles
-                .Include(a => a.Barcode)
-                .Include(a => a.Dimension)
-                .Include(a => a.Partitions)
-                .SingleAsync(a => a.Guid == article.Guid);
-            context.Articles.Remove(loaded);
-            await context.SaveChangesAsync();
-        }
-
-        var messages = await ReadOutboxAsync();
-        Assert.Equal(
-            [ArticleEventTypes.Created, ArticleEventTypes.Deleted],
-            messages.Select(m => m.EventType));
-        Assert.Equal(article.Guid, messages[1].AggregateGuid);
-    }
-
-    [Fact]
-    public async Task SaveChanges_WhenNothingChanged_ShouldQueueNothingMore()
-    {
-        var article = await SaveNewArticleAsync();
-
-        await using (var context = CreateContext())
-        {
+            // Partitions are not included: they must come from the database.
             var loaded = await context.Articles.SingleAsync(a => a.Guid == article.Guid);
-            loaded.Name = new Name("Widget");
+            loaded.Name = new Name("Renamed");
+            context.ArticleEvents.Add(ArticleEvent.NewEditedEvent(loaded, ["name"], Instant, Actor));
             await context.SaveChangesAsync();
         }
 
-        Assert.Single(await ReadOutboxAsync());
+        var edited = Read((await ReadOutboxAsync()).Last());
+
+        Assert.Equal(IntegrationEventTypes.ArticleEdited, edited.EventType);
+        Assert.Equal([FargoCoreWellKnowGuids.GlobalPartitionGuid], edited.PartitionGuids);
+        Assert.Equal("name", edited.Data!["changedFields"]![0]!.GetValue<string>());
     }
 
     [Fact]
-    public async Task SaveChanges_WhenSaveFails_ShouldPersistNoMessageAndNotDuplicateOnRetry()
+    public async Task APartitionChange_ShouldReportTheOldAndNewPartitions()
+    {
+        var article = await SaveArticleAsync();
+        var branch = await SaveBranchPartitionAsync();
+
+        await using (var context = CreateContext())
+        {
+            var loaded = await context.Articles.Include(a => a.Partitions).SingleAsync(a => a.Guid == article.Guid);
+            loaded.AddPartition(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid));
+            context.ArticleEvents.Add(ArticleEvent.NewPartitionsChangedEvent(loaded, Instant, Actor));
+            await context.SaveChangesAsync();
+        }
+
+        var added = Read((await ReadOutboxAsync()).Last());
+
+        await using (var context = CreateContext())
+        {
+            var loaded = await context.Articles.Include(a => a.Partitions).SingleAsync(a => a.Guid == article.Guid);
+            loaded.RemovePartition(branch.Guid);
+            context.ArticleEvents.Add(ArticleEvent.NewPartitionsChangedEvent(loaded, Instant, Actor));
+            await context.SaveChangesAsync();
+        }
+
+        var removed = Read((await ReadOutboxAsync()).Last());
+
+        var both = new[] { FargoCoreWellKnowGuids.GlobalPartitionGuid, branch.Guid }.Order();
+        Assert.Equal("article.partitions-changed", added.EventType);
+        Assert.Equal(both, added.PartitionGuids);
+        // The removed partition is still reported, so the actors that lost access are told.
+        Assert.Equal(both, removed.PartitionGuids);
+    }
+
+    [Fact]
+    public async Task ADeletedArticle_ShouldQueueArticleDeletedWithItsPartitionsAndTheCaller()
+    {
+        var article = await SaveArticleAsync();
+        caller = Caller;
+
+        await using (var context = CreateContext())
+        {
+            context.Articles.Remove(await context.Articles.SingleAsync(a => a.Guid == article.Guid));
+            await context.SaveChangesAsync();
+        }
+
+        var stored = (await ReadOutboxAsync()).Last();
+        var deleted = Read(stored);
+
+        Assert.Equal(IntegrationEventTypes.ArticleDeleted, deleted.EventType);
+        Assert.Equal(article.Guid, deleted.EntityGuid);
+        Assert.Equal(Caller, deleted.ActorGuid);
+        Assert.Equal(Caller, stored.ActorGuid);
+        Assert.Equal([FargoCoreWellKnowGuids.GlobalPartitionGuid], deleted.PartitionGuids);
+    }
+
+    [Fact]
+    public async Task ADeletionOutsideARequest_ShouldNameTheSystemActor()
+    {
+        var article = await SaveArticleAsync();
+
+        await using (var context = CreateContext())
+        {
+            context.Articles.Remove(await context.Articles.SingleAsync(a => a.Guid == article.Guid));
+            await context.SaveChangesAsync();
+        }
+
+        Assert.Equal(FargoCoreWellKnowGuids.SystemActorGuid, (await ReadOutboxAsync()).Last().ActorGuid);
+    }
+
+    [Fact]
+    public async Task UserGroupAndPartitionEvents_ShouldBeScopedToTheirPartitions()
+    {
+        var branch = await SaveBranchPartitionAsync();
+        var group = UserGroup.CreateUserGroup(new Nameid("editors"));
+
+        await using (var context = CreateContext())
+        {
+            group.AddPartition(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid));
+            context.UserGroups.Add(group);
+            context.UserGroupEvents.Add(UserGroupEvent.NewCreatedEvent(group, Instant, Actor));
+            context.PartitionEvents.Add(PartitionEvent.NewEditedEvent(
+                await context.Partitions.SingleAsync(p => p.Guid == branch.Guid), ["name"], Instant, Actor));
+            await context.SaveChangesAsync();
+        }
+
+        var messages = (await ReadOutboxAsync()).Select(Read).ToList();
+
+        var groupCreated = messages.Single(m => m.EventType == "user-group.created");
+        Assert.Equal(group.Guid, groupCreated.EntityGuid);
+        Assert.Equal(new[] { FargoCoreWellKnowGuids.GlobalPartitionGuid, branch.Guid }.Order(), groupCreated.PartitionGuids);
+
+        var partitionEdited = messages.Single(m => m.EventType == "partition.edited");
+        Assert.Equal([branch.Guid], partitionEdited.PartitionGuids);
+    }
+
+    [Fact]
+    public async Task UserEvents_AndUserDeletion_ShouldUseTheActorPartitions()
+    {
+        var branch = await SaveBranchPartitionAsync();
+        var user = Fargo.Core.Entities.Actors.Actor.NewUser(new Nameid("someone")).User!;
+
+        await using (var context = CreateContext())
+        {
+            user.Actor.AddPartition(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid));
+            context.Users.Add(user);
+            context.UserEvents.Add(UserEvent.NewCreatedEvent(user.Actor, Instant, Actor));
+            await context.SaveChangesAsync();
+        }
+
+        await using (var context = CreateContext())
+        {
+            context.Actors.Remove(await context.Actors.SingleAsync(a => a.Guid == user.ActorGuid));
+            await context.SaveChangesAsync();
+        }
+
+        var messages = (await ReadOutboxAsync()).Select(Read).ToList();
+
+        Assert.Equal(["user.created", "user.deleted"], messages.Select(m => m.EventType));
+        Assert.All(messages, m => Assert.Contains(branch.Guid, m.PartitionGuids));
+        Assert.All(messages, m => Assert.Equal(IntegrationEntityTypes.User, m.EntityType));
+    }
+
+    [Fact]
+    public async Task StockEvents_ShouldNameTheArticleAndCarryTheMovement_ButOpeningBalancesNothing()
+    {
+        var sand = Article.NewArticle(new Name("Sand"), ArticleTrackingMode.Event);
+        var bin = Item.CreateItem(Article.NewArticleContainer(new Name("Bin")));
+        await SaveArticleAsync(sand);
+
+        await using (var context = CreateContext())
+        {
+            context.Items.Add(bin);
+            context.Attach(sand);
+            context.ArticleItemEvents.Add(ArticleItemEvent.NewAddedEvent(sand, bin, Scalar.FromAmount(12.5), Instant, Actor));
+            context.ArticleItemEvents.Add(ArticleItemEvent.NewOpeningBalanceEvent(sand.Guid, bin.Guid, 3, Instant));
+            await context.SaveChangesAsync();
+        }
+
+        var stock = Read((await ReadOutboxAsync()).Single(m => m.EventType == "article-item.added"));
+
+        Assert.Equal(IntegrationEntityTypes.ArticleItem, stock.EntityType);
+        Assert.Equal(sand.Guid, stock.EntityGuid);
+        Assert.Equal(12.5, stock.Data!["quantity"]!.GetValue<double>());
+        Assert.Equal(bin.Guid, stock.Data["toItemContainerGuid"]!.GetValue<Guid>());
+        Assert.Null(stock.Data["itemGuid"]);
+        Assert.Equal(2, (await ReadOutboxAsync()).Count);
+    }
+
+    [Fact]
+    public async Task DisabledEventTypes_ShouldNotBeQueued()
+    {
+        options = new OutboxEventOptions { DisabledEventTypes = ["article.*"] };
+
+        await SaveArticleAsync();
+
+        Assert.Empty(await ReadOutboxAsync());
+    }
+
+    [Theory]
+    [InlineData("item.moved", "item.moved", false)]
+    [InlineData("item.*", "item.created", false)]
+    [InlineData("item.*", "item-group.created", true)]
+    [InlineData("ITEM.MOVED", "item.moved", false)]
+    [InlineData("article.created", "article.edited", true)]
+    public void IsEnabled_ShouldMatchExactTypesAndEntityWildcards(string disabled, string eventType, bool expected)
+        => Assert.Equal(expected, new OutboxEventOptions { DisabledEventTypes = [disabled] }.IsEnabled(eventType));
+
+    [Fact]
+    public async Task AFailedSave_ShouldPersistNoMessageAndNotDuplicateOnRetry()
     {
         await using var context = CreateContext();
 
         var article = Article.NewArticle(new Name("Widget"));
         context.Articles.Add(article);
+        context.ArticleEvents.Add(ArticleEvent.NewCreatedEvent(article, Instant, Actor));
 
         failingSave.FailNextSave = true;
         await Assert.ThrowsAsync<InvalidOperationException>(() => context.SaveChangesAsync());
@@ -364,16 +324,17 @@ public class OutboxSaveChangesInterceptorTests
         await context.SaveChangesAsync();
 
         var message = Assert.Single(await ReadOutboxAsync());
-        Assert.Equal(ArticleEventTypes.Created, message.EventType);
-        Assert.Equal(article.Guid, message.AggregateGuid);
+        Assert.Equal(IntegrationEventTypes.ArticleCreated, message.EventType);
     }
 
     [Fact]
-    public async Task SaveChanges_Synchronous_ShouldAlsoQueueEvents()
+    public async Task ASynchronousSave_ShouldAlsoQueueEvents()
     {
         await using (var context = CreateContext())
         {
-            context.Articles.Add(Article.NewArticle(new Name("Widget")));
+            var article = Article.NewArticle(new Name("Widget"));
+            context.Articles.Add(article);
+            context.ArticleEvents.Add(ArticleEvent.NewCreatedEvent(article, Instant, Actor));
             context.SaveChanges();
         }
 

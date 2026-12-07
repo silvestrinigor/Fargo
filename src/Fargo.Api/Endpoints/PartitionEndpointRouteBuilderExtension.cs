@@ -48,7 +48,7 @@ public static class PartitionEndpointRouteBuilderExtension
             .WithSummary("Gets a single partition")
             .WithDescription("Retrieves a single partition by its unique identifier.")
             .Produces<PartitionDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound
+            .ProducesProblem(StatusCodes.Status404NotFound
         );
 
         return builder;
@@ -115,13 +115,14 @@ public static class PartitionEndpointRouteBuilderExtension
             .WithName("CreatePartition")
             .WithSummary("Creates a new partition")
             .WithDescription("Creates a new partition under an parent. Returns the generated identifier.")
-            .Produces<Guid>(StatusCodes.Status200OK);
+            .Produces<Guid>(StatusCodes.Status201Created);
 
         return builder;
     }
 
-    private static async Task<Ok<Guid>> CreatePartition(
+    private static async Task<Created<Guid>> CreatePartition(
         PartitionCreateDto request,
+        HttpRequest httpRequest,
         ICommandHandler<PartitionCreateCommand, Guid> handler,
         CancellationToken cancellationToken)
     {
@@ -129,7 +130,7 @@ public static class PartitionEndpointRouteBuilderExtension
 
         var response = await handler.HandleAsync(command, cancellationToken);
 
-        return TypedResults.Ok(response);
+        return httpRequest.CreatedChild(response, response);
     }
 
     #endregion Create
@@ -171,7 +172,7 @@ public static class PartitionEndpointRouteBuilderExtension
             .WithSummary("Moves a partition under another parent")
             .WithDescription("Sets the parent of the partition, which changes who can access it. Rejects a move that would create a cycle. A partition always has a parent, so there is no way to clear it. Setting the parent the partition already has does nothing. Requires the ChangePartitionParent permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }

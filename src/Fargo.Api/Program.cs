@@ -1,9 +1,9 @@
+using Fargo.Api.Discovery;
 using Fargo.Api.Endpoints;
 using Fargo.Api.ExceptionHandlers;
 using Fargo.Api.Hosting;
 using Fargo.Api.JsonConverters;
 using Fargo.Api.RateLimiting;
-using Fargo.Api.Routes;
 using Fargo.Api.Versioning;
 using Fargo.Application.DependencyInjection;
 using Fargo.Infrastructure.DependencyInjection;
@@ -17,7 +17,6 @@ builder.AddFargoServiceDefaults();
 
 builder.Services.AddResponseCompression();
 
-builder.Services.AddFargoRouteConstraints();
 
 builder.Services.AddFargoApiVersioning();
 
@@ -35,7 +34,7 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddFargoExceptionHandler();
 
-builder.Services.AddProblemDetails();
+builder.Services.AddFargoProblemDetails();
 
 builder.Services.AddFargoRateLimiter(builder.Configuration);
 
@@ -43,9 +42,13 @@ builder.Services.AddFargoIdempotency(builder.Configuration);
 
 builder.Services.AddFargoForwardedHeaders(builder.Configuration);
 
+builder.Services.AddFargoDiscovery(builder.Configuration);
+
 builder.Services.AddHealthChecks().AddDbContextCheck<FargoDbContext>();
 
 var app = builder.Build();
+
+app.UseFargoResponseHeaders();
 
 // Must run first so the real client IP and scheme (from the proxy) are seen by
 // HTTPS redirection, authentication, and the rate limiter. No-op unless enabled
@@ -79,7 +82,14 @@ app.MapFargoArticle();
 
 app.MapFargoItem();
 
+app.MapFargoArticleItemEvent();
+app.MapFargoArticleEvent();
+app.MapFargoUserEvent();
+app.MapFargoUserGroupEvent();
+app.MapFargoServiceAccountEvent();
+app.MapFargoPartitionEvent();
 app.MapFargoItemEvent();
+app.MapFargoSetting();
 
 app.MapFargoUser();
 
@@ -96,6 +106,8 @@ app.MapFargoMetadata();
 app.MapFargoServiceAccount();
 
 app.MapFargoSupplyOrder();
+
+app.MapFargoDiscovery();
 
 app.MapFargoDefaultEndpoints();
 

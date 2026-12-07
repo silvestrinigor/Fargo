@@ -28,22 +28,140 @@ public enum ActorType
 /// </summary>
 public enum AuditLogType
 {
-    EntityCreated = 1,
-    EntityUpdated = 2,
-    EntityDeleted = 3,
-    ItemEventRecorded = 4,
-    Authenticated = 5,
-    LoggedOut = 6,
-    TokenRefreshed = 7,
-    ServiceTokenIssued = 8,
-    PasswordChanged = 9,
-    ServiceAccountSecretRotated = 10,
-    SystemInitialized = 11,
-    SupplyOrderPlaced = 12,
-    SupplyOrderReceived = 13,
-    SupplyOrderCancelled = 14,
-    SupplyOrderClosed = 15,
-    PermissionsChanged = 16,
+    Legacy = 99,
+    ArticleCreate = 101,
+    ArticleUpdate = 102,
+    ArticleSetActive = 103,
+    ArticleSetPartitions = 104,
+    ArticleDelete = 105,
+    ItemCreate = 201,
+    ItemSetPartitions = 202,
+    ItemSetLocation = 203,
+    ItemRemoveFromContainer = 204,
+    ItemDelete = 205,
+    ArticleItemEventCreate = 206,
+    ItemSetLost = 207,
+    PartitionCreate = 301,
+    PartitionUpdate = 302,
+    PartitionSetParent = 303,
+    PartitionDelete = 304,
+    UserCreate = 401,
+    UserUpdate = 402,
+    UserSetActive = 403,
+    UserSetPermissions = 404,
+    UserSetUserGroups = 405,
+    UserSetPartitions = 406,
+    UserResetPassword = 407,
+    UserSetPasswordExpiration = 408,
+    UserRemovePasswordExpiration = 409,
+    UserDelete = 410,
+    UserGroupCreate = 501,
+    UserGroupUpdate = 502,
+    UserGroupSetActive = 503,
+    UserGroupSetPermissions = 504,
+    UserGroupSetPartitions = 505,
+    UserGroupSetParent = 506,
+    UserGroupRemoveParent = 507,
+    UserGroupDelete = 508,
+    ServiceAccountCreate = 601,
+    ServiceAccountUpdate = 602,
+    ServiceAccountSetActive = 603,
+    ServiceAccountSetPermissions = 604,
+    ServiceAccountSetPartitions = 605,
+    ServiceAccountDelete = 606,
+    ServiceAccountRotateSecret = 607,
+    IdentityLogin = 701,
+    IdentityLogout = 702,
+    IdentityRefresh = 703,
+    IdentityPasswordChange = 704,
+    ServiceToken = 705,
+    InitializeSystem = 801,
+    SettingSet = 802,
+    SupplyOrderCreate = 901,
+    SupplyOrderAddLine = 902,
+    SupplyOrderChangeLineQuantity = 903,
+    SupplyOrderRemoveLine = 904,
+    SupplyOrderSetReceivingContainer = 905,
+    SupplyOrderPlace = 906,
+    SupplyOrderReceive = 907,
+    SupplyOrderCancel = 908,
+    SupplyOrderClose = 909,
+}
+
+/// <summary>
+/// Mirrors the server's AuditSourceType enum.
+/// </summary>
+public enum AuditSourceType
+{
+    Http = 1,
+    Integration = 2,
+    System = 3,
+}
+
+/// <summary>
+/// Mirrors the server's ArticleEventType enum.
+/// </summary>
+public enum ArticleEventType
+{
+    Created = 1,
+    Edited = 2,
+    Activated = 3,
+    Deactivated = 4,
+    PartitionsChanged = 5,
+}
+
+/// <summary>
+/// Mirrors the server's UserEventType enum.
+/// </summary>
+public enum UserEventType
+{
+    Created = 1,
+    Edited = 2,
+    Activated = 3,
+    Deactivated = 4,
+    PermissionsChanged = 5,
+    UserGroupsChanged = 6,
+    PartitionsChanged = 7,
+    PasswordReset = 8,
+    PasswordExpirationChanged = 9,
+}
+
+/// <summary>
+/// Mirrors the server's UserGroupEventType enum.
+/// </summary>
+public enum UserGroupEventType
+{
+    Created = 1,
+    Edited = 2,
+    Activated = 3,
+    Deactivated = 4,
+    PermissionsChanged = 5,
+    PartitionsChanged = 6,
+    ParentChanged = 7,
+}
+
+/// <summary>
+/// Mirrors the server's ServiceAccountEventType enum.
+/// </summary>
+public enum ServiceAccountEventType
+{
+    Created = 1,
+    Edited = 2,
+    Activated = 3,
+    Deactivated = 4,
+    PermissionsChanged = 5,
+    PartitionsChanged = 6,
+    SecretRotated = 7,
+}
+
+/// <summary>
+/// Mirrors the server's PartitionEventType enum.
+/// </summary>
+public enum PartitionEventType
+{
+    Created = 1,
+    Edited = 2,
+    ParentChanged = 3,
 }
 
 /// <summary>
@@ -57,7 +175,7 @@ public enum EntityType
     UserGroup = 3,
     Partition = 4,
     AuditLog = 5,
-    ItemEvent = 6,
+    ArticleItemEvent = 6,
 }
 
 /// <summary>
@@ -83,7 +201,7 @@ public enum ActionType
     DeletePartition = 16,
     EditPartition = 17,
     ReadAuditLogs = 18,
-    ReadItemEvents = 19,
+    ReadArticleItemEvents = 19,
     CreateServiceAccount = 20,
     DeleteServiceAccount = 21,
     EditServiceAccount = 22,
@@ -110,6 +228,56 @@ public enum ActionType
     RotateServiceAccountSecret = 43,
     ChangeArticlePartitions = 44,
     ChangeItemPartitions = 45,
+    ActivateArticle = 46,
+    ReadArticleEvents = 47,
+    ReadArticle = 48,
+    ReadItem = 49,
+    ReadUser = 50,
+    ReadUserGroup = 51,
+    ReadPartition = 52,
+    ReadUserEvents = 53,
+    ReadUserGroupEvents = 54,
+    ReadServiceAccountEvents = 55,
+    ReadPartitionEvents = 56,
+    ReadSettings = 57,
+    EditSettings = 58,
+    ReadItemEvents = 59,
+    MarkItemLost = 60,
+}
+
+/// <summary>
+/// Mirrors the server's ArticleItemEventType enum.
+/// </summary>
+public enum ArticleItemEventType
+{
+    Moved = 1,
+    Added = 2,
+    Removed = 3,
+    OpeningBalance = 4,
+    Lost = 5,
+    Found = 6,
+}
+
+/// <summary>
+/// Mirrors the server's ItemStatus enum.
+/// </summary>
+public enum ItemStatus
+{
+    Active = 1,
+    Lost = 2,
+}
+
+/// <summary>
+/// Mirrors the server's EventType enum, the scopes of an event retention.
+/// </summary>
+public enum EventType
+{
+    Item = 0,
+    Article = 1,
+    User = 2,
+    UserGroup = 3,
+    ServiceAccount = 4,
+    Partition = 5,
 }
 
 /// <summary>
@@ -117,9 +285,35 @@ public enum ActionType
 /// </summary>
 public enum ItemEventType
 {
-    Moviment = 1,
-    Creation = 2,
-    Deletion = 3,
+    CapacityChanged = 1,
+    PartitionsChanged = 2,
+    Created = 3,
+    Moved = 4,
+    Lost = 5,
+    Found = 6,
+    Expired = 7,
+}
+
+/// <summary>
+/// Mirrors the server's CapacityBand enum.
+/// </summary>
+public enum CapacityBand
+{
+    None = 0,
+    Half = 1,
+    High = 2,
+    Critical = 3,
+    Reached = 4,
+    Exceeded = 5,
+}
+
+/// <summary>
+/// Mirrors the server's SettingKey enum.
+/// </summary>
+public enum SettingKey
+{
+    EventRetention = 1,
+    AuditLogRetention = 2,
 }
 
 /// <summary>

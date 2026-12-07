@@ -5,6 +5,7 @@ using Fargo.Application.Dtos.ServiceAccounts;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 
 namespace Fargo.Application.Commands.ServiceAccounts;
@@ -17,7 +18,9 @@ public sealed record ServiceAccountUpdateCommand(
 public sealed class ServiceAccountUpdateCommandHandler(
     ActorResolver actorService,
     IServiceAccountRepository serviceAccountRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IServiceAccountEventRepository serviceAccountEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<ServiceAccountUpdateCommand>
 {
     public async Task HandleAsync(ServiceAccountUpdateCommand command, CancellationToken cancellationToken = default)
@@ -35,6 +38,9 @@ public sealed class ServiceAccountUpdateCommandHandler(
         if (command.Update.Description is { } description)
         {
             account.Actor.Description = new Description(description);
+
+            serviceAccountEventRepository.Add(
+                ServiceAccountEvent.NewEditedEvent(account.Actor, ["description"], timeProvider.GetUtcNow(), actor.Guid));
         }
     }
 }

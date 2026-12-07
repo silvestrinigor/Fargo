@@ -33,6 +33,37 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </summary>
     public bool IsFixed { get; private set; } = false;
 
+    /// <summary>
+    /// A lost item is in no container and cannot be moved until it is found, see <see cref="MarkLost"/>.
+    /// </summary>
+    public ItemStatus Status { get; private set; } = ItemStatus.Active;
+
+    /// <summary>
+    /// The container the item was in when it was lost, so finding it can put it back. <see langword="null"/> when the
+    /// item is not lost or was loose. Not a foreign key: the container can be deleted while the item is lost.
+    /// </summary>
+    public Guid? LostFromContainerGuid { get; private set; }
+
+    /// <summary>
+    /// When the unit was produced, given when it was created. <see langword="null"/> when it is not known. It is not the
+    /// time the item was created in the system, and it cannot be changed afterwards.
+    /// </summary>
+    public DateTimeOffset? ProducedAt { get; private init; }
+
+    /// <summary>
+    /// When the item expires: <see cref="ProducedAt"/> plus the shelf life of its article. <see langword="null"/> when
+    /// either is unknown, which means the item does not expire.
+    /// </summary>
+    /// <remarks>
+    /// Stored, so it can be filtered and sorted. It follows the shelf life of the article, which the database keeps
+    /// up to date when the shelf life changes.
+    /// </remarks>
+    public DateTimeOffset? ExpiresAt { get; private set; }
+
+    /// <summary>
+    /// When the expiry of the item was recorded, so it is reported once. <see langword="null"/> until then.
+    /// </summary>
+    public DateTimeOffset? ExpiredNotifiedAt { get; private set; }
     public IReadOnlyCollection<ItemPartition> Partitions => partitions;
 
     public IReadOnlyCollection<Guid> PartitionGuids => [.. partitions.Select(p => p.PartitionGuid)];
@@ -47,11 +78,13 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         EntityType = EntityType.Item;
     }
 
-    private Item(Article article)
+    private Item(Article article, DateTimeOffset? producedAt)
     {
         ArgumentNullException.ThrowIfNull(article);
 
         EntityType = EntityType.Item;
+
+        article.ThrowIfInactive("to create an item");
 
         if (article.TrackingMode != ArticleTrackingMode.Entity)
         {
@@ -63,14 +96,32 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         Article = article;
         ArticleGuid = article.Guid;
 
+        ProducedAt = producedAt;
+        ExpiresAt = ExpirationOf(producedAt, article.ShelfLife);
+
         partitions.Add(new ItemPartition(this, FargoCoreWellKnowGuids.GlobalPartitionGuid));
     }
 
+    /// <param name="producedAt">When the unit was produced, if it is known. Without it the item does not expire.</param>
     /// <exception cref="FargoCoreException">
     /// The article is not entity-tracked.
     /// </exception>
-    public static Item CreateItem(Article article)
-        => new(article);
+    public static Item CreateItem(Article article, DateTimeOffset? producedAt = null)
+        => new(article, producedAt);
+
+    /// <summary>
+    /// The expiry of a unit produced at <paramref name="producedAt"/> from an article with the given shelf life.
+    /// </summary>
+    public static DateTimeOffset? ExpirationOf(DateTimeOffset? producedAt, TimeSpan? shelfLife)
+        => producedAt is { } produced && shelfLife is { } life ? produced + life : null;
+
+    /// <summary>
+    /// Records that the expiry of the item was reported. Idempotent: the first instant is kept.
+    /// </summary>
+    public void MarkExpiredNotified(DateTimeOffset at)
+    {
+        ExpiredNotifiedAt ??= at;
+    }
 
     /// <summary>
     /// Places the item inside a container item and records a movement.
@@ -81,7 +132,7 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// indirect circular references, are done by <see cref="ItemService"/>.
     /// </remarks>
     /// <exception cref="FargoCoreException">
-    /// The parent is the item itself or not a container, or the item is fixed.
+    /// The parent is the item itself or not a container, the parent is lost, the item is lost, or the item is fixed.
     /// </exception>
     public void PlaceInsideContainer(Item parentItemContainer)
     {
@@ -96,6 +147,20 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         {
             throw new FargoCoreException(
                 $"Item '{parentItemContainer.Guid}' is not a container item.", FargoErrorType.InvalidOperation);
+        }
+
+        if (parentItemContainer.Status == ItemStatus.Lost)
+        {
+            throw new FargoCoreException(
+                $"Container '{parentItemContainer.Guid}' is lost, so nothing can be placed inside it.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        if (Status == ItemStatus.Lost)
+        {
+            throw new FargoCoreException(
+                $"The lost item {Guid} cannot be moved to container {parentItemContainer.Guid}. Mark it found first.",
+                FargoErrorType.InvalidOperation);
         }
 
         if (IsFixed)
@@ -128,6 +193,63 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         ParentItemContainer = null;
 
         ParentItemContainerGuid = null;
+    }
+
+    /// <summary>
+    /// Takes the item out of its container and marks it lost, remembering the container so finding it can put it back.
+    /// What is inside a lost container stays inside it, so nothing else changes.
+    /// </summary>
+    /// <remarks>
+    /// Idempotent. Call <see cref="ArticleItemEvent"/> factories for the record of the loss with the parent the item had.
+    /// </remarks>
+    /// <exception cref="FargoCoreException">The item is fixed, which cannot be removed from its container.</exception>
+    public void MarkLost()
+    {
+        if (Status == ItemStatus.Lost)
+        {
+            return;
+        }
+
+        if (IsFixed)
+        {
+            throw new FargoCoreException(
+                $"The fixed item {Guid} cannot be marked lost. Unfix it first.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        LostFromContainerGuid = ParentItemContainerGuid;
+
+        ParentItemContainer = null;
+
+        ParentItemContainerGuid = null;
+
+        Status = ItemStatus.Lost;
+    }
+
+    /// <summary>
+    /// Marks the item found, and places it inside <paramref name="destination"/> when one is given. Without one the
+    /// item is loose.
+    /// </summary>
+    /// <remarks>
+    /// Idempotent: an item that is not lost is left as it is. As for any placement, checks that read other items, such
+    /// as cycles and the allow-list, are done by <see cref="ItemService"/>.
+    /// </remarks>
+    /// <exception cref="FargoCoreException">The destination cannot hold the item, see <see cref="PlaceInsideContainer"/>.</exception>
+    public void MarkFound(Item? destination)
+    {
+        if (Status != ItemStatus.Lost)
+        {
+            return;
+        }
+
+        Status = ItemStatus.Active;
+
+        LostFromContainerGuid = null;
+
+        if (destination is not null)
+        {
+            PlaceInsideContainer(destination);
+        }
     }
 
     /// <remarks>

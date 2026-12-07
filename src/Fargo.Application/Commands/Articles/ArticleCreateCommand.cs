@@ -6,6 +6,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using UnitsNet;
 
@@ -19,8 +20,10 @@ public sealed class ArticleCreateCommandHandler(
     ArticleService articleService, ActorResolver actorService,
     IArticleRepository articleRepository,
     IPartitionRepository partitionRepository,
-    ICurrentActor currentActor
-    ) : ICommandHandler<ArticleCreateCommand, Guid>
+    ICurrentActor currentActor,
+    IArticleEventRepository articleEventRepository,
+    TimeProvider timeProvider
+) : ICommandHandler<ArticleCreateCommand, Guid>
 {
     public async Task<Guid> HandleAsync(ArticleCreateCommand command, CancellationToken cancellationToken = default)
     {
@@ -132,7 +135,8 @@ public sealed class ArticleCreateCommandHandler(
                     article = Article.NewArticleContainer(
                         command.Create.Name,
                         command.Create.Container?.MaxMass,
-                        allowedArticles);
+                        allowedArticles,
+                        command.Create.Container?.MaxVolume);
 
                     break;
                 }
@@ -144,6 +148,8 @@ public sealed class ArticleCreateCommandHandler(
         article.Description = command.Create.Description ?? Description.Empty;
 
         article.ShelfLife = command.Create.ShelfLife;
+
+        article.SetUnitValueScore(command.Create.UnitValueScore);
 
         article.Color = command.Create.Color ?? null;
 
@@ -157,11 +163,11 @@ public sealed class ArticleCreateCommandHandler(
             command.Create.Dimension?.LengthZ ?? null
         );
 
-        if (command.Create.Barcode?.Ean13 is { } ean13)
+        if (command.Create.ExternalId is { } externalId)
         {
-            await articleService.ValidateEan13IsAvailableAsync(ean13, cancellationToken);
+            await articleService.ValidateExternalIdIsAvailableAsync(externalId, cancellationToken);
 
-            article.Barcode.Ean13 = ean13;
+            article.ExternalId = externalId;
         }
 
         if (command.Create.PartitionsToAdd is { Count: > 0 } partitionsToAdd)
@@ -179,6 +185,8 @@ public sealed class ArticleCreateCommandHandler(
         }
 
         articleRepository.Add(article);
+
+        articleEventRepository.Add(ArticleEvent.NewCreatedEvent(article, timeProvider.GetUtcNow(), actor.Guid));
 
         return article.Guid;
     }

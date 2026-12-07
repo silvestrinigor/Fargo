@@ -4,6 +4,7 @@ using Fargo.Application.Commands.Initialization;
 using Fargo.Application.Commands.Items;
 using Fargo.Application.Commands.Partitions;
 using Fargo.Application.Commands.ServiceAccounts;
+using Fargo.Application.Commands.Settings;
 using Fargo.Application.Commands.SupplyOrders;
 using Fargo.Application.Commands.UserGroups;
 using Fargo.Application.Commands.Users;
@@ -13,83 +14,86 @@ namespace Fargo.Application.Auditing;
 
 /// <remarks>
 /// The mapping is explicit and total: an unmapped command throws, so a new command cannot be
-/// audited with a silently defaulted classification.
+/// audited with a silently defaulted classification. Each command has its own <see cref="AuditLogType"/>.
 /// </remarks>
 public static class AuditLogTypeResolver
 {
     private static readonly Dictionary<Type, AuditLogType> map = new()
     {
         // Articles
-        [typeof(ArticleCreateCommand)] = AuditLogType.EntityCreated,
-        [typeof(ArticleUpdateCommand)] = AuditLogType.EntityUpdated,
-        [typeof(ArticleSetPartitionsCommand)] = AuditLogType.EntityUpdated,
-        [typeof(ArticleDeleteCommand)] = AuditLogType.EntityDeleted,
+        [typeof(ArticleCreateCommand)] = AuditLogType.ArticleCreate,
+        [typeof(ArticleUpdateCommand)] = AuditLogType.ArticleUpdate,
+        [typeof(ArticleSetActiveCommand)] = AuditLogType.ArticleSetActive,
+        [typeof(ArticleSetPartitionsCommand)] = AuditLogType.ArticleSetPartitions,
+        [typeof(ArticleDeleteCommand)] = AuditLogType.ArticleDelete,
 
         // Items
-        [typeof(ItemCreateCommand)] = AuditLogType.EntityCreated,
-        [typeof(ItemSetPartitionsCommand)] = AuditLogType.EntityUpdated,
-        [typeof(ItemSetLocationCommand)] = AuditLogType.EntityUpdated,
-        [typeof(ItemRemoveFromContainerCommand)] = AuditLogType.EntityUpdated,
-        [typeof(ItemDeleteCommand)] = AuditLogType.EntityDeleted,
-        [typeof(ItemEventCreateCommand)] = AuditLogType.ItemEventRecorded,
+        [typeof(ItemCreateCommand)] = AuditLogType.ItemCreate,
+        [typeof(ItemSetPartitionsCommand)] = AuditLogType.ItemSetPartitions,
+        [typeof(ItemSetLocationCommand)] = AuditLogType.ItemSetLocation,
+        [typeof(ItemRemoveFromContainerCommand)] = AuditLogType.ItemRemoveFromContainer,
+        [typeof(ItemDeleteCommand)] = AuditLogType.ItemDelete,
+        [typeof(ArticleItemEventCreateCommand)] = AuditLogType.ArticleItemEventCreate,
+        [typeof(ItemSetLostCommand)] = AuditLogType.ItemSetLost,
 
         // Partitions
-        [typeof(PartitionCreateCommand)] = AuditLogType.EntityCreated,
-        [typeof(PartitionUpdateCommand)] = AuditLogType.EntityUpdated,
-        [typeof(PartitionSetParentCommand)] = AuditLogType.EntityUpdated,
-        [typeof(PartitionDeleteCommand)] = AuditLogType.EntityDeleted,
+        [typeof(PartitionCreateCommand)] = AuditLogType.PartitionCreate,
+        [typeof(PartitionUpdateCommand)] = AuditLogType.PartitionUpdate,
+        [typeof(PartitionSetParentCommand)] = AuditLogType.PartitionSetParent,
+        [typeof(PartitionDeleteCommand)] = AuditLogType.PartitionDelete,
 
         // Users
-        [typeof(UserCreateCommand)] = AuditLogType.EntityCreated,
-        [typeof(UserUpdateCommand)] = AuditLogType.EntityUpdated,
-        [typeof(UserSetActiveCommand)] = AuditLogType.EntityUpdated,
-        [typeof(UserSetPermissionsCommand)] = AuditLogType.PermissionsChanged,
-        [typeof(UserSetUserGroupsCommand)] = AuditLogType.EntityUpdated,
-        [typeof(UserSetPartitionsCommand)] = AuditLogType.EntityUpdated,
-        [typeof(UserResetPasswordCommand)] = AuditLogType.PasswordChanged,
-        [typeof(UserSetPasswordExpirationCommand)] = AuditLogType.EntityUpdated,
-        [typeof(UserRemovePasswordExpirationCommand)] = AuditLogType.EntityUpdated,
-        [typeof(UserDeleteCommand)] = AuditLogType.EntityDeleted,
+        [typeof(UserCreateCommand)] = AuditLogType.UserCreate,
+        [typeof(UserUpdateCommand)] = AuditLogType.UserUpdate,
+        [typeof(UserSetActiveCommand)] = AuditLogType.UserSetActive,
+        [typeof(UserSetPermissionsCommand)] = AuditLogType.UserSetPermissions,
+        [typeof(UserSetUserGroupsCommand)] = AuditLogType.UserSetUserGroups,
+        [typeof(UserSetPartitionsCommand)] = AuditLogType.UserSetPartitions,
+        [typeof(UserResetPasswordCommand)] = AuditLogType.UserResetPassword,
+        [typeof(UserSetPasswordExpirationCommand)] = AuditLogType.UserSetPasswordExpiration,
+        [typeof(UserRemovePasswordExpirationCommand)] = AuditLogType.UserRemovePasswordExpiration,
+        [typeof(UserDeleteCommand)] = AuditLogType.UserDelete,
 
         // User groups
-        [typeof(UserGroupCreateCommand)] = AuditLogType.EntityCreated,
-        [typeof(UserGroupUpdateCommand)] = AuditLogType.EntityUpdated,
-        [typeof(UserGroupSetActiveCommand)] = AuditLogType.EntityUpdated,
-        [typeof(UserGroupSetPermissionsCommand)] = AuditLogType.PermissionsChanged,
-        [typeof(UserGroupSetPartitionsCommand)] = AuditLogType.EntityUpdated,
-        [typeof(UserGroupSetParentCommand)] = AuditLogType.EntityUpdated,
-        [typeof(UserGroupRemoveParentCommand)] = AuditLogType.EntityUpdated,
-        [typeof(UserGroupDeleteCommand)] = AuditLogType.EntityDeleted,
+        [typeof(UserGroupCreateCommand)] = AuditLogType.UserGroupCreate,
+        [typeof(UserGroupUpdateCommand)] = AuditLogType.UserGroupUpdate,
+        [typeof(UserGroupSetActiveCommand)] = AuditLogType.UserGroupSetActive,
+        [typeof(UserGroupSetPermissionsCommand)] = AuditLogType.UserGroupSetPermissions,
+        [typeof(UserGroupSetPartitionsCommand)] = AuditLogType.UserGroupSetPartitions,
+        [typeof(UserGroupSetParentCommand)] = AuditLogType.UserGroupSetParent,
+        [typeof(UserGroupRemoveParentCommand)] = AuditLogType.UserGroupRemoveParent,
+        [typeof(UserGroupDeleteCommand)] = AuditLogType.UserGroupDelete,
 
         // Service accounts
-        [typeof(ServiceAccountCreateCommand)] = AuditLogType.EntityCreated,
-        [typeof(ServiceAccountUpdateCommand)] = AuditLogType.EntityUpdated,
-        [typeof(ServiceAccountSetActiveCommand)] = AuditLogType.EntityUpdated,
-        [typeof(ServiceAccountSetPermissionsCommand)] = AuditLogType.PermissionsChanged,
-        [typeof(ServiceAccountSetPartitionsCommand)] = AuditLogType.EntityUpdated,
-        [typeof(ServiceAccountDeleteCommand)] = AuditLogType.EntityDeleted,
-        [typeof(ServiceAccountRotateSecretCommand)] = AuditLogType.ServiceAccountSecretRotated,
+        [typeof(ServiceAccountCreateCommand)] = AuditLogType.ServiceAccountCreate,
+        [typeof(ServiceAccountUpdateCommand)] = AuditLogType.ServiceAccountUpdate,
+        [typeof(ServiceAccountSetActiveCommand)] = AuditLogType.ServiceAccountSetActive,
+        [typeof(ServiceAccountSetPermissionsCommand)] = AuditLogType.ServiceAccountSetPermissions,
+        [typeof(ServiceAccountSetPartitionsCommand)] = AuditLogType.ServiceAccountSetPartitions,
+        [typeof(ServiceAccountDeleteCommand)] = AuditLogType.ServiceAccountDelete,
+        [typeof(ServiceAccountRotateSecretCommand)] = AuditLogType.ServiceAccountRotateSecret,
 
         // Identity
-        [typeof(IdentityLoginCommand)] = AuditLogType.Authenticated,
-        [typeof(IdentityLogoutCommand)] = AuditLogType.LoggedOut,
-        [typeof(IdentityRefreshCommand)] = AuditLogType.TokenRefreshed,
-        [typeof(IdentityPasswordChangeCommand)] = AuditLogType.PasswordChanged,
-        [typeof(ServiceTokenCommand)] = AuditLogType.ServiceTokenIssued,
+        [typeof(IdentityLoginCommand)] = AuditLogType.IdentityLogin,
+        [typeof(IdentityLogoutCommand)] = AuditLogType.IdentityLogout,
+        [typeof(IdentityRefreshCommand)] = AuditLogType.IdentityRefresh,
+        [typeof(IdentityPasswordChangeCommand)] = AuditLogType.IdentityPasswordChange,
+        [typeof(ServiceTokenCommand)] = AuditLogType.ServiceToken,
 
         // System
-        [typeof(InitializeSystemCommand)] = AuditLogType.SystemInitialized,
+        [typeof(InitializeSystemCommand)] = AuditLogType.InitializeSystem,
+        [typeof(SettingSetCommand)] = AuditLogType.SettingSet,
 
         // Supply orders
-        [typeof(SupplyOrderCreateCommand)] = AuditLogType.EntityCreated,
-        [typeof(SupplyOrderAddLineCommand)] = AuditLogType.EntityUpdated,
-        [typeof(SupplyOrderChangeLineQuantityCommand)] = AuditLogType.EntityUpdated,
-        [typeof(SupplyOrderRemoveLineCommand)] = AuditLogType.EntityUpdated,
-        [typeof(SupplyOrderSetReceivingContainerCommand)] = AuditLogType.EntityUpdated,
-        [typeof(SupplyOrderPlaceCommand)] = AuditLogType.SupplyOrderPlaced,
-        [typeof(SupplyOrderReceiveCommand)] = AuditLogType.SupplyOrderReceived,
-        [typeof(SupplyOrderCancelCommand)] = AuditLogType.SupplyOrderCancelled,
-        [typeof(SupplyOrderCloseCommand)] = AuditLogType.SupplyOrderClosed,
+        [typeof(SupplyOrderCreateCommand)] = AuditLogType.SupplyOrderCreate,
+        [typeof(SupplyOrderAddLineCommand)] = AuditLogType.SupplyOrderAddLine,
+        [typeof(SupplyOrderChangeLineQuantityCommand)] = AuditLogType.SupplyOrderChangeLineQuantity,
+        [typeof(SupplyOrderRemoveLineCommand)] = AuditLogType.SupplyOrderRemoveLine,
+        [typeof(SupplyOrderSetReceivingContainerCommand)] = AuditLogType.SupplyOrderSetReceivingContainer,
+        [typeof(SupplyOrderPlaceCommand)] = AuditLogType.SupplyOrderPlace,
+        [typeof(SupplyOrderReceiveCommand)] = AuditLogType.SupplyOrderReceive,
+        [typeof(SupplyOrderCancelCommand)] = AuditLogType.SupplyOrderCancel,
+        [typeof(SupplyOrderCloseCommand)] = AuditLogType.SupplyOrderClose,
     };
 
     /// <exception cref="NotSupportedException">

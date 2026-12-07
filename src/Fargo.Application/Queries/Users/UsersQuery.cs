@@ -28,6 +28,8 @@ public sealed class UsersQueryHandler(
 
         ActorNotFoundFargoApplicationException.ThrowIfNull(actor, currentActor.Guid, currentActor.ActorType);
 
+        actor.ThrowIfPermissionDenied(ActionType.ReadUser);
+
         var partitionGuids =
             PartitionQueryFilter.ForPartitionedEntities(
                 actor.PartitionAccessGuids,

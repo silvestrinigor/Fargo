@@ -1,13 +1,14 @@
+using Fargo.Core.Units;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using UnitsNet;
-using UnitsNet.Units;
 
 namespace Fargo.Api.JsonConverters;
 
 /// <summary>
-/// Reads any UnitsNet mass unit abbreviation; writes value and unit exactly as stored, with no unit
-/// conversion.
+/// A Mass is <c>{ "value": 2.5, "unit": "kg" }</c>. The unit is an abbreviation from
+/// <see cref="MeasurementUnits.Mass"/>, accepted in any case and always written in its canonical spelling; numbers,
+/// other abbreviations and other UnitsNet units are rejected. The value is kept as given, with no conversion.
 /// </summary>
 public sealed class MassJsonConverter : JsonConverter<Mass>
 {
@@ -18,8 +19,8 @@ public sealed class MassJsonConverter : JsonConverter<Mass>
             throw new JsonException("Mass must be an object with 'value' (number) and 'unit' (string) fields.");
         }
 
-        double value = 0;
-        MassUnit unit = MassUnit.Gram;
+        double? value = null;
+        MassUnitDefinition? unit = null;
 
         while (reader.Read())
         {
@@ -30,40 +31,53 @@ public sealed class MassJsonConverter : JsonConverter<Mass>
 
             if (reader.TokenType != JsonTokenType.PropertyName)
             {
-                throw new JsonException("Expected property name inside mass object.");
+                throw new JsonException("Expected a property name inside the mass object.");
             }
 
-            string propName = reader.GetString()!;
+            var propertyName = reader.GetString()!;
             reader.Read();
 
-            switch (propName.ToLowerInvariant())
+            switch (propertyName.ToLowerInvariant())
             {
                 case "value":
+                    if (reader.TokenType != JsonTokenType.Number)
+                    {
+                        throw new JsonException("Mass 'value' must be a number.");
+                    }
+
                     value = reader.GetDouble();
                     break;
+
                 case "unit":
-                    string unitStr = reader.GetString()
-                        ?? throw new JsonException("Mass 'unit' must be a string.");
-                    try
+                    if (reader.TokenType != JsonTokenType.String
+                        || !MeasurementUnits.TryParseMass(reader.GetString(), out var parsed))
                     {
-                        unit = UnitParser.Default.Parse<MassUnit>(unitStr);
+                        throw new JsonException(
+                            $"Mass 'unit' must be one of: {MeasurementUnits.MassAbbreviations}.");
                     }
-                    catch (Exception ex)
-                    {
-                        throw new JsonException($"Unknown mass unit '{unitStr}'.", ex);
-                    }
+
+                    unit = parsed;
+                    break;
+
+                default:
+                    reader.Skip();
                     break;
             }
         }
 
-        return Mass.From(value, unit);
+        if (value is null || unit is null)
+        {
+            throw new JsonException("Mass needs both 'value' and 'unit'.");
+        }
+
+        return Mass.From(value.Value, unit.UnitsNetUnit);
     }
 
     public override void Write(Utf8JsonWriter writer, Mass value, JsonSerializerOptions options)
     {
         writer.WriteStartObject();
         writer.WriteNumber("value", value.Value);
-        writer.WriteString("unit", Mass.GetAbbreviation(value.Unit));
+        writer.WriteString("unit", MeasurementUnits.Of(value.Unit).Abbreviation);
         writer.WriteEndObject();
     }
 }

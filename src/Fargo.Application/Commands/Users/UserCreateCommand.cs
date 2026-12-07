@@ -6,6 +6,7 @@ using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 using Fargo.Core.Identity.Credentials;
 
 namespace Fargo.Application.Commands.Users;
@@ -22,7 +23,8 @@ public sealed class UserCreateCommandHandler(
     IUserGroupRepository userGroupRepository,
     ICurrentActor currentActor,
     IPasswordHasher passwordHasher,
-    TimeProvider timeProvider
+    TimeProvider timeProvider,
+    IUserEventRepository userEventRepository
 ) : ICommandHandler<UserCreateCommand, Guid>
 {
     public async Task<Guid> HandleAsync(
@@ -137,6 +139,8 @@ public sealed class UserCreateCommandHandler(
         }
 
         userRepository.Add(user);
+
+        userEventRepository.Add(UserEvent.NewCreatedEvent(userActor, timeProvider.GetUtcNow(), actor.Guid));
 
         return user.ActorGuid;
     }

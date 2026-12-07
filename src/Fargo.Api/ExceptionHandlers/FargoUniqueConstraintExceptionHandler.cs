@@ -1,3 +1,4 @@
+using Fargo.Api.Hosting;
 using Fargo.Application.Idempotency;
 using Fargo.Core.Common;
 using Microsoft.AspNetCore.Diagnostics;
@@ -34,7 +35,7 @@ public sealed class FargoUniqueConstraintExceptionHandler(
 
         if (isIdempotencyRace)
         {
-            httpContext.Response.Headers.RetryAfter = "1";
+            httpContext.Response.SetRetryAfter(TimeSpan.FromSeconds(1));
         }
 
         var problem = new ProblemDetails

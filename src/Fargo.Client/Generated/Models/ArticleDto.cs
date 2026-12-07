@@ -16,21 +16,13 @@ namespace Fargo.Client.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The articleType property</summary>
         public int? ArticleType { get; set; }
-        /// <summary>The barcodes property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Fargo.Client.Models.ArticleBarcodeDto? Barcodes { get; set; }
-#nullable restore
-#else
-        public global::Fargo.Client.Models.ArticleBarcodeDto Barcodes { get; set; }
-#endif
         /// <summary>The color property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.Color? Color { get; set; }
+        public string? Color { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.Color Color { get; set; }
+        public string Color { get; set; }
 #endif
         /// <summary>The container property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -56,8 +48,18 @@ namespace Fargo.Client.Models
 #else
         public global::Fargo.Client.Models.ArticleDimensionDto Dimension { get; set; }
 #endif
+        /// <summary>The externalId property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? ExternalId { get; set; }
+#nullable restore
+#else
+        public string ExternalId { get; set; }
+#endif
         /// <summary>The guid property</summary>
         public Guid? Guid { get; set; }
+        /// <summary>The isActive property</summary>
+        public bool? IsActive { get; set; }
         /// <summary>`null` unless the article is a kit.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -108,6 +110,8 @@ namespace Fargo.Client.Models
 #endif
         /// <summary>How the stock of an Article is tracked; chosen per article and fixed for itslifetime.</summary>
         public int? TrackingMode { get; set; }
+        /// <summary>From 1 to 10, an abstract relative value of one unit. `null` when not valued.</summary>
+        public int? UnitValueScore { get; set; }
         /// <summary>The variation property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -142,12 +146,13 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "articleType", n => { ArticleType = n.GetIntValue(); } },
-                { "barcodes", n => { Barcodes = n.GetObjectValue<global::Fargo.Client.Models.ArticleBarcodeDto>(global::Fargo.Client.Models.ArticleBarcodeDto.CreateFromDiscriminatorValue); } },
-                { "color", n => { Color = n.GetObjectValue<global::Fargo.Client.Models.Color>(global::Fargo.Client.Models.Color.CreateFromDiscriminatorValue); } },
+                { "color", n => { Color = n.GetStringValue(); } },
                 { "container", n => { Container = n.GetObjectValue<global::Fargo.Client.Models.ArticleContainerDto>(global::Fargo.Client.Models.ArticleContainerDto.CreateFromDiscriminatorValue); } },
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "dimension", n => { Dimension = n.GetObjectValue<global::Fargo.Client.Models.ArticleDimensionDto>(global::Fargo.Client.Models.ArticleDimensionDto.CreateFromDiscriminatorValue); } },
+                { "externalId", n => { ExternalId = n.GetStringValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
+                { "isActive", n => { IsActive = n.GetBoolValue(); } },
                 { "kitComponents", n => { KitComponents = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.ArticleKitComponentDto>(global::Fargo.Client.Models.ArticleKitComponentDto.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "mass", n => { Mass = n.GetObjectValue<global::Fargo.Client.Models.Mass>(global::Fargo.Client.Models.Mass.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
@@ -155,6 +160,7 @@ namespace Fargo.Client.Models
                 { "partitions", n => { Partitions = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "shelfLife", n => { ShelfLife = n.GetStringValue(); } },
                 { "trackingMode", n => { TrackingMode = n.GetIntValue(); } },
+                { "unitValueScore", n => { UnitValueScore = n.GetIntValue(); } },
                 { "variation", n => { Variation = n.GetObjectValue<global::Fargo.Client.Models.ArticleVariationDto>(global::Fargo.Client.Models.ArticleVariationDto.CreateFromDiscriminatorValue); } },
             };
         }
@@ -166,12 +172,13 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("articleType", ArticleType);
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleBarcodeDto>("barcodes", Barcodes);
-            writer.WriteObjectValue<global::Fargo.Client.Models.Color>("color", Color);
+            writer.WriteStringValue("color", Color);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleContainerDto>("container", Container);
             writer.WriteStringValue("description", Description);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleDimensionDto>("dimension", Dimension);
+            writer.WriteStringValue("externalId", ExternalId);
             writer.WriteGuidValue("guid", Guid);
+            writer.WriteBoolValue("isActive", IsActive);
             writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.ArticleKitComponentDto>("kitComponents", KitComponents);
             writer.WriteObjectValue<global::Fargo.Client.Models.Mass>("mass", Mass);
             writer.WriteStringValue("name", Name);
@@ -179,6 +186,7 @@ namespace Fargo.Client.Models
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitions", Partitions);
             writer.WriteStringValue("shelfLife", ShelfLife);
             writer.WriteIntValue("trackingMode", TrackingMode);
+            writer.WriteIntValue("unitValueScore", UnitValueScore);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleVariationDto>("variation", Variation);
             writer.WriteAdditionalData(AdditionalData);
         }

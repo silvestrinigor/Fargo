@@ -26,7 +26,7 @@ internal static class ActionTypes
     public const int DeletePartition = 16;
     public const int EditPartition = 17;
     public const int ReadAuditLogs = 18;
-    public const int ReadItemEvents = 19;
+    public const int ReadArticleItemEvents = 19;
     public const int CreateServiceAccount = 20;
     public const int DeleteServiceAccount = 21;
     public const int EditServiceAccount = 22;
@@ -53,6 +53,21 @@ internal static class ActionTypes
     public const int RotateServiceAccountSecret = 43;
     public const int ChangeArticlePartitions = 44;
     public const int ChangeItemPartitions = 45;
+    public const int ActivateArticle = 46;
+    public const int ReadArticleEvents = 47;
+    public const int ReadArticle = 48;
+    public const int ReadItem = 49;
+    public const int ReadUser = 50;
+    public const int ReadUserGroup = 51;
+    public const int ReadPartition = 52;
+    public const int ReadUserEvents = 53;
+    public const int ReadUserGroupEvents = 54;
+    public const int ReadServiceAccountEvents = 55;
+    public const int ReadPartitionEvents = 56;
+    public const int ReadSettings = 57;
+    public const int EditSettings = 58;
+    public const int ReadItemEvents = 59;
+    public const int MarkItemLost = 60;
 
     public static string Name(int code) => code switch
     {
@@ -74,7 +89,7 @@ internal static class ActionTypes
         DeletePartition => "DeletePartition",
         EditPartition => "EditPartition",
         ReadAuditLogs => "ReadAuditLogs",
-        ReadItemEvents => "ReadItemEvents",
+        ReadArticleItemEvents => "ReadArticleItemEvents",
         CreateServiceAccount => "CreateServiceAccount",
         DeleteServiceAccount => "DeleteServiceAccount",
         EditServiceAccount => "EditServiceAccount",
@@ -101,6 +116,21 @@ internal static class ActionTypes
         RotateServiceAccountSecret => "RotateServiceAccountSecret",
         ChangeArticlePartitions => "ChangeArticlePartitions",
         ChangeItemPartitions => "ChangeItemPartitions",
+        ActivateArticle => "ActivateArticle",
+        ReadArticleEvents => "ReadArticleEvents",
+        ReadArticle => "ReadArticle",
+        ReadItem => "ReadItem",
+        ReadUser => "ReadUser",
+        ReadUserGroup => "ReadUserGroup",
+        ReadPartition => "ReadPartition",
+        ReadUserEvents => "ReadUserEvents",
+        ReadUserGroupEvents => "ReadUserGroupEvents",
+        ReadServiceAccountEvents => "ReadServiceAccountEvents",
+        ReadPartitionEvents => "ReadPartitionEvents",
+        ReadSettings => "ReadSettings",
+        EditSettings => "EditSettings",
+        ReadItemEvents => "ReadItemEvents",
+        MarkItemLost => "MarkItemLost",
         _ => $"Action({code})",
     };
 }

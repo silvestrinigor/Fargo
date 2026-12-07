@@ -5,7 +5,7 @@ using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Queries.Articles;
-using Fargo.Core.Barcodes;
+using Fargo.Core.Informations;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Fargo.Api.Endpoints;
@@ -18,7 +18,7 @@ public static class ArticleEndpointRouteBuilderExtension
 
         group.MapGetArticleByGuid();
 
-        group.MapGetArticleByBarcode();
+        group.MapGetArticleByExternalId();
 
         group.MapGetArticleInventoryByGuid();
 
@@ -27,6 +27,8 @@ public static class ArticleEndpointRouteBuilderExtension
         group.MapCreateArticle();
 
         group.MapUpdateArticle();
+
+        group.MapSetArticleActive();
 
         group.MapSetArticlePartitions();
 
@@ -53,7 +55,7 @@ public static class ArticleEndpointRouteBuilderExtension
             .WithSummary("Gets a single article by guid")
             .WithDescription("Retrieves a single article by its unique identifier.")
             .Produces<ArticleDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -72,26 +74,26 @@ public static class ArticleEndpointRouteBuilderExtension
 
     #endregion
 
-    #region Get By Barcode
+    #region Get By External Id
 
-    private static IEndpointRouteBuilder MapGetArticleByBarcode(this IEndpointRouteBuilder builder)
+    private static IEndpointRouteBuilder MapGetArticleByExternalId(this IEndpointRouteBuilder builder)
     {
-        builder.MapGet("/{articleBarcode:barcode}", GetArticleByBarcodeAsync)
-            .WithName("GetArticleByBarcode")
-            .WithSummary("Gets a single article by barcode")
-            .WithDescription("Retrieves a single article by barcode and barcode type using the {barcode}:{type} route value.")
+        builder.MapGet("/external-id/{articleExternalId}", GetArticleByExternalIdAsync)
+            .WithName("GetArticleByExternalId")
+            .WithSummary("Gets a single article by external id")
+            .WithDescription("Retrieves a single article by the identifier assigned to it by another system, such as a barcode.")
             .Produces<ArticleDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
 
-    private static async Task<Results<Ok<ArticleDto>, NotFound>> GetArticleByBarcodeAsync(
-        Barcode articleBarcode,
-        IQueryHandler<ArticleByBarcodeQuery, ArticleDto?> handler,
+    private static async Task<Results<Ok<ArticleDto>, NotFound>> GetArticleByExternalIdAsync(
+        ExternalId articleExternalId,
+        IQueryHandler<ArticleByExternalIdQuery, ArticleDto?> handler,
         CancellationToken cancellationToken)
     {
-        var query = new ArticleByBarcodeQuery(articleBarcode);
+        var query = new ArticleByExternalIdQuery(articleExternalId);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 
@@ -109,7 +111,7 @@ public static class ArticleEndpointRouteBuilderExtension
             .WithSummary("Gets a article inventory by guid")
             .WithDescription("Retrieves the inventory count for an article. When 'at' is supplied, the count is reconstructed from the item containment history as it was at that instant.")
             .Produces<ArticleInventoryDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -175,14 +177,15 @@ public static class ArticleEndpointRouteBuilderExtension
         builder.MapPost("/", CreateArticleAsync)
             .WithName("CreateArticle")
             .WithSummary("Creates a new article")
-            .WithDescription("Creates a new article with optional partitions, barcodes, and active state. Returns the generated identifier.")
-            .Produces<Guid>(StatusCodes.Status200OK);
+            .WithDescription("Creates a new article with optional partitions, external id, and active state. Returns the generated identifier.")
+            .Produces<Guid>(StatusCodes.Status201Created);
 
         return builder;
     }
 
-    private static async Task<Ok<Guid>> CreateArticleAsync(
+    private static async Task<Created<Guid>> CreateArticleAsync(
         ArticleCreateDto request,
+        HttpRequest httpRequest,
         ICommandHandler<ArticleCreateCommand, Guid> handler,
         CancellationToken cancellationToken)
     {
@@ -190,7 +193,7 @@ public static class ArticleEndpointRouteBuilderExtension
 
         var articleGuid = await handler.HandleAsync(command, cancellationToken);
 
-        return TypedResults.Ok(articleGuid);
+        return httpRequest.CreatedChild(articleGuid, articleGuid);
     }
 
     #endregion Create
@@ -223,6 +226,32 @@ public static class ArticleEndpointRouteBuilderExtension
 
     #endregion Update
 
+    #region Set active
+
+    private static IEndpointRouteBuilder MapSetArticleActive(this IEndpointRouteBuilder builder)
+    {
+        builder.MapPut("/{articleGuid:guid}/is-active", SetActive)
+            .WithName("SetArticleActive")
+            .WithSummary("Activates or deactivates an article")
+            .WithDescription("Sets whether the article is active. An inactive article cannot get new items or new stock events, and cannot be used as the source of a variation, pack or kit, nor added to a container's allowed articles or a supply order. Its existing items and stock stay and can still be moved and deleted. Requires the ActivateArticle permission, which is separate from the edit permission.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        return builder;
+    }
+
+    private static async Task<NoContent> SetActive(
+        Guid articleGuid,
+        ActiveStateDto request,
+        ICommandHandler<ArticleSetActiveCommand> handler,
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new ArticleSetActiveCommand(articleGuid, request.IsActive), cancellationToken);
+
+        return TypedResults.NoContent();
+    }
+
+    #endregion Set active
     #region Set partitions
 
     private static IEndpointRouteBuilder MapSetArticlePartitions(this IEndpointRouteBuilder builder)
@@ -232,7 +261,7 @@ public static class ArticleEndpointRouteBuilderExtension
             .WithSummary("Changes the partitions of an article")
             .WithDescription("Adds and removes the partitions the an article belongs to in one request. At least one partition is required and none may be in both lists. The caller needs access to every partition it touches. Requires the ChangeArticlePartitions permission.")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }

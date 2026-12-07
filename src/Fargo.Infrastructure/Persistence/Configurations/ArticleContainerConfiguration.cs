@@ -12,6 +12,12 @@ public class ArticleContainerConfiguration : IEntityTypeConfiguration<ArticleCon
 
         builder.HasKey(c => c.ArticleGuid);
 
+        builder.Ignore(c => c.MaxMass);
+        builder.Ignore(c => c.MaxVolume);
+
+        builder.HasMass("maxMass", "article_containers");
+        builder.HasVolume("maxVolume", "article_containers");
+
         builder
         .HasOne(c => c.Article)
         .WithOne(a => a.Container)

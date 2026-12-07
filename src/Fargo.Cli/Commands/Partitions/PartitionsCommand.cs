@@ -14,6 +14,7 @@ public sealed class PartitionsCommand : Command
         Add(new CreatePartitionCommand(client));
         Add(new UpdatePartitionCommand(client));
         Add(new SetPartitionParentCommand(client));
+        Add(new ListPartitionEventsCommand(client));
         Add(new DeletePartitionCommand(client));
     }
 }

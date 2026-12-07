@@ -14,6 +14,20 @@ public class ItemConfiguration : IEntityTypeConfiguration<Item>
 
         builder.HasIndex(x => x.ParentItemContainerGuid);
 
+        builder.Property(x => x.Status).HasDefaultValue(ItemStatus.Active);
+
+        // Not a foreign key: the container can be deleted while the item is lost, and finding it then leaves it loose.
+        builder.Property(x => x.LostFromContainerGuid);
+
+        builder.HasIndex(x => x.Status);
+
+        builder.Property(x => x.ProducedAt);
+        builder.Property(x => x.ExpiredNotifiedAt);
+
+        // Filtering and sorting by expiry, and finding the expired items that were not reported yet. An item without an
+        // expiry never matches either.
+        builder.HasIndex(x => x.ExpiresAt).HasFilter("expires_at IS NOT NULL");
+
         builder
         .HasOne(x => x.Article)
         .WithMany()

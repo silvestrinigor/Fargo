@@ -41,9 +41,10 @@ public sealed class GetAuditLogCommand : Command
                 .Title("Audit log")
                 .Field("GUID", auditLog.Guid)
                 .Field("Type", EnumFormatting.Format<AuditLogType>(auditLog.AuditLogType))
-                .Field("Command", auditLog.CommandName)
                 .Field("Actor", auditLog.ActorGuid)
-                .Field("Actor type", EnumFormatting.Format<ActorType>(auditLog.ActorType))
+                .Field("Source", EnumFormatting.Format<AuditSourceType>(auditLog.SourceType))
+                .Field("IP address", auditLog.IpAddress)
+                .Field("LLM request", auditLog.IsLlmRequest)
                 .Field("Occurred at", auditLog.OccurredAt?.ToString("u"))
                 .Write();
 

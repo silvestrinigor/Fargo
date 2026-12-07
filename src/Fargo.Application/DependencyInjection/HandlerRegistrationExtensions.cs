@@ -1,5 +1,6 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Actors;
+using Fargo.Application.Common.Requests;
 using Fargo.Application.Decorators;
 using Fargo.Application.Idempotency;
 using Fargo.Application.Persistence;
@@ -34,7 +35,9 @@ public static class HandlerRegistrationExtensions
                         new AuditCommandHandlerDecorator<TCommand>(
                             sp.GetRequiredService<THandler>(),
                             sp.GetService<ICurrentActor>(),
-                            sp.GetRequiredService<IAuditLogRepository>()),
+                            sp.GetRequiredService<IAuditLogRepository>(),
+                            sp.GetRequiredService<TimeProvider>(),
+                            sp.GetService<IRequestContext>()),
                         sp),
                     sp.GetRequiredService<IUnitOfWork>()),
                 sp.GetService<ICurrentActor>(),
@@ -55,7 +58,9 @@ public static class HandlerRegistrationExtensions
                         new AuditCommandHandlerDecorator<TCommand, TResponse>(
                             sp.GetRequiredService<THandler>(),
                             sp.GetService<ICurrentActor>(),
-                            sp.GetRequiredService<IAuditLogRepository>()),
+                            sp.GetRequiredService<IAuditLogRepository>(),
+                            sp.GetRequiredService<TimeProvider>(),
+                            sp.GetService<IRequestContext>()),
                         sp),
                     sp.GetRequiredService<IUnitOfWork>()),
                 sp.GetService<ICurrentActor>(),

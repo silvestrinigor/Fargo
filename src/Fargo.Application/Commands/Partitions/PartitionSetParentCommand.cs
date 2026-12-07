@@ -3,6 +3,7 @@ using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Partitions;
 
@@ -17,7 +18,9 @@ public sealed class PartitionSetParentCommandHandler(
     ActorResolver actorService,
     PartitionService partitionService,
     IPartitionRepository partitionRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IPartitionEventRepository partitionEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<PartitionSetParentCommand>
 {
     // The command is transactional, so the registration layer wraps this handler in the
@@ -55,5 +58,7 @@ public sealed class PartitionSetParentCommandHandler(
         await partitionService.ValidateParentPartitionHierarchyAssignmentAsync(parentPartition, partition, cancellationToken);
 
         partition.SetParentPartition(parentPartition);
+
+        partitionEventRepository.Add(PartitionEvent.NewParentChangedEvent(partition, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

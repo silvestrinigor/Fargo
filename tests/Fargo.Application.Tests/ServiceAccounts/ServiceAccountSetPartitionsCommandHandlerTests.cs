@@ -8,6 +8,7 @@ using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Informations;
 using NSubstitute;
@@ -16,6 +17,7 @@ namespace Fargo.Application.Tests.ServiceAccounts;
 
 public class ServiceAccountSetPartitionsCommandHandlerTests
 {
+    private readonly IServiceAccountEventRepository serviceAccountEventRepository = Substitute.For<IServiceAccountEventRepository>();
     private readonly IServiceAccountRepository serviceAccountRepository = Substitute.For<IServiceAccountRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
@@ -26,7 +28,9 @@ public class ServiceAccountSetPartitionsCommandHandlerTests
             ActorTestFactory.Resolver(userRepository, serviceAccountRepository),
             serviceAccountRepository,
             partitionRepository,
-            currentActor);
+            currentActor,
+            serviceAccountEventRepository,
+            TimeProvider.System);
 
     private static ServiceAccount NewAccount()
         => Actor.NewServiceAccount(new Nameid("svc"), new PasswordHash("hash")).ServiceAccount!;

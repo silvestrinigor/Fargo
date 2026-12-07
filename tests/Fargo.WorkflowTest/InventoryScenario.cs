@@ -14,7 +14,7 @@ namespace Fargo.WorkflowTest;
 ///    reconstructed from containment history (<c>at</c>).
 ///  • Item-container inventory (<c>GET /v1/items/{guid}/inventory</c>): the
 ///    per-article contents of a container, computed recursively.
-///  • The event-based tracking path (<c>POST/GET /v1/item/events</c>): the scenario
+///  • The event-based tracking path (<c>POST /v1/article-item-events, GET /v1/article-item-events</c>): the scenario
 ///    asserts that recording an item event against an entity-tracked article is
 ///    rejected, and that listing item events honours its filters and permission.
 ///
@@ -36,7 +36,7 @@ internal sealed class InventoryScenario(
     private const int ArticleTypeDefault = 1;
     private const int ArticleTypeContainer = 5;
 
-    // ItemEventType codes (Fargo.Core Items/Events/ItemEventType).
+    // ArticleItemEventType codes (Fargo.Core Items/Events/ArticleItemEventType).
     private const int EventTypeMoviment = 1;
     private const int EventTypeCreation = 2;
 
@@ -92,12 +92,12 @@ internal sealed class InventoryScenario(
         Log.Step("Inventory: verifying article inventory counts");
 
         // Total across the whole system (no container filter).
-        var total = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory
+        var total = await _admin.V1.Articles[layout.ArticleGuid].Inventory
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(6d, total?.TotalCount, "article total inventory = 6");
 
         // Pallet only (direct, no descendants): 1.
-        var pallet = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var pallet = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Pallet];
             cfg.QueryParameters.IncludeDescendents = false;
@@ -106,7 +106,7 @@ internal sealed class InventoryScenario(
 
         // Shelf direct only (descendants OFF): the 2 items placed directly in Shelf
         // (Tote itself is a container, not an item of this article).
-        var shelfDirect = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var shelfDirect = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Shelf];
             cfg.QueryParameters.IncludeDescendents = false;
@@ -114,7 +114,7 @@ internal sealed class InventoryScenario(
         _check.Equal(2d, shelfDirect?.TotalCount, "article inventory in Shelf (direct only) = 2");
 
         // Shelf including descendants (Tote nested inside): 2 + 3 = 5.
-        var shelfDeep = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var shelfDeep = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Shelf];
             cfg.QueryParameters.IncludeDescendents = true;
@@ -122,7 +122,7 @@ internal sealed class InventoryScenario(
         _check.Equal(5d, shelfDeep?.TotalCount, "article inventory in Shelf (incl. descendants) = 5");
 
         // Two containers at once (Shelf subtree + Pallet): 5 + 1 = 6.
-        var union = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var union = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Shelf, layout.Pallet];
             cfg.QueryParameters.IncludeDescendents = true;
@@ -191,14 +191,14 @@ internal sealed class InventoryScenario(
         }
 
         // Live: Tote now holds 0, Pallet holds 1 + 3 = 4.
-        var toteNow = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var toteNow = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Tote];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
         _check.Equal(0d, toteNow?.TotalCount, "live: Tote now holds 0 of the article");
 
-        var palletNow = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var palletNow = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Pallet];
             cfg.QueryParameters.IncludeDescendents = false;
@@ -206,7 +206,7 @@ internal sealed class InventoryScenario(
         _check.Equal(4d, palletNow?.TotalCount, "live: Pallet now holds 4 of the article");
 
         // As-of the snapshot: Tote still held its original 3.
-        var toteThen = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var toteThen = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Tote];
             cfg.QueryParameters.IncludeDescendents = false;
@@ -215,7 +215,7 @@ internal sealed class InventoryScenario(
         _check.Equal(3d, toteThen?.TotalCount, "point-in-time: Tote held 3 at the snapshot");
 
         // The article total is unchanged by moves (6 then and now).
-        var totalThen = await _admin.V1.Articles[layout.ArticleGuid.ToString()].Inventory.GetAsync(cfg =>
+        var totalThen = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
             cfg.QueryParameters.At = snapshot, cancellationToken);
         _check.Equal(6d, totalThen?.TotalCount, "point-in-time: article total was 6 at the snapshot");
     }
@@ -229,8 +229,8 @@ internal sealed class InventoryScenario(
         // Accept 400 (the domain invariant surfaces as a bad request) or 403/404.
         await _check.DeniedAsync(
             "recording a movement event against an entity-tracked article is rejected",
-            () => _admin.V1.Item.Events.PostAsync(
-                new ItemEventCreateDto
+            () => _admin.V1.ArticleItemEvents.PostAsync(
+                new ArticleItemEventCreateDto
                 {
                     ArticleGuid = layout.ArticleGuid,
                     EventType = EventTypeMoviment,
@@ -242,8 +242,8 @@ internal sealed class InventoryScenario(
 
         await _check.DeniedAsync(
             "recording a creation event against an entity-tracked article is rejected",
-            () => _admin.V1.Item.Events.PostAsync(
-                new ItemEventCreateDto
+            () => _admin.V1.ArticleItemEvents.PostAsync(
+                new ArticleItemEventCreateDto
                 {
                     ArticleGuid = layout.ArticleGuid,
                     EventType = EventTypeCreation,
@@ -253,19 +253,21 @@ internal sealed class InventoryScenario(
                 cancellationToken: cancellationToken),
             400, 403, 404);
 
-        // Listing item events (ReadItemEvents permission) works for the admin and,
-        // filtered to this entity-tracked article, returns no events.
-        await _check.AllowedAsync("admin lists item events (ReadItemEvents)", async () =>
+        // Listing item events (ReadArticleItemEvents permission) works for the admin. The
+        // server records an Added event for every entity-tracked item it creates (and a Moved
+        // event for each relocation), so the 6 items of this article have at least 6 events.
+        await _check.AllowedAsync("admin lists item events (ReadArticleItemEvents)", async () =>
         {
-            var page = await _admin.V1.Item.Events.GetAsync(cfg =>
+            var page = await _admin.V1.ArticleItemEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = layout.ArticleGuid;
                 cfg.QueryParameters.Page = 1;
-                cfg.QueryParameters.Limit = 10;
+                cfg.QueryParameters.Limit = 100;
             }, cancellationToken);
 
-            _check.Equal(0, page?.Items?.Count ?? 0,
-                "no item events exist for the entity-tracked article");
+            _check.That((page?.Items?.Count ?? 0) >= 6,
+                "the server records stock events for the entity-tracked article's items "
+                + $"(saw {page?.Items?.Count ?? 0}, expected at least 6)");
         });
     }
 

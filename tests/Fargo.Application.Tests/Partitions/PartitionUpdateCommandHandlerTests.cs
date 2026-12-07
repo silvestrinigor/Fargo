@@ -7,6 +7,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
 
@@ -14,6 +15,7 @@ namespace Fargo.Application.Tests.Partitions;
 
 public class PartitionUpdateCommandHandlerTests
 {
+    private readonly IPartitionEventRepository partitionEventRepository = Substitute.For<IPartitionEventRepository>();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly TestCurrentActor currentActor = new();
@@ -22,7 +24,9 @@ public class PartitionUpdateCommandHandlerTests
         => new(
             ActorTestFactory.Resolver(userRepository),
             partitionRepository,
-            currentActor);
+            currentActor,
+            partitionEventRepository,
+            TimeProvider.System);
 
     private static Partition GlobalPartition()
         => Partition.CreateGlobalPartition(new Name("Global"));

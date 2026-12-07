@@ -7,9 +7,50 @@ is the single most important distinction in the catalog.
 
 An **article** is a product definition: the description shared by every unit of
 that product. It carries attributes such as a name and description, optional
-barcodes, physical dimensions, mass, color, and shelf life. An article does not
+external id, physical dimensions, mass, color, shelf life, and an optional unit value score. An article does not
 represent anything physical on a shelf — it is the template.
 
+### External id
+
+An article can have an **external id**: the identifier another system uses for it, such as a barcode or an ERP key.
+It is a case-sensitive string of 1 to 128 characters and is unique among articles. It cannot contain `/`, control
+characters, or leading and trailing whitespace.
+
+An article is read by its external id with `GET /v1/articles/external-id/{externalId}`, or with `fargo article get-by-external-id`.
+Update and delete use the article GUID.
+
+### Mass and dimensions
+
+An article's mass, its three dimensions, and a container's maximum mass and maximum
+volume are each a number with a unit:
+
+```json
+{ "mass": { "value": 2.5, "unit": "kg" } }
+```
+
+Only these units are accepted, as their abbreviation, in any case:
+
+| Mass | | Length | |
+| --- | --- | --- | --- |
+| `mg` | milligram | `mm` | millimeter |
+| `g` | gram | `cm` | centimeter |
+| `kg` | kilogram | `m` | meter |
+| `t` | tonne | `in` | inch |
+| `oz` | ounce | `ft` | foot |
+| `lb` | pound | | |
+
+A volume is given in one of `mm3`, `cm3`, `m3`, `in3` and `ft3` (cubic millimeter,
+centimeter, meter, inch and foot).
+
+Any other unit, or a unit given as a number, is rejected with `400 Bad Request`.
+The value is kept in the unit it was given in, and responses always write the
+unit in the spelling above (`KG` comes back as `kg`). The lists are also
+available from `GET /v1/metadata/mass-units`, `GET /v1/metadata/length-units` and
+`GET /v1/metadata/volume-units`.
+
+The **volume** of an article is the space one unit takes: its three dimensions
+multiplied (`x` times `y` times `z`). It ignores stacking and rotation, and it is
+unknown when any dimension is missing.
 Articles come in a few **types**, which capture how one article relates to
 others:
 
@@ -24,6 +65,24 @@ others:
 Variations, packs, and kits reference the article(s) they are built from, which
 lets the catalog express relationships between products without duplicating
 their definitions.
+
+### Active and inactive articles
+
+An article is **active** by default. Deactivating it (an operation that needs its
+own *activate article* permission) stops new use of the definition: an inactive
+article cannot get new items or new stock events, cannot be the source of a
+variation, pack, or kit, and cannot be added to a container's allowed articles or
+to a supply order. Items and stock that already exist stay and can still be moved
+and deleted, so the stock can be drained. Reactivating the article lifts the
+restrictions.
+
+### Unit value score
+
+An article can carry a **unit value score**, a whole number from 1 to 10 that
+states the relative value of one unit of the article. It is abstract: it can
+reflect money or any criterion you choose, and it is not an operational
+priority. It is empty by default and can be set, changed, or cleared when the
+article is edited.
 
 ## Items — the physical units
 
@@ -54,8 +113,8 @@ maintain) complete information for each one.
 ### Event tracking
 
 With **event tracking**, no per-unit items exist at all. Instead, stock is
-recorded as a stream of **movement events**, each describing that a *quantity* of
-the article moved between containers (or into/out of stock). The current stock is
+recorded as a stream of **events**, each describing that a *quantity* of the
+article entered a container, moved between containers, or left a container. The current stock is
 *derived* from those events rather than stored as rows.
 
 Use event tracking when tracking each unit individually is impractical or
@@ -70,27 +129,89 @@ unnecessary, for example:
   movements, is so large that creating and moving one item row per unit would be
   impractical. Recording an aggregate quantity per event is far cheaper.
 
-A movement event carries a positive **quantity**, an optional **origin**
-container, an optional **destination** container, and the **instant** it
-occurred (which may be back-dated, e.g. when importing historical data). A
-movement with only a destination is a *receipt* into stock; one with only an
-origin is a *dispatch* out of stock; one with both is a *transfer*.
+Event-tracked stock always lives in a container. There are three kinds of event,
+and each carries a positive **quantity** and the **instant** it occurred (which
+may be back-dated, e.g. when importing historical data):
 
-Besides movements, event-tracked stock also records **creation** and
-**deletion** events — the event-based counterpart of adding or removing stock.
+- An **addition** (`Added`) adds stock to a **container** (its destination).
+- A **movement** (`Moved`) moves stock from one container (the origin) to another (the
+  destination); both are required, and they must differ.
+- A **removal** (`Removed`) takes stock out of a **container** (its origin). The
+  stock is then out of the system. Moving stock to "no container" is not possible:
+  record a removal instead.
+
 Because event-based stock is not unit-tracked, these are not tied to an item
-identity: a single creation or deletion carries a **quantity** and an optional
-**container**, so one event can cover many units at once.
+identity, so one event can cover many units at once. The stock inside a
+container that is deleted is out of the system too, and no longer counts in any
+inventory. Events recorded before this rule, with no
+container on a side where one is now required, stay as history.
 
-All item events are recorded the same way: a `POST` to **`/item/events`** whose
-`eventType` selects the kind (movement, creation, or deletion). There is no
-separate verb for deletion — it is just an event with `eventType = deletion`.
+All three kinds count toward the inventory: an addition adds its quantity to its
+container, a removal subtracts it, and a movement does both. (Earlier versions
+counted only movements, so additions and removals recorded back then, including
+goods received against a supply order, now appear in the totals.)
+
+All item events are recorded the same way: a `POST` to
+**`/article-item-events`** with the `articleGuid` in the body, whose
+`eventType` selects the kind (moved, added, removed, lost, or found). There is no
+separate verb for a removal: it is just an event with `eventType = removed`.
 Each call returns the identifier of the recorded event. (The CLI exposes this as
-`fargo item event create|delete|move`.) Creating or deleting an *entity-tracked*
+`fargo item event create|delete|move|lost|found`.) Creating or deleting an *entity-tracked*
 item is unrelated and still goes through `POST /items` / `DELETE /items/{guid}`.
+Fargo then records the article item event itself, and the item gets its own
+[item event](events.md#item-events) too.
+
+**Item events belong to their article.** They are listed at
+`GET /article-item-events`, for every article you can access or for one article with the
+`articleGuid` filter (the list can also be sorted and filtered by event type, actor, and
+time period). You can read an article's events only if you can access that
+article. Deleting an event-tracked article deletes its events, and deleting an
+entity-tracked article, which is only allowed once it has no items, deletes the
+events of its items. Deleting a single *item* does not delete its events: they
+stay as the item's history.
+
+**Every event records the actor that caused it.** The actor is stored as a plain
+GUID, not a link, so the event stays after the actor is deleted and the GUID may
+then name an actor that no longer exists. Events that no authenticated actor
+caused, such as those written by a background service, and events recorded
+before actors were tracked, carry the well-known system actor
+(`00000000-0000-0000-0000-000000000005`), which is not a user or service account.
 
 > Entity-tracked and event-tracked articles coexist in the same catalog and the
 > same containers. A container's inventory lists both kinds side by side.
+
+## Shelf life and expiry
+
+An article can have a **shelf life**, a duration, and an item can be created with the
+date it was **produced** (`producedAt`). The date is not the time the item is
+created in the system: it is when the unit was made or received, and it cannot be
+changed afterwards. Together they give the item its **expiry**, the production date
+plus the shelf life, shown as `expiresAt`.
+
+- An item created without a production date, or of an article without a shelf life,
+  **never expires**. `expiresAt` is `null` and it never matches an expiry filter.
+  Items created before this existed, and items created by receiving a supply order,
+  have no production date.
+- The production date cannot be in the future. When the unit was produced at the
+  moment the item is created, `producedNow: true` (CLI: `--produced-now`) sets the
+  date to that instant, taken from the server clock, which is also the time of the
+  creation event. It cannot be combined with `producedAt`, and is off by default.
+- `GET /v1/items?expiresBefore=<instant>` lists the items that expire at or before
+  an instant, inclusive (CLI: `fargo item list --expires-before`). Use the current
+  time for the items that already expired, or a later one for those that expire soon.
+  `sort=expiresat` puts the first to expire first. It combines with the other
+  filters, for example `status`.
+- Changing the shelf life of an article moves the expiry of all its items that have
+  a production date, counted from that date. An item whose expiry was already
+  reported stays reported.
+- Event-tracked stock has no items, so it does not expire.
+
+When an item expires, the maintenance service records an **Expired**
+[item event](events.md#item-events) for it, dated at the instant its shelf life ended, and the event is published as
+`item.expired`. It is recorded once per item, up to a few minutes after the expiry,
+and not for a lost item. It moves nothing: the item stays where it is. The list above
+does not depend on the service, so it is right even when the service is stopped. See
+[Shelf life expiry](../server/operations.md#shelf-life-expiry).
 
 ## Containers and location
 
@@ -112,12 +233,131 @@ A few rules keep the hierarchy sane:
 - An item cannot be placed inside one of its own descendants (that would create
   a cycle).
 
+### Maximum mass
+
+A container article can have a **maximum mass**. It is **not enforced by
+default**: an item, a move or stock can make a container heavier than its
+maximum, and the container is then simply over-full. A request that should
+respect it says so with `enforceMaxMass: true` (CLI: `--enforce-max-mass`), on
+item create, item move, item event create and move, and supply order receive.
+The request is then refused with `400 Bad Request` when the container would end
+up over its maximum, and the error names the container, its maximum and the
+projected mass.
+
+How the mass is counted:
+
+- An item counts as the mass of its article. A container that is moved counts
+  as its own mass plus everything inside it, at any depth.
+- Event-tracked stock counts as its quantity times the article's mass.
+- Everything already inside the destination counts, including what is inside
+  the containers nested in it, at any depth.
+- An article without a mass counts as zero, and the error says how many such
+  items or articles were counted.
+
+Two enforced requests into the same container cannot both pass on the same
+contents: each takes a lock on that container's capacity until it commits.
+Requests without the flag never wait for it. A change made inside a nested
+container is not covered by that lock, so a request into an outer container can
+still pass on contents that change at the same moment.
+
+### Maximum volume
+
+A container article can also have a **maximum volume**, the space its direct
+contents may take. It works like the maximum mass: it is **not enforced by default**,
+and a request asks for it with `enforceMaxVolume: true` (CLI: `--enforce-max-volume`) on
+the same requests as `enforceMaxMass`. The request is refused with `400 Bad Request`
+when the container would end up over its maximum, and the error names the container,
+its maximum and the projected volume. A request that asks for both is checked against
+both.
+
+How the volume is counted:
+
+- An item counts as the volume of its article. A moved container counts as its
+  **own** volume: what is inside it stands in it and takes no volume of its own.
+- Event-tracked stock counts as its quantity times the volume of the article.
+- Only what is **directly** inside the destination counts. Stock is not stacked or
+  packed, so nothing inside a nested container adds to the volume of the container
+  that holds it.
+- An article without a volume (a dimension is missing) counts as zero, and the error
+  says how many such items or articles were counted.
+
+Enforced requests into the same container take the same lock as for the maximum
+mass.
+### Container usage
+
+A container reports how much of its maximum mass and maximum volume it uses through the
+`GET /v1/items/{guid}/usage` endpoint, `fargo item usage <guid>`, or the
+`fargo_items_get_usage` MCP tool. It needs the read item permission and access
+to the item's partition, and answers `400 Bad Request` for an item that is not a
+container.
+
+| Field | Meaning |
+| --- | --- |
+| `mass.used` | The mass of everything inside, counted as described above, nested containers included. In the unit of the maximum, or in kilograms when there is none. |
+| `mass.maximum` | The maximum mass of the container article. `null` when it has none. |
+| `mass.utilizationPercentage` | `used` as a percentage of `maximum`. Above 100 when the container is over its maximum. `null` without a maximum. |
+| `volume.used` | The volume of what is directly inside, counted as described above. In the unit of the maximum volume, or in cubic meters when there is none. |
+| `volume.maximum` | The maximum volume of the container article. `null` when it has none. |
+| `volume.utilizationPercentage` | `volume.used` as a percentage of `volume.maximum`. Above 100 when the container is over it. `null` without a maximum. |
+| `containsItemsWithoutMass` | Whether anything inside has no mass and so counts as zero. When `true`, `mass.used` is a lower bound. |
+| `containsItemsWithoutVolume` | Whether anything directly inside has no volume and so counts as zero. When `true`, `volume.used` is a lower bound. |
+| `calculatedAt` | When the oldest stored figure behind the result was calculated. |
+
+Fargo keeps the mass and the volume of what is directly inside each container up
+to date in the background, so a request does not add up every item. A container that is waiting
+to be recalculated is calculated on the spot, so the result reflects every change
+that was saved. See [Container usage figures](../server/operations.md#container-usage-figures)
+for how the figures are kept. A container that moves into another capacity band
+against its maximum mass also records a
+[item event](events.md#item-events).
+### Lost and found
+
+An item that cannot be found is marked **lost**: `PUT /v1/items/{guid}/lost` with
+`{ "isLost": true }` (CLI: `fargo item lost`, MCP: `fargo_items_mark_lost`). It
+needs the separate **mark item lost** permission, because it adjusts the
+inventory.
+
+- A lost item **leaves its container**, and remembers it. It is then in no
+  inventory and takes no capacity, so every count, usage figure and capacity
+  check is right without anything extra to ask for. Asked for a past instant, the
+  inventory still shows the item from before it was lost.
+- A lost item cannot be moved or placed in a container until it is found, and a
+  fixed item cannot be marked lost.
+- What is inside a lost container **stays inside it**. Only the container leaves
+  its parent, so everything in it leaves the inventory of what held it with it.
+- Nothing can be placed inside a lost container, and stock cannot enter it.
+  Taking things out of it is still possible.
+
+`{ "isLost": false }` marks the item **found** (CLI: `fargo item found`). It goes
+into `parentItemContainerGuid` when given, otherwise back into the container it
+was lost from, or it stays loose when that container is gone or is lost itself.
+The placement is checked like a move: cycles, the allowed articles and, with
+`enforceMaxMass` and `enforceMaxVolume`, the capacity of the container. Marking an
+item lost or found twice does nothing and records nothing.
+
+Each change records an item event and an article item event, `Lost` leaving the
+container and `Found` entering one, published as `item.lost` and `item.found`,
+and as `article-item.lost` and `article-item.found`. The lost items
+are listed with `GET /v1/items?status=2`, which also gives the container each
+was lost from.
+
+Stock of an **event-tracked** article has no item to mark. Its lost and found
+quantities are item events of the `Lost` and `Found` types, recorded with the same
+`POST` as the other types (CLI: `fargo item event lost|found`). Lost stock leaves
+the container like a removal does, and found stock enters one like an addition,
+so the inventory and the container figures follow. They need the same permission.
+
 ## Movement and history
 
 Whenever an item changes containers, the move is recorded. Fargo keeps a
 **containment history** so you can ask not only "where is this item now?" but
 also "where was this item at a given point in time?" — the location can be
 reconstructed for any past instant.
+
+**Item events are append-only.** Once recorded, an item event is never edited or
+deleted through the API. To correct stock, record a new event that moves or
+removes the quantity. Recording that stock left (a *removed event*) adds an
+event; it does not remove an earlier one.
 
 ## Inventory
 

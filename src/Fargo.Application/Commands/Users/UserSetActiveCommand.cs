@@ -4,6 +4,7 @@ using Fargo.Application.Common.Exceptions;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Users;
 
@@ -12,7 +13,9 @@ public sealed record UserSetActiveCommand(Guid UserGuid, bool IsActive) : IComma
 public sealed class UserSetActiveCommandHandler(
     ActorResolver actorService,
     IUserRepository userRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IUserEventRepository userEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<UserSetActiveCommand>
 {
     public async Task HandleAsync(
@@ -29,13 +32,23 @@ public sealed class UserSetActiveCommandHandler(
 
         actor.ThrowIfAccessDenied(user.Actor);
 
+        // Setting the state the user already has changes nothing, so it records nothing.
+        if (user.Actor.IsActive == command.IsActive)
+        {
+            return;
+        }
+
         if (command.IsActive)
         {
             user.Actor.Activate();
+
+            userEventRepository.Add(UserEvent.NewActivatedEvent(user.Actor, timeProvider.GetUtcNow(), actor.Guid));
         }
         else
         {
             user.Actor.Deactivate();
+
+            userEventRepository.Add(UserEvent.NewDeactivatedEvent(user.Actor, timeProvider.GetUtcNow(), actor.Guid));
         }
     }
 }

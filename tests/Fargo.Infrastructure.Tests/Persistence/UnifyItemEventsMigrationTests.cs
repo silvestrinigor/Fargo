@@ -13,6 +13,9 @@ public sealed class UnifyItemEventsMigrationTests : IAsyncLifetime
 {
     private const string BeforeMigration = "20261112223710_AddEnumLookupsAndNormalizePermissions";
 
+    // Later migrations reshape item_events, so the checks run right after this one.
+    private const string UnifyMigration = "20261113182821_UnifyItemEvents";
+
     private static readonly Guid WidgetArticle = Guid.Parse("7a1c0000-0000-4000-8000-00000000000a");
     private static readonly Guid BoxArticle = Guid.Parse("7a1c0000-0000-4000-8000-00000000000b");
     private static readonly Guid SandArticle = Guid.Parse("7a1c0000-0000-4000-8000-00000000000c");
@@ -80,7 +83,7 @@ public sealed class UnifyItemEventsMigrationTests : IAsyncLifetime
             """);
 #pragma warning restore EF1002
 
-        await migrator.MigrateAsync();
+        await migrator.MigrateAsync(UnifyMigration);
 
         var receipt = await EventAsync(context, ReceiptEvent);
         Assert.Equal((1, 50d, null, true, BoxOne, false), receipt);

@@ -47,7 +47,7 @@ public static class SupplyOrderEndpointRouteBuilderExtension
             .WithSummary("Gets a single supply order")
             .WithDescription("Retrieves a single supply order, including its lines and receiving container, by its unique identifier.")
             .Produces<SupplyOrderDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return builder;
     }
@@ -103,20 +103,21 @@ public static class SupplyOrderEndpointRouteBuilderExtension
         builder.MapPost("/", CreateSupplyOrder)
             .WithName("CreateSupplyOrder")
             .WithSummary("Creates a supply order")
-            .WithDescription("Creates a new draft supply order with optional lines, receiving container, and partitions. Returns the generated identifier.")
-            .Produces<Guid>(StatusCodes.Status200OK);
+            .WithDescription("Creates a new draft supply order with optional lines, receiving container, and partitions. The order needs a receiving container before it can be placed. Returns the generated identifier.")
+            .Produces<Guid>(StatusCodes.Status201Created);
 
         return builder;
     }
 
-    private static async Task<Ok<Guid>> CreateSupplyOrder(
+    private static async Task<Created<Guid>> CreateSupplyOrder(
         SupplyOrderCreateDto request,
+        HttpRequest httpRequest,
         ICommandHandler<SupplyOrderCreateCommand, Guid> handler,
         CancellationToken cancellationToken)
     {
         var response = await handler.HandleAsync(new SupplyOrderCreateCommand(request), cancellationToken);
 
-        return TypedResults.Ok(response);
+        return httpRequest.CreatedChild(response, response);
     }
 
     #endregion
@@ -210,7 +211,7 @@ public static class SupplyOrderEndpointRouteBuilderExtension
         builder.MapPut("/{supplyOrderGuid:guid}/receiving-container", SetSupplyOrderReceivingContainer)
             .WithName("SetSupplyOrderReceivingContainer")
             .WithSummary("Sets the receiving container of a draft supply order")
-            .WithDescription("Sets or clears the container into which goods are received. A null container receives goods at the root. Only valid while the order is a draft.")
+            .WithDescription("Sets or clears the container into which goods are received. A null container clears it. The order cannot be placed without a receiving container, because event-tracked stock always lives in a container. Only valid while the order is a draft.")
             .Produces(StatusCodes.Status204NoContent);
 
         return builder;
@@ -259,7 +260,7 @@ public static class SupplyOrderEndpointRouteBuilderExtension
         builder.MapPost("/{supplyOrderGuid:guid}/receive", ReceiveSupplyOrder)
             .WithName("ReceiveSupplyOrder")
             .WithSummary("Receives goods against a supply order")
-            .WithDescription("Receives the given quantities, effecting the stock change into the order's receiving container (or at the root when it has none) and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt.")
+            .WithDescription("Receives the given quantities, effecting the stock change into the order's receiving container and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesIdempotencyErrors();
 

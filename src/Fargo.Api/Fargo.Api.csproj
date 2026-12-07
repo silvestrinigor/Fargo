@@ -34,6 +34,7 @@
     <ProjectReference Include="..\Fargo.ServiceDefaults\Fargo.ServiceDefaults.csproj" />
     <ProjectReference Include="..\Fargo.Application\Fargo.Application.csproj" />
     <ProjectReference Include="..\Fargo.Infrastructure\Fargo.Infrastructure.csproj" />
+    <ProjectReference Include="..\Fargo.Realtime.Contracts\Fargo.Realtime.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

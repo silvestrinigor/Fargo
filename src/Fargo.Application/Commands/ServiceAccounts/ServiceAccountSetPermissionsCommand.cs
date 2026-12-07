@@ -5,6 +5,7 @@ using Fargo.Application.Dtos;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.ServiceAccounts;
 
@@ -13,7 +14,9 @@ public sealed record ServiceAccountSetPermissionsCommand(Guid ServiceAccountGuid
 public sealed class ServiceAccountSetPermissionsCommandHandler(
     ActorResolver actorService,
     IServiceAccountRepository serviceAccountRepository,
-    ICurrentActor currentActor
+    ICurrentActor currentActor,
+    IServiceAccountEventRepository serviceAccountEventRepository,
+    TimeProvider timeProvider
 ) : ICommandHandler<ServiceAccountSetPermissionsCommand>
 {
     public async Task HandleAsync(
@@ -35,5 +38,7 @@ public sealed class ServiceAccountSetPermissionsCommandHandler(
         actor.ThrowIfChangingOwnPermissions(account.ActorGuid, ActorType.Service);
 
         actor.ApplyPermissionsChange(toAdd, toRemove, account.Actor.AddPermission, account.Actor.RemovePermission);
+
+        serviceAccountEventRepository.Add(ServiceAccountEvent.NewPermissionsChangedEvent(account.Actor, timeProvider.GetUtcNow(), actor.Guid));
     }
 }

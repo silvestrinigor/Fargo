@@ -16,6 +16,10 @@ namespace Fargo.Client.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The articleGuid property</summary>
         public Guid? ArticleGuid { get; set; }
+        /// <summary>Reject the request when the destination container would exceed its maximum mass. Off by default: without it therequest succeeds even when the container ends up over its maximum.</summary>
+        public bool? EnforceMaxMass { get; set; }
+        /// <summary>Reject the request when the destination container would exceed its maximum volume, the sum of the volumes of whatis directly inside it. Off by default.</summary>
+        public bool? EnforceMaxVolume { get; set; }
         /// <summary>The parentItemContainerGuid property</summary>
         public Guid? ParentItemContainerGuid { get; set; }
         /// <summary>The partitionsToAdd property</summary>
@@ -26,12 +30,19 @@ namespace Fargo.Client.Models
 #else
         public List<Guid?> PartitionsToAdd { get; set; }
 #endif
+        /// <summary>When the unit was produced, if it is known; the shelf life of its article counts from it. It is not the time the itemis created in the system, and it cannot be changed afterwards. Without it the item does not expire. It cannot be inthe future.</summary>
+        public DateTimeOffset? ProducedAt { get; set; }
+        /// <summary>Says the unit was produced when the item is created: the production date is the instant of the creation, taken fromthe server clock, the same as the time of the creation event. Off by default. It cannot be combined withProducedAt, which gives another date.</summary>
+        public bool? ProducedNow { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemCreateDto"/> and sets the default values.
         /// </summary>
         public ItemCreateDto()
         {
             AdditionalData = new Dictionary<string, object>();
+            EnforceMaxMass = false;
+            EnforceMaxVolume = false;
+            ProducedNow = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -52,8 +63,12 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
+                { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
+                { "enforceMaxVolume", n => { EnforceMaxVolume = n.GetBoolValue(); } },
                 { "parentItemContainerGuid", n => { ParentItemContainerGuid = n.GetGuidValue(); } },
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
+                { "producedAt", n => { ProducedAt = n.GetDateTimeOffsetValue(); } },
+                { "producedNow", n => { ProducedNow = n.GetBoolValue(); } },
             };
         }
         /// <summary>
@@ -64,8 +79,12 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteGuidValue("articleGuid", ArticleGuid);
+            writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
+            writer.WriteBoolValue("enforceMaxVolume", EnforceMaxVolume);
             writer.WriteGuidValue("parentItemContainerGuid", ParentItemContainerGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);
+            writer.WriteDateTimeOffsetValue("producedAt", ProducedAt);
+            writer.WriteBoolValue("producedNow", ProducedNow);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

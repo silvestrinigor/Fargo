@@ -3,6 +3,7 @@ using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.SupplyOrders;
 using Fargo.Application.Tests.Common;
+using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
@@ -21,28 +22,29 @@ public class SupplyOrderReceiveCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly ISupplyOrderRepository supplyOrderRepository = Substitute.For<ISupplyOrderRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
+    private readonly IItemEventRepository itemHistoryRepository = Substitute.For<IItemEventRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     private SupplyOrderReceiveCommandHandler CreateHandler()
         => new(
+            new ItemService(itemRepository),
             ActorTestFactory.Resolver(userRepository),
             supplyOrderRepository,
             itemRepository,
             itemEventRepository,
-            currentActor);
+            itemHistoryRepository,
+            currentActor,
+            TimeProvider.System);
 
     private static Scalar Qty(double value) => value.Amount();
 
     private SupplyOrder PlacedOrder(Article article, Scalar ordered, Item? container = null)
     {
-        var order = SupplyOrder.NewSupplyOrder(new Name("PO-1"));
+        var order = SupplyOrder.NewSupplyOrder(new Name("PO-1"), TimeProvider.System.GetUtcNow());
         order.AddLine(article, ordered);
-        if (container is not null)
-        {
-            order.SetReceivingContainer(container);
-        }
-        order.Place();
+        order.SetReceivingContainer(container ?? Item.CreateItem(Article.NewArticleContainer(new Name("Dock"))));
+        order.Place(TimeProvider.System.GetUtcNow());
         supplyOrderRepository.GetByGuidAsync(order.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<SupplyOrder?>(order));
         return order;
@@ -60,8 +62,8 @@ public class SupplyOrderReceiveCommandHandlerTests
 
         await CreateHandler().HandleAsync(command);
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
-            e!.ArticleGuid == article.Guid && e.ItemEventType == ItemEventType.Creation));
+        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
+            e!.ArticleGuid == article.Guid && e.ArticleItemEventType == ArticleItemEventType.Added));
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
     }
 
@@ -121,5 +123,56 @@ public class SupplyOrderReceiveCommandHandlerTests
             () => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
                 Guid.NewGuid(),
                 new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(Guid.NewGuid(), Qty(1))]))));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxMass_ShouldCheckTheSumOfEveryLineOnce()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReceiveSupplyOrder]);
+        var sand = Article.NewArticle(new Name("Bulk sand"), ArticleTrackingMode.Event);
+        sand.SetMetrics(Mass.FromKilograms(1), null, null, null);
+        var dock = Item.CreateItem(Article.NewArticleContainer(new Name("Dock"), Mass.FromKilograms(100)));
+        var order = PlacedOrder(sand, Qty(500), dock);
+        itemRepository.GetContentsMassAsync(dock.Guid, true, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(30), 0)));
+
+        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
+            order.Guid,
+            new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(sand.Guid, Qty(71))], EnforceMaxMass: true))));
+
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+
+        await CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
+            order.Guid,
+            new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(sand.Guid, Qty(70))], EnforceMaxMass: true)));
+
+        itemEventRepository.Received(1).Add(Arg.Any<ArticleItemEvent>());
+        await itemRepository.Received(2).AcquireContainerCapacityLockAsync(dock.Guid, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithEnforceMaxVolume_ShouldCheckTheSumOfEveryLineOnce()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReceiveSupplyOrder]);
+        var tiles = Article.NewArticle(new Name("Tiles"), ArticleTrackingMode.Event);
+        tiles.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(1), Length.FromMeters(1));
+        var dock = Item.CreateItem(Article.NewArticleContainer(new Name("Dock"), maxVolume: Volume.FromCubicMeters(100)));
+        var order = PlacedOrder(tiles, Qty(500), dock);
+        itemRepository.GetDirectContentsVolumeAsync(dock.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(30), 0)));
+
+        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
+            order.Guid,
+            new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(tiles.Guid, Qty(71))], EnforceMaxVolume: true))));
+
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+
+        await CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
+            order.Guid,
+            new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(tiles.Guid, Qty(70))], EnforceMaxVolume: true)));
+
+        itemEventRepository.Received(1).Add(Arg.Any<ArticleItemEvent>());
+        await itemRepository.Received(2).AcquireContainerCapacityLockAsync(dock.Guid, Arg.Any<CancellationToken>());
+        await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
     }
 }

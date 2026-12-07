@@ -74,7 +74,7 @@ internal sealed class RealtimeScenario(
             await userAInbox.WaitForAsync(articleGuid, EntityChangedNotification.ChangeTypes.Created, cancellationToken),
             "user with partition access receives article created");
 
-        await admin.V1.Articles[articleGuid.ToString()].PatchAsync(
+        await admin.V1.Articles[articleGuid].PatchAsync(
             new ArticleUpdateDto { Name = $"realtime-renamed-{runTag}" },
             cancellationToken: cancellationToken);
 
@@ -82,7 +82,7 @@ internal sealed class RealtimeScenario(
             await userAInbox.WaitForAsync(articleGuid, EntityChangedNotification.ChangeTypes.Edited, cancellationToken),
             "user with partition access receives article edited");
 
-        await admin.V1.Articles[articleGuid.ToString()].DeleteAsync(cancellationToken: cancellationToken);
+        await admin.V1.Articles[articleGuid].DeleteAsync(cancellationToken: cancellationToken);
 
         check.That(
             await userAInbox.WaitForAsync(articleGuid, EntityChangedNotification.ChangeTypes.Deleted, cancellationToken),

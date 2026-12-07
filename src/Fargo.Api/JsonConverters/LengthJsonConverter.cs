@@ -1,13 +1,14 @@
+using Fargo.Core.Units;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using UnitsNet;
-using UnitsNet.Units;
 
 namespace Fargo.Api.JsonConverters;
 
 /// <summary>
-/// Reads any UnitsNet length unit abbreviation; writes value and unit exactly as stored, with no unit
-/// conversion.
+/// A Length is <c>{ "value": 2.5, "unit": "cm" }</c>. The unit is an abbreviation from
+/// <see cref="MeasurementUnits.Length"/>, accepted in any case and always written in its canonical spelling; numbers,
+/// other abbreviations and other UnitsNet units are rejected. The value is kept as given, with no conversion.
 /// </summary>
 public sealed class LengthJsonConverter : JsonConverter<Length>
 {
@@ -18,8 +19,8 @@ public sealed class LengthJsonConverter : JsonConverter<Length>
             throw new JsonException("Length must be an object with 'value' (number) and 'unit' (string) fields.");
         }
 
-        double value = 0;
-        LengthUnit unit = LengthUnit.Meter;
+        double? value = null;
+        LengthUnitDefinition? unit = null;
 
         while (reader.Read())
         {
@@ -30,40 +31,53 @@ public sealed class LengthJsonConverter : JsonConverter<Length>
 
             if (reader.TokenType != JsonTokenType.PropertyName)
             {
-                throw new JsonException("Expected property name inside length object.");
+                throw new JsonException("Expected a property name inside the length object.");
             }
 
-            string propName = reader.GetString()!;
+            var propertyName = reader.GetString()!;
             reader.Read();
 
-            switch (propName.ToLowerInvariant())
+            switch (propertyName.ToLowerInvariant())
             {
                 case "value":
+                    if (reader.TokenType != JsonTokenType.Number)
+                    {
+                        throw new JsonException("Length 'value' must be a number.");
+                    }
+
                     value = reader.GetDouble();
                     break;
+
                 case "unit":
-                    string unitStr = reader.GetString()
-                        ?? throw new JsonException("Length 'unit' must be a string.");
-                    try
+                    if (reader.TokenType != JsonTokenType.String
+                        || !MeasurementUnits.TryParseLength(reader.GetString(), out var parsed))
                     {
-                        unit = UnitParser.Default.Parse<LengthUnit>(unitStr);
+                        throw new JsonException(
+                            $"Length 'unit' must be one of: {MeasurementUnits.LengthAbbreviations}.");
                     }
-                    catch (Exception ex)
-                    {
-                        throw new JsonException($"Unknown length unit '{unitStr}'.", ex);
-                    }
+
+                    unit = parsed;
+                    break;
+
+                default:
+                    reader.Skip();
                     break;
             }
         }
 
-        return Length.From(value, unit);
+        if (value is null || unit is null)
+        {
+            throw new JsonException("Length needs both 'value' and 'unit'.");
+        }
+
+        return Length.From(value.Value, unit.UnitsNetUnit);
     }
 
     public override void Write(Utf8JsonWriter writer, Length value, JsonSerializerOptions options)
     {
         writer.WriteStartObject();
         writer.WriteNumber("value", value.Value);
-        writer.WriteString("unit", Length.GetAbbreviation(value.Unit));
+        writer.WriteString("unit", MeasurementUnits.Of(value.Unit).Abbreviation);
         writer.WriteEndObject();
     }
 }
