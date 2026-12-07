@@ -1,4 +1,4 @@
-﻿using Fargo.Cli.Configurations;
+using Fargo.Cli.Configurations;
 using Fargo.Client.Discovery;
 using System.Net;
 using System.Text;

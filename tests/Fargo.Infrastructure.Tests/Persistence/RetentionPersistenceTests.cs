@@ -7,7 +7,6 @@ using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using Fargo.Core.Settings;
-using Fargo.Infrastructure.Persistence;
 using Fargo.Infrastructure.Persistence.Repositories;
 using Fargo.Infrastructure.Tests.Common;
 using Microsoft.EntityFrameworkCore;

@@ -1,4 +1,4 @@
-﻿using Fargo.Client;
+using Fargo.Client;
 using System.CommandLine;
 
 namespace Fargo.Cli.Commands.Articles;

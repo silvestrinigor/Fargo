@@ -1,4 +1,4 @@
-﻿using Fargo.Client.Models;
+using Fargo.Client.Models;
 
 namespace Fargo.SimulationWorker;
 

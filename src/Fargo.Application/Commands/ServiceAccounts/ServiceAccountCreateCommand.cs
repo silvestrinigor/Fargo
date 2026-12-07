@@ -6,9 +6,9 @@ using Fargo.Application.Exceptions.ServiceAccounts;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Informations;
-using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.ServiceAccounts;
 

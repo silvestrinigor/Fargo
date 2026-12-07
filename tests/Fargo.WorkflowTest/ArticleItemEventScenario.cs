@@ -1,4 +1,4 @@
-﻿using Fargo.Client;
+using Fargo.Client;
 using Fargo.Client.Models;
 
 namespace Fargo.WorkflowTest;

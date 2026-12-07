@@ -1,4 +1,3 @@
-using Fargo.Core.Entities.Actors;
 using System.Net;
 
 namespace Fargo.Core.Audits;

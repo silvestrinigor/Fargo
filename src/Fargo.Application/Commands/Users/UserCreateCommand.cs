@@ -6,8 +6,8 @@ using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
-using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Events;
+using Fargo.Core.Identity.Credentials;
 
 namespace Fargo.Application.Commands.Users;
 

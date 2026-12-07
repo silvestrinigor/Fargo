@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Requests;
 using Fargo.Application.DependencyInjection;
@@ -12,11 +11,11 @@ using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using Fargo.Infrastructure.DependencyInjection;
-using Fargo.Infrastructure.Persistence;
 using Fargo.Infrastructure.Tests.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json;
 
 namespace Fargo.Infrastructure.Tests.Inbox;
 

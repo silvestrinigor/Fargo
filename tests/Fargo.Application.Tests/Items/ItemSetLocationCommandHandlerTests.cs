@@ -1,4 +1,3 @@
-using UnitsNet;
 using Fargo.Application.Commands.Items;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -11,6 +10,7 @@ using Fargo.Core.Entities.Items;
 using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
+using UnitsNet;
 
 namespace Fargo.Application.Tests.Items;
 

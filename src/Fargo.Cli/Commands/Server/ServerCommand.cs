@@ -1,9 +1,9 @@
-﻿using System.CommandLine;
 using Fargo.Cli.Authentication;
 using Fargo.Cli.Output;
 using Fargo.Client;
 using Fargo.Client.Discovery;
 using Fargo.Realtime.Contracts;
+using System.CommandLine;
 using System.Text.Json;
 
 namespace Fargo.Cli.Commands.Server;

@@ -1,4 +1,3 @@
-using Fargo.Core.Events;
 using Fargo.Application.Commands.ServiceAccounts;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -6,6 +5,7 @@ using Fargo.Application.Tests.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
 using Fargo.Core.Entities.Actors.Users;
+using Fargo.Core.Events;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Informations;
 using NSubstitute;

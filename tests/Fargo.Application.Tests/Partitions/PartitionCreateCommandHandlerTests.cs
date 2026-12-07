@@ -1,4 +1,3 @@
-using Fargo.Core.Events;
 using Fargo.Application.Commands.Partitions;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -9,6 +8,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
 

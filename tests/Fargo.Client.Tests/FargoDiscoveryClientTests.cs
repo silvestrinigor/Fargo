@@ -1,4 +1,4 @@
-﻿using Fargo.Client.Discovery;
+using Fargo.Client.Discovery;
 using Fargo.Realtime.Contracts;
 using System.Net;
 using System.Text;

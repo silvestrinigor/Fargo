@@ -95,5 +95,6 @@ public static class MessagingServiceCollectionExtensions
                 sp.GetRequiredService<ILogger<RabbitMqInboxConsumer>>()));
 
             return services;
-        }    }
+        }
+    }
 }

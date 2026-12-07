@@ -5,8 +5,8 @@ using Fargo.Application.Dtos.UserGroups;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
-using Fargo.Core.Informations;
 using Fargo.Core.Events;
+using Fargo.Core.Informations;
 
 namespace Fargo.Application.Commands.UserGroups;
 

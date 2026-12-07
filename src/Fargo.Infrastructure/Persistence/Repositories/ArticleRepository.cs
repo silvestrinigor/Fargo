@@ -1,9 +1,8 @@
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Persistence.Repositories;
-using Fargo.Core.Informations;
 using Fargo.Core.Entities.Articles;
-using Fargo.Core.Events;
+using Fargo.Core.Informations;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 

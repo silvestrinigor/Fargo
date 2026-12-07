@@ -5,11 +5,11 @@ using Fargo.Core.Audits;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Informations;
-using System.Net;
 using Fargo.Infrastructure.Persistence;
 using Fargo.Infrastructure.Persistence.Repositories;
 using Fargo.Infrastructure.Tests.Common;
 using Microsoft.EntityFrameworkCore;
+using System.Net;
 
 namespace Fargo.Infrastructure.Tests.Repositories;
 

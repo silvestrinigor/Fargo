@@ -1,6 +1,3 @@
-using System.Collections.Concurrent;
-using System.Text;
-using System.Text.Json;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Inbox;
 using Fargo.Core.Entities.Actors;
@@ -9,6 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
+using System.Collections.Concurrent;
+using System.Text;
+using System.Text.Json;
 using Testcontainers.RabbitMq;
 
 namespace Fargo.Infrastructure.Tests.Messaging;

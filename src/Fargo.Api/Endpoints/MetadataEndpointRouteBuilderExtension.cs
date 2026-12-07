@@ -27,12 +27,12 @@ public static class MetadataEndpointRouteBuilderExtension
         group.MapCatalog("/partition-event-types", "GetPartitionEventTypes", "Gets the partition event types", MetadataCatalog.PartitionEventTypes);
         group.MapCatalog("/setting-keys", "GetSettingKeys", "Gets the setting keys", MetadataCatalog.SettingKeys);
         group.MapCatalog("/event-types", "GetEventTypes", "Gets the event types, the scopes of an event retention", MetadataCatalog.EventTypes);
-group.MapCatalog("/item-event-types", "GetItemEventTypes", "Gets the container event types", MetadataCatalog.ItemEventTypes);
-group.MapCatalog("/capacity-bands", "GetCapacityBands", "Gets the capacity bands of a container", MetadataCatalog.CapacityBands);
+        group.MapCatalog("/item-event-types", "GetItemEventTypes", "Gets the container event types", MetadataCatalog.ItemEventTypes);
+        group.MapCatalog("/capacity-bands", "GetCapacityBands", "Gets the capacity bands of a container", MetadataCatalog.CapacityBands);
         group.MapCatalog("/error-types", "GetErrorTypes", "Gets the error types", MetadataCatalog.ErrorTypes);
         group.MapUnits("/mass-units", "GetMassUnits", "Gets the mass units", MeasurementKind.Mass);
         group.MapUnits("/length-units", "GetLengthUnits", "Gets the length units", MeasurementKind.Length);
-group.MapUnits("/volume-units", "GetVolumeUnits", "Gets the volume units", MeasurementKind.Volume);
+        group.MapUnits("/volume-units", "GetVolumeUnits", "Gets the volume units", MeasurementKind.Volume);
     }
 
     private static void MapUnits(

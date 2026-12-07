@@ -4,8 +4,8 @@ using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
-using Fargo.Core.Events;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 
 namespace Fargo.Application.Commands.Articles;
 

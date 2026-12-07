@@ -5,7 +5,6 @@ using Fargo.Application.Queries.Partitions;
 using Fargo.Application.Queries.ServiceAccounts;
 using Fargo.Application.Queries.UserGroups;
 using Fargo.Application.Queries.Users;
-using Fargo.Application.Tests.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using NSubstitute;

@@ -1,8 +1,7 @@
-using System.Net;
-using System.Text.Json;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Core.Common;
-using Microsoft.Extensions.DependencyInjection;
+using System.Net;
+using System.Text.Json;
 
 namespace Fargo.Application.Inbox;
 

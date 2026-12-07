@@ -5,8 +5,8 @@ using Fargo.Application.Dtos.Articles;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
-using Fargo.Core.Events;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using UnitsNet;
 

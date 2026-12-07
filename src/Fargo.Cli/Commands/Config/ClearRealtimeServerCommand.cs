@@ -1,4 +1,4 @@
-﻿using Fargo.Cli.Configurations;
+using Fargo.Cli.Configurations;
 using Fargo.Cli.Output;
 using System.CommandLine;
 

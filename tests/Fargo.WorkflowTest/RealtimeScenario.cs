@@ -1,4 +1,4 @@
-﻿using Fargo.Client;
+using Fargo.Client;
 using Fargo.Client.Authentication;
 using Fargo.Client.Models;
 using Fargo.Client.Realtime;
