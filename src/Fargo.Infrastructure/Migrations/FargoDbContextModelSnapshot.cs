@@ -2813,7 +2813,6 @@ namespace Fargo.Infrastructure.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
-                        .HasDefaultValue(true)
                         .HasColumnName("is_active");
 
                     b.Property<double?>("MassInGrams")
@@ -2909,9 +2908,7 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnName("produced_at");
 
                     b.Property<short>("Status")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("smallint")
-                        .HasDefaultValue((short)1)
                         .HasColumnName("status");
 
                     b.Property<uint>("xmin")
