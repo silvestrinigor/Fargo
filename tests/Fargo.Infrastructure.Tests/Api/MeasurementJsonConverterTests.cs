@@ -1,4 +1,4 @@
-using Fargo.Api.JsonConverters;
+using Fargo.RestApi.JsonConverters;
 using System.Text.Json;
 using UnitsNet;
 

@@ -8,7 +8,7 @@ namespace Fargo.Cli.Authentication;
 /// <summary>
 /// Persists the session token in the OS credential cache, bound to the server it was issued for.
 /// A token obtained against one server is never returned for another, so logging in with
-/// <c>--server A</c> and then running against the configured server B does not reuse A's token.
+/// <c>--api-server A</c> and then running against the configured server B does not reuse A's token.
 /// </summary>
 /// <remarks>
 /// A credential store that cannot be used (for example, no <c>libsecret</c> on Linux) surfaces as a

@@ -11,9 +11,9 @@ namespace Fargo.Mcp.Hosting;
 internal static class ScopedAuthenticationExtensions
 {
     /// <summary>
-    /// Replaces the singleton token plumbing of <c>AddFargoHttpClient</c> with scoped equivalents and builds
+    /// Replaces the singleton token plumbing of <c>AddFargo</c> with scoped equivalents and builds
     /// each scope's <see cref="FargoMcpOptions"/> from the current request's bearer token, so one caller's token
-    /// is never visible to another. Call after <c>AddFargoHttpClient</c> and <c>AddHttpContextAccessor</c>.
+    /// is never visible to another. Call after <c>AddFargo</c> and <c>AddHttpContextAccessor</c>.
     /// </summary>
     public static IServiceCollection AddScopedFargoAuthentication(
         this IServiceCollection services,
@@ -50,3 +50,4 @@ internal static class ScopedAuthenticationExtensions
         return services;
     }
 }
+

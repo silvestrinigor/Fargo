@@ -2,10 +2,15 @@ namespace Fargo.Cli.Configurations;
 
 public sealed class FargoCliConfiguration
 {
-    public required Uri Server { get; set; }
+    public static readonly Uri DefaultApiServer = new("https://localhost:7563");
 
     /// <summary>
-    /// Separate from <see cref="Server"/> because the real-time service is not part of the API.
+    /// The address of the Fargo API.
+    /// </summary>
+    public Uri ApiServer { get; set; } = DefaultApiServer;
+
+    /// <summary>
+    /// The address of the real-time service. Without it, 'fargo realtime watch' needs --realtime-server.
     /// </summary>
     public Uri? RealtimeServer { get; set; }
 

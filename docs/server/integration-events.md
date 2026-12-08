@@ -167,13 +167,6 @@ to events can reuse it by registering its own handler with
 
 To send commands to Fargo through RabbitMQ instead, see [Inbox](inbox.md).
 
-## Finding the names
-
-An authenticated client reads the exchange, the schema version and the entity
-types from `GET /v1/discovery` (`fargo server info --messaging`), so they need
-not be copied by hand. The API binds `RabbitMqEvents` only to report the
-exchange: give it the same value as the publisher. The document holds no broker
-address and no credentials.
 ## Configuration
 
 | Section | Key | Default | Meaning |

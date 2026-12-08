@@ -89,7 +89,7 @@ in your `PATH`.
 
 ```bash
 fargo --version
-fargo config set-server --url https://localhost:7563
+fargo config set-api-server --url https://localhost:7563
 fargo identity login --username admin
 fargo article list
 ```

@@ -49,7 +49,7 @@ builder.Services
     .Validate(o => o.Moves >= 0, "Workflow:Moves cannot be negative.")
     .ValidateOnStart();
 
-// The Fargo HTTP client needs the base address at registration time, so read it
+// The Fargo clients need the API address at registration time, so read it
 // from the bound configuration before building the container.
 var options = builder.Configuration
     .GetSection(WorkflowOptions.SectionName)
@@ -57,7 +57,7 @@ var options = builder.Configuration
     ?? throw new InvalidOperationException(
         $"Missing '{WorkflowOptions.SectionName}' configuration section.");
 
-builder.Services.AddFargoHttpClient(options.Server);
+builder.Services.AddFargo(options.Server);
 
 builder.Services.AddSingleton<WorkflowRunner>();
 
@@ -96,3 +96,4 @@ catch (Exception ex)
     Log.Info(ex.ToString());
     return 1;
 }
+

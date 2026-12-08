@@ -3,9 +3,9 @@ using System.CommandLine;
 namespace Fargo.Cli.Commands;
 
 /// <summary>
-/// Resolves <c>--server</c> ahead of the main command tree so the override can be applied before
-/// the HTTP client is built. Unlike the credential options, <c>--server</c> is never declared by a
-/// subcommand, so a lightweight probe parse is unambiguous.
+/// Resolves <c>--api-server</c> ahead of the main command tree so the override can be applied before the HTTP
+/// client is built. Unlike the credential options, it is never declared by a subcommand, so a lightweight probe
+/// parse is unambiguous.
 /// </summary>
 public sealed class GlobalServerValue
 {
@@ -13,7 +13,7 @@ public sealed class GlobalServerValue
     {
     }
 
-    public Uri? Server { get; private init; }
+    public Uri? ApiServer { get; private init; }
 
     public string? Error { get; private init; }
 
@@ -21,38 +21,34 @@ public sealed class GlobalServerValue
     {
         // A dedicated option instance is used so the shared one can still be attached to the real
         // command tree without having two parents. Unmatched tokens are ignored.
-        var serverOption = new Option<string?>(globalOptions.Server.Name);
+        var apiServerOption = new Option<string?>(globalOptions.ApiServer.Name);
 
         var probe = new RootCommand
         {
             TreatUnmatchedTokensAsErrors = false
         };
 
-        probe.Options.Add(serverOption);
+        probe.Options.Add(apiServerOption);
 
         var result = probe.Parse(args);
 
-        var server = result.GetValue(serverOption);
+        var apiServer = result.GetValue(apiServerOption);
 
-        if (string.IsNullOrWhiteSpace(server))
+        if (string.IsNullOrWhiteSpace(apiServer))
         {
             return new GlobalServerValue();
         }
 
-        if (!Uri.TryCreate(server, UriKind.Absolute, out var serverUri)
-            || (serverUri.Scheme != Uri.UriSchemeHttp
-                && serverUri.Scheme != Uri.UriSchemeHttps))
+        if (!Uri.TryCreate(apiServer, UriKind.Absolute, out var apiServerUri)
+            || (apiServerUri.Scheme != Uri.UriSchemeHttp
+                && apiServerUri.Scheme != Uri.UriSchemeHttps))
         {
             return new GlobalServerValue
             {
-                Error = $"Invalid --server value: '{server}'. "
-                        + "Provide an absolute http or https URL."
+                Error = $"Invalid {apiServerOption.Name} value: '{apiServer}'. Provide an absolute http or https URL."
             };
         }
 
-        return new GlobalServerValue
-        {
-            Server = serverUri
-        };
+        return new GlobalServerValue { ApiServer = apiServerUri };
     }
 }

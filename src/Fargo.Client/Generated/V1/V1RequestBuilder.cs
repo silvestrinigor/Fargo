@@ -4,7 +4,6 @@ using Fargo.Client.V1.ArticleEvents;
 using Fargo.Client.V1.ArticleItemEvents;
 using Fargo.Client.V1.Articles;
 using Fargo.Client.V1.AuditLogs;
-using Fargo.Client.V1.Discovery;
 using Fargo.Client.V1.Identity;
 using Fargo.Client.V1.ItemEvents;
 using Fargo.Client.V1.Items;
@@ -52,11 +51,6 @@ namespace Fargo.Client.V1
         public global::Fargo.Client.V1.AuditLogs.AuditLogsRequestBuilder AuditLogs
         {
             get => new global::Fargo.Client.V1.AuditLogs.AuditLogsRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The discovery property</summary>
-        public global::Fargo.Client.V1.Discovery.DiscoveryRequestBuilder Discovery
-        {
-            get => new global::Fargo.Client.V1.Discovery.DiscoveryRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The identity property</summary>
         public global::Fargo.Client.V1.Identity.IdentityRequestBuilder Identity

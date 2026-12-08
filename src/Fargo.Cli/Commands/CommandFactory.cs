@@ -7,7 +7,6 @@ using Fargo.Cli.Commands.Items;
 using Fargo.Cli.Commands.Metadata;
 using Fargo.Cli.Commands.Partitions;
 using Fargo.Cli.Commands.Realtime;
-using Fargo.Cli.Commands.Server;
 using Fargo.Cli.Commands.ServiceAccounts;
 using Fargo.Cli.Commands.Settings;
 using Fargo.Cli.Commands.UserGroups;
@@ -15,7 +14,6 @@ using Fargo.Cli.Commands.Users;
 using Fargo.Cli.Configurations;
 using Fargo.Client;
 using Fargo.Client.Authentication;
-using Fargo.Client.Discovery;
 using Microsoft.Extensions.DependencyInjection;
 using System.CommandLine;
 
@@ -31,12 +29,12 @@ public static class CommandFactory
             Fargo CLI - command-line client for the Fargo inventory API.
 
             Common workflow:
-              1. Point the CLI at a server:  fargo config set-server --url https://localhost:7563
+              1. Point the CLI at a server:  fargo config set-api-server --url https://localhost:7563
               2. Authenticate:               fargo identity login --username admin
               3. Work with resources:        fargo article list, fargo item get <guid>, ...
 
             Global options:
-              --server              Override the configured server (available on every command).
+              --api-server          Override the configured API server (available on every command).
               --username/--password Authenticate for a single invocation (resource commands only,
                                     not the identity commands).
 
@@ -77,11 +75,7 @@ public static class CommandFactory
             new AuditLogsCommand(client),
             new SettingsCommand(client),
             new MetadataCommand(client),
-            new RealtimeCommand(configurationStore, tokenRefresher, tokenStore,
-                new RealtimeAddressResolver(services.GetRequiredService<FargoDiscoveryClient>()),
-                services.GetRequiredService<ActiveServerContext>()),
-            new ServerCommand(client, services.GetRequiredService<FargoDiscoveryClient>(),
-                services.GetRequiredService<ActiveServerContext>()),
+            new RealtimeCommand(configurationStore, tokenRefresher, tokenStore),
         };
 
         foreach (var group in credentialGroups)
@@ -93,3 +87,4 @@ public static class CommandFactory
         return root;
     }
 }
+

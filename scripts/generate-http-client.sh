@@ -3,7 +3,7 @@
 set -e
 
 kiota generate \
-    --openapi src/Fargo.Api/Fargo.Api.json \
+    --openapi src/Fargo.RestApi/Fargo.RestApi.json \
     --language CSharp \
     --class-name FargoApiClient \
     --namespace-name Fargo.Client \

@@ -28,7 +28,7 @@ internal sealed class FargoClientBuilder(Uri server)
         CancellationToken cancellationToken)
     {
         var services = new ServiceCollection();
-        services.AddFargoHttpClient(_server);
+        services.AddFargo(_server);
         var provider = services.BuildServiceProvider();
 
         var client = provider.GetRequiredService<FargoApiClient>();
@@ -51,3 +51,4 @@ internal sealed class FargoClientBuilder(Uri server)
         return client;
     }
 }
+

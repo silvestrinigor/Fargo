@@ -57,6 +57,7 @@ public static class ApiErrorReporter
                 WriteVerboseDetails(api);
                 return 1;
 
+
             case CredentialStoreUnavailableException credentialStore:
                 Console.Error.WriteLine(credentialStore.Message);
                 WriteVerboseDetails(credentialStore);
@@ -80,7 +81,8 @@ public static class ApiErrorReporter
     /// in an exception filter.
     /// </summary>
     public static bool CanReport(Exception exception) =>
-        exception is FargoApiException or CredentialStoreUnavailableException || IsConnectivityError(exception);
+        exception is FargoApiException or CredentialStoreUnavailableException
+        || IsConnectivityError(exception);
 
     /// <summary>
     /// Calls <see cref="Report"/> when <see cref="CanReport"/> accepts the exception; otherwise returns
@@ -124,9 +126,8 @@ public static class ApiErrorReporter
     private static void WriteConnectivityError(Exception exception)
     {
         Console.Error.WriteLine(
-            "Could not connect to the Fargo server. Make sure the server is "
-            + "running and the configured URL is correct (check "
-            + "'fargo config show' or pass --server <url>).");
+            "Could not connect to the Fargo API. Make sure it is running and the configured API URL "
+            + "is correct (check 'fargo config show' or pass --api-server <url>).");
     }
 
     private static void WriteValidationErrors(FargoApiException exception)
@@ -210,3 +211,4 @@ public static class ApiErrorReporter
         }
     }
 }
+

@@ -28,10 +28,7 @@ public sealed class FargoCliConfigurationStore : IFargoCliConfigurationStore
     {
         if (!File.Exists(_filePath))
         {
-            return new FargoCliConfiguration
-            {
-                Server = new Uri("https://localhost:7563")
-            };
+            return new FargoCliConfiguration();
         }
 
         var json = File.ReadAllText(_filePath);
@@ -47,7 +44,7 @@ public sealed class FargoCliConfigurationStore : IFargoCliConfigurationStore
     {
         var directory = Path.GetDirectoryName(_filePath)!;
 
-        Directory.CreateDirectory(directory);
+        System.IO.Directory.CreateDirectory(directory);
 
         var json = JsonSerializer.Serialize(
             configuration,
@@ -56,3 +53,4 @@ public sealed class FargoCliConfigurationStore : IFargoCliConfigurationStore
         File.WriteAllText(_filePath, json);
     }
 }
+

@@ -13,11 +13,13 @@ public sealed class WorkflowOptions
 {
     public const string SectionName = "Workflow";
 
+    /// <summary>
+    /// Address of the Fargo API.
+    /// </summary>
     public required Uri Server { get; init; }
 
     /// <summary>
-    /// Base address of the running real-time service. When empty, the
-    /// real-time scenario is skipped.
+    /// Address of the real-time service. The real-time scenario is skipped when it is not set.
     /// </summary>
     public Uri? RealtimeServer { get; init; }
 
@@ -120,3 +122,4 @@ public sealed class WorkflowOptions
     /// </summary>
     public int ConcurrencyDegree { get; init; } = 16;
 }
+

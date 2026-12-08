@@ -12,11 +12,11 @@ Usage:
   fargo audit [command] [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 Commands:
   list        List audit log entries as a table, newest first.
@@ -79,7 +79,7 @@ Options:
   --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help             Show help and usage information
-  --server <server>          The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
@@ -100,11 +100,11 @@ Arguments:
   <guid>  The audit log GUID.
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 

@@ -133,7 +133,7 @@ API:
 dotnet run --project src/server/Fargo.AppHost
 ```
 
-Note the API URL from the Aspire dashboard (or run `Fargo.Api`
+Note the API URL from the Aspire dashboard (or run `Fargo.RestApi`
 standalone against your own PostgreSQL and point `Workflow:Server` at it).
 
 ## Run

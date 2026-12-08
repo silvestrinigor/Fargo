@@ -12,11 +12,11 @@ Usage:
   fargo metadata [command] [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 Commands:
   entity-types                 List the entity types.
@@ -111,11 +111,11 @@ Usage:
   fargo metadata entity-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -132,11 +132,11 @@ Usage:
   fargo metadata audit-log-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -153,11 +153,11 @@ Usage:
   fargo metadata action-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -174,11 +174,11 @@ Usage:
   fargo metadata actor-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -195,11 +195,11 @@ Usage:
   fargo metadata article-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -216,11 +216,11 @@ Usage:
   fargo metadata article-tracking-modes [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -237,11 +237,11 @@ Usage:
   fargo metadata article-event-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -258,11 +258,11 @@ Usage:
   fargo metadata article-item-event-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -279,11 +279,11 @@ Usage:
   fargo metadata supply-order-statuses [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -300,11 +300,11 @@ Usage:
   fargo metadata audit-source-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -321,11 +321,11 @@ Usage:
   fargo metadata user-event-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -342,11 +342,11 @@ Usage:
   fargo metadata user-group-event-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -363,11 +363,11 @@ Usage:
   fargo metadata service-account-event-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -384,11 +384,11 @@ Usage:
   fargo metadata partition-event-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -405,11 +405,11 @@ Usage:
   fargo metadata setting-keys [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -426,11 +426,11 @@ Usage:
   fargo metadata event-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -447,11 +447,11 @@ Usage:
   fargo metadata item-event-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -468,11 +468,11 @@ Usage:
   fargo metadata capacity-bands [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -489,11 +489,11 @@ Usage:
   fargo metadata error-types [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 

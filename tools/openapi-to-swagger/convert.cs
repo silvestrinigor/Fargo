@@ -6,7 +6,7 @@
 // Usage:
 //   dotnet run tools/openapi-to-swagger/convert.cs -- <input-openapi.json> <output.swagger.json>
 //
-// Run it after regenerating src/Fargo.Api/Fargo.Api.json
+// Run it after regenerating src/Fargo.RestApi/Fargo.RestApi.json
 // to refresh docs/web-api/reference/fargo.swagger.json.
 
 using Microsoft.OpenApi;

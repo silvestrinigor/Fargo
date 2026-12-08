@@ -30,7 +30,10 @@ public sealed class WorkflowRunner
     private readonly Random _random;
     private readonly string _runTag;
 
-    public WorkflowRunner(FargoApiClient client, ITokenStore tokenStore, IOptions<WorkflowOptions> options)
+    public WorkflowRunner(
+        FargoApiClient client,
+        ITokenStore tokenStore,
+        IOptions<WorkflowOptions> options)
     {
         _client = client;
         _tokenStore = tokenStore;
@@ -49,7 +52,7 @@ public sealed class WorkflowRunner
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
         Log.Banner("Fargo workflow test");
-        Log.Info($"Server           : {_options.Server}");
+        Log.Info($"API              : {_options.Server}");
         Log.Info($"User             : {_options.Username}");
         Log.Info($"Containers       : {_options.Containers}");
         Log.Info($"Product articles : {_options.Articles}");
@@ -117,14 +120,17 @@ public sealed class WorkflowRunner
         }
 
         // --- Real-time push scenario ---
-        if (_options.RunRealtimeScenario && _options.RealtimeServer is { } realtimeServer)
+        if (_options.RunRealtimeScenario)
         {
-            var realtime = new RealtimeScenario(_client, _tokenStore, _options, _runTag, check);
-            await realtime.RunAsync(realtimeServer, cancellationToken);
-        }
-        else if (_options.RunRealtimeScenario)
-        {
-            Log.Info("Real-time scenario skipped: Workflow:RealtimeServer is not set.");
+            if (_options.RealtimeServer is { } realtimeServer)
+            {
+                var realtime = new RealtimeScenario(_client, _tokenStore, _options, _runTag, check);
+                await realtime.RunAsync(realtimeServer, cancellationToken);
+            }
+            else
+            {
+                Log.Info("Real-time scenario skipped: Workflow:RealtimeServer is not set.");
+            }
         }
 
         var totalFailures = inventoryFailures + check.Failures;
@@ -419,3 +425,5 @@ public sealed class WorkflowRunner
         public int MoveCount { get; set; }
     }
 }
+
+

@@ -20,11 +20,8 @@ public sealed class ShowConfigCommand : Command
 
             new DetailWriter()
                 .Title("CLI configuration")
-                .Field("Server", configuration.Server?.ToString())
+                .Field("API server", configuration.ApiServer.ToString())
                 .Field("Real-time server", configuration.RealtimeServer?.ToString() ?? "(none)")
-                .Field("Real-time source", configuration.RealtimeServer is null
-                    ? "discovery from the server (--realtime-server overrides)"
-                    : "config (--realtime-server overrides)")
                 .Field("Credential ID", configuration.CredentialId ?? "(none)")
                 .Write();
 

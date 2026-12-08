@@ -18,7 +18,7 @@ command commits ──► outbox row (same transaction)
           Fargo.OutboxRelay ──► RabbitMQ topic exchange "fargo.events"
                                           │  routing key #       
                                           ▼
-                              Fargo.Realtime (one queue per instance)
+                              Fargo.RealtimeHub (one queue per instance)
                                           │  partition check per connection
                                           ▼
                                    SignalR clients
@@ -27,10 +27,11 @@ command commits ──► outbox row (same transaction)
 - **Only committed changes are pushed.** The outbox row is written by the
   save-changes interceptor in the same transaction as the change, so a change
   that rolls back produces no event.
-- **A separate host.** `Fargo.Realtime` holds the long-lived WebSocket
-  connections, so the REST API (`Fargo.Api`) stays stateless and has no
+- **A separate host.** `Fargo.RealtimeHub` holds the long-lived WebSocket
+  connections, so the REST API (`Fargo.RestApi`) stays stateless and has no
   broker dependency. Restarting or scaling the API does not drop connections, and
-  if the real-time service is down, REST keeps working.
+  if the real-time service is down, REST keeps working. Clients are given the
+  address of the service; the API does not announce it.
 - **One queue per instance.** Each instance declares its own exclusive,
   auto-delete, server-named queue bound to `#` (every event). Every instance receives
   every event and sends it to its own connections, so no SignalR backplane (such
@@ -66,10 +67,9 @@ Access is kept current in three ways:
 
 ## Connecting
 
-- **Finding the service:** a client given only the API address reads
-  `GET /.well-known/fargo`, which lists the real-time `url` and `hubPath`. See
-  [Discovery](operations.md#discovery) for how the API knows the address and
-  checks that the service is up.
+- **Finding the service:** a client is given the address of the real-time service
+  (for example `https://localhost:7571`). Nothing announces it: configure it next
+  to the API address.
 - **Hub:** `/hubs/fargo` on the real-time service (the `fargo-realtime`
   resource in Aspire).
 - **Authentication:** a Fargo access token, from a user or a service account.
@@ -144,28 +144,27 @@ whose actor holds the permission for it:
 > partitions. The permissions are resolved when the connection opens and read again every
 > `Realtime:AccessRefreshInterval`, like the partition access, so a permission that was revoked stops
 > showing details within one interval. The entity itself is never sent: read it through the REST API.
-### .NET client (`Fargo.Client.Realtime`)
+### .NET client (`Fargo.Client`)
 
-`Fargo.Client.Realtime` wraps the SignalR connection. It depends only on SignalR
-and `Fargo.Realtime.Contracts` (the payload above, shared with the server). It
-makes no API requests: the application supplies the access token through an
-`IFargoRealtimeAccessTokenProvider`.
+`Fargo.Client` is the .NET client for the API and for the real-time hub. You give
+it the address of each: `AddFargo` takes the API address, and
+`AddFargoRealtimeClient` takes the real-time address. The real-time part wraps
+the SignalR connection (`Fargo.Client.Realtime` namespace) and has its own copy
+of the payload above, because it does not reference the server projects.
 
 ```csharp
-// The HTTP client owns the token store and refresh.
-services.AddFargoHttpClient(new Uri("https://api.example"));
+// This registers the API client, its token store and refresh, and the token
+// provider the real-time client uses.
+services.AddFargo(new Uri("https://api.example"));
+
+// Registers the real-time client for the address of the real-time service.
+services.AddFargoRealtimeClient(new Uri("https://realtime.example"));
 
 // Optional: refresh the stored token shortly before it expires. Without this,
 // the stored token is sent as is and refreshing is up to you.
 services.UseFargoRefreshingAccessTokens();
 
-// Hand the HTTP client's token source to the real-time client.
-services.AddSingleton<IFargoRealtimeAccessTokenProvider>(sp =>
-    new DelegateRealtimeAccessTokenProvider(
-        sp.GetRequiredService<IFargoAccessTokenSource>().GetAccessTokenAsync));
-
-services.AddFargoRealtimeClient(new Uri("https://realtime.example"));
-
+// The client uses the HTTP client's token source.
 var realtime = provider.GetRequiredService<FargoRealtimeClient>();
 
 realtime.EntityChanged += async change =>
@@ -181,12 +180,13 @@ realtime.Resynchronized += async () =>
 await realtime.StartAsync();
 ```
 
+
 What the client does for you:
 
 | Concern | Behaviour |
 |---|---|
-| Tokens | Every connect and reconnect asks the registered `IFargoRealtimeAccessTokenProvider` for a token. |
-| Connection loss | After a successful `StartAsync`, it reconnects without limit (0 s, then 1, 2, 4… up to `MaxReconnectDelay`), also when the server closes the connection, until `StopAsync`. |
+| Tokens | Every connect and reconnect asks the registered `IFargoRealtimeAccessTokenProvider` for a token. `AddFargo` registers one that uses the HTTP client's token source. |
+| Connection loss | After a successful `StartAsync`, it reconnects without limit (0 s, then 1, 2, 4… up to `MaxReconnectDelay`), also when the server closes the connection, until `StopAsync`. It reconnects to the address it first connected to. |
 | Missed events | Raises `Resynchronized` after every reconnect. |
 | Duplicates | Drops an `eventId` seen in the last `DuplicateWindow` (default 1000) events. |
 | Handler errors | Logged; the connection and the other handlers are unaffected. |
@@ -194,6 +194,8 @@ What the client does for you:
 A failure of the first `StartAsync` is thrown to the caller, who decides
 whether to retry.
 
+To use the real-time client without the API client, register your own
+`IFargoRealtimeAccessTokenProvider` before `AddFargoRealtimeClient`.
 #### Tokens are your decision
 
 The real-time client never refreshes tokens. The server closes a connection
@@ -204,8 +206,7 @@ return a fresh one. With `Fargo.Client`, the token source decides:
   refresh it yourself (`FargoTokenRefresher.EnsureValidAsync`) before it
   expires.
 - **`UseFargoRefreshingAccessTokens()`.** Refreshes shortly before expiry
-  whenever a token is needed, for the HTTP requests and, through the adapter
-  above, for the real-time connection.
+  whenever a token is needed, for the HTTP requests and for the real-time connection.
 - **Your own `IFargoAccessTokenSource` or `IFargoRealtimeAccessTokenProvider`.**
   For example, a service account that obtains tokens with client credentials,
   or a fixed token.
@@ -214,7 +215,7 @@ The API revokes a refresh token when it is used, so two refreshes with the same
 token would log the session out. `FargoTokenRefresher` lets only one refresh run
 at a time per token store, and a caller that waited reuses the result. Use one
 token source, and its refresher, for the HTTP and real-time clients of a
-session, as in the example above.
+session, which `AddFargo` does.
 
 Browser clients use the JavaScript SignalR client directly, with the same hub
 path, method name and payload.
@@ -264,9 +265,9 @@ connection strings.
 | Handler abstraction | `Fargo.Application/IntegrationEvents/IIntegrationEventHandler.cs` |
 | Events and partitions in the message | `Fargo.Infrastructure/Outbox/IntegrationEventDetector.cs`, `OutboxSaveChangesInterceptor.cs` |
 | Broker consumer | `Fargo.Infrastructure/Messaging/RabbitMqIntegrationEventConsumer.cs` |
-| Hub, routing, access refresh | `Fargo.Realtime` (`Hubs/`, `Notifications/`, `Connections/`, `Services/`) |
-| Hub wire contract | `Fargo.Realtime.Contracts` |
-| .NET client | `Fargo.Client.Realtime` |
+| Hub, routing, access refresh | `Fargo.RealtimeHub` (`Hubs/`, `Notifications/`, `Connections/`, `Services/`) |
+| Hub wire contract | `Fargo.RealtimeHub/Contracts` and a copy in `Fargo.Client/Contracts/Realtime`, kept in step by `HubContractTests` and `ContractTests` |
+| .NET client | `Fargo.Client` (`Realtime/`) |
 | Token store, refresh, token sources | `Fargo.Client` (`Fargo.Client.Authentication`) |
 | End-to-end check | `tests/Fargo.WorkflowTest/RealtimeScenario.cs` (needs the full stack and `Workflow:RealtimeServer`) |
 

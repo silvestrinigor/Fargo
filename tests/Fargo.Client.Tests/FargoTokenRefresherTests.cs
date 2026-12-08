@@ -196,7 +196,7 @@ public class RefreshContractTests
 {
     private static JsonElement LoadDocument()
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "Fargo.Api.json");
+        var path = Path.Combine(AppContext.BaseDirectory, "Fargo.RestApi.json");
 
         return JsonDocument.Parse(File.ReadAllText(path)).RootElement;
     }

@@ -18,7 +18,7 @@ REFERENCE_DIR="docs/cli/reference"
 # Command groups and their subcommands. Keep in sync with CommandFactory.
 # Format: "group|Title|sub1 sub2 ..."
 CLI_GROUPS=(
-    "config|Config|set-server get-server set-realtime-server get-realtime-server clear-realtime-server show"
+    "config|Config|set-api-server get-api-server set-realtime-server get-realtime-server clear-realtime-server show"
     "identity|Identity|login logout change-password"
     "article|Article|list tree get get-by-external-id inventory create update update-by-external-id set-active set-partitions events delete delete-by-external-id"
     "item|Item|list get create set-partitions move remove-from-container delete location moviments inventory usage item-events lost found"
@@ -30,7 +30,6 @@ CLI_GROUPS=(
     "setting|Setting|list set"
     "metadata|Metadata|entity-types audit-log-types action-types actor-types article-types article-tracking-modes article-event-types article-item-event-types supply-order-statuses audit-source-types user-event-types user-group-event-types service-account-event-types partition-event-types setting-keys event-types item-event-types capacity-bands error-types"
     "realtime|Realtime|watch"
-    "server|Server|info"
 )
 
 echo "Building the Fargo CLI..."

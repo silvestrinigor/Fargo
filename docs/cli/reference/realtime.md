@@ -12,23 +12,22 @@ Usage:
   fargo realtime [command] [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 Commands:
   watch  Print each change, as it happens, to the entities your user can read.
   
          Connects to the Fargo real-time service and keeps running until Ctrl+C.
          The service address is --realtime-server, else the one set with
-         'fargo config set-realtime-server', else the one the server announces
-         (see 'fargo server info').
+         'fargo config set-realtime-server'.
          Only changes to entities in partitions you can access are shown:
          articles (including stock changes), items, users, user groups,
          service accounts and partitions.
-         
+  
          Each change is shown as a block with what the real-time service sent:
          when it happened, the event type (such as item.moved or
          user.permissions-changed), the entity's name, the entity type, the
@@ -59,8 +58,7 @@ Description:
   
   Connects to the Fargo real-time service and keeps running until Ctrl+C.
   The service address is --realtime-server, else the one set with
-  'fargo config set-realtime-server', else the one the server announces
-  (see 'fargo server info').
+  'fargo config set-realtime-server'.
   Only changes to entities in partitions you can access are shown:
   articles (including stock changes), items, users, user groups,
   service accounts and partitions.
@@ -89,12 +87,12 @@ Usage:
   fargo realtime watch [options]
 
 Options:
-  --realtime-server <realtime-server>  The real-time service URL. Defaults to the configured one, else the one the server announces.
+  --realtime-server <realtime-server>  The real-time service URL. Defaults to the configured one.
   --json                               Write each change as a single-line JSON object.
   --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help                       Show help and usage information
-  --server <server>                    The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  --api-server <api-server>            The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose                        Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```

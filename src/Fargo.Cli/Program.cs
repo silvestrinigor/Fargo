@@ -21,10 +21,10 @@ serviceCollection.AddSingleton<IFargoCliConfigurationStore>(configurationStore);
 
 var configuration = configurationStore.Load();
 
-serviceCollection.AddFargoHttpClient(configuration.Server);
+serviceCollection.AddFargo(configuration.ApiServer);
 
-// Tracks the server this invocation actually targets so tokens stay bound to it.
-var activeServerContext = new ActiveServerContext { Server = configuration.Server };
+// Tracks the API server this invocation actually targets so tokens stay bound to it.
+var activeServerContext = new ActiveServerContext { Server = configuration.ApiServer };
 serviceCollection.AddSingleton(activeServerContext);
 
 // The persistent store writes to the OS credential cache; the session store
@@ -59,7 +59,7 @@ var globalOptions = new GlobalOptions();
 // that happen before the command is invoked (early token refresh, ad-hoc login).
 ApiErrorReporter.Verbose = GlobalVerboseValue.Parse(args, globalOptions);
 
-// Resolve --server next so the override can be applied before the HTTP client
+// Resolve --api-server next so the override can be applied before the HTTP client
 // is created when the command tree is built.
 var serverValue = GlobalServerValue.Parse(args, globalOptions);
 
@@ -69,14 +69,14 @@ if (serverValue.Error is not null)
     return 1;
 }
 
-if (serverValue.Server is not null)
+if (serverValue.ApiServer is not null)
 {
     serviceProvider
         .GetRequiredService<ClientConnectionContext>()
-        .BaseAddressOverride = serverValue.Server;
+        .ApiAddressOverride = serverValue.ApiServer;
 
     // Bind tokens to the overridden server for this invocation.
-    activeServerContext.Server = serverValue.Server;
+    activeServerContext.Server = serverValue.ApiServer;
 }
 
 var root = await CommandFactory.Create(serviceProvider, globalOptions);
@@ -189,4 +189,5 @@ catch (Exception ex) when (ApiErrorReporter.CanReport(ex))
 {
     return ApiErrorReporter.Report(ex);
 }
+
 

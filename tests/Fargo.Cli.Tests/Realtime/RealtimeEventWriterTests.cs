@@ -1,6 +1,6 @@
 using Fargo.Cli.Commands.Config;
 using Fargo.Cli.Commands.Realtime;
-using Fargo.Realtime.Contracts;
+using Fargo.RealtimeHub.Contracts;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 

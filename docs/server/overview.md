@@ -25,8 +25,8 @@ Everything lives under `src/`, with tests under `tests/`.
 
 | Project | Role |
 | --- | --- |
-| `Fargo.Api` | The HTTP API: minimal-API endpoints, authentication, rate limiting, OpenAPI, and error handling. |
-| `Fargo.Realtime` | The real-time service: a SignalR hub that pushes changes to connected clients. |
+| `Fargo.RestApi` | The HTTP API: minimal-API endpoints, authentication, rate limiting, OpenAPI, and error handling. |
+| `Fargo.RealtimeHub` | The real-time service: a SignalR hub that pushes changes to connected clients. |
 | `Fargo.OutboxRelay` | A background worker that publishes stored integration events to RabbitMQ. |
 | `Fargo.InboxWorker` | A background worker that applies the commands trusted systems publish to RabbitMQ. |
 | `Fargo.Migrator` | A startup worker that applies pending database migrations, then exits. |
@@ -38,9 +38,7 @@ Everything lives under `src/`, with tests under `tests/`.
 
 | Project | Role |
 | --- | --- |
-| `Fargo.Client` | The HTTP client, generated with Kiota from the OpenAPI document, with token storage and refresh. |
-| `Fargo.Client.Realtime` | The client for the real-time hub; it makes no API requests. |
-| `Fargo.Realtime.Contracts` | The wire contract of the real-time hub, shared by the server and the client. |
+| `Fargo.Client` | The .NET client. It talks to the API (a client generated with Kiota from the OpenAPI document, with token storage and refresh) and to the real-time hub. It holds its own copy of the hub payload, because the servers do not reference it. |
 | `Fargo.Cli` | The `fargo` command-line client. |
 | `Fargo.Mcp` | The Model Context Protocol server for AI agents. |
 

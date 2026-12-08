@@ -49,7 +49,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Fargo.Client\Fargo.Client.csproj" />
-    <ProjectReference Include="..\Fargo.Client.Realtime\Fargo.Client.Realtime.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -57,3 +56,4 @@
   </ItemGroup>
 
 </Project>
+

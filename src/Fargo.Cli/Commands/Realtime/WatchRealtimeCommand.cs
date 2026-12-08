@@ -4,7 +4,6 @@ using Fargo.Cli.Configurations;
 using Fargo.Cli.ErrorHandling;
 using Fargo.Client.Authentication;
 using Fargo.Client.Realtime;
-using Fargo.Realtime.Contracts;
 using System.CommandLine;
 using System.Net;
 
@@ -15,16 +14,13 @@ public sealed class WatchRealtimeCommand : Command
     public WatchRealtimeCommand(
         IFargoCliConfigurationStore configurationStore,
         FargoTokenRefresher tokenRefresher,
-        ITokenStore tokenStore,
-        RealtimeAddressResolver addressResolver,
-        ActiveServerContext activeServer)
+        ITokenStore tokenStore)
         : base("watch", """
             Print each change, as it happens, to the entities your user can read.
 
             Connects to the Fargo real-time service and keeps running until Ctrl+C.
             The service address is --realtime-server, else the one set with
-            'fargo config set-realtime-server', else the one the server announces
-            (see 'fargo server info').
+            'fargo config set-realtime-server'.
             Only changes to entities in partitions you can access are shown:
             articles (including stock changes), items, users, user groups,
             service accounts and partitions.
@@ -52,7 +48,7 @@ public sealed class WatchRealtimeCommand : Command
     {
         var realtimeServerOption = new Option<string?>("--realtime-server")
         {
-            Description = "The real-time service URL. Defaults to the configured one, else the one the server announces."
+            Description = "The real-time service URL. Defaults to the configured one."
         };
 
         var jsonOption = new Option<bool>("--json")
@@ -82,11 +78,9 @@ public sealed class WatchRealtimeCommand : Command
                 optionServer = parsed;
             }
 
-            var address = await addressResolver.ResolveAsync(
+            var address = RealtimeAddressResolver.Resolve(
                 optionServer,
-                configurationStore.Load().RealtimeServer,
-                activeServer.Server,
-                cancellationToken);
+                configurationStore.Load().RealtimeServer);
 
             if (address.Url is not { } realtimeServer)
             {
@@ -94,12 +88,6 @@ public sealed class WatchRealtimeCommand : Command
                 return 1;
             }
 
-            if (address.Status == FargoDiscovery.Statuses.Down)
-            {
-                // The status can be 30 seconds old, so try anyway.
-                Console.Error.WriteLine(
-                    $"The server reports the real-time service at {realtimeServer} as down. Trying to connect anyway...");
-            }
             if (await tokenStore.GetAsync(cancellationToken) is null)
             {
                 Console.Error.WriteLine(
@@ -207,3 +195,4 @@ public sealed class WatchRealtimeCommand : Command
         return false;
     }
 }
+

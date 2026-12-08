@@ -6,7 +6,7 @@ namespace Fargo.Cli.Commands;
 /// Options shared across commands.
 /// </summary>
 /// <remarks>
-/// <c>--server</c> and <c>--verbose</c> are attached to the root, so they apply to every command,
+/// <c>--api-server</c> and <c>--verbose</c> are attached to the root, so they apply to every command,
 /// identity commands included. <c>--username</c>/<c>--password</c> sign in for a single invocation
 /// and are attached only to the resource command groups, not to the identity group: its commands
 /// either take their own credential options (login, change-password) or operate on the stored
@@ -16,11 +16,11 @@ public sealed class GlobalOptions
 {
     public GlobalOptions()
     {
-        Server = new Option<string?>("--server")
+        ApiServer = new Option<string?>("--api-server")
         {
             Description =
-                "The Fargo server URL to connect to (e.g. https://localhost:7563). "
-                + "Overrides the configured server for this invocation.",
+                "The Fargo API URL to connect to (e.g. https://localhost:7563). "
+                + "Overrides the configured API server for this invocation.",
             Recursive = true
         };
 
@@ -49,7 +49,7 @@ public sealed class GlobalOptions
         };
     }
 
-    public Option<string?> Server { get; }
+    public Option<string?> ApiServer { get; }
 
     public Option<string?> Username { get; }
 
@@ -59,7 +59,7 @@ public sealed class GlobalOptions
 
     public void AddServerToRoot(RootCommand root)
     {
-        root.Options.Add(Server);
+        root.Options.Add(ApiServer);
     }
 
     public void AddVerboseToRoot(RootCommand root)
@@ -73,3 +73,4 @@ public sealed class GlobalOptions
         command.Options.Add(Password);
     }
 }
+

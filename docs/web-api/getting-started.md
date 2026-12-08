@@ -82,10 +82,10 @@ curl https://localhost:7563/v1/audit-logs/<audit-log-guid> \
 ## Using the CLI instead
 
 The `fargo` command-line client wraps these calls, stores your session token,
-and targets a configurable server:
+and targets a configurable API server:
 
 ```bash
-fargo config set-server --url https://localhost:7563
+fargo config set-api-server --url https://localhost:7563
 fargo identity login --username admin
 fargo article list
 fargo audit get <audit-log-guid>

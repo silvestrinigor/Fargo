@@ -2,7 +2,7 @@ using Fargo.Client;
 using Fargo.Client.Authentication;
 using Fargo.Client.Models;
 using Fargo.Client.Realtime;
-using Fargo.Realtime.Contracts;
+using Fargo.RealtimeHub.Contracts;
 using System.Collections.Concurrent;
 
 namespace Fargo.WorkflowTest;

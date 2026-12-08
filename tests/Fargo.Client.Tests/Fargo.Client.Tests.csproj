@@ -8,6 +8,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Hosts an in-process test hub for the real-time client; no database, broker or Docker needed. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.10" />
     <PackageReference Include="coverlet.collector" Version="10.0.1">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -31,7 +37,8 @@
 
   <ItemGroup>
     <!-- The API contract the refresher must match (see RefreshContractTests). -->
-    <None Include="..\..\src\Fargo.Api\Fargo.Api.json" Link="Fargo.Api.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\Fargo.RestApi\Fargo.RestApi.json" Link="Fargo.RestApi.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
+

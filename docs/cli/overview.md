@@ -36,7 +36,7 @@ fargo article create --help
 
 | Group | Description |
 | --- | --- |
-| `config` | Manage CLI configuration (the server URLs the CLI connects to). |
+| `config` | Manage CLI configuration (the API URL and the real-time service URL). |
 | `identity` | Authenticate: login, logout, change password. |
 | `articles` | Manage articles — the catalog of product definitions. |
 | `items` | Manage items — physical instances of articles and their locations. |
@@ -45,13 +45,12 @@ fargo article create --help
 | `users` | Manage user accounts. |
 | `audit` | View audit logs — a record of actions performed in the system. |
 | `realtime` | Watch changes pushed live by the real-time service (see below). |
-| `server` | Show what the server announces: its services and, for integrators, its messaging names. |
 
 ## Global options
 
 | Option | Scope | Description |
 | --- | --- | --- |
-| `--server <url>` | Every command | Override the configured server for this one invocation. |
+| `--api-server <url>` | Every command | Override the configured API address for this one invocation. |
 | `--username <name>` | Resource commands | Authenticate ad hoc for this one invocation (with `--password`). Not available on `identity` commands. |
 | `--password <value>` | Resource commands | Paired with `--username`. Not available on `identity` commands. |
 
@@ -70,7 +69,7 @@ changing your stored session. They are intentionally unavailable on the
   `sudo apt install libsecret-1-0 gnome-keyring`. On a headless machine,
   pass `--username` and `--password` to sign in for a single command instead.
 - **Tokens are bound to the server they were issued for.** A token obtained
-  against one server is never sent to another, so switching `--server` or the
+  against one server is never sent to another, so switching `--api-server` or the
   configured server will not reuse the wrong token.
 - **Expired access tokens are refreshed automatically.** Before a command runs,
   if the stored access token has expired, the CLI refreshes it using the stored
@@ -142,11 +141,10 @@ Watching https://localhost:7571/hubs/fargo. Press Ctrl+C to stop.
   `ReadArticleEvents` for its details). Without them the block shows less. The
   CLI makes no API calls. A deleted entity still has its name. A stock change
   names the article, not the item.
-- **Where it connects:** you only need the API address. The CLI asks the server
-  where the real-time service is (`fargo server info` shows it), and honors
-  `--server`. To override that, pass `--realtime-server`, or keep a URL with
-  `fargo config set-realtime-server --url <url>`, which takes precedence over
-  the server until `fargo config clear-realtime-server`.
+- **Where it connects:** the real-time service has its own address. Pass
+  `--realtime-server <url>`, or keep one with
+  `fargo config set-realtime-server --url <url>` until
+  `fargo config clear-realtime-server`. The option wins over the configured one.
 - **Scripting:** `--json` writes each notification as received, one JSON object
   per line on standard output, as sent by the service. Connection messages go to
   standard error, so the output can be piped.

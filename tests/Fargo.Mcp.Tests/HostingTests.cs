@@ -57,7 +57,7 @@ public class ScopedAuthenticationTests
         var services = new ServiceCollection();
 
         services.AddHttpContextAccessor();
-        services.AddFargoHttpClient(options.Server);
+        services.AddFargo(options.Server);
         services.AddScopedFargoAuthentication(options);
 
         return services.BuildServiceProvider(new ServiceProviderOptions
@@ -127,3 +127,4 @@ public class ScopedAuthenticationTests
         Assert.False(options.HasPasswordCredentials);
     }
 }
+
