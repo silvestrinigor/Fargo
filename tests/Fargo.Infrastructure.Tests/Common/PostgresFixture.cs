@@ -1,5 +1,6 @@
 using Fargo.Infrastructure.Outbox;
 using Fargo.Infrastructure.Persistence;
+using DotNet.Testcontainers.Containers;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 
@@ -41,6 +42,11 @@ public sealed class PostgresFixture : IAsyncLifetime
     /// Starts an empty database, for tests that apply the migrations themselves.
     /// </summary>
     public Task StartWithoutMigratingAsync() => container.StartAsync();
+
+    /// <summary>
+    /// Runs a script with <c>psql</c> inside the container.
+    /// </summary>
+    public Task<ExecResult> ExecScriptAsync(string script) => container.ExecScriptAsync(script);
 
     public Task DisposeAsync() => container.DisposeAsync().AsTask();
 }

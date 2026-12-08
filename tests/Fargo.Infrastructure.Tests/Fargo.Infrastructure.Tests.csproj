@@ -39,6 +39,7 @@
   <!-- The API's measurement converters depend only on Core; linked so their wire contract is tested without referencing the web host. -->
   <ItemGroup>
     <Compile Include="..\..\src\Fargo.RestApi\JsonConverters\MassJsonConverter.cs" Link="Api\MassJsonConverter.cs" />
+    <None Include="..\..\scripts\sql\**\*.sql" Link="Sql\scripts\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="..\..\src\Fargo.RestApi\JsonConverters\LengthJsonConverter.cs" Link="Api\LengthJsonConverter.cs" />
     <Compile Include="..\..\src\Fargo.RestApi\JsonConverters\VolumeJsonConverter.cs" Link="Api\VolumeJsonConverter.cs" />
   </ItemGroup>
