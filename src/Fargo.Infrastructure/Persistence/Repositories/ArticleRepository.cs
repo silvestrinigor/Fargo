@@ -36,7 +36,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         .AnyAsync(a =>
             (a.Variation != null && a.Variation.FromArticleGuid == articleGuid)
             || (a.Pack != null && a.Pack.FromArticleGuid == articleGuid)
-            || (a.KitComponents != null && a.KitComponents.Any(c => c.FromArticleGuid == articleGuid)),
+            || a.KitComponents.Any(c => c.FromArticleGuid == articleGuid),
             cancellationToken);
     }
 
