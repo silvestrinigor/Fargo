@@ -51,7 +51,7 @@ public sealed class ActorAuthorizationStateReader(FargoDbContext context)
         return state;
     }
 
-    // The stamp is read as a scalar subquery so the check stays a single round trip.
+    // The stamp is read as a scalar subquery so the check stays a single round trip. The table has one row, found by its id.
     internal static IQueryable<ActorAuthorizationState> UserStateQuery(FargoDbContext context, Guid userGuid)
         => context.Users
             .AsNoTracking()
@@ -60,7 +60,7 @@ public sealed class ActorAuthorizationStateReader(FargoDbContext context)
                 user.ActorGuid,
                 user.Actor.IsActive,
                 user.Authentication.AuthVersion,
-                context.AuthorizationStamps.Select(stamp => stamp.Value).FirstOrDefault()));
+                context.AuthorizationStamps.Where(stamp => stamp.Id == AuthorizationStamp.SingletonId).Select(stamp => stamp.Value).FirstOrDefault()));
 
     internal static IQueryable<ActorAuthorizationState> ServiceAccountStateQuery(FargoDbContext context, Guid serviceGuid)
         => context.ServiceAccounts
@@ -70,5 +70,5 @@ public sealed class ActorAuthorizationStateReader(FargoDbContext context)
                 account.ActorGuid,
                 account.Actor.IsActive,
                 account.AuthVersion,
-                context.AuthorizationStamps.Select(stamp => stamp.Value).FirstOrDefault()));
+                context.AuthorizationStamps.Where(stamp => stamp.Id == AuthorizationStamp.SingletonId).Select(stamp => stamp.Value).FirstOrDefault()));
 }
