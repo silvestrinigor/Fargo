@@ -89,6 +89,7 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
                 serviceAccounts.AsNoTracking(),
                 childOfAnyOfThesePartitions)
             .Where(a => a.ActorGuid == guid)
+            .AsSplitQuery()
             .Select(ServiceAccountDtoMappings.Projection)
             .SingleOrDefaultAsync(cancellationToken);
 
@@ -111,6 +112,7 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
         var accounts = await query
             .OrderBy(a => a.ActorGuid)
             .WithPagination(pagination)
+            .AsSplitQuery()
             .Select(ServiceAccountDtoMappings.Projection)
             .ToListAsync(cancellationToken);
 

@@ -58,6 +58,7 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
                     .AsNoTracking(),
                 childOfAnyOfThesePartitions)
             .Where(userGroup => userGroup.Guid == entityGuid)
+            .AsSplitQuery()
             .Select(UserGroupDtoMappings.Projection)
             .SingleOrDefaultAsync(cancellationToken);
 
@@ -94,6 +95,7 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
         var result = await queryFiltered
             .ApplySort(sort, UserGroupSortFields, DefaultSort, g => g.Guid)
             .WithPagination(pagination)
+            .AsSplitQuery()
             .Select(UserGroupDtoMappings.Projection)
             .ToListAsync(cancellationToken);
 

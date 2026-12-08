@@ -20,6 +20,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             .ThenInclude(parent => parent!.Article)
                 .ThenInclude(article => article.Container)
                     .ThenInclude(container => container!.AllowedArticles)
+        .AsSplitQuery()
         .SingleOrDefaultAsync(item => item.Guid == itemGuid, cancellationToken);
     }
 

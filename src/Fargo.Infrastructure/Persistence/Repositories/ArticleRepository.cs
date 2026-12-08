@@ -20,6 +20,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             .ThenInclude(container => container!.AllowedArticles)
         .Include(article => article.Dimension)
         .Include(article => article.Partitions)
+        .AsSplitQuery()
         .SingleOrDefaultAsync(article => article.Guid == entityGuid, cancellationToken);
     }
 
@@ -66,6 +67,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
 
         var article = await articleQueryFiltered
         .Where(article => article.Guid == articleGuid)
+        .AsSplitQuery()
         .Select(ArticleDtoMapping.Projection)
         .SingleOrDefaultAsync(cancellationToken);
 
@@ -83,6 +85,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
 
         var articleTask = articleQueryFiltered
             .Where(a => a.ExternalId == externalId)
+            .AsSplitQuery()
             .Select(ArticleDtoMapping.Projection)
             .SingleOrDefaultAsync(cancellationToken);
 
@@ -122,6 +125,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         var articles = await articleQueryFiltered
             .ApplySort(sort, ArticleSortFields, DefaultSort, a => a.Guid)
             .WithPagination(pagination)
+            .AsSplitQuery()
             .Select(ArticleDtoMapping.Projection)
             .ToListAsync(cancellationToken);
 
