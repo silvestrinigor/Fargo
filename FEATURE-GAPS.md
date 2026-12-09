@@ -1,13 +1,5 @@
 # Fargo - Feature Gaps / Issues to Fix Later
 
-> Internal backlog. Fargo today is a **partition-scoped catalog + physical-containment ledger**
-> (strong "what is where / what was where" engine, two tracking modes, point-in-time history, audit
-> log, clean CQRS/Aspire platform). It is **not yet a commercial WMS**. Each item below is written as a
-> standalone issue so it can be picked up independently. Assessment grounded in server code
-> (Fargo.Core, Fargo.Application, Fargo.Infrastructure, Fargo.RestApi).
-
----
-
 ## Business / domain
 
 ### [ ] GAP-01 - Order / transaction flows (Tier 1)
@@ -42,43 +34,15 @@ Partitions are authorization boundaries, not physical bins/zones. `ArticleContai
 but NEVER checked on placement (PlaceInsideContainer / event movement validation ignore it). No
 volume/slot/count capacity, no pick paths. (Enforcing MaxMass is a quick win - see below.)
 
-### [ ] GAP-09 - Kit / assembly execution + returns (Tier 3)
-Kits/packs are definitions only; no assembly execution (consume components to build a kit) or explosion
-back into components. No returns/RMA flow.
-
-### [ ] GAP-10 - Unit-of-measure conversion (Tier 3)
-UnitsNet carries a unit but values are stored as-given; no conversion between purchase/stock/sell units
-(each/box/pallet).
+### [ ] GAP-09 - Returns / RMA (Tier 3)
+No returns flow: nothing records goods coming back against an outbound order or a customer, with a reason,
+inspection and disposition (restock, scrap, return to supplier). Needs outbound orders and customers
+(GAP-01 and GAP-06). Kit assembly and disassembly, previously part of this gap, is done.
 
 ---
 
 ## Platform / non-functional
 
-### [ ] GAP-12 - Soft delete / retention / archival (Tier 2)
-Deleting an aggregate physically removes the row (history survives only via temporal tables + audit
-logs). No undo / compliance archival.
-
-### [ ] GAP-14 - Outbound integration / eventing (Tier 3)
-No webhooks, message bus, or working outbox/inbox (the `ComInbox` type is orphaned, not mapped to the
-DB). Nothing can notify an ERP/carrier when stock changes.
-
-### [ ] GAP-15 - Bulk/batch endpoints + idempotency keys (Tier 2)
-One HTTP call per item (throttled by the 100/min per-user rate limit); a retried "receive" can
-double-count. No idempotency keys.
-
 ### [ ] GAP-18 - CI integration tests (Tier 2)
 Good domain/handler unit tests exist, but E2E drivers (WorkflowTest, SimulationWorker) need a live
 instance; no automated integration tests with a throwaway DB (Testcontainers / WebApplicationFactory).
-
----
-
-## Suggested prioritization
-
-- **Tier 1 (blocks real operations):** GAP-01, GAP-02, GAP-04, GAP-05, GAP-11
-- **Tier 2 (operational maturity):** GAP-03, GAP-06, GAP-08, GAP-12, GAP-15, GAP-18
-- **Tier 3 (integration & enterprise):** GAP-07, GAP-09, GAP-10, GAP-13, GAP-14, GAP-16, GAP-17
-
-## Quick wins (small, self-contained, high value)
-
-- [ ] Enforce `ArticleContainer.MaxMass` on placement (confirmed: the field exists and is NOT checked in
-  `Item.PlaceInsideContainer` nor in the event-movement validation). -> GAP-08

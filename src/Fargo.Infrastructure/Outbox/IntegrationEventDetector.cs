@@ -205,6 +205,12 @@ internal static class IntegrationEventDetector
             data["producedAt"] = producedAt;
         }
 
+        // An event written by an assembly or a disassembly names it, so a consumer can group the events of one operation.
+        if (e.OperationGuid is { } operationGuid)
+        {
+            data["operationGuid"] = operationGuid;
+        }
+
         return data;
     }
 
@@ -218,7 +224,7 @@ internal static class IntegrationEventDetector
             data["articleGuid"] = item.ArticleGuid;
         }
 
-        if (e.ItemEventType is ItemEventType.Created or ItemEventType.Moved or ItemEventType.Lost or ItemEventType.Found)
+        if (e.ItemEventType is ItemEventType.Created or ItemEventType.Moved or ItemEventType.Lost or ItemEventType.Found or ItemEventType.Consumed or ItemEventType.Restored)
         {
             data["fromItemContainerGuid"] = e.FromItemContainerGuid;
             data["toItemContainerGuid"] = e.ToItemContainerGuid;

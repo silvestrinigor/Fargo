@@ -175,6 +175,48 @@ public class OutboxSaveChangesInterceptorTests
     }
 
     [Fact]
+    public async Task AnAssemblyStockEvent_ShouldQueueAnArticleItemMessageWithItsOperationGuid()
+    {
+        var article = Article.NewArticle(new Name("Screw"), ArticleTrackingMode.Event);
+        var shelf = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf")));
+        var operation = Guid.NewGuid();
+
+        await using (var context = CreateContext())
+        {
+            context.AddRange(article, shelf);
+            context.ArticleItemEvents.Add(ArticleItemEvent.NewConsumedEvent(article, shelf, Scalar.FromAmount(4), operation, Instant, Actor));
+            await context.SaveChangesAsync();
+        }
+
+        var message = Read(Assert.Single((await ReadOutboxAsync()), m => Read(m).EventType == "article-item.consumed"));
+
+        Assert.Equal(article.Guid, message.EntityGuid);
+        Assert.Equal(operation, message.Data!["operationGuid"]!.GetValue<Guid>());
+        Assert.Equal(4d, message.Data["quantity"]!.GetValue<double>());
+    }
+
+    [Fact]
+    public async Task AConsumedAndARestoredItem_ShouldQueueItemMessagesWithTheirContainers()
+    {
+        var article = Article.NewArticle(new Name("Screw"));
+        var shelf = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf")));
+        var kit = Item.CreateItem(Article.NewArticle(new Name("Kit")));
+        var item = Item.CreateItem(article);
+        item.PlaceInsideContainer(shelf);
+        item.Consume(kit);
+
+        await using (var context = CreateContext())
+        {
+            context.AddRange(shelf, kit, item);
+            context.ItemEvents.Add(ItemEvent.NewConsumedEvent(item, shelf.Guid, Instant, Actor));
+            await context.SaveChangesAsync();
+        }
+
+        var consumed = Read(Assert.Single(await ReadOutboxAsync(), m => Read(m).EventType == "item.consumed"));
+
+        Assert.Equal(shelf.Guid, consumed.Data!["fromItemContainerGuid"]!.GetValue<Guid>());
+    }
+    [Fact]
     public async Task APartitionAndAUserGroup_ShouldBeNamedByTheirOwnName()
     {
         var branch = await SaveBranchPartitionAsync();

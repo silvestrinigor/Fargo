@@ -15,9 +15,16 @@ Handler tests and Postgres tests cover them. Phase 5 (API and clients) is implem
 - MCP: `fargo_articles_assemble`, `fargo_articles_disassemble`, `fargo_assemblies_list`, `fargo_assemblies_get`.
 - Docs: web API overview and idempotency pages, permissions, and a concepts section.
 
-Phases 6-7 not started.
+Phase 6 is implemented except for a live run of the workflow scenario:
 
-**Resume at phase 6** (messaging, docs, SQL scripts, workflow scenario). Notes from phase 4:
+- Messaging: `article-item.consumed`/`produced` and `item.consumed`/`restored` come from the generic event naming; the stock data carries `operationGuid` and the item data the containers. No schema version bump (keys are additive). `ArticleItemEventDto` now exposes `operationGuid`. Outbox and realtime tests cover them.
+- SQL: `events/assemblies.sql` and `items/kit-genealogy.sql`.
+- Workflow: `StockCalculationScenario` has entity-tracked and event-tracked assembly steps. **Not yet run against a live instance.**
+- Docs: events, domain model, integration events, concepts. `FEATURE-GAPS.md` GAP-09 now covers returns only.
+
+Phase 7 not started.
+
+**Resume at phase 7** (lost figures), after running the workflow scenario once against a live instance. Notes from phase 4:
 
 - Assembly reads reuse `ActionType.ReadArticleItemEvents`; no new permission.
 - Explicit component and kit item picks must be directly inside the source

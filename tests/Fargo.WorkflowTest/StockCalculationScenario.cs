@@ -21,6 +21,8 @@ internal sealed class StockCalculationScenario(
     private const int ArticleTypeDefault = 1;
     private const int ArticleTypeVariation = 2;
     private const int ArticleTypeContainer = 5;
+    private const int ArticleTypeKit = 4;
+    private const int ItemStatusConsumed = 3;
 
     private const int TrackingEntity = 1;
     private const int TrackingEvent = 2;
@@ -39,6 +41,8 @@ internal sealed class StockCalculationScenario(
         await VerifyEventTrackedStockAndMassAsync(cancellationToken);
         await VerifyDerivedArticleTrackingModeAsync(cancellationToken);
         await VerifyLostContainerStockAsync(cancellationToken);
+        await VerifyEntityTrackedAssemblyAsync(cancellationToken);
+        await VerifyEventTrackedAssemblyAsync(cancellationToken);
     }
 
     private async Task VerifyLostContainerStockAsync(CancellationToken cancellationToken)
@@ -260,6 +264,207 @@ internal sealed class StockCalculationScenario(
             400);
     }
 
+    private async Task<double?> ActiveInAsync(Guid article, Guid container, CancellationToken cancellationToken)
+        => (await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
+        {
+            cfg.QueryParameters.InsideItemContainerGuids = [container];
+            cfg.QueryParameters.IncludeDescendents = false;
+        }, cancellationToken))?.Active;
+
+    private async Task<(Guid Kit, Guid Screw, Guid Plate)> CreateKitAsync(string baseName, int trackingMode, CancellationToken cancellationToken)
+    {
+        var screw = await _admin.V1.Articles.PostAsync(
+            new ArticleCreateDto { Name = N($"{baseName}-screw"), ArticleType = ArticleTypeDefault, TrackingMode = trackingMode },
+            cancellationToken: cancellationToken)
+            ?? throw new InvalidOperationException("Failed to create the screw article.");
+
+        var plate = await _admin.V1.Articles.PostAsync(
+            new ArticleCreateDto { Name = N($"{baseName}-plate"), ArticleType = ArticleTypeDefault, TrackingMode = trackingMode },
+            cancellationToken: cancellationToken)
+            ?? throw new InvalidOperationException("Failed to create the plate article.");
+
+        var kit = await _admin.V1.Articles.PostAsync(
+            new ArticleCreateDto
+            {
+                Name = N($"{baseName}-kit"),
+                ArticleType = ArticleTypeKit,
+                KitComponents =
+                [
+                    new ArticleKitComponentDto { ArticleGuid = screw, Quantity = new Scalar { Double = 2 } },
+                    new ArticleKitComponentDto { ArticleGuid = plate, Quantity = new Scalar { Double = 1 } },
+                ],
+            },
+            cancellationToken: cancellationToken)
+            ?? throw new InvalidOperationException("Failed to create the kit article.");
+
+        return (kit, screw, plate);
+    }
+
+    private async Task VerifyEntityTrackedAssemblyAsync(CancellationToken cancellationToken)
+    {
+        Log.Step("Stock: assembling and disassembling an entity-tracked kit");
+
+        var (kit, screw, plate) = await CreateKitAsync("asm-entity", TrackingEntity, cancellationToken);
+        var shelf = await CreateContainerAsync("asm-shelf", cancellationToken);
+        var dock = await CreateContainerAsync("asm-dock", cancellationToken);
+        var back = await CreateContainerAsync("asm-back", cancellationToken);
+
+        var screws = new List<Guid>();
+        for (var i = 0; i < 5; i++)
+        {
+            screws.Add(await CreateItemAsync(screw, shelf, cancellationToken));
+        }
+
+        var plates = new List<Guid>();
+        for (var i = 0; i < 3; i++)
+        {
+            plates.Add(await CreateItemAsync(plate, shelf, cancellationToken));
+        }
+
+        // One kit from explicit items.
+        var first = await _admin.V1.Articles[kit].Assemble.PostAsync(
+            new ArticleAssembleDto
+            {
+                Quantity = new Scalar { Double = 1 },
+                SourceContainerGuid = shelf,
+                DestinationContainerGuid = dock,
+                ComponentItemGuids = [screws[0], screws[1], plates[0]],
+            },
+            cancellationToken: cancellationToken);
+
+        _check.That(first is not null, "assembly: assembling returns the assembly guid");
+        _check.Equal(3d, await ActiveInAsync(screw, shelf, cancellationToken), "assembly: 2 of 5 screws are consumed");
+        _check.Equal(2d, await ActiveInAsync(plate, shelf, cancellationToken), "assembly: 1 of 3 plates is consumed");
+        _check.Equal(1d, await ActiveInAsync(kit, dock, cancellationToken), "assembly: the kit counts in the destination");
+
+        var consumed = await _admin.V1.Items[screws[0]].GetAsync(cancellationToken: cancellationToken);
+        _check.Equal(ItemStatusConsumed, consumed?.Status, "assembly: a consumed component has the Consumed status");
+        _check.That(consumed?.ParentContainerGuid is { } parent && parent != shelf, "assembly: a consumed component lives inside the kit item");
+
+        await _check.DeniedAsync(
+            "assembly: a consumed item cannot be deleted",
+            () => _admin.V1.Items[screws[0]].DeleteAsync(cancellationToken: cancellationToken),
+            400);
+
+        var record = first is { } assemblyGuid
+            ? await _admin.V1.Assemblies[assemblyGuid].GetAsync(cancellationToken: cancellationToken)
+            : null;
+        _check.Equal(kit, record?.ArticleGuid, "assembly: the assembly record names the kit article");
+
+        // One more kit, taking the items automatically.
+        await _admin.V1.Articles[kit].Assemble.PostAsync(
+            new ArticleAssembleDto
+            {
+                Quantity = new Scalar { Double = 1 },
+                SourceContainerGuid = shelf,
+                DestinationContainerGuid = dock,
+            },
+            cancellationToken: cancellationToken);
+
+        _check.Equal(1d, await ActiveInAsync(screw, shelf, cancellationToken), "assembly: 1 screw is left after two kits");
+        _check.Equal(2d, await ActiveInAsync(kit, dock, cancellationToken), "assembly: two kits count in the destination");
+
+        await _check.DeniedAsync(
+            "assembly: assembling with too little stock is rejected",
+            () => _admin.V1.Articles[kit].Assemble.PostAsync(
+                new ArticleAssembleDto
+                {
+                    Quantity = new Scalar { Double = 1 },
+                    SourceContainerGuid = shelf,
+                    DestinationContainerGuid = dock,
+                },
+                cancellationToken: cancellationToken),
+            400);
+
+        // Take one kit apart into another container: the components count again there.
+        await _admin.V1.Articles[kit].Disassemble.PostAsync(
+            new ArticleDisassembleDto
+            {
+                Quantity = new Scalar { Double = 1 },
+                SourceContainerGuid = dock,
+                DestinationContainerGuid = back,
+            },
+            cancellationToken: cancellationToken);
+
+        _check.Equal(1d, await ActiveInAsync(kit, dock, cancellationToken), "disassembly: one kit is left");
+        _check.Equal(2d, await ActiveInAsync(screw, back, cancellationToken), "disassembly: the screws count again in the destination");
+        _check.Equal(1d, await ActiveInAsync(plate, back, cancellationToken), "disassembly: the plate counts again in the destination");
+
+        // Deleting the remaining kit item deletes the components consumed into it.
+        var kitItems = await _admin.V1.Items.GetAsync(cfg => cfg.QueryParameters.Search = N("asm-entity-kit"), cancellationToken);
+        var kitItem = kitItems?.Items?.FirstOrDefault(i => i.ArticleGuid == kit)?.Guid;
+        _check.That(kitItem is not null, "assembly: the remaining kit item can be found");
+
+        if (kitItem is { } toDelete)
+        {
+            await _admin.V1.Items[toDelete].DeleteAsync(cancellationToken: cancellationToken);
+
+            _check.Equal(0d, await ActiveInAsync(kit, dock, cancellationToken), "assembly: the deleted kit no longer counts");
+        }
+
+        var records = await _admin.V1.Assemblies.GetAsync(cfg => cfg.QueryParameters.ArticleGuid = kit, cancellationToken);
+        _check.Equal(3, records?.TotalCount, "assembly: two assemblies and one disassembly are recorded for the kit");
+    }
+
+    private async Task VerifyEventTrackedAssemblyAsync(CancellationToken cancellationToken)
+    {
+        Log.Step("Stock: assembling and disassembling an event-tracked kit");
+
+        var (kit, screw, plate) = await CreateKitAsync("asm-event", TrackingEvent, cancellationToken);
+        var bin = await CreateContainerAsync("asm-event-bin", cancellationToken);
+        var dock = await CreateContainerAsync("asm-event-dock", cancellationToken);
+
+        foreach (var (article, quantity) in new[] { (screw, 10d), (plate, 5d) })
+        {
+            await _admin.V1.ArticleItemEvents.PostAsync(
+                new ArticleItemEventCreateDto
+                {
+                    ArticleGuid = article,
+                    EventType = EventTypeAdded,
+                    Quantity = new Scalar { Double = quantity },
+                    ItemContainerGuid = bin,
+                },
+                cancellationToken: cancellationToken);
+        }
+
+        await _admin.V1.Articles[kit].Assemble.PostAsync(
+            new ArticleAssembleDto
+            {
+                Quantity = new Scalar { Double = 3 },
+                SourceContainerGuid = bin,
+                DestinationContainerGuid = dock,
+            },
+            cancellationToken: cancellationToken);
+
+        _check.Equal(4d, await ActiveInAsync(screw, bin, cancellationToken), "event assembly: 6 of 10 screws are consumed");
+        _check.Equal(2d, await ActiveInAsync(plate, bin, cancellationToken), "event assembly: 3 of 5 plates are consumed");
+        _check.Equal(3d, await ActiveInAsync(kit, dock, cancellationToken), "event assembly: the kit counts in the destination");
+
+        await _check.DeniedAsync(
+            "event assembly: assembling with too little stock is rejected",
+            () => _admin.V1.Articles[kit].Assemble.PostAsync(
+                new ArticleAssembleDto
+                {
+                    Quantity = new Scalar { Double = 3 },
+                    SourceContainerGuid = bin,
+                    DestinationContainerGuid = dock,
+                },
+                cancellationToken: cancellationToken),
+            400);
+
+        await _admin.V1.Articles[kit].Disassemble.PostAsync(
+            new ArticleDisassembleDto
+            {
+                Quantity = new Scalar { Double = 1 },
+                SourceContainerGuid = dock,
+                DestinationContainerGuid = bin,
+            },
+            cancellationToken: cancellationToken);
+
+        _check.Equal(2d, await ActiveInAsync(kit, dock, cancellationToken), "event disassembly: two kits are left");
+        _check.Equal(6d, await ActiveInAsync(screw, bin, cancellationToken), "event disassembly: the screws come back");
+        _check.Equal(3d, await ActiveInAsync(plate, bin, cancellationToken), "event disassembly: the plate comes back");
+    }
     private async Task<Guid> CreateContainerAsync(string baseName, CancellationToken cancellationToken)
     {
         var article = await _admin.V1.Articles.PostAsync(

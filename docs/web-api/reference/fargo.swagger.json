@@ -7848,7 +7848,7 @@
     },
     "ArticleAssembleDto": {
       "type": "object",
-      "description": "Builds Quantity units of the kit or pack from its components, taken from\r\nSourceContainerGuid; the kit is placed in DestinationContainerGuid.",
+      "description": "Builds units of the kit or pack from its components, taken from the source container; the kit is placed in the\r\ndestination container.",
       "required": [
         "quantity",
         "sourceContainerGuid",
@@ -7870,7 +7870,7 @@
         },
         "componentItemGuids": {
           "type": "array",
-          "description": "Entity-tracked kits only: the component items to consume, exactly the number each component needs for\r\nQuantity units, all directly inside the source container. When omitted, the active items that\r\nexpire soonest are taken from the source container.",
+          "description": "Entity-tracked kits only: the component items to consume, exactly the number each component needs for the\r\nquantity, all directly inside the source container. When omitted, the active items that\r\nexpire soonest are taken from the source container.",
           "items": {
             "type": "string",
             "format": "uuid"
@@ -8204,7 +8204,7 @@
     },
     "ArticleDisassembleDto": {
       "type": "object",
-      "description": "Takes Quantity units of the kit or pack apart, from SourceContainerGuid; the\r\ncomponents are restored in DestinationContainerGuid.",
+      "description": "Takes units of the kit or pack apart, from the source container; the components are restored in the destination\r\ncontainer.",
       "required": [
         "quantity",
         "sourceContainerGuid",
@@ -8226,7 +8226,7 @@
         },
         "kitItemGuids": {
           "type": "array",
-          "description": "Entity-tracked kits only: the kit items to take apart, exactly Quantity of them, all directly\r\ninside the source container. When omitted, the active kit items that expire soonest are taken.",
+          "description": "Entity-tracked kits only: the kit items to take apart, exactly the quantity of them, all directly\r\ninside the source container. When omitted, the active kit items that expire soonest are taken.",
           "items": {
             "type": "string",
             "format": "uuid"
@@ -8563,6 +8563,12 @@
           "type": "string",
           "description": "For the creation of an item, the production date given with it, if any.",
           "format": "date-time",
+          "x-nullable": true
+        },
+        "operationGuid": {
+          "type": "string",
+          "description": "For a Consumed or Produced event, the assembly that recorded it (see /v1/assemblies). `null` for every other event.",
+          "format": "uuid",
           "x-nullable": true
         }
       }

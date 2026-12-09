@@ -15,8 +15,9 @@ Every domain entity has a `Guid` identity (`IEntity`) and reports its kind
 | Concept | Description |
 | --- | --- |
 | **Article** | A product definition in the catalog. Has a type, a tracking mode (entity or event), an optional external id (the identifier in another system), dimensions, mass, color, and shelf life. |
-| **Item** | A physical instance of an **entity-tracked** article. May live inside a container item. Its creation, moves, loss and deletion are recorded as item events. |
+| **Item** | A physical instance of an **entity-tracked** article. May live inside a container item. Its creation, moves, loss and deletion are recorded as item events. A component consumed into a kit item has the status `Consumed` and lives inside the kit item. |
 | **ArticleItemEvent** | A positive quantity of an article that was created, deleted, or moved between containers (or into/out of no container), and when. For an event-tracked article it is recorded by a client and is the source of event-based inventory. For an entity-tracked article the application records it when an item is created, moved or deleted, and it keeps the item's GUID after the item is gone. |
+| **Assembly** | One assemble or disassemble operation on a kit or pack article: the direction, quantity, source and destination containers, time and actor. The stock events it wrote carry its GUID as their operation id, which ties them together for an event-tracked kit. |
 | **Partition** | A node in the access hierarchy. Scopes which actors can see which entities. |
 | **Actor** | An identity that authenticates and acts, carrying the authorization state shared by every kind of identity: directly granted **permissions**, partition **membership**, and partition **access**. Its kind (`ActorType`) is either a **User** or a **ServiceAccount**. |
 | **User** | The user-specific data owned by a user actor: its nameid, optional profile fields, authentication details, and user-group memberships. |

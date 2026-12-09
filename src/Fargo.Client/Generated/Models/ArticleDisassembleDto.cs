@@ -8,7 +8,7 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// Takes Quantity units of the kit or pack apart, from SourceContainerGuid; thecomponents are restored in DestinationContainerGuid.
+    /// Takes units of the kit or pack apart, from the source container; the components are restored in the destinationcontainer.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ArticleDisassembleDto : IAdditionalDataHolder, IParsable
@@ -21,7 +21,7 @@ namespace Fargo.Client.Models
         public bool? EnforceMaxMass { get; set; }
         /// <summary>Reject the disassembly when the destination would exceed its maximum volume. Off by default.</summary>
         public bool? EnforceMaxVolume { get; set; }
-        /// <summary>Entity-tracked kits only: the kit items to take apart, exactly Quantity of them, all directlyinside the source container. When omitted, the active kit items that expire soonest are taken.</summary>
+        /// <summary>Entity-tracked kits only: the kit items to take apart, exactly the quantity of them, all directlyinside the source container. When omitted, the active kit items that expire soonest are taken.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<Guid?>? KitItemGuids { get; set; }

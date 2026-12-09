@@ -1,7 +1,7 @@
 namespace Fargo.Core.Entities.Assemblies;
 
 /// <remarks>
-/// Stored in the database and in the <c>assembly_directions</c> reference table, so the values are append-only.
+/// Stored in the database, so the values are append-only.
 /// </remarks>
 public enum AssemblyDirection : short
 {

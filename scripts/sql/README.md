@@ -84,6 +84,7 @@ table per kind holds the rest.
 | `item-events.sql` | Item events: created, moved, lost, found, expired, capacity. |
 | `article-events.sql` | Article events and the fields they changed. |
 | `article-item-events.sql` | Stock movements with quantities. |
+| `assemblies.sql` | Assemblies and disassemblies of kits and packs, with the number of stock events each wrote. |
 | `user-events.sql` | User events. |
 | `user-group-events.sql` | User group events. |
 | `service-account-events.sql` | Service account events. |
@@ -97,6 +98,7 @@ table per kind holds the rest.
 | `lost.sql` | Items marked lost, and when. |
 | `by-article.sql` | The items of an article and where they are. |
 | `container-contents.sql` | What is directly inside a container. |
+| `kit-genealogy.sql` | The consumed component items a kit item was built from, at any depth. |
 | `container-tree.sql` | A container and everything nested inside it. |
 | `expiring.sql` | Items that expired or expire soon. |
 | `location-history.sql` | The containers an item has been in. |

@@ -87,6 +87,8 @@ article, and is how the stock of an event-tracked article is counted.
 | Removed | A quantity leaves stock from a container, or an entity-tracked item is deleted. |
 | Lost | Stock can't be found. Event-tracked stock leaves its container like a removal; an entity-tracked item keeps its container. Either can come back. |
 | Found | Lost stock is found and enters a container, or a lost entity-tracked item is found where it is. |
+| Consumed | A quantity leaves a container as a component of a kit being assembled, or the kit leaves it when disassembled. Its `operationGuid` is the [assembly](articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
+| Produced | A quantity enters a container as a kit that was assembled, or as the components of a kit that was disassembled. |
 | OpeningBalance | [Retention](#retention) replaced older events with their net stock. |
 
 For an event-tracked article you record these yourself with a `POST` to
@@ -108,6 +110,8 @@ belongs to the item and is deleted with it, so there is no deletion type; the
 | Lost | The item is marked lost, leaving `fromItemContainerGuid`. |
 | Found | The item is found, entering `toItemContainerGuid`. |
 | Expired | The shelf life of the item ends. See [Expired](#expired). |
+| Consumed | The item is consumed as a component of a kit item, leaving `fromItemContainerGuid`. |
+| Restored | A consumed item comes back into a container when its kit is disassembled. |
 | PartitionsChanged | The partitions of the item change. See [Partitions changed](#partitions-changed). |
 | CapacityChanged | A container moves into another capacity band. See [Capacity changed](#capacity-changed). |
 

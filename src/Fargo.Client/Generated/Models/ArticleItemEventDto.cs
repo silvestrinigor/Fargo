@@ -36,6 +36,8 @@ namespace Fargo.Client.Models
         public Guid? ItemGuid { get; set; }
         /// <summary>The occurredAt property</summary>
         public DateTimeOffset? OccurredAt { get; set; }
+        /// <summary>For a Consumed or Produced event, the assembly that recorded it (see /v1/assemblies). `null` for every other event.</summary>
+        public Guid? OperationGuid { get; set; }
         /// <summary>For the creation of an item, the production date given with it, if any.</summary>
         public DateTimeOffset? ProducedAt { get; set; }
         /// <summary>The quantity property</summary>
@@ -81,6 +83,7 @@ namespace Fargo.Client.Models
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "itemGuid", n => { ItemGuid = n.GetGuidValue(); } },
                 { "occurredAt", n => { OccurredAt = n.GetDateTimeOffsetValue(); } },
+                { "operationGuid", n => { OperationGuid = n.GetGuidValue(); } },
                 { "producedAt", n => { ProducedAt = n.GetDateTimeOffsetValue(); } },
                 { "quantity", n => { Quantity = n.GetObjectValue<global::Fargo.Client.Models.Scalar>(global::Fargo.Client.Models.Scalar.CreateFromDiscriminatorValue); } },
                 { "toItemContainerGuid", n => { ToItemContainerGuid = n.GetGuidValue(); } },
@@ -101,6 +104,7 @@ namespace Fargo.Client.Models
             writer.WriteGuidValue("guid", Guid);
             writer.WriteGuidValue("itemGuid", ItemGuid);
             writer.WriteDateTimeOffsetValue("occurredAt", OccurredAt);
+            writer.WriteGuidValue("operationGuid", OperationGuid);
             writer.WriteDateTimeOffsetValue("producedAt", ProducedAt);
             writer.WriteObjectValue<global::Fargo.Client.Models.Scalar>("quantity", Quantity);
             writer.WriteGuidValue("toItemContainerGuid", ToItemContainerGuid);

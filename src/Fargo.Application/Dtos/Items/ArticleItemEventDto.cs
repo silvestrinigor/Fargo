@@ -23,6 +23,9 @@ namespace Fargo.Application.Dtos.Items;
 /// of the article with it. <see langword="null"/> for every other type.
 /// </param>
 /// <param name="ProducedAt">For the creation of an item, the production date given with it, if any.</param>
+/// <param name="OperationGuid">
+/// For a Consumed or Produced event, the assembly that recorded it (see /v1/assemblies). <see langword="null"/> for every other event.
+/// </param>
 public sealed record ArticleItemEventDto(
     Guid Guid,
     Guid ArticleGuid,
@@ -34,7 +37,8 @@ public sealed record ArticleItemEventDto(
     Guid? FromItemContainerGuid,
     Guid? ToItemContainerGuid,
     ArticleItemEventCompactionDto? Compaction = null,
-    DateTimeOffset? ProducedAt = null
+    DateTimeOffset? ProducedAt = null,
+    Guid? OperationGuid = null
 );
 
 /// <param name="CompactedThrough">
@@ -66,7 +70,8 @@ public static class ArticleItemEventDtoMapping
             itemEvent.FromItemContainerGuid,
             itemEvent.ToItemContainerGuid,
             itemEvent.ArticleItemEventType == ArticleItemEventType.OpeningBalance ? compaction : null,
-            itemEvent.ProducedAt);
+            itemEvent.ProducedAt,
+            itemEvent.OperationGuid);
     }
 
     public static ArticleItemEventCompactionDto ToDto(this ArticleItemEventCompaction compaction)

@@ -8,14 +8,14 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// Builds Quantity units of the kit or pack from its components, taken fromSourceContainerGuid; the kit is placed in DestinationContainerGuid.
+    /// Builds units of the kit or pack from its components, taken from the source container; the kit is placed in thedestination container.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ArticleAssembleDto : IAdditionalDataHolder, IParsable
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Entity-tracked kits only: the component items to consume, exactly the number each component needs forQuantity units, all directly inside the source container. When omitted, the active items thatexpire soonest are taken from the source container.</summary>
+        /// <summary>Entity-tracked kits only: the component items to consume, exactly the number each component needs for thequantity, all directly inside the source container. When omitted, the active items thatexpire soonest are taken from the source container.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<Guid?>? ComponentItemGuids { get; set; }

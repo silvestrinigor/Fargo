@@ -46,8 +46,8 @@ flowchart LR
 | Change in the save | Event type |
 | --- | --- |
 | A stored event is added | ``<entity>.<type>`` in kebab case, for example ``article.created``, ``article.partitions-changed``, ``user.password-reset``, ``user-group.parent-changed``, ``service-account.secret-rotated``, ``partition.edited``, ``container.capacity-changed``, ``item.partitions-changed`` |
-| An article item event is added | ``article-item.added``, ``article-item.moved``, ``article-item.removed``, ``article-item.lost`` or ``article-item.found``, about the article |
-| An item event is added | ``item.created``, ``item.moved``, ``item.lost``, ``item.found``, ``item.expired`` or ``item.partitions-changed``, about the item |
+| An article item event is added | ``article-item.added``, ``article-item.moved``, ``article-item.removed``, ``article-item.lost``, ``article-item.found``, ``article-item.consumed`` or ``article-item.produced``, about the article. An assembly or disassembly writes ``consumed`` and ``produced`` events, and their data carries its ``operationGuid`` |
+| An item event is added | ``item.created``, ``item.moved``, ``item.lost``, ``item.found``, ``item.expired``, ``item.consumed``, ``item.restored`` or ``item.partitions-changed``, about the item. ``item.consumed`` is a component entering a kit item, and ``item.restored`` is it coming back when the kit is disassembled |
 | An article, user, service account, user group or partition is deleted | ``<entity>.deleted`` |
 
 The event types of each entity are the stored event types, listed in the
