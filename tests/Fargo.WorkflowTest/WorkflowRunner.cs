@@ -60,6 +60,7 @@ public sealed class WorkflowRunner
         Log.Info($"Random moves     : {_options.Moves} (seed {_options.Seed})");
         Log.Info($"Identity scenario: {(_options.RunIdentityScenarios ? "enabled" : "disabled")}");
         Log.Info($"Inventory scenario: {(_options.RunInventoryScenarios ? "enabled" : "disabled")}");
+        Log.Info($"Stock calc scenario: {(_options.RunStockCalculationScenario ? "enabled" : "disabled")}");
         Log.Info($"Article props scenario: {(_options.RunArticlePropertyScenarios ? "enabled" : "disabled")}");
         Log.Info($"Item events scenario: {(_options.RunArticleItemEventScenarios ? "enabled" : "disabled")}");
         Log.Info($"Large-tree scenario: {(_options.RunLargeTreeScenario ? "enabled" : "disabled")}");
@@ -95,6 +96,13 @@ public sealed class WorkflowRunner
         {
             var inventory = new InventoryScenario(_client, _options, _runTag, check);
             await inventory.RunAsync(cancellationToken);
+        }
+
+        // --- Stock, mass and volume calculation scenario ---
+        if (_options.RunStockCalculationScenario)
+        {
+            var stock = new StockCalculationScenario(_client, _runTag, check);
+            await stock.RunAsync(cancellationToken);
         }
 
         // --- Article property coverage scenario ---

@@ -100,6 +100,13 @@ public sealed class WorkflowOptions
     public bool RunLargeTreeScenario { get; init; } = true;
 
     /// <summary>
+    /// When true, the workflow runs the stock calculation scenario: it checks stock, mass and volume figures for
+    /// entity-tracked and event-tracked articles, and the rule that a variation, pack or kit takes its source
+    /// article's tracking mode.
+    /// </summary>
+    public bool RunStockCalculationScenario { get; init; } = true;
+
+    /// <summary>
     /// Fan-out (number of child partitions created per non-leaf partition) for
     /// the large-tree scenario. Combined with <see cref="PartitionTreeDepth"/>
     /// this drives the total number of partitions created.

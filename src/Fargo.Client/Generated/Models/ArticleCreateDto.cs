@@ -104,7 +104,7 @@ namespace Fargo.Client.Models
 #else
         public string ShelfLife { get; set; }
 #endif
-        /// <summary>Container articles are always entity-tracked regardless of this value.</summary>
+        /// <summary>Defaults to entity-tracked. For a variation, pack or kit it is taken from the source article and must match it when given. Container articles are always entity-tracked regardless of this value.</summary>
         public int? TrackingMode { get; set; }
         /// <summary>From 1 to 10, an abstract relative value of one unit. `null` when not valued.</summary>
         public int? UnitValueScore { get; set; }

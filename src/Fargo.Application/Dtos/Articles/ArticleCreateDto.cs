@@ -18,7 +18,7 @@ namespace Fargo.Application.Dtos.Articles;
 /// From 1 to 10, an abstract relative value of one unit. <see langword="null"/> when not valued.
 /// </param>
 /// <param name="TrackingMode">
-/// Container articles are always entity-tracked regardless of this value.
+/// Defaults to entity-tracked. For a variation, pack or kit it is taken from the source article and must match it when given. Container articles are always entity-tracked regardless of this value.
 /// </param>
 public sealed record ArticleCreateDto(
     Name Name,
@@ -34,6 +34,6 @@ public sealed record ArticleCreateDto(
     Mass? Mass = null,
     ArticleDimensionDto? Dimension = null,
     ExternalId? ExternalId = null,
-    ArticleTrackingMode TrackingMode = ArticleTrackingMode.Entity,
+    ArticleTrackingMode? TrackingMode = null,
     IReadOnlyCollection<Guid>? PartitionsToAdd = null
 );

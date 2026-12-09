@@ -170,7 +170,8 @@ public sealed class ArticleCreateCommand : Command
                 "How the article's stock is tracked: 'entity' (each unit is an "
                 + "individual item; the default) or 'event' (aggregate quantities "
                 + "recorded as movement events). Container articles are always "
-                + "entity-tracked."
+                + "entity-tracked. A variation, pack or kit takes its source "
+                + "article's mode, so leave this unset for those types."
         };
 
         var kitComponentOption = new Option<string[]?>("--kit-component")
@@ -248,10 +249,10 @@ public sealed class ArticleCreateCommand : Command
                 return 1;
             }
 
-            // Resolve the tracking mode (defaults to entity). Event tracking is
-            // only meaningful for non-container articles; containers are always
-            // entity-tracked, so reject the combination explicitly.
-            int trackingMode;
+            // Resolve the tracking mode. Omitted means null: the server defaults to entity, or takes the source's
+            // mode for a variation, pack or kit. Event tracking is only meaningful for non-container articles;
+            // containers are always entity-tracked, so reject the combination explicitly.
+            int? trackingMode;
             try
             {
                 trackingMode = ParseTrackingMode(trackingModeRaw);
@@ -409,11 +410,13 @@ public sealed class ArticleCreateCommand : Command
         return present.Count == 1 ? present[0].Type : ArticleTypeDefault;
     }
 
-    private static int ParseTrackingMode(string? raw)
+    // Null when the option is omitted, so the server applies its default (entity) or, for a variation, pack or kit,
+    // the source article's mode. Sending a value for those types that differs from the source is rejected.
+    private static int? ParseTrackingMode(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw))
         {
-            return TrackingModeEntity;
+            return null;
         }
 
         return raw.Trim().ToLowerInvariant() switch

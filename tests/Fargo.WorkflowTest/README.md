@@ -117,6 +117,20 @@ M3 dispatch  B -> null     10   A=60,  B=30       total=90
 24. **Event listing & filters**: the article has 5 events total and 3 movement
     events when filtered by `eventType`.
 
+## Stock calculation scenario
+
+Toggle with `Workflow:RunStockCalculationScenario`. Checks stock, mass and volume
+through the public client for both tracking modes, and the derived-article
+tracking-mode rule. See `StockCalculationScenario.cs`.
+
+25. **Entity-tracked mass and volume**: an article of known mass and dimensions is
+    placed in a container; the article inventory count is exact, and the
+    container's used mass and volume are present and drop when a unit is removed.
+26. **Event-tracked stock and mass**: adding then removing quantities moves the
+    net stock (10 then 6) and the container's used mass down with it.
+27. **Derived tracking mode**: a variation of an event-tracked article is
+    event-tracked, and creating one with a different tracking mode is rejected.
+
 Each assertion is logged individually; the process exits non-zero if any check
 fails.
 

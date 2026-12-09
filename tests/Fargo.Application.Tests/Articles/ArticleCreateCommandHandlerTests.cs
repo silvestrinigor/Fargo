@@ -278,4 +278,41 @@ public class ArticleCreateCommandHandlerTests
             && e.ArticleEventType == ArticleEventType.Created
             && e.ActorGuid == currentActor.Guid));
     }
+
+    [Fact]
+    public async Task HandleAsync_WhenVariationOmitsTrackingMode_InheritsTheSourceMode()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+        var source = Article.NewArticle(new Name("Bulk"), ArticleTrackingMode.Event);
+        articleRepository.GetByGuidAsync(source.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Article?>(source));
+
+        var command = new ArticleCreateCommand(new ArticleCreateDto(
+            new Name("Variant"),
+            ArticleType: ArticleType.Variation,
+            Variation: new ArticleVariationDto(source.Guid)));
+
+        await CreateHandler().HandleAsync(command);
+
+        articleRepository.Received(1).Add(
+            Arg.Is<Article>(a => a!.TrackingMode == ArticleTrackingMode.Event));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenVariationTrackingModeDiffersFromSource_ShouldThrow()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+        var source = Article.NewArticle(new Name("Bulk"), ArticleTrackingMode.Event);
+        articleRepository.GetByGuidAsync(source.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Article?>(source));
+
+        var command = new ArticleCreateCommand(new ArticleCreateDto(
+            new Name("Variant"),
+            ArticleType: ArticleType.Variation,
+            Variation: new ArticleVariationDto(source.Guid),
+            TrackingMode: ArticleTrackingMode.Entity));
+
+        await Assert.ThrowsAsync<FargoApplicationException>(
+            () => CreateHandler().HandleAsync(command));
+    }
 }

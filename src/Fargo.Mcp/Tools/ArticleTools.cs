@@ -172,7 +172,7 @@ public static class ArticleTools
         FargoAuthenticator authenticator,
         [Description("The name of the article.")] string name,
         [Description("An optional description of the article.")] string? description = null,
-        [Description("Id of the tracking mode (see fargo_metadata_get, catalog 'article-tracking-modes'). Defaults to Entity, where each unit is an individual item; Event records aggregate quantities as movement events. Container articles are always entity-tracked.")] int? trackingMode = null,
+        [Description("Id of the tracking mode (see fargo_metadata_get, catalog 'article-tracking-modes'). Defaults to Entity, where each unit is an individual item; Event records aggregate quantities as movement events. Container articles are always entity-tracked. A variation, pack or kit takes its source article's mode, so leave this unset for those types.")] int? trackingMode = null,
         [Description("Optional shelf life as an ISO-8601 duration, e.g. 'P30D'.")] string? shelfLife = null,
         [Description("Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion the user chooses), not a priority.")] int? unitValueScore = null,
         [Description("Optional color, e.g. a hex code like '#FF0000'.")] string? color = null,
@@ -202,11 +202,11 @@ public static class ArticleTools
 
         var articleType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleTypes.GetAsync, articleTypeName, cancellationToken);
 
-        var resolvedTrackingMode = trackingMode
-            ?? await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleTrackingModes.GetAsync, "Entity", cancellationToken);
-
+        // Left null when not given, so the server defaults to Entity, or for a variation, pack or kit takes the
+        // source article's mode. The container check applies only when a mode was explicitly given.
         if (articleTypeName == "Container"
-            && resolvedTrackingMode == await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleTrackingModes.GetAsync, "Event", cancellationToken))
+            && trackingMode is { } requestedMode
+            && requestedMode == await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleTrackingModes.GetAsync, "Event", cancellationToken))
         {
             throw new ArgumentException("Container articles are always entity-tracked; the Event tracking mode cannot be combined with a container.");
         }
@@ -216,7 +216,7 @@ public static class ArticleTools
             Name = name,
             Description = description,
             ArticleType = articleType,
-            TrackingMode = resolvedTrackingMode,
+            TrackingMode = trackingMode,
             ShelfLife = shelfLife,
             UnitValueScore = unitValueScore,
             Color = color,

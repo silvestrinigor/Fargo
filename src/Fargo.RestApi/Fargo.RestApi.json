@@ -10159,8 +10159,11 @@
             "type": "string"
           },
           "trackingMode": {
-            "description": "Container articles are always entity-tracked regardless of this value.",
-            "$ref": "#/components/schemas/ArticleTrackingMode"
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Defaults to entity-tracked. For a variation, pack or kit it is taken from the source article and must match it when given. Container articles are always entity-tracked regardless of this value."
           },
           "partitionsToAdd": {
             "type": [

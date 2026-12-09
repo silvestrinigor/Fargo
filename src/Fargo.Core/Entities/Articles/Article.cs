@@ -110,6 +110,9 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     {
         Variation = new ArticleVariation(variationFromArticle, this);
         ArticleType = ArticleType.Variation;
+
+        // A derived article is tracked the same way as its source.
+        TrackingMode = variationFromArticle.TrackingMode;
     }
 
     private Article(Article packFromArticle, Scalar quantity)
@@ -117,17 +120,38 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     {
         Pack = new ArticlePack(this, packFromArticle, quantity);
         ArticleType = ArticleType.Pack;
+
+        TrackingMode = packFromArticle.TrackingMode;
     }
 
-    private Article(IReadOnlyCollection<(Article, Scalar)> components)
+    private Article(IReadOnlyCollection<(Article Article, Scalar Quantity)> components)
     : this()
     {
+        ArticleType = ArticleType.Kit;
+
+        if (components.Count == 0)
+        {
+            throw new FargoCoreException(
+                "A kit must have at least one component.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        // A kit is assembled from its components, so all of them, and the kit itself, share one tracking mode.
+        var trackingMode = components.First().Article.TrackingMode;
+
         foreach (var (article, quantity) in components)
         {
+            if (article.TrackingMode != trackingMode)
+            {
+                throw new FargoCoreException(
+                    "All components of a kit must have the same tracking mode.",
+                    FargoErrorType.InvalidOperation);
+            }
+
             kitComponents.Add(new ArticleKitComponent(this, article, quantity));
         }
 
-        ArticleType = ArticleType.Kit;
+        TrackingMode = trackingMode;
     }
 
     private Article(bool isContainer)
@@ -156,34 +180,41 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         return article;
     }
 
-    public static Article NewArticleVariation(Name name, Article fromArticle, ArticleTrackingMode trackingMode = ArticleTrackingMode.Entity)
+    /// <summary>
+    /// The variation is tracked the same way as <paramref name="fromArticle"/>.
+    /// </summary>
+    public static Article NewArticleVariation(Name name, Article fromArticle)
     {
         var articleVariation = new Article(fromArticle)
         {
             Name = name,
-            TrackingMode = trackingMode
         };
 
         return articleVariation;
     }
 
-    public static Article NewArticlePack(Name name, Article fromArticle, Scalar quantity, ArticleTrackingMode trackingMode = ArticleTrackingMode.Entity)
+    /// <summary>
+    /// The pack is tracked the same way as <paramref name="fromArticle"/>.
+    /// </summary>
+    public static Article NewArticlePack(Name name, Article fromArticle, Scalar quantity)
     {
         var articlePack = new Article(fromArticle, quantity)
         {
             Name = name,
-            TrackingMode = trackingMode,
         };
 
         return articlePack;
     }
 
-    public static Article NewArticleKit(Name name, IReadOnlyCollection<(Article, Scalar)> kitComponents, ArticleTrackingMode trackingMode = ArticleTrackingMode.Entity)
+    /// <summary>
+    /// The kit is tracked the same way as its components, which must all share one tracking mode.
+    /// </summary>
+    /// <exception cref="FargoCoreException">The components do not all have the same tracking mode, or there are none.</exception>
+    public static Article NewArticleKit(Name name, IReadOnlyCollection<(Article, Scalar)> kitComponents)
     {
         var articleKit = new Article(kitComponents)
         {
             Name = name,
-            TrackingMode = trackingMode
         };
 
         return articleKit;

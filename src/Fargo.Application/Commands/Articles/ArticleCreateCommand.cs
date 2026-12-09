@@ -37,7 +37,7 @@ public sealed class ArticleCreateCommandHandler(
         {
             case ArticleType.Default:
                 {
-                    article = Article.NewArticle(command.Create.Name, command.Create.TrackingMode);
+                    article = Article.NewArticle(command.Create.Name, command.Create.TrackingMode ?? ArticleTrackingMode.Entity);
 
                     break;
                 }
@@ -56,7 +56,9 @@ public sealed class ArticleCreateCommandHandler(
 
                     actor.ThrowIfAccessDenied(fromArticle);
 
-                    article = Article.NewArticleVariation(command.Create.Name, fromArticle, command.Create.TrackingMode);
+                    ThrowIfTrackingModeMismatch(command.Create.TrackingMode, fromArticle.TrackingMode, "variation");
+
+                    article = Article.NewArticleVariation(command.Create.Name, fromArticle);
 
                     break;
                 }
@@ -81,7 +83,9 @@ public sealed class ArticleCreateCommandHandler(
 
                     actor.ThrowIfAccessDenied(fromArticle);
 
-                    article = Article.NewArticlePack(command.Create.Name, fromArticle, command.Create.Pack.Quantity, command.Create.TrackingMode);
+                    ThrowIfTrackingModeMismatch(command.Create.TrackingMode, fromArticle.TrackingMode, "pack");
+
+                    article = Article.NewArticlePack(command.Create.Name, fromArticle, command.Create.Pack.Quantity);
 
                     break;
                 }
@@ -109,7 +113,10 @@ public sealed class ArticleCreateCommandHandler(
                         kitComponents.Add(kit);
                     }
 
-                    article = Article.NewArticleKit(command.Create.Name, kitComponents, command.Create.TrackingMode);
+                    // A kit takes the tracking mode of its components; Core rejects components that do not all share one.
+                    ThrowIfTrackingModeMismatch(command.Create.TrackingMode, kitComponents[0].Item1.TrackingMode, "kit");
+
+                    article = Article.NewArticleKit(command.Create.Name, kitComponents);
 
                     break;
                 }
@@ -189,5 +196,18 @@ public sealed class ArticleCreateCommandHandler(
         articleEventRepository.Add(ArticleEvent.NewCreatedEvent(article, timeProvider.GetUtcNow(), actor.Guid));
 
         return article.Guid;
+    }
+
+    // A variation, pack or kit is tracked like its source, so the client may omit trackingMode. When it is given and
+    // differs from the source, the request is rejected rather than silently overridden.
+    private static void ThrowIfTrackingModeMismatch(ArticleTrackingMode? requested, ArticleTrackingMode source, string articleType)
+    {
+        if (requested is { } mode && mode != source)
+        {
+            throw new FargoApplicationException(
+                $"A {articleType} article is tracked like its source ({source}), but trackingMode was {mode}. "
+                + "Omit trackingMode or set it to the source's tracking mode.",
+                FargoErrorType.InvalidOperation);
+        }
     }
 }
