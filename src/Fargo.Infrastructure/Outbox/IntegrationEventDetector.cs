@@ -229,6 +229,12 @@ internal static class IntegrationEventDetector
             data["producedAt"] = producedAt;
         }
 
+        if (e.ItemEventType is ItemEventType.Expired)
+        {
+            data["whileLost"] = e.ExpiredWhileLost;
+            data["insideLostContainer"] = e.ExpiredInsideLostContainer;
+        }
+
         return data.Count == 0 ? null : data;
     }
 

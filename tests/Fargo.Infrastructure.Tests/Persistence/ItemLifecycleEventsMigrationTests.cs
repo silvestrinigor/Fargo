@@ -48,7 +48,7 @@ public sealed class ItemLifecycleEventsMigrationTests : IAsyncLifetime
             ArticleItemEvent.NewItemCreatedEvent(tool, at, actor),
             ArticleItemEvent.NewItemMovedEvent(tool, null, at.AddMinutes(1), actor),
             ArticleItemEvent.NewItemCreatedEvent(gone, at, actor));
-        context.ItemEvents.Add(ItemEvent.NewExpiredEvent(tool, at.AddMinutes(2)));
+        context.ItemEvents.Add(ItemEvent.NewExpiredEvent(tool, at.AddMinutes(2), whileLost: false, insideLostContainer: false));
         await context.SaveChangesAsync();
 
         context.Items.Remove(gone);

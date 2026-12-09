@@ -303,6 +303,11 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
     public void Remove(Item item) => context.Items.Remove(item);
 
+    public async Task<IReadOnlySet<Guid>> GetGuidsInsideLostContainerAsync(
+        IReadOnlyCollection<Guid> itemGuids,
+        CancellationToken cancellationToken = default)
+        => await GuidsInsideLostContainerAsync(itemGuids, cancellationToken);
+
     // The guids, among the given ones, that sit directly or nested inside a container whose own status is Lost. Walks
     // up from each item through its ancestors, so the item's own status is never considered, only its containers'.
     private async Task<HashSet<Guid>> GuidsInsideLostContainerAsync(

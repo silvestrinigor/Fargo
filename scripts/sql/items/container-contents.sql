@@ -1,5 +1,6 @@
 -- The items directly inside one container, with their articles. Use container-tree.sql to include what is
--- inside those items too.
+-- inside those items too. "inside_lost_container" is true when the item sits inside a lost container (this one
+-- or one above it), so it does not count as stock even if its own status is active.
 --
 -- Variables (in psql: \set name value; from the shell: psql -v name=value):
 --   container  the GUID of the container item (required)
@@ -13,11 +14,22 @@ SELECT concat_ws(' ', CASE WHEN :{?container} THEN NULL ELSE 'Set the container:
 \echo :_missing \\
 
 \if :{?container} \\
+WITH RECURSIVE lost_subtree AS (
+    SELECT child.guid
+    FROM items child
+    JOIN items lost ON lost.guid = child.parent_item_container_guid
+    WHERE lost.status = (SELECT id FROM item_status_types WHERE name = 'Lost')
+    UNION ALL
+    SELECT descendant.guid
+    FROM items descendant
+    JOIN lost_subtree ancestor ON descendant.parent_item_container_guid = ancestor.guid
+)
 SELECT
     art.name AS article,
     atype.name AS article_type,
     i.guid AS item_guid,
     s.name AS status,
+    i.guid IN (SELECT guid FROM lost_subtree) AS inside_lost_container,
     i.expires_at
 FROM items i
 JOIN articles art ON art.guid = i.article_guid

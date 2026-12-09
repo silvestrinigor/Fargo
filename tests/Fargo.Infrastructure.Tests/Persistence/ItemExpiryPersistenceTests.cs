@@ -261,4 +261,45 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         Assert.Equal(FargoCoreWellKnowGuids.SystemActorGuid, expired.ActorGuid);
         Assert.False(expired.Data!.ContainsKey("producedAt"));
     }
+
+    [Fact]
+    public async Task TheExpiredEvent_RecordsAndPublishes_WhetherTheItemWasLostOrInsideALostContainer()
+    {
+        var article = Milk(TimeSpan.FromDays(1));
+        var boxArticle = Article.NewArticleContainer(new Name($"Box {Guid.NewGuid()}"));
+        var now = new DateTimeOffset(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
+        var produced = now.AddDays(-4);
+
+        var box = Item.CreateItem(boxArticle);
+        var inBox = Item.CreateItem(article, produced);
+        inBox.PlaceInsideContainer(box);
+        var lostItem = Item.CreateItem(article, produced);
+        lostItem.MarkLost();
+        await SaveAsync(article, boxArticle, box, inBox, lostItem);
+
+        // Lose the container, so inBox is inside a lost container while keeping its own active status.
+        await using (var context = postgres.CreateContext())
+        {
+            (await context.Items.SingleAsync(i => i.Guid == box.Guid)).MarkLost();
+            await context.SaveChangesAsync();
+        }
+
+        await ExpireAsync(now);
+
+        var inBoxEvent = Assert.Single(await ExpiredEventsAsync(inBox));
+        Assert.False(inBoxEvent.ExpiredWhileLost);
+        Assert.True(inBoxEvent.ExpiredInsideLostContainer);
+
+        var lostEvent = Assert.Single(await ExpiredEventsAsync(lostItem));
+        Assert.True(lostEvent.ExpiredWhileLost);
+        Assert.False(lostEvent.ExpiredInsideLostContainer);
+
+        await using var read = postgres.CreateContext();
+        var message = await read.OutboxMessages.AsNoTracking()
+            .Where(m => m.AggregateGuid == inBox.Guid && m.EventType == "item.expired")
+            .SingleAsync();
+        var published = JsonSerializer.Deserialize<IntegrationEventMessage>(message.Body, IntegrationEventJson.Options)!;
+        Assert.True(published.Data!["insideLostContainer"]!.GetValue<bool>());
+        Assert.False(published.Data!["whileLost"]!.GetValue<bool>());
+    }
 }

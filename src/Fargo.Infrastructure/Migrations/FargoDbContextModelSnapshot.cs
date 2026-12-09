@@ -3128,6 +3128,14 @@ namespace Fargo.Infrastructure.Migrations
                 {
                     b.HasBaseType("Fargo.Core.Events.Event");
 
+                    b.Property<bool?>("ExpiredInsideLostContainer")
+                        .HasColumnType("boolean")
+                        .HasColumnName("expired_inside_lost_container");
+
+                    b.Property<bool?>("ExpiredWhileLost")
+                        .HasColumnType("boolean")
+                        .HasColumnName("expired_while_lost");
+
                     b.Property<Guid?>("FromItemContainerGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("from_item_container_guid");

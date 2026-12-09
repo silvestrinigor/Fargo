@@ -63,6 +63,18 @@ public class ItemEvent : Event
     /// </summary>
     public Mass? MaxMass => MeasurementUnits.ToMass(maxMassValue, maxMassUnit);
 
+    /// <summary>
+    /// For an <see cref="ItemEventType.Expired"/> event, whether the item had its own lost status when it expired.
+    /// <see langword="null"/> for every other type.
+    /// </summary>
+    public bool? ExpiredWhileLost { get; private init; }
+
+    /// <summary>
+    /// For an <see cref="ItemEventType.Expired"/> event, whether the item was inside a lost container when it expired,
+    /// so it was not counting as stock. <see langword="null"/> for every other type.
+    /// </summary>
+    public bool? ExpiredInsideLostContainer { get; private init; }
+
     // Stored as a value and a MassUnitType, like the maximum mass of a container article.
     private double? usedMassValue;
 
@@ -188,8 +200,13 @@ public class ItemEvent : Event
     /// Records that <paramref name="item"/> reached the end of its shelf life. The item stays where it is.
     /// </summary>
     /// <remarks>
-    /// Caused by the system actor, because the maintenance service finds the expired items.
+    /// Caused by the system actor, because the maintenance service finds the expired items. <paramref name="whileLost"/>
+    /// and <paramref name="insideLostContainer"/> record the item's stock state at the time, so the notices can say so.
     /// </remarks>
-    public static ItemEvent NewExpiredEvent(Item item, DateTimeOffset occurredAt)
-        => new(item, ItemEventType.Expired, occurredAt, FargoCoreWellKnowGuids.SystemActorGuid);
+    public static ItemEvent NewExpiredEvent(Item item, DateTimeOffset occurredAt, bool whileLost, bool insideLostContainer)
+        => new(item, ItemEventType.Expired, occurredAt, FargoCoreWellKnowGuids.SystemActorGuid)
+        {
+            ExpiredWhileLost = whileLost,
+            ExpiredInsideLostContainer = insideLostContainer,
+        };
 }

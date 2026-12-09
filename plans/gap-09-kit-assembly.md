@@ -1,10 +1,10 @@
 # GAP-09a: kit and pack assembly and disassembly
 
 Status: phase 0 committed; phase 1 split into 1a (item-level lost model, done and
-committed), 1b (lost-container propagation in queries and clients, done, not yet
-committed) and 1c (remaining internal correctness: found-balance check, retention
-lost opening balance, expiry flags, SQL helper filters — not started). Phases 2-7
-not started.
+committed), 1b (lost-container propagation in queries and clients, done and
+committed) and 1c (expiry-event lost flags and SQL helper filters, done). The
+event-tracked found-balance check and retention's lost opening balance are
+descoped (see decision 14). Phase 1 is complete. Phases 2-7 not started.
 
 GAP-09 in `FEATURE-GAPS.md` covers two features. This plan covers only the first:
 
@@ -131,6 +131,10 @@ GAP-09 in `FEATURE-GAPS.md` covers two features. This plan covers only the first
     event, not stock inside a lost container. A `Found` event names the container the quantity was lost in, and never
     more than that container's lost balance. Recording it found in another container is a found event followed by a
     move. A per-article, per-container lock makes concurrent `Found` events respect the balance.
+    **Descoped (not implemented).** The balance check guards against finding more than was lost, a misuse that is not a
+    regression versus today's behaviour. Without it, retention's separate lost opening balance (which only existed to
+    keep the check correct across compaction) is dropped too; compaction keeps folding `Lost`/`Found` into the net
+    opening balance, which stays correct for active stock.
 15. **Finding an item may exceed container limits.** A found item stays where it is, even if the container was refilled
     while it was lost. It was physically there all along, so this is allowed; the metrics show the container as over
     capacity. The same applies when a lost container is found.
@@ -271,11 +275,18 @@ This changes existing behavior, so it ships and is tested on its own.
 > Postgres tests in `LostItemsPersistenceTests` cover it (item 4 and the
 > lost-container parts of item 11).
 >
-> Phase 1c (not started) is the remaining internal correctness work, which is not
-> a regression versus today: the event-tracked found-balance check under a lock
-> (item 7), retention's separate lost opening balance per container (item 8), the
-> expiry-event lost / inside-lost-container flags (item 9), and the lost-container
-> filters in the SQL helper scripts (item 12).
+> Phase 1c (done) is the expiry-event lost flags (item 9) and the lost-container
+> filters in the SQL helper scripts (item 12). The `Expired` item event records
+> `expiredWhileLost` and `expiredInsideLostContainer`, and the `item.expired`
+> notification carries them.
+>
+> **Descoped (decision 14):** the event-tracked found-balance check (item 7) and
+> retention's separate lost opening balance per container (item 8). The check
+> would reject a `Found` of more event-tracked stock than a container had lost;
+> it is a guard against misuse, not a regression (today's code does not check it
+> either). Item 8 existed only to keep that check correct across compaction, so
+> it is dropped with it; compaction keeps folding `Lost`/`Found` into the net
+> opening balance, which stays correct for active stock.
 
 1. **Core:** `Item.SetLost` keeps the container and only sets the status. Found sets the status back and keeps the
    current position. Remove the two lost-item move checks. Remove `Item.LostFromContainerGuid`; the `Lost` event keeps
