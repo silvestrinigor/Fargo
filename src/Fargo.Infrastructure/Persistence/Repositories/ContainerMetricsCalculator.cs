@@ -1,5 +1,6 @@
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
+using Fargo.Core.Events;
 using Microsoft.EntityFrameworkCore;
 
 namespace Fargo.Infrastructure.Persistence.Repositories;
@@ -13,12 +14,16 @@ internal static class ContainerMetricsCalculator
     /// <param name="UnknownMassCount">Items and event-tracked articles without a mass, counted as zero.</param>
     /// <param name="DirectContainedVolumeInCubicMillimeters">The volumes of what is directly inside.</param>
     /// <param name="UnknownVolumeCount">Items and event-tracked articles without a volume, counted as zero.</param>
+    /// <param name="DirectLostMassInGrams">The lost items and the lost event-tracked stock directly inside.</param>
+    /// <param name="DirectLostVolumeInCubicMillimeters">The volumes of the lost items and lost stock directly inside.</param>
     internal sealed record Figure(
         Guid ContainerGuid,
         double DirectContainedMassInGrams,
         int UnknownMassCount,
         double DirectContainedVolumeInCubicMillimeters,
-        int UnknownVolumeCount);
+        int UnknownVolumeCount,
+        double DirectLostMassInGrams,
+        double DirectLostVolumeInCubicMillimeters);
 
     /// <summary>
     /// A figure for each of <paramref name="containerGuids"/> that is a container item. Other guids give no row.
@@ -26,7 +31,9 @@ internal static class ContainerMetricsCalculator
     /// <remarks>
     /// An item counts as the mass and the volume (its three dimensions multiplied) of its article.
     /// Event-tracked stock counts as its net quantity in the container times the unit mass and volume; a net that is
-    /// zero or negative counts as nothing. The statement reads one snapshot, so the items and the events it combines are
+    /// zero or negative counts as nothing. The lost figure holds what is lost by its own status: items marked lost, and the lost
+    /// balance (lost minus found quantities) of event-tracked stock, which the net does not include. Whether the container is
+    /// itself lost is for the query to decide. The statement reads one snapshot, so the items and the events it combines are
     /// consistent with each other.
     /// </remarks>
     public static async Task<IReadOnlyList<Figure>> CalculateAsync(
@@ -86,6 +93,53 @@ internal static class ContainerMetricsCalculator
             GROUP BY stock.container_guid, stock_event.article_guid
             HAVING SUM(stock.quantity) > 0
         ),
+        item_lost AS
+        (
+            SELECT
+                item.parent_item_container_guid AS container_guid,
+                COALESCE(SUM(article.mass_in_grams), 0) AS mass,
+                COALESCE(SUM(dimension.x_in_millimeters * dimension.y_in_millimeters * dimension.z_in_millimeters), 0) AS volume
+            FROM items AS item
+            INNER JOIN articles AS article
+                ON article.guid = item.article_guid
+            LEFT JOIN article_dimensions AS dimension
+                ON dimension.article_guid = article.guid
+            WHERE item.parent_item_container_guid = ANY({guids}::uuid[])
+              AND item.status = {(short)ItemStatus.Lost}
+            GROUP BY item.parent_item_container_guid
+        ),
+        event_lost_net AS
+        (
+            SELECT
+                stock.container_guid,
+                stock_event.article_guid,
+                SUM(stock.quantity) AS net
+            FROM article_item_events AS stock_event
+            CROSS JOIN LATERAL
+            (
+                VALUES
+                    (stock_event.from_item_container_guid, CASE WHEN stock_event.article_item_event_type = {(short)ArticleItemEventType.Lost} THEN stock_event.quantity ELSE 0 END),
+                    (stock_event.to_item_container_guid, CASE WHEN stock_event.article_item_event_type = {(short)ArticleItemEventType.Found} THEN -stock_event.quantity ELSE 0 END)
+            ) AS stock(container_guid, quantity)
+            WHERE stock_event.item_guid IS NULL
+              AND stock_event.article_item_event_type IN ({(short)ArticleItemEventType.Lost}, {(short)ArticleItemEventType.Found})
+              AND stock.container_guid = ANY({guids}::uuid[])
+            GROUP BY stock.container_guid, stock_event.article_guid
+            HAVING SUM(stock.quantity) > 0
+        ),
+        event_lost AS
+        (
+            SELECT
+                net.container_guid,
+                COALESCE(SUM(net.net * article.mass_in_grams), 0) AS mass,
+                COALESCE(SUM(net.net * dimension.x_in_millimeters * dimension.y_in_millimeters * dimension.z_in_millimeters), 0) AS volume
+            FROM event_lost_net AS net
+            INNER JOIN articles AS article
+                ON article.guid = net.article_guid
+            LEFT JOIN article_dimensions AS dimension
+                ON dimension.article_guid = article.guid
+            GROUP BY net.container_guid
+        ),
         event_stock AS
         (
             SELECT
@@ -106,12 +160,18 @@ internal static class ContainerMetricsCalculator
             (COALESCE(item_stock.mass, 0) + COALESCE(event_stock.mass, 0))::double precision AS direct_contained_mass_in_grams,
             (COALESCE(item_stock.unknown, 0) + COALESCE(event_stock.unknown, 0))::integer AS unknown_mass_count,
             (COALESCE(item_stock.volume, 0) + COALESCE(event_stock.volume, 0))::double precision AS direct_contained_volume_in_cubic_millimeters,
-            (COALESCE(item_stock.unknown_volume, 0) + COALESCE(event_stock.unknown_volume, 0))::integer AS unknown_volume_count
+            (COALESCE(item_stock.unknown_volume, 0) + COALESCE(event_stock.unknown_volume, 0))::integer AS unknown_volume_count,
+            (COALESCE(item_lost.mass, 0) + COALESCE(event_lost.mass, 0))::double precision AS direct_lost_mass_in_grams,
+            (COALESCE(item_lost.volume, 0) + COALESCE(event_lost.volume, 0))::double precision AS direct_lost_volume_in_cubic_millimeters
         FROM containers AS container
         LEFT JOIN item_stock
             ON item_stock.container_guid = container.guid
         LEFT JOIN event_stock
-            ON event_stock.container_guid = container.guid;
+            ON event_stock.container_guid = container.guid
+        LEFT JOIN item_lost
+            ON item_lost.container_guid = container.guid
+        LEFT JOIN event_lost
+            ON event_lost.container_guid = container.guid;
         """;
 
         return await context.Database.SqlQuery<Figure>(query).ToListAsync(cancellationToken);
@@ -136,24 +196,32 @@ internal static class ContainerMetricsCalculator
         var unknowns = figures.Select(f => f.UnknownMassCount).ToArray();
         var volumes = figures.Select(f => f.DirectContainedVolumeInCubicMillimeters).ToArray();
         var unknownVolumes = figures.Select(f => f.UnknownVolumeCount).ToArray();
+        var lostMasses = figures.Select(f => f.DirectLostMassInGrams).ToArray();
+        var lostVolumes = figures.Select(f => f.DirectLostVolumeInCubicMillimeters).ToArray();
 
         FormattableString statement = $"""
         INSERT INTO item_container_metrics
             (container_guid, direct_contained_mass_in_grams, unknown_mass_count,
-             direct_contained_volume_in_cubic_millimeters, unknown_volume_count, calculated_at)
-        SELECT figure.container_guid, figure.mass, figure.unknown, figure.volume, figure.unknown_volume, {calculatedAt}
+             direct_contained_volume_in_cubic_millimeters, unknown_volume_count,
+             direct_lost_mass_in_grams, direct_lost_volume_in_cubic_millimeters, calculated_at)
+        SELECT figure.container_guid, figure.mass, figure.unknown, figure.volume, figure.unknown_volume,
+               figure.lost_mass, figure.lost_volume, {calculatedAt}
         FROM unnest(
                 {guids}::uuid[],
                 {masses}::double precision[],
                 {unknowns}::integer[],
                 {volumes}::double precision[],
-                {unknownVolumes}::integer[])
-            AS figure(container_guid, mass, unknown, volume, unknown_volume)
+                {unknownVolumes}::integer[],
+                {lostMasses}::double precision[],
+                {lostVolumes}::double precision[])
+            AS figure(container_guid, mass, unknown, volume, unknown_volume, lost_mass, lost_volume)
         ON CONFLICT (container_guid) DO UPDATE SET
             direct_contained_mass_in_grams = EXCLUDED.direct_contained_mass_in_grams,
             unknown_mass_count = EXCLUDED.unknown_mass_count,
             direct_contained_volume_in_cubic_millimeters = EXCLUDED.direct_contained_volume_in_cubic_millimeters,
             unknown_volume_count = EXCLUDED.unknown_volume_count,
+            direct_lost_mass_in_grams = EXCLUDED.direct_lost_mass_in_grams,
+            direct_lost_volume_in_cubic_millimeters = EXCLUDED.direct_lost_volume_in_cubic_millimeters,
             calculated_at = EXCLUDED.calculated_at;
         """;
 

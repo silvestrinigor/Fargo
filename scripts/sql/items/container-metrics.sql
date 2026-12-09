@@ -1,7 +1,8 @@
 -- The calculated load of each container: mass and volume of what is directly inside, the capacity band last
 -- reported, and whether a recalculation is waiting. Fullest band first. "status" is the container's own status
 -- and "inside_lost_container" is true when the container sits inside a lost container, so its load does not
--- count towards the containers above it.
+-- count towards the containers above it. mass_grams and volume_mm3 are the active stock directly inside; the lost_*
+-- columns are the lost items and lost event-tracked stock directly inside, which take no capacity.
 --
 -- Variables (in psql: \set name value; from the shell: psql -v name=value):
 --   limit  rows to show (default 100)
@@ -32,6 +33,8 @@ SELECT
     b.name AS band,
     m.direct_contained_mass_in_grams AS mass_grams,
     m.direct_contained_volume_in_cubic_millimeters AS volume_mm3,
+    m.direct_lost_mass_in_grams AS lost_mass_grams,
+    m.direct_lost_volume_in_cubic_millimeters AS lost_volume_mm3,
     m.unknown_mass_count,
     m.unknown_volume_count,
     m.calculated_at,

@@ -398,7 +398,7 @@ public static class ArticleTools
     }
 
     [McpServerTool(Name = "fargo_articles_get_inventory")]
-    [Description("Get inventory information (total item count) for an article by its GUID. When 'at' is supplied, the count is reconstructed from the item containment history as it was at that instant.")]
+    [Description("Get the inventory of an article by its GUID: the active stock, the lost stock, and the mass and volume of each. A lost item, and everything inside a lost container below the container queried, counts as lost; the container queried is never considered lost. When 'at' is supplied, the figures are reconstructed from the item containment history as it was at that instant.")]
     public static async Task<ArticleInventorySummary?> GetArticleInventoryAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,

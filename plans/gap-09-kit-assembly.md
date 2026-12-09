@@ -22,9 +22,15 @@ Phase 6 is implemented except for a live run of the workflow scenario:
 - Workflow: `StockCalculationScenario` has entity-tracked and event-tracked assembly steps. **Not yet run against a live instance.**
 - Docs: events, domain model, integration events, concepts. `FEATURE-GAPS.md` GAP-09 now covers returns only.
 
-Phase 7 not started.
+Phase 7 (lost figures) is implemented:
 
-**Resume at phase 7** (lost figures), after running the workflow scenario once against a live instance. Notes from phase 4:
+- `ArticleInventoryDto` has `lost` next to `active` plus `activeMass`/`lostMass`/`activeVolume`/`lostVolume` (stock times the article's unit figures). The entity and event queries, live and at an instant, walk with an `in_lost` flag relative to the scope.
+- `item_container_metrics` gains `direct_lost_mass_in_grams` and `direct_lost_volume_in_cubic_millimeters` (migration `LostMassAndVolume`, which marks every container for recalculation). Container usage reports `mass.lost` and `volume.lost`. A lost sub-container now drops out of the active mass of the containers above it, and its mass counts as lost.
+- API, Kiota client, CLI (`article inventory`, `item usage`), MCP, SQL (`container-metrics.sql`), docs and the workflow scenario are updated. `ItemContainerInventoryDto` (per-article counts of a container) was left with `totalCount` only.
+
+The workflow scenario steps for assembly and lost figures have not been run against a live instance.
+
+**Done except for a live run of the workflow scenario.** Notes from phase 4:
 
 - Assembly reads reuse `ActionType.ReadArticleItemEvents`; no new permission.
 - Explicit component and kit item picks must be directly inside the source

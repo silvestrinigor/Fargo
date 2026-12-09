@@ -52,10 +52,17 @@ Commands:
   
                                        Examples:
                                          fargo article get-by-external-id 1234567890128
-  inventory <guid>                     Show the inventory count for an article.
+  inventory <guid>                     Show the inventory of an article: the active stock, the lost stock, and the
+                                       mass and volume of each.
   
-                                       Pass --at to reconstruct the count as it was at a specific instant,
-                                       using the item containment history, instead of the current count.
+                                       Lost counts lost items, lost event-tracked stock, and everything inside a lost
+                                       container below the container you ask about. The container you ask about is
+                                       never considered lost, so a lost container shows its own contents as active.
+                                       The mass and volume are the stock times the article's mass and volume, and are
+                                       left out when the article has none.
+  
+                                       Pass --at to reconstruct the figures as they were at a specific instant,
+                                       using the item containment history, instead of the current ones.
   
                                        Examples:
                                          fargo article inventory 11111111-1111-1111-1111-111111111111
@@ -324,10 +331,17 @@ Options:
 
 ```text
 Description:
-  Show the inventory count for an article.
+  Show the inventory of an article: the active stock, the lost stock, and the
+  mass and volume of each.
   
-  Pass --at to reconstruct the count as it was at a specific instant,
-  using the item containment history, instead of the current count.
+  Lost counts lost items, lost event-tracked stock, and everything inside a lost
+  container below the container you ask about. The container you ask about is
+  never considered lost, so a lost container shows its own contents as active.
+  The mass and volume are the stock times the article's mass and volume, and are
+  left out when the article has none.
+  
+  Pass --at to reconstruct the figures as they were at a specific instant,
+  using the item containment history, instead of the current ones.
   
   Examples:
     fargo article inventory 11111111-1111-1111-1111-111111111111

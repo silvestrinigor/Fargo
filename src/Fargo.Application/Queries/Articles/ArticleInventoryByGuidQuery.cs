@@ -5,6 +5,7 @@ using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
+using UnitsNet;
 
 namespace Fargo.Application.Queries.Articles;
 
@@ -88,6 +89,27 @@ public sealed class ArticleInventoryQueryHandler(
                 cancellationToken);
         }
 
-        return inventory;
+        if (inventory is null)
+        {
+            return null;
+        }
+
+        // The mass and the volume of the stock are the quantity times the unit figures of the article.
+        var article = await articleRepository.GetInfoByGuidAsync(query.ArticleGuid, actor.PartitionAccessGuids, cancellationToken);
+
+        if (article is null)
+        {
+            return inventory;
+        }
+
+        var unitVolume = article.Dimension is { LengthX: { } x, LengthY: { } y, LengthZ: { } z } ? x * y * z : (Volume?)null;
+
+        return inventory with
+        {
+            ActiveMass = article.Mass is { } mass ? mass * inventory.Active : null,
+            LostMass = article.Mass is { } lostMass ? lostMass * inventory.Lost : null,
+            ActiveVolume = unitVolume is { } volume ? volume * inventory.Active : null,
+            LostVolume = unitVolume is { } lostVolume ? lostVolume * inventory.Lost : null,
+        };
     }
 }

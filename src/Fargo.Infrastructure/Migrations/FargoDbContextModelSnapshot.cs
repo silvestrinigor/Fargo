@@ -1048,6 +1048,18 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("direct_contained_volume_in_cubic_millimeters");
 
+                    b.Property<double>("DirectLostMassInGrams")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(0.0)
+                        .HasColumnName("direct_lost_mass_in_grams");
+
+                    b.Property<double>("DirectLostVolumeInCubicMillimeters")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(0.0)
+                        .HasColumnName("direct_lost_volume_in_cubic_millimeters");
+
                     b.Property<short>("LastReportedBand")
                         .HasColumnType("smallint")
                         .HasColumnName("last_reported_band");

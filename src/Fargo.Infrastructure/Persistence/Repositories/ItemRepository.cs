@@ -132,9 +132,11 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         CancellationToken cancellationToken)
     {
         FormattableString query = $"""
+        -- in_lost is true for a container below the scope that is lost or sits inside a lost one: what is directly in it
+        -- counts as lost. The scope itself, and what is above it, is not considered.
         WITH RECURSIVE container_set AS
         (
-            SELECT item.guid
+            SELECT item.guid, false AS in_lost
             FROM items AS item
             INNER JOIN articles AS article
                 ON article.guid = item.article_guid
@@ -143,7 +145,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
             UNION ALL
 
-            SELECT child.guid
+            SELECT child.guid, parent.in_lost OR child.status = {(short)ItemStatus.Lost}
             FROM items AS child
             INNER JOIN container_set AS parent
                 ON child.parent_item_container_guid = parent.guid
@@ -158,6 +160,9 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             metrics.unknown_mass_count,
             metrics.direct_contained_volume_in_cubic_millimeters,
             metrics.unknown_volume_count,
+            metrics.direct_lost_mass_in_grams,
+            metrics.direct_lost_volume_in_cubic_millimeters,
+            member.in_lost,
             metrics.calculated_at,
             (metrics.container_guid IS NULL
                 OR EXISTS (SELECT 1 FROM item_container_metrics_dirty AS mark WHERE mark.container_guid = member.guid)) AS is_stale,
@@ -180,6 +185,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             .ToDictionary(f => f.ContainerGuid);
 
         double grams = 0;
+        double lostGrams = 0;
+        double rootLostCubicMillimeters = 0;
         var unknown = 0;
         double rootCubicMillimeters = 0;
         var rootUnknownVolume = 0;
@@ -192,13 +199,13 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                 // A container deleted since the first statement has no fresh figure and counts as empty.
                 if (fresh.TryGetValue(row.ContainerGuid, out var figure))
                 {
-                    grams += figure.DirectContainedMassInGrams;
-                    unknown += figure.UnknownMassCount;
+                    AddMass(row.InLost, figure.DirectContainedMassInGrams, figure.UnknownMassCount, figure.DirectLostMassInGrams);
 
                     if (row.ContainerGuid == itemContainerGuid)
                     {
                         rootCubicMillimeters = figure.DirectContainedVolumeInCubicMillimeters;
                         rootUnknownVolume = figure.UnknownVolumeCount;
+                        rootLostCubicMillimeters = figure.DirectLostVolumeInCubicMillimeters;
                     }
                 }
 
@@ -206,13 +213,13 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             }
             else
             {
-                grams += row.DirectContainedMassInGrams ?? 0;
-                unknown += row.UnknownMassCount ?? 0;
+                AddMass(row.InLost, row.DirectContainedMassInGrams ?? 0, row.UnknownMassCount ?? 0, row.DirectLostMassInGrams ?? 0);
 
                 if (row.ContainerGuid == itemContainerGuid)
                 {
                     rootCubicMillimeters = row.DirectContainedVolumeInCubicMillimeters ?? 0;
                     rootUnknownVolume = row.UnknownVolumeCount ?? 0;
+                    rootLostCubicMillimeters = row.DirectLostVolumeInCubicMillimeters ?? 0;
                 }
 
                 calculatedAt = row.CalculatedAt is { } at && at < calculatedAt ? at : calculatedAt;
@@ -223,7 +230,24 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         return new ContainerContents(
             new ContentsMass(UnitsNet.Mass.FromGrams(grams), unknown),
             new ContentsVolume(UnitsNet.Volume.FromCubicMillimeters(rootCubicMillimeters), rootUnknownVolume),
-            calculatedAt);
+            calculatedAt,
+            UnitsNet.Mass.FromGrams(lostGrams),
+            UnitsNet.Volume.FromCubicMillimeters(rootLostCubicMillimeters));
+
+        // Below a lost container everything counts as lost, active or not; elsewhere only the lost part does.
+        void AddMass(bool inLost, double active, int unknownCount, double lost)
+        {
+            if (inLost)
+            {
+                lostGrams += active + lost;
+            }
+            else
+            {
+                grams += active;
+                unknown += unknownCount;
+                lostGrams += lost;
+            }
+        }
     }
 
     private sealed record StoredContainerFigure(
@@ -232,6 +256,9 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         int? UnknownMassCount,
         double? DirectContainedVolumeInCubicMillimeters,
         int? UnknownVolumeCount,
+        double? DirectLostMassInGrams,
+        double? DirectLostVolumeInCubicMillimeters,
+        bool InLost,
         DateTimeOffset? CalculatedAt,
         bool IsStale,
         DateTimeOffset ReadAt);

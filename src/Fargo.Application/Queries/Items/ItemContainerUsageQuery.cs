@@ -63,8 +63,8 @@ public sealed class ItemContainerUsageQueryHandler(
 
         return new ItemContainerUsageDto(
             query.ItemGuid,
-            ItemContainerMassUsageDto.From(massUsage),
-            ItemContainerVolumeUsageDto.From(volumeUsage),
+            ItemContainerMassUsageDto.From(massUsage, contents.LostMass),
+            ItemContainerVolumeUsageDto.From(volumeUsage, contents.LostVolume),
             contents.Mass.UnknownMassCount > 0,
             contents.DirectVolume.UnknownVolumeCount > 0,
             contents.CalculatedAt);

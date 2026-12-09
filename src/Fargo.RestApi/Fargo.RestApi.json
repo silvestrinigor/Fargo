@@ -11081,7 +11081,8 @@
       },
       "ArticleInventoryDto": {
         "required": [
-          "active"
+          "active",
+          "lost"
         ],
         "type": "object",
         "properties": {
@@ -11093,6 +11094,87 @@
             ],
             "description": "The active stock: a whole number of items for entity-tracked articles, or the net of movement events (received\r\nminus dispatched) for event-tracked articles, which may be fractional. Lost items and items inside a lost\r\ncontainer are not counted.",
             "format": "double"
+          },
+          "lost": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "The stock that counts as lost, in the same unit as Active. For an entity-tracked article, the\r\nitems with their own lost status plus the active items inside a lost container below the queried scope. For an\r\nevent-tracked article, the lost balance (lost minus found quantities) plus the net stock inside lost containers\r\nbelow the scope. The queried container itself, and what is above it, is never considered lost. Consumed items are\r\nin neither figure.",
+            "format": "double"
+          },
+          "activeMass": {
+            "required": [
+              "value",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+                "example": "kg"
+              }
+            },
+            "description": "Active times the mass of the article. `null` when the article has no mass."
+          },
+          "lostMass": {
+            "required": [
+              "value",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+                "example": "kg"
+              }
+            },
+            "description": "`null` when the article has no mass."
+          },
+          "activeVolume": {
+            "required": [
+              "value",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
+                "example": "m3"
+              }
+            },
+            "description": "Active times the volume of the article (its three dimensions multiplied). `null`\r\n        when the article has no volume. Stock is not stacked, so this is the volume the stock occupies on its own."
+          },
+          "lostVolume": {
+            "required": [
+              "value",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
+                "example": "m3"
+              }
+            },
+            "description": "`null` when the article has no volume."
           }
         }
       },
@@ -11672,12 +11754,12 @@
         "required": [
           "used",
           "maximum",
-          "utilizationPercentage"
+          "utilizationPercentage",
+          "lost"
         ],
         "type": "object",
         "properties": {
           "used": {
-            "description": "In the unit of Maximum, or in kilograms without a maximum.",
             "$ref": "#/components/schemas/Mass"
           },
           "maximum": {
@@ -11686,7 +11768,6 @@
                 "type": "null"
               },
               {
-                "description": "`null` when the container has no maximum mass.",
                 "$ref": "#/components/schemas/Mass"
               }
             ]
@@ -11698,8 +11779,10 @@
               "number",
               "string"
             ],
-            "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
             "format": "double"
+          },
+          "lost": {
+            "$ref": "#/components/schemas/Mass"
           }
         }
       },
@@ -11745,12 +11828,12 @@
         "required": [
           "used",
           "maximum",
-          "utilizationPercentage"
+          "utilizationPercentage",
+          "lost"
         ],
         "type": "object",
         "properties": {
           "used": {
-            "description": "In the unit of Maximum, or in cubic meters without a maximum.",
             "$ref": "#/components/schemas/Volume"
           },
           "maximum": {
@@ -11759,7 +11842,6 @@
                 "type": "null"
               },
               {
-                "description": "`null` when the container has no maximum volume.",
                 "$ref": "#/components/schemas/Volume"
               }
             ]
@@ -11771,8 +11853,10 @@
               "number",
               "string"
             ],
-            "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
             "format": "double"
+          },
+          "lost": {
+            "$ref": "#/components/schemas/Volume"
           }
         }
       },

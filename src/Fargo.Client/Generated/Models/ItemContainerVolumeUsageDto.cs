@@ -14,6 +14,14 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The lost property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.Volume? Lost { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.Volume Lost { get; set; }
+#endif
         /// <summary>The maximum property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -22,7 +30,7 @@ namespace Fargo.Client.Models
 #else
         public global::Fargo.Client.Models.Volume Maximum { get; set; }
 #endif
-        /// <summary>In the unit of Maximum, or in cubic meters without a maximum.</summary>
+        /// <summary>The used property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Fargo.Client.Models.Volume? Used { get; set; }
@@ -30,7 +38,7 @@ namespace Fargo.Client.Models
 #else
         public global::Fargo.Client.Models.Volume Used { get; set; }
 #endif
-        /// <summary>Above 100 when the container is over its maximum. `null` without a maximum.</summary>
+        /// <summary>The utilizationPercentage property</summary>
         public double? UtilizationPercentage { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemContainerVolumeUsageDto"/> and sets the default values.
@@ -57,6 +65,7 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "lost", n => { Lost = n.GetObjectValue<global::Fargo.Client.Models.Volume>(global::Fargo.Client.Models.Volume.CreateFromDiscriminatorValue); } },
                 { "maximum", n => { Maximum = n.GetObjectValue<global::Fargo.Client.Models.Volume>(global::Fargo.Client.Models.Volume.CreateFromDiscriminatorValue); } },
                 { "used", n => { Used = n.GetObjectValue<global::Fargo.Client.Models.Volume>(global::Fargo.Client.Models.Volume.CreateFromDiscriminatorValue); } },
                 { "utilizationPercentage", n => { UtilizationPercentage = n.GetDoubleValue(); } },
@@ -69,6 +78,7 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteObjectValue<global::Fargo.Client.Models.Volume>("lost", Lost);
             writer.WriteObjectValue<global::Fargo.Client.Models.Volume>("maximum", Maximum);
             writer.WriteObjectValue<global::Fargo.Client.Models.Volume>("used", Used);
             writer.WriteDoubleValue("utilizationPercentage", UtilizationPercentage);

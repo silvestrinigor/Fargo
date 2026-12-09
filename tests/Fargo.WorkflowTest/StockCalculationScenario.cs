@@ -73,9 +73,20 @@ internal sealed class StockCalculationScenario(
                 cfg.QueryParameters.IncludeDescendents = true;
             }, cancellationToken))?.Active;
 
+        async Task<double?> LostTotalAsync()
+            => (await _admin.V1.Articles[article].Inventory.GetAsync(cancellationToken: cancellationToken))?.Lost;
+
+        async Task<double?> LostInTreeAsync(Guid container)
+            => (await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
+            {
+                cfg.QueryParameters.InsideItemContainerGuids = [container];
+                cfg.QueryParameters.IncludeDescendents = true;
+            }, cancellationToken))?.Lost;
+
         _check.Equal(4d, await ArticleTotalAsync(), "lost: article total is 4 before anything is lost");
         _check.Equal(3d, await InTreeAsync(shelf), "lost: the shelf and its nested box hold 3");
         _check.Equal(2d, await InTreeAsync(inner), "lost: the inner box holds 2");
+        _check.Equal(0d, await LostTotalAsync(), "lost: nothing is lost before anything is lost");
 
         // Lose the inner container (the same endpoint as losing any item).
         await _admin.V1.Items[inner].Lost.PutAsync(new ItemSetLostDto { IsLost = true }, cancellationToken: cancellationToken);
@@ -83,6 +94,9 @@ internal sealed class StockCalculationScenario(
         _check.Equal(2d, await ArticleTotalAsync(), "lost: the two units in the lost box drop out of the article total");
         _check.Equal(1d, await InTreeAsync(shelf), "lost: counting the shelf stops at the lost box, leaving its own 1 unit");
         _check.Equal(2d, await InTreeAsync(inner), "lost: querying the lost box itself still counts its 2 units, because it is the scope");
+        _check.Equal(2d, await LostTotalAsync(), "lost: the two units in the lost box count as lost in the article total");
+        _check.Equal(2d, await LostInTreeAsync(shelf), "lost: the shelf sees the two units of the lost box as lost");
+        _check.Equal(0d, await LostInTreeAsync(inner), "lost: the lost box queried on its own has nothing lost, because it is the scope");
 
         var flagged = await _admin.V1.Items[inInner1].GetAsync(cancellationToken: cancellationToken);
         _check.That(flagged?.InsideLostContainer == true, "lost: an item inside the lost box is flagged insideLostContainer");
@@ -93,6 +107,7 @@ internal sealed class StockCalculationScenario(
 
         _check.Equal(4d, await ArticleTotalAsync(), "lost: finding the box restores the article total to 4");
         _check.Equal(3d, await InTreeAsync(shelf), "lost: finding the box restores the shelf count to 3");
+        _check.Equal(0d, await LostTotalAsync(), "lost: finding the box clears the lost figure");
 
         var unflagged = await _admin.V1.Items[inInner1].GetAsync(cancellationToken: cancellationToken);
         _check.That(unflagged?.InsideLostContainer != true, "lost: the item is no longer flagged once the box is found");

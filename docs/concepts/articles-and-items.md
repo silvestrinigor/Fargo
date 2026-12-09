@@ -301,6 +301,7 @@ container.
 | `volume.used` | The volume of what is directly inside, counted as described above. In the unit of the maximum volume, or in cubic meters when there is none. |
 | `volume.maximum` | The maximum volume of the container article. `null` when it has none. |
 | `volume.utilizationPercentage` | `volume.used` as a percentage of `volume.maximum`. Above 100 when the container is over it. `null` without a maximum. |
+| `mass.lost`, `volume.lost` | The mass and volume that count as [lost](#lost-and-found-figures), in the same unit as `used`. They take no capacity and are not part of `used`. |
 | `containsItemsWithoutMass` | Whether anything inside has no mass and so counts as zero. When `true`, `mass.used` is a lower bound. |
 | `containsItemsWithoutVolume` | Whether anything directly inside has no volume and so counts as zero. When `true`, `volume.used` is a lower bound. |
 | `calculatedAt` | When the oldest stored figure behind the result was calculated. |
@@ -410,6 +411,27 @@ inventory questions:
 Both can also be evaluated **as of a past instant**, reconstructed from the
 containment history.
 
+### Lost and found figures
+
+The inventory of an article reports two stock figures, `active` and `lost`, and the
+mass and volume of each (`activeMass`, `lostMass`, `activeVolume`, `lostVolume`;
+they are `null` when the article has no mass or no dimensions). A container's usage
+reports `lost` next to `used` for its mass and its volume. The figures are available
+now and, for the stock counts, as of a past instant, using the status each item and
+container had then.
+
+- **Entity-tracked:** `lost` is the items with their own lost status, plus the
+  active items inside a lost container below the container you ask about.
+- **Event-tracked:** `lost` is the lost balance (the `Lost` quantities minus the
+  `Found` quantities) plus the net stock inside lost containers below the scope.
+- A container's lost status only matters *below* the container a query starts
+  from. Asking about a lost container shows its contents as active and nothing as
+  lost; asking about the container above it shows them as lost. An item that is
+  lost on its own and sits inside a lost container is counted once, as lost.
+- A lost container drops out of the active mass of the containers above it, with
+  everything inside it, and that mass moves to the lost figure. Lost mass and
+  lost volume never count against a maximum.
+- Consumed kit components are in neither figure.
 ### How event-tracked stock is counted
 
 For an event-tracked article there are no item rows to count. Its inventory is

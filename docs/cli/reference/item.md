@@ -130,6 +130,10 @@ Commands:
                                 date in the background; "Calculated at" is the age of the oldest
                                 stored figure behind it.
   
+                                Lost mass and lost volume are the lost items, lost event-tracked stock and, for
+                                the mass, everything inside a lost container below this one. Lost stock takes no
+                                capacity, so it is not part of the used figures.
+  
                                 Examples:
                                   fargo item usage 22222222-2222-2222-2222-222222222222
   item-events                   List item events as a table.
@@ -475,6 +479,10 @@ Description:
   and the output says when there are any. The figure is kept up to
   date in the background; "Calculated at" is the age of the oldest
   stored figure behind it.
+  
+  Lost mass and lost volume are the lost items, lost event-tracked stock and, for
+  the mass, everything inside a lost container below this one. Lost stock takes no
+  capacity, so it is not part of the used figures.
   
   Examples:
     fargo item usage 22222222-2222-2222-2222-222222222222

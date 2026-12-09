@@ -14,8 +14,42 @@ namespace Fargo.Client.Models
     {
         /// <summary>The active stock: a whole number of items for entity-tracked articles, or the net of movement events (receivedminus dispatched) for event-tracked articles, which may be fractional. Lost items and items inside a lostcontainer are not counted.</summary>
         public double? Active { get; set; }
+        /// <summary>Active times the mass of the article. `null` when the article has no mass.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.ArticleInventoryDto_activeMass? ActiveMass { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.ArticleInventoryDto_activeMass ActiveMass { get; set; }
+#endif
+        /// <summary>Active times the volume of the article (its three dimensions multiplied). `null`        when the article has no volume. Stock is not stacked, so this is the volume the stock occupies on its own.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.ArticleInventoryDto_activeVolume? ActiveVolume { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.ArticleInventoryDto_activeVolume ActiveVolume { get; set; }
+#endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The stock that counts as lost, in the same unit as Active. For an entity-tracked article, theitems with their own lost status plus the active items inside a lost container below the queried scope. For anevent-tracked article, the lost balance (lost minus found quantities) plus the net stock inside lost containersbelow the scope. The queried container itself, and what is above it, is never considered lost. Consumed items arein neither figure.</summary>
+        public double? Lost { get; set; }
+        /// <summary>`null` when the article has no mass.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.ArticleInventoryDto_lostMass? LostMass { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.ArticleInventoryDto_lostMass LostMass { get; set; }
+#endif
+        /// <summary>`null` when the article has no volume.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.ArticleInventoryDto_lostVolume? LostVolume { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.ArticleInventoryDto_lostVolume LostVolume { get; set; }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ArticleInventoryDto"/> and sets the default values.
         /// </summary>
@@ -42,6 +76,11 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "active", n => { Active = n.GetDoubleValue(); } },
+                { "activeMass", n => { ActiveMass = n.GetObjectValue<global::Fargo.Client.Models.ArticleInventoryDto_activeMass>(global::Fargo.Client.Models.ArticleInventoryDto_activeMass.CreateFromDiscriminatorValue); } },
+                { "activeVolume", n => { ActiveVolume = n.GetObjectValue<global::Fargo.Client.Models.ArticleInventoryDto_activeVolume>(global::Fargo.Client.Models.ArticleInventoryDto_activeVolume.CreateFromDiscriminatorValue); } },
+                { "lost", n => { Lost = n.GetDoubleValue(); } },
+                { "lostMass", n => { LostMass = n.GetObjectValue<global::Fargo.Client.Models.ArticleInventoryDto_lostMass>(global::Fargo.Client.Models.ArticleInventoryDto_lostMass.CreateFromDiscriminatorValue); } },
+                { "lostVolume", n => { LostVolume = n.GetObjectValue<global::Fargo.Client.Models.ArticleInventoryDto_lostVolume>(global::Fargo.Client.Models.ArticleInventoryDto_lostVolume.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -52,6 +91,11 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDoubleValue("active", Active);
+            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleInventoryDto_activeMass>("activeMass", ActiveMass);
+            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleInventoryDto_activeVolume>("activeVolume", ActiveVolume);
+            writer.WriteDoubleValue("lost", Lost);
+            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleInventoryDto_lostMass>("lostMass", LostMass);
+            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleInventoryDto_lostVolume>("lostVolume", LostVolume);
             writer.WriteAdditionalData(AdditionalData);
         }
     }
