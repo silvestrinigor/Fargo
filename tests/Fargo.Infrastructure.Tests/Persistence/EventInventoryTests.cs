@@ -69,10 +69,10 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
         var inB = await items.GetEventInventoryInfoByGuidAsync(b.Guid, includeDescendents: false);
         var afterCreation = await articles.GetEventInventoryInfoByGuidAsync(sand.Guid, at: Start);
 
-        Assert.Equal(90, total.TotalCount);
+        Assert.Equal(90, total.Active);
         Assert.Equal(60, Assert.Single(inA).TotalCount);
         Assert.Equal(30, Assert.Single(inB).TotalCount);
-        Assert.Equal(100, afterCreation.TotalCount);
+        Assert.Equal(100, afterCreation.Active);
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
         // Container B held 30 at the end, and is gone, so only the 60 left in A count.
         var total = await articles.GetEventInventoryInfoByGuidAsync(sand.Guid);
 
-        Assert.Equal(60, total.TotalCount);
+        Assert.Equal(60, total.Active);
 
         // The events still name the deleted container.
         Assert.Equal(2, await context.ArticleItemEvents.CountAsync(

@@ -9,28 +9,28 @@ namespace Fargo.WorkflowTest;
 /// A large-scale stress and integration scenario that exercises the whole Fargo
 /// surface at once:
 ///
-///  1. <b>Partition tree</b> — builds a deep and wide partition hierarchy under
-///     the global partition (fan-out × depth), recording the parent/child links
+///  1. <b>Partition tree</b> â€” builds a deep and wide partition hierarchy under
+///     the global partition (fan-out Ã— depth), recording the parent/child links
 ///     and verifying a sample of them round-trip.
-///  2. <b>User groups</b> — creates many groups, including a nested group
+///  2. <b>User groups</b> â€” creates many groups, including a nested group
 ///     hierarchy (parent/child groups), each scoped to a partition subtree with
 ///     a distinct permission set.
-///  3. <b>Users</b> — creates many users spread across the groups and
+///  3. <b>Users</b> â€” creates many users spread across the groups and
 ///     partitions, clears their first-login password requirement, and logs in as
 ///     a sample to prove the accounts are usable.
-///  4. <b>Articles &amp; items</b> — creates many articles (entity- and
+///  4. <b>Articles &amp; items</b> â€” creates many articles (entity- and
 ///     event-tracked) stamped into partitions, and many items placed into a
 ///     per-partition container tree.
-///  5. <b>Item events &amp; moviments</b> — moves items between containers
+///  5. <b>Item events &amp; moviments</b> â€” moves items between containers
 ///     (entity tracking) and records movement/creation/deletion events against
 ///     an event-tracked article, then verifies the computed inventory.
-///  6. <b>Access &amp; deletion boundaries</b> — logs in as scoped users and
+///  6. <b>Access &amp; deletion boundaries</b> â€” logs in as scoped users and
 ///     asserts they can act inside their partition/permission envelope and are
 ///     denied outside it, then deletes users/groups and proves the deletes took.
-///  7. <b>Concurrency</b> — fires parallel article/item creations, parallel
+///  7. <b>Concurrency</b> â€” fires parallel article/item creations, parallel
 ///     moves of the same item (last-writer-wins), and parallel group-membership
 ///     mutations, asserting the server stays consistent under contention.
-///  8. <b>Audit log</b> — reads the audit log back filtered by actor, entity,
+///  8. <b>Audit log</b> â€” reads the audit log back filtered by actor, entity,
 ///     entity-type, audit-type and time window, and asserts the created,
 ///     updated and deleted entities left the expected trail.
 ///
@@ -93,7 +93,7 @@ internal sealed class LargeTreeScenario(
         var fanout = Math.Max(2, _options.PartitionTreeFanout);
         var depth = Math.Max(2, _options.PartitionTreeDepth);
 
-        Log.Step($"Partition tree: building fan-out {fanout} × depth {depth} under the global partition");
+        Log.Step($"Partition tree: building fan-out {fanout} Ã— depth {depth} under the global partition");
 
         // Root of the scenario tree lives directly under the global partition.
         var root = await CreatePartitionAsync("P-root", null, 0, cancellationToken);
@@ -418,7 +418,7 @@ internal sealed class LargeTreeScenario(
             var expected = _items.Count(i => i.ArticleGuid == tracked.Guid);
             var inv = await _admin.V1.Articles[tracked.Guid].Inventory
                 .GetAsync(cancellationToken: cancellationToken);
-            _check.Equal((double)expected, inv?.TotalCount,
+            _check.Equal((double)expected, inv?.Active,
                 $"article {tracked.Name} inventory equals the {expected} items created");
         }
     }
@@ -507,7 +507,7 @@ internal sealed class LargeTreeScenario(
 
         var total = await _admin.V1.Articles[eventArticle.Guid].Inventory
             .GetAsync(cancellationToken: cancellationToken);
-        _check.Equal(90d, total?.TotalCount, "event-tracked article total = 90 (100 created − 10 deleted)");
+        _check.Equal(90d, total?.Active, "event-tracked article total = 90 (100 created âˆ’ 10 deleted)");
 
         var events = await _admin.V1.ArticleItemEvents.GetAsync(cfg =>
         {
@@ -617,7 +617,7 @@ internal sealed class LargeTreeScenario(
 
         var partition = _partitions.First(p => p.Level >= 1 || p.ParentGuid is null);
 
-        // 7a. Parallel article creation — every task must succeed and return a
+        // 7a. Parallel article creation â€” every task must succeed and return a
         // distinct GUID (no collisions, no lost writes).
         var createdArticleGuids = new ConcurrentBag<Guid>();
         var articleTasks = Enumerable.Range(0, degree).Select(async i =>
@@ -680,7 +680,7 @@ internal sealed class LargeTreeScenario(
 
         var ccInventory = await _admin.V1.Articles[ccArticle].Inventory
             .GetAsync(cancellationToken: cancellationToken);
-        _check.Equal((double)createdItemGuids.Count, ccInventory?.TotalCount,
+        _check.Equal((double)createdItemGuids.Count, ccInventory?.Active,
             "article inventory equals the number of concurrently created items");
 
         // 7c. Parallel moves of the SAME item between two containers. Last writer

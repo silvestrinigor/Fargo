@@ -102,7 +102,7 @@ public class ArticleRepositoryTests
 
         var inventory = await articleRepo.GetInventoryInfoByGuidAsync(article.Guid);
 
-        Assert.Equal(2, inventory.TotalCount);
+        Assert.Equal(2, inventory.Active);
     }
 
     [Fact]

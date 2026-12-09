@@ -14,22 +14,14 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Only when marking found into a container: reject the request when the container would exceed its maximum mass. Off bydefault.</summary>
-        public bool? EnforceMaxMass { get; set; }
-        /// <summary>Only when marking found into a container: reject the request when the container would exceed its maximum volume. Off bydefault.</summary>
-        public bool? EnforceMaxVolume { get; set; }
         /// <summary>`true` to mark the item lost, `false` to mark it found. Asking for the state the item        already has does nothing.</summary>
         public bool? IsLost { get; set; }
-        /// <summary>Only when marking found: the container to put the item in. Without it the item goes back to the container it was lostfrom, or stays loose when that container is gone or is itself lost.</summary>
-        public Guid? ParentItemContainerGuid { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemSetLostDto"/> and sets the default values.
         /// </summary>
         public ItemSetLostDto()
         {
             AdditionalData = new Dictionary<string, object>();
-            EnforceMaxMass = false;
-            EnforceMaxVolume = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -49,10 +41,7 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
-                { "enforceMaxVolume", n => { EnforceMaxVolume = n.GetBoolValue(); } },
                 { "isLost", n => { IsLost = n.GetBoolValue(); } },
-                { "parentItemContainerGuid", n => { ParentItemContainerGuid = n.GetGuidValue(); } },
             };
         }
         /// <summary>
@@ -62,10 +51,7 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
-            writer.WriteBoolValue("enforceMaxVolume", EnforceMaxVolume);
             writer.WriteBoolValue("isLost", IsLost);
-            writer.WriteGuidValue("parentItemContainerGuid", ParentItemContainerGuid);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

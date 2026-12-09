@@ -2,6 +2,7 @@ using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Articles;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Entities.Items;
 using Fargo.Core.Informations;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -167,7 +168,8 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         IReadOnlyCollection<Guid>? insideItemContainerGuids = null,
         CancellationToken cancellationToken = default)
     {
-        var query = context.Items.Where(i => i.ArticleGuid == articleGuid);
+        // Lost items keep their container but are not active stock, so they are excluded from the count.
+        var query = context.Items.Where(i => i.ArticleGuid == articleGuid && i.Status == ItemStatus.Active);
 
         if (insideItemContainerGuids is { Count: > 0 })
         {
@@ -179,7 +181,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
 
         var itemCount = await query.CountAsync(cancellationToken);
 
-        return new ArticleInventoryDto(TotalCount: itemCount);
+        return new ArticleInventoryDto(itemCount);
     }
 
     public async Task<ArticleInventoryDto> GetInventoryInfoByGuidWithDescendantsAsync(
@@ -199,7 +201,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
 
         if (containers.Length == 0)
         {
-            return new ArticleInventoryDto(TotalCount: 0);
+            return new ArticleInventoryDto(0);
         }
 
         FormattableString query = $"""
@@ -224,13 +226,14 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         INNER JOIN container_set AS cs
             ON cs.guid = item.parent_item_container_guid
         WHERE item.article_guid = {articleGuid}
+          AND item.status = {(short)ItemStatus.Active}
         """;
 
         var counts = await context.Database
             .SqlQuery<int>(query)
             .ToListAsync(cancellationToken);
 
-        return new ArticleInventoryDto(TotalCount: counts.FirstOrDefault());
+        return new ArticleInventoryDto(counts.FirstOrDefault());
     }
 
     public async Task<ArticleInventoryDto> GetInventoryInfoByGuidAtInstantAsync(
@@ -263,6 +266,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
                 ON item.guid = history.item_guid
             WHERE item.article_guid = {articleGuid}
               AND history.valid_period @> {at}::timestamptz
+              AND history.status = {(short)ItemStatus.Active}
             """;
 
             // ToListAsync executes the SQL as-is; SingleAsync would compose it as
@@ -271,7 +275,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
                 .SqlQuery<int>(allQuery)
                 .ToListAsync(cancellationToken);
 
-            return new ArticleInventoryDto(TotalCount: allCounts.FirstOrDefault());
+            return new ArticleInventoryDto(allCounts.FirstOrDefault());
         }
 
         // Distinct guards against duplicate container guids in the input, which
@@ -311,13 +315,14 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             ON cs.guid = history.parent_item_container_guid
         WHERE item.article_guid = {articleGuid}
           AND history.valid_period @> {at}::timestamptz
+          AND history.status = {(short)ItemStatus.Active}
         """;
 
         var itemCounts = await context.Database
             .SqlQuery<int>(query)
             .ToListAsync(cancellationToken);
 
-        return new ArticleInventoryDto(TotalCount: itemCounts.FirstOrDefault());
+        return new ArticleInventoryDto(itemCounts.FirstOrDefault());
     }
 
     public Task<bool> ExistByGuidAsync(Guid articleGuid, IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null, CancellationToken cancellationToken = default)
@@ -390,7 +395,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
                 .SqlQuery<double>(allQuery)
                 .ToListAsync(cancellationToken);
 
-            return new ArticleInventoryDto(TotalCount: allNet.FirstOrDefault());
+            return new ArticleInventoryDto(allNet.FirstOrDefault());
         }
 
         var containers = insideItemContainerGuids.Distinct().ToArray();
@@ -436,6 +441,6 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             .SqlQuery<double>(query)
             .ToListAsync(cancellationToken);
 
-        return new ArticleInventoryDto(TotalCount: net.FirstOrDefault());
+        return new ArticleInventoryDto(net.FirstOrDefault());
     }
 }

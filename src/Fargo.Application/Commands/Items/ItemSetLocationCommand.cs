@@ -105,7 +105,13 @@ public sealed class ItemSetLocationCommandHandler(
 
         var now = timeProvider.GetUtcNow();
 
-        articleItemEventRepository.Add(ArticleItemEvent.NewItemMovedEvent(item, previousParentGuid, now, actor.Guid));
+        // A lost item already left active stock when it was marked lost, so moving it records only the item history,
+        // not a stock movement that would double-count it.
+        if (item.Status != ItemStatus.Lost)
+        {
+            articleItemEventRepository.Add(ArticleItemEvent.NewItemMovedEvent(item, previousParentGuid, now, actor.Guid));
+        }
+
         itemEventRepository.Add(ItemEvent.NewMovedEvent(item, previousParentGuid, now, actor.Guid));
     }
 }

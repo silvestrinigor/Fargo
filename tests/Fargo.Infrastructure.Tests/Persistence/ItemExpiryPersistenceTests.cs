@@ -142,7 +142,10 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         Assert.Equal(produced.AddDays(1), expired.OccurredAt);
         Assert.Equal(FargoCoreWellKnowGuids.SystemActorGuid, expired.ActorGuid);
 
-        foreach (var other in new[] { notDue, noShelfLife, noDate, lost })
+        // A lost item keeps its container and can still expire, so it is reported like any due item.
+        Assert.Single(await ExpiredEventsAsync(lost));
+
+        foreach (var other in new[] { notDue, noShelfLife, noDate })
         {
             Assert.Empty(await ExpiredEventsAsync(other));
         }

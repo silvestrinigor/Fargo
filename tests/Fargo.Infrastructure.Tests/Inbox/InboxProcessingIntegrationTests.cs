@@ -289,7 +289,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
     }
 
     [Fact]
-    public async Task AnItemLostAndAnItemFoundMessage_ShouldDetachAndPlaceTheItemAgain()
+    public async Task AnItemLostAndAnItemFoundMessage_ShouldChangeOnlyTheStatus()
     {
         Guid itemGuid;
         Guid ownBoxGuid;
@@ -317,7 +317,8 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         {
             var item = await context.Items.AsNoTracking().SingleAsync(i => i.Guid == itemGuid);
             Assert.Equal(ItemStatus.Lost, item.Status);
-            Assert.Null(item.ParentItemContainerGuid);
+            // The item keeps its container when lost.
+            Assert.Equal(ownBoxGuid, item.ParentItemContainerGuid);
         }
 
         var found = await ProcessAsync(provider, Envelope(InboxMessageTypes.ItemFound, new InboxItemFoundPayload(itemGuid)));

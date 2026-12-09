@@ -85,7 +85,7 @@ public sealed class ArticleInventoryCommand : Command
             }
 
             detail
-                .Field("Total count", result.TotalCount)
+                .Field("Active", result.Active)
                 .Write();
 
             return 0;

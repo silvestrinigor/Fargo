@@ -1,6 +1,8 @@
 # GAP-09a: kit and pack assembly and disassembly
 
-Status: phase 0 implemented (not committed); phases 1-7 not started.
+Status: phase 0 committed; phase 1 split into 1a (item-level lost model) and 1b
+(lost-container propagation). Phase 1a implemented; phase 1b and phases 2-7 not
+started.
 
 GAP-09 in `FEATURE-GAPS.md` covers two features. This plan covers only the first:
 
@@ -244,6 +246,20 @@ scenarios, and checks the stock, mass and volume figures after each step, for bo
 ### Phase 1: the lost-item model (its own commit, before assembly)
 
 This changes existing behavior, so it ships and is tested on its own.
+
+> **Split into 1a and 1b during implementation.** Phase 1a (done) is the
+> item-level lost model: a lost item keeps its container and position; counts,
+> mass and volume exclude it by its own status; it can still be moved, placed or
+> deleted; a fixed item can be marked lost; found keeps the position and takes no
+> destination; moving or deleting a lost item writes no stock event;
+> `LostFromContainerGuid` is dropped and `items/lost.sql` reads the lost-from
+> container from the latest `Lost` event; `ArticleInventoryDto.totalCount`
+> becomes `active`; `item_parent_container_history` gains a status-aware trigger;
+> lost items still get expiry notices. Phase 1b (not started) adds lost-container
+> propagation: items inside a lost container counted as lost in every query and
+> capacity check, the `ItemDto` "inside a lost container" flag, retention's lost
+> opening balance, and the event-tracked found-balance check. Items 7 and 8 below
+> and the lost-container parts of items 4, 9, 11 and 12 belong to 1b.
 
 1. **Core:** `Item.SetLost` keeps the container and only sets the status. Found sets the status back and keeps the
    current position. Remove the two lost-item move checks. Remove `Item.LostFromContainerGuid`; the `Lost` event keeps

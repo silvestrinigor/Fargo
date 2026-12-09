@@ -349,12 +349,13 @@ public class ArticleItemEvent : Event
     }
 
     /// <summary>
-    /// Records that <paramref name="item"/> was lost, leaving <paramref name="fromContainerGuid"/> if it was in one.
+    /// Records that <paramref name="item"/> was lost in its container. The item keeps the container; the event marks
+    /// that the quantity left active stock.
     /// </summary>
     /// <remarks>
-    /// Call it after the item is marked lost, with the parent it had.
+    /// Call it after the item is marked lost.
     /// </remarks>
-    public static ArticleItemEvent NewItemLostEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ArticleItemEvent NewItemLostEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -363,7 +364,7 @@ public class ArticleItemEvent : Event
             item.ArticleGuid,
             ArticleItemEventType.Lost,
             Scalar.FromAmount(1),
-            fromContainerGuid,
+            fromContainerGuid: item.ParentItemContainerGuid,
             toContainerGuid: null,
             occurredAt,
             actorGuid);

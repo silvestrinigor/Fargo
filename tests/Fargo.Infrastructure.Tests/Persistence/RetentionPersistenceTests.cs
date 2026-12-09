@@ -107,7 +107,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         var articles = new ArticleRepository(context);
         var items = new ItemRepository(context);
 
-        var values = new List<double> { (await articles.GetEventInventoryInfoByGuidAsync(stock.ArticleGuid, at: at)).TotalCount };
+        var values = new List<double> { (await articles.GetEventInventoryInfoByGuidAsync(stock.ArticleGuid, at: at)).Active };
 
         foreach (var container in stock.Containers)
         {

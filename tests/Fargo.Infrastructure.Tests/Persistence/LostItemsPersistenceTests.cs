@@ -15,8 +15,9 @@ using UnitsNet;
 namespace Fargo.Infrastructure.Tests.Persistence;
 
 /// <summary>
-/// A lost item is taken out of its container, so every query that reads containers is right without knowing about the
-/// status. The checks run against PostgreSQL because that is where those queries live.
+/// A lost item keeps its container, so every stock, mass and volume query must exclude it by status. These checks run
+/// against PostgreSQL because that is where those queries, the containment-history trigger and the metrics trigger
+/// live.
 /// </summary>
 public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
@@ -80,26 +81,22 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         await using var context = postgres.CreateContext();
 
         var loaded = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == item.Guid);
-        var from = loaded.ParentItemContainerGuid;
 
         loaded.MarkLost();
         var now = DateTimeOffset.UtcNow;
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemLostEvent(loaded, from, now, Actor));
-        context.ItemEvents.Add(ItemEvent.NewLostEvent(loaded, from, now, Actor));
+        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemLostEvent(loaded, now, Actor));
+        context.ItemEvents.Add(ItemEvent.NewLostEvent(loaded, now, Actor));
 
         await context.SaveChangesAsync();
     }
 
-    private async Task MarkFoundAsync(Item item, Guid? destinationGuid)
+    private async Task MarkFoundAsync(Item item)
     {
         await using var context = postgres.CreateContext();
 
         var loaded = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == item.Guid);
-        var destination = destinationGuid is { } guid
-            ? await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == guid)
-            : null;
 
-        loaded.MarkFound(destination);
+        loaded.MarkFound();
         var now = DateTimeOffset.UtcNow;
         context.ArticleItemEvents.Add(ArticleItemEvent.NewItemFoundEvent(loaded, now, Actor));
         context.ItemEvents.Add(ItemEvent.NewFoundEvent(loaded, now, Actor));
@@ -113,7 +110,6 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
 
         var repository = new ItemRepository(context);
 
-        // The container and the containers nested in it.
         var containers = await repository.GetContainedDescendantGuidsAsync(container.Guid, includeRoot: true);
 
         var inventory = await repository.GetInventoryInfoByGuidAsync(containers, [item.ArticleGuid]);
@@ -139,7 +135,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
     }
 
     [Fact]
-    public async Task ALostItem_IsSavedOutOfItsContainer_WithItsStatusAndTheContainerItCameFrom()
+    public async Task ALostItem_KeepsItsContainer_WithItsStatus()
     {
         var box = Box();
         var tool = Thing(1);
@@ -152,8 +148,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var saved = await context.Items.AsNoTracking().SingleAsync(i => i.Guid == tool.Guid);
 
         Assert.Equal(ItemStatus.Lost, saved.Status);
-        Assert.Null(saved.ParentItemContainerGuid);
-        Assert.Equal(box.Guid, saved.LostFromContainerGuid);
+        Assert.Equal(box.Guid, saved.ParentItemContainerGuid);
 
         var lost = await context.ArticleItemEvents.AsNoTracking().SingleAsync(e => e.ItemGuid == tool.Guid && e.ArticleItemEventType == ArticleItemEventType.Lost);
         Assert.Equal(box.Guid, lost.FromItemContainerGuid);
@@ -176,7 +171,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         Assert.Equal(0, await InventoryAsync(box, tool));
         Assert.Equal(0, await MassAsync(box), 6);
 
-        await MarkFoundAsync(tool, box.Guid);
+        await MarkFoundAsync(tool);
 
         Assert.Equal(1, await InventoryAsync(box, tool));
         Assert.Equal(3, await MassAsync(box), 6);
@@ -200,7 +195,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var afterLoss = await DatabaseNowAsync();
         await Task.Delay(100);
 
-        await MarkFoundAsync(tool, box.Guid);
+        await MarkFoundAsync(tool);
 
         await using var context = postgres.CreateContext();
         var repository = new ItemRepository(context);
@@ -215,31 +210,33 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
     }
 
     [Fact]
-    public async Task WhatIsInsideALostContainer_StaysInsideIt_AndLeavesTheInventoryOfWhatHeldIt()
+    public async Task ALostItem_CanBeMovedAndKeepsItsLostStatus()
     {
-        var shelf = Box();
-        var crate = Box();
-        var tool = Thing(2);
-        crate.PlaceInsideContainer(shelf);
-        await SaveAsync(shelf, crate);
-        await AddToAsync(crate, tool);
+        var box = Box();
+        var other = Box();
+        var tool = Thing(1);
+        await SaveAsync(box, other);
+        await AddToAsync(box, tool);
+        await MarkLostAsync(tool);
 
-        Assert.Equal(1, await InventoryAsync(shelf, tool));
+        await using (var context = postgres.CreateContext())
+        {
+            var loaded = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == tool.Guid);
+            var destination = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == other.Guid);
+            loaded.PlaceInsideContainer(destination);
+            await context.SaveChangesAsync();
+        }
 
-        await MarkLostAsync(crate);
+        await using var read = postgres.CreateContext();
+        var moved = await read.Items.AsNoTracking().SingleAsync(i => i.Guid == tool.Guid);
 
-        // The tool never moved, and it is no longer in what the shelf holds.
-        Assert.Equal(0, await InventoryAsync(shelf, tool));
-        Assert.Equal(1, await InventoryAsync(crate, tool));
-        Assert.Equal(0, await MassAsync(shelf), 6);
-        Assert.Equal(2, await MassAsync(crate), 6);
-
-        await using var context = postgres.CreateContext();
-        Assert.Equal(crate.Guid, (await context.Items.AsNoTracking().SingleAsync(i => i.Guid == tool.Guid)).ParentItemContainerGuid);
+        Assert.Equal(other.Guid, moved.ParentItemContainerGuid);
+        Assert.Equal(ItemStatus.Lost, moved.Status);
+        Assert.Equal(0, await InventoryAsync(other, tool));
     }
 
     [Fact]
-    public async Task TheListFiltersByStatus_AndShowsWhereALostItemWas()
+    public async Task TheListHidesLostItemsByDefault_AndShowsThemWhenAsked()
     {
         var box = Box();
         var tool = Thing(1);
@@ -251,19 +248,15 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         await using var context = postgres.CreateContext();
         var repository = new ItemRepository(context);
 
+        var defaultList = await repository.GetManyInfoOrderedByGuidAsync(new Pagination());
         var lost = await repository.GetManyInfoOrderedByGuidAsync(new Pagination(), status: ItemStatus.Lost);
-        var active = await repository.GetManyInfoOrderedByGuidAsync(new Pagination(), status: ItemStatus.Active);
+
+        Assert.DoesNotContain(defaultList.Items, i => i.Guid == tool.Guid);
+        Assert.Contains(defaultList.Items, i => i.Guid == other.Guid);
 
         var dto = Assert.Single(lost.Items, i => i.Guid == tool.Guid);
         Assert.Equal(ItemStatus.Lost, dto.Status);
-        Assert.Equal(box.Guid, dto.LostFromContainerGuid);
-        Assert.DoesNotContain(active.Items, i => i.Guid == tool.Guid);
-        Assert.Contains(active.Items, i => i.Guid == other.Guid && i.Status == ItemStatus.Active);
-
-        var moviments = await repository.GetItemMovimentsInfoByGuidOrderedByOccurredAtAsync(tool.Guid);
-        // Only the loss is recorded here: the item was placed without an event.
-        var loss = Assert.Single(moviments!);
-        Assert.Null(loss.MovedToItemContainerGuid);
+        Assert.Equal(box.Guid, dto.ParentContainerGuid);
     }
 
     [Fact]
@@ -305,7 +298,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         await AddToAsync(box, tool);
 
         await MarkLostAsync(tool);
-        await MarkFoundAsync(tool, box.Guid);
+        await MarkFoundAsync(tool);
 
         await using var context = postgres.CreateContext();
         var messages = await context.OutboxMessages.AsNoTracking()

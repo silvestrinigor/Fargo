@@ -22,8 +22,6 @@ namespace Fargo.Client.Models
         public Guid? Guid { get; set; }
         /// <summary>The isFixed property</summary>
         public bool? IsFixed { get; set; }
-        /// <summary>The container a lost item was in, where finding it puts it back. `null` when the item is not lost orwas loose. The container may have been deleted since.</summary>
-        public Guid? LostFromContainerGuid { get; set; }
         /// <summary>The parentContainerGuid property</summary>
         public Guid? ParentContainerGuid { get; set; }
         /// <summary>The partitions property</summary>
@@ -36,7 +34,7 @@ namespace Fargo.Client.Models
 #endif
         /// <summary>When the unit was produced, if it was given when the item was created.</summary>
         public DateTimeOffset? ProducedAt { get; set; }
-        /// <summary>A lost item is in no container and cannot be moved until it is found.</summary>
+        /// <summary>A lost item keeps its container and position but does not count as stock.</summary>
         public int? Status { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemDto"/> and sets the default values.
@@ -68,7 +66,6 @@ namespace Fargo.Client.Models
                 { "expiresAt", n => { ExpiresAt = n.GetDateTimeOffsetValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "isFixed", n => { IsFixed = n.GetBoolValue(); } },
-                { "lostFromContainerGuid", n => { LostFromContainerGuid = n.GetGuidValue(); } },
                 { "parentContainerGuid", n => { ParentContainerGuid = n.GetGuidValue(); } },
                 { "partitions", n => { Partitions = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "producedAt", n => { ProducedAt = n.GetDateTimeOffsetValue(); } },
@@ -86,7 +83,6 @@ namespace Fargo.Client.Models
             writer.WriteDateTimeOffsetValue("expiresAt", ExpiresAt);
             writer.WriteGuidValue("guid", Guid);
             writer.WriteBoolValue("isFixed", IsFixed);
-            writer.WriteGuidValue("lostFromContainerGuid", LostFromContainerGuid);
             writer.WriteGuidValue("parentContainerGuid", ParentContainerGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitions", Partitions);
             writer.WriteDateTimeOffsetValue("producedAt", ProducedAt);

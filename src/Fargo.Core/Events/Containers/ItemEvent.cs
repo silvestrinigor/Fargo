@@ -161,15 +161,15 @@ public class ItemEvent : Event
         };
 
     /// <summary>
-    /// Records that <paramref name="item"/> was lost, leaving <paramref name="fromContainerGuid"/> if it was in one.
+    /// Records that <paramref name="item"/> was lost in its container. The item keeps the container.
     /// </summary>
     /// <remarks>
-    /// Call it after the item is marked lost, with the parent it had.
+    /// Call it after the item is marked lost.
     /// </remarks>
-    public static ItemEvent NewLostEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ItemEvent NewLostEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
         => new(item, ItemEventType.Lost, occurredAt, actorGuid)
         {
-            FromItemContainerGuid = fromContainerGuid,
+            FromItemContainerGuid = item.ParentItemContainerGuid,
         };
 
     /// <summary>

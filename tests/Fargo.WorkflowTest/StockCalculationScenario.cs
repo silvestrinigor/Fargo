@@ -78,7 +78,7 @@ internal sealed class StockCalculationScenario(
             cfg.QueryParameters.InsideItemContainerGuids = [shelf];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(3d, afterThree?.TotalCount, "entity: shelf holds 3 units");
+        _check.Equal(3d, afterThree?.Active, "entity: shelf holds 3 units");
 
         var usageThree = await _admin.V1.Items[shelf].Usage.GetAsync(cancellationToken: cancellationToken);
         var massThree = usageThree?.Mass?.Used?.Value;
@@ -94,7 +94,7 @@ internal sealed class StockCalculationScenario(
             cfg.QueryParameters.InsideItemContainerGuids = [shelf];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(2d, afterTwo?.TotalCount, "entity: shelf holds 2 units after removing one");
+        _check.Equal(2d, afterTwo?.Active, "entity: shelf holds 2 units after removing one");
 
         var usageTwo = await _admin.V1.Items[shelf].Usage.GetAsync(cancellationToken: cancellationToken);
         _check.That(usageTwo?.Mass?.Used?.Value < massThree, "entity: used mass dropped after removing a unit");
@@ -135,7 +135,7 @@ internal sealed class StockCalculationScenario(
             cfg.QueryParameters.InsideItemContainerGuids = [bin];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(10d, afterAdd?.TotalCount, "event: bin holds a net 10 units");
+        _check.Equal(10d, afterAdd?.Active, "event: bin holds a net 10 units");
 
         var usageAdd = await _admin.V1.Items[bin].Usage.GetAsync(cancellationToken: cancellationToken);
         var massAdd = usageAdd?.Mass?.Used?.Value;
@@ -157,7 +157,7 @@ internal sealed class StockCalculationScenario(
             cfg.QueryParameters.InsideItemContainerGuids = [bin];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(6d, afterRemove?.TotalCount, "event: bin holds a net 6 units after removing 4");
+        _check.Equal(6d, afterRemove?.Active, "event: bin holds a net 6 units after removing 4");
 
         var usageRemove = await _admin.V1.Items[bin].Usage.GetAsync(cancellationToken: cancellationToken);
         _check.That(usageRemove?.Mass?.Used?.Value < massAdd, "event: used mass dropped after removing stock");

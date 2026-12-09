@@ -1,9 +1,10 @@
 namespace Fargo.Application.Dtos.Articles;
 
-/// <param name="TotalCount">
-/// Whole number for entity-tracked articles; for event-tracked articles the net of movement
-/// events (received minus dispatched), which may be fractional.
+/// <param name="Active">
+/// The active stock: a whole number of items for entity-tracked articles, or the net of movement events (received
+/// minus dispatched) for event-tracked articles, which may be fractional. Lost items and items inside a lost
+/// container are not counted.
 /// </param>
 public sealed record ArticleInventoryDto(
-    double TotalCount
+    double Active
 );

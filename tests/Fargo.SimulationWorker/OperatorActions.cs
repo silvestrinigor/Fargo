@@ -10,12 +10,12 @@ namespace Fargo.SimulationWorker;
 /// in the rate-limit policy.
 ///
 /// Three flows are covered:
-///  • Entity-tracked containment flow (Receiver / PutAway / Picker): container
+///  â€¢ Entity-tracked containment flow (Receiver / PutAway / Picker): container
 ///    and product articles, concrete items, placement, relocation, removal and
 ///    deletion.
-///  • Event-tracked bulk flow (BulkHandler): an event-tracked article plus
+///  â€¢ Event-tracked bulk flow (BulkHandler): an event-tracked article plus
 ///    creation, transfer and deletion events (event-tracked stock always lives in a container).
-///  • Read-only flow (Auditor): inventory, movements, item-event and audit-log
+///  â€¢ Read-only flow (Auditor): inventory, movements, item-event and audit-log
 ///    queries.
 /// </summary>
 internal sealed class OperatorActions(SimulationOptions options, Names names, Check check)
@@ -94,7 +94,7 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         var article = ctx.PickRandomGuid(ctx.ProductArticles);
         if (article is null)
         {
-            // No article yet — bootstrap one first.
+            // No article yet â€” bootstrap one first.
             return await CreateProductArticleAsync(ctx, ct);
         }
 
@@ -283,7 +283,7 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         {
             var inv = await ctx.Client.V1.Articles[article.Value].Inventory
                 .GetAsync(cancellationToken: ct);
-            _check.That(ctx.Who, (inv?.TotalCount ?? 0) >= 0, "bulk article inventory is non-negative");
+            _check.That(ctx.Who, (inv?.Active ?? 0) >= 0, "bulk article inventory is non-negative");
         }
 
         return "bulk-dispatch";

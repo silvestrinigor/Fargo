@@ -19,7 +19,7 @@ public static class ItemTools
         [Description("Only return items that belong to any of these partition GUIDs.")] Guid[]? partitions = null,
         [Description("Case-insensitive text to match against the article external id of the item.")] string? search = null,
         [Description("Sort field, optionally prefixed with '-' for descending (e.g. -guid). Fields: guid, article, parentcontainer, isfixed, expiresat.")] string? sort = null,
-        [Description("Only return items with this status id: 1 active, 2 lost. A lost item is in no container; its lostFromContainerGuid says where it was.")] int? status = null,
+        [Description("Only return items with this status id: 1 active, 2 lost. A lost item keeps its container but does not count as stock. Lost items are hidden unless you pass status 2.")] int? status = null,
         [Description("Only return items that expire at or before this instant (ISO 8601 UTC): use the current time for the items that already expired, or a later one for those that expire soon. An item without a production date, or whose article has no shelf life, never expires. Sort by expiresat to see the first to expire.")] DateTimeOffset? expiresBefore = null,
         CancellationToken cancellationToken = default)
     {
@@ -206,26 +206,17 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_items_mark_found")]
-    [Description("Mark a lost item found. It goes into parentItemContainerGuid when given, otherwise back into the container it was lost from, or stays loose when that container no longer exists or is lost itself. The placement is checked like a move: cycles, the allowed articles and, when asked, the maximum mass and volume. Marking an item that is not lost found does nothing. Requires the MarkItemLost permission.")]
+    [Description("Mark a lost item found. It stays where it is; only its status changes back to active so it counts as stock again. Marking an item that is not lost found does nothing. Requires the MarkItemLost permission.")]
     public static async Task<string> MarkItemFoundAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The GUID of the item that was found.")] Guid itemGuid,
-        [Description("The GUID of the container to put the item in. Defaults to the container it was lost from.")] Guid? parentItemContainerGuid = null,
-        [Description("Reject the request when the container would exceed its maximum mass. Off by default.")] bool enforceMaxMass = false,
-        [Description("Reject the request when the container would exceed its maximum volume. Off by default.")] bool enforceMaxVolume = false,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
         await client.V1.Items[itemGuid].Lost.PutAsync(
-            new ItemSetLostDto
-            {
-                IsLost = false,
-                ParentItemContainerGuid = parentItemContainerGuid,
-                EnforceMaxMass = enforceMaxMass,
-                EnforceMaxVolume = enforceMaxVolume,
-            },
+            new ItemSetLostDto { IsLost = false },
             cancellationToken: cancellationToken);
 
         return $"Item '{itemGuid}' marked found.";

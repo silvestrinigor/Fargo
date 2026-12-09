@@ -7,22 +7,22 @@ namespace Fargo.WorkflowTest;
 /// Exercises and verifies the Fargo inventory calculations through the public
 /// HTTP client, asserting the computed numbers against known expected values:
 ///
-///  • Article inventory (<c>GET /v1/articles/{guid}/inventory</c>) for an
+///  â€¢ Article inventory (<c>GET /v1/articles/{guid}/inventory</c>) for an
 ///    entity-tracked article: total item count, direct-container count
 ///    (<c>includeDescendents=false</c>) and descendant-inclusive count
 ///    (<c>includeDescendents=true</c>, the default), plus a point-in-time count
 ///    reconstructed from containment history (<c>at</c>).
-///  • Item-container inventory (<c>GET /v1/items/{guid}/inventory</c>): the
+///  â€¢ Item-container inventory (<c>GET /v1/items/{guid}/inventory</c>): the
 ///    per-article contents of a container, computed recursively.
-///  • The event-based tracking path (<c>POST /v1/article-item-events, GET /v1/article-item-events</c>): the scenario
+///  â€¢ The event-based tracking path (<c>POST /v1/article-item-events, GET /v1/article-item-events</c>): the scenario
 ///    asserts that recording an item event against an entity-tracked article is
 ///    rejected, and that listing item events honours its filters and permission.
 ///
 /// Containment layout built for the assertions (all items are of one article):
 ///
-///   Shelf (container)                 ← 2 items directly
-///     └── Tote (nested container)      ← 3 items directly
-///   Pallet (container)                ← 1 item directly, then emptied
+///   Shelf (container)                 â† 2 items directly
+///     â””â”€â”€ Tote (nested container)      â† 3 items directly
+///   Pallet (container)                â† 1 item directly, then emptied
 ///
 /// So: Shelf direct = 2, Shelf incl. descendants = 2 + 3 = 5, Pallet = 1,
 /// article total = 2 + 3 + 1 = 6.
@@ -94,7 +94,7 @@ internal sealed class InventoryScenario(
         // Total across the whole system (no container filter).
         var total = await _admin.V1.Articles[layout.ArticleGuid].Inventory
             .GetAsync(cancellationToken: cancellationToken);
-        _check.Equal(6d, total?.TotalCount, "article total inventory = 6");
+        _check.Equal(6d, total?.Active, "article total inventory = 6");
 
         // Pallet only (direct, no descendants): 1.
         var pallet = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
@@ -102,7 +102,7 @@ internal sealed class InventoryScenario(
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Pallet];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(1d, pallet?.TotalCount, "article inventory in Pallet (direct) = 1");
+        _check.Equal(1d, pallet?.Active, "article inventory in Pallet (direct) = 1");
 
         // Shelf direct only (descendants OFF): the 2 items placed directly in Shelf
         // (Tote itself is a container, not an item of this article).
@@ -111,7 +111,7 @@ internal sealed class InventoryScenario(
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Shelf];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(2d, shelfDirect?.TotalCount, "article inventory in Shelf (direct only) = 2");
+        _check.Equal(2d, shelfDirect?.Active, "article inventory in Shelf (direct only) = 2");
 
         // Shelf including descendants (Tote nested inside): 2 + 3 = 5.
         var shelfDeep = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
@@ -119,7 +119,7 @@ internal sealed class InventoryScenario(
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Shelf];
             cfg.QueryParameters.IncludeDescendents = true;
         }, cancellationToken);
-        _check.Equal(5d, shelfDeep?.TotalCount, "article inventory in Shelf (incl. descendants) = 5");
+        _check.Equal(5d, shelfDeep?.Active, "article inventory in Shelf (incl. descendants) = 5");
 
         // Two containers at once (Shelf subtree + Pallet): 5 + 1 = 6.
         var union = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
@@ -127,7 +127,7 @@ internal sealed class InventoryScenario(
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Shelf, layout.Pallet];
             cfg.QueryParameters.IncludeDescendents = true;
         }, cancellationToken);
-        _check.Equal(6d, union?.TotalCount, "article inventory in Shelf+Pallet (incl. descendants) = 6");
+        _check.Equal(6d, union?.Active, "article inventory in Shelf+Pallet (incl. descendants) = 6");
     }
 
     private async Task VerifyContainerInventoryAsync(Layout layout, CancellationToken cancellationToken)
@@ -196,14 +196,14 @@ internal sealed class InventoryScenario(
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Tote];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(0d, toteNow?.TotalCount, "live: Tote now holds 0 of the article");
+        _check.Equal(0d, toteNow?.Active, "live: Tote now holds 0 of the article");
 
         var palletNow = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [layout.Pallet];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(4d, palletNow?.TotalCount, "live: Pallet now holds 4 of the article");
+        _check.Equal(4d, palletNow?.Active, "live: Pallet now holds 4 of the article");
 
         // As-of the snapshot: Tote still held its original 3.
         var toteThen = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
@@ -212,12 +212,12 @@ internal sealed class InventoryScenario(
             cfg.QueryParameters.IncludeDescendents = false;
             cfg.QueryParameters.At = snapshot;
         }, cancellationToken);
-        _check.Equal(3d, toteThen?.TotalCount, "point-in-time: Tote held 3 at the snapshot");
+        _check.Equal(3d, toteThen?.Active, "point-in-time: Tote held 3 at the snapshot");
 
         // The article total is unchanged by moves (6 then and now).
         var totalThen = await _admin.V1.Articles[layout.ArticleGuid].Inventory.GetAsync(cfg =>
             cfg.QueryParameters.At = snapshot, cancellationToken);
-        _check.Equal(6d, totalThen?.TotalCount, "point-in-time: article total was 6 at the snapshot");
+        _check.Equal(6d, totalThen?.Active, "point-in-time: article total was 6 at the snapshot");
     }
 
     private async Task VerifyEventTrackingPathAsync(Layout layout, CancellationToken cancellationToken)

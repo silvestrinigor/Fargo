@@ -85,8 +85,8 @@ article, and is how the stock of an event-tracked article is counted.
 | Added | A quantity enters stock in a container, or an entity-tracked item is created. |
 | Moved | A quantity moves from one container to another, or an entity-tracked item changes container. |
 | Removed | A quantity leaves stock from a container, or an entity-tracked item is deleted. |
-| Lost | Stock can't be found. It leaves its container like a removal, but can come back. |
-| Found | Lost stock is found and enters a container. |
+| Lost | Stock can't be found. Event-tracked stock leaves its container like a removal; an entity-tracked item keeps its container. Either can come back. |
+| Found | Lost stock is found and enters a container, or a lost entity-tracked item is found where it is. |
 | OpeningBalance | [Retention](#retention) replaced older events with their net stock. |
 
 For an event-tracked article you record these yourself with a `POST` to

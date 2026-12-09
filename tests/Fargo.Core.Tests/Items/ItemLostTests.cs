@@ -26,7 +26,7 @@ public class ItemLostTests
     }
 
     [Fact]
-    public void MarkLost_TakesTheItemOutOfItsContainer_AndRemembersIt()
+    public void MarkLost_KeepsTheItemInItsContainer()
     {
         var box = Box();
         var tool = ToolIn(box);
@@ -34,24 +34,11 @@ public class ItemLostTests
         tool.MarkLost();
 
         Assert.Equal(ItemStatus.Lost, tool.Status);
-        Assert.Null(tool.ParentItemContainerGuid);
-        Assert.Null(tool.ParentItemContainer);
-        Assert.Equal(box.Guid, tool.LostFromContainerGuid);
+        Assert.Equal(box.Guid, tool.ParentItemContainerGuid);
     }
 
     [Fact]
-    public void MarkLost_OfALooseItem_RemembersNothing()
-    {
-        var tool = Tool();
-
-        tool.MarkLost();
-
-        Assert.Equal(ItemStatus.Lost, tool.Status);
-        Assert.Null(tool.LostFromContainerGuid);
-    }
-
-    [Fact]
-    public void MarkLost_IsIdempotent_AndKeepsTheFirstContainer()
+    public void MarkLost_IsIdempotent()
     {
         var box = Box();
         var tool = ToolIn(box);
@@ -59,17 +46,19 @@ public class ItemLostTests
 
         tool.MarkLost();
 
-        Assert.Equal(box.Guid, tool.LostFromContainerGuid);
+        Assert.Equal(ItemStatus.Lost, tool.Status);
+        Assert.Equal(box.Guid, tool.ParentItemContainerGuid);
     }
 
     [Fact]
-    public void MarkLost_RejectsAFixedItem()
+    public void MarkLost_IsAllowedForAFixedItem()
     {
         var tool = ToolIn(Box());
         tool.Fix();
 
-        Assert.Throws<FargoCoreException>(tool.MarkLost);
-        Assert.Equal(ItemStatus.Active, tool.Status);
+        tool.MarkLost();
+
+        Assert.Equal(ItemStatus.Lost, tool.Status);
     }
 
     [Fact]
@@ -85,29 +74,16 @@ public class ItemLostTests
     }
 
     [Fact]
-    public void MarkFound_PutsTheItemInTheDestination()
+    public void MarkFound_KeepsTheItemWhereItIs()
     {
-        var tool = ToolIn(Box());
-        tool.MarkLost();
-        var other = Box();
-
-        tool.MarkFound(other);
-
-        Assert.Equal(ItemStatus.Active, tool.Status);
-        Assert.Equal(other.Guid, tool.ParentItemContainerGuid);
-        Assert.Null(tool.LostFromContainerGuid);
-    }
-
-    [Fact]
-    public void MarkFound_WithoutADestination_LeavesTheItemLoose()
-    {
-        var tool = ToolIn(Box());
+        var box = Box();
+        var tool = ToolIn(box);
         tool.MarkLost();
 
-        tool.MarkFound(null);
+        tool.MarkFound();
 
         Assert.Equal(ItemStatus.Active, tool.Status);
-        Assert.Null(tool.ParentItemContainerGuid);
+        Assert.Equal(box.Guid, tool.ParentItemContainerGuid);
     }
 
     [Fact]
@@ -116,55 +92,41 @@ public class ItemLostTests
         var box = Box();
         var tool = ToolIn(box);
 
-        tool.MarkFound(Box());
+        tool.MarkFound();
 
+        Assert.Equal(ItemStatus.Active, tool.Status);
         Assert.Equal(box.Guid, tool.ParentItemContainerGuid);
     }
 
     [Fact]
-    public void ALostItem_CannotBePlacedInsideAContainer()
+    public void ALostItem_CanBeMovedToAnotherContainer()
     {
-        var tool = Tool();
+        var box = Box();
+        var tool = ToolIn(box);
         tool.MarkLost();
+        var other = Box();
 
-        Assert.Throws<FargoCoreException>(() => tool.PlaceInsideContainer(Box()));
+        tool.PlaceInsideContainer(other);
+
+        Assert.Equal(other.Guid, tool.ParentItemContainerGuid);
+        Assert.Equal(ItemStatus.Lost, tool.Status);
     }
 
     [Fact]
-    public void NothingCanBePlacedInsideALostContainer()
-    {
-        var crate = Box();
-        crate.MarkLost();
-
-        Assert.Throws<FargoCoreException>(() => Tool().PlaceInsideContainer(crate));
-    }
-
-    [Fact]
-    public void MarkFound_IntoALostContainer_IsRejected()
-    {
-        var tool = ToolIn(Box());
-        tool.MarkLost();
-        var lostBox = Box();
-        lostBox.MarkLost();
-
-        Assert.Throws<FargoCoreException>(() => tool.MarkFound(lostBox));
-    }
-
-    [Fact]
-    public void TheLostEventOfAnItem_LeavesItsContainer_AndTheFoundEventEntersOne()
+    public void TheLostEventOfAnItem_KeepsItsContainer_AndTheFoundEventEntersOne()
     {
         var box = Box();
         var tool = ToolIn(box);
         tool.MarkLost();
 
-        var lost = ArticleItemEvent.NewItemLostEvent(tool, box.Guid, Instant, Who);
+        var lost = ArticleItemEvent.NewItemLostEvent(tool, Instant, Who);
 
         Assert.Equal(ArticleItemEventType.Lost, lost.ArticleItemEventType);
         Assert.Equal(tool.Guid, lost.ItemGuid);
         Assert.Equal(box.Guid, lost.FromItemContainerGuid);
         Assert.Null(lost.ToItemContainerGuid);
 
-        tool.MarkFound(box);
+        tool.MarkFound();
         var found = ArticleItemEvent.NewItemFoundEvent(tool, Instant, Who);
 
         Assert.Equal(ArticleItemEventType.Found, found.ArticleItemEventType);
@@ -187,23 +149,5 @@ public class ItemLostTests
         Assert.Equal(box.Guid, found.ToItemContainerGuid);
         Assert.Null(found.FromItemContainerGuid);
         Assert.Equal(EventType.Item, lost.EventType);
-    }
-
-    [Fact]
-    public void StockCannotEnterALostContainer()
-    {
-        var sand = Article.NewArticle(new Name("Sand"), ArticleTrackingMode.Event);
-        var healthy = Box();
-        var lostBox = Box();
-        lostBox.MarkLost();
-
-        Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewAddedEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who));
-        Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewFoundEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who));
-        Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewMovedEvent(sand, healthy, lostBox, Scalar.FromAmount(1), Instant, Who));
-
-        // Stock can still leave it.
-        ArticleItemEvent.NewLostEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who);
-        ArticleItemEvent.NewRemovedEvent(sand, lostBox, Scalar.FromAmount(1), Instant, Who);
-        ArticleItemEvent.NewMovedEvent(sand, lostBox, healthy, Scalar.FromAmount(1), Instant, Who);
     }
 }

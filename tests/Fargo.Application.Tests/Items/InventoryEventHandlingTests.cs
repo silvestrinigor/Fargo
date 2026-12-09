@@ -90,7 +90,7 @@ public class InventoryEventHandlingTests
         var result = await handler.HandleAsync(new ArticleInventoryByGuidQuery(article));
 
         Assert.NotNull(result);
-        Assert.Equal(42.0, result!.TotalCount);
+        Assert.Equal(42.0, result!.Active);
         await articleRepository.Received(1).GetEventInventoryInfoByGuidAsync(
             article, Arg.Any<IReadOnlyCollection<Guid>?>(), Arg.Any<bool>(), Arg.Any<DateTimeOffset?>(), Arg.Any<CancellationToken>());
     }
@@ -119,7 +119,7 @@ public class InventoryEventHandlingTests
         var result = await handler.HandleAsync(new ArticleInventoryByGuidQuery(article));
 
         Assert.NotNull(result);
-        Assert.Equal(7.0, result!.TotalCount);
+        Assert.Equal(7.0, result!.Active);
         await articleRepository.DidNotReceive().GetEventInventoryInfoByGuidAsync(
             Arg.Any<Guid>(), Arg.Any<IReadOnlyCollection<Guid>?>(), Arg.Any<bool>(), Arg.Any<DateTimeOffset?>(), Arg.Any<CancellationToken>());
     }

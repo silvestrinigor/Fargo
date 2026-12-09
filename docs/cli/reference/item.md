@@ -78,27 +78,23 @@ Commands:
                                   fargo item remove-from-container 22222222-2222-2222-2222-222222222222
   lost <guid>                   Mark an item lost.
   
-                                A lost item leaves its container, which it remembers, so it is in no
-                                inventory and takes no capacity. It cannot be moved until it is found
-                                ('fargo item found'). What is inside a lost container stays inside it.
-                                A fixed item cannot be marked lost. Marking a lost item lost does nothing.
-                                Requires the "mark item lost" permission. To record lost stock of an
-                                event-tracked article, use 'item event create' with the lost type.
+                                A lost item keeps its container and position but is counted as no stock
+                                and takes no capacity, so it drops out of inventory, mass and volume. It
+                                can still be moved, and finding it ('fargo item found') leaves it where it
+                                is. Marking a lost item lost does nothing. Requires the "mark item lost"
+                                permission. To record lost stock of an event-tracked article, use
+                                'item event create' with the lost type.
   
                                 Examples:
                                   fargo item lost 22222222-2222-2222-2222-222222222222
   found <guid>                  Mark a lost item found.
   
-                                The item goes into the container given with --container, or back into the
-                                container it was lost from, or stays loose when that container no longer
-                                exists or is lost itself. The placement is checked like a move: cycles,
-                                the allowed articles, and with --enforce-max-mass and --enforce-max-volume
-                                the capacity of the container. Marking an item that is not lost found
-                                does nothing. Requires the "mark item lost" permission.
+                                The item stays where it is; only its status changes back to active, so it
+                                counts as stock again. Marking an item that is not lost found does nothing.
+                                Requires the "mark item lost" permission.
   
                                 Examples:
                                   fargo item found 22222222-2222-2222-2222-222222222222
-                                  fargo item found 22222222-2222-2222-2222-222222222222 --container 33333333-3333-3333-3333-333333333333
   delete <guid>                 Delete an item by GUID.
   
                                 Examples:
@@ -557,12 +553,12 @@ Options:
 Description:
   Mark an item lost.
   
-  A lost item leaves its container, which it remembers, so it is in no
-  inventory and takes no capacity. It cannot be moved until it is found
-  ('fargo item found'). What is inside a lost container stays inside it.
-  A fixed item cannot be marked lost. Marking a lost item lost does nothing.
-  Requires the "mark item lost" permission. To record lost stock of an
-  event-tracked article, use 'item event create' with the lost type.
+  A lost item keeps its container and position but is counted as no stock
+  and takes no capacity, so it drops out of inventory, mass and volume. It
+  can still be moved, and finding it ('fargo item found') leaves it where it
+  is. Marking a lost item lost does nothing. Requires the "mark item lost"
+  permission. To record lost stock of an event-tracked article, use
+  'item event create' with the lost type.
   
   Examples:
     fargo item lost 22222222-2222-2222-2222-222222222222
@@ -588,16 +584,12 @@ Options:
 Description:
   Mark a lost item found.
   
-  The item goes into the container given with --container, or back into the
-  container it was lost from, or stays loose when that container no longer
-  exists or is lost itself. The placement is checked like a move: cycles,
-  the allowed articles, and with --enforce-max-mass and --enforce-max-volume
-  the capacity of the container. Marking an item that is not lost found
-  does nothing. Requires the "mark item lost" permission.
+  The item stays where it is; only its status changes back to active, so it
+  counts as stock again. Marking an item that is not lost found does nothing.
+  Requires the "mark item lost" permission.
   
   Examples:
     fargo item found 22222222-2222-2222-2222-222222222222
-    fargo item found 22222222-2222-2222-2222-222222222222 --container 33333333-3333-3333-3333-333333333333
 
 Usage:
   fargo item found <guid> [options]
@@ -606,9 +598,6 @@ Arguments:
   <guid>  The item GUID.
 
 Options:
-  --container <container>    GUID of the container to put the item in. Defaults to the container it was lost from.
-  --enforce-max-mass         Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
-  --enforce-max-volume       Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
   --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help             Show help and usage information

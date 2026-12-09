@@ -44,7 +44,6 @@ public sealed class GetItemCommand : Command
                 .Field("Container", item.ParentContainerGuid)
                 .Field("Fixed", item.IsFixed)
                 .Field("Status", EnumFormatting.Format<ItemStatus>(item.Status))
-                .Field("Lost from container", item.LostFromContainerGuid)
                 .Field("Produced at", item.ProducedAt?.ToString("u"))
                 .Field("Expires at", item.ExpiresAt?.ToString("u"))
                 .Field("Partitions", partitions)

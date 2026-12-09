@@ -331,7 +331,7 @@ public static class ItemEndpointRouteBuilderExtension
         builder.MapPut("/{itemGuid:guid}/lost", SetItemLost)
             .WithName("SetItemLost")
             .WithSummary("Marks an item lost or found")
-            .WithDescription("Marks the item lost (isLost true) or found (isLost false). A lost item leaves its container, which it remembers, so it is in no inventory and takes no capacity; it cannot be moved or placed in a container until it is found, and nothing can be placed inside a lost container. What is inside a lost container stays inside it. A fixed item cannot be marked lost. Finding an item puts it in parentItemContainerGuid when given, otherwise back in the container it was lost from, or leaves it loose when that container no longer exists or is lost. A placement is checked like a move: cycles, the allow-list, and, with enforceMaxMass and enforceMaxVolume, the capacity of the container (see the location endpoint). Asking for the state the item already has does nothing. Each change records a lost or found item event. Requires the MarkItemLost permission. Lost event-tracked stock is recorded as item events of the lost and found types instead.")
+            .WithDescription("Marks the item lost (isLost true) or found (isLost false). A lost item keeps its container and position, so it is in no inventory and takes no capacity, but it can still be moved. Finding it only marks it active again; it stays where it is. Asking for the state the item already has does nothing. Each change records a lost or found item event. Requires the MarkItemLost permission. Lost event-tracked stock is recorded as item events of the lost and found types instead.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
@@ -344,8 +344,7 @@ public static class ItemEndpointRouteBuilderExtension
         ICommandHandler<ItemSetLostCommand> handler,
         CancellationToken cancellationToken)
     {
-        var command = new ItemSetLostCommand(
-            itemGuid, request.IsLost, request.ParentItemContainerGuid, request.EnforceMaxMass, request.EnforceMaxVolume);
+        var command = new ItemSetLostCommand(itemGuid, request.IsLost);
 
         await handler.HandleAsync(command, cancellationToken);
 

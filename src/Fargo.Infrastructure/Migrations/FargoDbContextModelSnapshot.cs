@@ -2895,10 +2895,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_fixed");
 
-                    b.Property<Guid?>("LostFromContainerGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("lost_from_container_guid");
-
                     b.Property<Guid?>("ParentItemContainerGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("parent_item_container_guid");

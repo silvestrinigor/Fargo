@@ -34,15 +34,10 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     public bool IsFixed { get; private set; } = false;
 
     /// <summary>
-    /// A lost item is in no container and cannot be moved until it is found, see <see cref="MarkLost"/>.
+    /// A lost item is one that cannot be found right now. It keeps its container and can still be moved; losing it
+    /// and finding it only change <see cref="Status"/>. It does not count as stock while lost. See <see cref="MarkLost"/>.
     /// </summary>
     public ItemStatus Status { get; private set; } = ItemStatus.Active;
-
-    /// <summary>
-    /// The container the item was in when it was lost, so finding it can put it back. <see langword="null"/> when the
-    /// item is not lost or was loose. Not a foreign key: the container can be deleted while the item is lost.
-    /// </summary>
-    public Guid? LostFromContainerGuid { get; private set; }
 
     /// <summary>
     /// When the unit was produced, given when it was created. <see langword="null"/> when it is not known. It is not the
@@ -132,7 +127,7 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// indirect circular references, are done by <see cref="ItemService"/>.
     /// </remarks>
     /// <exception cref="FargoCoreException">
-    /// The parent is the item itself or not a container, the parent is lost, the item is lost, or the item is fixed.
+    /// The parent is the item itself or not a container, the parent is lost, or the item is fixed.
     /// </exception>
     public void PlaceInsideContainer(Item parentItemContainer)
     {
@@ -153,13 +148,6 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         {
             throw new FargoCoreException(
                 $"Container '{parentItemContainer.Guid}' is lost, so nothing can be placed inside it.",
-                FargoErrorType.InvalidOperation);
-        }
-
-        if (Status == ItemStatus.Lost)
-        {
-            throw new FargoCoreException(
-                $"The lost item {Guid} cannot be moved to container {parentItemContainer.Guid}. Mark it found first.",
                 FargoErrorType.InvalidOperation);
         }
 
@@ -196,46 +184,25 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     }
 
     /// <summary>
-    /// Takes the item out of its container and marks it lost, remembering the container so finding it can put it back.
-    /// What is inside a lost container stays inside it, so nothing else changes.
+    /// Marks the item lost. It keeps its container and position; only <see cref="Status"/> changes. A lost item does
+    /// not count as stock and is hidden from listings by default, but it can still be moved.
     /// </summary>
     /// <remarks>
-    /// Idempotent. Call <see cref="ArticleItemEvent"/> factories for the record of the loss with the parent the item had.
+    /// Idempotent. Record the loss with the <see cref="ArticleItemEvent"/> factory, which keeps the container the item
+    /// was in.
     /// </remarks>
-    /// <exception cref="FargoCoreException">The item is fixed, which cannot be removed from its container.</exception>
     public void MarkLost()
     {
-        if (Status == ItemStatus.Lost)
-        {
-            return;
-        }
-
-        if (IsFixed)
-        {
-            throw new FargoCoreException(
-                $"The fixed item {Guid} cannot be marked lost. Unfix it first.",
-                FargoErrorType.InvalidOperation);
-        }
-
-        LostFromContainerGuid = ParentItemContainerGuid;
-
-        ParentItemContainer = null;
-
-        ParentItemContainerGuid = null;
-
         Status = ItemStatus.Lost;
     }
 
     /// <summary>
-    /// Marks the item found, and places it inside <paramref name="destination"/> when one is given. Without one the
-    /// item is loose.
+    /// Marks the item found, leaving it where it is. Only <see cref="Status"/> changes.
     /// </summary>
     /// <remarks>
-    /// Idempotent: an item that is not lost is left as it is. As for any placement, checks that read other items, such
-    /// as cycles and the allow-list, are done by <see cref="ItemService"/>.
+    /// Idempotent: an item that is not lost is left as it is.
     /// </remarks>
-    /// <exception cref="FargoCoreException">The destination cannot hold the item, see <see cref="PlaceInsideContainer"/>.</exception>
-    public void MarkFound(Item? destination)
+    public void MarkFound()
     {
         if (Status != ItemStatus.Lost)
         {
@@ -243,13 +210,6 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         }
 
         Status = ItemStatus.Active;
-
-        LostFromContainerGuid = null;
-
-        if (destination is not null)
-        {
-            PlaceInsideContainer(destination);
-        }
     }
 
     /// <remarks>

@@ -29,10 +29,12 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         Guid articleGuid,
         CancellationToken cancellationToken = default)
     {
+        // Lost items do not count against the container's allowed-article limit.
         return context.Items
         .Where(item =>
             item.ParentItemContainerGuid == itemContainerGuid &&
-            item.ArticleGuid == articleGuid)
+            item.ArticleGuid == articleGuid &&
+            item.Status == ItemStatus.Active)
         .CountAsync(cancellationToken);
     }
 
@@ -241,12 +243,12 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
     {
         // The rows are locked by the select, and loaded as tracked entities by the second statement. SKIP LOCKED: an item
         // another instance is reporting is left to it.
+        // A lost item keeps its container and can still expire, so it is included; only its status differs.
         FormattableString query = $"""
         SELECT item.guid
         FROM items AS item
         WHERE item.expires_at <= {now}
           AND item.expired_notified_at IS NULL
-          AND item.status = {(short)ItemStatus.Active}
         ORDER BY item.expires_at, item.guid
         LIMIT {batchSize}
         FOR UPDATE SKIP LOCKED;
@@ -345,10 +347,10 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
         queryFiltered = ApplySearch(queryFiltered, search);
 
-        if (status is not null)
-        {
-            queryFiltered = queryFiltered.Where(i => i.Status == status);
-        }
+        // Lost items are hidden unless a status is asked for explicitly.
+        queryFiltered = status is { } requestedStatus
+            ? queryFiltered.Where(i => i.Status == requestedStatus)
+            : queryFiltered.Where(i => i.Status == ItemStatus.Active);
 
         // An item without an expiry never matches.
         if (expiresBefore is not null)
@@ -533,7 +535,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         IReadOnlyCollection<Guid>? articleGuids = null,
         CancellationToken cancellationToken = default)
     {
-        var query = context.Items.AsQueryable();
+        var query = context.Items.AsQueryable().Where(i => i.Status == ItemStatus.Active);
 
         if (itemContainerGuids is { Count: > 0 })
         {
@@ -608,6 +610,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             INNER JOIN items AS contained_item
                 ON contained_item.guid = history.item_guid
             WHERE history.valid_period @> {at}::timestamptz
+              AND history.status = {(short)ItemStatus.Active}
               AND ({articleFilter}::uuid[] IS NULL OR contained_item.article_guid = ANY({articleFilter}::uuid[]))
         )
         SELECT

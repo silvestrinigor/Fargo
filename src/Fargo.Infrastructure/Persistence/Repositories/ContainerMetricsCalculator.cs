@@ -1,4 +1,5 @@
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Entities.Items;
 using Microsoft.EntityFrameworkCore;
 
 namespace Fargo.Infrastructure.Persistence.Repositories;
@@ -64,6 +65,7 @@ internal static class ContainerMetricsCalculator
             LEFT JOIN article_dimensions AS dimension
                 ON dimension.article_guid = article.guid
             WHERE item.parent_item_container_guid = ANY({guids}::uuid[])
+              AND item.status = {(short)ItemStatus.Active}
             GROUP BY item.parent_item_container_guid
         ),
         event_net AS

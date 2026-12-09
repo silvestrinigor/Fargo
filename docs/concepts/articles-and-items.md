@@ -210,8 +210,8 @@ plus the shelf life, shown as `expiresAt`.
 
 When an item expires, the maintenance service records an **Expired**
 [item event](events.md#item-events) for it, dated at the instant its shelf life ended, and the event is published as
-`item.expired`. It is recorded once per item, up to a few minutes after the expiry,
-and not for a lost item. It moves nothing: the item stays where it is. The list above
+`item.expired`. It is recorded once per item, up to a few minutes after the expiry.
+It moves nothing: the item stays where it is. The list above
 does not depend on the service, so it is right even when the service is stopped. See
 [Shelf life expiry](../server/operations.md#shelf-life-expiry).
 
@@ -319,29 +319,24 @@ An item that cannot be found is marked **lost**: `PUT /v1/items/{guid}/lost` wit
 needs the separate **mark item lost** permission, because it adjusts the
 inventory.
 
-- A lost item **leaves its container**, and remembers it. It is then in no
-  inventory and takes no capacity, so every count, usage figure and capacity
-  check is right without anything extra to ask for. Asked for a past instant, the
-  inventory still shows the item from before it was lost.
-- A lost item cannot be moved or placed in a container until it is found, and a
-  fixed item cannot be marked lost.
-- What is inside a lost container **stays inside it**. Only the container leaves
-  its parent, so everything in it leaves the inventory of what held it with it.
-- Nothing can be placed inside a lost container, and stock cannot enter it.
-  Taking things out of it is still possible.
+- A lost item **keeps its container** and stays where it is. It leaves every
+  count, usage figure and capacity check, which read an item's status, so the
+  figures are right without anything extra to ask for. Asked for a past instant,
+  the inventory still shows the item as it was before it was lost.
+- A lost item can still be moved, placed in a container or deleted, and a fixed
+  item can be marked lost. Moving or deleting a lost item records the change in
+  its history but does not touch the stock of its article, because the item has
+  already left the inventory.
 
-`{ "isLost": false }` marks the item **found** (CLI: `fargo item found`). It goes
-into `parentItemContainerGuid` when given, otherwise back into the container it
-was lost from, or it stays loose when that container is gone or is lost itself.
-The placement is checked like a move: cycles, the allowed articles and, with
-`enforceMaxMass` and `enforceMaxVolume`, the capacity of the container. Marking an
-item lost or found twice does nothing and records nothing.
+`{ "isLost": false }` marks the item **found** (CLI: `fargo item found`). It
+keeps its current container; finding takes no destination. Marking an item lost
+or found twice does nothing and records nothing.
 
-Each change records an item event and an article item event, `Lost` leaving the
-container and `Found` entering one, published as `item.lost` and `item.found`,
-and as `article-item.lost` and `article-item.found`. The lost items
-are listed with `GET /v1/items?status=2`, which also gives the container each
-was lost from.
+Each change records an item event and an article item event, published as
+`item.lost` and `item.found`, and as `article-item.lost` and
+`article-item.found`. The lost items are listed with `GET /v1/items?status=2`;
+the container each was lost in is read from its `Lost` event, which keeps the
+container at the time.
 
 Stock of an **event-tracked** article has no item to mark. Its lost and found
 quantities are item events of the `Lost` and `Found` types, recorded with the same

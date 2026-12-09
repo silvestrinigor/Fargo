@@ -12,10 +12,10 @@ namespace Fargo.Client.Models
     public partial class ArticleInventoryDto : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     {
+        /// <summary>The active stock: a whole number of items for entity-tracked articles, or the net of movement events (receivedminus dispatched) for event-tracked articles, which may be fractional. Lost items and items inside a lostcontainer are not counted.</summary>
+        public double? Active { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Whole number for entity-tracked articles; for event-tracked articles the net of movementevents (received minus dispatched), which may be fractional.</summary>
-        public double? TotalCount { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ArticleInventoryDto"/> and sets the default values.
         /// </summary>
@@ -41,7 +41,7 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "totalCount", n => { TotalCount = n.GetDoubleValue(); } },
+                { "active", n => { Active = n.GetDoubleValue(); } },
             };
         }
         /// <summary>
@@ -51,7 +51,7 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteDoubleValue("totalCount", TotalCount);
+            writer.WriteDoubleValue("active", Active);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

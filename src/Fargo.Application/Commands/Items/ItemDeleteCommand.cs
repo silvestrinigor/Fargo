@@ -43,7 +43,12 @@ public sealed class ItemDeleteCommandHandler(
             articleItemEventRepository.Add(ArticleItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, containedItem.ParentItemGuid, now, actor.Guid));
         }
 
-        articleItemEventRepository.Add(ArticleItemEvent.NewItemDeletedEvent(item, now, actor.Guid));
+        // A lost item already left active stock when it was marked lost, so deleting it records no stock removal that
+        // would double-count it.
+        if (item.Status != ItemStatus.Lost)
+        {
+            articleItemEventRepository.Add(ArticleItemEvent.NewItemDeletedEvent(item, now, actor.Guid));
+        }
 
         itemRepository.Remove(item);
     }

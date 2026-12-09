@@ -1955,7 +1955,7 @@
           "Items"
         ],
         "summary": "Marks an item lost or found",
-        "description": "Marks the item lost (isLost true) or found (isLost false). A lost item leaves its container, which it remembers, so it is in no inventory and takes no capacity; it cannot be moved or placed in a container until it is found, and nothing can be placed inside a lost container. What is inside a lost container stays inside it. A fixed item cannot be marked lost. Finding an item puts it in parentItemContainerGuid when given, otherwise back in the container it was lost from, or leaves it loose when that container no longer exists or is lost. A placement is checked like a move: cycles, the allow-list, and, with enforceMaxMass and enforceMaxVolume, the capacity of the container (see the location endpoint). Asking for the state the item already has does nothing. Each change records a lost or found item event. Requires the MarkItemLost permission. Lost event-tracked stock is recorded as item events of the lost and found types instead.",
+        "description": "Marks the item lost (isLost true) or found (isLost false). A lost item keeps its container and position, so it is in no inventory and takes no capacity, but it can still be moved. Finding it only marks it active again; it stays where it is. Asking for the state the item already has does nothing. Each change records a lost or found item event. Requires the MarkItemLost permission. Lost event-tracked stock is recorded as item events of the lost and found types instead.",
         "operationId": "SetItemLost",
         "parameters": [
           {
@@ -10482,17 +10482,17 @@
       },
       "ArticleInventoryDto": {
         "required": [
-          "totalCount"
+          "active"
         ],
         "type": "object",
         "properties": {
-          "totalCount": {
+          "active": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
             "type": [
               "number",
               "string"
             ],
-            "description": "Whole number for entity-tracked articles; for event-tracked articles the net of movement\r\nevents (received minus dispatched), which may be fractional.",
+            "description": "The active stock: a whole number of items for entity-tracked articles, or the net of movement events (received\r\nminus dispatched) for event-tracked articles, which may be fractional. Lost items and items inside a lost\r\ncontainer are not counted.",
             "format": "double"
           }
         }
@@ -11200,16 +11200,8 @@
             }
           },
           "status": {
-            "description": "A lost item is in no container and cannot be moved until it is found.",
+            "description": "A lost item keeps its container and position but does not count as stock.",
             "$ref": "#/components/schemas/ItemStatus"
-          },
-          "lostFromContainerGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "The container a lost item was in, where finding it puts it back. `null` when the item is not lost or\r\nwas loose. The container may have been deleted since.",
-            "format": "uuid"
           },
           "producedAt": {
             "type": [
@@ -11374,24 +11366,6 @@
           "isLost": {
             "type": "boolean",
             "description": "`true` to mark the item lost, `false` to mark it found. Asking for the state the item\r\n        already has does nothing."
-          },
-          "parentItemContainerGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Only when marking found: the container to put the item in. Without it the item goes back to the container it was lost\r\nfrom, or stays loose when that container is gone or is itself lost.",
-            "format": "uuid"
-          },
-          "enforceMaxMass": {
-            "type": "boolean",
-            "description": "Only when marking found into a container: reject the request when the container would exceed its maximum mass. Off by\r\ndefault.",
-            "default": false
-          },
-          "enforceMaxVolume": {
-            "type": "boolean",
-            "description": "Only when marking found into a container: reject the request when the container would exceed its maximum volume. Off by\r\ndefault.",
-            "default": false
           }
         }
       },
