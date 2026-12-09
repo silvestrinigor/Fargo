@@ -79,6 +79,7 @@ app.MapFargoArticle();
 app.MapFargoItem();
 
 app.MapFargoArticleItemEvent();
+app.MapFargoAssembly();
 app.MapFargoArticleEvent();
 app.MapFargoUserEvent();
 app.MapFargoUserGroupEvent();

@@ -67,7 +67,7 @@ public class ArticleItemEvent : Event
     public DateTimeOffset? ProducedAt { get; private init; }
 
     /// <summary>
-    /// The <see cref="Assemblies.Assembly"/> this event belongs to, when it was recorded by an assembly or a
+    /// The <see cref="Entities.Assemblies.Assembly"/> this event belongs to, when it was recorded by an assembly or a
     /// disassembly. <see langword="null"/> for every other event. It groups the events of one operation.
     /// </summary>
     public Guid? OperationGuid { get; private init; }

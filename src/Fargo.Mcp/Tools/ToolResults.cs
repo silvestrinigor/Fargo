@@ -30,6 +30,16 @@ public static class ToolResults
         dto.OccurredAt,
         dto.ChangedFields?.Where(f => f is not null).Select(f => f!).ToArray());
 
+    public static AssemblySummary ToSummary(this AssemblyDto dto) => new(
+        dto.Guid,
+        dto.Direction,
+        dto.ArticleGuid,
+        dto.Quantity?.Double,
+        dto.SourceContainerGuid,
+        dto.DestinationContainerGuid,
+        dto.OccurredAt,
+        dto.ActorGuid);
+
     public static UserEventSummary ToSummary(this UserEventDto dto) => new(
         dto.Guid,
         dto.UserGuid,
@@ -412,3 +422,16 @@ public sealed record SettingSummary(
     string? Value,
     DateTimeOffset? UpdatedAt,
     Guid? UpdatedByActorGuid);
+
+/// <summary>
+/// One assemble or disassemble operation. Direction 1 is assemble, 2 is disassemble.
+/// </summary>
+public sealed record AssemblySummary(
+    Guid? Guid,
+    int? Direction,
+    Guid? ArticleGuid,
+    double? Quantity,
+    Guid? SourceContainerGuid,
+    Guid? DestinationContainerGuid,
+    DateTimeOffset? OccurredAt,
+    Guid? ActorGuid);

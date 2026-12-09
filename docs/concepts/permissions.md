@@ -14,6 +14,7 @@ create / delete / edit triple, plus a few targeted actions:
 | --- | --- |
 | Articles | read, create, delete, edit, activate |
 | Items | read, create, delete, edit, mark lost |
+| Assembly | assemble and disassemble kits and packs (reading assemblies uses the article item events read permission) |
 | Users | read, create, delete, edit, change another user's password |
 | User groups | read, create, delete, edit, change members |
 | Partitions | read, create, delete, edit |

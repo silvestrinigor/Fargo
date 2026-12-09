@@ -89,6 +89,40 @@ public interface IItemRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// The net quantity of an event-tracked article recorded in one container: what entered it minus what left it, by
+    /// the direction of every stock event. What is in nested containers is not counted.
+    /// </summary>
+    Task<double> GetEventNetQuantityAsync(
+        Guid articleGuid,
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Takes a transaction-scoped lock on the stock of one article in one container, so two assemblies cannot both use
+    /// the same stock. It must be called inside a transaction.
+    /// </summary>
+    Task AcquireArticleStockInContainerLockAsync(
+        Guid articleGuid,
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Takes up to <paramref name="count"/> active, unfixed items of an article placed directly inside a container,
+    /// the soonest to expire first and those that never expire last. A container item that still has contents is not
+    /// taken. The items are tracked, with their article.
+    /// </summary>
+    Task<IReadOnlyList<Item>> GetAssemblableItemsAsync(
+        Guid articleGuid,
+        Guid itemContainerGuid,
+        int count,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The consumed items held inside a kit item, tracked and with their article. Empty when the kit item was not
+    /// assembled by Fargo.
+    /// </summary>
+    Task<IReadOnlyList<Item>> GetConsumedComponentsAsync(Guid kitItemGuid, CancellationToken cancellationToken = default);
+    /// <summary>
     /// Takes a transaction-scoped lock on the mass capacity of one container, so two placements that check its
     /// maximum mass cannot both pass on the same contents. It must be called inside a transaction.
     /// </summary>

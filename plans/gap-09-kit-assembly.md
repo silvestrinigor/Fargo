@@ -1,32 +1,33 @@
 # GAP-09a: kit and pack assembly and disassembly
 
-Status: phase 0 committed; phase 1 complete (1a, 1b, 1c committed). Phase 2
-(assembly in Core) and phase 3 (assembly in persistence) are implemented and
-building, committed as a WIP checkpoint; the whole test suite is green except
-`AuditLogTypeResolverTests`, which stays red until the phase 4 assemble and
-disassemble commands exist and are mapped in `AuditLogTypeResolver`. Phase 4
-(assembly in the application) is the next unit; phases 5-7 not started.
+Status: phase 0 committed; phase 1 complete (1a, 1b, 1c committed). Phases 2 and 3
+are committed as a WIP checkpoint. Phase 4 (assembly in the application) is
+implemented and building: `ArticleAssembleCommand`, `ArticleDisassembleCommand`
+(transactional and idempotent), `IAssemblyRepository` and the assembly queries,
+the `ItemDeleteCommand` rules for consumed items, the resolver entries, and Core
+repository additions (`GetEventNetQuantityAsync`, the per-article/container
+advisory lock, `GetAssemblableItemsAsync`, `GetConsumedComponentsAsync`).
+Handler tests and Postgres tests cover them. Phase 5 (API and clients) is implemented:
 
-**Resume at phase 4.** Done so far for assembly: the enums
-(`ItemStatus.Consumed`, `ArticleItemEventType.Consumed/Produced`,
-`ItemEventType.Consumed/Restored`, `ActionType.AssembleArticle`,
-`AuditLogType.ArticleAssemble/ArticleDisassemble`); `Item.Consume(kitItem)` /
-`Restore(container)` and a guard blocking other changes to a consumed item; the
-`Assembly` entity and `AssemblyDirection`; the `ArticleItemEvent`
-`Consumed`/`Produced` (quantity and item) factories carrying `OperationGuid`, and
-the `ItemEvent` `Consumed`/`Restored` factories; Core tests
-(`AssemblyTests`, `ItemConsumeTests`). Persistence: the `AssemblyFeature`
-migration (assemblies table, `article_item_events.operation_guid`, auto-seeded
-lookup rows, `items(article_guid, status)` index), the `AssemblyConfiguration`
-and the `Assemblies` DbSet, the metrics trigger tightened to mark only
-container-type parents (so a consume marks the source container, not the kit),
-and `TakeExpiredAsync` skipping consumed items. The 1a history trigger already
-opens one period for a consume (parent and status change in one update). The
-event-tracked net-stock check can reuse `GetEventInventoryInfoByGuidAsync`; the
-per-article/container advisory lock still needs adding with the command that uses
-it. Not done: everything in the phase 4 list below, including the resolver
-entries for the two commands.
+- REST: `POST /v1/articles/{guid}/assemble` and `/disassemble`, `GET /v1/assemblies` and `/v1/assemblies/{guid}`; handlers registered in `ArticleServiceCollectionExtensions`.
+- `Fargo.RestApi.json`, the swagger file and the Kiota client are regenerated.
+- CLI: `fargo article assemble|disassemble` and `fargo assembly list|get`; the CLI reference (`article.md`, new `assembly.md`) is regenerated and the enum mirrors in `EnumFormatting` are updated.
+- MCP: `fargo_articles_assemble`, `fargo_articles_disassemble`, `fargo_assemblies_list`, `fargo_assemblies_get`.
+- Docs: web API overview and idempotency pages, permissions, and a concepts section.
 
+Phases 6-7 not started.
+
+**Resume at phase 6** (messaging, docs, SQL scripts, workflow scenario). Notes from phase 4:
+
+- Assembly reads reuse `ActionType.ReadArticleItemEvents`; no new permission.
+- Explicit component and kit item picks must be directly inside the source
+  container. Entity-tracked assembly of several units checks the container's
+  per-article maximum quantity per kit item against the saved count only, so a
+  multi-unit assembly can exceed that limit by up to the unit count.
+- Both commands take the per-article/container advisory lock for entity-tracked
+  stock too, so two assemblies cannot pick the same items.
+- `ContainedItem` now carries the item status; the delete command skips consumed
+  components when it writes stock events.
 GAP-09 in `FEATURE-GAPS.md` covers two features. This plan covers only the first:
 
 - **9a, assembly and disassembly:** consume components to build kits and packs, and break them back into components.

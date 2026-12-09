@@ -56,7 +56,7 @@ public class ItemDeleteCommandHandlerTests
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Box")));
         itemRepository.GetByGuidAsync(container.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Item?>(container));
-        var inner = new ContainedItem(Guid.NewGuid(), Guid.NewGuid(), container.Guid);
+        var inner = new ContainedItem(Guid.NewGuid(), Guid.NewGuid(), container.Guid, ItemStatus.Active);
         itemRepository.GetContainedItemsAsync(container.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<ContainedItem>>([inner]));
 

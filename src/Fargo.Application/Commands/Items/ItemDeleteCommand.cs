@@ -1,6 +1,7 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
+using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Events;
@@ -35,7 +36,7 @@ public sealed class ItemDeleteCommandHandler(
 
         var now = timeProvider.GetUtcNow();
 
-        // Deleting a container deletes the items inside it in the database, so each one needs its own event.
+        // Deleting a container deletes the items inside it in the database, so each one needs its own event. Consumed\r\n        // components are not stock, so they get none.
         var containedItems = await itemRepository.GetContainedItemsAsync(item.Guid, cancellationToken);
 
         foreach (var containedItem in containedItems)

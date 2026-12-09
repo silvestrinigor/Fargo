@@ -1,0 +1,149 @@
+using Fargo.Application.Common.Actors;
+using Fargo.Application.Common.Exceptions;
+using Fargo.Core.Common;
+using Fargo.Core.Entities.Actors;
+using Fargo.Core.Entities.Articles;
+using Fargo.Core.Entities.Items;
+using UnitsNet;
+
+namespace Fargo.Application.Commands.Articles;
+
+/// <summary>
+/// One component a kit or pack needs per unit.
+/// </summary>
+internal sealed record AssemblyComponent(Article Article, double Quantity);
+
+/// <summary>
+/// What assembling and disassembling share: the components of a kit or pack, the container checks and the capacity checks.
+/// </summary>
+internal static class AssemblyHelper
+{
+    /// <summary>
+    /// The components of a kit, or the single source article of a pack, with their quantity per unit. Every component
+    /// must have the tracking mode of the kit, which Fargo enforces for new articles but not for older data.
+    /// </summary>
+    public static async Task<IReadOnlyList<AssemblyComponent>> ResolveComponentsAsync(
+        Article article,
+        IArticleRepository articleRepository,
+        SecurityPrincipal actor,
+        CancellationToken cancellationToken)
+    {
+        var definitions = article.ArticleType switch
+        {
+            ArticleType.Kit => article.KitComponents.Select(c => (c.FromArticleGuid, c.Quantity.Value)).ToList(),
+            ArticleType.Pack when article.Pack is { } pack => [(pack.FromArticleGuid, pack.Quantity.Value)],
+            _ => throw new FargoApplicationException(
+                $"Article '{article.Guid}' is {article.ArticleType}: only a kit or a pack can be assembled or disassembled.",
+                FargoErrorType.InvalidOperation),
+        };
+
+        var components = new List<AssemblyComponent>();
+
+        foreach (var (articleGuid, quantity) in definitions.OrderBy(d => d.Item1))
+        {
+            var component = await articleRepository.GetByGuidAsync(articleGuid, cancellationToken);
+
+            EntityNotFoundFargoApplicationException.ThrowIfNull(component, articleGuid);
+
+            actor.ThrowIfAccessDenied(component);
+
+            if (component.TrackingMode != article.TrackingMode)
+            {
+                throw new FargoApplicationException(
+                    $"Article '{article.Guid}' is {article.TrackingMode}-tracked but its component '{component.Guid}' is {component.TrackingMode}-tracked, so it cannot be assembled.",
+                    FargoErrorType.InvalidOperation);
+            }
+
+            if (article.TrackingMode == ArticleTrackingMode.Entity && quantity % 1 != 0)
+            {
+                throw new FargoApplicationException(
+                    $"Component '{component.Guid}' needs {quantity} units per kit, which is not a whole number, so entity-tracked stock cannot be assembled.",
+                    FargoErrorType.InvalidOperation);
+            }
+
+            components.Add(new AssemblyComponent(component, quantity));
+        }
+
+        return components;
+    }
+
+    public static void ThrowIfComponentInactive(IEnumerable<AssemblyComponent> components)
+    {
+        foreach (var component in components)
+        {
+            if (!component.Article.IsActive)
+            {
+                throw new FargoApplicationException(
+                    $"Component article '{component.Article.Guid}' is inactive, so new stock of it cannot be created.",
+                    FargoErrorType.InvalidOperation);
+            }
+        }
+    }
+
+    public static async Task<Item> ResolveContainerAsync(
+        Guid containerGuid,
+        IItemRepository itemRepository,
+        SecurityPrincipal actor,
+        CancellationToken cancellationToken)
+    {
+        var container = await itemRepository.GetByGuidAsync(containerGuid, cancellationToken);
+
+        EntityNotFoundFargoApplicationException.ThrowIfNull(container, containerGuid);
+
+        actor.ThrowIfAccessDenied(container);
+
+        if (container.Article.ArticleType != ArticleType.Container)
+        {
+            throw new FargoApplicationException(
+                $"Item '{containerGuid}' is not a container item.", FargoErrorType.InvalidOperation);
+        }
+
+        return container;
+    }
+
+    public static async Task ValidateCapacityAsync(
+        ItemService itemService,
+        IItemRepository itemRepository,
+        Item destination,
+        ContentsMass addedMass,
+        ContentsVolume addedVolume,
+        bool enforceMaxMass,
+        bool enforceMaxVolume,
+        CancellationToken cancellationToken)
+    {
+        if (!enforceMaxMass && !enforceMaxVolume)
+        {
+            return;
+        }
+
+        await itemRepository.AcquireContainerCapacityLockAsync(destination.Guid, cancellationToken);
+
+        if (enforceMaxMass)
+        {
+            await itemService.ValidateMassCapacityAsync(destination, addedMass, cancellationToken);
+        }
+
+        if (enforceMaxVolume)
+        {
+            await itemService.ValidateVolumeCapacityAsync(destination, addedVolume, cancellationToken);
+        }
+    }
+
+    public static double RequireQuantity(Article article, Scalar quantity)
+    {
+        var units = quantity.Value;
+
+        if (units <= 0)
+        {
+            throw new FargoApplicationException("The quantity must be greater than zero.", FargoErrorType.InvalidOperation);
+        }
+
+        if (article.TrackingMode == ArticleTrackingMode.Entity && units % 1 != 0)
+        {
+            throw new FargoApplicationException(
+                "An entity-tracked kit or pack is assembled in whole units.", FargoErrorType.InvalidOperation);
+        }
+
+        return units;
+    }
+}

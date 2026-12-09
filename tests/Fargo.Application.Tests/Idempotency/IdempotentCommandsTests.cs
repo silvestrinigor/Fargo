@@ -1,4 +1,5 @@
 using Fargo.Application.Abstractions;
+using Fargo.Application.Commands.Articles;
 using Fargo.Application.Commands.Items;
 using Fargo.Application.Commands.SupplyOrders;
 
@@ -18,9 +19,15 @@ public class IdempotentCommandsTests
     public void OnlyTheCommandsWhoseRetryWouldDoDamage_AreIdempotent()
     {
         // A deliberate list: adding a command here is a decision, not a side effect. These are the ones with no
-        // natural guard against a retry: they create stock or physical items.
+        // natural guard against a retry: they create stock or physical items, or consume them into a kit.
         Assert.Equal(
-            [typeof(ArticleItemEventCreateCommand), typeof(ItemCreateCommand), typeof(SupplyOrderReceiveCommand)],
+            [
+                typeof(ArticleAssembleCommand),
+                typeof(ArticleDisassembleCommand),
+                typeof(ArticleItemEventCreateCommand),
+                typeof(ItemCreateCommand),
+                typeof(SupplyOrderReceiveCommand),
+            ],
             IdempotentCommands());
     }
 

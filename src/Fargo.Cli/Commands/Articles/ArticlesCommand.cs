@@ -20,6 +20,8 @@ public sealed class ArticlesCommand : Command
         Add(new UpdateArticleByExternalIdCommand(client));
         Add(new SetArticleActiveCommand(client));
         Add(new SetArticlePartitionsCommand(client));
+        Add(new AssembleArticleCommand(client));
+        Add(new DisassembleArticleCommand(client));
         Add(new ListArticleEventsCommand(client));
     }
 }

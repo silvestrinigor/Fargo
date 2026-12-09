@@ -651,6 +651,200 @@
         }
       }
     },
+    "/v1/articles/{articleGuid}/assemble": {
+      "post": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Assembles a kit or pack",
+        "description": "Builds quantity units of the kit or pack from its components, taken from the source container, and places the kit in the destination container. The components, the kit and both containers must be accessible to the caller. An event-tracked kit records a Consumed stock event for each component and a Produced event for the kit, and is rejected when the source container holds too little of a component. An entity-tracked kit creates one kit item per unit and consumes the component items into it: give componentItemGuids (exactly the number each component needs, all directly inside the source container) or leave it out to take the active items that expire soonest. A consumed item lives inside its kit item, counts as no stock and cannot change until the kit is disassembled. producedAt and partitionsToAdd apply to the new kit items. Returns the identifier of the assembly, which groups the stock events of the operation. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the destination container would exceed its maximum mass or volume, off by default.",
+        "operationId": "AssembleArticle",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "articleGuid",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ArticleAssembleDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
+    "/v1/articles/{articleGuid}/disassemble": {
+      "post": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Disassembles a kit or pack",
+        "description": "Takes quantity whole units of the kit or pack apart: the kit leaves the source container and its components enter the destination container. An event-tracked kit records a Consumed event for the kit and a Produced event for each component, and is rejected when the source container holds too few kits. For an entity-tracked kit, give kitItemGuids (exactly quantity active kit items directly inside the source container) or leave it out to take the active kit items that expire soonest. A kit item that was assembled here gets its consumed component items back, active again in the destination; any other kit item (for example one received as a finished kit) gets new component items. The kit item is then deleted. Rejected when a component article is inactive. Returns the identifier of the disassembly. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the destination container would exceed its maximum mass or volume, off by default.",
+        "operationId": "DisassembleArticle",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "articleGuid",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ArticleDisassembleDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
     "/v1/items/{itemGuid}": {
       "get": {
         "tags": [
@@ -1705,6 +1899,170 @@
             "description": "Unprocessable Entity",
             "schema": {
               "$ref": "#/definitions/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
+    "/v1/assemblies/{assemblyGuid}": {
+      "get": {
+        "tags": [
+          "Assemblies"
+        ],
+        "summary": "Gets a single assembly",
+        "description": "Retrieves one assembly or disassembly operation by its identifier. Its stock events carry the same identifier as their operation. Requires the ReadArticleItemEvents permission, and the assembly's article must be accessible to the caller.",
+        "operationId": "GetAssembly",
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assemblyGuid",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AssemblyDto"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
+    "/v1/assemblies": {
+      "get": {
+        "tags": [
+          "Assemblies"
+        ],
+        "summary": "Gets assemblies",
+        "description": "Retrieves a paginated list of the assemblies and disassemblies of the articles the caller can access, optionally filtered by article, direction (Assemble or Disassemble) and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleguid or direction, prefixed with - for descending. Requires the ReadArticleItemEvents permission.",
+        "operationId": "GetAssemblies",
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "articleGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "periodStart",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "periodEnd",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PagedResultOfAssemblyDto"
             }
           }
         }
@@ -7488,6 +7846,64 @@
     "ActorType": {
       "type": "integer"
     },
+    "ArticleAssembleDto": {
+      "type": "object",
+      "description": "Builds Quantity units of the kit or pack from its components, taken from\r\nSourceContainerGuid; the kit is placed in DestinationContainerGuid.",
+      "required": [
+        "quantity",
+        "sourceContainerGuid",
+        "destinationContainerGuid"
+      ],
+      "properties": {
+        "quantity": {
+          "$ref": "#/definitions/Scalar"
+        },
+        "sourceContainerGuid": {
+          "type": "string",
+          "description": "The container the components are taken from, directly inside it.",
+          "format": "uuid"
+        },
+        "destinationContainerGuid": {
+          "type": "string",
+          "description": "The container the kit is placed in.",
+          "format": "uuid"
+        },
+        "componentItemGuids": {
+          "type": "array",
+          "description": "Entity-tracked kits only: the component items to consume, exactly the number each component needs for\r\nQuantity units, all directly inside the source container. When omitted, the active items that\r\nexpire soonest are taken from the source container.",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "x-nullable": true
+        },
+        "producedAt": {
+          "type": "string",
+          "description": "Entity-tracked kits only: when the kit items were produced. Their expiry is this instant plus the shelf life of the\r\nkit article. Without it the kit items do not expire.",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "partitionsToAdd": {
+          "type": "array",
+          "description": "Entity-tracked kits only: the partitions of the kit items.",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "x-nullable": true
+        },
+        "enforceMaxMass": {
+          "type": "boolean",
+          "description": "Reject the assembly when the destination would exceed its maximum mass. Off by default.",
+          "default": false
+        },
+        "enforceMaxVolume": {
+          "type": "boolean",
+          "description": "Reject the assembly when the destination would exceed its maximum volume. Off by default.",
+          "default": false
+        }
+      }
+    },
     "ArticleContainerAllowedArticleDto": {
       "type": "object",
       "required": [
@@ -7782,6 +8198,49 @@
         },
         "removeLengthZ": {
           "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "ArticleDisassembleDto": {
+      "type": "object",
+      "description": "Takes Quantity units of the kit or pack apart, from SourceContainerGuid; the\r\ncomponents are restored in DestinationContainerGuid.",
+      "required": [
+        "quantity",
+        "sourceContainerGuid",
+        "destinationContainerGuid"
+      ],
+      "properties": {
+        "quantity": {
+          "$ref": "#/definitions/Scalar"
+        },
+        "sourceContainerGuid": {
+          "type": "string",
+          "description": "The container the kit is taken from, directly inside it.",
+          "format": "uuid"
+        },
+        "destinationContainerGuid": {
+          "type": "string",
+          "description": "The container the components are restored in.",
+          "format": "uuid"
+        },
+        "kitItemGuids": {
+          "type": "array",
+          "description": "Entity-tracked kits only: the kit items to take apart, exactly Quantity of them, all directly\r\ninside the source container. When omitted, the active kit items that expire soonest are taken.",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "x-nullable": true
+        },
+        "enforceMaxMass": {
+          "type": "boolean",
+          "description": "Reject the disassembly when the destination would exceed its maximum mass. Off by default.",
+          "default": false
+        },
+        "enforceMaxVolume": {
+          "type": "boolean",
+          "description": "Reject the disassembly when the destination would exceed its maximum volume. Off by default.",
           "default": false
         }
       }
@@ -8227,6 +8686,58 @@
       ],
       "properties": {
         "fromArticleGuid": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "AssemblyDirection": {
+      "type": "integer"
+    },
+    "AssemblyDto": {
+      "type": "object",
+      "required": [
+        "guid",
+        "direction",
+        "articleGuid",
+        "quantity",
+        "sourceContainerGuid",
+        "destinationContainerGuid",
+        "occurredAt",
+        "actorGuid"
+      ],
+      "properties": {
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "direction": {
+          "$ref": "#/definitions/AssemblyDirection"
+        },
+        "articleGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "quantity": {
+          "$ref": "#/definitions/Scalar"
+        },
+        "sourceContainerGuid": {
+          "type": "string",
+          "description": "Where the components were taken from when assembling, or the kit was taken from when disassembling. The container\r\nmay have been deleted since.",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "destinationContainerGuid": {
+          "type": "string",
+          "description": "Where the kit was placed when assembling, or the components were restored when disassembling. The container may have\r\nbeen deleted since.",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actorGuid": {
           "type": "string",
           "format": "uuid"
         }
@@ -8903,6 +9414,54 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/ArticleItemEventDto"
+          }
+        },
+        "totalCount": {
+          "description": "Matches across all pages, ignoring pagination.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "page": {
+          "description": "1-based.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "limit": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "totalPages": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "hasNextPage": {
+          "type": "boolean"
+        },
+        "hasPreviousPage": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PagedResultOfAssemblyDto": {
+      "type": "object",
+      "required": [
+        "items",
+        "totalCount",
+        "page",
+        "limit"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AssemblyDto"
           }
         },
         "totalCount": {
@@ -10742,6 +11301,9 @@
     },
     {
       "name": "ArticleItemEvents"
+    },
+    {
+      "name": "Assemblies"
     },
     {
       "name": "ArticleEvents"

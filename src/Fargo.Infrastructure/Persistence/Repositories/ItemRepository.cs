@@ -281,18 +281,18 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         FormattableString query = $"""
         WITH RECURSIVE item_tree AS
         (
-            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid
+            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid, child.status AS status
             FROM items AS child
             WHERE child.parent_item_container_guid = {itemContainerGuid}
 
             UNION ALL
 
-            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid
+            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid, child.status AS status
             FROM items AS child
             INNER JOIN item_tree AS parent
                 ON child.parent_item_container_guid = parent.item_guid
         )
-        SELECT item_guid, article_guid, parent_item_guid
+        SELECT item_guid, article_guid, parent_item_guid, status
         FROM item_tree;
         """;
 
@@ -301,6 +301,73 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<double> GetEventNetQuantityAsync(
+        Guid articleGuid,
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default)
+    {
+        // The direction of every event decides, not its type: what enters the container counts, what leaves it does
+        // not, so Consumed and Produced need no special case.
+        FormattableString query = $"""
+        SELECT COALESCE(SUM(
+            CASE WHEN moviment.to_item_container_guid = {itemContainerGuid} THEN moviment.quantity ELSE 0 END
+            -
+            CASE WHEN moviment.from_item_container_guid = {itemContainerGuid} THEN moviment.quantity ELSE 0 END
+        ), 0)::double precision AS "Value"
+        FROM article_item_events AS moviment
+        WHERE moviment.article_guid = {articleGuid}
+        """;
+
+        return await context.Database.SqlQuery<double>(query).SingleAsync(cancellationToken);
+    }
+
+    // The class key of the two-key advisory lock form, with the article and the container hashed together as the second
+    // key, so it never collides with the other lock key spaces.
+    private const int ArticleStockInContainerLockClass = 0x5EC0_A55E;
+
+    public async Task AcquireArticleStockInContainerLockAsync(
+        Guid articleGuid,
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default)
+    {
+        // Transaction-scoped: released when the surrounding transaction ends, so callers are transactional commands.
+        FormattableString query = $"SELECT pg_advisory_xact_lock({ArticleStockInContainerLockClass}, hashtext({articleGuid}::text || {itemContainerGuid}::text))";
+
+        await context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Item>> GetAssemblableItemsAsync(
+        Guid articleGuid,
+        Guid itemContainerGuid,
+        int count,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Items
+            .Include(item => item.Article)
+            .Where(item =>
+                item.ArticleGuid == articleGuid &&
+                item.ParentItemContainerGuid == itemContainerGuid &&
+                item.Status == ItemStatus.Active &&
+                !item.IsFixed &&
+                (item.Article.ArticleType != ArticleType.Container ||
+                    !context.Items.Any(child => child.ParentItemContainerGuid == item.Guid)))
+            .OrderBy(item => item.ExpiresAt == null)
+            .ThenBy(item => item.ExpiresAt)
+            .ThenBy(item => item.Guid)
+            .Take(count)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Item>> GetConsumedComponentsAsync(
+        Guid kitItemGuid,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Items
+            .Include(item => item.Article)
+            .Where(item => item.ParentItemContainerGuid == kitItemGuid && item.Status == ItemStatus.Consumed)
+            .OrderBy(item => item.Guid)
+            .ToListAsync(cancellationToken);
+    }
     public void Add(Item item) => context.Items.Add(item);
 
     public void Remove(Item item) => context.Items.Remove(item);

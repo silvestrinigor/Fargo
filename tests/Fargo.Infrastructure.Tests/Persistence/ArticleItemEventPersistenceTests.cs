@@ -105,7 +105,7 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
         var contained = await repository.GetContainedItemsAsync(outer.Guid);
 
         Assert.Equivalent(
-            new[] { new ContainedItem(inner.Guid, box.Guid, outer.Guid), new ContainedItem(item.Guid, widget.Guid, inner.Guid) },
+            new[] { new ContainedItem(inner.Guid, box.Guid, outer.Guid, ItemStatus.Active), new ContainedItem(item.Guid, widget.Guid, inner.Guid, ItemStatus.Active) },
             contained);
 
         // Only the root is tracked: the items inside it go away through the database cascade.

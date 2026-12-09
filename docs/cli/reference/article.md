@@ -148,6 +148,43 @@ Commands:
                                        Examples:
                                          fargo article set-partitions 11111111-1111-1111-1111-111111111111 --add 00000000-0000-0000-0000-000000000002
                                          fargo article set-partitions 11111111-1111-1111-1111-111111111111 --add 00000000-0000-0000-0000-000000000002 --remove 00000000-0000-0000-0000-000000000005
+  assemble <guid>                      Assemble units of a kit or pack from its components.
+  
+                                       The components are taken from --from and the kit is placed in --to, both
+                                       containers. An event-tracked kit records a consumed stock event per
+                                       component and a produced event for the kit, and is refused when --from holds
+                                       too little of a component. An entity-tracked kit creates one kit item per
+                                       unit and consumes the component items into it: pass --component-item once
+                                       per item (exactly the number each component needs, all directly in --from),
+                                       or leave it out to take the active items that expire soonest. A consumed
+                                       item lives inside its kit item, counts as no stock and cannot change until
+                                       the kit is disassembled.
+  
+                                       --produced-at and --partition apply to the new kit items of an entity-tracked
+                                       kit. With --enforce-max-mass and --enforce-max-volume the request is refused
+                                       when --to would exceed its maximum mass or volume. Requires the "assemble
+                                       article" permission. Prints the assembly's GUID.
+  
+                                       Example:
+                                         fargo article assemble 11111111-1111-1111-1111-111111111111 --quantity 2 --from 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333
+  disassemble <guid>                   Take whole units of a kit or pack apart into its components.
+  
+                                       The kit is taken from --from and its components are restored in --to, both
+                                       containers. An event-tracked kit records a consumed event for the kit and a
+                                       produced event per component, and is refused when --from holds too few kits.
+                                       For an entity-tracked kit, pass --kit-item once per kit item (exactly
+                                       --quantity of them, all directly in --from), or leave it out to take the
+                                       active kit items that expire soonest. A kit item assembled in Fargo gets its
+                                       consumed component items back, active again; any other kit item gets new
+                                       component items. The kit item is then deleted. Refused when a component
+                                       article is inactive.
+  
+                                       With --enforce-max-mass and --enforce-max-volume the request is refused when
+                                       --to would exceed its maximum mass or volume. Requires the "assemble article"
+                                       permission. Prints the assembly's GUID.
+  
+                                       Example:
+                                         fargo article disassemble 11111111-1111-1111-1111-111111111111 --quantity 1 --from 33333333-3333-3333-3333-333333333333 --to 22222222-2222-2222-2222-222222222222
   events                               List article events as a table.
   
                                        Article events are the history of what happened to articles: created,
@@ -543,6 +580,99 @@ Options:
   -?, -h, --help             Show help and usage information
   --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo article assemble`
+
+```text
+Description:
+  Assemble units of a kit or pack from its components.
+  
+  The components are taken from --from and the kit is placed in --to, both
+  containers. An event-tracked kit records a consumed stock event per
+  component and a produced event for the kit, and is refused when --from holds
+  too little of a component. An entity-tracked kit creates one kit item per
+  unit and consumes the component items into it: pass --component-item once
+  per item (exactly the number each component needs, all directly in --from),
+  or leave it out to take the active items that expire soonest. A consumed
+  item lives inside its kit item, counts as no stock and cannot change until
+  the kit is disassembled.
+  
+  --produced-at and --partition apply to the new kit items of an entity-tracked
+  kit. With --enforce-max-mass and --enforce-max-volume the request is refused
+  when --to would exceed its maximum mass or volume. Requires the "assemble
+  article" permission. Prints the assembly's GUID.
+  
+  Example:
+    fargo article assemble 11111111-1111-1111-1111-111111111111 --quantity 2 --from 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333
+
+Usage:
+  fargo article assemble <guid> [options]
+
+Arguments:
+  <guid>  The kit or pack article GUID.
+
+Options:
+  --quantity <quantity> (REQUIRED)     Units to build. A whole number for an entity-tracked kit.
+  --from <from> (REQUIRED)             GUID of the container the components are taken from.
+  --to <to> (REQUIRED)                 GUID of the container the kit is placed in.
+  --component-item <component-item>    Entity-tracked kits only: a component item to consume. Repeat the option for each item. Omit it to take the items that expire soonest.
+  --produced-at <produced-at>          Entity-tracked kits only: when the kit items were produced (ISO 8601 UTC). Their expiry is this instant plus the shelf life of the kit article.
+  --partition <partition>              Entity-tracked kits only: a partition GUID for the kit items. Repeat the option for each partition.
+  --enforce-max-mass                   Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-volume                 Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
+  --idempotency-key <idempotency-key>  A GUID that makes the request safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.
+  --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help                       Show help and usage information
+  --api-server <api-server>            The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose                        Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo article disassemble`
+
+```text
+Description:
+  Take whole units of a kit or pack apart into its components.
+  
+  The kit is taken from --from and its components are restored in --to, both
+  containers. An event-tracked kit records a consumed event for the kit and a
+  produced event per component, and is refused when --from holds too few kits.
+  For an entity-tracked kit, pass --kit-item once per kit item (exactly
+  --quantity of them, all directly in --from), or leave it out to take the
+  active kit items that expire soonest. A kit item assembled in Fargo gets its
+  consumed component items back, active again; any other kit item gets new
+  component items. The kit item is then deleted. Refused when a component
+  article is inactive.
+  
+  With --enforce-max-mass and --enforce-max-volume the request is refused when
+  --to would exceed its maximum mass or volume. Requires the "assemble article"
+  permission. Prints the assembly's GUID.
+  
+  Example:
+    fargo article disassemble 11111111-1111-1111-1111-111111111111 --quantity 1 --from 33333333-3333-3333-3333-333333333333 --to 22222222-2222-2222-2222-222222222222
+
+Usage:
+  fargo article disassemble <guid> [options]
+
+Arguments:
+  <guid>  The kit or pack article GUID.
+
+Options:
+  --quantity <quantity> (REQUIRED)     Units to take apart. A whole number for an entity-tracked kit.
+  --from <from> (REQUIRED)             GUID of the container the kit is taken from.
+  --to <to> (REQUIRED)                 GUID of the container the components are restored in.
+  --kit-item <kit-item>                Entity-tracked kits only: a kit item to take apart. Repeat the option for each item. Omit it to take the items that expire soonest.
+  --enforce-max-mass                   Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-volume                 Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
+  --idempotency-key <idempotency-key>  A GUID that makes the request safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.
+  --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help                       Show help and usage information
+  --api-server <api-server>            The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose                        Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 

@@ -357,6 +357,34 @@ quantities are item events of the `Lost` and `Found` types, recorded with the sa
 the container like a removal does, and found stock enters one like an addition,
 so the inventory and the container figures follow. They need the same permission.
 
+### Assembling and disassembling kits and packs
+
+A kit or pack is defined by its components, but nothing turns stock of the
+components into stock of the kit until it is **assembled**:
+`POST /v1/articles/{guid}/assemble` (CLI: `fargo article assemble`, MCP:
+`fargo_articles_assemble`). It takes the components from a source container and
+places the kit in a destination container. A pack is a kit with one component, so
+the same two operations pack and unpack. Both need the **assemble article**
+permission and access to the article, its components and both containers.
+`POST /v1/articles/{guid}/disassemble` takes whole kits apart again.
+
+- **Event-tracked kits** record a `Consumed` stock event for each component and a
+  `Produced` event for the kit; disassembly does the reverse. Assembly is rejected
+  when the source container holds too little of a component, counted under a lock
+  per article and container so two assemblies cannot use the same stock.
+- **Entity-tracked kits** create one kit item per unit and consume the component
+  items into it. Give the component items, or leave them out to take the active
+  items that expire soonest. A consumed item has the status `Consumed`: it lives
+  inside the kit item, counts as no stock and cannot be moved, edited or deleted.
+  Disassembly gives a kit item that was assembled in Fargo its component items
+  back, active again in the destination; for any other kit item (received as a
+  finished kit, for example) it creates new component items. The kit item is then
+  deleted. Deleting a kit item deletes its consumed components with it.
+- Each operation is recorded as an **assembly** (`GET /v1/assemblies`), and the
+  stock events it wrote carry its identifier as their operation.
+- `enforceMaxMass` and `enforceMaxVolume` check the destination container, and an
+  `Idempotency-Key` makes a retry safe. Disassembly is rejected when a component
+  article is inactive.
 ## Movement and history
 
 Whenever an item changes containers, the move is recorded. Fargo keeps a
