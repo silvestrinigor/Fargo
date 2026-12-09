@@ -10,7 +10,8 @@ public class ArticleKitComponentConfiguration : IEntityTypeConfiguration<Article
     {
         builder.ToTable("article_kit_components");
 
-        builder.HasKey(c => c.KitArticleGuid);
+        // A kit has one row per component. Keying by the kit alone limited a kit to a single component.
+        builder.HasKey(c => new { c.KitArticleGuid, c.FromArticleGuid });
 
         builder
         .HasOne(c => c.KitArticle)

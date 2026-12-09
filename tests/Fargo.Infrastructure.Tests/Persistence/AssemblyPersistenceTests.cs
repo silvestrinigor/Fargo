@@ -252,6 +252,23 @@ public class AssemblyPersistenceTests(PostgresFixture postgres) : IClassFixture<
     }
 
     [Fact]
+    public async Task AKitWithSeveralComponents_ShouldBeSavedAndReloadedWithAllOfThem()
+    {
+        var screw = NewArticle();
+        var plate = NewArticle();
+        var kit = Article.NewArticleKit(new Name($"Kit {Guid.NewGuid()}"), [(screw, 2.Amount()), (plate, 1.Amount())]);
+
+        await SaveAsync(kit);
+
+        await using var read = postgres.CreateContext();
+
+        var loaded = await new ArticleRepository(read).GetByGuidAsync(kit.Guid);
+
+        Assert.Equal(
+            new[] { screw.Guid, plate.Guid }.Order(),
+            loaded!.KitComponents.Select(c => c.FromArticleGuid).Order());
+    }
+    [Fact]
     public async Task AcquireArticleStockInContainerLockAsync_ShouldRunInsideATransaction()
     {
         await using var context = postgres.CreateContext();

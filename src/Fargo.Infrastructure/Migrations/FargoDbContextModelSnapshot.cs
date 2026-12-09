@@ -559,7 +559,7 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("quantity");
 
-                    b.HasKey("KitArticleGuid")
+                    b.HasKey("KitArticleGuid", "FromArticleGuid")
                         .HasName("pk_article_kit_components");
 
                     b.HasIndex("FromArticleGuid")
