@@ -1,10 +1,31 @@
 # GAP-09a: kit and pack assembly and disassembly
 
-Status: phase 0 committed; phase 1 split into 1a (item-level lost model, done and
-committed), 1b (lost-container propagation in queries and clients, done and
-committed) and 1c (expiry-event lost flags and SQL helper filters, done). The
-event-tracked found-balance check and retention's lost opening balance are
-descoped (see decision 14). Phase 1 is complete. Phases 2-7 not started.
+Status: phase 0 committed; phase 1 complete (1a, 1b, 1c committed). Phase 2
+(assembly in Core) and phase 3 (assembly in persistence) are implemented and
+building, committed as a WIP checkpoint; the whole test suite is green except
+`AuditLogTypeResolverTests`, which stays red until the phase 4 assemble and
+disassemble commands exist and are mapped in `AuditLogTypeResolver`. Phase 4
+(assembly in the application) is the next unit; phases 5-7 not started.
+
+**Resume at phase 4.** Done so far for assembly: the enums
+(`ItemStatus.Consumed`, `ArticleItemEventType.Consumed/Produced`,
+`ItemEventType.Consumed/Restored`, `ActionType.AssembleArticle`,
+`AuditLogType.ArticleAssemble/ArticleDisassemble`); `Item.Consume(kitItem)` /
+`Restore(container)` and a guard blocking other changes to a consumed item; the
+`Assembly` entity and `AssemblyDirection`; the `ArticleItemEvent`
+`Consumed`/`Produced` (quantity and item) factories carrying `OperationGuid`, and
+the `ItemEvent` `Consumed`/`Restored` factories; Core tests
+(`AssemblyTests`, `ItemConsumeTests`). Persistence: the `AssemblyFeature`
+migration (assemblies table, `article_item_events.operation_guid`, auto-seeded
+lookup rows, `items(article_guid, status)` index), the `AssemblyConfiguration`
+and the `Assemblies` DbSet, the metrics trigger tightened to mark only
+container-type parents (so a consume marks the source container, not the kit),
+and `TakeExpiredAsync` skipping consumed items. The 1a history trigger already
+opens one period for a consume (parent and status change in one update). The
+event-tracked net-stock check can reuse `GetEventInventoryInfoByGuidAsync`; the
+per-article/container advisory lock still needs adding with the command that uses
+it. Not done: everything in the phase 4 list below, including the resolver
+entries for the two commands.
 
 GAP-09 in `FEATURE-GAPS.md` covers two features. This plan covers only the first:
 

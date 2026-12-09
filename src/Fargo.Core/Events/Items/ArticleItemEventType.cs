@@ -37,4 +37,16 @@ public enum ArticleItemEventType : short
     /// Lost stock that was found, entering its destination container, or no container for a loose item.
     /// </summary>
     Found = 6,
+
+    /// <summary>
+    /// A quantity, or an entity-tracked item, consumed as a component when a kit was assembled. Like a removal it
+    /// leaves active stock; it can come back with <see cref="Produced"/> when the kit is disassembled.
+    /// </summary>
+    Consumed = 8,
+
+    /// <summary>
+    /// A quantity, or an entity-tracked item, produced by assembling a kit, or restored by disassembling one. Like an
+    /// addition it enters active stock.
+    /// </summary>
+    Produced = 9,
 }

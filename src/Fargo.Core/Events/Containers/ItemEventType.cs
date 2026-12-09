@@ -41,4 +41,14 @@ public enum ItemEventType : short
     /// The item reached the end of its shelf life. It stays where it is, so the event has no containers.
     /// </summary>
     Expired = 7,
+
+    /// <summary>
+    /// The item was consumed as a kit component, leaving its origin container for the kit item.
+    /// </summary>
+    Consumed = 8,
+
+    /// <summary>
+    /// The consumed item was restored when its kit was disassembled, entering its destination container.
+    /// </summary>
+    Restored = 9,
 }

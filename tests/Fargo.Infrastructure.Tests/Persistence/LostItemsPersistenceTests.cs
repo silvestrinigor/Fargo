@@ -325,7 +325,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
             .SqlQuery<string>($"SELECT name AS \"Value\" FROM item_status_types ORDER BY id")
             .ToListAsync();
 
-        Assert.Equal(["Active", "Lost"], names);
+        Assert.Equal(["Active", "Lost", "Consumed"], names);
 
         var item = Thing(1);
         await SaveAsync(item);

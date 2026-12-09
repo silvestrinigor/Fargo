@@ -209,4 +209,30 @@ public class ItemEvent : Event
             ExpiredWhileLost = whileLost,
             ExpiredInsideLostContainer = insideLostContainer,
         };
+
+    /// <summary>
+    /// Records that <paramref name="item"/> was consumed as a kit component, leaving <paramref name="fromContainerGuid"/>
+    /// for the kit item.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is consumed into the kit.
+    /// </remarks>
+    public static ItemEvent NewConsumedEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Consumed, occurredAt, actorGuid)
+        {
+            FromItemContainerGuid = fromContainerGuid,
+        };
+
+    /// <summary>
+    /// Records that the consumed <paramref name="item"/> was restored into its parent container when its kit was
+    /// disassembled.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is restored and placed.
+    /// </remarks>
+    public static ItemEvent NewRestoredEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Restored, occurredAt, actorGuid)
+        {
+            ToItemContainerGuid = item.ParentItemContainerGuid,
+        };
 }

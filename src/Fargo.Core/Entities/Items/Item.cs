@@ -135,6 +135,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     {
         ArgumentNullException.ThrowIfNull(parentItemContainer);
 
+        ThrowIfConsumed("moved");
+
         if (parentItemContainer.Guid == Guid)
         {
             throw new FargoCoreException($"Item '{Guid}' cannot be its own parent container.", FargoErrorType.InvalidOperation);
@@ -166,6 +168,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </exception>
     public void RemoveFromContainers()
     {
+        ThrowIfConsumed("removed from its container");
+
         if (IsFixed)
         {
             throw new FargoCoreException(
@@ -188,6 +192,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </remarks>
     public void MarkLost()
     {
+        ThrowIfConsumed("marked lost");
+
         Status = ItemStatus.Lost;
     }
 
@@ -207,11 +213,87 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         Status = ItemStatus.Active;
     }
 
+    /// <summary>
+    /// Consumes the item as a component of <paramref name="kitItem"/> while a kit is assembled: it enters the kit item
+    /// and its status becomes <see cref="ItemStatus.Consumed"/>. It then counts as no stock and cannot change again
+    /// until it is restored by disassembly.
+    /// </summary>
+    /// <remarks>
+    /// Placing an item inside a kit item, which is not a container, is allowed only here. The instant and the container
+    /// the component left are recorded in the <see cref="ItemEventType.Consumed"/> and the stock
+    /// <see cref="ArticleItemEventType.Consumed"/> events, so the item keeps no extra field.
+    /// </remarks>
+    /// <exception cref="FargoCoreException">The item is not active, is the kit item itself, or is fixed.</exception>
+    public void Consume(Item kitItem)
+    {
+        ArgumentNullException.ThrowIfNull(kitItem);
+
+        if (kitItem.Guid == Guid)
+        {
+            throw new FargoCoreException(
+                $"Item '{Guid}' cannot be consumed into itself.", FargoErrorType.InvalidOperation);
+        }
+
+        if (Status != ItemStatus.Active)
+        {
+            throw new FargoCoreException(
+                $"Only an active item can be consumed; item '{Guid}' is {Status}.", FargoErrorType.InvalidOperation);
+        }
+
+        if (IsFixed)
+        {
+            throw new FargoCoreException(
+                $"The fixed item {Guid} cannot be consumed.", FargoErrorType.InvalidOperation);
+        }
+
+        ParentItemContainer = kitItem;
+        ParentItemContainerGuid = kitItem.Guid;
+        Status = ItemStatus.Consumed;
+    }
+
+    /// <summary>
+    /// Restores a consumed component into <paramref name="container"/> while its kit is disassembled: its status
+    /// becomes <see cref="ItemStatus.Active"/> again and it enters the container.
+    /// </summary>
+    /// <exception cref="FargoCoreException">The item is not consumed, or the destination is not a container item.</exception>
+    public void Restore(Item container)
+    {
+        ArgumentNullException.ThrowIfNull(container);
+
+        if (Status != ItemStatus.Consumed)
+        {
+            throw new FargoCoreException(
+                $"Only a consumed item can be restored; item '{Guid}' is {Status}.", FargoErrorType.InvalidOperation);
+        }
+
+        if (container.Article.ArticleType != ArticleType.Container)
+        {
+            throw new FargoCoreException(
+                $"Item '{container.Guid}' is not a container item.", FargoErrorType.InvalidOperation);
+        }
+
+        Status = ItemStatus.Active;
+        ParentItemContainer = container;
+        ParentItemContainerGuid = container.Guid;
+    }
+
+    private void ThrowIfConsumed(string action)
+    {
+        if (Status == ItemStatus.Consumed)
+        {
+            throw new FargoCoreException(
+                $"The consumed item {Guid} cannot be {action} until it is restored by disassembly.",
+                FargoErrorType.InvalidOperation);
+        }
+    }
+
     /// <remarks>
     /// Idempotent; the parent container is unchanged.
     /// </remarks>
     public void Fix()
     {
+        ThrowIfConsumed("fixed");
+
         IsFixed = true;
     }
 
@@ -220,6 +302,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </remarks>
     public void Unfix()
     {
+        ThrowIfConsumed("unfixed");
+
         IsFixed = false;
     }
 
@@ -229,6 +313,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     public void AddPartition(Partition partition)
     {
         ArgumentNullException.ThrowIfNull(partition);
+
+        ThrowIfConsumed("re-partitioned");
 
         if (partitions.Any(p => p.PartitionGuid == partition.Guid))
         {
@@ -246,6 +332,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </exception>
     public void RemovePartition(Guid partitionGuid)
     {
+        ThrowIfConsumed("re-partitioned");
+
         if (partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
             throw new FargoCoreException(

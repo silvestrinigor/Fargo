@@ -12,6 +12,9 @@ public class ItemConfiguration : IEntityTypeConfiguration<Item>
 
         builder.HasIndex(x => x.ArticleGuid);
 
+        // The assembly component pick and the article inventory filter items of an article by status.
+        builder.HasIndex(x => new { x.ArticleGuid, x.Status });
+
         builder.HasIndex(x => x.ParentItemContainerGuid);
 
         builder.HasIndex(x => x.Status);

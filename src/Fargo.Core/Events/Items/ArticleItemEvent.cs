@@ -66,6 +66,12 @@ public class ArticleItemEvent : Event
     /// </summary>
     public DateTimeOffset? ProducedAt { get; private init; }
 
+    /// <summary>
+    /// The <see cref="Assemblies.Assembly"/> this event belongs to, when it was recorded by an assembly or a
+    /// disassembly. <see langword="null"/> for every other event. It groups the events of one operation.
+    /// </summary>
+    public Guid? OperationGuid { get; private init; }
+
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     // Required by EF Core.
     private ArticleItemEvent() { }
@@ -456,6 +462,109 @@ public class ArticleItemEvent : Event
             toContainerGuid: net > 0 ? containerGuid : null,
             compactedThrough,
             FargoCoreWellKnowGuids.SystemActorGuid);
+    }
+
+    /// <summary>
+    /// Records that <paramref name="quantity"/> of event-tracked stock was consumed as a kit component when a kit was
+    /// assembled. Like a removal it leaves the container; it can come back when the kit is disassembled.
+    /// </summary>
+    /// <exception cref="FargoCoreException">
+    /// The article is not event-tracked, the quantity is not strictly positive, or the container is not a container-type
+    /// article.
+    /// </exception>
+    public static ArticleItemEvent NewConsumedEvent(
+        Article article,
+        Item container,
+        Scalar quantity,
+        Guid operationGuid,
+        DateTimeOffset occurredAt,
+        Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(container);
+
+        return new ArticleItemEvent(article, ArticleItemEventType.Consumed, quantity, fromContainer: container, toContainer: null, occurredAt, actorGuid)
+        {
+            OperationGuid = operationGuid,
+        };
+    }
+
+    /// <summary>
+    /// Records that <paramref name="quantity"/> of event-tracked stock was produced in a container by assembling a kit,
+    /// or restored by disassembling one. Like an addition it enters the container.
+    /// </summary>
+    /// <exception cref="FargoCoreException">
+    /// The article is not event-tracked or is inactive, the quantity is not strictly positive, or the container is not a
+    /// container-type article.
+    /// </exception>
+    public static ArticleItemEvent NewProducedEvent(
+        Article article,
+        Item container,
+        Scalar quantity,
+        Guid operationGuid,
+        DateTimeOffset occurredAt,
+        Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(article);
+        ArgumentNullException.ThrowIfNull(container);
+
+        article.ThrowIfInactive("to produce stock");
+
+        return new ArticleItemEvent(article, ArticleItemEventType.Produced, quantity, fromContainer: null, toContainer: container, occurredAt, actorGuid)
+        {
+            OperationGuid = operationGuid,
+        };
+    }
+
+    /// <summary>
+    /// Records that <paramref name="item"/> was consumed as a kit component, leaving <paramref name="fromContainerGuid"/>
+    /// for the kit item.
+    /// </summary>
+    public static ArticleItemEvent NewItemConsumedEvent(
+        Item item,
+        Guid? fromContainerGuid,
+        Guid operationGuid,
+        DateTimeOffset occurredAt,
+        Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return new ArticleItemEvent(
+            item.Guid,
+            item.ArticleGuid,
+            ArticleItemEventType.Consumed,
+            Scalar.FromAmount(1),
+            fromContainerGuid,
+            toContainerGuid: null,
+            occurredAt,
+            actorGuid)
+        {
+            OperationGuid = operationGuid,
+        };
+    }
+
+    /// <summary>
+    /// Records that <paramref name="item"/> was produced by an assembly, or restored by a disassembly, entering its
+    /// current parent container.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is created and placed (a produced kit), or restored into its destination (a component).
+    /// </remarks>
+    public static ArticleItemEvent NewItemProducedEvent(Item item, Guid operationGuid, DateTimeOffset occurredAt, Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return new ArticleItemEvent(
+            item.Guid,
+            item.ArticleGuid,
+            ArticleItemEventType.Produced,
+            Scalar.FromAmount(1),
+            fromContainerGuid: null,
+            toContainerGuid: item.ParentItemContainerGuid,
+            occurredAt,
+            actorGuid)
+        {
+            OperationGuid = operationGuid,
+        };
     }
 
     private static void ThrowIfNotContainer(Item? container)

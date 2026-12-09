@@ -243,12 +243,14 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
     {
         // The rows are locked by the select, and loaded as tracked entities by the second statement. SKIP LOCKED: an item
         // another instance is reporting is left to it.
-        // A lost item keeps its container and can still expire, so it is included; only its status differs.
+        // A lost item keeps its container and can still expire, so it is included; only its status differs. A consumed
+        // item is not stock and does not expire, so it is excluded.
         FormattableString query = $"""
         SELECT item.guid
         FROM items AS item
         WHERE item.expires_at <= {now}
           AND item.expired_notified_at IS NULL
+          AND item.status <> {(short)ItemStatus.Consumed}
         ORDER BY item.expires_at, item.guid
         LIMIT {batchSize}
         FOR UPDATE SKIP LOCKED;

@@ -21,6 +21,8 @@ public enum AuditLogType
     ArticleSetActive = 103,
     ArticleSetPartitions = 104,
     ArticleDelete = 105,
+    ArticleAssemble = 106,
+    ArticleDisassemble = 107,
 
     // Items
     ItemCreate = 201,
