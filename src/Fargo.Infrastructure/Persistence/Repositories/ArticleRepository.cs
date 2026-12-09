@@ -168,20 +168,53 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         IReadOnlyCollection<Guid>? insideItemContainerGuids = null,
         CancellationToken cancellationToken = default)
     {
-        // Lost items keep their container but are not active stock, so they are excluded from the count.
-        var query = context.Items.Where(i => i.ArticleGuid == articleGuid && i.Status == ItemStatus.Active);
-
+        // Scoped to given containers: the containers are the query scope, so their direct contents count even when a
+        // container is itself lost or sits inside a lost one. Lost items (own status) never count.
         if (insideItemContainerGuids is { Count: > 0 })
         {
-            query = query.Where(
-                i => i.ParentItemContainerGuid != null &&
-                insideItemContainerGuids.Contains(i.ParentItemContainerGuid.Value)
-            );
+            var scoped = insideItemContainerGuids.ToArray();
+
+            var count = await context.Items
+                .Where(i => i.ArticleGuid == articleGuid
+                    && i.Status == ItemStatus.Active
+                    && i.ParentItemContainerGuid != null
+                    && scoped.Contains(i.ParentItemContainerGuid.Value))
+                .CountAsync(cancellationToken);
+
+            return new ArticleInventoryDto(count);
         }
 
-        var itemCount = await query.CountAsync(cancellationToken);
+        // Whole system: exclude items of the article that sit anywhere inside a lost container, as well as lost items.
+        // lost_subtree walks down from every lost container through all of its descendants, so a nested active
+        // container inside a lost one is excluded with everything under it.
+        FormattableString query = $"""
+        WITH RECURSIVE lost_subtree AS
+        (
+            SELECT child.guid
+            FROM items AS child
+            INNER JOIN items AS lost
+                ON lost.guid = child.parent_item_container_guid
+            WHERE lost.status = {(short)ItemStatus.Lost}
 
-        return new ArticleInventoryDto(itemCount);
+            UNION ALL
+
+            SELECT descendant.guid
+            FROM items AS descendant
+            INNER JOIN lost_subtree AS ancestor
+                ON descendant.parent_item_container_guid = ancestor.guid
+        )
+        SELECT COUNT(*)::int AS value
+        FROM items AS item
+        WHERE item.article_guid = {articleGuid}
+          AND item.status = {(short)ItemStatus.Active}
+          AND item.guid NOT IN (SELECT guid FROM lost_subtree)
+        """;
+
+        var counts = await context.Database
+            .SqlQuery<int>(query)
+            .ToListAsync(cancellationToken);
+
+        return new ArticleInventoryDto(counts.FirstOrDefault());
     }
 
     public async Task<ArticleInventoryDto> GetInventoryInfoByGuidWithDescendantsAsync(
@@ -220,6 +253,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             INNER JOIN articles AS child_article
                 ON child_article.guid = child.article_guid
             WHERE child_article.article_type = {(int)ArticleType.Container}
+              AND child.status = {(short)ItemStatus.Active}
         )
         SELECT COUNT(*)::int AS value
         FROM items AS item
@@ -257,6 +291,26 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         if (insideItemContainerGuids is not { Count: > 0 })
         {
             FormattableString allQuery = $"""
+            -- lost_subtree is every item that sat anywhere inside a container whose own status at the instant was
+            -- Lost, walked down through all descendants using the containment as it was at the instant.
+            WITH RECURSIVE lost_subtree AS
+            (
+                SELECT child.item_guid AS guid
+                FROM item_parent_container_history AS child
+                INNER JOIN item_parent_container_history AS lost
+                    ON lost.item_guid = child.parent_item_container_guid
+                   AND lost.valid_period @> {at}::timestamptz
+                WHERE child.valid_period @> {at}::timestamptz
+                  AND lost.status = {(short)ItemStatus.Lost}
+
+                UNION ALL
+
+                SELECT descendant.item_guid AS guid
+                FROM item_parent_container_history AS descendant
+                INNER JOIN lost_subtree AS ancestor
+                    ON descendant.parent_item_container_guid = ancestor.guid
+                WHERE descendant.valid_period @> {at}::timestamptz
+            )
             -- COUNT(*) is safe (not COUNT(DISTINCT item_guid)): the non-overlap
             -- exclusion constraint guarantees at most one history row per item
             -- satisfies valid_period @> at, so each item is counted exactly once.
@@ -267,6 +321,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             WHERE item.article_guid = {articleGuid}
               AND history.valid_period @> {at}::timestamptz
               AND history.status = {(short)ItemStatus.Active}
+              AND history.item_guid NOT IN (SELECT guid FROM lost_subtree)
             """;
 
             // ToListAsync executes the SQL as-is; SingleAsync would compose it as
@@ -303,6 +358,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
                 ON child_article.guid = child_item.article_guid
             WHERE {includeDescendents}
               AND child_article.article_type = {(int)ArticleType.Container}
+              AND child.status = {(short)ItemStatus.Active}
         )
         -- COUNT(*) is safe here too: the non-overlap constraint means at most one
         -- history row per item matches valid_period @> at, and container_set
@@ -376,11 +432,26 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             // stock inside a container that was deleted is out of the system, so only
             // containers that still exist count.
             FormattableString allQuery = $"""
+            -- excluded_containers is every lost container and everything nested under it, so event stock sitting
+            -- inside a lost subtree counts as lost and drops out of the active net.
+            WITH RECURSIVE excluded_containers AS
+            (
+                SELECT guid FROM items WHERE status = {(short)ItemStatus.Lost}
+
+                UNION ALL
+
+                SELECT descendant.guid
+                FROM items AS descendant
+                INNER JOIN excluded_containers AS ancestor
+                    ON descendant.parent_item_container_guid = ancestor.guid
+            )
             SELECT COALESCE(SUM(
                 CASE WHEN EXISTS (SELECT 1 FROM items AS destination WHERE destination.guid = moviment.to_item_container_guid)
+                      AND moviment.to_item_container_guid NOT IN (SELECT guid FROM excluded_containers)
                      THEN moviment.quantity ELSE 0 END
                 -
                 CASE WHEN EXISTS (SELECT 1 FROM items AS origin WHERE origin.guid = moviment.from_item_container_guid)
+                      AND moviment.from_item_container_guid NOT IN (SELECT guid FROM excluded_containers)
                      THEN moviment.quantity ELSE 0 END
             ), 0) AS value
             FROM article_item_events AS moviment
@@ -417,6 +488,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
                 ON child_article.guid = child.article_guid
             WHERE {includeDescendents}
               AND child_article.article_type = {(int)ArticleType.Container}
+              AND child.status = {(short)ItemStatus.Active}
         )
         SELECT COALESCE(SUM(
             CASE

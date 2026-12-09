@@ -77,7 +77,8 @@ public static class ToolResults
         dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray(),
         dto.Status,
         dto.ProducedAt,
-        dto.ExpiresAt);
+        dto.ExpiresAt,
+        dto.InsideLostContainer == true ? true : null);
 
     public static UserSummary ToSummary(this UserDto dto) => new(
         dto.Guid,
@@ -263,6 +264,7 @@ public sealed record PartitionSummary(
 /// <param name="Status">1 active, 2 lost. A lost item keeps its container but does not count as stock.</param>
 /// <param name="ProducedAt">When the unit was produced, if it was given when the item was created.</param>
 /// <param name="ExpiresAt">Null when the item does not expire: it has no production date or its article has no shelf life.</param>
+/// <param name="InsideLostContainer">True when the item sits inside a lost container, so it does not count as stock even if its own status is active.</param>
 public sealed record ItemSummary(
     Guid? Guid,
     Guid? ArticleGuid,
@@ -271,7 +273,8 @@ public sealed record ItemSummary(
     Guid[]? Partitions,
     int? Status,
     DateTimeOffset? ProducedAt,
-    DateTimeOffset? ExpiresAt);
+    DateTimeOffset? ExpiresAt,
+    bool? InsideLostContainer = null);
 
 public sealed record UserSummary(
     Guid? Guid,

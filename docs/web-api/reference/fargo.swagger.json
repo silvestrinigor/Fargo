@@ -8601,6 +8601,11 @@
           "description": "ProducedAt plus the shelf life of the article. `null` when the item does not expire:\r\n        it has no production date or its article has no shelf life.",
           "format": "date-time",
           "x-nullable": true
+        },
+        "insideLostContainer": {
+          "type": "boolean",
+          "description": "`true` when the item sits, directly or nested, inside a container that is lost, so it does not\r\n        count as stock even if its own status is active. Worked out from the current container tree, not stored.",
+          "default": false
         }
       }
     },

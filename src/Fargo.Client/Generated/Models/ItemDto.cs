@@ -20,6 +20,8 @@ namespace Fargo.Client.Models
         public DateTimeOffset? ExpiresAt { get; set; }
         /// <summary>The guid property</summary>
         public Guid? Guid { get; set; }
+        /// <summary>`true` when the item sits, directly or nested, inside a container that is lost, so it does not        count as stock even if its own status is active. Worked out from the current container tree, not stored.</summary>
+        public bool? InsideLostContainer { get; set; }
         /// <summary>The isFixed property</summary>
         public bool? IsFixed { get; set; }
         /// <summary>The parentContainerGuid property</summary>
@@ -42,6 +44,7 @@ namespace Fargo.Client.Models
         public ItemDto()
         {
             AdditionalData = new Dictionary<string, object>();
+            InsideLostContainer = false;
             Status = 1;
         }
         /// <summary>
@@ -65,6 +68,7 @@ namespace Fargo.Client.Models
                 { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
                 { "expiresAt", n => { ExpiresAt = n.GetDateTimeOffsetValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
+                { "insideLostContainer", n => { InsideLostContainer = n.GetBoolValue(); } },
                 { "isFixed", n => { IsFixed = n.GetBoolValue(); } },
                 { "parentContainerGuid", n => { ParentContainerGuid = n.GetGuidValue(); } },
                 { "partitions", n => { Partitions = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
@@ -82,6 +86,7 @@ namespace Fargo.Client.Models
             writer.WriteGuidValue("articleGuid", ArticleGuid);
             writer.WriteDateTimeOffsetValue("expiresAt", ExpiresAt);
             writer.WriteGuidValue("guid", Guid);
+            writer.WriteBoolValue("insideLostContainer", InsideLostContainer);
             writer.WriteBoolValue("isFixed", IsFixed);
             writer.WriteGuidValue("parentContainerGuid", ParentContainerGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitions", Partitions);

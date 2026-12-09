@@ -124,10 +124,12 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// <remarks>
     /// Checks only what the item and the parent show: the parent is not the item itself, is a
     /// container article, and the item is not fixed. Checks that traverse the hierarchy, such as
-    /// indirect circular references, are done by <see cref="ItemService"/>.
+    /// indirect circular references, are done by <see cref="ItemService"/>. Placing an item into a lost
+    /// container is allowed: the item then counts as lost like everything else inside it, until the
+    /// container is found or the item is taken out.
     /// </remarks>
     /// <exception cref="FargoCoreException">
-    /// The parent is the item itself or not a container, the parent is lost, or the item is fixed.
+    /// The parent is the item itself or not a container, or the item is fixed.
     /// </exception>
     public void PlaceInsideContainer(Item parentItemContainer)
     {
@@ -142,13 +144,6 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         {
             throw new FargoCoreException(
                 $"Item '{parentItemContainer.Guid}' is not a container item.", FargoErrorType.InvalidOperation);
-        }
-
-        if (parentItemContainer.Status == ItemStatus.Lost)
-        {
-            throw new FargoCoreException(
-                $"Container '{parentItemContainer.Guid}' is lost, so nothing can be placed inside it.",
-                FargoErrorType.InvalidOperation);
         }
 
         if (IsFixed)

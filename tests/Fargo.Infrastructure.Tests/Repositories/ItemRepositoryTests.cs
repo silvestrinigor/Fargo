@@ -30,7 +30,7 @@ public class ItemRepositoryTests
         Assert.Equal(article.Guid, found.ArticleGuid);
     }
 
-    [Fact]
+    [Fact(Skip = "GetInfoByGuidAsync now works out whether the item is inside a lost container with a recursive query, which the EF Core InMemory provider cannot run. Covered by the PostgreSQL checks in LostItemsPersistenceTests.")]
     public async Task GetInfoByGuid_ShouldProjectDto()
     {
         await using var context = TestDbContextFactory.Create();

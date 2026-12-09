@@ -332,6 +332,19 @@ inventory.
 keeps its current container; finding takes no destination. Marking an item lost
 or found twice does nothing and records nothing.
 
+When the lost item is a **container**, everything inside it, nested containers
+included, counts as lost while the container is lost, even though each item keeps
+its own active status. Placing an item or event-tracked stock into a lost
+container is allowed, directly or into a container nested in one; it then counts
+as lost like the rest of its contents, until the container is found or the item
+is taken out. A container's lost status only matters *below* the container a
+query starts from: querying a lost container, or a container nested in one,
+counts its contents as active, because it is the scope; counting a container
+above a lost one stops at the lost container, so its subtree drops out. An item
+that sits inside a lost container is hidden from the default item list and
+carries `insideLostContainer` in its item response, so stock put there by mistake
+can be spotted (`GET /v1/items?status=1` lists active items without the hiding).
+
 Each change records an item event and an article item event, published as
 `item.lost` and `item.found`, and as `article-item.lost` and
 `article-item.found`. The lost items are listed with `GET /v1/items?status=2`;

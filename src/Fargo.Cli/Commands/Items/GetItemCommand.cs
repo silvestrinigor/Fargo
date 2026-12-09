@@ -37,13 +37,20 @@ public sealed class GetItemCommand : Command
                 ? string.Join(", ", item.Partitions.Where(p => p.HasValue).Select(p => p!.Value))
                 : null;
 
-            new DetailWriter()
+            var writer = new DetailWriter()
                 .Title("Item")
                 .Field("GUID", item.Guid)
                 .Field("Article", item.ArticleGuid)
                 .Field("Container", item.ParentContainerGuid)
                 .Field("Fixed", item.IsFixed)
-                .Field("Status", EnumFormatting.Format<ItemStatus>(item.Status))
+                .Field("Status", EnumFormatting.Format<ItemStatus>(item.Status));
+
+            if (item.InsideLostContainer == true)
+            {
+                writer.Field("Inside lost container", "yes");
+            }
+
+            writer
                 .Field("Produced at", item.ProducedAt?.ToString("u"))
                 .Field("Expires at", item.ExpiresAt?.ToString("u"))
                 .Field("Partitions", partitions)

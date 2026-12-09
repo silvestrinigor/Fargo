@@ -88,7 +88,7 @@ public class ArticleRepositoryTests
         Assert.Equal(2, page.Items.Count);
     }
 
-    [Fact]
+    [Fact(Skip = "GetInventoryInfoByGuidAsync without a container scope now excludes items inside lost containers with a recursive query, which the EF Core InMemory provider cannot run. Covered by the PostgreSQL checks in LostItemsPersistenceTests.")]
     public async Task GetInventoryInfoByGuid_ShouldCountItemsOfArticle()
     {
         await using var context = TestDbContextFactory.Create();

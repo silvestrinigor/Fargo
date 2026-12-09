@@ -1,8 +1,10 @@
 # GAP-09a: kit and pack assembly and disassembly
 
-Status: phase 0 committed; phase 1 split into 1a (item-level lost model) and 1b
-(lost-container propagation). Phase 1a implemented; phase 1b and phases 2-7 not
-started.
+Status: phase 0 committed; phase 1 split into 1a (item-level lost model, done and
+committed), 1b (lost-container propagation in queries and clients, done, not yet
+committed) and 1c (remaining internal correctness: found-balance check, retention
+lost opening balance, expiry flags, SQL helper filters — not started). Phases 2-7
+not started.
 
 GAP-09 in `FEATURE-GAPS.md` covers two features. This plan covers only the first:
 
@@ -247,19 +249,33 @@ scenarios, and checks the stock, mass and volume figures after each step, for bo
 
 This changes existing behavior, so it ships and is tested on its own.
 
-> **Split into 1a and 1b during implementation.** Phase 1a (done) is the
-> item-level lost model: a lost item keeps its container and position; counts,
-> mass and volume exclude it by its own status; it can still be moved, placed or
-> deleted; a fixed item can be marked lost; found keeps the position and takes no
-> destination; moving or deleting a lost item writes no stock event;
+> **Split into 1a, 1b and 1c during implementation.** Phase 1a (done, committed)
+> is the item-level lost model: a lost item keeps its container and position;
+> counts, mass and volume exclude it by its own status; it can still be moved,
+> placed or deleted; a fixed item can be marked lost; found keeps the position
+> and takes no destination; moving or deleting a lost item writes no stock event;
 > `LostFromContainerGuid` is dropped and `items/lost.sql` reads the lost-from
 > container from the latest `Lost` event; `ArticleInventoryDto.totalCount`
 > becomes `active`; `item_parent_container_history` gains a status-aware trigger;
-> lost items still get expiry notices. Phase 1b (not started) adds lost-container
-> propagation: items inside a lost container counted as lost in every query and
-> capacity check, the `ItemDto` "inside a lost container" flag, retention's lost
-> opening balance, and the event-tracked found-balance check. Items 7 and 8 below
-> and the lost-container parts of items 4, 9, 11 and 12 belong to 1b.
+> lost items still get expiry notices.
+>
+> Phase 1b (done, not yet committed) is lost-container propagation in the queries
+> and clients: the place-into-a-lost-container guards are removed from
+> `Item.PlaceInsideContainer` and the `ArticleItemEvent` Added/Moved/Found
+> factories; every stock query (`ArticleRepository`, `ItemRepository`, live,
+> past-date and event-net) excludes items inside a lost container's subtree while
+> the queried scope itself still counts; the `ItemDto.insideLostContainer` flag is
+> computed and exposed through REST, the Kiota client, the CLI `item get` output
+> and the MCP item result; item lists hide items inside a lost container by
+> default; the concepts doc and the stock-calculation workflow scenario cover it;
+> Postgres tests in `LostItemsPersistenceTests` cover it (item 4 and the
+> lost-container parts of item 11).
+>
+> Phase 1c (not started) is the remaining internal correctness work, which is not
+> a regression versus today: the event-tracked found-balance check under a lock
+> (item 7), retention's separate lost opening balance per container (item 8), the
+> expiry-event lost / inside-lost-container flags (item 9), and the lost-container
+> filters in the SQL helper scripts (item 12).
 
 1. **Core:** `Item.SetLost` keeps the container and only sets the status. Found sets the status back and keeps the
    current position. Remove the two lost-item move checks. Remove `Item.LostFromContainerGuid`; the `Lost` event keeps

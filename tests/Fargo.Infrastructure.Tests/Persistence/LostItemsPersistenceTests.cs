@@ -333,4 +333,189 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         await using var check = postgres.CreateContext();
         Assert.Equal(ItemStatus.Active, (await check.Items.AsNoTracking().SingleAsync(i => i.Guid == item.Guid)).Status);
     }
+
+    // Items of one shared article, so the whole-article total can be checked across several of them.
+    private static Article Widget()
+    {
+        var article = Article.NewArticle(new Name($"Widget {Guid.NewGuid()}"));
+        article.SetMetrics(Mass.FromKilograms(1), null, null, null);
+
+        return article;
+    }
+
+    private async Task<double> ArticleActiveAsync(Guid articleGuid)
+    {
+        await using var context = postgres.CreateContext();
+
+        return (await new ArticleRepository(context).GetInventoryInfoByGuidAsync(articleGuid)).Active;
+    }
+
+    private async Task<double> ArticleActiveInTreeAsync(Guid articleGuid, params Guid[] containers)
+    {
+        await using var context = postgres.CreateContext();
+
+        return (await new ArticleRepository(context).GetInventoryInfoByGuidWithDescendantsAsync(articleGuid, containers)).Active;
+    }
+
+    [Fact]
+    public async Task ItemsInsideALostContainer_DropOutOfTheArticleTotal_AndComeBackWhenFound()
+    {
+        var widget = Widget();
+        var box = Box();
+        await using (var context = postgres.CreateContext())
+        {
+            context.AddRange(widget, box);
+            var loose = Item.CreateItem(widget);
+            var inside1 = Item.CreateItem(widget);
+            var inside2 = Item.CreateItem(widget);
+            inside1.PlaceInsideContainer(box);
+            inside2.PlaceInsideContainer(box);
+            context.AddRange(loose, inside1, inside2);
+            await context.SaveChangesAsync();
+        }
+
+        Assert.Equal(3, await ArticleActiveAsync(widget.Guid));
+
+        await MarkLostAsync(box);
+
+        // The two items keep their active status but count as lost because their container is lost.
+        Assert.Equal(1, await ArticleActiveAsync(widget.Guid));
+
+        await MarkFoundAsync(box);
+
+        Assert.Equal(3, await ArticleActiveAsync(widget.Guid));
+    }
+
+    [Fact]
+    public async Task CountingAContainerTree_StopsAtALostSubContainer()
+    {
+        var widget = Widget();
+        var outer = Box();
+        var inner = Box();
+        await using (var context = postgres.CreateContext())
+        {
+            context.AddRange(widget, outer, inner);
+            inner.PlaceInsideContainer(outer);
+            var directlyInOuter = Item.CreateItem(widget);
+            var insideInner1 = Item.CreateItem(widget);
+            var insideInner2 = Item.CreateItem(widget);
+            directlyInOuter.PlaceInsideContainer(outer);
+            insideInner1.PlaceInsideContainer(inner);
+            insideInner2.PlaceInsideContainer(inner);
+            context.AddRange(directlyInOuter, insideInner1, insideInner2);
+            await context.SaveChangesAsync();
+        }
+
+        Assert.Equal(3, await ArticleActiveInTreeAsync(widget.Guid, outer.Guid));
+
+        await MarkLostAsync(inner);
+
+        // Only the item directly in the active outer box is left; the lost inner box and its contents drop out.
+        Assert.Equal(1, await ArticleActiveInTreeAsync(widget.Guid, outer.Guid));
+
+        // Querying the lost inner box directly counts its contents as active, because it is the scope.
+        Assert.Equal(2, await ArticleActiveInTreeAsync(widget.Guid, inner.Guid));
+    }
+
+    [Fact]
+    public async Task AnItemPlacedIntoALostContainer_CountsAsLost()
+    {
+        var widget = Widget();
+        var box = Box();
+        await SaveAsync(widget, box);
+        await MarkLostAsync(box);
+
+        // Placing into a lost container is allowed now; the item then counts as lost.
+        await using (var context = postgres.CreateContext())
+        {
+            var article = await context.Articles.SingleAsync(a => a.Guid == widget.Guid);
+            var parent = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == box.Guid);
+            var placed = Item.CreateItem(article);
+            placed.PlaceInsideContainer(parent);
+            context.Items.Add(placed);
+            await context.SaveChangesAsync();
+        }
+
+        Assert.Equal(0, await ArticleActiveAsync(widget.Guid));
+
+        await MarkFoundAsync(box);
+
+        Assert.Equal(1, await ArticleActiveAsync(widget.Guid));
+    }
+
+    [Fact]
+    public async Task EventStockInsideALostContainer_DropsOutOfTheArticleNet()
+    {
+        var sand = Article.NewArticle(new Name($"Sand {Guid.NewGuid()}"), ArticleTrackingMode.Event);
+        sand.SetMetrics(Mass.FromKilograms(1), null, null, null);
+        var box = Box();
+        await SaveAsync(sand, box);
+
+        await using (var context = postgres.CreateContext())
+        {
+            var loadedSand = await context.Articles.SingleAsync(a => a.Guid == sand.Guid);
+            var loadedBox = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == box.Guid);
+            context.ArticleItemEvents.Add(ArticleItemEvent.NewAddedEvent(loadedSand, loadedBox, Scalar.FromAmount(10), Instant, Actor));
+            await context.SaveChangesAsync();
+        }
+
+        await using (var read = postgres.CreateContext())
+        {
+            Assert.Equal(10, (await new ArticleRepository(read).GetEventInventoryInfoByGuidAsync(sand.Guid)).Active);
+        }
+
+        await MarkLostAsync(box);
+
+        await using (var read = postgres.CreateContext())
+        {
+            Assert.Equal(0, (await new ArticleRepository(read).GetEventInventoryInfoByGuidAsync(sand.Guid)).Active);
+        }
+    }
+
+    [Fact]
+    public async Task TheListHidesItemsInsideALostContainer_AndFlagsThemWhenShown()
+    {
+        var box = Box();
+        var inside = Thing(1);
+        await SaveAsync(box);
+        await AddToAsync(box, inside);
+        await MarkLostAsync(box);
+
+        await using var context = postgres.CreateContext();
+        var repository = new ItemRepository(context);
+
+        var defaultList = await repository.GetManyInfoOrderedByGuidAsync(new Pagination());
+        var active = await repository.GetManyInfoOrderedByGuidAsync(new Pagination(), status: ItemStatus.Active);
+
+        // The item is active on its own, but its container is lost, so the default listing hides it.
+        Assert.DoesNotContain(defaultList.Items, i => i.Guid == inside.Guid);
+
+        // Asking for active items explicitly turns off the hiding and flags it as inside a lost container.
+        var dto = Assert.Single(active.Items, i => i.Guid == inside.Guid);
+        Assert.True(dto.InsideLostContainer);
+        Assert.Equal(ItemStatus.Active, dto.Status);
+    }
+
+    [Fact]
+    public async Task ItemInfo_FlagsAnItemInsideALostContainer()
+    {
+        var box = Box();
+        var inside = Thing(1);
+        await SaveAsync(box);
+        await AddToAsync(box, inside);
+
+        await using (var read = postgres.CreateContext())
+        {
+            var before = await new ItemRepository(read).GetInfoByGuidAsync(inside.Guid);
+            Assert.False(before!.InsideLostContainer);
+        }
+
+        await MarkLostAsync(box);
+
+        await using var context = postgres.CreateContext();
+        var after = await new ItemRepository(context).GetInfoByGuidAsync(inside.Guid);
+
+        Assert.False(after!.Status == ItemStatus.Lost);
+        Assert.True(after.InsideLostContainer);
+    }
 }

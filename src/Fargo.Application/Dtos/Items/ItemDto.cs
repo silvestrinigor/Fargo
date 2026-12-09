@@ -9,6 +9,10 @@ namespace Fargo.Application.Dtos.Items;
 /// <paramref name="ProducedAt"/> plus the shelf life of the article. <see langword="null"/> when the item does not expire:
 /// it has no production date or its article has no shelf life.
 /// </param>
+/// <param name="InsideLostContainer">
+/// <see langword="true"/> when the item sits, directly or nested, inside a container that is lost, so it does not
+/// count as stock even if its own status is active. Worked out from the current container tree, not stored.
+/// </param>
 public sealed record ItemDto(
     Guid Guid,
     Guid ArticleGuid,
@@ -17,7 +21,8 @@ public sealed record ItemDto(
     IReadOnlyCollection<Guid> Partitions,
     ItemStatus Status = ItemStatus.Active,
     DateTimeOffset? ProducedAt = null,
-    DateTimeOffset? ExpiresAt = null
+    DateTimeOffset? ExpiresAt = null,
+    bool InsideLostContainer = false
 );
 
 public static class ItemDtoMappings

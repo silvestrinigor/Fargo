@@ -178,8 +178,6 @@ public class ArticleItemEvent : Event
                 FargoErrorType.InvalidOperation);
         }
 
-        ThrowIfLost(toContainer);
-
         return new ArticleItemEvent(
             article,
             ArticleItemEventType.Moved,
@@ -208,7 +206,6 @@ public class ArticleItemEvent : Event
         ArgumentNullException.ThrowIfNull(container);
 
         article.ThrowIfInactive("to record new stock");
-        ThrowIfLost(container);
 
         return new(
             article,
@@ -278,7 +275,7 @@ public class ArticleItemEvent : Event
     /// Records that <paramref name="quantity"/> of lost event-tracked stock was found, in a container.
     /// </summary>
     /// <exception cref="FargoCoreException">
-    /// The article is not event-tracked or is inactive, the quantity is not strictly positive, or the container is lost or is
+    /// The article is not event-tracked or is inactive, the quantity is not strictly positive, or the container is
     /// not a container-type article.
     /// </exception>
     public static ArticleItemEvent NewFoundEvent(
@@ -292,7 +289,6 @@ public class ArticleItemEvent : Event
         ArgumentNullException.ThrowIfNull(container);
 
         article.ThrowIfInactive("to record found stock");
-        ThrowIfLost(container);
 
         return new(
             article,
@@ -460,16 +456,6 @@ public class ArticleItemEvent : Event
             toContainerGuid: net > 0 ? containerGuid : null,
             compactedThrough,
             FargoCoreWellKnowGuids.SystemActorGuid);
-    }
-
-    private static void ThrowIfLost(Item container)
-    {
-        if (container.Status == ItemStatus.Lost)
-        {
-            throw new FargoCoreException(
-                $"Container '{container.Guid}' is lost, so stock cannot enter it.",
-                FargoErrorType.InvalidOperation);
-        }
     }
 
     private static void ThrowIfNotContainer(Item? container)
