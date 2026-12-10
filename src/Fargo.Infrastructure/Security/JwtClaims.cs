@@ -1,6 +1,6 @@
 namespace Fargo.Infrastructure.Security;
 
-public static class FargoJwtClaims
+public static class JwtClaims
 {
     public const string AuthVersion = "fargo_auth_version";
 

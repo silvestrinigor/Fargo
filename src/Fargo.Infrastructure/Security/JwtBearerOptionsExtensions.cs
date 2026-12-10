@@ -6,7 +6,7 @@ using System.Security.Claims;
 
 namespace Fargo.Infrastructure.Security;
 
-public static class FargoJwtBearerOptionsExtensions
+public static class JwtBearerOptionsExtensions
 {
     public static void UseFargoTokenValidation(this JwtBearerOptions options)
     {
@@ -15,8 +15,8 @@ public static class FargoJwtBearerOptionsExtensions
             OnTokenValidated = async context =>
             {
                 var subjectGuidClaim = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-                var authVersionClaim = context.Principal?.FindFirstValue(FargoJwtClaims.AuthVersion);
-                var actorTypeClaim = context.Principal?.FindFirstValue(FargoJwtClaims.ActorType);
+                var authVersionClaim = context.Principal?.FindFirstValue(JwtClaims.AuthVersion);
+                var actorTypeClaim = context.Principal?.FindFirstValue(JwtClaims.ActorType);
 
                 if (!Guid.TryParse(subjectGuidClaim, out var subjectGuid) ||
                     !Guid.TryParse(authVersionClaim, out var authVersion))
@@ -25,7 +25,7 @@ public static class FargoJwtBearerOptionsExtensions
                     return;
                 }
 
-                var actorType = string.Equals(actorTypeClaim, FargoJwtClaims.ActorTypeService, StringComparison.Ordinal)
+                var actorType = string.Equals(actorTypeClaim, JwtClaims.ActorTypeService, StringComparison.Ordinal)
                     ? ActorType.Service
                     : ActorType.User;
 

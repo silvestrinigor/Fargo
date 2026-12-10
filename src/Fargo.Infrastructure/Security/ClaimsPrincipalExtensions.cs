@@ -8,7 +8,7 @@ namespace Fargo.Infrastructure.Security;
 /// Shared by the HTTP request actor (<see cref="CurrentUserActor"/>) and hosts that have a
 /// <see cref="ClaimsPrincipal"/> without an HTTP request, such as a SignalR hub.
 /// </summary>
-public static class FargoClaimsPrincipalExtensions
+public static class ClaimsPrincipalExtensions
 {
     extension(ClaimsPrincipal? principal)
     {
@@ -34,9 +34,9 @@ public static class FargoClaimsPrincipalExtensions
         /// </summary>
         public ActorType GetFargoActorType()
         {
-            var actorTypeClaim = principal?.FindFirstValue(FargoJwtClaims.ActorType);
+            var actorTypeClaim = principal?.FindFirstValue(JwtClaims.ActorType);
 
-            return string.Equals(actorTypeClaim, FargoJwtClaims.ActorTypeService, StringComparison.Ordinal)
+            return string.Equals(actorTypeClaim, JwtClaims.ActorTypeService, StringComparison.Ordinal)
                 ? ActorType.Service
                 : ActorType.User;
         }

@@ -31,7 +31,7 @@ public sealed class JwtTokenGenerator(IOptions<JwtOptions> jwtOptions, TimeProvi
             new(ClaimTypes.NameIdentifier, user.ActorGuid.ToString()),
             new(ClaimTypes.Name, user.Actor.Nameid.ToString() ?? string.Empty),
             new(JwtRegisteredClaimNames.Sub, user.ActorGuid.ToString()),
-            new(FargoJwtClaims.AuthVersion, user.Authentication.AuthVersion.ToString()),
+            new(JwtClaims.AuthVersion, user.Authentication.AuthVersion.ToString()),
         };
 
         var expiresAt = timeProvider.GetUtcNow().AddMinutes(
@@ -65,8 +65,8 @@ public sealed class JwtTokenGenerator(IOptions<JwtOptions> jwtOptions, TimeProvi
             new(ClaimTypes.NameIdentifier, serviceAccount.ActorGuid.ToString()),
             new(ClaimTypes.Name, serviceAccount.Actor.Nameid.ToString() ?? string.Empty),
             new(JwtRegisteredClaimNames.Sub, serviceAccount.ActorGuid.ToString()),
-            new(FargoJwtClaims.AuthVersion, serviceAccount.AuthVersion.ToString()),
-            new(FargoJwtClaims.ActorType, FargoJwtClaims.ActorTypeService),
+            new(JwtClaims.AuthVersion, serviceAccount.AuthVersion.ToString()),
+            new(JwtClaims.ActorType, JwtClaims.ActorTypeService),
         };
 
         var expiresAt = timeProvider.GetUtcNow().AddMinutes(
