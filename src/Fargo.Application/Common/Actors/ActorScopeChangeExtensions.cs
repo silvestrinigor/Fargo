@@ -61,7 +61,7 @@ public static class ActorScopeChangeExtensions
     /// group can be activated later and would then pass its permissions on.
     /// </remarks>
     public static async Task ThrowIfMissingInheritedPermissionsAsync(
-        this SecurityPrincipal actor,
+        this ResolvedActor actor,
         UserGroup userGroup,
         IUserGroupRepository userGroupRepository,
         CancellationToken cancellationToken = default)
@@ -123,7 +123,7 @@ public sealed record PartitionsChangePlan(
     /// Memberships are applied first, then accesses.
     /// </remarks>
     public async Task ApplyAsync(
-        SecurityPrincipal actor,
+        ResolvedActor actor,
         IPartitionRepository partitionRepository,
         Action<Partition> addMembership,
         Action<Guid> removeMembership,
@@ -156,7 +156,7 @@ public sealed record PartitionsChangePlan(
     /// Applies only the membership part of a plan built with <see cref="FromMemberships"/>.
     /// </summary>
     public Task ApplyMembershipsAsync(
-        SecurityPrincipal actor,
+        ResolvedActor actor,
         IPartitionRepository partitionRepository,
         Action<Partition> addMembership,
         Action<Guid> removeMembership,
@@ -164,7 +164,7 @@ public sealed record PartitionsChangePlan(
         => ApplyAsync(actor, partitionRepository, addMembership, removeMembership, _ => { }, _ => { }, cancellationToken);
 
     private static async Task<Partition> ResolveAsync(
-        SecurityPrincipal actor, IPartitionRepository partitionRepository, Guid partitionGuid, CancellationToken cancellationToken)
+        ResolvedActor actor, IPartitionRepository partitionRepository, Guid partitionGuid, CancellationToken cancellationToken)
     {
         var partition = await partitionRepository.GetByGuidAsync(partitionGuid, cancellationToken);
 

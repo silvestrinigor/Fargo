@@ -8,7 +8,7 @@ namespace Fargo.RealtimeHub.Connections;
 /// </summary>
 public sealed record RealtimeAccess(IReadOnlySet<Guid> PartitionGuids, IReadOnlySet<ActionType> Permissions)
 {
-    public static RealtimeAccess Of(SecurityPrincipal principal)
+    public static RealtimeAccess Of(ResolvedActor principal)
     {
         ArgumentNullException.ThrowIfNull(principal);
 

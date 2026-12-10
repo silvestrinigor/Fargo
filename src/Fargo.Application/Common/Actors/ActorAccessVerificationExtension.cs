@@ -6,7 +6,7 @@ namespace Fargo.Application.Common.Actors;
 
 public static class ActorAccessVerificationExtension
 {
-    public static void ThrowIfAccessDenied<TEntity>(this SecurityPrincipal actor, TEntity entity)
+    public static void ThrowIfAccessDenied<TEntity>(this ResolvedActor actor, TEntity entity)
         where TEntity : Entity, IPartitionedGuidsReadOnly
     {
         if (!actor.HasAccess(entity))
@@ -15,7 +15,7 @@ public static class ActorAccessVerificationExtension
         }
     }
 
-    public static void ThrowIfAccessDenied(this SecurityPrincipal actor, Partition entity)
+    public static void ThrowIfAccessDenied(this ResolvedActor actor, Partition entity)
     {
         if (!actor.HasAccess(entity))
         {

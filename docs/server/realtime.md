@@ -54,7 +54,7 @@ connection only when the actor can access **at least one** of the event's
 partitions. This is the same rule the API applies to reads of the entity.
 
 An event with no partitions reaches nobody. This is deliberately stricter than
-`SecurityPrincipal.HasAccess`, which allows entities without partitions, so a
+`ResolvedActor.HasAccess`, which allows entities without partitions, so a
 connection never learns about something it could not read through the API.
 
 Access is kept current in three ways:

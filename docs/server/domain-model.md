@@ -25,7 +25,7 @@ Every domain entity has a `Guid` identity (`IEntity`) and reports its kind
 | **UserGroup** | A collection of users that share permissions and partition access. Groups can be nested. |
 | **AuditLog** | An immutable record of a command an actor executed. |
 
-> At runtime, authorization is evaluated against a `SecurityPrincipal` — the
+> At runtime, authorization is evaluated against a `ResolvedActor` — the
 > resolved view of an actor's effective permissions and accessible partitions,
 > produced by `ActorResolver`. It is distinct from the persisted `Actor` entity.
 

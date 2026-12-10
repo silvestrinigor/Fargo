@@ -11,10 +11,10 @@ namespace Fargo.Application.Tests.Common;
 /// <summary>
 /// Builds a real <see cref="ActorResolver"/> backed by a mocked
 /// <see cref="IUserRepository"/> so handler tests can obtain a resolved
-/// <see cref="SecurityPrincipal"/> with precise permissions and partition access.
+/// <see cref="ResolvedActor"/> with precise permissions and partition access.
 /// </summary>
 /// <remarks>
-/// The <see cref="SecurityPrincipal"/> type has an internal constructor, so tests cannot
+/// The <see cref="ResolvedActor"/> type has an internal constructor, so tests cannot
 /// construct one directly. Instead they configure the repository the resolver
 /// reads from; the resolver then produces a genuine actor.
 /// </remarks>

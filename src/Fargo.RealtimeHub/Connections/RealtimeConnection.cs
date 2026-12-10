@@ -41,7 +41,7 @@ public sealed class RealtimeConnection(
     /// </summary>
     /// <remarks>
     /// Mirrors the API's read filter. Stricter on purpose than
-    /// <see cref="SecurityPrincipal.HasAccess(Core.Entities.Partitions.IPartitionedGuidsReadOnly)"/>,
+    /// <see cref="ResolvedActor.HasAccess(Core.Entities.Partitions.IPartitionedGuidsReadOnly)"/>,
     /// which accepts an entity with no partitions, so a connection never learns about something it could
     /// not read.
     /// </remarks>

@@ -137,7 +137,7 @@ public sealed class ArticleItemEventCreateCommandHandler(
         Guid? containerGuid,
         string fieldName,
         ArticleItemEventType eventType,
-        SecurityPrincipal actor,
+        ResolvedActor actor,
         CancellationToken cancellationToken)
     {
         if (containerGuid is not { } guid)

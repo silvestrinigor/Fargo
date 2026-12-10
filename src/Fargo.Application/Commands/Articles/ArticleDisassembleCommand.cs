@@ -96,7 +96,7 @@ public sealed class ArticleDisassembleCommandHandler(
         Item destination,
         Assembly assembly,
         DateTimeOffset now,
-        SecurityPrincipal actor,
+        ResolvedActor actor,
         CancellationToken cancellationToken)
     {
         foreach (var articleGuid in components.Select(c => c.Article.Guid).Append(article.Guid).Order())
@@ -134,7 +134,7 @@ public sealed class ArticleDisassembleCommandHandler(
         Item destination,
         Assembly assembly,
         DateTimeOffset now,
-        SecurityPrincipal actor,
+        ResolvedActor actor,
         CancellationToken cancellationToken)
     {
         await itemRepository.AcquireArticleStockInContainerLockAsync(article.Guid, source.Guid, cancellationToken);
@@ -192,7 +192,7 @@ public sealed class ArticleDisassembleCommandHandler(
         int units,
         ArticleDisassembleDto disassemble,
         Item source,
-        SecurityPrincipal actor,
+        ResolvedActor actor,
         CancellationToken cancellationToken)
     {
         if (disassemble.KitItemGuids is not { } guids)

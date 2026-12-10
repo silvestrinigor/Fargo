@@ -4,7 +4,7 @@ namespace Fargo.Application.Common.Actors;
 
 public static class ActorResolverExtensions
 {
-    public static async Task<SecurityPrincipal> ResolveCurrentActorOrThrowAsync(
+    public static async Task<ResolvedActor> ResolveCurrentActorOrThrowAsync(
         this ActorResolver resolver,
         ICurrentActor currentActor,
         CancellationToken cancellationToken = default)

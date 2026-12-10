@@ -56,7 +56,7 @@ public sealed class AuditLogsQueryHandler(
 
 internal static class AuditLogAccessScopeExtensions
 {
-    public static AuditLogAccessScope ToAuditLogAccessScope(this SecurityPrincipal actor)
+    public static AuditLogAccessScope ToAuditLogAccessScope(this ResolvedActor actor)
         => new(
             actor.Guid,
             [.. actor.PartitionAccessGuids],

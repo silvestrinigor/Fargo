@@ -48,7 +48,7 @@ public class RealtimeConnectionRegistryTests
     public void CanSee_WhenTheEntityHasNoPartitions_ShouldBeFalse()
     {
         // Matches the API read filter, which never returns an entity without
-        // partitions; SecurityPrincipal.HasAccess would allow it.
+        // partitions; ResolvedActor.HasAccess would allow it.
         var connection = NewConnection("c1", PartitionA);
 
         Assert.False(connection.CanSee([]));

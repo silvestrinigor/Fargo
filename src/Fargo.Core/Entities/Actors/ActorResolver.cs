@@ -1,14 +1,14 @@
 namespace Fargo.Core.Entities.Actors;
 
 /// <summary>
-/// Resolves the <see cref="SecurityPrincipal"/> (authorization context) of an actor.
+/// Resolves the <see cref="ResolvedActor"/> (authorization context) of an actor.
 /// </summary>
 public sealed class ActorResolver(IActorAuthorizationProvider authorizationProvider)
 {
     /// <summary>
     /// Returns <see langword="null"/> when no actor of that type exists or the actor is inactive.
     /// </summary>
-    public async Task<SecurityPrincipal?> GetActorByGuidAndTypeAsync(Guid actorGuid, ActorType actorType, CancellationToken cancellationToken = default)
+    public async Task<ResolvedActor?> GetActorByGuidAndTypeAsync(Guid actorGuid, ActorType actorType, CancellationToken cancellationToken = default)
     {
         var authorization = await authorizationProvider.GetAsync(actorGuid, actorType, cancellationToken);
 
@@ -17,7 +17,7 @@ public sealed class ActorResolver(IActorAuthorizationProvider authorizationProvi
             return null;
         }
 
-        return new SecurityPrincipal(
+        return new ResolvedActor(
             actorGuid,
             actorType,
             authorization.Permissions.ToHashSet(),

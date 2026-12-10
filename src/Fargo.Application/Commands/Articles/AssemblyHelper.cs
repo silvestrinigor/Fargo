@@ -25,7 +25,7 @@ internal static class AssemblyHelper
     public static async Task<IReadOnlyList<AssemblyComponent>> ResolveComponentsAsync(
         Article article,
         IArticleRepository articleRepository,
-        SecurityPrincipal actor,
+        ResolvedActor actor,
         CancellationToken cancellationToken)
     {
         var definitions = article.ArticleType switch
@@ -83,7 +83,7 @@ internal static class AssemblyHelper
     public static async Task<Item> ResolveContainerAsync(
         Guid containerGuid,
         IItemRepository itemRepository,
-        SecurityPrincipal actor,
+        ResolvedActor actor,
         CancellationToken cancellationToken)
     {
         var container = await itemRepository.GetByGuidAsync(containerGuid, cancellationToken);

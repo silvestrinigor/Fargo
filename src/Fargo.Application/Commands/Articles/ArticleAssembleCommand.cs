@@ -97,7 +97,7 @@ public sealed class ArticleAssembleCommandHandler(
         Item destination,
         Assembly assembly,
         DateTimeOffset now,
-        SecurityPrincipal actor,
+        ResolvedActor actor,
         CancellationToken cancellationToken)
     {
         // Sorted by guid so two assemblies that share articles take the locks in the same order.
@@ -140,7 +140,7 @@ public sealed class ArticleAssembleCommandHandler(
         Item destination,
         Assembly assembly,
         DateTimeOffset now,
-        SecurityPrincipal actor,
+        ResolvedActor actor,
         CancellationToken cancellationToken)
     {
         if (assemble.ProducedAt is { } producedAt && producedAt > now + ItemCreateCommandHandler.ProducedAtTolerance)
@@ -205,7 +205,7 @@ public sealed class ArticleAssembleCommandHandler(
         int units,
         ArticleAssembleDto assemble,
         Item source,
-        SecurityPrincipal actor,
+        ResolvedActor actor,
         CancellationToken cancellationToken)
     {
         var picks = new Dictionary<Guid, List<Item>>();

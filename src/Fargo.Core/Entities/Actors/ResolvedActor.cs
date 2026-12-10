@@ -6,7 +6,7 @@ namespace Fargo.Core.Entities.Actors;
 /// The resolved, runtime authorization context (permissions and partition access) of an
 /// <see cref="Actor"/>; distinct from the persisted entity.
 /// </summary>
-public sealed class SecurityPrincipal
+public sealed class ResolvedActor
 {
     /// <summary>
     /// The underlying actor's identifier.
@@ -22,7 +22,7 @@ public sealed class SecurityPrincipal
 
     private readonly ISet<Guid> partitionAccessGuids;
 
-    internal SecurityPrincipal(
+    internal ResolvedActor(
         Guid actorGuid,
         ActorType actorType,
         ISet<ActionType> permissions,

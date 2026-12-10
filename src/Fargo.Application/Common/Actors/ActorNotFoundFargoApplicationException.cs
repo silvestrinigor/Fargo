@@ -18,7 +18,7 @@ public class ActorNotFoundFargoApplicationException : FargoApplicationException
         ActorType = actorType;
     }
 
-    public static void ThrowIfNull([NotNull] SecurityPrincipal? actor, Guid actorGuid, ActorType actorType)
+    public static void ThrowIfNull([NotNull] ResolvedActor? actor, Guid actorGuid, ActorType actorType)
     {
         if (actor is null)
         {
