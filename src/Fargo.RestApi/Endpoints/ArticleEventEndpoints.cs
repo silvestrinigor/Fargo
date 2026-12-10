@@ -16,11 +16,7 @@ public static class ArticleEventEndpoints
 {
     public static void MapArticleEventEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = builder
-        .MapVersionedGroup("ArticleEvents", "/article-events")
-        .RequireAuthorization()
-        .WithTags("ArticleEvents")
-        .RequireRateLimiting("general-authenticated");
+        var group = builder.MapAuthenticatedGroup("ArticleEvents", "/article-events");
 
         group
         .MapGet("/", GetManyArticleEventsAsync)

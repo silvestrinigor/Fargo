@@ -9,7 +9,7 @@ public static class MetadataEndpoints
 {
     public static void MapMetadataEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = builder.MapMetadataGroup();
+        var group = builder.MapAuthenticatedGroup("Metadata", "/metadata");
 
         group.MapCatalog("/entity-types", "GetEntityTypes", "Gets the entity types", MetadataCatalog.EntityTypes);
         group.MapCatalog("/audit-log-types", "GetAuditLogTypes", "Gets the audit log types", MetadataCatalog.AuditLogTypes);
@@ -51,17 +51,6 @@ public static class MetadataEndpoints
         .WithSummary(summary)
         .WithDescription($"{summary} as abbreviation and name pairs. A measurement's unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.")
         .Produces<IReadOnlyList<MeasurementUnitDto>>(StatusCodes.Status200OK);
-    }
-
-    private static RouteGroupBuilder MapMetadataGroup(this IEndpointRouteBuilder builder)
-    {
-        var group = builder
-        .MapVersionedGroup("Metadata", "/metadata")
-        .RequireAuthorization()
-        .WithTags("Metadata")
-        .RequireRateLimiting("general-authenticated");
-
-        return group;
     }
 
     private static void MapCatalog(

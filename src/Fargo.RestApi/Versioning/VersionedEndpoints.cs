@@ -51,4 +51,18 @@ public static class VersionedEndpoints
 
         return group;
     }
+
+    /// <summary>
+    /// A versioned group for endpoints that require an authenticated caller: authorization, the API explorer
+    /// tag (the same as <paramref name="apiName"/>) and the general authenticated rate limit.
+    /// </summary>
+    public static RouteGroupBuilder MapAuthenticatedGroup(
+        this IEndpointRouteBuilder builder,
+        string apiName,
+        string path)
+        => builder
+            .MapVersionedGroup(apiName, path)
+            .RequireAuthorization()
+            .WithTags(apiName)
+            .RequireRateLimiting("general-authenticated");
 }

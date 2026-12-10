@@ -15,11 +15,7 @@ public static class SettingEndpoints
 {
     public static void MapSettingEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = builder
-        .MapVersionedGroup("Settings", "/settings")
-        .RequireAuthorization()
-        .WithTags("Settings")
-        .RequireRateLimiting("general-authenticated");
+        var group = builder.MapAuthenticatedGroup("Settings", "/settings");
 
         group
         .MapGet("/", GetSettingsAsync)

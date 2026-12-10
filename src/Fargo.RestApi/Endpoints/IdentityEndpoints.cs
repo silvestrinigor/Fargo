@@ -10,31 +10,9 @@ public static class IdentityEndpoints
 {
     public static void MapIdentityEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = builder.MapIdentityGroup();
+        var group = builder.MapVersionedGroup("Identity", "/identity").WithTags("Identity");
 
-        group.MapIdentityLogin();
-
-        group.MapIdentityLogout();
-
-        group.MapIdentityRefresh();
-
-        group.MapIdentityChangePassword();
-
-        group.MapIdentityServiceToken();
-    }
-
-    private static RouteGroupBuilder MapIdentityGroup(this IEndpointRouteBuilder builder)
-    {
-        var group = builder
-            .MapVersionedGroup("Identity", "/identity")
-            .WithTags("Identity");
-
-        return group;
-    }
-
-    private static IEndpointRouteBuilder MapIdentityLogin(this IEndpointRouteBuilder builder)
-    {
-        builder
+        group
         .MapPost("/login", Login)
         .WithName("Login")
         .WithSummary("Authenticates a user")
@@ -42,7 +20,34 @@ public static class IdentityEndpoints
         .Produces<IdentityAuthResultDto>(StatusCodes.Status200OK)
         .RequireRateLimiting("identity-login");
 
-        return builder;
+        group.MapPost("/logout", Logout)
+            .WithName("Logout")
+            .WithSummary("Logs out the current user")
+            .WithDescription("Invalidates the current refresh token or session.")
+            .Produces(StatusCodes.Status204NoContent)
+            .RequireRateLimiting("identity-default");
+
+        group.MapPost("/refresh", Refresh)
+            .WithName("RefreshToken")
+            .WithSummary("Refreshes the access token")
+            .WithDescription("Uses a valid refresh token to generate a new access token.")
+            .Produces<IdentityAuthResultDto>(StatusCodes.Status200OK)
+            .RequireRateLimiting("identity-refresh");
+
+        group.MapPut("/password", ChangePassword)
+            .WithName("ChangePassword")
+            .WithSummary("Changes the password of the authenticated user")
+            .WithDescription("Validates the current password and updates it with the new password.")
+            .Produces(StatusCodes.Status204NoContent)
+            .RequireRateLimiting("identity-default");
+
+        group
+        .MapPost("/service-token", ServiceToken)
+        .WithName("ServiceToken")
+        .WithSummary("Authenticates a service account")
+        .WithDescription("Validates service-account client credentials (client id + secret) and returns a short-lived access token. Services re-exchange their credentials for a new token when the current one nears expiry; no refresh token is issued.")
+        .Produces<ServiceTokenResultDto>(StatusCodes.Status200OK)
+        .RequireRateLimiting("identity-login");
     }
 
     private static async Task<Ok<IdentityAuthResultDto>> Login(
@@ -58,18 +63,6 @@ public static class IdentityEndpoints
         return TypedResults.Ok(result);
     }
 
-    private static IEndpointRouteBuilder MapIdentityLogout(this IEndpointRouteBuilder builder)
-    {
-        builder.MapPost("/logout", Logout)
-            .WithName("Logout")
-            .WithSummary("Logs out the current user")
-            .WithDescription("Invalidates the current refresh token or session.")
-            .Produces(StatusCodes.Status204NoContent)
-            .RequireRateLimiting("identity-default");
-
-        return builder;
-    }
-
     private static async Task<NoContent> Logout(
         IdentityLogOutDto request,
         ICommandHandler<IdentityLogoutCommand> handler,
@@ -80,18 +73,6 @@ public static class IdentityEndpoints
         await handler.HandleAsync(command, cancellationToken);
 
         return TypedResults.NoContent();
-    }
-
-    private static IEndpointRouteBuilder MapIdentityRefresh(this IEndpointRouteBuilder builder)
-    {
-        builder.MapPost("/refresh", Refresh)
-            .WithName("RefreshToken")
-            .WithSummary("Refreshes the access token")
-            .WithDescription("Uses a valid refresh token to generate a new access token.")
-            .Produces<IdentityAuthResultDto>(StatusCodes.Status200OK)
-            .RequireRateLimiting("identity-refresh");
-
-        return builder;
     }
 
     private static async Task<Ok<IdentityAuthResultDto>> Refresh(
@@ -106,19 +87,6 @@ public static class IdentityEndpoints
         return TypedResults.Ok(result);
     }
 
-    private static IEndpointRouteBuilder MapIdentityServiceToken(this IEndpointRouteBuilder builder)
-    {
-        builder
-        .MapPost("/service-token", ServiceToken)
-        .WithName("ServiceToken")
-        .WithSummary("Authenticates a service account")
-        .WithDescription("Validates service-account client credentials (client id + secret) and returns a short-lived access token. Services re-exchange their credentials for a new token when the current one nears expiry; no refresh token is issued.")
-        .Produces<ServiceTokenResultDto>(StatusCodes.Status200OK)
-        .RequireRateLimiting("identity-login");
-
-        return builder;
-    }
-
     private static async Task<Ok<ServiceTokenResultDto>> ServiceToken(
         ServiceTokenRequestDto request,
         ICommandHandler<ServiceTokenCommand, ServiceTokenResultDto> handler,
@@ -129,18 +97,6 @@ public static class IdentityEndpoints
         var result = await handler.HandleAsync(command, cancellationToken);
 
         return TypedResults.Ok(result);
-    }
-
-    private static IEndpointRouteBuilder MapIdentityChangePassword(this IEndpointRouteBuilder builder)
-    {
-        builder.MapPut("/password", ChangePassword)
-            .WithName("ChangePassword")
-            .WithSummary("Changes the password of the authenticated user")
-            .WithDescription("Validates the current password and updates it with the new password.")
-            .Produces(StatusCodes.Status204NoContent)
-            .RequireRateLimiting("identity-default");
-
-        return builder;
     }
 
     private static async Task<NoContent> ChangePassword(

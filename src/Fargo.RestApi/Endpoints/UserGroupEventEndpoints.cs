@@ -16,11 +16,7 @@ public static class UserGroupEventEndpoints
 {
     public static void MapUserGroupEventEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = builder
-        .MapVersionedGroup("UserGroupEvents", "/user-group-events")
-        .RequireAuthorization()
-        .WithTags("UserGroupEvents")
-        .RequireRateLimiting("general-authenticated");
+        var group = builder.MapAuthenticatedGroup("UserGroupEvents", "/user-group-events");
 
         group
         .MapGet("/", GetManyUserGroupEventsAsync)

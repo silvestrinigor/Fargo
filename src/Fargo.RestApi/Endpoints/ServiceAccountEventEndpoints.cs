@@ -16,11 +16,7 @@ public static class ServiceAccountEventEndpoints
 {
     public static void MapServiceAccountEventEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = builder
-        .MapVersionedGroup("ServiceAccountEvents", "/service-account-events")
-        .RequireAuthorization()
-        .WithTags("ServiceAccountEvents")
-        .RequireRateLimiting("general-authenticated");
+        var group = builder.MapAuthenticatedGroup("ServiceAccountEvents", "/service-account-events");
 
         group
         .MapGet("/", GetManyServiceAccountEventsAsync)

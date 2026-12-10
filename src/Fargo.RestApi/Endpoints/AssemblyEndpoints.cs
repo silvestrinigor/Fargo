@@ -16,20 +16,9 @@ public static class AssemblyEndpoints
 {
     public static void MapAssemblyEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = builder
-        .MapVersionedGroup("Assemblies", "/assemblies")
-        .RequireAuthorization()
-        .WithTags("Assemblies")
-        .RequireRateLimiting("general-authenticated");
+        var group = builder.MapAuthenticatedGroup("Assemblies", "/assemblies");
 
-        group.MapGetAssemblyByGuid();
-
-        group.MapGetAssemblies();
-    }
-
-    private static IEndpointRouteBuilder MapGetAssemblyByGuid(this IEndpointRouteBuilder builder)
-    {
-        builder
+        group
         .MapGet("/{assemblyGuid:guid}", GetSingleAssembly)
         .WithName("GetAssembly")
         .WithSummary("Gets a single assembly")
@@ -37,7 +26,12 @@ public static class AssemblyEndpoints
         .Produces<AssemblyDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status404NotFound);
 
-        return builder;
+        group
+        .MapGet("/", GetManyAssemblies)
+        .WithName("GetAssemblies")
+        .WithSummary("Gets assemblies")
+        .WithDescription("Retrieves a paginated list of the assemblies and disassemblies of the articles the caller can access, optionally filtered by article, direction (Assemble or Disassemble) and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleguid or direction, prefixed with - for descending. Requires the ReadArticleItemEvents permission.")
+        .Produces<PagedResult<AssemblyDto>>(StatusCodes.Status200OK);
     }
 
     private static async Task<Results<Ok<AssemblyDto>, NotFound>> GetSingleAssembly(
@@ -48,18 +42,6 @@ public static class AssemblyEndpoints
         var response = await handler.HandleAsync(new AssemblySingleQuery(assemblyGuid), cancellationToken);
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
-    }
-
-    private static IEndpointRouteBuilder MapGetAssemblies(this IEndpointRouteBuilder builder)
-    {
-        builder
-        .MapGet("/", GetManyAssemblies)
-        .WithName("GetAssemblies")
-        .WithSummary("Gets assemblies")
-        .WithDescription("Retrieves a paginated list of the assemblies and disassemblies of the articles the caller can access, optionally filtered by article, direction (Assemble or Disassemble) and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleguid or direction, prefixed with - for descending. Requires the ReadArticleItemEvents permission.")
-        .Produces<PagedResult<AssemblyDto>>(StatusCodes.Status200OK);
-
-        return builder;
     }
 
     private static async Task<Ok<PagedResult<AssemblyDto>>> GetManyAssemblies(

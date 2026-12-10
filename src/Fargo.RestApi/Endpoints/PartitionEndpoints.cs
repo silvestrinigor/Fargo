@@ -13,35 +13,9 @@ public static class PartitionEndpoints
 {
     public static void MapPartitionEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = builder.MapPartitionGroup();
+        var group = builder.MapAuthenticatedGroup("Partitions", "/partitions");
 
-        group.MapGetPartitionByGuid();
-
-        group.MapGetPartitions();
-
-        group.MapCreatePartition();
-
-        group.MapUpdatePartition();
-
-        group.MapSetPartitionParent();
-
-        group.MapDeletePartition();
-    }
-
-    private static RouteGroupBuilder MapPartitionGroup(this IEndpointRouteBuilder builder)
-    {
-        var group = builder
-        .MapVersionedGroup("Partitions", "/partitions")
-        .RequireAuthorization()
-        .WithTags("Partitions")
-        .RequireRateLimiting("general-authenticated");
-
-        return group;
-    }
-
-    private static IEndpointRouteBuilder MapGetPartitionByGuid(this IEndpointRouteBuilder builder)
-    {
-        builder.MapGet("/{partitionGuid:guid}", GetSinglePartition)
+        group.MapGet("/{partitionGuid:guid}", GetSinglePartition)
             .WithName("GetPartition")
             .WithSummary("Gets a single partition")
             .WithDescription("Retrieves a single partition by its unique identifier.")
@@ -49,7 +23,36 @@ public static class PartitionEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound
         );
 
-        return builder;
+        group.MapGet("/", GetManyPartition)
+            .WithName("GetPartitions")
+            .WithSummary("Gets multiple partitions")
+            .WithDescription("Retrieves a paginated list of partitions, including the total number of matching entries.")
+            .Produces<PagedResult<PartitionDto>>(StatusCodes.Status200OK);
+
+        group.MapPost("/", CreatePartition)
+            .WithName("CreatePartition")
+            .WithSummary("Creates a new partition")
+            .WithDescription("Creates a new partition under an parent. Returns the generated identifier.")
+            .Produces<Guid>(StatusCodes.Status201Created);
+
+        group.MapPatch("/{partitionGuid:guid}", UpdatePartition)
+            .WithName("UpdatePartition")
+            .WithSummary("Updates an existing partition")
+            .WithDescription("Updates the name and description of a partition. Use the parent endpoint to move it.")
+            .Produces(StatusCodes.Status204NoContent);
+
+        group.MapPut("/{partitionGuid:guid}/parent", SetPartitionParent)
+            .WithName("SetPartitionParent")
+            .WithSummary("Moves a partition under another parent")
+            .WithDescription("Sets the parent of the partition, which changes who can access it. Rejects a move that would create a cycle. A partition always has a parent, so there is no way to clear it. Setting the parent the partition already has does nothing. Requires the ChangePartitionParent permission, which is separate from the edit permission.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapDelete("/{partitionGuid:guid}", DeletePartition)
+            .WithName("DeletePartition")
+            .WithSummary("Deletes a partition")
+            .WithDescription("Deletes the specified partition from the system.")
+            .Produces(StatusCodes.Status204NoContent);
     }
 
     private static async Task<Results<Ok<PartitionDto>, NotFound>> GetSinglePartition(
@@ -62,17 +65,6 @@ public static class PartitionEndpoints
         var response = await handler.HandleAsync(query, cancellationToken);
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
-    }
-
-    private static IEndpointRouteBuilder MapGetPartitions(this IEndpointRouteBuilder builder)
-    {
-        builder.MapGet("/", GetManyPartition)
-            .WithName("GetPartitions")
-            .WithSummary("Gets multiple partitions")
-            .WithDescription("Retrieves a paginated list of partitions, including the total number of matching entries.")
-            .Produces<PagedResult<PartitionDto>>(StatusCodes.Status200OK);
-
-        return builder;
     }
 
     private static async Task<Ok<PagedResult<PartitionDto>>> GetManyPartition(
@@ -99,17 +91,6 @@ public static class PartitionEndpoints
         return TypedResults.Ok(response);
     }
 
-    private static IEndpointRouteBuilder MapCreatePartition(this IEndpointRouteBuilder builder)
-    {
-        builder.MapPost("/", CreatePartition)
-            .WithName("CreatePartition")
-            .WithSummary("Creates a new partition")
-            .WithDescription("Creates a new partition under an parent. Returns the generated identifier.")
-            .Produces<Guid>(StatusCodes.Status201Created);
-
-        return builder;
-    }
-
     private static async Task<Created<Guid>> CreatePartition(
         PartitionCreateDto request,
         HttpRequest httpRequest,
@@ -121,17 +102,6 @@ public static class PartitionEndpoints
         var response = await handler.HandleAsync(command, cancellationToken);
 
         return httpRequest.CreatedChild(response, response);
-    }
-
-    private static IEndpointRouteBuilder MapUpdatePartition(this IEndpointRouteBuilder builder)
-    {
-        builder.MapPatch("/{partitionGuid:guid}", UpdatePartition)
-            .WithName("UpdatePartition")
-            .WithSummary("Updates an existing partition")
-            .WithDescription("Updates the name and description of a partition. Use the parent endpoint to move it.")
-            .Produces(StatusCodes.Status204NoContent);
-
-        return builder;
     }
 
     private static async Task<NoContent> UpdatePartition(
@@ -147,18 +117,6 @@ public static class PartitionEndpoints
         return TypedResults.NoContent();
     }
 
-    private static IEndpointRouteBuilder MapSetPartitionParent(this IEndpointRouteBuilder builder)
-    {
-        builder.MapPut("/{partitionGuid:guid}/parent", SetPartitionParent)
-            .WithName("SetPartitionParent")
-            .WithSummary("Moves a partition under another parent")
-            .WithDescription("Sets the parent of the partition, which changes who can access it. Rejects a move that would create a cycle. A partition always has a parent, so there is no way to clear it. Setting the parent the partition already has does nothing. Requires the ChangePartitionParent permission, which is separate from the edit permission.")
-            .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-
-        return builder;
-    }
-
     private static async Task<NoContent> SetPartitionParent(
         Guid partitionGuid,
         ParentPartitionDto request,
@@ -168,17 +126,6 @@ public static class PartitionEndpoints
         await handler.HandleAsync(new PartitionSetParentCommand(partitionGuid, request.ParentPartitionGuid), cancellationToken);
 
         return TypedResults.NoContent();
-    }
-
-    private static IEndpointRouteBuilder MapDeletePartition(this IEndpointRouteBuilder builder)
-    {
-        builder.MapDelete("/{partitionGuid:guid}", DeletePartition)
-            .WithName("DeletePartition")
-            .WithSummary("Deletes a partition")
-            .WithDescription("Deletes the specified partition from the system.")
-            .Produces(StatusCodes.Status204NoContent);
-
-        return builder;
     }
 
     private static async Task<NoContent> DeletePartition(

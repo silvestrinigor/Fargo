@@ -16,11 +16,7 @@ public static class PartitionEventEndpoints
 {
     public static void MapPartitionEventEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = builder
-        .MapVersionedGroup("PartitionEvents", "/partition-events")
-        .RequireAuthorization()
-        .WithTags("PartitionEvents")
-        .RequireRateLimiting("general-authenticated");
+        var group = builder.MapAuthenticatedGroup("PartitionEvents", "/partition-events");
 
         group
         .MapGet("/", GetManyPartitionEventsAsync)
