@@ -247,5 +247,4 @@ public static class ArticleEndpoints
 
         return TypedResults.Ok(response);
     }
-
 }

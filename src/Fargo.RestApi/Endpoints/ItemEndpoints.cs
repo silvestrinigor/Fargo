@@ -268,5 +268,4 @@ public static class ItemEndpoints
 
         return TypedResults.NoContent();
     }
-
 }

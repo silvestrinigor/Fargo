@@ -109,5 +109,4 @@ public static class IdentityEndpoints
 
         return TypedResults.NoContent();
     }
-
 }

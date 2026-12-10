@@ -221,5 +221,4 @@ public static class SupplyOrderEndpoints
 
         return TypedResults.NoContent();
     }
-
 }

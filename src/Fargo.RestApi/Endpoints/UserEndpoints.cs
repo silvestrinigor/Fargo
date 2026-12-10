@@ -244,5 +244,4 @@ public static class UserEndpoints
 
         return TypedResults.NoContent();
     }
-
 }

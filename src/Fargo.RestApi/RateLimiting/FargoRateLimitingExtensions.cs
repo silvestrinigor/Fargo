@@ -112,4 +112,3 @@ public static class FargoRateLimitingExtensions
     private static string GetClientIp(HttpContext context)
         => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 }
-

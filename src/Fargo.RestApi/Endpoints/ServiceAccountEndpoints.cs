@@ -173,5 +173,4 @@ public static class ServiceAccountEndpoints
 
         return TypedResults.NoContent();
     }
-
 }

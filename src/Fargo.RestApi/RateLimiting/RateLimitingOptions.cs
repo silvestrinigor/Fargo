@@ -84,4 +84,3 @@ public sealed class RateLimitPolicyOptions
 
     public TimeSpan Window => TimeSpan.FromSeconds(WindowSeconds);
 }
-

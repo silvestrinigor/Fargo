@@ -203,5 +203,4 @@ public static class UserGroupEndpoints
 
         return TypedResults.NoContent();
     }
-
 }

@@ -61,5 +61,4 @@ public static class AuditLogEndpoints
 
         return TypedResults.Ok(response);
     }
-
 }

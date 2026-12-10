@@ -139,5 +139,4 @@ public static class PartitionEndpoints
 
         return TypedResults.NoContent();
     }
-
 }

@@ -85,5 +85,4 @@ public static class ArticleItemEventEndpoints
 
         return TypedResults.Ok(response);
     }
-
 }
