@@ -22,7 +22,6 @@ public sealed class ListArticlesCommand : Command
               fargo article list --page 2
               fargo article list --page 1 --limit 50
               fargo article list --partitions 00000000-0000-0000-0000-000000000001
-              fargo article list --external-id 1234567890128
             """)
     {
         var pageOption = new Option<int?>("--page")
@@ -51,11 +50,6 @@ public sealed class ListArticlesCommand : Command
             Description = "Case-insensitive text to match against the article name or description."
         };
 
-        var externalIdOption = new Option<string?>("--external-id")
-        {
-            Description = "Only show the article with this external id (exact match, e.g. a barcode)."
-        };
-
         Add(pageOption);
 
         Add(limitOption);
@@ -66,8 +60,6 @@ public sealed class ListArticlesCommand : Command
 
         Add(searchOption);
 
-        Add(externalIdOption);
-
         SetAction(async (parseResult, cancellationToken) =>
         {
             var page = parseResult.GetValue(pageOption);
@@ -75,7 +67,6 @@ public sealed class ListArticlesCommand : Command
             var partitions = parseResult.GetValue(partitionsOption);
             var sort = parseResult.GetValue(sortOption);
             var search = parseResult.GetValue(searchOption);
-            var externalId = parseResult.GetValue(externalIdOption);
 
             await PagedListView.RunAsync(
                 page,
@@ -101,11 +92,6 @@ public sealed class ListArticlesCommand : Command
                         if (!string.IsNullOrWhiteSpace(search))
                         {
                             request.QueryParameters.Search = search;
-                        }
-
-                        if (!string.IsNullOrWhiteSpace(externalId))
-                        {
-                            request.QueryParameters.ExternalId = externalId;
                         }
                     }, cancellationToken);
 

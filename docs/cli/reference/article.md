@@ -32,8 +32,6 @@ Commands:
                                          fargo article list --page 2
                                          fargo article list --page 1 --limit 50
                                          fargo article list --partitions 00000000-0000-0000-0000-000000000001
-    fargo article list --external-id 1234567890128
-                                         fargo article list --external-id 1234567890128
   tree                                 Show articles as a tree: each variation and pack nested under the
                                        article it derives from.
   
@@ -234,23 +232,21 @@ Description:
     fargo article list --page 2
     fargo article list --page 1 --limit 50
     fargo article list --partitions 00000000-0000-0000-0000-000000000001
-    fargo article list --external-id 1234567890128
 
 Usage:
   fargo article list [options]
 
 Options:
-  --page <page>                Page number to retrieve (starts at 1). Disables interactive paging.
-  --limit <limit>              Maximum number of articles per page. Disables interactive paging.
-  --partitions <partitions>    Only show articles under these partition GUIDs (space-separated).
-  --sort <sort>                Sort field, optionally prefixed with '-' for descending (e.g. name, -name). Fields: guid, name, description, type, trackingmode.
-  --search <search>            Case-insensitive text to match against the article name or description.
-  --external-id <external-id>  Only show the article with this external id (exact match, e.g. a barcode).
-  --username <username>        Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>        Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help               Show help and usage information
-  --api-server <api-server>    The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
-  -v, --verbose                Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --page <page>              Page number to retrieve (starts at 1). Disables interactive paging.
+  --limit <limit>            Maximum number of articles per page. Disables interactive paging.
+  --partitions <partitions>  Only show articles under these partition GUIDs (space-separated).
+  --sort <sort>              Sort field, optionally prefixed with '-' for descending (e.g. name, -name). Fields: guid, name, description, type, trackingmode.
+  --search <search>          Case-insensitive text to match against the article name or description.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
