@@ -9,9 +9,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Fargo.RestApi.Endpoints;
 
-public static class AuditLogEndpointRouteBuilderExtension
+public static class AuditLogEndpoints
 {
-    public static void MapFargoAuditLog(this IEndpointRouteBuilder builder)
+    public static void MapAuditLogEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder.MapAuditLogGroup();
 
@@ -30,8 +30,6 @@ public static class AuditLogEndpointRouteBuilderExtension
 
         return group;
     }
-
-    #region Get Single
 
     private static IEndpointRouteBuilder MapGetAuditLog(this IEndpointRouteBuilder builder)
     {
@@ -57,10 +55,6 @@ public static class AuditLogEndpointRouteBuilderExtension
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
-
-    #endregion
-
-    #region Get Many
 
     private static IEndpointRouteBuilder MapGetAuditLogs(this IEndpointRouteBuilder builder)
     {
@@ -95,5 +89,4 @@ public static class AuditLogEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion
 }

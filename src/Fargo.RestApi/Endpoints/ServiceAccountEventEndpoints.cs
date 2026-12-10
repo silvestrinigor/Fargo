@@ -12,9 +12,9 @@ namespace Fargo.RestApi.Endpoints;
 /// The history of what happened to service accounts: created, edited, activated, deactivated, permissions changed, partitions changed, secret rotated. It
 /// belongs to the service account and is deleted with it, so there is no deletion event.
 /// </remarks>
-public static class ServiceAccountEventEndpointRouteBuilderExtension
+public static class ServiceAccountEventEndpoints
 {
-    public static void MapFargoServiceAccountEvent(this IEndpointRouteBuilder builder)
+    public static void MapServiceAccountEventEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder
         .MapVersionedGroup("ServiceAccountEvents", "/service-account-events")

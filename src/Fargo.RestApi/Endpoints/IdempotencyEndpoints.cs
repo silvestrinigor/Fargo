@@ -6,7 +6,7 @@ namespace Fargo.RestApi.Endpoints;
 /// The HTTP side of idempotency keys: the request header, the replay marker on the response, and the
 /// documented error responses.
 /// </summary>
-internal static class IdempotencyEndpointExtensions
+internal static class IdempotencyEndpoints
 {
     public const string KeyHeaderName = "Idempotency-Key";
 

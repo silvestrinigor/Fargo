@@ -2,7 +2,7 @@ using Asp.Versioning;
 
 namespace Fargo.RestApi.Versioning;
 
-public static class FargoVersionedEndpointRouteBuilderExtensions
+public static class VersionedEndpoints
 {
     /// <summary>
     /// Version 1 is the baseline every endpoint starts at; a later version is introduced per endpoint only when

@@ -13,9 +13,9 @@ namespace Fargo.RestApi.Endpoints;
 /// partitions, and the changes of capacity band of container items. It belongs to the item and is deleted with it, so
 /// there is no deletion event; the stock ledger of the article keeps that one.
 /// </remarks>
-public static class ItemEventEndpointRouteBuilderExtension
+public static class ItemEventEndpoints
 {
-    public static void MapFargoItemEvent(this IEndpointRouteBuilder builder)
+    public static void MapItemEventEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder
         .MapVersionedGroup("ItemEvents", "/item-events")

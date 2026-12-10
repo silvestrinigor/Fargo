@@ -12,9 +12,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Fargo.RestApi.Endpoints;
 
-public static class ItemEndpointRouteBuilderExtension
+public static class ItemEndpoints
 {
-    public static void MapFargoItem(this IEndpointRouteBuilder builder)
+    public static void MapItemEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder.MapItemGroup();
 
@@ -54,8 +54,6 @@ public static class ItemEndpointRouteBuilderExtension
         return group;
     }
 
-    #region Get Single
-
     private static IEndpointRouteBuilder MapGetItemByGuid(this IEndpointRouteBuilder builder)
     {
         builder.MapGet("/{itemGuid:guid}", GetSingleItem)
@@ -80,10 +78,6 @@ public static class ItemEndpointRouteBuilderExtension
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
-
-    #endregion
-
-    #region Get location
 
     private static IEndpointRouteBuilder MapGetItemLocationByGuid(this IEndpointRouteBuilder builder)
     {
@@ -110,10 +104,6 @@ public static class ItemEndpointRouteBuilderExtension
         return response.Count == 0 ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    #endregion
-
-    #region Get moviments history
-
     private static IEndpointRouteBuilder MapGetItemMovimentsByGuid(this IEndpointRouteBuilder builder)
     {
         builder.MapGet("/{itemGuid:guid}/moviments", GetItemMovimentsByGuid)
@@ -137,10 +127,6 @@ public static class ItemEndpointRouteBuilderExtension
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
-
-    #endregion
-
-    #region Get inventory
 
     private static IEndpointRouteBuilder MapGetItemContainerInventoryByGuid(this IEndpointRouteBuilder builder)
     {
@@ -167,10 +153,6 @@ public static class ItemEndpointRouteBuilderExtension
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    #endregion
-
-    #region Get usage
-
     private static IEndpointRouteBuilder MapGetItemContainerUsageByGuid(this IEndpointRouteBuilder builder)
     {
         builder.MapGet("/{itemGuid:guid}/usage", GetItemContainerUsageByGuid)
@@ -192,10 +174,6 @@ public static class ItemEndpointRouteBuilderExtension
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
-
-    #endregion
-
-    #region Get Many
 
     private static IEndpointRouteBuilder MapGetItems(this IEndpointRouteBuilder builder)
     {
@@ -237,10 +215,6 @@ public static class ItemEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion Get Many
-
-    #region Create
-
     private static IEndpointRouteBuilder MapCreateItem(this IEndpointRouteBuilder builder)
     {
         builder.MapPost("/", CreateItem)
@@ -255,7 +229,7 @@ public static class ItemEndpointRouteBuilderExtension
 
     private static async Task<Created<Guid>> CreateItem(
         ItemCreateDto request,
-        [FromHeader(Name = IdempotencyEndpointExtensions.KeyHeaderName)] Guid? idempotencyKey,
+        [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
         IdempotencyOutcome outcome,
         HttpContext httpContext,
         ICommandHandler<ItemCreateCommand, Guid> handler,
@@ -269,10 +243,6 @@ public static class ItemEndpointRouteBuilderExtension
 
         return httpContext.Request.CreatedChild(response, response);
     }
-
-    #endregion Create
-
-    #region Set partitions
 
     private static IEndpointRouteBuilder MapSetItemPartitions(this IEndpointRouteBuilder builder)
     {
@@ -296,10 +266,6 @@ public static class ItemEndpointRouteBuilderExtension
 
         return TypedResults.NoContent();
     }
-
-    #endregion Set partitions
-
-    #region Set location
 
     private static IEndpointRouteBuilder MapSetItemLocation(this IEndpointRouteBuilder builder)
     {
@@ -375,9 +341,6 @@ public static class ItemEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Set location
-    #region Delete
-
     private static IEndpointRouteBuilder MapDeleteItem(this IEndpointRouteBuilder builder)
     {
         builder.MapDelete("/{itemGuid:guid}", DeleteItem)
@@ -401,5 +364,4 @@ public static class ItemEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Delete
 }

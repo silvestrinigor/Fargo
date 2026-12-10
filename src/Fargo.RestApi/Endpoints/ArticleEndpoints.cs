@@ -13,9 +13,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Fargo.RestApi.Endpoints;
 
-public static class ArticleEndpointRouteBuilderExtension
+public static class ArticleEndpoints
 {
-    public static void MapFargoArticle(this IEndpointRouteBuilder builder)
+    public static void MapArticleEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder.MapArticleGroup();
 
@@ -53,8 +53,6 @@ public static class ArticleEndpointRouteBuilderExtension
         return group;
     }
 
-    #region Get By Guid
-
     private static IEndpointRouteBuilder MapGetArticleByGuid(this IEndpointRouteBuilder builder)
     {
         builder.MapGet("/{articleGuid:guid}", GetArticleByGuidAsync)
@@ -79,10 +77,6 @@ public static class ArticleEndpointRouteBuilderExtension
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    #endregion
-
-    #region Get By External Id
-
     private static IEndpointRouteBuilder MapGetArticleByExternalId(this IEndpointRouteBuilder builder)
     {
         builder.MapGet("/external-id/{articleExternalId}", GetArticleByExternalIdAsync)
@@ -106,10 +100,6 @@ public static class ArticleEndpointRouteBuilderExtension
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
-
-    #endregion
-
-    #region Get Inventory By Guid
 
     private static IEndpointRouteBuilder MapGetArticleInventoryByGuid(this IEndpointRouteBuilder builder)
     {
@@ -137,10 +127,6 @@ public static class ArticleEndpointRouteBuilderExtension
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
-
-    #endregion
-
-    #region Get Many
 
     private static IEndpointRouteBuilder MapGetArticles(this IEndpointRouteBuilder builder)
     {
@@ -175,10 +161,6 @@ public static class ArticleEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion
-
-    #region Create
-
     private static IEndpointRouteBuilder MapCreateArticle(this IEndpointRouteBuilder builder)
     {
         builder.MapPost("/", CreateArticleAsync)
@@ -202,10 +184,6 @@ public static class ArticleEndpointRouteBuilderExtension
 
         return httpRequest.CreatedChild(articleGuid, articleGuid);
     }
-
-    #endregion Create
-
-    #region Update
 
     private static IEndpointRouteBuilder MapUpdateArticle(this IEndpointRouteBuilder builder)
     {
@@ -231,10 +209,6 @@ public static class ArticleEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Update
-
-    #region Set active
-
     private static IEndpointRouteBuilder MapSetArticleActive(this IEndpointRouteBuilder builder)
     {
         builder.MapPut("/{articleGuid:guid}/is-active", SetActive)
@@ -257,9 +231,6 @@ public static class ArticleEndpointRouteBuilderExtension
 
         return TypedResults.NoContent();
     }
-
-    #endregion Set active
-    #region Set partitions
 
     private static IEndpointRouteBuilder MapSetArticlePartitions(this IEndpointRouteBuilder builder)
     {
@@ -284,9 +255,6 @@ public static class ArticleEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Set partitions
-    #region Delete
-
     private static IEndpointRouteBuilder MapDeleteArticle(this IEndpointRouteBuilder builder)
     {
         builder.MapDelete("/{articleGuid:guid}", DeleteArticleAsync)
@@ -310,10 +278,6 @@ public static class ArticleEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Delete
-
-    #region Assemble and disassemble
-
     private static IEndpointRouteBuilder MapAssembleArticle(this IEndpointRouteBuilder builder)
     {
         builder
@@ -331,7 +295,7 @@ public static class ArticleEndpointRouteBuilderExtension
     private static async Task<Ok<Guid>> AssembleArticle(
         Guid articleGuid,
         ArticleAssembleDto request,
-        [FromHeader(Name = IdempotencyEndpointExtensions.KeyHeaderName)] Guid? idempotencyKey,
+        [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
         IdempotencyOutcome outcome,
         HttpContext httpContext,
         ICommandHandler<ArticleAssembleCommand, Guid> handler,
@@ -361,7 +325,7 @@ public static class ArticleEndpointRouteBuilderExtension
     private static async Task<Ok<Guid>> DisassembleArticle(
         Guid articleGuid,
         ArticleDisassembleDto request,
-        [FromHeader(Name = IdempotencyEndpointExtensions.KeyHeaderName)] Guid? idempotencyKey,
+        [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
         IdempotencyOutcome outcome,
         HttpContext httpContext,
         ICommandHandler<ArticleDisassembleCommand, Guid> handler,
@@ -374,5 +338,4 @@ public static class ArticleEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion Assemble and disassemble
 }

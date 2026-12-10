@@ -12,9 +12,9 @@ namespace Fargo.RestApi.Endpoints;
 /// The history of what happened to users: created, edited, activated, deactivated, permissions changed, user groups changed, partitions changed, password reset, password expiration changed. It
 /// belongs to the user and is deleted with it, so there is no deletion event.
 /// </remarks>
-public static class UserEventEndpointRouteBuilderExtension
+public static class UserEventEndpoints
 {
-    public static void MapFargoUserEvent(this IEndpointRouteBuilder builder)
+    public static void MapUserEventEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder
         .MapVersionedGroup("UserEvents", "/user-events")

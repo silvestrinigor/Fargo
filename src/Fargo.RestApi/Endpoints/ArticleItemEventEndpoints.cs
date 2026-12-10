@@ -15,9 +15,9 @@ namespace Fargo.RestApi.Endpoints;
 /// An item event belongs to its article. The events are listed, optionally for one article with the articleGuid
 /// filter, and recorded with the article in the body.
 /// </remarks>
-public static class ArticleItemEventEndpointRouteBuilderExtension
+public static class ArticleItemEventEndpoints
 {
-    public static void MapFargoArticleItemEvent(this IEndpointRouteBuilder builder)
+    public static void MapArticleItemEventEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder.MapArticleItemEventsGroup();
 
@@ -36,8 +36,6 @@ public static class ArticleItemEventEndpointRouteBuilderExtension
 
         return group;
     }
-
-    #region Get Many
 
     private static IEndpointRouteBuilder MapGetArticleItemEvents(this IEndpointRouteBuilder builder)
     {
@@ -85,10 +83,6 @@ public static class ArticleItemEventEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion Get Many
-
-    #region Create event
-
     private static IEndpointRouteBuilder MapCreateArticleItemEvent(this IEndpointRouteBuilder builder)
     {
         builder
@@ -104,7 +98,7 @@ public static class ArticleItemEventEndpointRouteBuilderExtension
 
     private static async Task<Ok<Guid>> CreateArticleItemEvent(
         ArticleItemEventCreateDto request,
-        [FromHeader(Name = IdempotencyEndpointExtensions.KeyHeaderName)] Guid? idempotencyKey,
+        [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
         IdempotencyOutcome outcome,
         HttpContext httpContext,
         ICommandHandler<ArticleItemEventCreateCommand, Guid> handler,
@@ -119,5 +113,4 @@ public static class ArticleItemEventEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion Create event
 }

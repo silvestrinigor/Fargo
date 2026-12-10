@@ -6,9 +6,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Fargo.RestApi.Endpoints;
 
-public static class IdentityEndpointRouteBuilderExtension
+public static class IdentityEndpoints
 {
-    public static void MapFargoIdentity(this IEndpointRouteBuilder builder)
+    public static void MapIdentityEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder.MapIdentityGroup();
 
@@ -31,8 +31,6 @@ public static class IdentityEndpointRouteBuilderExtension
 
         return group;
     }
-
-    #region Login
 
     private static IEndpointRouteBuilder MapIdentityLogin(this IEndpointRouteBuilder builder)
     {
@@ -60,10 +58,6 @@ public static class IdentityEndpointRouteBuilderExtension
         return TypedResults.Ok(result);
     }
 
-    #endregion
-
-    #region Logout
-
     private static IEndpointRouteBuilder MapIdentityLogout(this IEndpointRouteBuilder builder)
     {
         builder.MapPost("/logout", Logout)
@@ -88,10 +82,6 @@ public static class IdentityEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion
-
-    #region Refresh
-
     private static IEndpointRouteBuilder MapIdentityRefresh(this IEndpointRouteBuilder builder)
     {
         builder.MapPost("/refresh", Refresh)
@@ -115,10 +105,6 @@ public static class IdentityEndpointRouteBuilderExtension
 
         return TypedResults.Ok(result);
     }
-
-    #endregion
-
-    #region Service token
 
     private static IEndpointRouteBuilder MapIdentityServiceToken(this IEndpointRouteBuilder builder)
     {
@@ -145,10 +131,6 @@ public static class IdentityEndpointRouteBuilderExtension
         return TypedResults.Ok(result);
     }
 
-    #endregion
-
-    #region Change password
-
     private static IEndpointRouteBuilder MapIdentityChangePassword(this IEndpointRouteBuilder builder)
     {
         builder.MapPut("/password", ChangePassword)
@@ -173,5 +155,4 @@ public static class IdentityEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion
 }

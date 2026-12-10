@@ -74,35 +74,35 @@ app.UseAuthorization();
 
 app.UseRateLimiter();
 
-app.MapFargoArticle();
+app.MapArticleEndpoints();
 
-app.MapFargoItem();
+app.MapItemEndpoints();
 
-app.MapFargoArticleItemEvent();
-app.MapFargoAssembly();
-app.MapFargoArticleEvent();
-app.MapFargoUserEvent();
-app.MapFargoUserGroupEvent();
-app.MapFargoServiceAccountEvent();
-app.MapFargoPartitionEvent();
-app.MapFargoItemEvent();
-app.MapFargoSetting();
+app.MapArticleItemEventEndpoints();
+app.MapAssemblyEndpoints();
+app.MapArticleEventEndpoints();
+app.MapUserEventEndpoints();
+app.MapUserGroupEventEndpoints();
+app.MapServiceAccountEventEndpoints();
+app.MapPartitionEventEndpoints();
+app.MapItemEventEndpoints();
+app.MapSettingEndpoints();
 
-app.MapFargoUser();
+app.MapUserEndpoints();
 
-app.MapFargoUserGroup();
+app.MapUserGroupEndpoints();
 
-app.MapFargoPartition();
+app.MapPartitionEndpoints();
 
-app.MapFargoIdentity();
+app.MapIdentityEndpoints();
 
-app.MapFargoAuditLog();
+app.MapAuditLogEndpoints();
 
-app.MapFargoMetadata();
+app.MapMetadataEndpoints();
 
-app.MapFargoServiceAccount();
+app.MapServiceAccountEndpoints();
 
-app.MapFargoSupplyOrder();
+app.MapSupplyOrderEndpoints();
 
 app.MapFargoDefaultEndpoints();
 

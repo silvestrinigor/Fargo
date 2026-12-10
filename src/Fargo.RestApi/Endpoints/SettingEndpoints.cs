@@ -11,9 +11,9 @@ namespace Fargo.RestApi.Endpoints;
 /// <remarks>
 /// Run-time settings. Today they are the retention periods read by the maintenance service.
 /// </remarks>
-public static class SettingEndpointRouteBuilderExtension
+public static class SettingEndpoints
 {
-    public static void MapFargoSetting(this IEndpointRouteBuilder builder)
+    public static void MapSettingEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder
         .MapVersionedGroup("Settings", "/settings")

@@ -12,9 +12,9 @@ using UnitsNet;
 
 namespace Fargo.RestApi.Endpoints;
 
-public static class SupplyOrderEndpointRouteBuilderExtension
+public static class SupplyOrderEndpoints
 {
-    public static void MapFargoSupplyOrder(this IEndpointRouteBuilder builder)
+    public static void MapSupplyOrderEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder.MapSupplyOrderGroup();
 
@@ -38,8 +38,6 @@ public static class SupplyOrderEndpointRouteBuilderExtension
         .WithTags("SupplyOrders")
         .RequireRateLimiting("general-authenticated");
 
-    #region Get single
-
     private static IEndpointRouteBuilder MapGetSupplyOrderByGuid(this IEndpointRouteBuilder builder)
     {
         builder.MapGet("/{supplyOrderGuid:guid}", GetSingleSupplyOrder)
@@ -61,10 +59,6 @@ public static class SupplyOrderEndpointRouteBuilderExtension
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
-
-    #endregion
-
-    #region Get many
 
     private static IEndpointRouteBuilder MapGetSupplyOrders(this IEndpointRouteBuilder builder)
     {
@@ -94,10 +88,6 @@ public static class SupplyOrderEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion
-
-    #region Create
-
     private static IEndpointRouteBuilder MapCreateSupplyOrder(this IEndpointRouteBuilder builder)
     {
         builder.MapPost("/", CreateSupplyOrder)
@@ -119,10 +109,6 @@ public static class SupplyOrderEndpointRouteBuilderExtension
 
         return httpRequest.CreatedChild(response, response);
     }
-
-    #endregion
-
-    #region Lines
 
     public sealed record SupplyOrderLineQuantityRequest(Scalar OrderedQuantity);
 
@@ -200,10 +186,6 @@ public static class SupplyOrderEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion
-
-    #region Receiving container
-
     public sealed record SupplyOrderReceivingContainerRequest(Guid? ReceivingContainerGuid);
 
     private static IEndpointRouteBuilder MapSetSupplyOrderReceivingContainer(this IEndpointRouteBuilder builder)
@@ -229,10 +211,6 @@ public static class SupplyOrderEndpointRouteBuilderExtension
 
         return TypedResults.NoContent();
     }
-
-    #endregion
-
-    #region Lifecycle
 
     private static IEndpointRouteBuilder MapPlaceSupplyOrder(this IEndpointRouteBuilder builder)
     {
@@ -270,7 +248,7 @@ public static class SupplyOrderEndpointRouteBuilderExtension
     private static async Task<NoContent> ReceiveSupplyOrder(
         Guid supplyOrderGuid,
         SupplyOrderReceiveDto request,
-        [FromHeader(Name = IdempotencyEndpointExtensions.KeyHeaderName)] Guid? idempotencyKey,
+        [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
         IdempotencyOutcome outcome,
         HttpContext httpContext,
         ICommandHandler<SupplyOrderReceiveCommand> handler,
@@ -325,5 +303,4 @@ public static class SupplyOrderEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion
 }

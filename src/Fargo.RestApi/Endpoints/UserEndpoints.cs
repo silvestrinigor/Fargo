@@ -9,9 +9,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Fargo.RestApi.Endpoints;
 
-public static class UserEndpointRouteBuilderExtension
+public static class UserEndpoints
 {
-    public static void MapFargoUser(this IEndpointRouteBuilder builder)
+    public static void MapUserEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder.MapUserGroup();
 
@@ -51,8 +51,6 @@ public static class UserEndpointRouteBuilderExtension
         return group;
     }
 
-    #region Get Single
-
     private static IEndpointRouteBuilder MapGetUser(this IEndpointRouteBuilder builder)
     {
         builder.MapGet("/{userGuid:guid}", GetSingleUser)
@@ -78,10 +76,6 @@ public static class UserEndpointRouteBuilderExtension
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
-
-    #endregion Get Single
-
-    #region Get Many
 
     private static IEndpointRouteBuilder MapGetUsers(this IEndpointRouteBuilder builder)
     {
@@ -119,10 +113,6 @@ public static class UserEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion Get Many
-
-    #region Create
-
     private static IEndpointRouteBuilder MapCreateUser(this IEndpointRouteBuilder builder)
     {
         builder.MapPost("/", CreateUser)
@@ -146,10 +136,6 @@ public static class UserEndpointRouteBuilderExtension
 
         return httpRequest.CreatedChild(response, response);
     }
-
-    #endregion Create
-
-    #region Update
 
     private static IEndpointRouteBuilder MapUpdateUser(this IEndpointRouteBuilder builder)
     {
@@ -175,10 +161,6 @@ public static class UserEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Update
-
-    #region Set active
-
     private static IEndpointRouteBuilder MapSetUserActive(this IEndpointRouteBuilder builder)
     {
         builder.MapPut("/{userGuid:guid}/is-active", SetActive)
@@ -202,9 +184,6 @@ public static class UserEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Set active
-    #region Set permissions
-
     private static IEndpointRouteBuilder MapSetUserPermissions(this IEndpointRouteBuilder builder)
     {
         builder.MapPut("/{userGuid:guid}/permissions", SetPermissions)
@@ -227,9 +206,6 @@ public static class UserEndpointRouteBuilderExtension
 
         return TypedResults.NoContent();
     }
-
-    #endregion Set permissions
-    #region Scope and credentials
 
     private static IEndpointRouteBuilder MapSetUserUserGroups(this IEndpointRouteBuilder builder)
     {
@@ -340,9 +316,6 @@ public static class UserEndpointRouteBuilderExtension
 
         return TypedResults.NoContent();
     }
-    #endregion Scope and credentials
-
-    #region Delete
 
     private static IEndpointRouteBuilder MapDeleteUser(this IEndpointRouteBuilder builder)
     {
@@ -367,5 +340,4 @@ public static class UserEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Delete
 }

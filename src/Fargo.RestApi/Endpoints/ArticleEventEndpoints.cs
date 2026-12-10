@@ -12,9 +12,9 @@ namespace Fargo.RestApi.Endpoints;
 /// The history of what happened to articles: created, edited, activated, deactivated, partitions changed. It
 /// belongs to the article and is deleted with it, so there is no deletion event.
 /// </remarks>
-public static class ArticleEventEndpointRouteBuilderExtension
+public static class ArticleEventEndpoints
 {
-    public static void MapFargoArticleEvent(this IEndpointRouteBuilder builder)
+    public static void MapArticleEventEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder
         .MapVersionedGroup("ArticleEvents", "/article-events")

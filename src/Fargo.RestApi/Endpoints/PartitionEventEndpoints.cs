@@ -12,9 +12,9 @@ namespace Fargo.RestApi.Endpoints;
 /// The history of what happened to partitions: created, edited, parent changed. It
 /// belongs to the partition and is deleted with it, so there is no deletion event.
 /// </remarks>
-public static class PartitionEventEndpointRouteBuilderExtension
+public static class PartitionEventEndpoints
 {
-    public static void MapFargoPartitionEvent(this IEndpointRouteBuilder builder)
+    public static void MapPartitionEventEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder
         .MapVersionedGroup("PartitionEvents", "/partition-events")

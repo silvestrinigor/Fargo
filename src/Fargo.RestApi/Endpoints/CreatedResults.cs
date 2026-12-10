@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Fargo.RestApi.Endpoints;
 
-internal static class CreatedResultExtensions
+internal static class CreatedResults
 {
     /// <summary>
     /// A 201 whose <c>Location</c> is the new resource under the collection the request was sent to:

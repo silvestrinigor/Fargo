@@ -9,9 +9,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Fargo.RestApi.Endpoints;
 
-public static class PartitionEndpointRouteBuilderExtension
+public static class PartitionEndpoints
 {
-    public static void MapFargoPartition(this IEndpointRouteBuilder builder)
+    public static void MapPartitionEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder.MapPartitionGroup();
 
@@ -39,8 +39,6 @@ public static class PartitionEndpointRouteBuilderExtension
         return group;
     }
 
-    #region Get Single
-
     private static IEndpointRouteBuilder MapGetPartitionByGuid(this IEndpointRouteBuilder builder)
     {
         builder.MapGet("/{partitionGuid:guid}", GetSinglePartition)
@@ -65,10 +63,6 @@ public static class PartitionEndpointRouteBuilderExtension
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
-
-    #endregion Get Single
-
-    #region Get Many
 
     private static IEndpointRouteBuilder MapGetPartitions(this IEndpointRouteBuilder builder)
     {
@@ -105,10 +99,6 @@ public static class PartitionEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion Get Many
-
-    #region Create
-
     private static IEndpointRouteBuilder MapCreatePartition(this IEndpointRouteBuilder builder)
     {
         builder.MapPost("/", CreatePartition)
@@ -132,10 +122,6 @@ public static class PartitionEndpointRouteBuilderExtension
 
         return httpRequest.CreatedChild(response, response);
     }
-
-    #endregion Create
-
-    #region Update
 
     private static IEndpointRouteBuilder MapUpdatePartition(this IEndpointRouteBuilder builder)
     {
@@ -161,10 +147,6 @@ public static class PartitionEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Update
-
-    #region Set parent
-
     private static IEndpointRouteBuilder MapSetPartitionParent(this IEndpointRouteBuilder builder)
     {
         builder.MapPut("/{partitionGuid:guid}/parent", SetPartitionParent)
@@ -187,9 +169,6 @@ public static class PartitionEndpointRouteBuilderExtension
 
         return TypedResults.NoContent();
     }
-    #endregion Set parent
-
-    #region Delete
 
     private static IEndpointRouteBuilder MapDeletePartition(this IEndpointRouteBuilder builder)
     {
@@ -214,5 +193,4 @@ public static class PartitionEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Delete
 }

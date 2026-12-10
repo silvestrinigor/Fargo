@@ -5,9 +5,9 @@ using Fargo.RestApi.Versioning;
 
 namespace Fargo.RestApi.Endpoints;
 
-public static class MetadataEndpointRouteBuilderExtension
+public static class MetadataEndpoints
 {
-    public static void MapFargoMetadata(this IEndpointRouteBuilder builder)
+    public static void MapMetadataEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder.MapMetadataGroup();
 

@@ -12,9 +12,9 @@ namespace Fargo.RestApi.Endpoints;
 /// An assembly is the record of one assemble or disassemble operation. It is created by the article's assemble and
 /// disassemble endpoints and is read-only here.
 /// </remarks>
-public static class AssemblyEndpointRouteBuilderExtension
+public static class AssemblyEndpoints
 {
-    public static void MapFargoAssembly(this IEndpointRouteBuilder builder)
+    public static void MapAssemblyEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder
         .MapVersionedGroup("Assemblies", "/assemblies")

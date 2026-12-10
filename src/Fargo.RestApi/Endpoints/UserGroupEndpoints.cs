@@ -9,9 +9,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Fargo.RestApi.Endpoints;
 
-public static class UserGroupEndpointRouteBuilderExtension
+public static class UserGroupEndpoints
 {
-    public static void MapFargoUserGroup(this IEndpointRouteBuilder builder)
+    public static void MapUserGroupEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder.MapUserGroupGroup();
 
@@ -47,8 +47,6 @@ public static class UserGroupEndpointRouteBuilderExtension
         return group;
     }
 
-    #region Get Single
-
     private static IEndpointRouteBuilder MapGetUserGroupByGuid(this IEndpointRouteBuilder builder)
     {
         builder.MapGet("/{userGroupGuid:guid}", GetSingleUserGroup)
@@ -74,10 +72,6 @@ public static class UserGroupEndpointRouteBuilderExtension
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
-
-    #endregion
-
-    #region Get Many
 
     private static IEndpointRouteBuilder MapGetUserGroups(this IEndpointRouteBuilder builder)
     {
@@ -114,10 +108,6 @@ public static class UserGroupEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion Get Many
-
-    #region Create
-
     private static IEndpointRouteBuilder MapCreateUserGroup(this IEndpointRouteBuilder builder)
     {
         builder.MapPost("/", CreateUserGroup)
@@ -140,10 +130,6 @@ public static class UserGroupEndpointRouteBuilderExtension
         return httpRequest.CreatedChild(response, response);
     }
 
-    #endregion Create
-
-    #region Update
-
     private static IEndpointRouteBuilder MapUpdateUserGroup(this IEndpointRouteBuilder builder)
     {
         builder.MapPut("/{userGroupGuid:guid}", UpdateUserGroup)
@@ -165,10 +151,6 @@ public static class UserGroupEndpointRouteBuilderExtension
 
         return TypedResults.NoContent();
     }
-
-    #endregion Update
-
-    #region Set active
 
     private static IEndpointRouteBuilder MapSetUserGroupActive(this IEndpointRouteBuilder builder)
     {
@@ -193,9 +175,6 @@ public static class UserGroupEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Set active
-    #region Set permissions
-
     private static IEndpointRouteBuilder MapSetUserGroupPermissions(this IEndpointRouteBuilder builder)
     {
         builder.MapPut("/{userGroupGuid:guid}/permissions", SetPermissions)
@@ -218,9 +197,6 @@ public static class UserGroupEndpointRouteBuilderExtension
 
         return TypedResults.NoContent();
     }
-
-    #endregion Set permissions
-    #region Scope and hierarchy
 
     private static IEndpointRouteBuilder MapSetUserGroupPartitions(this IEndpointRouteBuilder builder)
     {
@@ -287,9 +263,6 @@ public static class UserGroupEndpointRouteBuilderExtension
 
         return TypedResults.NoContent();
     }
-    #endregion Scope and hierarchy
-
-    #region Delete
 
     private static IEndpointRouteBuilder MapDeleteUserGroup(this IEndpointRouteBuilder builder)
     {
@@ -312,5 +285,4 @@ public static class UserGroupEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Delete
 }

@@ -13,9 +13,9 @@ namespace Fargo.RestApi.Endpoints;
 /// Admin-facing CRUD, separate from the token endpoint under /identity; each operation is gated by a
 /// service-account permission.
 /// </summary>
-public static class ServiceAccountEndpointRouteBuilderExtension
+public static class ServiceAccountEndpoints
 {
-    public static void MapFargoServiceAccount(this IEndpointRouteBuilder builder)
+    public static void MapServiceAccountEndpoints(this IEndpointRouteBuilder builder)
     {
         var group = builder.MapServiceAccountGroup();
 
@@ -44,8 +44,6 @@ public static class ServiceAccountEndpointRouteBuilderExtension
         return group;
     }
 
-    #region Get Single
-
     private static IEndpointRouteBuilder MapGetServiceAccountByGuid(this IEndpointRouteBuilder builder)
     {
         builder.MapGet("/{serviceAccountGuid:guid}", GetSingle)
@@ -67,10 +65,6 @@ public static class ServiceAccountEndpointRouteBuilderExtension
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
-
-    #endregion
-
-    #region Get Many
 
     private static IEndpointRouteBuilder MapGetServiceAccounts(this IEndpointRouteBuilder builder)
     {
@@ -98,10 +92,6 @@ public static class ServiceAccountEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion
-
-    #region Create
-
     private static IEndpointRouteBuilder MapCreateServiceAccount(this IEndpointRouteBuilder builder)
     {
         builder.MapPost("/", Create)
@@ -124,10 +114,6 @@ public static class ServiceAccountEndpointRouteBuilderExtension
         return httpRequest.CreatedChild(response.Guid, response);
     }
 
-    #endregion
-
-    #region Update
-
     private static IEndpointRouteBuilder MapUpdateServiceAccount(this IEndpointRouteBuilder builder)
     {
         builder.MapPut("/{serviceAccountGuid:guid}", Update)
@@ -149,10 +135,6 @@ public static class ServiceAccountEndpointRouteBuilderExtension
 
         return TypedResults.NoContent();
     }
-
-    #endregion
-
-    #region Set active
 
     private static IEndpointRouteBuilder MapSetServiceAccountActive(this IEndpointRouteBuilder builder)
     {
@@ -177,9 +159,6 @@ public static class ServiceAccountEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Set active
-    #region Set permissions
-
     private static IEndpointRouteBuilder MapSetServiceAccountPermissions(this IEndpointRouteBuilder builder)
     {
         builder.MapPut("/{serviceAccountGuid:guid}/permissions", SetPermissions)
@@ -203,9 +182,6 @@ public static class ServiceAccountEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion Set permissions
-    #region Set partitions
-
     private static IEndpointRouteBuilder MapSetServiceAccountPartitions(this IEndpointRouteBuilder builder)
     {
         builder.MapPut("/{serviceAccountGuid:guid}/partitions", SetPartitions)
@@ -228,9 +204,6 @@ public static class ServiceAccountEndpointRouteBuilderExtension
 
         return TypedResults.NoContent();
     }
-    #endregion Set partitions
-
-    #region Rotate secret
 
     private static IEndpointRouteBuilder MapRotateServiceAccountSecret(this IEndpointRouteBuilder builder)
     {
@@ -254,10 +227,6 @@ public static class ServiceAccountEndpointRouteBuilderExtension
         return TypedResults.Ok(response);
     }
 
-    #endregion
-
-    #region Delete
-
     private static IEndpointRouteBuilder MapDeleteServiceAccount(this IEndpointRouteBuilder builder)
     {
         builder.MapDelete("/{serviceAccountGuid:guid}", Delete)
@@ -279,5 +248,4 @@ public static class ServiceAccountEndpointRouteBuilderExtension
         return TypedResults.NoContent();
     }
 
-    #endregion
 }
