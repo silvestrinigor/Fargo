@@ -30,5 +30,4 @@
     <ProjectReference Include="..\Fargo.RealtimeHub\Fargo.RealtimeHub.csproj" />
     <ProjectReference Include="..\Fargo.Initializer\Fargo.Initializer.csproj" />
   </ItemGroup>
-
 </Project>

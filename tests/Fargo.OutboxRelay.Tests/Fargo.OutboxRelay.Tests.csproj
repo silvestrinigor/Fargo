@@ -27,5 +27,4 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Fargo.OutboxRelay\Fargo.OutboxRelay.csproj" />
   </ItemGroup>
-
 </Project>

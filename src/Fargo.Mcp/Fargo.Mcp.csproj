@@ -24,5 +24,4 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Fargo.Mcp.Tests" />
   </ItemGroup>
-
 </Project>

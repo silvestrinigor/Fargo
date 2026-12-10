@@ -43,5 +43,4 @@
     <Compile Include="..\..\src\Fargo.RestApi\JsonConverters\LengthJsonConverter.cs" Link="Api\LengthJsonConverter.cs" />
     <Compile Include="..\..\src\Fargo.RestApi\JsonConverters\VolumeJsonConverter.cs" Link="Api\VolumeJsonConverter.cs" />
   </ItemGroup>
-
 </Project>

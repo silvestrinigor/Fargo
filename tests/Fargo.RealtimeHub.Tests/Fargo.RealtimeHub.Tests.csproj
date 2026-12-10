@@ -28,5 +28,4 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Fargo.RealtimeHub\Fargo.RealtimeHub.csproj" />
   </ItemGroup>
-
 </Project>

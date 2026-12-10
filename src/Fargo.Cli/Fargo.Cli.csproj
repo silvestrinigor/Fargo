@@ -54,6 +54,4 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Fargo.Cli.Tests" />
   </ItemGroup>
-
 </Project>
-

@@ -39,6 +39,4 @@
     <!-- The API contract the refresher must match (see RefreshContractTests). -->
     <None Include="..\..\src\Fargo.RestApi\Fargo.RestApi.json" Link="Fargo.RestApi.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-
 </Project>
-
