@@ -14,5 +14,4 @@ public sealed class ContractTests
         Assert.Equal("access_token", FargoRealtimeHub.AccessTokenQueryParameter);
         Assert.Equal("EntityChanged", FargoRealtimeHub.EntityChangedMethod);
     }
-
 }

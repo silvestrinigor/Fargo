@@ -129,4 +129,3 @@ public sealed class WorkflowOptions
     /// </summary>
     public int ConcurrencyDegree { get; init; } = 16;
 }
-

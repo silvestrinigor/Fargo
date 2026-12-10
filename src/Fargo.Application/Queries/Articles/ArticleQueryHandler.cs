@@ -42,4 +42,3 @@ public sealed class ArticleQueryHandler(
         return await lookup(articleRepository, actor.PartitionAccessGuids, cancellationToken);
     }
 }
-

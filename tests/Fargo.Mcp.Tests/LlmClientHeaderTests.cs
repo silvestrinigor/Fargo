@@ -21,4 +21,3 @@ public class LlmClientHeaderTests
             client.DefaultRequestHeaders.GetValues("X-Fargo-Client-Kind"));
     }
 }
-

@@ -26,8 +26,6 @@ public readonly struct Token :
     public override string ToString()
         => "[REDACTED]";
 
-    #region Equality
-
     public bool Equals(Token other)
         => string.Equals(Value, other.Value, StringComparison.Ordinal);
 
@@ -42,10 +40,6 @@ public readonly struct Token :
 
     public static bool operator !=(Token left, Token right)
         => !left.Equals(right);
-
-    #endregion
-
-    #region Parsing
 
     public static Token Parse(string s, IFormatProvider? provider)
         => new(s);
@@ -66,8 +60,6 @@ public readonly struct Token :
             return false;
         }
     }
-
-    #endregion
 
     public static explicit operator Token(string value)
         => new(value);

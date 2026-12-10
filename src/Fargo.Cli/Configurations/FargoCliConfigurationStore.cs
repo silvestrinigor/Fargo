@@ -53,4 +53,3 @@ public sealed class FargoCliConfigurationStore : IFargoCliConfigurationStore
         File.WriteAllText(_filePath, json);
     }
 }
-

@@ -189,5 +189,3 @@ catch (Exception ex) when (ApiErrorReporter.CanReport(ex))
 {
     return ApiErrorReporter.Report(ex);
 }
-
-

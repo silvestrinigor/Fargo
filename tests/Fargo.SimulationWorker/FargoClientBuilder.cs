@@ -50,4 +50,3 @@ internal sealed class FargoClientBuilder(Uri server)
         return client;
     }
 }
-

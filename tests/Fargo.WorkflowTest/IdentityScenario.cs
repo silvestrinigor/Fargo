@@ -21,7 +21,6 @@ internal sealed class IdentityScenario(
     Check check)
 {
     // Well-known seeded global partition (Fargo.Core FargoCoreWellKnowGuids).
-    private static readonly Guid GlobalPartitionGuid = Guid.Parse("00000000-0000-0000-0000-000000000002");
 
     private readonly FargoApiClient _admin = admin;
     private readonly FargoClientBuilder _clientBuilder = clientBuilder;

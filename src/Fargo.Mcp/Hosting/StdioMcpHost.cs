@@ -39,4 +39,3 @@ internal static class StdioMcpHost
         await builder.Build().RunAsync();
     }
 }
-

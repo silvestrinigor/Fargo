@@ -73,4 +73,3 @@ public sealed class GlobalOptions
         command.Options.Add(Password);
     }
 }
-

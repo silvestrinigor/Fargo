@@ -127,4 +127,3 @@ public class ScopedAuthenticationTests
         Assert.False(options.HasPasswordCredentials);
     }
 }
-

@@ -57,7 +57,6 @@ public static class ApiErrorReporter
                 WriteVerboseDetails(api);
                 return 1;
 
-
             case CredentialStoreUnavailableException credentialStore:
                 Console.Error.WriteLine(credentialStore.Message);
                 WriteVerboseDetails(credentialStore);
@@ -211,4 +210,3 @@ public static class ApiErrorReporter
         }
     }
 }
-
