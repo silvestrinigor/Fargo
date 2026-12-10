@@ -79,13 +79,21 @@ app.MapArticleEndpoints();
 app.MapItemEndpoints();
 
 app.MapArticleItemEventEndpoints();
+
 app.MapAssemblyEndpoints();
+
 app.MapArticleEventEndpoints();
+
 app.MapUserEventEndpoints();
+
 app.MapUserGroupEventEndpoints();
+
 app.MapServiceAccountEventEndpoints();
+
 app.MapPartitionEventEndpoints();
+
 app.MapItemEventEndpoints();
+
 app.MapSettingEndpoints();
 
 app.MapUserEndpoints();
