@@ -9,10 +9,7 @@ namespace Fargo.Infrastructure.Tests.Api;
 /// </summary>
 public class MeasurementJsonConverterTests
 {
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        Converters = { new MassJsonConverter(), new LengthJsonConverter(), new VolumeJsonConverter() },
-    };
+    private static readonly JsonSerializerOptions Options = new JsonSerializerOptions().AddFargoJsonConverters();
 
     [Theory]
     [InlineData("mg", "mg")]

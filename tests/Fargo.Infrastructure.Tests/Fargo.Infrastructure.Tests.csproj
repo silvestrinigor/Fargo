@@ -36,11 +36,9 @@
     <ProjectReference Include="..\..\src\Fargo.Core\Fargo.Core.csproj" />
   </ItemGroup>
 
-  <!-- The API's measurement converters depend only on Core; linked so their wire contract is tested without referencing the web host. -->
+  <!-- The API's JSON converters depend only on Core and Application; linked so their wire contract is tested without referencing the web host. -->
   <ItemGroup>
-    <Compile Include="..\..\src\Fargo.RestApi\JsonConverters\MassJsonConverter.cs" Link="Api\MassJsonConverter.cs" />
+    <Compile Include="..\..\src\Fargo.RestApi\JsonConverters\*.cs" Link="Api\JsonConverters\%(Filename)%(Extension)" />
     <None Include="..\..\scripts\sql\**\*.sql" Link="Sql\scripts\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <Compile Include="..\..\src\Fargo.RestApi\JsonConverters\LengthJsonConverter.cs" Link="Api\LengthJsonConverter.cs" />
-    <Compile Include="..\..\src\Fargo.RestApi\JsonConverters\VolumeJsonConverter.cs" Link="Api\VolumeJsonConverter.cs" />
   </ItemGroup>
 </Project>

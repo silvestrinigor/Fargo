@@ -6,99 +6,29 @@ namespace Fargo.RestApi.JsonConverters;
 
 public sealed class AuditValueJsonConverter : JsonConverter<AuditValue>
 {
-    public override AuditValue Read(
-        ref Utf8JsonReader reader,
-        Type typeToConvert,
-        JsonSerializerOptions options)
+    public override AuditValue Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        => ReadValue(ref reader);
+
+    public override void Write(Utf8JsonWriter writer, AuditValue value, JsonSerializerOptions options)
+        => WriteValue(writer, value);
+
+    private static AuditValue ReadValue(ref Utf8JsonReader reader)
     {
         return reader.TokenType switch
         {
-            JsonTokenType.String =>
-                new AuditValue.String(reader.GetString()!),
-
-            JsonTokenType.Number =>
-                new AuditValue.Number(reader.GetDecimal()),
-
-            JsonTokenType.True =>
-                new AuditValue.Boolean(true),
-
-            JsonTokenType.False =>
-                new AuditValue.Boolean(false),
-
-            JsonTokenType.Null =>
-                new AuditValue.Null(),
-
-            JsonTokenType.StartObject =>
-                ReadObject(ref reader),
-
-            JsonTokenType.StartArray =>
-                ReadArray(ref reader),
-
-            _ => throw new JsonException(
-                $"Unexpected token '{reader.TokenType}' when reading {nameof(AuditValue)}.")
+            JsonTokenType.String => new AuditValue.String(reader.GetString()!),
+            JsonTokenType.Number when reader.TryGetDecimal(out var number) => new AuditValue.Number(number),
+            JsonTokenType.Number => throw new JsonException("Audit number is outside the supported range."),
+            JsonTokenType.True => new AuditValue.Boolean(true),
+            JsonTokenType.False => new AuditValue.Boolean(false),
+            JsonTokenType.Null => new AuditValue.Null(),
+            JsonTokenType.StartObject => ReadObject(ref reader),
+            JsonTokenType.StartArray => ReadArray(ref reader),
+            _ => throw new JsonException($"Unexpected token '{reader.TokenType}' when reading {nameof(AuditValue)}.")
         };
     }
 
-    public override void Write(
-        Utf8JsonWriter writer,
-        AuditValue value,
-        JsonSerializerOptions options)
-    {
-        switch (value)
-        {
-            case AuditValue.String stringValue:
-                writer.WriteStringValue(stringValue.Value);
-                break;
-
-            case AuditValue.Number numberValue:
-                writer.WriteNumberValue(numberValue.Value);
-                break;
-
-            case AuditValue.Boolean booleanValue:
-                writer.WriteBooleanValue(booleanValue.Value);
-                break;
-
-            case AuditValue.Null:
-                writer.WriteNullValue();
-                break;
-
-            case AuditValue.Object objectValue:
-                writer.WriteStartObject();
-
-                foreach (var property in objectValue.Value)
-                {
-                    writer.WritePropertyName(property.Key);
-                    JsonSerializer.Serialize(
-                        writer,
-                        property.Value,
-                        options);
-                }
-
-                writer.WriteEndObject();
-                break;
-
-            case AuditValue.Array arrayValue:
-                writer.WriteStartArray();
-
-                foreach (var item in arrayValue.Values)
-                {
-                    JsonSerializer.Serialize(
-                        writer,
-                        item,
-                        options);
-                }
-
-                writer.WriteEndArray();
-                break;
-
-            default:
-                throw new JsonException(
-                    $"Unsupported {nameof(AuditValue)} type '{value.GetType()}'.");
-        }
-    }
-
-    private static AuditValue.Object ReadObject(
-        ref Utf8JsonReader reader)
+    private static AuditValue.Object ReadObject(ref Utf8JsonReader reader)
     {
         var values = new Dictionary<string, AuditValue>();
 
@@ -109,29 +39,20 @@ public sealed class AuditValueJsonConverter : JsonConverter<AuditValue>
                 return new AuditValue.Object(values);
             }
 
-            if (reader.TokenType != JsonTokenType.PropertyName)
-            {
-                throw new JsonException(
-                    "Expected a property name when reading an audit object.");
-            }
-
             var propertyName = reader.GetString()!;
 
             if (!reader.Read())
             {
-                throw new JsonException(
-                    "Unexpected end of JSON while reading an audit object.");
+                break;
             }
 
             values[propertyName] = ReadValue(ref reader);
         }
 
-        throw new JsonException(
-            "Unexpected end of JSON while reading an audit object.");
+        throw new JsonException("Unexpected end of JSON while reading an audit object.");
     }
 
-    private static AuditValue.Array ReadArray(
-        ref Utf8JsonReader reader)
+    private static AuditValue.Array ReadArray(ref Utf8JsonReader reader)
     {
         var values = new List<AuditValue>();
 
@@ -145,38 +66,54 @@ public sealed class AuditValueJsonConverter : JsonConverter<AuditValue>
             values.Add(ReadValue(ref reader));
         }
 
-        throw new JsonException(
-            "Unexpected end of JSON while reading an audit array.");
+        throw new JsonException("Unexpected end of JSON while reading an audit array.");
     }
 
-    private static AuditValue ReadValue(
-        ref Utf8JsonReader reader)
+    private static void WriteValue(Utf8JsonWriter writer, AuditValue value)
     {
-        return reader.TokenType switch
+        switch (value)
         {
-            JsonTokenType.String =>
-                new AuditValue.String(reader.GetString()!),
+            case AuditValue.String s:
+                writer.WriteStringValue(s.Value);
+                break;
 
-            JsonTokenType.Number =>
-                new AuditValue.Number(reader.GetDecimal()),
+            case AuditValue.Number n:
+                writer.WriteNumberValue(n.Value);
+                break;
 
-            JsonTokenType.True =>
-                new AuditValue.Boolean(true),
+            case AuditValue.Boolean b:
+                writer.WriteBooleanValue(b.Value);
+                break;
 
-            JsonTokenType.False =>
-                new AuditValue.Boolean(false),
+            case AuditValue.Null:
+                writer.WriteNullValue();
+                break;
 
-            JsonTokenType.Null =>
-                new AuditValue.Null(),
+            case AuditValue.Object o:
+                writer.WriteStartObject();
 
-            JsonTokenType.StartObject =>
-                ReadObject(ref reader),
+                foreach (var property in o.Value)
+                {
+                    writer.WritePropertyName(property.Key);
+                    WriteValue(writer, property.Value);
+                }
 
-            JsonTokenType.StartArray =>
-                ReadArray(ref reader),
+                writer.WriteEndObject();
+                break;
 
-            _ => throw new JsonException(
-                $"Unexpected token '{reader.TokenType}' when reading {nameof(AuditValue)}.")
-        };
+            case AuditValue.Array a:
+                writer.WriteStartArray();
+
+                foreach (var item in a.Values)
+                {
+                    WriteValue(writer, item);
+                }
+
+                writer.WriteEndArray();
+                break;
+
+            default:
+                throw new JsonException($"Unsupported {nameof(AuditValue)} type '{value.GetType()}'.");
+        }
     }
 }
