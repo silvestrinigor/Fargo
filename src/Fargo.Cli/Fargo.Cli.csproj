@@ -9,10 +9,10 @@
     <!--
       Version of the `fargo` CLI tool. Independent of the other artifacts in
       this repo. Pre-1.0 with a prerelease suffix: Fargo is still in active
-      development, so the surface may change at any time. The release workflow
-      overrides this from the git tag (e.g. -p:Version=0.1.0-alpha.2).
+      development, so the surface may change at any time. This default only
+      labels local builds: the release workflow sets the real version from the git tag (e.g. -p:Version=0.1.0-alpha.2).
     -->
-    <Version>0.1.0-alpha.1</Version>
+    <Version>0.0.0-dev</Version>
 
     <!--
       The shipped command is `fargo` (fargo.exe on Windows). The CLI's own help
@@ -37,7 +37,7 @@
     <!-- Ship only the single executable: keep referenced-project .pdb files out of publish output. -->
     <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
 
-    <!-- Keep the reported version clean (e.g. 0.1.0-alpha.1, not 0.1.0-alpha.1+<commit>). -->
+    <!-- Keep the reported version clean (e.g. 0.1.0-alpha.4, not 0.1.0-alpha.4+<commit>). -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
