@@ -12,6 +12,10 @@ insert_final_newline = true
 trim_trailing_whitespace = true
 
 # C# files
+[*.{csproj,props,targets,slnx,xml}]
+indent_size = 2
+tab_width = 2
+
 [*.cs]
 
 #### Core EditorConfig Options ####
