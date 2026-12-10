@@ -1,10 +1,10 @@
-using Fargo.RestApi.Versioning;
 using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Audits;
 using Fargo.Application.Queries.Audits;
 using Fargo.Core.Audits;
 using Fargo.Core.Entities.Actors;
+using Fargo.RestApi.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Fargo.RestApi.Endpoints;

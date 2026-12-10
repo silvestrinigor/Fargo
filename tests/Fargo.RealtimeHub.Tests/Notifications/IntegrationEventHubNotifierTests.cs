@@ -1,10 +1,10 @@
 using Fargo.Application.IntegrationEvents;
+using Fargo.Core.Entities.Actors;
 using Fargo.RealtimeHub.Connections;
 using Fargo.RealtimeHub.Contracts;
 using Fargo.RealtimeHub.Hubs;
 using Fargo.RealtimeHub.Notifications;
 using Fargo.RealtimeHub.Tests.Connections;
-using Fargo.Core.Entities.Actors;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;

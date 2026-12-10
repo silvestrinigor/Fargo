@@ -1,4 +1,3 @@
-using Fargo.Cli.Authentication;
 using Fargo.Cli.Commands.Config;
 using Fargo.Cli.Configurations;
 using Fargo.Cli.ErrorHandling;

@@ -7,7 +7,6 @@ using Fargo.Core.Informations;
 using Fargo.Infrastructure.Persistence.Repositories;
 using Fargo.Infrastructure.Tests.Common;
 using Microsoft.EntityFrameworkCore;
-using UnitsNet;
 using UnitsNet.NumberExtensions.NumberToScalar;
 
 namespace Fargo.Infrastructure.Tests.Persistence;

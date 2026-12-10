@@ -1,7 +1,7 @@
-using Fargo.RestApi.Versioning;
 using Fargo.Application.Abstractions;
 using Fargo.Application.Dtos.Metadata;
 using Fargo.Application.Queries.Metadata;
+using Fargo.RestApi.Versioning;
 
 namespace Fargo.RestApi.Endpoints;
 

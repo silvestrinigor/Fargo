@@ -4,7 +4,6 @@ using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Assemblies;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Application.Tests.Common;
-using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
@@ -14,7 +13,6 @@ using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using NSubstitute;
-using UnitsNet;
 using UnitsNet.NumberExtensions.NumberToScalar;
 
 namespace Fargo.Application.Tests.Assemblies;

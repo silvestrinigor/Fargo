@@ -1,4 +1,3 @@
-using Fargo.Cli.Authentication;
 using Fargo.Cli.Commands.Articles;
 using Fargo.Cli.Commands.Assemblies;
 using Fargo.Cli.Commands.Audits;

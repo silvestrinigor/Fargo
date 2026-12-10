@@ -1,12 +1,12 @@
+using Fargo.Application.DependencyInjection;
+using Fargo.Infrastructure.DependencyInjection;
+using Fargo.Infrastructure.Persistence;
 using Fargo.RestApi.Endpoints;
 using Fargo.RestApi.ExceptionHandlers;
 using Fargo.RestApi.Hosting;
 using Fargo.RestApi.JsonConverters;
 using Fargo.RestApi.RateLimiting;
 using Fargo.RestApi.Versioning;
-using Fargo.Application.DependencyInjection;
-using Fargo.Infrastructure.DependencyInjection;
-using Fargo.Infrastructure.Persistence;
 using Fargo.ServiceDefaults;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 

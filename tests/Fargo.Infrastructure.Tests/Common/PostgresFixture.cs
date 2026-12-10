@@ -1,6 +1,6 @@
+using DotNet.Testcontainers.Containers;
 using Fargo.Infrastructure.Outbox;
 using Fargo.Infrastructure.Persistence;
-using DotNet.Testcontainers.Containers;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 

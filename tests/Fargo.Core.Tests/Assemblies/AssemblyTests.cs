@@ -1,10 +1,7 @@
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Assemblies;
-using Fargo.Core.Entities.Items;
-using Fargo.Core.Events;
 using Fargo.Core.Informations;
-using UnitsNet;
 using UnitsNet.NumberExtensions.NumberToScalar;
 
 namespace Fargo.Core.Tests.Assemblies;

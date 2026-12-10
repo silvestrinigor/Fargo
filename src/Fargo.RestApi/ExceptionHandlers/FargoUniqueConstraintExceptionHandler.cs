@@ -1,6 +1,6 @@
-using Fargo.RestApi.Hosting;
 using Fargo.Application.Idempotency;
 using Fargo.Core.Common;
+using Fargo.RestApi.Hosting;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

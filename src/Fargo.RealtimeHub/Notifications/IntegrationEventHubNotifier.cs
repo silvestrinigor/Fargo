@@ -68,5 +68,6 @@ public sealed class IntegrationEventHubNotifier(
             await hubContext.Clients.Clients(ids).EntityChanged(notification with { Data = data });
         }
 
-        logger.NotificationSent(message.EventId, message.EventType, connections.Count);    }
+        logger.NotificationSent(message.EventId, message.EventType, connections.Count);
+    }
 }

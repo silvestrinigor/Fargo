@@ -1,5 +1,5 @@
-using Fargo.RestApi.Hosting;
 using Fargo.Core.Common;
+using Fargo.RestApi.Hosting;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fargo.RestApi.ExceptionHandlers;

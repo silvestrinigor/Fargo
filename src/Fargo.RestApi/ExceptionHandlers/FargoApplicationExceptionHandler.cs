@@ -1,8 +1,8 @@
-using Fargo.RestApi.Hosting;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Exceptions.Identity;
 using Fargo.Core.Common;
+using Fargo.RestApi.Hosting;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 

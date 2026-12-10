@@ -1,9 +1,9 @@
-using Fargo.RestApi.Versioning;
 using Fargo.Application.Abstractions;
 using Fargo.Application.Commands.Settings;
 using Fargo.Application.Dtos.Settings;
 using Fargo.Application.Queries.Settings;
 using Fargo.Core.Settings;
+using Fargo.RestApi.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Fargo.RestApi.Endpoints;
