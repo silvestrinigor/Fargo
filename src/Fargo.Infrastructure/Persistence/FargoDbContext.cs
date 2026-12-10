@@ -19,6 +19,7 @@ using Fargo.Core.Informations;
 using Fargo.Core.Settings;
 using Fargo.Infrastructure.Persistence.Configurations;
 using Fargo.Infrastructure.Persistence.ValueConverters;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using System.Drawing;
@@ -132,7 +133,7 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
 
         configurationBuilder
         .Properties<TimeSpan>()
-        .HaveConversion<TimeSpanTicksConverter>();
+        .HaveConversion<TimeSpanToTicksConverter>();
 
         configurationBuilder
         .Properties<ExternalId>()
