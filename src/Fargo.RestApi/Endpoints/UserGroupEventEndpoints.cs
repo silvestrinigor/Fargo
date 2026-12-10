@@ -18,12 +18,11 @@ public static class UserGroupEventEndpoints
     {
         var group = builder.MapAuthenticatedGroup("UserGroupEvents", "/user-group-events");
 
-        group
-        .MapGet("/", GetManyUserGroupEventsAsync)
-        .WithName("GetUserGroupEvents")
-        .WithSummary("Gets user group events")
-        .WithDescription("Retrieves a paginated list of user group events (created, edited, activated, deactivated, permissions changed, partitions changed, parent changed) of every user group the caller can access, optionally filtered by user group, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, usergroupeventtype or usergroupguid, prefixed with - for descending. User group events belong to their user group and are deleted with it, so there is no deletion event. Requires the ReadUserGroupEvents permission.")
-        .Produces<PagedResult<UserGroupEventDto>>(StatusCodes.Status200OK);
+        group.MapGet("/", GetManyUserGroupEventsAsync)
+            .WithName("GetUserGroupEvents")
+            .WithSummary("Gets user group events")
+            .WithDescription("Retrieves a paginated list of user group events (created, edited, activated, deactivated, permissions changed, partitions changed, parent changed) of every user group the caller can access, optionally filtered by user group, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, usergroupeventtype or usergroupguid, prefixed with - for descending. User group events belong to their user group and are deleted with it, so there is no deletion event. Requires the ReadUserGroupEvents permission.")
+            .Produces<PagedResult<UserGroupEventDto>>(StatusCodes.Status200OK);
     }
 
     private static async Task<Ok<PagedResult<UserGroupEventDto>>> GetManyUserGroupEventsAsync(

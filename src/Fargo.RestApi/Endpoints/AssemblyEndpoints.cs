@@ -18,20 +18,18 @@ public static class AssemblyEndpoints
     {
         var group = builder.MapAuthenticatedGroup("Assemblies", "/assemblies");
 
-        group
-        .MapGet("/{assemblyGuid:guid}", GetSingleAssembly)
-        .WithName("GetAssembly")
-        .WithSummary("Gets a single assembly")
-        .WithDescription("Retrieves one assembly or disassembly operation by its identifier. Its stock events carry the same identifier as their operation. Requires the ReadArticleItemEvents permission, and the assembly's article must be accessible to the caller.")
-        .Produces<AssemblyDto>(StatusCodes.Status200OK)
-        .ProducesProblem(StatusCodes.Status404NotFound);
+        group.MapGet("/{assemblyGuid:guid}", GetSingleAssembly)
+            .WithName("GetAssembly")
+            .WithSummary("Gets a single assembly")
+            .WithDescription("Retrieves one assembly or disassembly operation by its identifier. Its stock events carry the same identifier as their operation. Requires the ReadArticleItemEvents permission, and the assembly's article must be accessible to the caller.")
+            .Produces<AssemblyDto>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group
-        .MapGet("/", GetManyAssemblies)
-        .WithName("GetAssemblies")
-        .WithSummary("Gets assemblies")
-        .WithDescription("Retrieves a paginated list of the assemblies and disassemblies of the articles the caller can access, optionally filtered by article, direction (Assemble or Disassemble) and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleguid or direction, prefixed with - for descending. Requires the ReadArticleItemEvents permission.")
-        .Produces<PagedResult<AssemblyDto>>(StatusCodes.Status200OK);
+        group.MapGet("/", GetManyAssemblies)
+            .WithName("GetAssemblies")
+            .WithSummary("Gets assemblies")
+            .WithDescription("Retrieves a paginated list of the assemblies and disassemblies of the articles the caller can access, optionally filtered by article, direction (Assemble or Disassemble) and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleguid or direction, prefixed with - for descending. Requires the ReadArticleItemEvents permission.")
+            .Produces<PagedResult<AssemblyDto>>(StatusCodes.Status200OK);
     }
 
     private static async Task<Results<Ok<AssemblyDto>, NotFound>> GetSingleAssembly(

@@ -15,20 +15,18 @@ public static class AuditLogEndpoints
     {
         var group = builder.MapAuthenticatedGroup("AuditLogs", "/audit-logs");
 
-        group
-        .MapGet("/{auditLogGuid:guid}", GetSingleAuditLogAsync)
-        .WithName("GetAuditLog")
-        .WithSummary("Gets a single audit log")
-        .WithDescription("Retrieves a single audit log by its unique identifier, including its metadata. Requires the ReadAuditLogs permission; returns 404 when the audit log belongs to an actor the caller cannot access.")
-        .Produces<AuditLogDto>(StatusCodes.Status200OK)
-        .ProducesProblem(StatusCodes.Status404NotFound);
+        group.MapGet("/{auditLogGuid:guid}", GetSingleAuditLogAsync)
+            .WithName("GetAuditLog")
+            .WithSummary("Gets a single audit log")
+            .WithDescription("Retrieves a single audit log by its unique identifier, including its metadata. Requires the ReadAuditLogs permission; returns 404 when the audit log belongs to an actor the caller cannot access.")
+            .Produces<AuditLogDto>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group
-        .MapGet("/", GetManyAuditLogAsync)
-        .WithName("GetAuditLogs")
-        .WithSummary("Gets multiple audit logs")
-        .WithDescription("Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Filter by actor, actor type, audit log type (one per command, see the audit-log-types metadata), source type and time period. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.")
-        .Produces<PagedResult<AuditLogDto>>(StatusCodes.Status200OK);
+        group.MapGet("/", GetManyAuditLogAsync)
+            .WithName("GetAuditLogs")
+            .WithSummary("Gets multiple audit logs")
+            .WithDescription("Retrieves a paginated list of audit logs, newest first by default, including the total number of matching entries. Filter by actor, actor type, audit log type (one per command, see the audit-log-types metadata), source type and time period. Use sort to order the list: occurredat, actorguid or auditlogtype, prefixed with - for descending (for example sort=-occurredat). Requires the ReadAuditLogs permission. Audit logs belong to the actor that executed the command, are deleted with that actor, and only those of actors the caller can access are returned.")
+            .Produces<PagedResult<AuditLogDto>>(StatusCodes.Status200OK);
     }
 
     private static async Task<Results<Ok<AuditLogDto>, NotFound>> GetSingleAuditLogAsync(

@@ -10,15 +10,15 @@ public static class IdentityEndpoints
 {
     public static void MapIdentityEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = builder.MapVersionedGroup("Identity", "/identity").WithTags("Identity");
+        var group = builder.MapVersionedGroup("Identity", "/identity")
+            .WithTags("Identity");
 
-        group
-        .MapPost("/login", Login)
-        .WithName("Login")
-        .WithSummary("Authenticates a user")
-        .WithDescription("Validates user credentials and returns an access token and refresh token.")
-        .Produces<IdentityAuthResultDto>(StatusCodes.Status200OK)
-        .RequireRateLimiting("identity-login");
+        group.MapPost("/login", Login)
+            .WithName("Login")
+            .WithSummary("Authenticates a user")
+            .WithDescription("Validates user credentials and returns an access token and refresh token.")
+            .Produces<IdentityAuthResultDto>(StatusCodes.Status200OK)
+            .RequireRateLimiting("identity-login");
 
         group.MapPost("/logout", Logout)
             .WithName("Logout")
@@ -41,13 +41,12 @@ public static class IdentityEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .RequireRateLimiting("identity-default");
 
-        group
-        .MapPost("/service-token", ServiceToken)
-        .WithName("ServiceToken")
-        .WithSummary("Authenticates a service account")
-        .WithDescription("Validates service-account client credentials (client id + secret) and returns a short-lived access token. Services re-exchange their credentials for a new token when the current one nears expiry; no refresh token is issued.")
-        .Produces<ServiceTokenResultDto>(StatusCodes.Status200OK)
-        .RequireRateLimiting("identity-login");
+        group.MapPost("/service-token", ServiceToken)
+            .WithName("ServiceToken")
+            .WithSummary("Authenticates a service account")
+            .WithDescription("Validates service-account client credentials (client id + secret) and returns a short-lived access token. Services re-exchange their credentials for a new token when the current one nears expiry; no refresh token is issued.")
+            .Produces<ServiceTokenResultDto>(StatusCodes.Status200OK)
+            .RequireRateLimiting("identity-login");
     }
 
     private static async Task<Ok<IdentityAuthResultDto>> Login(

@@ -42,15 +42,14 @@ public static class MetadataEndpoints
         string summary,
         MeasurementKind kind)
     {
-        builder
-        .MapGet(pattern, async (
+        builder.MapGet(pattern, async (
             IQueryHandler<MeasurementUnitsQuery, IReadOnlyList<MeasurementUnitDto>> handler,
             CancellationToken cancellationToken) =>
             TypedResults.Ok(await handler.HandleAsync(new MeasurementUnitsQuery(kind), cancellationToken)))
-        .WithName(name)
-        .WithSummary(summary)
-        .WithDescription($"{summary} as abbreviation and name pairs. A measurement's unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.")
-        .Produces<IReadOnlyList<MeasurementUnitDto>>(StatusCodes.Status200OK);
+            .WithName(name)
+            .WithSummary(summary)
+            .WithDescription($"{summary} as abbreviation and name pairs. A measurement's unit is given and returned as the abbreviation, in any case on input and in this spelling on output; no other unit is accepted.")
+            .Produces<IReadOnlyList<MeasurementUnitDto>>(StatusCodes.Status200OK);
     }
 
     private static void MapCatalog(
@@ -60,8 +59,7 @@ public static class MetadataEndpoints
         string summary,
         MetadataCatalog catalog)
     {
-        builder
-        .MapGet(pattern, async (
+        builder.MapGet(pattern, async (
             IQueryHandler<CatalogQuery, IReadOnlyList<CatalogEntryDto>> handler,
             CancellationToken cancellationToken) =>
         {
@@ -69,9 +67,9 @@ public static class MetadataEndpoints
 
             return TypedResults.Ok(response);
         })
-        .WithName(name)
-        .WithSummary(summary)
-        .WithDescription($"{summary} as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.")
-        .Produces<IReadOnlyList<CatalogEntryDto>>(StatusCodes.Status200OK);
+            .WithName(name)
+            .WithSummary(summary)
+            .WithDescription($"{summary} as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.")
+            .Produces<IReadOnlyList<CatalogEntryDto>>(StatusCodes.Status200OK);
     }
 }

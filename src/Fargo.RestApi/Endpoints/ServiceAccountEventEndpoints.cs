@@ -18,12 +18,11 @@ public static class ServiceAccountEventEndpoints
     {
         var group = builder.MapAuthenticatedGroup("ServiceAccountEvents", "/service-account-events");
 
-        group
-        .MapGet("/", GetManyServiceAccountEventsAsync)
-        .WithName("GetServiceAccountEvents")
-        .WithSummary("Gets service account events")
-        .WithDescription("Retrieves a paginated list of service account events (created, edited, activated, deactivated, permissions changed, partitions changed, secret rotated) of every service account the caller can access, optionally filtered by service account, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, serviceaccounteventtype or serviceaccountguid, prefixed with - for descending. Service account events belong to their service account and are deleted with it, so there is no deletion event. Requires the ReadServiceAccountEvents permission.")
-        .Produces<PagedResult<ServiceAccountEventDto>>(StatusCodes.Status200OK);
+        group.MapGet("/", GetManyServiceAccountEventsAsync)
+            .WithName("GetServiceAccountEvents")
+            .WithSummary("Gets service account events")
+            .WithDescription("Retrieves a paginated list of service account events (created, edited, activated, deactivated, permissions changed, partitions changed, secret rotated) of every service account the caller can access, optionally filtered by service account, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, serviceaccounteventtype or serviceaccountguid, prefixed with - for descending. Service account events belong to their service account and are deleted with it, so there is no deletion event. Requires the ReadServiceAccountEvents permission.")
+            .Produces<PagedResult<ServiceAccountEventDto>>(StatusCodes.Status200OK);
     }
 
     private static async Task<Ok<PagedResult<ServiceAccountEventDto>>> GetManyServiceAccountEventsAsync(

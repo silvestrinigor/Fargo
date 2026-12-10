@@ -18,12 +18,11 @@ public static class ArticleEventEndpoints
     {
         var group = builder.MapAuthenticatedGroup("ArticleEvents", "/article-events");
 
-        group
-        .MapGet("/", GetManyArticleEventsAsync)
-        .WithName("GetArticleEvents")
-        .WithSummary("Gets article events")
-        .WithDescription("Retrieves a paginated list of article events (created, edited, activated, deactivated, partitions changed) of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, articleeventtype or articleguid, prefixed with - for descending. Article events belong to their article and are deleted with it, so there is no deletion event. Requires the ReadArticleEvents permission.")
-        .Produces<PagedResult<ArticleEventDto>>(StatusCodes.Status200OK);
+        group.MapGet("/", GetManyArticleEventsAsync)
+            .WithName("GetArticleEvents")
+            .WithSummary("Gets article events")
+            .WithDescription("Retrieves a paginated list of article events (created, edited, activated, deactivated, partitions changed) of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, articleeventtype or articleguid, prefixed with - for descending. Article events belong to their article and are deleted with it, so there is no deletion event. Requires the ReadArticleEvents permission.")
+            .Produces<PagedResult<ArticleEventDto>>(StatusCodes.Status200OK);
     }
 
     private static async Task<Ok<PagedResult<ArticleEventDto>>> GetManyArticleEventsAsync(

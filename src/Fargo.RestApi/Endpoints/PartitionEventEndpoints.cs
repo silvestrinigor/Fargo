@@ -18,12 +18,11 @@ public static class PartitionEventEndpoints
     {
         var group = builder.MapAuthenticatedGroup("PartitionEvents", "/partition-events");
 
-        group
-        .MapGet("/", GetManyPartitionEventsAsync)
-        .WithName("GetPartitionEvents")
-        .WithSummary("Gets partition events")
-        .WithDescription("Retrieves a paginated list of partition events (created, edited, parent changed) of every partition the caller can access, optionally filtered by partition, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, partitioneventtype or partitionguid, prefixed with - for descending. Partition events belong to their partition and are deleted with it, so there is no deletion event. Requires the ReadPartitionEvents permission.")
-        .Produces<PagedResult<PartitionEventDto>>(StatusCodes.Status200OK);
+        group.MapGet("/", GetManyPartitionEventsAsync)
+            .WithName("GetPartitionEvents")
+            .WithSummary("Gets partition events")
+            .WithDescription("Retrieves a paginated list of partition events (created, edited, parent changed) of every partition the caller can access, optionally filtered by partition, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, partitioneventtype or partitionguid, prefixed with - for descending. Partition events belong to their partition and are deleted with it, so there is no deletion event. Requires the ReadPartitionEvents permission.")
+            .Produces<PagedResult<PartitionEventDto>>(StatusCodes.Status200OK);
     }
 
     private static async Task<Ok<PagedResult<PartitionEventDto>>> GetManyPartitionEventsAsync(

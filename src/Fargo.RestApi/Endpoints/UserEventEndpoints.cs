@@ -18,12 +18,11 @@ public static class UserEventEndpoints
     {
         var group = builder.MapAuthenticatedGroup("UserEvents", "/user-events");
 
-        group
-        .MapGet("/", GetManyUserEventsAsync)
-        .WithName("GetUserEvents")
-        .WithSummary("Gets user events")
-        .WithDescription("Retrieves a paginated list of user events (created, edited, activated, deactivated, permissions changed, user groups changed, partitions changed, password reset, password expiration changed) of every user the caller can access, optionally filtered by user, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, usereventtype or userguid, prefixed with - for descending. User events belong to their user and are deleted with it, so there is no deletion event. Requires the ReadUserEvents permission.")
-        .Produces<PagedResult<UserEventDto>>(StatusCodes.Status200OK);
+        group.MapGet("/", GetManyUserEventsAsync)
+            .WithName("GetUserEvents")
+            .WithSummary("Gets user events")
+            .WithDescription("Retrieves a paginated list of user events (created, edited, activated, deactivated, permissions changed, user groups changed, partitions changed, password reset, password expiration changed) of every user the caller can access, optionally filtered by user, event type, actor, and time period, oldest first by default, including the total number of matching entries. An edit lists the names of the changed fields, never their values. Use sort to order the list: occurredat, usereventtype or userguid, prefixed with - for descending. User events belong to their user and are deleted with it, so there is no deletion event. Requires the ReadUserEvents permission.")
+            .Produces<PagedResult<UserEventDto>>(StatusCodes.Status200OK);
     }
 
     private static async Task<Ok<PagedResult<UserEventDto>>> GetManyUserEventsAsync(
