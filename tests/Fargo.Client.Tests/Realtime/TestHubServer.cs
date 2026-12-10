@@ -30,7 +30,9 @@ internal sealed class TestHubServer : IAsyncDisposable
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
+
         builder.Services.AddSignalR();
+
         builder.Services.AddSingleton<HubState>();
 
         var app = builder.Build();
@@ -63,6 +65,7 @@ internal sealed class TestHubServer : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await app.StopAsync();
+
         await app.DisposeAsync();
     }
 

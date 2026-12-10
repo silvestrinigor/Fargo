@@ -37,7 +37,9 @@ public sealed class ChangePasswordCommand : Command
         };
 
         Add(nameidOption);
+
         Add(currentPasswordOption);
+
         Add(newPasswordOption);
 
         SetAction(async (parseResult, cancellationToken) =>

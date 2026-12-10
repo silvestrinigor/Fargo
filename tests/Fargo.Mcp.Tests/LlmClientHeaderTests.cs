@@ -11,6 +11,7 @@ public class LlmClientHeaderTests
     {
         var services = new ServiceCollection();
         services.AddFargo(new Uri("https://localhost:7001"));
+
         services.AddLlmClientHeader();
 
         using var provider = services.BuildServiceProvider();

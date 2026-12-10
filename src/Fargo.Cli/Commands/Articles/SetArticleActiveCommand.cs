@@ -35,6 +35,7 @@ public sealed class SetArticleActiveCommand : Command
         };
 
         Add(guidArgument);
+
         Add(activeArgument);
 
         SetAction(async (parseResult, cancellationToken) =>

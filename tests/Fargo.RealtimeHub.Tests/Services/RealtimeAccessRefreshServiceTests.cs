@@ -18,6 +18,7 @@ public class RealtimeAccessRefreshServiceTests
         var first = RealtimeConnectionRegistryTests.NewConnection("c1", actor, [PartitionA]);
         var second = RealtimeConnectionRegistryTests.NewConnection("c2", actor, [PartitionA]);
         registry.Add(first);
+
         registry.Add(second);
 
         await RealtimeAccessRefreshService.RefreshAsync(
@@ -41,6 +42,7 @@ public class RealtimeAccessRefreshServiceTests
         var gone = Guid.NewGuid();
         var active = Guid.NewGuid();
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("gone", gone, [PartitionA], () => aborted.Add("gone")));
+
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("active", active, [PartitionA], () => aborted.Add("active")));
 
         await RealtimeAccessRefreshService.RefreshAsync(
@@ -58,7 +60,9 @@ public class RealtimeAccessRefreshServiceTests
         var actor = Guid.NewGuid();
         var registry = new RealtimeConnectionRegistry();
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("c1", actor, [PartitionA]));
+
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("c2", actor, [PartitionA]));
+
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("c3", Guid.NewGuid(), [PartitionA]));
         var calls = new List<(Guid, ActorType)>();
 

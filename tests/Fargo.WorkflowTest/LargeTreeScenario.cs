@@ -74,13 +74,21 @@ internal sealed class LargeTreeScenario(
         _scenarioStart = DateTimeOffset.UtcNow.AddSeconds(-1);
 
         await BuildPartitionTreeAsync(cancellationToken);
+
         await CreateUserGroupsAsync(cancellationToken);
+
         await CreateUsersAsync(cancellationToken);
+
         await CreateArticlesAndItemsAsync(cancellationToken);
+
         await RecordArticleItemEventsAsync(cancellationToken);
+
         await VerifyAccessBoundariesAsync(cancellationToken);
+
         await RunConcurrencyTestsAsync(cancellationToken);
+
         await VerifyDeletionsAsync(cancellationToken);
+
         await InspectAuditLogAsync(cancellationToken);
     }
 
@@ -676,6 +684,7 @@ internal sealed class LargeTreeScenario(
             }
         });
         await Task.WhenAll(itemTasks);
+
         _check.Equal(degree, createdItemGuids.Count, $"all {degree} concurrent item creates succeeded");
 
         var ccInventory = await _admin.V1.Articles[ccArticle].Inventory
@@ -756,6 +765,7 @@ internal sealed class LargeTreeScenario(
                 _admin.V1.Users[user.Guid].DeleteAsync(cancellationToken: cancellationToken));
             await _check.DeniedAsync($"deleted user '{user.Nameid}' is gone", () =>
                 _admin.V1.Users[user.Guid].GetAsync(cancellationToken: cancellationToken), 404);
+
             _users.Remove(user);
         }
 
@@ -769,6 +779,7 @@ internal sealed class LargeTreeScenario(
                 _admin.V1.UserGroups[leafGroup.Guid].DeleteAsync(cancellationToken: cancellationToken));
             await _check.DeniedAsync($"deleted group '{leafGroup.Nameid}' is gone", () =>
                 _admin.V1.UserGroups[leafGroup.Guid].GetAsync(cancellationToken: cancellationToken), 404);
+
             _groups.Remove(leafGroup);
         }
 
@@ -780,6 +791,7 @@ internal sealed class LargeTreeScenario(
                 _admin.V1.Items[item.Guid].DeleteAsync(cancellationToken: cancellationToken));
             await _check.DeniedAsync("deleted item is gone", () =>
                 _admin.V1.Items[item.Guid].GetAsync(cancellationToken: cancellationToken), 404);
+
             _items.Remove(item);
         }
 

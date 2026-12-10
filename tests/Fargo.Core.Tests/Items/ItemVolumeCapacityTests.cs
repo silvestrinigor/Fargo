@@ -72,6 +72,7 @@ public class ItemVolumeCapacityTests
         Holds(bin, 1);
 
         await Service().ValidateVolumeCapacityAsync(bin, CubicMeters(0.5));
+
         await Service().ValidateVolumeCapacityAsync(bin, CubicMeters(1));
     }
 

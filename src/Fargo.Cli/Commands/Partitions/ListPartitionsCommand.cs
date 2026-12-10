@@ -51,9 +51,13 @@ public sealed class ListPartitionsCommand : Command
         };
 
         Add(pageOption);
+
         Add(limitOption);
+
         Add(sortOption);
+
         Add(searchOption);
+
         Add(parentOption);
 
         SetAction(async (parseResult, cancellationToken) =>

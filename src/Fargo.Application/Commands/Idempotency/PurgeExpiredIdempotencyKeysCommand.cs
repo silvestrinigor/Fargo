@@ -22,6 +22,7 @@ public sealed class PurgeExpiredIdempotencyKeysCommandHandler(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
+
         ArgumentOutOfRangeException.ThrowIfLessThan(command.BatchSize, 1);
 
         var total = 0;

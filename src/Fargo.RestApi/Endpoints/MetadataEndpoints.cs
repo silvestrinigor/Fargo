@@ -12,26 +12,47 @@ public static class MetadataEndpoints
         var group = builder.MapAuthenticatedGroup("Metadata", "/metadata");
 
         group.MapCatalog("/entity-types", "GetEntityTypes", "Gets the entity types", MetadataCatalog.EntityTypes);
+
         group.MapCatalog("/audit-log-types", "GetAuditLogTypes", "Gets the audit log types", MetadataCatalog.AuditLogTypes);
+
         group.MapCatalog("/action-types", "GetActionTypes", "Gets the action (permission) types", MetadataCatalog.ActionTypes);
+
         group.MapCatalog("/actor-types", "GetActorTypes", "Gets the actor types", MetadataCatalog.ActorTypes);
+
         group.MapCatalog("/article-types", "GetArticleTypes", "Gets the article types", MetadataCatalog.ArticleTypes);
+
         group.MapCatalog("/article-tracking-modes", "GetArticleTrackingModes", "Gets the article tracking modes", MetadataCatalog.ArticleTrackingModes);
+
         group.MapCatalog("/article-item-event-types", "GetArticleItemEventTypes", "Gets the item event types", MetadataCatalog.ArticleItemEventTypes);
+
         group.MapCatalog("/supply-order-statuses", "GetSupplyOrderStatuses", "Gets the supply order statuses", MetadataCatalog.SupplyOrderStatuses);
+
         group.MapCatalog("/audit-source-types", "GetAuditSourceTypes", "Gets the audit source types", MetadataCatalog.AuditSourceTypes);
+
         group.MapCatalog("/article-event-types", "GetArticleEventTypes", "Gets the article event types", MetadataCatalog.ArticleEventTypes);
+
         group.MapCatalog("/user-event-types", "GetUserEventTypes", "Gets the user event types", MetadataCatalog.UserEventTypes);
+
         group.MapCatalog("/user-group-event-types", "GetUserGroupEventTypes", "Gets the user group event types", MetadataCatalog.UserGroupEventTypes);
+
         group.MapCatalog("/service-account-event-types", "GetServiceAccountEventTypes", "Gets the service account event types", MetadataCatalog.ServiceAccountEventTypes);
+
         group.MapCatalog("/partition-event-types", "GetPartitionEventTypes", "Gets the partition event types", MetadataCatalog.PartitionEventTypes);
+
         group.MapCatalog("/setting-keys", "GetSettingKeys", "Gets the setting keys", MetadataCatalog.SettingKeys);
+
         group.MapCatalog("/event-types", "GetEventTypes", "Gets the event types, the scopes of an event retention", MetadataCatalog.EventTypes);
+
         group.MapCatalog("/item-event-types", "GetItemEventTypes", "Gets the container event types", MetadataCatalog.ItemEventTypes);
+
         group.MapCatalog("/capacity-bands", "GetCapacityBands", "Gets the capacity bands of a container", MetadataCatalog.CapacityBands);
+
         group.MapCatalog("/error-types", "GetErrorTypes", "Gets the error types", MetadataCatalog.ErrorTypes);
+
         group.MapUnits("/mass-units", "GetMassUnits", "Gets the mass units", MeasurementKind.Mass);
+
         group.MapUnits("/length-units", "GetLengthUnits", "Gets the length units", MeasurementKind.Length);
+
         group.MapUnits("/volume-units", "GetVolumeUnits", "Gets the volume units", MeasurementKind.Volume);
     }
 

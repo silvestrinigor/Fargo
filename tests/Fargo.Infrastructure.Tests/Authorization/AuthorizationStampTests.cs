@@ -46,6 +46,7 @@ public class AuthorizationStampTests
         await using (var context = CreateContext())
         {
             context.Partitions.Add(Partition.CreateGlobalPartition(new Name("Global")));
+
             await context.SaveChangesAsync();
         }
 
@@ -60,6 +61,7 @@ public class AuthorizationStampTests
         await using (var context = CreateContext())
         {
             context.Actors.Add(actor);
+
             await context.SaveChangesAsync();
         }
 
@@ -69,6 +71,7 @@ public class AuthorizationStampTests
         {
             var loaded = await context.Actors.SingleAsync(a => a.Guid == actor.Guid);
             loaded.AddPermission(ActionType.CreateArticle);
+
             await context.SaveChangesAsync();
         }
 
@@ -82,6 +85,7 @@ public class AuthorizationStampTests
         await using (var context = CreateContext())
         {
             context.Articles.Add(Article.NewArticle(new Name("Widget")));
+
             await context.SaveChangesAsync();
         }
 
@@ -95,10 +99,12 @@ public class AuthorizationStampTests
 
         var global = Partition.CreateGlobalPartition(new Name("Global"));
         context.Partitions.Add(global);
+
         await context.SaveChangesAsync();
         var first = await ReadStampAsync();
 
         context.Partitions.Add(Partition.CreatePartition(new Name("Branch"), global));
+
         await context.SaveChangesAsync();
 
         Assert.NotEqual(first, await ReadStampAsync());
@@ -112,6 +118,7 @@ public class AuthorizationStampTests
         await using (var context = CreateContext())
         {
             context.Actors.Add(actor);
+
             await context.SaveChangesAsync();
         }
 
@@ -144,6 +151,7 @@ public class AuthorizationStampTests
         await using (var context = CreateContext())
         {
             context.Actors.Add(actor);
+
             await context.SaveChangesAsync();
         }
 

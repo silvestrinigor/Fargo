@@ -32,6 +32,7 @@ public sealed class SetUserGroupParentCommand : Command
         };
 
         Add(guidArgument);
+
         Add(parentOption);
 
         SetAction(async (parseResult, cancellationToken) =>

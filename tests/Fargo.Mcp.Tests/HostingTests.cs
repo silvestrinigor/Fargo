@@ -57,7 +57,9 @@ public class ScopedAuthenticationTests
         var services = new ServiceCollection();
 
         services.AddHttpContextAccessor();
+
         services.AddFargo(options.Server);
+
         services.AddScopedFargoAuthentication(options);
 
         return services.BuildServiceProvider(new ServiceProviderOptions

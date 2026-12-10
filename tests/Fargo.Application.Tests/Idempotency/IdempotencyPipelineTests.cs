@@ -52,16 +52,27 @@ public class IdempotencyPipelineTests
 
         var services = new ServiceCollection();
         services.AddSingleton(unitOfWork);
+
         services.AddSingleton(auditLogRepository);
+
         services.AddSingleton<IIdempotencyRecordRepository>(records);
+
         services.AddSingleton<TimeProvider>(timeProvider);
+
         services.AddSingleton(Microsoft.Extensions.Options.Options.Create(options));
+
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+
         services.AddScoped(_ => currentActor);
+
         services.AddSingleton(itemCreateHandler);
+
         services.AddSingleton(receiveHandler);
+
         services.AddFargoIdempotencyApplication();
+
         services.AddFargoCommandHandler<ItemCreateCommand, Guid, CountingItemCreateHandler>();
+
         services.AddFargoCommandHandler<SupplyOrderReceiveCommand, CountingReceiveHandler>();
 
         provider = services.BuildServiceProvider();
@@ -101,6 +112,7 @@ public class IdempotencyPipelineTests
     public async Task WithoutAKey_ShouldRunEveryTimeAndStoreNothing()
     {
         await SendCreateAsync(CreateItem(null));
+
         await SendCreateAsync(CreateItem(null));
 
         Assert.Equal(2, itemCreateHandler.Calls);
@@ -136,7 +148,9 @@ public class IdempotencyPipelineTests
     public async Task ARetry_ShouldNotBeAuditedAgain()
     {
         await SendCreateAsync(CreateItem(Key1));
+
         await SendCreateAsync(CreateItem(Key1));
+
         await SendCreateAsync(CreateItem(Key1));
 
         auditLogRepository.Received(1).Add(Arg.Any<AuditLog>());
@@ -241,6 +255,7 @@ public class IdempotencyPipelineTests
         currentActor = new TestCurrentActor { IsAuthenticated = false };
 
         await SendCreateAsync(CreateItem(Key1));
+
         await SendCreateAsync(CreateItem(Key1));
 
         Assert.Equal(2, itemCreateHandler.Calls);
@@ -287,6 +302,7 @@ public class IdempotencyPipelineTests
         var orderGuid = Guid.NewGuid();
 
         await SendReceiveAsync(Receive(orderGuid, Key1));
+
         await SendReceiveAsync(Receive(orderGuid, Key2));
 
         Assert.Equal(2, receiveHandler.Calls);
@@ -298,6 +314,7 @@ public class IdempotencyPipelineTests
         var orderGuid = Guid.NewGuid();
 
         await SendReceiveAsync(Receive(orderGuid, null));
+
         await SendReceiveAsync(Receive(orderGuid, null));
 
         Assert.Equal(2, receiveHandler.Calls);

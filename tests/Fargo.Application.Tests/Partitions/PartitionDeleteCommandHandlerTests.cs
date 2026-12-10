@@ -113,6 +113,7 @@ public class PartitionDeleteCommandHandlerTests
                 new PartitionDeleteCommand(FargoCoreWellKnowGuids.GlobalPartitionGuid)));
 
         partitionRepository.DidNotReceive().Remove(Arg.Any<Partition>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
@@ -133,6 +134,7 @@ public class PartitionDeleteCommandHandlerTests
             () => CreateHandler().HandleAsync(new PartitionDeleteCommand(partition.Guid)));
 
         partitionRepository.DidNotReceive().Remove(Arg.Any<Partition>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 }

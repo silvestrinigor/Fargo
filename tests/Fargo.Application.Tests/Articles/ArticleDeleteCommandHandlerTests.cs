@@ -103,6 +103,7 @@ public class ArticleDeleteCommandHandlerTests
             () => CreateHandler().HandleAsync(new ArticleDeleteCommand(article.Guid)));
 
         articleRepository.DidNotReceive().Remove(Arg.Any<Article>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 }

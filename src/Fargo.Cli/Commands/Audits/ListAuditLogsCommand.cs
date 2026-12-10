@@ -64,11 +64,17 @@ public sealed class ListAuditLogsCommand : Command
         };
 
         Add(pageOption);
+
         Add(limitOption);
+
         Add(sortOption);
+
         Add(actorOption);
+
         Add(actorTypeOption);
+
         Add(typeOption);
+
         Add(sourceOption);
 
         SetAction(async (parseResult, cancellationToken) =>

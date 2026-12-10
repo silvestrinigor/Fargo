@@ -181,6 +181,7 @@ public sealed class ArticleAssembleCommandHandler(
             itemRepository.Add(kitItem);
 
             articleItemEventRepository.Add(ArticleItemEvent.NewItemProducedEvent(kitItem, assembly.Guid, now, actor.Guid));
+
             itemEventRepository.Add(ItemEvent.NewCreatedEvent(kitItem, now, actor.Guid));
 
             foreach (var component in components)
@@ -192,6 +193,7 @@ public sealed class ArticleAssembleCommandHandler(
                     item.Consume(kitItem);
 
                     articleItemEventRepository.Add(ArticleItemEvent.NewItemConsumedEvent(item, source.Guid, assembly.Guid, now, actor.Guid));
+
                     itemEventRepository.Add(ItemEvent.NewConsumedEvent(item, source.Guid, now, actor.Guid));
                 }
             }

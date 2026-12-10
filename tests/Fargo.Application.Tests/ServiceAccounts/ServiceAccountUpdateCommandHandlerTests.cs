@@ -41,6 +41,7 @@ public class ServiceAccountUpdateCommandHandlerTests
     {
         var account = ExistingAccount();
         Existing(account);
+
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.EditServiceAccount]);
 
         await CreateHandler().HandleAsync(new ServiceAccountUpdateCommand(
@@ -82,6 +83,7 @@ public class ServiceAccountUpdateCommandHandlerTests
         var restricted = Partition.CreatePartition(new Name("restricted"), global);
         var account = ExistingAccount();
         account.Actor.AddPartition(restricted);
+
         Existing(account);
 
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.EditServiceAccount]);

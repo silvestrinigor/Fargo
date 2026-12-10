@@ -32,6 +32,7 @@ public sealed class ListServiceAccountsCommand : Command
         };
 
         Add(pageOption);
+
         Add(limitOption);
 
         SetAction(async (parseResult, cancellationToken) =>

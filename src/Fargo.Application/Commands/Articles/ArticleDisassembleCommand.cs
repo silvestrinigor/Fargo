@@ -158,6 +158,7 @@ public sealed class ArticleDisassembleCommandHandler(
                     item.Restore(destination);
 
                     articleItemEventRepository.Add(ArticleItemEvent.NewItemProducedEvent(item, assembly.Guid, now, actor.Guid));
+
                     itemEventRepository.Add(ItemEvent.NewRestoredEvent(item, now, actor.Guid));
                 }
             }
@@ -176,6 +177,7 @@ public sealed class ArticleDisassembleCommandHandler(
                         itemRepository.Add(item);
 
                         articleItemEventRepository.Add(ArticleItemEvent.NewItemProducedEvent(item, assembly.Guid, now, actor.Guid));
+
                         itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actor.Guid));
                     }
                 }

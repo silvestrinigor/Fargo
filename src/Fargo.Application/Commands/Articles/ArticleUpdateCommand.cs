@@ -64,11 +64,13 @@ public sealed class ArticleUpdateCommandHandler(
         if (articleUpdateDto.RemoveUnitValueScore is true)
         {
             article.SetUnitValueScore(null);
+
             changedFields.Add("unitValueScore");
         }
         else if (articleUpdateDto.UnitValueScore is { } unitValueScore)
         {
             article.SetUnitValueScore(unitValueScore);
+
             changedFields.Add("unitValueScore");
         }
 

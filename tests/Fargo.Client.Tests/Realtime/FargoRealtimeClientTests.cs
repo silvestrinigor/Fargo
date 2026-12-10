@@ -86,7 +86,9 @@ public sealed class FargoRealtimeClientTests : IAsyncLifetime
         var duplicate = first with { Guid = Guid.NewGuid() };
         var last = NewNotification();
         await server.Hub.Clients.All.EntityChanged(first);
+
         await server.Hub.Clients.All.EntityChanged(duplicate);
+
         await server.Hub.Clients.All.EntityChanged(last);
 
         await Wait.UntilAsync(() => received.Any(n => n.EventId == last.EventId), "the last notification arrives");
@@ -103,6 +105,7 @@ public sealed class FargoRealtimeClientTests : IAsyncLifetime
         await client.StartAsync();
 
         await server.Hub.Clients.All.EntityChanged(NewNotification());
+
         await server.Hub.Clients.All.EntityChanged(NewNotification());
 
         await Wait.UntilAsync(() => received.Count == 2, "both notifications reach the second handler");
@@ -117,6 +120,7 @@ public sealed class FargoRealtimeClientTests : IAsyncLifetime
         var resynchronized = 0;
         client.Resynchronized += () => { Interlocked.Increment(ref resynchronized); return Task.CompletedTask; };
         await client.StartAsync();
+
         await Wait.UntilAsync(() => server.State.ConnectCount == 1, "the first connection is open");
         var tokensBefore = tokens.Calls;
 
@@ -127,6 +131,7 @@ public sealed class FargoRealtimeClientTests : IAsyncLifetime
         }
 
         await Wait.UntilAsync(() => Volatile.Read(ref resynchronized) == 1, "the client resynchronizes");
+
         await Wait.UntilAsync(() => server.State.ConnectCount == 2, "the hub sees the new connection");
         Assert.True(tokens.Calls > tokensBefore, "A reconnect must ask the token source again.");
 
@@ -134,6 +139,7 @@ public sealed class FargoRealtimeClientTests : IAsyncLifetime
         var received = new ConcurrentQueue<EntityChangedNotification>();
         client.EntityChanged += n => { received.Enqueue(n); return Task.CompletedTask; };
         await server.Hub.Clients.All.EntityChanged(NewNotification());
+
         await Wait.UntilAsync(() => !received.IsEmpty, "a notification arrives after the reconnect");
     }
 
@@ -150,6 +156,7 @@ public sealed class FargoRealtimeClientTests : IAsyncLifetime
         await client.StopAsync();
 
         await Wait.UntilAsync(() => Volatile.Read(ref closed) == 1, "Closed is raised");
+
         await Task.Delay(500);
         Assert.Equal(0, Volatile.Read(ref resynchronized));
         Assert.Equal(1, server.State.ConnectCount);
@@ -162,6 +169,7 @@ public sealed class FargoRealtimeClientTests : IAsyncLifetime
         var tokens = new CountingTokenSource();
         var services = new ServiceCollection();
         services.AddSingleton<IFargoRealtimeAccessTokenProvider>(tokens);
+
         services.AddFargoRealtimeClient(new Uri("http://realtime.test"));
 
         // The client is IAsyncDisposable only, like SignalR's HubConnection.

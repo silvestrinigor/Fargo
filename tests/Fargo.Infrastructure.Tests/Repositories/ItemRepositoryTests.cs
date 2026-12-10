@@ -21,6 +21,7 @@ public class ItemRepositoryTests
         articleRepo.Add(article);
         var item = Item.CreateItem(article);
         itemRepo.Add(item);
+
         await context.SaveChangesAsync();
 
         var found = await itemRepo.GetByGuidAsync(item.Guid);
@@ -39,6 +40,7 @@ public class ItemRepositoryTests
         articleRepo.Add(article);
         var item = Item.CreateItem(article);
         itemRepo.Add(item);
+
         await context.SaveChangesAsync();
 
         var dto = await itemRepo.GetInfoByGuidAsync(item.Guid);
@@ -55,9 +57,13 @@ public class ItemRepositoryTests
         var (articleRepo, itemRepo) = Repos(context);
         var article = Article.NewArticle(new Name("Widget"));
         articleRepo.Add(article);
+
         itemRepo.Add(Item.CreateItem(article));
+
         itemRepo.Add(Item.CreateItem(article));
+
         itemRepo.Add(Item.CreateItem(article));
+
         await context.SaveChangesAsync();
 
         var page = await itemRepo.GetManyInfoOrderedByGuidAsync(new Pagination(new Page(1), new Limit(2)));
@@ -74,18 +80,24 @@ public class ItemRepositoryTests
         var containerArticle = Article.NewArticleContainer(new Name("Box"));
         var widgetArticle = Article.NewArticle(new Name("Widget"));
         articleRepo.Add(containerArticle);
+
         articleRepo.Add(widgetArticle);
 
         var container = Item.CreateItem(containerArticle);
         itemRepo.Add(container);
+
         await context.SaveChangesAsync();
 
         var w1 = Item.CreateItem(widgetArticle);
         var w2 = Item.CreateItem(widgetArticle);
         w1.PlaceInsideContainer(container);
+
         w2.PlaceInsideContainer(container);
+
         itemRepo.Add(w1);
+
         itemRepo.Add(w2);
+
         await context.SaveChangesAsync();
 
         var inventory = await itemRepo.GetInventoryInfoByGuidAsync(
@@ -104,6 +116,7 @@ public class ItemRepositoryTests
         articleRepo.Add(article);
         var item = Item.CreateItem(article);
         itemRepo.Add(item);
+
         await context.SaveChangesAsync();
 
         Assert.True(await itemRepo.ExistByGuidAsync(item.Guid));
@@ -119,9 +132,11 @@ public class ItemRepositoryTests
         articleRepo.Add(article);
         var item = Item.CreateItem(article);
         itemRepo.Add(item);
+
         await context.SaveChangesAsync();
 
         itemRepo.Remove(item);
+
         await context.SaveChangesAsync();
 
         Assert.Null(await itemRepo.GetByGuidAsync(item.Guid));

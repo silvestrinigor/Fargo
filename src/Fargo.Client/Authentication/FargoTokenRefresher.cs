@@ -64,6 +64,7 @@ public sealed class FargoTokenRefresher
         TimeSpan? expiryBuffer = null)
     {
         ArgumentNullException.ThrowIfNull(httpClientFactory);
+
         ArgumentNullException.ThrowIfNull(tokenStore);
 
         this.httpClientFactory = httpClientFactory;

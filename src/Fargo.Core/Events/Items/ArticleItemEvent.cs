@@ -103,6 +103,7 @@ public class ArticleItemEvent : Event
         }
 
         ThrowIfNotContainer(fromContainer);
+
         ThrowIfNotContainer(toContainer);
 
         EventType = EventType.Item;
@@ -175,6 +176,7 @@ public class ArticleItemEvent : Event
         Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(fromContainer);
+
         ArgumentNullException.ThrowIfNull(toContainer);
 
         if (fromContainer.Guid == toContainer.Guid)
@@ -209,6 +211,7 @@ public class ArticleItemEvent : Event
         Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(article);
+
         ArgumentNullException.ThrowIfNull(container);
 
         article.ThrowIfInactive("to record new stock");
@@ -292,6 +295,7 @@ public class ArticleItemEvent : Event
         Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(article);
+
         ArgumentNullException.ThrowIfNull(container);
 
         article.ThrowIfInactive("to record found stock");
@@ -505,6 +509,7 @@ public class ArticleItemEvent : Event
         Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(article);
+
         ArgumentNullException.ThrowIfNull(container);
 
         article.ThrowIfInactive("to produce stock");

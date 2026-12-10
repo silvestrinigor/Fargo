@@ -60,7 +60,9 @@ public class UserGroupInheritedPermissionsTests(PostgresFixture postgres) : ICla
         var parent = NewGroup("parent", ActionType.CreateItem);
         var child = NewGroup("child", ActionType.EditItem);
         parent.SetParentUserGroup(grandparent);
+
         child.SetParentUserGroup(parent);
+
         await SaveAsync(grandparent, parent, child);
 
         var permissions = await InheritedAsync(child.Guid);
@@ -76,6 +78,7 @@ public class UserGroupInheritedPermissionsTests(PostgresFixture postgres) : ICla
         var parent = NewGroup("parent", ActionType.CreateItem, ActionType.DeleteItem);
         var child = NewGroup("child", ActionType.CreateItem);
         child.SetParentUserGroup(parent);
+
         await SaveAsync(parent, child);
 
         var permissions = await InheritedAsync(child.Guid);
@@ -90,6 +93,7 @@ public class UserGroupInheritedPermissionsTests(PostgresFixture postgres) : ICla
         parent.Deactivate();
         var child = NewGroup("child", ActionType.CreateItem);
         child.SetParentUserGroup(parent);
+
         await SaveAsync(parent, child);
 
         var permissions = await InheritedAsync(child.Guid);
@@ -105,8 +109,11 @@ public class UserGroupInheritedPermissionsTests(PostgresFixture postgres) : ICla
         var sibling = NewGroup("sibling", ActionType.DeleteItem);
         var descendant = NewGroup("descendant", ActionType.ReadAuditLogs);
         group.SetParentUserGroup(parent);
+
         sibling.SetParentUserGroup(parent);
+
         descendant.SetParentUserGroup(group);
+
         await SaveAsync(parent, group, sibling, descendant);
 
         var permissions = await InheritedAsync(group.Guid);

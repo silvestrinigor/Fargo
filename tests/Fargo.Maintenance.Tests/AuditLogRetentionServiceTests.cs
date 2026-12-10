@@ -25,6 +25,7 @@ public class AuditLogRetentionServiceTests
         var services = new ServiceCollection();
 
         services.AddSingleton(retention);
+
         services.AddSingleton(purge);
 
         return new AuditLogRetentionService(

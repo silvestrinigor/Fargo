@@ -35,7 +35,9 @@ public sealed class UpdateUserGroupCommand : Command
         };
 
         Add(guidArgument);
+
         Add(nameOption);
+
         Add(descriptionOption);
 
         SetAction(async (parseResult, cancellationToken) =>

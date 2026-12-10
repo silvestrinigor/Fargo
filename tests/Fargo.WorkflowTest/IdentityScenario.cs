@@ -45,6 +45,7 @@ internal sealed class IdentityScenario(
 
         // 5. Permission enforcement: log in as each user and assert allowed vs denied.
         await VerifyOperatorPermissionsAsync(operatorUser, zoneAGuid, cancellationToken);
+
         await VerifyLimitedUserDeniedAsync(limitedUser, cancellationToken);
 
         // 6. Partition access scoping: an entity in a zone is visible only to

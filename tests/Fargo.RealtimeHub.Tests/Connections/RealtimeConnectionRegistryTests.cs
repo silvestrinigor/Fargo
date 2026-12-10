@@ -71,8 +71,11 @@ public class RealtimeConnectionRegistryTests
     {
         var registry = new RealtimeConnectionRegistry();
         registry.Add(NewConnection("a", PartitionA));
+
         registry.Add(NewConnection("b", PartitionB));
+
         registry.Add(NewConnection("ab", PartitionA, PartitionB));
+
         registry.Add(NewConnection("none"));
 
         var ids = registry.GetConnectionIdsThatCanSee([PartitionA]);

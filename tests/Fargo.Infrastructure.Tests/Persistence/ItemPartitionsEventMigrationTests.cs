@@ -44,6 +44,7 @@ public sealed class ItemPartitionsEventMigrationTests : IAsyncLifetime
                 shelf, CapacityBand.None, CapacityBand.Half, UnitsNet.Mass.FromKilograms(5), UnitsNet.Mass.FromKilograms(10), at, Guid.NewGuid()),
             ItemEvent.NewPartitionsChangedEvent(tool, at, Guid.NewGuid()),
             ItemEvent.NewPartitionsChangedEvent(shelf, at, Guid.NewGuid()));
+
         await context.SaveChangesAsync();
 
         await migrator.MigrateAsync(BeforeMigration);

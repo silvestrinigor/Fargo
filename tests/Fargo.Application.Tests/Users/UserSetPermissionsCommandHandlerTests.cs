@@ -41,6 +41,7 @@ public class UserSetPermissionsCommandHandlerTests
             [ActionType.ChangeUserPermissions, ActionType.CreateItem, ActionType.DeleteItem]);
         var target = NewTarget();
         target.Actor.AddPermission(ActionType.DeleteItem);
+
         Existing(target);
 
         await CreateHandler().HandleAsync(new UserSetPermissionsCommand(
@@ -86,6 +87,7 @@ public class UserSetPermissionsCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ChangeUserPermissions]);
         var target = NewTarget();
         target.Actor.AddPermission(ActionType.DeleteItem);
+
         Existing(target);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
@@ -175,6 +177,7 @@ public class UserSetPermissionsCommandHandlerTests
             userRepository, currentActor.Guid, [ActionType.ChangeUserPermissions, ActionType.CreateItem]);
         var admin = Actor.NewAdministratorUser(new Nameid("admin")).User!;
         admin.Actor.AddPermission(ActionType.CreateItem);
+
         Existing(admin);
 
         await Assert.ThrowsAsync<FargoCoreException>(

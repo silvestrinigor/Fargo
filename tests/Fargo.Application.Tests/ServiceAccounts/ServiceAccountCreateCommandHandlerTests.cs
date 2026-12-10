@@ -26,6 +26,7 @@ public class ServiceAccountCreateCommandHandlerTests
     public ServiceAccountCreateCommandHandlerTests()
     {
         secretGenerator.Generate().Returns(new Password("Secret-Value-1234"));
+
         passwordHasher.Hash(Arg.Any<Password>()).Returns(new PasswordHash("hash"));
     }
 

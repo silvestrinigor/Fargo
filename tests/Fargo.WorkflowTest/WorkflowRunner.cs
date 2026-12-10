@@ -52,18 +52,31 @@ public sealed class WorkflowRunner
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
         Log.Banner("Fargo workflow test");
+
         Log.Info($"API              : {_options.Server}");
+
         Log.Info($"User             : {_options.Username}");
+
         Log.Info($"Containers       : {_options.Containers}");
+
         Log.Info($"Product articles : {_options.Articles}");
+
         Log.Info($"Items / article  : {_options.ItemsPerArticle}");
+
         Log.Info($"Random moves     : {_options.Moves} (seed {_options.Seed})");
+
         Log.Info($"Identity scenario: {(_options.RunIdentityScenarios ? "enabled" : "disabled")}");
+
         Log.Info($"Inventory scenario: {(_options.RunInventoryScenarios ? "enabled" : "disabled")}");
+
         Log.Info($"Stock calc scenario: {(_options.RunStockCalculationScenario ? "enabled" : "disabled")}");
+
         Log.Info($"Article props scenario: {(_options.RunArticlePropertyScenarios ? "enabled" : "disabled")}");
+
         Log.Info($"Item events scenario: {(_options.RunArticleItemEventScenarios ? "enabled" : "disabled")}");
+
         Log.Info($"Large-tree scenario: {(_options.RunLargeTreeScenario ? "enabled" : "disabled")}");
+
         Log.Info($"Run tag          : {_runTag}");
 
         var check = new Check();
@@ -144,8 +157,11 @@ public sealed class WorkflowRunner
         var totalFailures = inventoryFailures + check.Failures;
 
         Log.Banner("SUMMARY");
+
         Log.Info($"Inventory verification failures : {inventoryFailures}");
+
         Log.Info($"Identity/authz checks passed    : {check.Passed}");
+
         Log.Info($"Identity/authz checks failed    : {check.Failures}");
 
         if (totalFailures == 0)
@@ -211,6 +227,7 @@ public sealed class WorkflowRunner
                 ?? throw new InvalidOperationException($"Failed to create container item for '{name}'.");
 
             containers.Add(new ContainerRef(name, articleGuid, itemGuid));
+
             Log.Success($"{name}: article {Short(articleGuid)}, item {Short(itemGuid)}");
         }
 

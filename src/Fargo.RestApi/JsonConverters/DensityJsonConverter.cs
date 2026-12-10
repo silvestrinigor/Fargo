@@ -62,8 +62,11 @@ public sealed class DensityJsonConverter : JsonConverter<Density>
     public override void Write(Utf8JsonWriter writer, Density value, JsonSerializerOptions options)
     {
         writer.WriteStartObject();
+
         writer.WriteNumber("value", value.Value);
+
         writer.WriteString("unit", Density.GetAbbreviation(value.Unit));
+
         writer.WriteEndObject();
     }
 }

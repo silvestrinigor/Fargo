@@ -82,6 +82,7 @@ public static class CommandFactory
         foreach (var group in credentialGroups)
         {
             globalOptions.AddCredentialsTo(group);
+
             root.Add(group);
         }
 

@@ -89,6 +89,7 @@ public sealed class RabbitMqInboxConsumer(
     public static async Task DeclareTopologyAsync(IChannel channel, InboxOptions options, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(channel);
+
         ArgumentNullException.ThrowIfNull(options);
 
         await channel.ExchangeDeclareAsync(

@@ -42,6 +42,7 @@ public sealed class ArticleContainerAllowedArticle
     internal ArticleContainerAllowedArticle(ArticleContainer container, Article allowedArticle, Scalar? maxQuantity)
     {
         ArgumentNullException.ThrowIfNull(container);
+
         ArgumentNullException.ThrowIfNull(allowedArticle);
 
         if (container.ArticleGuid == allowedArticle.Guid)

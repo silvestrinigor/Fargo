@@ -63,8 +63,11 @@ public static class FargoRateLimitingExtensions
             if (!options.Enabled)
             {
                 AddNoOpPolicy(limiter, GeneralAuthenticatedPolicy);
+
                 AddNoOpPolicy(limiter, IdentityLoginPolicy);
+
                 AddNoOpPolicy(limiter, IdentityRefreshPolicy);
+
                 AddNoOpPolicy(limiter, IdentityDefaultPolicy);
                 return;
             }

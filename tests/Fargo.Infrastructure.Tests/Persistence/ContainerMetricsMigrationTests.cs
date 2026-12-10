@@ -37,7 +37,9 @@ public sealed class ContainerMetricsMigrationTests : IAsyncLifetime
         var shelf = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf")));
         var tool = Item.CreateItem(Article.NewArticle(new Name("Tool")));
         tool.PlaceInsideContainer(shelf);
+
         context.Items.AddRange(shelf, tool);
+
         await context.SaveChangesAsync();
 
         // Back to the schema before the figures, and up again with the data in place.
@@ -58,7 +60,9 @@ public sealed class ContainerMetricsMigrationTests : IAsyncLifetime
 
         var other = Item.CreateItem(Article.NewArticle(new Name("Other")));
         other.PlaceInsideContainer(await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == shelf.Guid));
+
         context.Items.Add(other);
+
         await context.SaveChangesAsync();
 
         Assert.Equal(

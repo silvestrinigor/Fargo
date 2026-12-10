@@ -30,6 +30,7 @@ public sealed class LoggingCommandHandlerDecorator<TCommand>(
         try
         {
             await inner.HandleAsync(command, cancellationToken);
+
             op.Complete();
         }
         catch (Exception ex)

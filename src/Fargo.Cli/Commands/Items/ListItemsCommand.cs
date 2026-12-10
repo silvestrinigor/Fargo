@@ -52,8 +52,11 @@ public sealed class ListItemsCommand : Command
         };
 
         Add(pageOption);
+
         Add(limitOption);
+
         Add(partitionsOption);
+
         Add(sortOption);
         var statusOption = new Option<int?>("--status")
         {
@@ -66,7 +69,9 @@ public sealed class ListItemsCommand : Command
         };
 
         Add(searchOption);
+
         Add(statusOption);
+
         Add(expiresBeforeOption);
 
         SetAction(async (parseResult, cancellationToken) =>

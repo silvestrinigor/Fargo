@@ -45,6 +45,7 @@ public class SupplyOrderPlacementTests
     {
         var order = DraftWithALine();
         order.SetReceivingContainer(Item.CreateItem(Article.NewArticleContainer(new Name("Dock"))));
+
         order.SetReceivingContainer(null);
 
         Assert.Throws<FargoCoreException>(() => order.Place(Instant));

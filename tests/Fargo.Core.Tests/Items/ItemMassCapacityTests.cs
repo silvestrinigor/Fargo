@@ -30,6 +30,7 @@ public class ItemMassCapacityTests
         Holds(bin, 6);
 
         await Service().ValidateMassCapacityAsync(bin, Kilograms(3));
+
         await Service().ValidateMassCapacityAsync(bin, Kilograms(4));
     }
 

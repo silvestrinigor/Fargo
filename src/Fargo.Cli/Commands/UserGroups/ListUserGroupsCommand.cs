@@ -51,9 +51,13 @@ public sealed class ListUserGroupsCommand : Command
         };
 
         Add(pageOption);
+
         Add(limitOption);
+
         Add(partitionsOption);
+
         Add(sortOption);
+
         Add(searchOption);
 
         SetAction(async (parseResult, cancellationToken) =>

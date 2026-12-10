@@ -93,6 +93,7 @@ catch (OperationCanceledException)
 catch (Exception ex)
 {
     Log.Error($"Workflow failed: {ex.Message}");
+
     Log.Info(ex.ToString());
     return 1;
 }

@@ -59,6 +59,7 @@ public sealed class TableWriter<T>
         }
 
         Console.WriteLine(FormatRow(headers, widths));
+
         Console.WriteLine(FormatSeparator(widths));
 
         foreach (var dataRow in dataRows)

@@ -57,7 +57,9 @@ public class OutboxSaveChangesInterceptorTests
 
         article ??= Article.NewArticle(new Name("Widget"));
         context.Articles.Add(article);
+
         context.ArticleEvents.Add(ArticleEvent.NewCreatedEvent(article, Instant, Actor));
+
         await context.SaveChangesAsync();
 
         return article;
@@ -71,6 +73,7 @@ public class OutboxSaveChangesInterceptorTests
             ?? Partition.CreateGlobalPartition(new Name("Global"));
         var branch = Partition.CreatePartition(new Name("Branch"), global);
         context.Partitions.Add(branch);
+
         await context.SaveChangesAsync();
 
         return branch;
@@ -85,6 +88,7 @@ public class OutboxSaveChangesInterceptorTests
             context.Articles.Add(article);
             var created = ArticleEvent.NewCreatedEvent(article, Instant, Actor);
             context.ArticleEvents.Add(created);
+
             await context.SaveChangesAsync();
 
             var stored = Assert.Single(await ReadOutboxAsync());
@@ -131,6 +135,7 @@ public class OutboxSaveChangesInterceptorTests
             var loaded = await context.Articles.SingleAsync(a => a.Guid == article.Guid);
             loaded.Name = new Name("Renamed");
             context.ArticleEvents.Add(ArticleEvent.NewEditedEvent(loaded, ["name"], Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -151,8 +156,11 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             context.Articles.Add(widget);
+
             context.Items.Add(item);
+
             context.ArticleItemEvents.Add(ArticleItemEvent.NewItemCreatedEvent(item, Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -161,7 +169,9 @@ public class OutboxSaveChangesInterceptorTests
             // Only the item is loaded: its article has to be read from the database.
             var loaded = await context.Items.SingleAsync(i => i.Guid == item.Guid);
             context.ArticleItemEvents.Add(ArticleItemEvent.NewItemDeletedEvent(loaded, Instant, Actor));
+
             context.Items.Remove(loaded);
+
             await context.SaveChangesAsync();
         }
 
@@ -184,7 +194,9 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             context.AddRange(article, shelf);
+
             context.ArticleItemEvents.Add(ArticleItemEvent.NewConsumedEvent(article, shelf, Scalar.FromAmount(4), operation, Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -203,12 +215,15 @@ public class OutboxSaveChangesInterceptorTests
         var kit = Item.CreateItem(Article.NewArticle(new Name("Kit")));
         var item = Item.CreateItem(article);
         item.PlaceInsideContainer(shelf);
+
         item.Consume(kit);
 
         await using (var context = CreateContext())
         {
             context.AddRange(shelf, kit, item);
+
             context.ItemEvents.Add(ItemEvent.NewConsumedEvent(item, shelf.Guid, Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -225,8 +240,11 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             context.UserGroups.Add(group);
+
             context.UserGroupEvents.Add(UserGroupEvent.NewCreatedEvent(group, Instant, Actor));
+
             context.PartitionEvents.Add(PartitionEvent.NewCreatedEvent(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid), Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -245,7 +263,9 @@ public class OutboxSaveChangesInterceptorTests
         {
             var loaded = await context.Articles.Include(a => a.Partitions).SingleAsync(a => a.Guid == article.Guid);
             loaded.AddPartition(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid));
+
             context.ArticleEvents.Add(ArticleEvent.NewPartitionsChangedEvent(loaded, Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -255,7 +275,9 @@ public class OutboxSaveChangesInterceptorTests
         {
             var loaded = await context.Articles.Include(a => a.Partitions).SingleAsync(a => a.Guid == article.Guid);
             loaded.RemovePartition(branch.Guid);
+
             context.ArticleEvents.Add(ArticleEvent.NewPartitionsChangedEvent(loaded, Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -277,6 +299,7 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             context.Articles.Remove(await context.Articles.SingleAsync(a => a.Guid == article.Guid));
+
             await context.SaveChangesAsync();
         }
 
@@ -299,6 +322,7 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             context.Articles.Remove(await context.Articles.SingleAsync(a => a.Guid == article.Guid));
+
             await context.SaveChangesAsync();
         }
 
@@ -314,10 +338,13 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             group.AddPartition(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid));
+
             context.UserGroups.Add(group);
+
             context.UserGroupEvents.Add(UserGroupEvent.NewCreatedEvent(group, Instant, Actor));
             context.PartitionEvents.Add(PartitionEvent.NewEditedEvent(
                 await context.Partitions.SingleAsync(p => p.Guid == branch.Guid), ["name"], Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -340,14 +367,18 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             user.Actor.AddPartition(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid));
+
             context.Users.Add(user);
+
             context.UserEvents.Add(UserEvent.NewCreatedEvent(user.Actor, Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
         await using (var context = CreateContext())
         {
             context.Actors.Remove(await context.Actors.SingleAsync(a => a.Guid == user.ActorGuid));
+
             await context.SaveChangesAsync();
         }
 
@@ -369,9 +400,13 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             context.Items.Add(bin);
+
             context.Attach(sand);
+
             context.ArticleItemEvents.Add(ArticleItemEvent.NewAddedEvent(sand, bin, Scalar.FromAmount(12.5), Instant, Actor));
+
             context.ArticleItemEvents.Add(ArticleItemEvent.NewOpeningBalanceEvent(sand.Guid, bin.Guid, 3, Instant));
+
             await context.SaveChangesAsync();
         }
 
@@ -411,6 +446,7 @@ public class OutboxSaveChangesInterceptorTests
 
         var article = Article.NewArticle(new Name("Widget"));
         context.Articles.Add(article);
+
         context.ArticleEvents.Add(ArticleEvent.NewCreatedEvent(article, Instant, Actor));
 
         failingSave.FailNextSave = true;
@@ -431,7 +467,9 @@ public class OutboxSaveChangesInterceptorTests
         {
             var article = Article.NewArticle(new Name("Widget"));
             context.Articles.Add(article);
+
             context.ArticleEvents.Add(ArticleEvent.NewCreatedEvent(article, Instant, Actor));
+
             context.SaveChanges();
         }
 

@@ -13,7 +13,9 @@ public class HubAccessTokenExtensionsTests
     {
         var services = new ServiceCollection();
         services.AddLogging();
+
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+
         services.AddHubAccessTokenFromQueryString();
 
         await using var provider = services.BuildServiceProvider();

@@ -49,6 +49,7 @@ public class ActorAuthorizationProviderTests
 
         await using var context = CreateContext();
         context.Actors.Add(actor);
+
         await context.SaveChangesAsync();
 
         userRepository
@@ -103,6 +104,7 @@ public class ActorAuthorizationProviderTests
         await using (var context = CreateContext())
         {
             context.Partitions.Add(Partition.CreateGlobalPartition(new Name("Global")));
+
             await context.SaveChangesAsync();
         }
 
@@ -142,6 +144,7 @@ public class ActorAuthorizationProviderTests
         await using (var context = CreateContext())
         {
             context.AuthorizationStamps.RemoveRange(context.AuthorizationStamps);
+
             await context.SaveChangesAsync();
         }
 
@@ -214,6 +217,7 @@ public class HybridActorAuthorizationCacheTests
         var calls = 0;
 
         await cache.GetOrCreateAsync(new(ActorType.User, actor, Guid.NewGuid()), _ => { calls++; return Task.FromResult(Value); });
+
         await cache.GetOrCreateAsync(new(ActorType.User, actor, Guid.NewGuid()), _ => { calls++; return Task.FromResult(Value); });
 
         Assert.Equal(2, calls);

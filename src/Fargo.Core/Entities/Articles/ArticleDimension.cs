@@ -50,7 +50,9 @@ public class ArticleDimension
     internal void SetDimensions(Length? lengthX, Length? lengthY, Length? lengthZ)
     {
         ValidateDimension(lengthX, nameof(lengthX));
+
         ValidateDimension(lengthY, nameof(lengthY));
+
         ValidateDimension(lengthZ, nameof(lengthZ));
 
         // Resolve every unit first, so an unsupported one changes nothing.

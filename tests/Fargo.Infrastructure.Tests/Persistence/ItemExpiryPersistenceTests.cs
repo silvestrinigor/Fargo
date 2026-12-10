@@ -69,6 +69,7 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
             var count = await handler.HandleAsync(new ItemExpireBatchCommand(100));
 
             await context.SaveChangesAsync();
+
             await transaction.CommitAsync();
 
             if (count == 0)
@@ -133,9 +134,11 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         var noDate = Item.CreateItem(shortLife);
         var lost = Item.CreateItem(shortLife, produced);
         lost.MarkLost();
+
         await SaveAsync(shortLife, longLife, noLife, due, notDue, noShelfLife, noDate, lost);
 
         await ExpireAsync(now);
+
         await ExpireAsync(now);
 
         var expired = Assert.Single(await ExpiredEventsAsync(due));
@@ -275,6 +278,7 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         inBox.PlaceInsideContainer(box);
         var lostItem = Item.CreateItem(article, produced);
         lostItem.MarkLost();
+
         await SaveAsync(article, boxArticle, box, inBox, lostItem);
 
         // Lose the container, so inBox is inside a lost container while keeping its own active status.

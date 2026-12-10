@@ -43,6 +43,7 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
         var a = Item.CreateItem(Article.NewArticleContainer(new Name($"A {Guid.NewGuid()}")));
         var b = Item.CreateItem(Article.NewArticleContainer(new Name($"B {Guid.NewGuid()}")));
         context.Articles.Add(sand);
+
         context.Items.AddRange(a, b);
 
         // Creation of 100 in A, transfer of 40 to B, deletion of 10 from B.
@@ -83,6 +84,7 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
         var articles = new ArticleRepository(context);
 
         context.Items.Remove(b);
+
         await context.SaveChangesAsync();
 
         // Container B held 30 at the end, and is gone, so only the 60 left in A count.

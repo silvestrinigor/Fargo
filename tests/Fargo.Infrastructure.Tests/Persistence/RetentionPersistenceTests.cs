@@ -62,6 +62,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
             .Select(i => Item.CreateItem(Article.NewArticleContainer(new Name($"Bin {i} {Guid.NewGuid()}"))))
             .ToArray();
         context.Articles.Add(article);
+
         context.Items.AddRange(containers);
 
         var stock = new double[containers.Length];
@@ -134,6 +135,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         var result = await handler.HandleAsync(new CompactArticleStockCommand(articleGuid, cutoff, Retention));
 
         await context.SaveChangesAsync();
+
         await transaction.CommitAsync();
 
         return result;
@@ -281,7 +283,9 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         Assert.False(writer.IsCompleted);
 
         compactor.ArticleItemEventCompactions.Add(ArticleItemEventCompaction.New(stock.ArticleGuid, cutoff, 0, Retention, cutoff));
+
         await compactor.SaveChangesAsync();
+
         await compaction.CommitAsync();
 
         Assert.Equal(cutoff, await writer);
@@ -316,7 +320,9 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
             var item = Item.CreateItem(Article.NewArticle(new Name($"Tool {Guid.NewGuid()}")));
             var itemEvent = ArticleItemEvent.NewItemCreatedEvent(item, Start, Actor);
             context.Items.Add(item);
+
             context.ArticleItemEvents.Add(itemEvent);
+
             await context.SaveChangesAsync();
             itemEventGuid = itemEvent.Guid;
         }
@@ -356,6 +362,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
             context.Settings.AddRange(
                 Setting.New(SettingKey.EventRetention, null, Retention, Start, Actor),
                 Setting.New(SettingKey.EventRetention, EventType.Article, Retention, Start, Actor));
+
             await context.SaveChangesAsync();
         }
 

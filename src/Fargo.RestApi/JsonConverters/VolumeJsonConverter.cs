@@ -76,8 +76,11 @@ public sealed class VolumeJsonConverter : JsonConverter<Volume>
     public override void Write(Utf8JsonWriter writer, Volume value, JsonSerializerOptions options)
     {
         writer.WriteStartObject();
+
         writer.WriteNumber("value", value.Value);
+
         writer.WriteString("unit", MeasurementUnits.Of(value.Unit).Abbreviation);
+
         writer.WriteEndObject();
     }
 }

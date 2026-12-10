@@ -51,13 +51,17 @@ internal sealed class SimulationService(
         catch (Exception ex)
         {
             Log.Error("sim", $"fatal error: {ex.Message}");
+
             Log.Info("sim", ex.ToString());
         }
         finally
         {
             Log.Banner("SIMULATION FINAL SUMMARY");
+
             Log.Metrics(metrics.Summarize());
+
             Log.Metrics($"             consistency checks: {check.Passed} passed, {check.Failed} failed");
+
             _lifetime.StopApplication();
         }
     }
@@ -76,6 +80,7 @@ internal sealed class SimulationService(
         if (_options.MaxDurationSeconds > 0)
         {
             linked.CancelAfter(TimeSpan.FromSeconds(_options.MaxDurationSeconds));
+
             Log.Info("sim", $"duration cap: {_options.MaxDurationSeconds}s.");
         }
 
@@ -95,6 +100,7 @@ internal sealed class SimulationService(
         // The run ends when every operator loop ends (iteration cap) or the
         // linked token fires (Ctrl+C / duration cap).
         await Task.WhenAll(operatorTasks);
+
         await linked.CancelAsync();
 
         try
@@ -113,6 +119,7 @@ internal sealed class SimulationService(
         while (!cancellationToken.IsCancellationRequested)
         {
             await Task.Delay(interval, cancellationToken);
+
             Log.Metrics(metrics.Summarize());
             if (_options.EnableConsistencyChecks && (check.Passed + check.Failed) > 0)
             {
@@ -146,19 +153,28 @@ internal sealed class SimulationService(
     private void PrintBanner(string runTag)
     {
         Log.Banner("Fargo client simulation worker");
+
         Log.Info("sim", $"Server            : {_options.Server}");
+
         Log.Info("sim", $"Admin             : {_options.Username}");
+
         Log.Info("sim", $"Operators         : {_options.Operators}");
+
         Log.Info("sim", $"Think-time        : {_options.MinThinkTimeMs}-{_options.MaxThinkTimeMs} ms");
+
         Log.Info("sim", $"Entity flow       : {_options.EnableEntityFlow}");
+
         Log.Info("sim", $"Event flow        : {_options.EnableEventFlow}");
+
         Log.Info("sim", $"Auditor flow      : {_options.EnableAuditorFlow}");
+
         Log.Info("sim", $"Consistency checks: {_options.EnableConsistencyChecks}");
         var duration = _options.MaxDurationSeconds > 0 ? $"{_options.MaxDurationSeconds}s" : "infinite";
         var iterations = _options.MaxIterationsPerOperator > 0
             ? _options.MaxIterationsPerOperator.ToString()
             : "infinite";
         Log.Info("sim", $"Duration / iters  : {duration} / {iterations}");
+
         Log.Info("sim", $"Run tag           : {runTag}");
     }
 }

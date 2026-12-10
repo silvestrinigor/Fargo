@@ -38,7 +38,9 @@ public sealed class SetUserGroupsCommand : Command
         };
 
         Add(guidArgument);
+
         Add(addOption);
+
         Add(removeOption);
 
         SetAction(async (parseResult, cancellationToken) =>

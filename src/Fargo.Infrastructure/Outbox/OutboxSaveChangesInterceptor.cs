@@ -353,8 +353,11 @@ public sealed class OutboxSaveChangesInterceptor(
         }
 
         AddTracked<ArticlePartition>(PartitionOwnerKind.Article, l => l.ArticleGuid, l => l.PartitionGuid);
+
         AddTracked<ActorPartition>(PartitionOwnerKind.Actor, l => l.ActorGuid, l => l.PartitionGuid);
+
         AddTracked<ItemPartition>(PartitionOwnerKind.Item, l => l.ItemGuid, l => l.PartitionGuid);
+
         AddTracked<UserGroupPartition>(PartitionOwnerKind.UserGroup, l => l.UserGroupGuid, l => l.PartitionGuid);
 
         return partitions;

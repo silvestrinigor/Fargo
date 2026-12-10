@@ -98,6 +98,7 @@ public class PartitionCreateCommandHandlerTests
 
         Assert.Equal(FargoErrorType.AccessDenied, ex.ErrorType);
         partitionRepository.DidNotReceive().Add(Arg.Any<Partition>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 }

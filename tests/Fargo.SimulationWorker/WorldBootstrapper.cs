@@ -193,7 +193,9 @@ internal sealed class WorldBootstrapper(
         if (_options.EnableEntityFlow)
         {
             enabled.Add(OperatorRole.Receiver);
+
             enabled.Add(OperatorRole.PutAway);
+
             enabled.Add(OperatorRole.Picker);
         }
         if (_options.EnableEventFlow)

@@ -65,6 +65,7 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
         {
             var item = Item.CreateItem(loadedArticle);
             item.PlaceInsideContainer(parent);
+
             context.Items.Add(item);
         }
 
@@ -160,6 +161,7 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
         var widget = Widget();
         var box = Box();
         await SaveAsync(widget, box);
+
         await PlaceAsync(box, widget, 3);
 
         Assert.Equal((3d, 0d), await InventoryAsync(widget));
@@ -177,8 +179,11 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
         var shelf = Box();
         var inner = Box();
         await SaveAsync(widget, shelf, inner);
+
         await NestAsync(shelf, inner);
+
         await PlaceAsync(shelf, widget, 1);
+
         await PlaceAsync(inner, widget, 2);
 
         await SetLostAsync(inner, true);
@@ -199,9 +204,13 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
         var shelf = Box();
         var inner = Box();
         await SaveAsync(widget, shelf, inner);
+
         await NestAsync(shelf, inner);
+
         await PlaceAsync(inner, widget, 2);
+
         await LoseOneAsync(widget, inner);
+
         await SetLostAsync(inner, true);
 
         Assert.Equal((0d, 2d), await InventoryAsync(widget, shelf.Guid));
@@ -217,6 +226,7 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
         var widget = Widget();
         var box = Box();
         await SaveAsync(widget, box);
+
         await PlaceAsync(box, widget, 2);
 
         await Task.Delay(100);
@@ -247,14 +257,19 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
         var shelf = Box();
         var inner = Box();
         await SaveAsync(sand, shelf, inner);
+
         await NestAsync(shelf, inner);
+
         await AddEventAsync(sand, shelf, ArticleItemEventType.Added, 10);
+
         await AddEventAsync(sand, shelf, ArticleItemEventType.Lost, 3);
+
         await AddEventAsync(sand, shelf, ArticleItemEventType.Found, 1);
 
         Assert.Equal((8d, 2d), await InventoryAsync(sand, shelf.Guid));
 
         await AddEventAsync(sand, inner, ArticleItemEventType.Added, 5);
+
         await SetLostAsync(inner, true);
 
         Assert.Equal((8d, 7d), await InventoryAsync(sand, shelf.Guid));
@@ -274,11 +289,17 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
         var shelf = Box();
         var inner = Box();
         await SaveAsync(widget, sand, shelf, inner);
+
         await NestAsync(shelf, inner);
+
         await PlaceAsync(shelf, widget, 3);
+
         await PlaceAsync(inner, widget, 2);
+
         await AddEventAsync(sand, shelf, ArticleItemEventType.Added, 10);
+
         await LoseOneAsync(widget, shelf);
+
         await AddEventAsync(sand, shelf, ArticleItemEventType.Lost, 4);
 
         // Direct to the shelf: 2 active widgets (4 kg) and 6 sand (6 kg); 1 lost widget (2 kg) and 4 lost sand (4 kg).

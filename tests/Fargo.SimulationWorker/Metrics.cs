@@ -20,6 +20,7 @@ internal sealed class Metrics
     public void RecordAction(string action)
     {
         Interlocked.Increment(ref _totalOps);
+
         _actions.AddOrUpdate(action, 1, (_, v) => v + 1);
     }
 

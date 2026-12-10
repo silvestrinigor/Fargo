@@ -23,6 +23,7 @@ public sealed class ReconcileContainerMetricsCommandHandler(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(command.BatchSize);
 
         var total = 0;

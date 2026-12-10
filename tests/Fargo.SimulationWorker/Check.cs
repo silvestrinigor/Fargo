@@ -26,6 +26,7 @@ internal sealed class Check
         else
         {
             Interlocked.Increment(ref _failed);
+
             Log.Error(who, $"consistency: {description}");
         }
     }
@@ -39,6 +40,7 @@ internal sealed class Check
         else
         {
             Interlocked.Increment(ref _failed);
+
             Log.Error(who, $"consistency: {description} (expected {expected}, got {actual})");
         }
     }
@@ -48,11 +50,13 @@ internal sealed class Check
         try
         {
             await operation();
+
             Interlocked.Increment(ref _passed);
         }
         catch (FargoApiException ex)
         {
             Interlocked.Increment(ref _failed);
+
             Log.Error(who, $"expected-allowed: {description} — rejected ({ex.StatusCode}: {ex.Message})");
         }
     }

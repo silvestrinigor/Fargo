@@ -16,6 +16,7 @@ public class ArticleRepositoryTests
         var repo = new ArticleRepository(context);
         var article = Article.NewArticle(new Name("Widget"));
         repo.Add(article);
+
         await context.SaveChangesAsync();
 
         var found = await repo.GetByGuidAsync(article.Guid);
@@ -32,11 +33,13 @@ public class ArticleRepositoryTests
         var itemRepo = new ItemRepository(context);
         var article = Article.NewArticle(new Name("Widget"));
         articleRepo.Add(article);
+
         await context.SaveChangesAsync();
 
         Assert.False(await articleRepo.HasItemsAssociatedAsync(article.Guid));
 
         itemRepo.Add(Item.CreateItem(article));
+
         await context.SaveChangesAsync();
 
         Assert.True(await articleRepo.HasItemsAssociatedAsync(article.Guid));
@@ -50,7 +53,9 @@ public class ArticleRepositoryTests
         var source = Article.NewArticle(new Name("Source"));
         var variation = Article.NewArticleVariation(new Name("Variation"), source);
         repo.Add(source);
+
         repo.Add(variation);
+
         await context.SaveChangesAsync();
 
         Assert.True(await repo.IsDependencyOfAnotherArticleAsync(source.Guid));
@@ -64,6 +69,7 @@ public class ArticleRepositoryTests
         var repo = new ArticleRepository(context);
         var article = Article.NewArticle(new Name("Widget"));
         repo.Add(article);
+
         await context.SaveChangesAsync();
 
         var dto = await repo.GetInfoByGuidAsync(article.Guid);
@@ -78,8 +84,11 @@ public class ArticleRepositoryTests
         await using var context = TestDbContextFactory.Create();
         var repo = new ArticleRepository(context);
         repo.Add(Article.NewArticle(new Name("A1")));
+
         repo.Add(Article.NewArticle(new Name("A2")));
+
         repo.Add(Article.NewArticle(new Name("A3")));
+
         await context.SaveChangesAsync();
 
         var page = await repo.GetManyInfoOrderedByGuidAsync(new Pagination(new Page(1), new Limit(2)));
@@ -96,8 +105,11 @@ public class ArticleRepositoryTests
         var itemRepo = new ItemRepository(context);
         var article = Article.NewArticle(new Name("Widget"));
         articleRepo.Add(article);
+
         itemRepo.Add(Item.CreateItem(article));
+
         itemRepo.Add(Item.CreateItem(article));
+
         await context.SaveChangesAsync();
 
         var inventory = await articleRepo.GetInventoryInfoByGuidAsync(article.Guid);
@@ -112,6 +124,7 @@ public class ArticleRepositoryTests
         var repo = new ArticleRepository(context);
         var article = Article.NewArticle(new Name("Widget"));
         repo.Add(article);
+
         await context.SaveChangesAsync();
 
         Assert.True(await repo.ExistByGuidAsync(article.Guid));
@@ -125,9 +138,11 @@ public class ArticleRepositoryTests
         var repo = new ArticleRepository(context);
         var article = Article.NewArticle(new Name("Widget"));
         repo.Add(article);
+
         await context.SaveChangesAsync();
 
         repo.Remove(article);
+
         await context.SaveChangesAsync();
 
         Assert.Null(await repo.GetByGuidAsync(article.Guid));

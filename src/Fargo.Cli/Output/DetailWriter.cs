@@ -34,6 +34,7 @@ public sealed class DetailWriter
         if (!string.IsNullOrEmpty(_title))
         {
             Console.WriteLine(_title);
+
             Console.WriteLine(new string('-', _title.Length));
         }
 

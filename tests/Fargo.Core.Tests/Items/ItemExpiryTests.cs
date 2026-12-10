@@ -68,6 +68,7 @@ public class ItemExpiryTests
         var item = Item.CreateItem(Milk(TimeSpan.FromDays(1)), Produced);
 
         item.MarkExpiredNotified(Produced.AddDays(2));
+
         item.MarkExpiredNotified(Produced.AddDays(5));
 
         Assert.Equal(Produced.AddDays(2), item.ExpiredNotifiedAt);

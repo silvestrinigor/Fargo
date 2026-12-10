@@ -24,6 +24,7 @@ public class UserRepositoryTests
         var repo = new UserRepository(context);
 
         repo.Add(Actor.NewUser(new Nameid("alice")).User!);
+
         await context.SaveChangesAsync();
 
         Assert.True(await repo.AnyAsync());
@@ -36,6 +37,7 @@ public class UserRepositoryTests
         var repo = new UserRepository(context);
         var user = Actor.NewUser(new Nameid("bob")).User!;
         repo.Add(user);
+
         await context.SaveChangesAsync();
 
         var found = await repo.GetByGuidAsync(user.ActorGuid);
@@ -62,6 +64,7 @@ public class UserRepositoryTests
             actorGuid = created.ActorGuid;
             authVersion = created.Authentication.AuthVersion;
             seedRepo.Add(created);
+
             await seedContext.SaveChangesAsync();
         }
 
@@ -82,6 +85,7 @@ public class UserRepositoryTests
         await using var context = TestDbContextFactory.Create();
         var repo = new UserRepository(context);
         repo.Add(Actor.NewUser(new Nameid("carol")).User!);
+
         await context.SaveChangesAsync();
 
         var found = await repo.GetByNameidAsync(new Nameid("CAROL"));
@@ -95,6 +99,7 @@ public class UserRepositoryTests
         await using var context = TestDbContextFactory.Create();
         var repo = new UserRepository(context);
         repo.Add(Actor.NewUser(new Nameid("dave")).User!);
+
         await context.SaveChangesAsync();
 
         Assert.True(await repo.ExistsByNameidAsync(new Nameid("dave")));
@@ -108,6 +113,7 @@ public class UserRepositoryTests
         var repo = new UserRepository(context);
         var user = Actor.NewUser(new Nameid("erin")).User!;
         repo.Add(user);
+
         await context.SaveChangesAsync();
 
         var dto = await repo.GetInfoByGuidAsync(user.ActorGuid);
@@ -122,8 +128,11 @@ public class UserRepositoryTests
         await using var context = TestDbContextFactory.Create();
         var repo = new UserRepository(context);
         repo.Add(Actor.NewUser(new Nameid("usr1")).User!);
+
         repo.Add(Actor.NewUser(new Nameid("usr2")).User!);
+
         repo.Add(Actor.NewUser(new Nameid("usr3")).User!);
+
         await context.SaveChangesAsync();
 
         var page = await repo.GetManyInfoAsync(new Pagination(new Page(1), new Limit(2)));
@@ -139,9 +148,11 @@ public class UserRepositoryTests
         var repo = new UserRepository(context);
         var user = Actor.NewUser(new Nameid("frank")).User!;
         repo.Add(user);
+
         await context.SaveChangesAsync();
 
         repo.Remove(user);
+
         await context.SaveChangesAsync();
 
         Assert.Null(await repo.GetByGuidAsync(user.ActorGuid));

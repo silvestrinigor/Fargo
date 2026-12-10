@@ -31,6 +31,7 @@ public sealed class SetPartitionParentCommand : Command
         };
 
         Add(guidArgument);
+
         Add(parentOption);
 
         SetAction(async (parseResult, cancellationToken) =>

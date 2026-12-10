@@ -39,6 +39,7 @@ public static class PasswordPrompt
                 if (password.Length > 0)
                 {
                     password.Remove(password.Length - 1, 1);
+
                     Console.Error.Write("\b \b");
                 }
 
@@ -51,6 +52,7 @@ public static class PasswordPrompt
             }
 
             password.Append(keyInfo.KeyChar);
+
             Console.Error.Write('*');
         }
 

@@ -37,6 +37,7 @@ public sealed class ContainerVolumeMigrationTests : IAsyncLifetime
         var shelf = Item.CreateItem(Article.NewArticleContainer(
             new Name("Shelf"), maxVolume: Volume.FromCubicMeters(5)));
         context.Items.Add(shelf);
+
         await context.SaveChangesAsync();
 
         // Back to the schema with the area, where a maximum area is written by hand.

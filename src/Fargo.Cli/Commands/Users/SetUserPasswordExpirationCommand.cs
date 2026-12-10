@@ -30,6 +30,7 @@ public sealed class SetUserPasswordExpirationCommand : Command
         };
 
         Add(guidArgument);
+
         Add(periodArgument);
 
         SetAction(async (parseResult, cancellationToken) =>

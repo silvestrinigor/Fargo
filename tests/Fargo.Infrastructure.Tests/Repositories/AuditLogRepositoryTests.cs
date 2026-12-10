@@ -140,6 +140,7 @@ public class AuditLogRepositoryTests
             Log(service.Guid, AuditLogType.ArticleCreate, 2));
         await using var _ = context;
         context.Actors.AddRange(user, service);
+
         await context.SaveChangesAsync();
 
         var page = await repository.GetManyInfoAsync(FirstPage, GlobalScope, actorType: ActorType.Service);

@@ -15,6 +15,7 @@ public sealed record ContentsMass(Mass Total, int UnknownMassCount)
     public static ContentsMass operator +(ContentsMass left, ContentsMass right)
     {
         ArgumentNullException.ThrowIfNull(left);
+
         ArgumentNullException.ThrowIfNull(right);
 
         return new(left.Total + right.Total, left.UnknownMassCount + right.UnknownMassCount);

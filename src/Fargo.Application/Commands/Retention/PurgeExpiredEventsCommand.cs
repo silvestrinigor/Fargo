@@ -30,6 +30,7 @@ public sealed class PurgeExpiredEventsCommandHandler(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(command.BatchSize);
 
         var settings = await settingRepository.GetAllAsync(cancellationToken);

@@ -61,11 +61,13 @@ internal sealed class OperatorLoop(
             catch (FargoApiException ex)
             {
                 _metrics.RecordError();
+
                 Log.Warn(ctx.Who, $"action failed ({ex.StatusCode}): {ex.Message}");
             }
             catch (Exception ex)
             {
                 _metrics.RecordError();
+
                 Log.Warn(ctx.Who, $"unexpected error: {ex.Message}");
             }
 

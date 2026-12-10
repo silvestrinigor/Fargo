@@ -56,6 +56,7 @@ public sealed class WatchRealtimeCommand : Command
         };
 
         Add(realtimeServerOption);
+
         Add(jsonOption);
 
         SetAction(async (parseResult, cancellationToken) =>

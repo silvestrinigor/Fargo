@@ -31,10 +31,12 @@ public class ArticleActiveTests
         var article = Article.NewArticle(new Name("Widget"));
 
         article.Deactivate();
+
         article.Deactivate();
         Assert.False(article.IsActive);
 
         article.Activate();
+
         article.Activate();
         Assert.True(article.IsActive);
     }

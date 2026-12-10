@@ -20,6 +20,7 @@ public class ItemConfiguration : IEntityTypeConfiguration<Item>
         builder.HasIndex(x => x.Status);
 
         builder.Property(x => x.ProducedAt);
+
         builder.Property(x => x.ExpiredNotifiedAt);
 
         // Filtering and sorting by expiry, and finding the expired items that were not reported yet. An item without an

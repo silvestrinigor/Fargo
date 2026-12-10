@@ -95,6 +95,7 @@ public class ServiceAccountSetActiveCommandHandlerTests
         var restricted = Core.Entities.Partitions.Partition.CreatePartition(new Name("restricted"), global);
         var account = ExistingAccount();
         account.Actor.AddPartition(restricted);
+
         Existing(account);
 
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(

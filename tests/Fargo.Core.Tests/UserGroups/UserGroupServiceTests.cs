@@ -34,6 +34,7 @@ public class UserGroupServiceTests
         var userGroup2 = UserGroup.CreateUserGroup(default);
         var userGroup3 = UserGroup.CreateUserGroup(default);
         userGroup2.SetParentUserGroup(userGroup1);
+
         userGroup3.SetParentUserGroup(userGroup2);
         userGroupRepository
         .GetDescendantUserGroupGuidsAsync(userGroup1.Guid, includeRoot: false, Arg.Any<CancellationToken>())

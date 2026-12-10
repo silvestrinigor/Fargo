@@ -20,6 +20,7 @@ public static class ActorAuthorizationServiceCollectionExtensions
         internal IServiceCollection AddFargoActorAuthorization(IConfiguration configuration)
         {
             services.AddScoped<ActorAuthorizationStateReader>();
+
             services.AddScoped<IActorAuthorizationProvider, ActorAuthorizationProvider>();
 
             var section = configuration.GetSection(ActorAuthorizationCacheOptions.SectionName);
@@ -40,6 +41,7 @@ public static class ActorAuthorizationServiceCollectionExtensions
             }
 
             services.AddHybridCache();
+
             services.AddSingleton<IActorAuthorizationCache, HybridActorAuthorizationCache>();
 
             return services;

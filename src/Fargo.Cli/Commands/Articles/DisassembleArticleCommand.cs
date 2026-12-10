@@ -60,9 +60,13 @@ public sealed class DisassembleArticleCommand : Command
         };
 
         Add(guidArgument);
+
         Add(quantityOption);
+
         Add(fromOption);
+
         Add(toOption);
+
         Add(kitItemOption);
 
         var enforceMaxMassOption = EnforceMaxMassOption.Create();

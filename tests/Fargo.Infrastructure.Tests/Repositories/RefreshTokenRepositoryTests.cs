@@ -16,6 +16,7 @@ public class RefreshTokenRepositoryTests
         var token = RefreshToken.Create(Guid.NewGuid(), Hash("HASH-A"), DateTimeOffset.UtcNow);
 
         repo.Add(token);
+
         await context.SaveChangesAsync();
 
         var found = await repo.GetByGuidAsync(token.Guid);
@@ -32,6 +33,7 @@ public class RefreshTokenRepositoryTests
         var token = RefreshToken.Create(Guid.NewGuid(), Hash("HASH-B"), DateTimeOffset.UtcNow);
 
         repo.Add(token);
+
         await context.SaveChangesAsync();
 
         var found = await repo.GetByTokenHashAsync(Hash("HASH-B"));
@@ -49,8 +51,11 @@ public class RefreshTokenRepositoryTests
         var userB = Guid.NewGuid();
 
         repo.Add(RefreshToken.Create(userA, Hash("A1"), DateTimeOffset.UtcNow));
+
         repo.Add(RefreshToken.Create(userA, Hash("A2"), DateTimeOffset.UtcNow));
+
         repo.Add(RefreshToken.Create(userB, Hash("B1"), DateTimeOffset.UtcNow));
+
         await context.SaveChangesAsync();
 
         var tokens = await repo.GetByUserGuidAsync(userA);
@@ -77,9 +82,11 @@ public class RefreshTokenRepositoryTests
         var repo = new RefreshTokenRepository(context);
         var token = RefreshToken.Create(Guid.NewGuid(), Hash("HASH-C"), DateTimeOffset.UtcNow);
         repo.Add(token);
+
         await context.SaveChangesAsync();
 
         repo.Remove(token);
+
         await context.SaveChangesAsync();
 
         Assert.Null(await repo.GetByGuidAsync(token.Guid));
@@ -92,9 +99,11 @@ public class RefreshTokenRepositoryTests
         var repo = new RefreshTokenRepository(context);
         var token = RefreshToken.Create(Guid.NewGuid(), Hash("HASH-D"), DateTimeOffset.UtcNow);
         repo.Add(token);
+
         await context.SaveChangesAsync();
 
         token.Revoke(DateTimeOffset.UtcNow);
+
         await context.SaveChangesAsync();
 
         var reloaded = await repo.GetByGuidAsync(token.Guid);

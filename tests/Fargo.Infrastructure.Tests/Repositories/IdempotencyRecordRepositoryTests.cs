@@ -138,6 +138,7 @@ public class IdempotencyRecordRepositoryTests(PostgresFixture postgres) : IClass
         var second = await new IdempotencyRecordRepository(secondContext).FindAsync(actorGuid, Key1);
 
         first!.Renew("ItemCreateCommand", "\"first\"", Now, TimeSpan.FromHours(24));
+
         second!.Renew("ItemCreateCommand", "\"second\"", Now, TimeSpan.FromHours(24));
 
         await firstContext.SaveChangesAsync();

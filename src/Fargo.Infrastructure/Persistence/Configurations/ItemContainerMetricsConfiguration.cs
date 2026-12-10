@@ -14,6 +14,7 @@ internal sealed class ItemContainerMetricsConfiguration : IEntityTypeConfigurati
         builder.HasKey(x => x.ContainerGuid);
 
         builder.Property(x => x.DirectLostMassInGrams).HasDefaultValue(0d);
+
         builder.Property(x => x.DirectLostVolumeInCubicMillimeters).HasDefaultValue(0d);
 
         // The figure goes with its container.

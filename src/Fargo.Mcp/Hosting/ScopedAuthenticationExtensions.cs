@@ -25,7 +25,9 @@ internal static class ScopedAuthenticationExtensions
         services.Replace(ServiceDescriptor.Scoped(sp => new FargoTokenRefresher(
             () => sp.GetRequiredService<IHttpClientFactory>().CreateClient(FargoAuthenticationServiceCollectionExtensions.HttpClientName),
             sp.GetRequiredService<ITokenStore>())));
+
         services.Replace(ServiceDescriptor.Scoped<IFargoAccessTokenSource, StoredAccessTokenSource>());
+
         services.Replace(ServiceDescriptor.Scoped<IAccessTokenProvider, FargoAccessTokenProvider>());
         services.Replace(ServiceDescriptor.Scoped<IAuthenticationProvider>(sp =>
             new BaseBearerTokenAuthenticationProvider(sp.GetRequiredService<IAccessTokenProvider>())));

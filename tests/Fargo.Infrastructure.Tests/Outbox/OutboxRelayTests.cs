@@ -269,6 +269,7 @@ public class OutboxRelayTests(PostgresFixture postgres) : IClassFixture<Postgres
             if (Interlocked.Increment(ref calls) == cancelOnCall)
             {
                 stopping.Cancel();
+
                 cancellationToken.ThrowIfCancellationRequested();
             }
 

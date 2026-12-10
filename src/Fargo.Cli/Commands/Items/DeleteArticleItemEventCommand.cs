@@ -46,11 +46,14 @@ public sealed class DeleteArticleItemEventCommand : Command
         };
 
         Add(articleOption);
+
         Add(quantityOption);
+
         Add(containerOption);
         var idempotencyKey = new IdempotencyKeyOption();
 
         Add(atOption);
+
         Add(idempotencyKey.Option);
 
         SetAction(async (parseResult, cancellationToken) =>

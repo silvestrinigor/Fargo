@@ -30,6 +30,7 @@ public sealed class ItemInventoryCommand : Command
         };
 
         Add(guidArgument);
+
         Add(atOption);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -49,6 +50,7 @@ public sealed class ItemInventoryCommand : Command
             if (at.HasValue)
             {
                 Console.WriteLine($"Inventory as of {at.Value:u}:");
+
                 Console.WriteLine();
             }
 

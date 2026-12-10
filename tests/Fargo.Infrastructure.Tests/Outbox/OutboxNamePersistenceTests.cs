@@ -47,7 +47,9 @@ public class OutboxNamePersistenceTests(PostgresFixture postgres) : IClassFixtur
         await using (var context = postgres.CreateContext())
         {
             context.Articles.AddRange(widget, box);
+
             context.Items.AddRange(container, item);
+
             await context.SaveChangesAsync();
         }
 
@@ -56,6 +58,7 @@ public class OutboxNamePersistenceTests(PostgresFixture postgres) : IClassFixtur
         {
             context.ArticleItemEvents.Add(
                 ArticleItemEvent.NewContainedItemDeletedEvent(item.Guid, widget.Guid, container.Guid, Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 

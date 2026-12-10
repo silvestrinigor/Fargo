@@ -52,6 +52,7 @@ public class UserGroupSetActiveCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ActivateUserGroup]);
         var userGroup = NewUserGroup();
         userGroup.Deactivate();
+
         Existing(userGroup);
 
         await CreateHandler().HandleAsync(new UserGroupSetActiveCommand(userGroup.Guid, true));

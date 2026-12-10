@@ -132,10 +132,15 @@ public sealed class RabbitMqInboxConsumerTests : IAsyncLifetime
 
         var services = new ServiceCollection();
         services.AddScoped<InboxExecutionContext>();
+
         services.AddSingleton<IInboxMessageRepository>(repository);
+
         services.AddSingleton(TimeProvider.System);
+
         services.AddScoped<InboxMessageRegistry>();
+
         services.AddScoped<InboxMessageProcessor>();
+
         services.AddInboxMessage<TestPayload>("Test", _ => handler);
 
         var provider = services.BuildServiceProvider();
@@ -228,6 +233,7 @@ public sealed class RabbitMqInboxConsumerTests : IAsyncLifetime
 
         // The consumer declares the topology in the background; publish after it exists, twice to prove deduplication.
         await PublishAsync(options, body);
+
         await PublishAsync(options, body);
 
         Assert.True(await WaitUntilAsync(() => Task.FromResult(repository.Rows.TryGetValue(id, out var s) && s == InboxMessageStatus.Processed)));
@@ -248,6 +254,7 @@ public sealed class RabbitMqInboxConsumerTests : IAsyncLifetime
         var id = Guid.NewGuid();
 
         await PublishAsync(options, Body(id, "reject"));
+
         await PublishAsync(options, Encoding.UTF8.GetBytes("not json"));
 
         Assert.True(await WaitUntilAsync(async () => await DeadLettersAsync(options) == 2));

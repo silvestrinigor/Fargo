@@ -37,6 +37,7 @@ public class ArticleAssemblyCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.AssembleArticle]);
 
         itemRepository.GetByGuidAsync(source.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(source));
+
         itemRepository.GetByGuidAsync(destination.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(destination));
     }
 
@@ -89,6 +90,7 @@ public class ArticleAssemblyCommandHandlerTests
     {
         var (kit, screw, plate) = Kit(ArticleTrackingMode.Event);
         Stock(screw, 10);
+
         Stock(plate, 5);
 
         var guid = await AssembleHandler().HandleAsync(new ArticleAssembleCommand(
@@ -110,12 +112,14 @@ public class ArticleAssemblyCommandHandlerTests
     {
         var (kit, screw, plate) = Kit(ArticleTrackingMode.Event);
         Stock(screw, 5);
+
         Stock(plate, 5);
 
         await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ArticleAssembleCommand(
             kit.Guid, new ArticleAssembleDto(3.Amount(), source.Guid, destination.Guid))));
 
         articleItemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+
         assemblyRepository.DidNotReceive().Add(Arg.Any<Assembly>());
     }
 
@@ -135,6 +139,7 @@ public class ArticleAssemblyCommandHandlerTests
         var screws = new[] { Item.CreateItem(screw), Item.CreateItem(screw) };
         var plates = new[] { Item.CreateItem(plate) };
         itemRepository.GetAssemblableItemsAsync(screw.Guid, source.Guid, 2, Arg.Any<CancellationToken>()).Returns(screws);
+
         itemRepository.GetAssemblableItemsAsync(plate.Guid, source.Guid, 1, Arg.Any<CancellationToken>()).Returns(plates);
 
         Item? kitItem = null;
@@ -152,6 +157,7 @@ public class ArticleAssemblyCommandHandlerTests
             Assert.Equal(kitItem.Guid, item.ParentItemContainerGuid);
         });
         articleItemEventRepository.Received(3).Add(Arg.Is<ArticleItemEvent>(e => e.ArticleItemEventType == ArticleItemEventType.Consumed));
+
         articleItemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e.ArticleItemEventType == ArticleItemEventType.Produced));
     }
 
@@ -176,6 +182,7 @@ public class ArticleAssemblyCommandHandlerTests
         var (kit, screw, _) = Kit(ArticleTrackingMode.Entity);
         var oneScrew = Item.CreateItem(screw);
         oneScrew.PlaceInsideContainer(source);
+
         itemRepository.GetByGuidAsync(oneScrew.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(oneScrew));
 
         await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ArticleAssembleCommand(
@@ -225,6 +232,7 @@ public class ArticleAssemblyCommandHandlerTests
     {
         var (kit, screw, _) = Kit(ArticleTrackingMode.Event);
         Stock(kit, 4);
+
         screw.Deactivate();
 
         await Assert.ThrowsAsync<FargoApplicationException>(() => DisassembleHandler().HandleAsync(new ArticleDisassembleCommand(
@@ -245,6 +253,7 @@ public class ArticleAssemblyCommandHandlerTests
         }
 
         itemRepository.GetByGuidAsync(kitItem.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(kitItem));
+
         itemRepository.GetConsumedComponentsAsync(kitItem.Guid, Arg.Any<CancellationToken>()).Returns(components);
 
         await DisassembleHandler().HandleAsync(new ArticleDisassembleCommand(
@@ -256,6 +265,7 @@ public class ArticleAssemblyCommandHandlerTests
             Assert.Equal(destination.Guid, item.ParentItemContainerGuid);
         });
         itemRepository.Received(1).Remove(kitItem);
+
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
     }
 
@@ -265,14 +275,18 @@ public class ArticleAssemblyCommandHandlerTests
         var (kit, screw, plate) = Kit(ArticleTrackingMode.Entity);
         var kitItem = Item.CreateItem(kit);
         kitItem.PlaceInsideContainer(source);
+
         itemRepository.GetByGuidAsync(kitItem.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(kitItem));
+
         itemRepository.GetConsumedComponentsAsync(kitItem.Guid, Arg.Any<CancellationToken>()).Returns(Array.Empty<Item>());
 
         await DisassembleHandler().HandleAsync(new ArticleDisassembleCommand(
             kit.Guid, new ArticleDisassembleDto(1.Amount(), source.Guid, destination.Guid, KitItemGuids: [kitItem.Guid])));
 
         itemRepository.Received(2).Add(Arg.Is<Item>(i => i.ArticleGuid == screw.Guid && i.ParentItemContainerGuid == destination.Guid));
+
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ArticleGuid == plate.Guid && i.ParentItemContainerGuid == destination.Guid));
+
         itemRepository.Received(1).Remove(kitItem);
     }
 
@@ -282,7 +296,9 @@ public class ArticleAssemblyCommandHandlerTests
         var (kit, _, _) = Kit(ArticleTrackingMode.Entity);
         var kitItem = Item.CreateItem(kit);
         kitItem.PlaceInsideContainer(source);
+
         kitItem.MarkLost();
+
         itemRepository.GetByGuidAsync(kitItem.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(kitItem));
 
         await Assert.ThrowsAsync<FargoApplicationException>(() => DisassembleHandler().HandleAsync(new ArticleDisassembleCommand(

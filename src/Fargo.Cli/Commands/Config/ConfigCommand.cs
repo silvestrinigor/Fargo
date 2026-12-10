@@ -9,10 +9,15 @@ public sealed class ConfigCommand : Command
         : base("config", "Manage CLI configuration (the API URL this CLI connects to, and the real-time service URL).")
     {
         Add(new SetApiServerCommand(configurationStore));
+
         Add(new GetApiServerCommand(configurationStore));
+
         Add(new SetRealtimeServerCommand(configurationStore));
+
         Add(new GetRealtimeServerCommand(configurationStore));
+
         Add(new ClearRealtimeServerCommand(configurationStore));
+
         Add(new ShowConfigCommand(configurationStore));
     }
 }

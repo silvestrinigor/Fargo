@@ -50,9 +50,13 @@ public sealed class SetUserPartitionsCommand : Command
         };
 
         Add(guidArgument);
+
         Add(addMembershipsOption);
+
         Add(removeMembershipsOption);
+
         Add(addAccessesOption);
+
         Add(removeAccessesOption);
 
         SetAction(async (parseResult, cancellationToken) =>

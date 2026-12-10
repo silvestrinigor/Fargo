@@ -22,6 +22,7 @@ public class ItemPartition
     internal ItemPartition(Item item, Partition partition)
     {
         ArgumentNullException.ThrowIfNull(item);
+
         ArgumentNullException.ThrowIfNull(partition);
 
         Item = item;

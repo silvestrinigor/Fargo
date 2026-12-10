@@ -31,6 +31,7 @@ public sealed class ItemExpireBatchCommandHandler(
     public async Task<int> HandleAsync(ItemExpireBatchCommand command, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(command.BatchSize);
 
         var now = timeProvider.GetUtcNow();

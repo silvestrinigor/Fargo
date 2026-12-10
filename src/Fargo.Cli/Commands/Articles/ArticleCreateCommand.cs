@@ -189,24 +189,43 @@ public sealed class ArticleCreateCommand : Command
         };
 
         Add(nameOption);
+
         Add(descriptionOption);
+
         Add(shelfLifeOption);
+
         Add(unitValueScoreOption);
+
         Add(colorOption);
+
         Add(massOption);
+
         Add(lengthXOption);
+
         Add(lengthYOption);
+
         Add(lengthZOption);
+
         Add(variationFromOption);
+
         Add(packFromOption);
+
         Add(packQuantityOption);
+
         Add(isContainerOption);
+
         Add(containerMaxMassOption);
+
         Add(containerMaxVolumeOption);
+
         Add(allowedArticleOption);
+
         Add(externalIdOption);
+
         Add(trackingModeOption);
+
         Add(kitComponentOption);
+
         Add(partitionsOption);
 
         SetAction(async (parseResult, cancellationToken) =>

@@ -58,6 +58,7 @@ public sealed class ServiceAccountCreateCommandHandler(
         if (command.Create.IsActive is false)
         {
             accountActor.Deactivate();
+
             account.RotateAuthVersion();
         }
 

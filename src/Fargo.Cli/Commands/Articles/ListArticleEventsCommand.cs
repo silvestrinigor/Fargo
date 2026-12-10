@@ -72,12 +72,19 @@ public sealed class ListArticleEventsCommand : Command
         };
 
         Add(articleOption);
+
         Add(typeOption);
+
         Add(actorOption);
+
         Add(fromOption);
+
         Add(toOption);
+
         Add(pageOption);
+
         Add(limitOption);
+
         Add(sortOption);
 
         SetAction(async (parseResult, cancellationToken) =>

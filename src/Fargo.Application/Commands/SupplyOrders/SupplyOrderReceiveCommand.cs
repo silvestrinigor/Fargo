@@ -146,6 +146,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
             var now = timeProvider.GetUtcNow();
 
             articleItemEventRepository.Add(ArticleItemEvent.NewItemCreatedEvent(item, now, actorGuid));
+
             itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actorGuid));
         }
     }

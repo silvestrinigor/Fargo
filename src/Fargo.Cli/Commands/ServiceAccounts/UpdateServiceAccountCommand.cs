@@ -29,6 +29,7 @@ public sealed class UpdateServiceAccountCommand : Command
         };
 
         Add(guidArgument);
+
         Add(descriptionOption);
 
         SetAction(async (parseResult, cancellationToken) =>

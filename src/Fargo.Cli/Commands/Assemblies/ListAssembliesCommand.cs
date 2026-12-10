@@ -62,11 +62,17 @@ public sealed class ListAssembliesCommand : Command
         };
 
         Add(articleOption);
+
         Add(directionOption);
+
         Add(fromOption);
+
         Add(toOption);
+
         Add(pageOption);
+
         Add(limitOption);
+
         Add(sortOption);
 
         SetAction(async (parseResult, cancellationToken) =>

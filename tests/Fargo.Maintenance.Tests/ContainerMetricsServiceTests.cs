@@ -24,6 +24,7 @@ public class ContainerMetricsServiceTests
         var services = new ServiceCollection();
 
         services.AddSingleton(recalculate);
+
         services.AddSingleton(reconcile);
 
         return new ContainerMetricsService(

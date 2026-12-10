@@ -29,6 +29,7 @@ public class OutboxCommandPipelineTests
         await decorator.HandleAsync(new PurgeProcessedOutboxCommand(DateTimeOffset.UtcNow));
 
         await inner.Received(1).HandleAsync(Arg.Any<PurgeProcessedOutboxCommand>(), Arg.Any<CancellationToken>());
+
         auditLogRepository.DidNotReceive().Add(Arg.Any<AuditLog>());
     }
 
@@ -49,11 +50,17 @@ public class OutboxCommandPipelineTests
 
         var services = new ServiceCollection();
         services.AddSingleton(unitOfWork);
+
         services.AddSingleton(repository);
+
         services.AddSingleton(auditLogRepository);
+
         services.AddSingleton(Substitute.For<IEventPublisher>());
+
         services.AddSingleton(TimeProvider.System);
+
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+
         services.AddFargoOutboxApplication();
 
         await using var provider = services.BuildServiceProvider();
@@ -67,7 +74,9 @@ public class OutboxCommandPipelineTests
         await unitOfWork.Received(1).ExecuteInTransactionAsync(
             Arg.Any<Func<CancellationToken, Task<OutboxBatchResultDto>>>(),
             Arg.Any<CancellationToken>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+
         await repository.Received(1).ClaimBatchAsync(100, Arg.Any<CancellationToken>());
     }
 
@@ -79,11 +88,17 @@ public class OutboxCommandPipelineTests
 
         var services = new ServiceCollection();
         services.AddSingleton(unitOfWork);
+
         services.AddSingleton(repository);
+
         services.AddSingleton(auditLogRepository);
+
         services.AddSingleton(Substitute.For<IEventPublisher>());
+
         services.AddSingleton(TimeProvider.System);
+
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+
         services.AddFargoOutboxApplication();
 
         await using var provider = services.BuildServiceProvider();

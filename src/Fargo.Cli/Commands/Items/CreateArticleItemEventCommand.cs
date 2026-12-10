@@ -46,7 +46,9 @@ public sealed class CreateArticleItemEventCommand : Command
         };
 
         Add(articleOption);
+
         Add(quantityOption);
+
         Add(containerOption);
         var idempotencyKey = new IdempotencyKeyOption();
 
@@ -57,6 +59,7 @@ public sealed class CreateArticleItemEventCommand : Command
 
         var enforceMaxVolumeOption = EnforceMaxVolumeOption.Create();
         Add(enforceMaxVolumeOption);
+
         Add(idempotencyKey.Option);
 
         SetAction(async (parseResult, cancellationToken) =>

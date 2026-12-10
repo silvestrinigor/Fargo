@@ -49,8 +49,11 @@ public sealed class ArticleInventoryCommand : Command
         };
 
         Add(guidArgument);
+
         Add(containersOption);
+
         Add(includeDescendantsOption);
+
         Add(atOption);
 
         SetAction(async (parseResult, cancellationToken) =>

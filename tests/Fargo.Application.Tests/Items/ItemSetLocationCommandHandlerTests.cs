@@ -71,12 +71,14 @@ public class ItemSetLocationCommandHandlerTests
         Existing(item);
         var parentContainer = NewContainer("Box");
         Existing(parentContainer);
+
         item.PlaceInsideContainer(parentContainer);
 
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, parentContainer.Guid));
 
         Assert.Equal(parentContainer.Guid, item.ParentItemContainerGuid);
         itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+
         await itemRepository.DidNotReceive().AcquireContainmentLockAsync(Arg.Any<CancellationToken>());
     }
 
@@ -178,6 +180,7 @@ public class ItemSetLocationCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.MoveItem]);
         var crate = Item.CreateItem(Article.NewArticleContainer(new Name("Crate")));
         crate.Article.SetMetrics(Mass.FromKilograms(1), null, null, null);
+
         Existing(crate);
         var shelf = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf"), Mass.FromKilograms(10)));
         Existing(shelf);
@@ -207,6 +210,7 @@ public class ItemSetLocationCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.MoveItem]);
         var crate = Item.CreateItem(Article.NewArticleContainer(new Name("Crate")));
         crate.Article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(2), Length.FromMeters(1));
+
         Existing(crate);
         var floor = Item.CreateItem(Article.NewArticleContainer(new Name("Floor"), maxVolume: Volume.FromCubicMeters(5)));
         Existing(floor);
@@ -221,6 +225,7 @@ public class ItemSetLocationCommandHandlerTests
 
         Assert.Null(crate.ParentItemContainerGuid);
         itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+
         await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
 
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, floor.Guid));

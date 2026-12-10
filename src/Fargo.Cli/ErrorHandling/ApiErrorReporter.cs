@@ -26,17 +26,21 @@ public static class ApiErrorReporter
         {
             case UnauthorizedApiException unauthorized:
                 WriteProblem(unauthorized);
+
                 WriteVerboseDetails(unauthorized);
                 return 1;
 
             case ForbiddenApiException forbidden:
                 WriteProblem(forbidden);
+
                 WriteVerboseDetails(forbidden);
                 return 1;
 
             case BadRequestApiException badRequest:
                 WriteProblem(badRequest);
+
                 WriteValidationErrors(badRequest);
+
                 WriteVerboseDetails(badRequest);
                 return 1;
 
@@ -54,11 +58,13 @@ public static class ApiErrorReporter
 
             case FargoApiException api:
                 Console.Error.WriteLine(api.Message);
+
                 WriteVerboseDetails(api);
                 return 1;
 
             case CredentialStoreUnavailableException credentialStore:
                 Console.Error.WriteLine(credentialStore.Message);
+
                 WriteVerboseDetails(credentialStore);
                 return 1;
 
@@ -66,6 +72,7 @@ public static class ApiErrorReporter
                 if (IsConnectivityError(exception))
                 {
                     WriteConnectivityError(exception);
+
                     WriteVerboseDetails(exception);
                     return 1;
                 }
@@ -146,6 +153,7 @@ public static class ApiErrorReporter
         }
 
         Console.Error.WriteLine();
+
         Console.Error.WriteLine("Validation errors:");
 
         foreach (var (field, messages) in errors)
@@ -171,6 +179,7 @@ public static class ApiErrorReporter
         }
 
         Console.Error.WriteLine();
+
         Console.Error.WriteLine("--- Verbose diagnostics ---");
 
         if (exception is FargoApiException api)

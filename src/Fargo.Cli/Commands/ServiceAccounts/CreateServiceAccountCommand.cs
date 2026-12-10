@@ -59,10 +59,15 @@ public sealed class CreateServiceAccountCommand : Command
         };
 
         Add(clientIdOption);
+
         Add(descriptionOption);
+
         Add(isActiveOption);
+
         Add(permissionsOption);
+
         Add(partitionMembershipsOption);
+
         Add(partitionAccessesOption);
 
         SetAction(async (parseResult, cancellationToken) =>

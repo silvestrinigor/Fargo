@@ -55,6 +55,7 @@ public class IntegrationEventHubNotifierTests
     public async Task HandleAsync_ShouldNotifyOnlyConnectionsWithAccessToAPartition()
     {
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("a", PartitionA));
+
         registry.Add(RealtimeConnectionRegistryTests.NewConnection("b", PartitionB));
         var message = NewEvent(IntegrationEventTypes.ArticleEdited, PartitionA);
 
@@ -76,8 +77,11 @@ public class IntegrationEventHubNotifierTests
     public async Task HandleAsync_ShouldGiveEachConnectionOnlyTheDataItsPermissionsAllow()
     {
         registry.Add(RealtimeConnectionRegistryTests.NewConnectionWithPermissions("both", [PartitionA], ActionType.ReadArticle, ActionType.ReadArticleEvents));
+
         registry.Add(RealtimeConnectionRegistryTests.NewConnectionWithPermissions("name", [PartitionA], ActionType.ReadArticle));
+
         registry.Add(RealtimeConnectionRegistryTests.NewConnectionWithPermissions("details", [PartitionA], ActionType.ReadArticleEvents));
+
         registry.Add(RealtimeConnectionRegistryTests.NewConnectionWithPermissions("none", [PartitionA], ActionType.ReadItem));
         var message = NewEvent(
             IntegrationEventTypes.ArticleEdited,
@@ -98,6 +102,7 @@ public class IntegrationEventHubNotifierTests
     public async Task HandleAsync_ShouldTellTheConnectionsOfOneGroupTogether()
     {
         registry.Add(RealtimeConnectionRegistryTests.NewConnectionWithPermissions("a", [PartitionA], ActionType.ReadArticle));
+
         registry.Add(RealtimeConnectionRegistryTests.NewConnectionWithPermissions("b", [PartitionA], ActionType.ReadArticle));
 
         await CreateNotifier().HandleAsync(NewEvent(IntegrationEventTypes.ArticleEdited, new JsonObject { ["name"] = "Widget" }, PartitionA));
@@ -120,6 +125,7 @@ public class IntegrationEventHubNotifierTests
         ActionType readEvents)
     {
         registry.Add(RealtimeConnectionRegistryTests.NewConnectionWithPermissions("name", [PartitionA], readEntity));
+
         registry.Add(RealtimeConnectionRegistryTests.NewConnectionWithPermissions("details", [PartitionA], readEvents));
         var message = NewEvent(eventType, entityType, PartitionA) with
         {

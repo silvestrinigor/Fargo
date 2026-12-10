@@ -62,6 +62,7 @@ public class IdentityPasswordChangeCommandHandlerTests
     {
         var user = ConfigureExistingUser();
         passwordHasher.Verify(Arg.Any<PasswordHash>(), Arg.Any<Password>()).Returns(true);
+
         passwordHasher.Hash(Arg.Any<Password>()).Returns(new PasswordHash("new-hash"));
 
         var activeToken = RefreshToken.Create(user.ActorGuid, new TokenHash(new string('a', 64)), DateTimeOffset.UtcNow);
@@ -124,6 +125,7 @@ public class IdentityPasswordChangeCommandHandlerTests
     public async Task HandleAsync_WhenCurrentPasswordIsWrong_ShouldThrowInvalidCredentials()
     {
         ConfigureExistingUser();
+
         passwordHasher.Verify(Arg.Any<PasswordHash>(), Arg.Any<Password>()).Returns(false);
 
         await Assert.ThrowsAsync<InvalidCredentialsFargoApplicationException>(

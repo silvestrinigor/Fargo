@@ -29,6 +29,7 @@ public sealed class SetUserActiveCommand : Command
         };
 
         Add(guidArgument);
+
         Add(activeArgument);
 
         SetAction(async (parseResult, cancellationToken) =>

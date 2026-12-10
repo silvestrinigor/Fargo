@@ -27,6 +27,7 @@ public sealed class PurgeExpiredAuditLogsCommandHandler(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(command.BatchSize);
 
         var settings = await settingRepository.GetAllAsync(cancellationToken);

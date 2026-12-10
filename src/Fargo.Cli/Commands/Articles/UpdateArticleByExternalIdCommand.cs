@@ -26,6 +26,7 @@ public sealed class UpdateArticleByExternalIdCommand : Command
         var options = new ArticleUpdateOptions();
 
         Add(externalIdArgument);
+
         options.AddTo(this);
 
         SetAction(async (parseResult, cancellationToken) =>

@@ -42,6 +42,7 @@ public sealed class RabbitMqEventPublisher : IEventPublisher, IAsyncDisposable
     public RabbitMqEventPublisher(Func<IConnection> connectionFactory, IOptions<RabbitMqEventOptions> options)
     {
         ArgumentNullException.ThrowIfNull(connectionFactory);
+
         ArgumentNullException.ThrowIfNull(options);
 
         this.connectionFactory = connectionFactory;

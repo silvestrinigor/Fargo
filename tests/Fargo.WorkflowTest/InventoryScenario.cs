@@ -50,8 +50,11 @@ internal sealed class InventoryScenario(
         var layout = await BuildContainmentLayoutAsync(cancellationToken);
 
         await VerifyArticleInventoryAsync(layout, cancellationToken);
+
         await VerifyContainerInventoryAsync(layout, cancellationToken);
+
         await VerifyPointInTimeInventoryAsync(layout, cancellationToken);
+
         await VerifyEventTrackingPathAsync(layout, cancellationToken);
     }
 
@@ -140,6 +143,7 @@ internal sealed class InventoryScenario(
             .GetAsync(cancellationToken: cancellationToken) ?? [];
         var shelfRow = shelf.FirstOrDefault(r => r.ArticleGuid == layout.ArticleGuid);
         _check.That(shelfRow is not null, "Shelf inventory lists the article");
+
         _check.Equal(5d, shelfRow?.TotalCount, "Shelf container inventory of article = 5 (recursive)");
 
         // Tote on its own reports exactly its 3 direct items.

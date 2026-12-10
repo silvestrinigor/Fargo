@@ -141,6 +141,7 @@ public class SettingSetCommandHandlerTests
         await CreateHandler().HandleAsync(new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto()));
 
         settingRepository.Received(1).Remove(setting);
+
         await retentionRepository.DidNotReceiveWithAnyArgs().AnyEventBeforeAsync(default!, default);
     }
 

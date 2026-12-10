@@ -43,6 +43,7 @@ public sealed class RecalculateContainerMetricsCommandHandler(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(command.BatchSize);
 
         var marked = await metricsRepository.TakeMarkedContainersAsync(command.BatchSize, cancellationToken);

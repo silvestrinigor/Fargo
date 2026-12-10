@@ -72,11 +72,17 @@ public sealed class AssembleArticleCommand : Command
         };
 
         Add(guidArgument);
+
         Add(quantityOption);
+
         Add(fromOption);
+
         Add(toOption);
+
         Add(componentItemOption);
+
         Add(producedAtOption);
+
         Add(partitionOption);
 
         var enforceMaxMassOption = EnforceMaxMassOption.Create();

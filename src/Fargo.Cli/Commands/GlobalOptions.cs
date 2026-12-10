@@ -70,6 +70,7 @@ public sealed class GlobalOptions
     public void AddCredentialsTo(Command command)
     {
         command.Options.Add(Username);
+
         command.Options.Add(Password);
     }
 }

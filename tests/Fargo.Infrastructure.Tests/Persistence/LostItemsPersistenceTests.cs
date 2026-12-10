@@ -85,6 +85,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         loaded.MarkLost();
         var now = DateTimeOffset.UtcNow;
         context.ArticleItemEvents.Add(ArticleItemEvent.NewItemLostEvent(loaded, now, Actor));
+
         context.ItemEvents.Add(ItemEvent.NewLostEvent(loaded, now, Actor));
 
         await context.SaveChangesAsync();
@@ -99,6 +100,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         loaded.MarkFound();
         var now = DateTimeOffset.UtcNow;
         context.ArticleItemEvents.Add(ArticleItemEvent.NewItemFoundEvent(loaded, now, Actor));
+
         context.ItemEvents.Add(ItemEvent.NewFoundEvent(loaded, now, Actor));
 
         await context.SaveChangesAsync();
@@ -140,6 +142,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var box = Box();
         var tool = Thing(1);
         await SaveAsync(box);
+
         await AddToAsync(box, tool);
 
         await MarkLostAsync(tool);
@@ -161,6 +164,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var box = Box();
         var tool = Thing(3);
         await SaveAsync(box);
+
         await AddToAsync(box, tool);
 
         Assert.Equal(1, await InventoryAsync(box, tool));
@@ -183,6 +187,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var box = Box();
         var tool = Thing(1);
         await SaveAsync(box);
+
         await AddToAsync(box, tool);
 
         await Task.Delay(100);
@@ -216,7 +221,9 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var other = Box();
         var tool = Thing(1);
         await SaveAsync(box, other);
+
         await AddToAsync(box, tool);
+
         await MarkLostAsync(tool);
 
         await using (var context = postgres.CreateContext())
@@ -224,6 +231,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
             var loaded = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == tool.Guid);
             var destination = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == other.Guid);
             loaded.PlaceInsideContainer(destination);
+
             await context.SaveChangesAsync();
         }
 
@@ -242,7 +250,9 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var tool = Thing(1);
         var other = Thing(1);
         await SaveAsync(box);
+
         await AddToAsync(box, tool, other);
+
         await MarkLostAsync(tool);
 
         await using var context = postgres.CreateContext();
@@ -265,6 +275,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var box = Box();
         var sand = Article.NewArticle(new Name($"Sand {Guid.NewGuid()}"), ArticleTrackingMode.Event);
         sand.SetMetrics(Mass.FromKilograms(2), null, null, null);
+
         await SaveAsync(sand, box);
 
         await using (var context = postgres.CreateContext())
@@ -295,9 +306,11 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var box = Box();
         var tool = Thing(1);
         await SaveAsync(box);
+
         await AddToAsync(box, tool);
 
         await MarkLostAsync(tool);
+
         await MarkFoundAsync(tool);
 
         await using var context = postgres.CreateContext();
@@ -369,8 +382,11 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
             var inside1 = Item.CreateItem(widget);
             var inside2 = Item.CreateItem(widget);
             inside1.PlaceInsideContainer(box);
+
             inside2.PlaceInsideContainer(box);
+
             context.AddRange(loose, inside1, inside2);
+
             await context.SaveChangesAsync();
         }
 
@@ -395,14 +411,19 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         await using (var context = postgres.CreateContext())
         {
             context.AddRange(widget, outer, inner);
+
             inner.PlaceInsideContainer(outer);
             var directlyInOuter = Item.CreateItem(widget);
             var insideInner1 = Item.CreateItem(widget);
             var insideInner2 = Item.CreateItem(widget);
             directlyInOuter.PlaceInsideContainer(outer);
+
             insideInner1.PlaceInsideContainer(inner);
+
             insideInner2.PlaceInsideContainer(inner);
+
             context.AddRange(directlyInOuter, insideInner1, insideInner2);
+
             await context.SaveChangesAsync();
         }
 
@@ -423,6 +444,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var widget = Widget();
         var box = Box();
         await SaveAsync(widget, box);
+
         await MarkLostAsync(box);
 
         // Placing into a lost container is allowed now; the item then counts as lost.
@@ -432,7 +454,9 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
             var parent = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == box.Guid);
             var placed = Item.CreateItem(article);
             placed.PlaceInsideContainer(parent);
+
             context.Items.Add(placed);
+
             await context.SaveChangesAsync();
         }
 
@@ -456,6 +480,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
             var loadedSand = await context.Articles.SingleAsync(a => a.Guid == sand.Guid);
             var loadedBox = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == box.Guid);
             context.ArticleItemEvents.Add(ArticleItemEvent.NewAddedEvent(loadedSand, loadedBox, Scalar.FromAmount(10), Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -478,7 +503,9 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var box = Box();
         var inside = Thing(1);
         await SaveAsync(box);
+
         await AddToAsync(box, inside);
+
         await MarkLostAsync(box);
 
         await using var context = postgres.CreateContext();
@@ -502,6 +529,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         var box = Box();
         var inside = Thing(1);
         await SaveAsync(box);
+
         await AddToAsync(box, inside);
 
         await using (var read = postgres.CreateContext())

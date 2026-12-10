@@ -41,11 +41,13 @@ public static class ForwardedHeadersExtensions
             {
                 // Clearing the defaults (loopback only) trusts any peer.
                 options.KnownProxies.Clear();
+
                 options.KnownIPNetworks.Clear();
                 return;
             }
 
             options.KnownProxies.Clear();
+
             options.KnownIPNetworks.Clear();
 
             foreach (var proxy in knownProxies)

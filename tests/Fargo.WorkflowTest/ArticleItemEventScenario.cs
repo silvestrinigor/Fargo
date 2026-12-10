@@ -59,6 +59,7 @@ internal sealed class ArticleItemEventScenario(
         var containerB = await CreateContainerAsync("event-ContainerB", cancellationToken);
 
         await RecordEventsAndVerifyAsync(article, containerA, containerB, cancellationToken);
+
         await VerifyEventListAsync(article, cancellationToken);
     }
 

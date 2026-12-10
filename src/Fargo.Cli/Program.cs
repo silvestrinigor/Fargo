@@ -31,6 +31,7 @@ serviceCollection.AddSingleton(activeServerContext);
 // wraps it so that ad-hoc `--username`/`--password` credentials only live for
 // the current invocation.
 serviceCollection.AddSingleton<FargoCliTokenStore>();
+
 serviceCollection.AddSingleton<SessionTokenStore>();
 serviceCollection.AddSingleton<ITokenStore>(
     sp => sp.GetRequiredService<SessionTokenStore>());

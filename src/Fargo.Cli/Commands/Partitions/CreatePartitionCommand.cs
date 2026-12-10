@@ -32,6 +32,7 @@ public sealed class CreatePartitionCommand : Command
         };
 
         Add(nameOption);
+
         Add(parentOption);
 
         SetAction(async (parseResult, cancellationToken) =>

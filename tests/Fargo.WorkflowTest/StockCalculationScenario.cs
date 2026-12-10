@@ -38,10 +38,15 @@ internal sealed class StockCalculationScenario(
     public async Task RunAsync(CancellationToken cancellationToken)
     {
         await VerifyEntityTrackedMassAndVolumeAsync(cancellationToken);
+
         await VerifyEventTrackedStockAndMassAsync(cancellationToken);
+
         await VerifyDerivedArticleTrackingModeAsync(cancellationToken);
+
         await VerifyLostContainerStockAsync(cancellationToken);
+
         await VerifyEntityTrackedAssemblyAsync(cancellationToken);
+
         await VerifyEventTrackedAssemblyAsync(cancellationToken);
     }
 
@@ -60,7 +65,9 @@ internal sealed class StockCalculationScenario(
         // Two units in the inner box, one directly in the shelf, one loose: four active units of the article.
         var inInner1 = await CreateItemAsync(article, inner, cancellationToken);
         await CreateItemAsync(article, inner, cancellationToken);
+
         await CreateItemAsync(article, shelf, cancellationToken);
+
         await CreateItemAsync(article, null, cancellationToken);
 
         async Task<double?> ArticleTotalAsync()
@@ -84,29 +91,40 @@ internal sealed class StockCalculationScenario(
             }, cancellationToken))?.Lost;
 
         _check.Equal(4d, await ArticleTotalAsync(), "lost: article total is 4 before anything is lost");
+
         _check.Equal(3d, await InTreeAsync(shelf), "lost: the shelf and its nested box hold 3");
+
         _check.Equal(2d, await InTreeAsync(inner), "lost: the inner box holds 2");
+
         _check.Equal(0d, await LostTotalAsync(), "lost: nothing is lost before anything is lost");
 
         // Lose the inner container (the same endpoint as losing any item).
         await _admin.V1.Items[inner].Lost.PutAsync(new ItemSetLostDto { IsLost = true }, cancellationToken: cancellationToken);
 
         _check.Equal(2d, await ArticleTotalAsync(), "lost: the two units in the lost box drop out of the article total");
+
         _check.Equal(1d, await InTreeAsync(shelf), "lost: counting the shelf stops at the lost box, leaving its own 1 unit");
+
         _check.Equal(2d, await InTreeAsync(inner), "lost: querying the lost box itself still counts its 2 units, because it is the scope");
+
         _check.Equal(2d, await LostTotalAsync(), "lost: the two units in the lost box count as lost in the article total");
+
         _check.Equal(2d, await LostInTreeAsync(shelf), "lost: the shelf sees the two units of the lost box as lost");
+
         _check.Equal(0d, await LostInTreeAsync(inner), "lost: the lost box queried on its own has nothing lost, because it is the scope");
 
         var flagged = await _admin.V1.Items[inInner1].GetAsync(cancellationToken: cancellationToken);
         _check.That(flagged?.InsideLostContainer == true, "lost: an item inside the lost box is flagged insideLostContainer");
+
         _check.Equal(1, flagged?.Status, "lost: that item keeps its own active status");
 
         // Find the container again: its contents come back into the totals above it.
         await _admin.V1.Items[inner].Lost.PutAsync(new ItemSetLostDto { IsLost = false }, cancellationToken: cancellationToken);
 
         _check.Equal(4d, await ArticleTotalAsync(), "lost: finding the box restores the article total to 4");
+
         _check.Equal(3d, await InTreeAsync(shelf), "lost: finding the box restores the shelf count to 3");
+
         _check.Equal(0d, await LostTotalAsync(), "lost: finding the box clears the lost figure");
 
         var unflagged = await _admin.V1.Items[inInner1].GetAsync(cancellationToken: cancellationToken);
@@ -157,6 +175,7 @@ internal sealed class StockCalculationScenario(
         var massThree = usageThree?.Mass?.Used?.Value;
         var volumeThree = usageThree?.Volume?.Used?.Value;
         _check.That(massThree is > 0, "entity: shelf used mass is known and positive");
+
         _check.That(volumeThree is > 0, "entity: shelf used volume is known and positive");
 
         // Remove one unit from the container; the count drops to 2 and the mass and volume drop with it.
@@ -171,6 +190,7 @@ internal sealed class StockCalculationScenario(
 
         var usageTwo = await _admin.V1.Items[shelf].Usage.GetAsync(cancellationToken: cancellationToken);
         _check.That(usageTwo?.Mass?.Used?.Value < massThree, "entity: used mass dropped after removing a unit");
+
         _check.That(usageTwo?.Volume?.Used?.Value < volumeThree, "entity: used volume dropped after removing a unit");
     }
 
@@ -348,12 +368,16 @@ internal sealed class StockCalculationScenario(
             cancellationToken: cancellationToken);
 
         _check.That(first is not null, "assembly: assembling returns the assembly guid");
+
         _check.Equal(3d, await ActiveInAsync(screw, shelf, cancellationToken), "assembly: 2 of 5 screws are consumed");
+
         _check.Equal(2d, await ActiveInAsync(plate, shelf, cancellationToken), "assembly: 1 of 3 plates is consumed");
+
         _check.Equal(1d, await ActiveInAsync(kit, dock, cancellationToken), "assembly: the kit counts in the destination");
 
         var consumed = await _admin.V1.Items[screws[0]].GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ItemStatusConsumed, consumed?.Status, "assembly: a consumed component has the Consumed status");
+
         _check.That(consumed?.ParentContainerGuid is { } parent && parent != shelf, "assembly: a consumed component lives inside the kit item");
 
         await _check.DeniedAsync(
@@ -377,6 +401,7 @@ internal sealed class StockCalculationScenario(
             cancellationToken: cancellationToken);
 
         _check.Equal(1d, await ActiveInAsync(screw, shelf, cancellationToken), "assembly: 1 screw is left after two kits");
+
         _check.Equal(2d, await ActiveInAsync(kit, dock, cancellationToken), "assembly: two kits count in the destination");
 
         await _check.DeniedAsync(
@@ -402,7 +427,9 @@ internal sealed class StockCalculationScenario(
             cancellationToken: cancellationToken);
 
         _check.Equal(1d, await ActiveInAsync(kit, dock, cancellationToken), "disassembly: one kit is left");
+
         _check.Equal(2d, await ActiveInAsync(screw, back, cancellationToken), "disassembly: the screws count again in the destination");
+
         _check.Equal(1d, await ActiveInAsync(plate, back, cancellationToken), "disassembly: the plate counts again in the destination");
 
         // Deleting the remaining kit item deletes the components consumed into it.
@@ -452,7 +479,9 @@ internal sealed class StockCalculationScenario(
             cancellationToken: cancellationToken);
 
         _check.Equal(4d, await ActiveInAsync(screw, bin, cancellationToken), "event assembly: 6 of 10 screws are consumed");
+
         _check.Equal(2d, await ActiveInAsync(plate, bin, cancellationToken), "event assembly: 3 of 5 plates are consumed");
+
         _check.Equal(3d, await ActiveInAsync(kit, dock, cancellationToken), "event assembly: the kit counts in the destination");
 
         await _check.DeniedAsync(
@@ -477,7 +506,9 @@ internal sealed class StockCalculationScenario(
             cancellationToken: cancellationToken);
 
         _check.Equal(2d, await ActiveInAsync(kit, dock, cancellationToken), "event disassembly: two kits are left");
+
         _check.Equal(6d, await ActiveInAsync(screw, bin, cancellationToken), "event disassembly: the screws come back");
+
         _check.Equal(3d, await ActiveInAsync(plate, bin, cancellationToken), "event disassembly: the plate comes back");
     }
     private async Task<Guid> CreateContainerAsync(string baseName, CancellationToken cancellationToken)

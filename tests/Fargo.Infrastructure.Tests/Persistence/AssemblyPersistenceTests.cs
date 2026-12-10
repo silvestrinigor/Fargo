@@ -136,6 +136,7 @@ public class AssemblyPersistenceTests(PostgresFixture postgres) : IClassFixture<
 
         using var context = postgres.CreateContext();
         context.Articles.Add(other);
+
         context.SaveChanges();
 
         return other;

@@ -21,6 +21,7 @@ public sealed class ArticleVariation
     internal ArticleVariation(Article fromArticle, Article variationArticle)
     {
         ArgumentNullException.ThrowIfNull(fromArticle);
+
         ArgumentNullException.ThrowIfNull(variationArticle);
 
         fromArticle.ThrowIfInactive("as the source of a variation");

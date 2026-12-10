@@ -15,7 +15,9 @@ public static class IdempotencyServiceCollectionExtensions
         public IServiceCollection AddFargoIdempotencyApplication()
         {
             services.AddOptions<IdempotencyOptions>();
+
             services.AddScoped<IdempotencyOutcome>();
+
             services.AddScoped<IdempotencyGate>();
 
             return services.AddFargoCommandHandler<

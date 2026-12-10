@@ -101,6 +101,7 @@ public class UserGroupDeleteCommandHandlerTests
             () => CreateHandler().HandleAsync(new UserGroupDeleteCommand(userGroup.Guid)));
 
         userGroupRepository.DidNotReceive().Remove(Arg.Any<UserGroup>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 }

@@ -47,6 +47,7 @@ public class PurgeExpiredEventsCommandHandlerTests
 
         var now = clock.GetUtcNow();
         await retentionRepository.Received(1).DeleteEventsBeforeAsync(EventType.Article, now.AddDays(-30), 100, Arg.Any<CancellationToken>());
+
         await retentionRepository.Received(1).DeleteEventsBeforeAsync(EventType.User, now.AddDays(-90), 100, Arg.Any<CancellationToken>());
     }
 

@@ -76,6 +76,7 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
             var taken = await handler.HandleAsync(new RecalculateContainerMetricsCommand(500));
 
             await context.SaveChangesAsync();
+
             await transaction.CommitAsync();
 
             if (taken == 0)
@@ -116,6 +117,7 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
     {
         var shelf = Shelf(10);
         await SaveAsync(shelf);
+
         await AddToAsync(shelf, Thing(6));
 
         // The first figure of the container: 60% is where it starts, not a change.
@@ -123,6 +125,7 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
         Assert.Empty(await EventsAsync(shelf));
 
         await AddToAsync(shelf, Thing(3));
+
         await DrainAsync();
 
         var events = await EventsAsync(shelf);
@@ -149,14 +152,21 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
     {
         var shelf = Shelf(10);
         await SaveAsync(shelf);
+
         await AddToAsync(shelf, Thing(1));
+
         await DrainAsync();
 
         await AddToAsync(shelf, Thing(4.5));
+
         await DrainAsync();
+
         await AddToAsync(shelf, Thing(0.4));
+
         await DrainAsync();
+
         await AddToAsync(shelf, Thing(0.4));
+
         await DrainAsync();
 
         // 1 kg is none; 5.5 kg is half; 5.9 and 6.3 kg stay half.
@@ -171,11 +181,14 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
         var shelf = Shelf(10);
         var crate = Crate();
         crate.PlaceInsideContainer(shelf);
+
         await SaveAsync(shelf, crate);
+
         await DrainAsync();
 
         // Nothing is added to the shelf itself: the weight goes into the crate.
         await AddToAsync(crate, Thing(8.5));
+
         await DrainAsync();
 
         var evt = Assert.Single(await EventsAsync(shelf));
@@ -190,13 +203,16 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
         var shelf = Shelf(10);
         var heavy = Thing(8.5);
         await SaveAsync(shelf);
+
         await AddToAsync(shelf, heavy, Thing(0.1));
+
         await DrainAsync();
 
         // 0.1 kg of the 8.6 kg stay: 8.6 kg is the start (high), then the heavy item leaves.
         await using (var context = postgres.CreateContext())
         {
             context.Items.Remove(await context.Items.SingleAsync(i => i.Guid == heavy.Guid));
+
             await context.SaveChangesAsync();
         }
 
@@ -212,9 +228,11 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
     {
         var crate = Crate();
         await SaveAsync(crate);
+
         await DrainAsync();
 
         await AddToAsync(crate, Thing(500));
+
         await DrainAsync();
 
         Assert.Empty(await EventsAsync(crate));
@@ -225,7 +243,9 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
     {
         var shelf = Shelf(10);
         await SaveAsync(shelf);
+
         await AddToAsync(shelf, Thing(6));
+
         await DrainAsync();
 
         await using (var context = postgres.CreateContext())
@@ -248,7 +268,9 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
     {
         var shelf = Shelf(10);
         await SaveAsync(shelf);
+
         await AddToAsync(shelf, Thing(9));
+
         await DrainAsync();
 
         await using (var context = postgres.CreateContext())
@@ -273,9 +295,13 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
     {
         var shelf = Shelf(10);
         await SaveAsync(shelf);
+
         await AddToAsync(shelf, Thing(1));
+
         await DrainAsync();
+
         await AddToAsync(shelf, Thing(9));
+
         await DrainAsync();
 
         var evt = Assert.Single(await EventsAsync(shelf));
@@ -283,6 +309,7 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
         await using (var context = postgres.CreateContext())
         {
             context.Items.Remove(await context.Items.SingleAsync(i => i.Guid == shelf.Guid));
+
             await context.SaveChangesAsync();
         }
 
@@ -299,9 +326,13 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
     {
         var shelf = Shelf(10);
         await SaveAsync(shelf);
+
         await AddToAsync(shelf, Thing(1));
+
         await DrainAsync();
+
         await AddToAsync(shelf, Thing(9));
+
         await DrainAsync();
 
         await using var context = postgres.CreateContext();
@@ -328,13 +359,18 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
         {
             var global = await context.Partitions.SingleAsync(p => p.Guid == FargoCoreWellKnowGuids.GlobalPartitionGuid);
             shelf.AddPartition(global);
+
             context.Items.Add(shelf);
+
             await context.SaveChangesAsync();
         }
 
         await AddToAsync(shelf, Thing(1));
+
         await DrainAsync();
+
         await AddToAsync(shelf, Thing(9));
+
         await DrainAsync();
 
         await using var read = postgres.CreateContext();

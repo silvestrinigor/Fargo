@@ -53,6 +53,7 @@ public sealed class FargoRealtimeClient : IAsyncDisposable
         ILogger<FargoRealtimeClient>? logger = null)
     {
         ArgumentNullException.ThrowIfNull(options);
+
         ArgumentNullException.ThrowIfNull(tokenProvider);
 
         if (options.RealtimeBaseAddress is null)
@@ -61,6 +62,7 @@ public sealed class FargoRealtimeClient : IAsyncDisposable
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(options.DuplicateWindow);
+
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(options.MaxReconnectDelay, TimeSpan.Zero);
 
         this.logger = logger ?? (ILogger)NullLogger.Instance;

@@ -122,6 +122,7 @@ public class FargoTokenRefresherTests
         var calls = Enumerable.Range(0, 5).Select(_ => refresher.EnsureValidAsync()).ToList();
 
         await WaitUntilAsync(() => handler.CallCount >= 1);
+
         handler.Gate.SetResult();
         var results = await Task.WhenAll(calls);
 
@@ -149,6 +150,7 @@ public class FargoTokenRefresherTests
         var calls = Enumerable.Range(0, 3).Select(_ => refresher.RefreshAsync()).ToList();
 
         await WaitUntilAsync(() => handler.CallCount >= 1);
+
         handler.Gate.SetResult();
         var results = await Task.WhenAll(calls);
 

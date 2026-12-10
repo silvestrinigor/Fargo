@@ -115,7 +115,9 @@ public sealed class ItemCreateCommandHandler(
         }
 
         itemRepository.Add(item);
+
         articleItemEventRepository.Add(ArticleItemEvent.NewItemCreatedEvent(item, now, actor.Guid));
+
         itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actor.Guid));
 
         return item.Guid;

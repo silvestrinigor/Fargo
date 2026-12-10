@@ -25,6 +25,7 @@ public class ServiceAccountRotateSecretCommandHandlerTests
     public ServiceAccountRotateSecretCommandHandlerTests()
     {
         secretGenerator.Generate().Returns(new Password("Secret-Value-1234"));
+
         passwordHasher.Hash(Arg.Any<Password>()).Returns(new PasswordHash("rotated-hash"));
     }
 
@@ -89,6 +90,7 @@ public class ServiceAccountRotateSecretCommandHandlerTests
         var account = NewAccount();
         account.Actor.AddPartition(
             Partition.CreatePartition(new Name("restricted"), Partition.CreateGlobalPartition(new Name("global"))));
+
         Existing(account);
 
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(

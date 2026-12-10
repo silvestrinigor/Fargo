@@ -242,6 +242,7 @@ public class ArticleCreateCommandHandlerTests
             () => CreateHandler().HandleAsync(command));
 
         articleRepository.DidNotReceive().Add(Arg.Any<Article>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 

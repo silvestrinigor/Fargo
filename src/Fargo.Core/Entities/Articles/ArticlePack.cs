@@ -28,6 +28,7 @@ public sealed class ArticlePack
     internal ArticlePack(Article packArticle, Article fromArticle, Scalar quantity)
     {
         ArgumentNullException.ThrowIfNull(packArticle);
+
         ArgumentNullException.ThrowIfNull(fromArticle);
 
         fromArticle.ThrowIfInactive("as the source of a pack");

@@ -52,7 +52,9 @@ internal sealed class RealtimeScenario(
         await using var userBClient = Connect(realtimeServer, new StoredAccessTokenSource(userBTokens), userBInbox);
 
         await check.AllowedAsync("admin connects to the hub", () => adminClient.StartAsync(cancellationToken));
+
         await check.AllowedAsync("user with Realtime-A access connects", () => userAClient.StartAsync(cancellationToken));
+
         await check.AllowedAsync("user with Realtime-B access connects", () => userBClient.StartAsync(cancellationToken));
 
         Log.Step("Real-time: creating, editing and deleting an article in Realtime-A");
@@ -98,7 +100,9 @@ internal sealed class RealtimeScenario(
         Log.Step("Real-time: cleaning up");
 
         await adminClient.StopAsync(cancellationToken);
+
         await userAClient.StopAsync(cancellationToken);
+
         await userBClient.StopAsync(cancellationToken);
 
         await check.AllowedAsync("admin deletes rt-a user", () =>

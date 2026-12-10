@@ -236,6 +236,7 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         };
 
         articleContainer.Container!.SetMaxMass(maxMass);
+
         articleContainer.Container!.SetMaxVolume(maxVolume);
 
         if (allowedArticles is not null)

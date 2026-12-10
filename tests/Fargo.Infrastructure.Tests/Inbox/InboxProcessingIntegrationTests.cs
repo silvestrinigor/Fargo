@@ -45,12 +45,16 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
 
         var actor = Actor.NewUser(new Nameid($"inbox-{Guid.NewGuid():N}"[..20]));
         actor.AddPermission(ActionType.CreateItem);
+
         actor.AddPermission(ActionType.MarkItemLost);
+
         actor.AddPartitionAccess(global);
+
         context.Actors.Add(actor);
 
         var limited = Actor.NewUser(new Nameid($"limited-{Guid.NewGuid():N}"[..20]));
         limited.AddPartitionAccess(global);
+
         context.Actors.Add(limited);
 
         var article = Article.NewArticle(new Name($"Stock {Guid.NewGuid()}"), ArticleTrackingMode.Event);
@@ -81,9 +85,13 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         var services = new ServiceCollection();
 
         services.AddLogging();
+
         services.AddFargoApplication();
+
         services.AddFargoInfrastructure(configuration);
+
         services.AddScoped<ICurrentActor>(sp => sp.GetRequiredService<InboxExecutionContext>());
+
         services.AddScoped<IRequestContext>(sp => sp.GetRequiredService<InboxExecutionContext>());
 
         return services.BuildServiceProvider();
@@ -230,6 +238,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         {
             var actor = await context.Actors.SingleAsync(a => a.Guid == actorGuid);
             actor.Deactivate();
+
             await context.SaveChangesAsync();
         }
 
@@ -302,6 +311,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
             var ownBox = Item.CreateItem(boxArticle);
             var item = Item.CreateItem(widget);
             item.PlaceInsideContainer(ownBox);
+
             context.Items.AddRange(ownBox, item);
             ownBoxGuid = ownBox.Guid;
             await context.SaveChangesAsync();

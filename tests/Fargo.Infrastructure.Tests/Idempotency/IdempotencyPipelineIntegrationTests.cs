@@ -57,15 +57,25 @@ public class IdempotencyPipelineIntegrationTests(PostgresFixture postgres) : ICl
         var services = new ServiceCollection();
 
         services.AddSingleton(TimeProvider.System);
+
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+
         services.AddSingleton(Microsoft.Extensions.Options.Options.Create(new IdempotencyOptions()));
+
         services.AddScoped(_ => postgres.CreateContext());
+
         services.AddScoped<IUnitOfWork>(sp => new UnitOfWork(sp.GetRequiredService<FargoDbContext>(), NullLogger<IUnitOfWork>.Instance));
+
         services.AddScoped<IAuditLogRepository>(sp => new AuditLogRepository(sp.GetRequiredService<FargoDbContext>()));
+
         services.AddScoped<IIdempotencyRecordRepository>(sp => new IdempotencyRecordRepository(sp.GetRequiredService<FargoDbContext>()));
+
         services.AddScoped<ICurrentActor>(_ => new TestActor(actorGuid));
+
         services.AddSingleton(handler);
+
         services.AddFargoIdempotencyApplication();
+
         services.AddFargoCommandHandler<ItemCreateCommand, Guid, FakeItemCreateHandler>();
 
         return services.BuildServiceProvider();
@@ -179,6 +189,7 @@ public class IdempotencyPipelineIntegrationTests(PostgresFixture postgres) : ICl
         };
 
         await Task.WhenAny(requests);
+
         await Task.WhenAll(requests.Select(r => r.ContinueWith(_ => { })));
 
         var winner = await requests.Single(r => r.IsCompletedSuccessfully);

@@ -43,6 +43,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
             [ActionType.ChangeUserGroupPermissions, ActionType.CreateItem, ActionType.DeleteItem]);
         var userGroup = NewUserGroup();
         userGroup.AddPermission(ActionType.DeleteItem);
+
         Existing(userGroup);
 
         await CreateHandler().HandleAsync(new UserGroupSetPermissionsCommand(
@@ -88,6 +89,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ChangeUserGroupPermissions]);
         var userGroup = NewUserGroup();
         userGroup.AddPermission(ActionType.DeleteItem);
+
         Existing(userGroup);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
@@ -160,6 +162,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
             userRepository, currentActor.Guid, [ActionType.ChangeUserGroupPermissions, ActionType.CreateItem]);
         var administrators = UserGroup.CreateAdministratorsUserGroup(new Nameid("administrators"));
         administrators.AddPermission(ActionType.CreateItem);
+
         Existing(administrators);
 
         await Assert.ThrowsAsync<FargoCoreException>(

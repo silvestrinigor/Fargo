@@ -22,6 +22,7 @@ public class ArticlePartition
     internal ArticlePartition(Article article, Partition partition)
     {
         ArgumentNullException.ThrowIfNull(article);
+
         ArgumentNullException.ThrowIfNull(partition);
 
         Article = article;
