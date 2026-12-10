@@ -76,24 +76,6 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         return article;
     }
 
-    public Task<ArticleDto?> GetInfoByExternalIdAsync(
-        ExternalId externalId,
-        IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
-        CancellationToken cancellationToken = default)
-    {
-        var articleQueryFiltered = ApplyPartitionFilter(
-            context.Articles.AsNoTracking(),
-            childOfAnyOfThesePartitions);
-
-        var articleTask = articleQueryFiltered
-            .Where(a => a.ExternalId == externalId)
-            .AsSplitQuery()
-            .Select(ArticleDtoMapping.Projection)
-            .SingleOrDefaultAsync(cancellationToken);
-
-        return articleTask;
-    }
-
     // Whitelist of fields an article list may be sorted by, mapping each
     // query-string name to its key selector. Only scalar columns the database can
     // order by are included; requesting anything else is rejected with 400.
@@ -114,6 +96,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
         string? search = null,
+        ExternalId? externalId = null,
         CancellationToken cancellationToken = default)
     {
         var articleQueryFiltered = ApplyPartitionFilter(
@@ -121,6 +104,11 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             childOfAnyOfThesePartitions);
 
         articleQueryFiltered = ApplySearch(articleQueryFiltered, search);
+
+        if (externalId is not null)
+        {
+            articleQueryFiltered = articleQueryFiltered.Where(a => a.ExternalId == externalId);
+        }
 
         var totalCount = await articleQueryFiltered.CountAsync(cancellationToken);
 

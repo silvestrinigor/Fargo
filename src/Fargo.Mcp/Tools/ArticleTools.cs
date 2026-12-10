@@ -15,7 +15,7 @@ public static class ArticleTools
 {
 
     [McpServerTool(Name = "fargo_articles_list")]
-    [Description("List articles, optionally paginated, searched, sorted and filtered to those under specific partitions.")]
+    [Description("List articles, optionally paginated, searched, sorted and filtered to those under specific partitions. Pass externalId (the identifier another system uses, such as a barcode, e.g. 1234567890128) to find one article and its GUID, which the update, delete and inventory tools require.")]
     public static async Task<ListResult<ArticleSummary>> ListArticlesAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -24,6 +24,7 @@ public static class ArticleTools
         [Description("Only return articles that belong to any of these partition GUIDs.")] Guid[]? partitions = null,
         [Description("Case-insensitive text to match against the article name or description.")] string? search = null,
         [Description("Sort field, optionally prefixed with '-' for descending (e.g. name, -name). Fields: guid, name, description, type, trackingmode.")] string? sort = null,
+        [Description("Only return the article with this external id (exact match), e.g. 1234567890128.")] string? externalId = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
@@ -54,6 +55,11 @@ public static class ArticleTools
             if (!string.IsNullOrWhiteSpace(sort))
             {
                 request.QueryParameters.Sort = sort;
+            }
+
+            if (!string.IsNullOrWhiteSpace(externalId))
+            {
+                request.QueryParameters.ExternalId = externalId;
             }
         }, cancellationToken);
 
@@ -146,21 +152,6 @@ public static class ArticleTools
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
         var article = await client.V1.Articles[articleGuid].GetAsync(cancellationToken: cancellationToken);
-
-        return article?.ToSummary();
-    }
-
-    [McpServerTool(Name = "fargo_articles_get_by_external_id")]
-    [Description("Get a single article by its external id, the identifier another system uses for it, such as a barcode (e.g. 1234567890128). Use this to find an article's GUID, which the update, delete and inventory tools require.")]
-    public static async Task<ArticleSummary?> GetArticleByExternalIdAsync(
-        FargoApiClient client,
-        FargoAuthenticator authenticator,
-        [Description("The external id of the article, e.g. 1234567890128.")] string externalId,
-        CancellationToken cancellationToken = default)
-    {
-        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
-
-        var article = await client.V1.Articles.ExternalId[externalId].GetAsync(cancellationToken: cancellationToken);
 
         return article?.ToSummary();
     }
@@ -278,7 +269,7 @@ public static class ArticleTools
     }
 
     [McpServerTool(Name = "fargo_articles_delete")]
-    [Description("Delete an article by its GUID. To delete by external id, first resolve the GUID with fargo_articles_get_by_external_id.")]
+    [Description("Delete an article by its GUID. To delete by external id, first resolve the GUID with fargo_articles_list and its externalId filter.")]
     public static async Task<string> DeleteArticleAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -293,7 +284,7 @@ public static class ArticleTools
     }
 
     [McpServerTool(Name = "fargo_articles_update")]
-    [Description("Update an existing article by its GUID. Only the supplied fields are changed; omitted fields are left as-is. To clear a mass, shelf life, dimension or external id, use the matching remove flag. To update by external id, first resolve the GUID with fargo_articles_get_by_external_id.")]
+    [Description("Update an existing article by its GUID. Only the supplied fields are changed; omitted fields are left as-is. To clear a mass, shelf life, dimension or external id, use the matching remove flag. To update by external id, first resolve the GUID with fargo_articles_list and its externalId filter.")]
     public static async Task<string> UpdateArticleAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,

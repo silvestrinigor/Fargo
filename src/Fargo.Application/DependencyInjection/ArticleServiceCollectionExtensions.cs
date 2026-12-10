@@ -21,7 +21,6 @@ public static class ArticleServiceCollectionExtensions
         .AddFargoCommandHandler<ArticleAssembleCommand, Guid, ArticleAssembleCommandHandler>()
         .AddFargoCommandHandler<ArticleDisassembleCommand, Guid, ArticleDisassembleCommandHandler>()
         .AddFargoQueryHandler<ArticleByGuidQuery, ArticleDto?, ArticleQueryHandler>()
-        .AddFargoQueryHandler<ArticleByExternalIdQuery, ArticleDto?, ArticleQueryHandler>()
         .AddFargoQueryHandler<ArticlesQuery, PagedResult<ArticleDto>, ArticlesQueryHandler>()
         .AddFargoQueryHandler<ArticleEventsQuery, PagedResult<ArticleEventDto>, ArticleEventsQueryHandler>()
         .AddFargoQueryHandler<ArticleInventoryByGuidQuery, ArticleInventoryDto?, ArticleInventoryQueryHandler>()

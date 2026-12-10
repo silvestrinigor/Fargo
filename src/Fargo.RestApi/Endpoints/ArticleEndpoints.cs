@@ -26,13 +26,6 @@ public static class ArticleEndpoints
             .Produces<ArticleDto>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapGet("/external-id/{articleExternalId}", GetArticleByExternalIdAsync)
-            .WithName("GetArticleByExternalId")
-            .WithSummary("Gets a single article by external id")
-            .WithDescription("Retrieves a single article by the identifier assigned to it by another system, such as a barcode.")
-            .Produces<ArticleDto>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-
         group.MapGet("/{articleGuid:guid}/inventory", GetArticleInventoryByGuidAsync)
             .WithName("GetArticleInventory")
             .WithSummary("Gets a article inventory by guid")
@@ -43,7 +36,7 @@ public static class ArticleEndpoints
         group.MapGet("/", GetManyArticleAsync)
             .WithName("GetArticles")
             .WithSummary("Gets multiple articles")
-            .WithDescription("Retrieves a paginated list of articles, including the total number of matching entries.")
+            .WithDescription("Retrieves a paginated list of articles, including the total number of matching entries. Use externalId to find the article that another system, such as a barcode, identifies by that id: the match is exact, so the list has at most one article.")
             .Produces<PagedResult<ArticleDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", CreateArticleAsync)
@@ -107,18 +100,6 @@ public static class ArticleEndpoints
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    private static async Task<Results<Ok<ArticleDto>, NotFound>> GetArticleByExternalIdAsync(
-        ExternalId articleExternalId,
-        IQueryHandler<ArticleByExternalIdQuery, ArticleDto?> handler,
-        CancellationToken cancellationToken)
-    {
-        var query = new ArticleByExternalIdQuery(articleExternalId);
-
-        var response = await handler.HandleAsync(query, cancellationToken);
-
-        return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
-    }
-
     private static async Task<Results<Ok<ArticleInventoryDto>, NotFound>> GetArticleInventoryByGuidAsync(
         Guid articleGuid,
         Guid[]? insideItemContainerGuids,
@@ -139,6 +120,7 @@ public static class ArticleEndpoints
         Guid[]? childOfAnyOfThesePartitions,
         Sort? sort,
         string? search,
+        ExternalId? externalId,
         IQueryHandler<ArticlesQuery, PagedResult<ArticleDto>> handler,
         CancellationToken cancellationToken)
     {
@@ -149,7 +131,8 @@ public static class ArticleEndpoints
             withPagination,
             childOfAnyOfThesePartitions,
             sort,
-            search);
+            search,
+            externalId);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 

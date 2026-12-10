@@ -26,7 +26,7 @@ public sealed class GetArticleByExternalIdCommand : Command
         {
             var externalId = parseResult.GetValue(externalIdArgument)!;
 
-            var article = await client.V1.Articles.ExternalId[externalId].GetAsync(cancellationToken: cancellationToken);
+            var article = await ArticleLookup.FindByExternalIdAsync(client, externalId, cancellationToken);
 
             if (article is null)
             {

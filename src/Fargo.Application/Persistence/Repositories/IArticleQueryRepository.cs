@@ -17,12 +17,6 @@ public interface IArticleQueryRepository
         CancellationToken cancellationToken = default
     );
 
-    Task<ArticleDto?> GetInfoByExternalIdAsync(
-        ExternalId articleExternalId,
-        IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
-        CancellationToken cancellationToken = default
-    );
-
     Task<ArticleInventoryDto> GetInventoryInfoByGuidAsync(
         Guid articleGuid,
         IReadOnlyCollection<Guid>? insideItemContainerGuids = null,
@@ -81,11 +75,13 @@ public interface IArticleQueryRepository
     /// Results are ordered by <paramref name="sort"/>, or by name then guid when it is null.
     /// </summary>
     /// <param name="search">Case-insensitive text matched against name or description.</param>
+    /// <param name="externalId">Exact match. External ids are unique, so the result has at most one article.</param>
     Task<PagedResult<ArticleDto>> GetManyInfoOrderedByGuidAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
         string? search = null,
+        ExternalId? externalId = null,
         CancellationToken cancellationToken = default
     );
 

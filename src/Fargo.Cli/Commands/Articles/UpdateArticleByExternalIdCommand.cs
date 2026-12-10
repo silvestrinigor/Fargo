@@ -44,7 +44,7 @@ public sealed class UpdateArticleByExternalIdCommand : Command
                 return 1;
             }
 
-            var article = await client.V1.Articles.ExternalId[externalId].GetAsync(cancellationToken: cancellationToken);
+            var article = await ArticleLookup.FindByExternalIdAsync(client, externalId, cancellationToken);
 
             if (article?.Guid is not { } guid)
             {

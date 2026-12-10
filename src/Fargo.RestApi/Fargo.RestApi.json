@@ -257,101 +257,6 @@
         }
       }
     },
-    "/v1/articles/external-id/{articleExternalId}": {
-      "get": {
-        "tags": [
-          "Articles"
-        ],
-        "summary": "Gets a single article by external id",
-        "description": "Retrieves a single article by the identifier assigned to it by another system, such as a barcode.",
-        "operationId": "GetArticleByExternalId",
-        "parameters": [
-          {
-            "name": "articleExternalId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "maxLength": 128,
-              "minLength": 1,
-              "type": "string",
-              "example": "7891234567895"
-            }
-          }
-        ],
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ArticleDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/articles/{articleGuid}/inventory": {
       "get": {
         "tags": [
@@ -477,7 +382,7 @@
           "Articles"
         ],
         "summary": "Gets multiple articles",
-        "description": "Retrieves a paginated list of articles, including the total number of matching entries.",
+        "description": "Retrieves a paginated list of articles, including the total number of matching entries. Use externalId to find the article that another system, such as a barcode, identifies by that id: the match is exact, so the list has at most one article.",
         "operationId": "GetArticles",
         "parameters": [
           {
@@ -519,6 +424,13 @@
           },
           {
             "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "externalId",
             "in": "query",
             "schema": {
               "type": "string"
