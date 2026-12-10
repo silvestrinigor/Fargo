@@ -10,7 +10,7 @@ using UnitsNet;
 
 namespace Fargo.RestApi.OpenApi;
 
-public static class FargoOpenApiSchemaTransformers
+public static class OpenApiSchemaTransformers
 {
     /// <summary>
     /// Replaces a nullable property that references an integer or string schema (a nullable enum, such as

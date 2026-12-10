@@ -9,7 +9,7 @@ internal static class ProblemDetailsWriter
     /// <summary>
     /// Writes <paramref name="problem"/> for the given exception and, when the exception carries a
     /// <see cref="FargoErrorType"/>, adds the error type. The instance and trace id are added for every
-    /// problem by <see cref="ProblemDetailsHostingExtensions.AddFargoProblemDetails"/>.
+    /// problem by <see cref="ProblemDetailsExtensions.AddFargoProblemDetails"/>.
     /// </summary>
     public static ValueTask WriteAsync(
         IProblemDetailsService problemDetailsService,

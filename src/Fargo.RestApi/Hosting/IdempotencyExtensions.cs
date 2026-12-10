@@ -2,7 +2,7 @@ using Fargo.Application.Idempotency;
 
 namespace Fargo.RestApi.Hosting;
 
-public static class IdempotencyHostingExtensions
+public static class IdempotencyExtensions
 {
     /// <summary>
     /// Binds the <c>Idempotency</c> section and fails at startup when it is not usable.

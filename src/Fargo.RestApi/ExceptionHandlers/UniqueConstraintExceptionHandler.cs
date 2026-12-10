@@ -14,7 +14,7 @@ namespace Fargo.RestApi.ExceptionHandlers;
 /// both pass that check; the unique index is the authoritative guard. Registered ahead of the generic Fargo
 /// handlers so it matches first.
 /// </summary>
-public sealed class FargoUniqueConstraintExceptionHandler(
+public sealed class UniqueConstraintExceptionHandler(
     IProblemDetailsService problemDetailsService) : IExceptionHandler
 {
     private const string UniqueViolationSqlState = "23505";

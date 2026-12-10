@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Fargo.RestApi.JsonConverters;
 
-public static class FargoJsonSerializerOptionsExtensions
+public static class JsonSerializerOptionsExtensions
 {
     public static JsonSerializerOptions AddFargoJsonConverters(this JsonSerializerOptions options)
     {

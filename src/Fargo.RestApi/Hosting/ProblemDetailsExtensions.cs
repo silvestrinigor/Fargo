@@ -25,7 +25,7 @@ public static class ProblemDetailsExtensionNames
     public const string RetryAfter = "retryAfter";
 }
 
-public static class ProblemDetailsHostingExtensions
+public static class ProblemDetailsExtensions
 {
     /// <summary>
     /// Registers problem details with the members every error response shares, so a response written by an

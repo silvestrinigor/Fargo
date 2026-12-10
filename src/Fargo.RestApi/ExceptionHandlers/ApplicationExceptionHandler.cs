@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Fargo.RestApi.ExceptionHandlers;
 
-public sealed class FargoApplicationExceptionHandler(IProblemDetailsService problemDetailsService) : IExceptionHandler
+public sealed class ApplicationExceptionHandler(IProblemDetailsService problemDetailsService) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,

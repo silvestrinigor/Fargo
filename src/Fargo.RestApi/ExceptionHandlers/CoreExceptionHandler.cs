@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Fargo.RestApi.ExceptionHandlers;
 
-public sealed class FargoCoreExceptionHandler(
+public sealed class CoreExceptionHandler(
     IProblemDetailsService problemDetailsService)
     : IExceptionHandler
 {

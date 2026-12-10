@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Fargo.RestApi.ExceptionHandlers;
 
-public sealed class FargoInfrastructureExceptionHandler(IProblemDetailsService problemDetailsService) : IExceptionHandler
+public sealed class InfrastructureExceptionHandler(IProblemDetailsService problemDetailsService) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {

@@ -4,7 +4,7 @@ using System.Threading.RateLimiting;
 
 namespace Fargo.RestApi.RateLimiting;
 
-public static class FargoRateLimitingExtensions
+public static class RateLimitingExtensions
 {
     public const string GeneralAuthenticatedPolicy = "general-authenticated";
     public const string IdentityLoginPolicy = "identity-login";

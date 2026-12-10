@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.OpenApi;
 
 namespace Fargo.RestApi.Versioning;
 
-public static class FargoApiVersioningServiceCollectionExtensions
+public static class VersioningExtensions
 {
     extension(IServiceCollection services)
     {
@@ -54,16 +54,16 @@ public static class FargoApiVersioningServiceCollectionExtensions
     {
         options.AddSchemaTransformer((schema, context, _) =>
         {
-            FargoOpenApiSchemaTransformers.ApplyFargoParameters(schema, context.ParameterDescription?.Type);
+            OpenApiSchemaTransformers.ApplyFargoParameters(schema, context.ParameterDescription?.Type);
 
-            FargoOpenApiSchemaTransformers.ApplyFargoTypes(schema, context.JsonTypeInfo.Type);
+            OpenApiSchemaTransformers.ApplyFargoTypes(schema, context.JsonTypeInfo.Type);
 
             return Task.CompletedTask;
         });
 
         options.AddDocumentTransformer((document, _, _) =>
         {
-            FargoOpenApiSchemaTransformers.InlineNullableIntegerReferences(document);
+            OpenApiSchemaTransformers.InlineNullableIntegerReferences(document);
 
             return Task.CompletedTask;
         });

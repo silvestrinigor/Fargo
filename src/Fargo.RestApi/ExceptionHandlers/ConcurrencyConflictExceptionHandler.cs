@@ -10,7 +10,7 @@ namespace Fargo.RestApi.ExceptionHandlers;
 /// into a 409 Conflict instead of a 500, because it is recoverable: re-read and retry. Registered ahead of
 /// the generic Fargo handlers so it matches first.
 /// </summary>
-public sealed class FargoConcurrencyConflictExceptionHandler(
+public sealed class ConcurrencyConflictExceptionHandler(
     IProblemDetailsService problemDetailsService) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
