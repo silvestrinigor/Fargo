@@ -47,7 +47,7 @@ reading the database. Messages of an unknown schema version are dropped.
 
 ## Who receives an event
 
-When a client connects, the hub resolves the actor with `ActorResolver`. That
+When a client connects, the hub resolves the actor with `IActorRepository`. That
 gives the same partition access, expanded down the partition tree, that the API
 uses. The hub keeps that access with the connection. An event goes to a
 connection only when the actor can access **at least one** of the event's

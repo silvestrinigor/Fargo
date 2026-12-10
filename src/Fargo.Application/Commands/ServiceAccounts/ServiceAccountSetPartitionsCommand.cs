@@ -13,7 +13,7 @@ namespace Fargo.Application.Commands.ServiceAccounts;
 public sealed record ServiceAccountSetPartitionsCommand(Guid ServiceAccountGuid, PartitionsChangeDto Change) : ICommand;
 
 public sealed class ServiceAccountSetPartitionsCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IServiceAccountRepository serviceAccountRepository,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor,
@@ -25,7 +25,7 @@ public sealed class ServiceAccountSetPartitionsCommandHandler(
         ServiceAccountSetPartitionsCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeServiceAccountPartitions);
 

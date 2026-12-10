@@ -21,7 +21,7 @@ public sealed record ItemContainerInventoryByGuidQuery(
 ) : IQuery<IReadOnlyCollection<ItemContainerInventoryDto>?>;
 
 public sealed class ItemContainerInventoryQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemQueryRepository itemQueryRepository,
     IItemRepository itemRepository,
     IItemStockHistoryRepository stockHistoryRepository,
@@ -30,7 +30,7 @@ public sealed class ItemContainerInventoryQueryHandler(
 {
     public async Task<IReadOnlyCollection<ItemContainerInventoryDto>?> HandleAsync(ItemContainerInventoryByGuidQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadItem);
 

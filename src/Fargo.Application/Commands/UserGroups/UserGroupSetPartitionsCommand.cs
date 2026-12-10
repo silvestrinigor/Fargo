@@ -12,7 +12,7 @@ namespace Fargo.Application.Commands.UserGroups;
 public sealed record UserGroupSetPartitionsCommand(Guid UserGroupGuid, PartitionsChangeDto Change) : ICommand;
 
 public sealed class UserGroupSetPartitionsCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserGroupRepository userGroupRepository,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor,
@@ -24,7 +24,7 @@ public sealed class UserGroupSetPartitionsCommandHandler(
         UserGroupSetPartitionsCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeUserGroupPartitions);
 

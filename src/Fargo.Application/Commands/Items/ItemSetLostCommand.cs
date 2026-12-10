@@ -20,7 +20,7 @@ public sealed record ItemSetLostCommand(
 ) : ICommand;
 
 public sealed class ItemSetLostCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemRepository itemRepository,
     IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
@@ -32,7 +32,7 @@ public sealed class ItemSetLostCommandHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.MarkItemLost);
 

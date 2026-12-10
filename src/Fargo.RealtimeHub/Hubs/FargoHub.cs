@@ -27,7 +27,7 @@ namespace Fargo.RealtimeHub.Hubs;
 /// </remarks>
 [Authorize]
 public sealed class FargoHub(
-    ActorResolver actorResolver,
+    IActorRepository actorRepository,
     RealtimeConnectionRegistry registry,
     ILogger<FargoHub> logger
 ) : Hub<IFargoRealtimeClient>
@@ -39,11 +39,11 @@ public sealed class FargoHub(
         var actorGuid = Context.User.GetFargoActorGuid();
         var actorType = Context.User.GetFargoActorType();
 
-        var principal = actorGuid == Guid.Empty
+        var actor = actorGuid == Guid.Empty
             ? null
-            : await actorResolver.GetActorByGuidAndTypeAsync(actorGuid, actorType, Context.ConnectionAborted);
+            : await actorRepository.GetResolvedActorAsync(actorGuid, actorType, Context.ConnectionAborted);
 
-        if (principal is null)
+        if (actor is null)
         {
             logger.ConnectionRejected(Context.ConnectionId, actorGuid);
 
@@ -54,12 +54,12 @@ public sealed class FargoHub(
 
         registry.Add(new RealtimeConnection(
             Context.ConnectionId,
-            principal.Guid,
-            principal.ActorType,
-            RealtimeAccess.Of(principal),
+            actor.Guid,
+            actor.ActorType,
+            RealtimeAccess.Of(actor),
             Context.Abort));
 
-        logger.ConnectionOpened(Context.ConnectionId, principal.Guid, principal.ActorType);
+        logger.ConnectionOpened(Context.ConnectionId, actor.Guid, actor.ActorType);
 
         await base.OnConnectedAsync();
     }

@@ -14,7 +14,7 @@ public sealed record ArticleUpdateCommand(
 ) : ICommand;
 
 public sealed class ArticleUpdateCommandHandler(
-    ActorResolver actorService, ArticleService articleService,
+    IActorRepository actorRepository, ArticleService articleService,
     IArticleRepository articleRepository,
     ICurrentActor currentActor,
     IArticleEventRepository articleEventRepository,
@@ -23,7 +23,7 @@ public sealed class ArticleUpdateCommandHandler(
 {
     public async Task HandleAsync(ArticleUpdateCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.EditArticle);
 

@@ -6,7 +6,7 @@ using Fargo.Core.Entities.Actors;
 namespace Fargo.Application.Queries.Articles;
 
 public sealed class ArticleQueryHandler(
-    ActorResolver actorService, IArticleQueryRepository articleRepository,
+    IActorRepository actorRepository, IArticleQueryRepository articleRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ArticleByGuidQuery, ArticleDto?>,
     IQueryHandler<ArticleByExternalIdQuery, ArticleDto?>
@@ -35,7 +35,7 @@ public sealed class ArticleQueryHandler(
         Func<IArticleQueryRepository, IReadOnlyCollection<Guid>, CancellationToken, Task<ArticleDto?>> lookup,
         CancellationToken cancellationToken)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadArticle);
 

@@ -27,7 +27,7 @@ Every domain entity has a `Guid` identity (`IEntity`) and reports its kind
 
 > At runtime, authorization is evaluated against a `ResolvedActor` — the
 > resolved view of an actor's effective permissions and accessible partitions,
-> produced by `ActorResolver`. It is distinct from the persisted `Actor` entity.
+> returned by `IActorRepository`. It is distinct from the persisted `Actor` entity.
 
 ## Relationships
 

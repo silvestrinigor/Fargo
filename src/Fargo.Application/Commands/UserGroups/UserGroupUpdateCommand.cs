@@ -13,7 +13,7 @@ public sealed record UserGroupUpdateCommand(
 ) : ICommand;
 
 public sealed class UserGroupUpdateCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     UserGroupService userGroupService,
     IUserGroupRepository userGroupRepository,
     ICurrentActor currentActor,
@@ -25,7 +25,7 @@ public sealed class UserGroupUpdateCommandHandler(
         UserGroupUpdateCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.EditUserGroup);
 

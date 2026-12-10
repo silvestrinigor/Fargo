@@ -12,7 +12,7 @@ public sealed record ItemDeleteCommand(
 ) : ICommand;
 
 public sealed class ItemDeleteCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemRepository itemRepository,
     IArticleItemEventRepository articleItemEventRepository,
     ICurrentActor currentActor,
@@ -23,7 +23,7 @@ public sealed class ItemDeleteCommandHandler(
         ItemDeleteCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.DeleteItem);
 

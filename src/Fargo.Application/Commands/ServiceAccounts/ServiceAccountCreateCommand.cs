@@ -18,7 +18,7 @@ public sealed record ServiceAccountCreateCommand(
 ) : ICommand<ServiceAccountCreatedDto>;
 
 public sealed class ServiceAccountCreateCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IServiceAccountRepository serviceAccountRepository,
     IPartitionRepository partitionRepository,
     IClientSecretGenerator secretGenerator,
@@ -30,7 +30,7 @@ public sealed class ServiceAccountCreateCommandHandler(
 {
     public async Task<ServiceAccountCreatedDto> HandleAsync(ServiceAccountCreateCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.CreateServiceAccount);
 

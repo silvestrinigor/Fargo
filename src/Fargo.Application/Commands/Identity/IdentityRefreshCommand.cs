@@ -13,7 +13,7 @@ namespace Fargo.Application.Commands.Identity;
 public sealed record IdentityRefreshCommand(Token RefreshToken) : ICommand<IdentityAuthResultDto>;
 
 public sealed class IdentityRefreshCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserRepository userRepository,
     ITokenGenerator tokenGenerator,
     IRefreshTokenGenerator refreshTokenGenerator,
@@ -78,7 +78,7 @@ public sealed class IdentityRefreshCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var actorUser = await actorService.GetActorByGuidAndTypeAsync(user.ActorGuid, ActorType.User, cancellationToken);
+        var actorUser = await actorRepository.GetResolvedActorAsync(user.ActorGuid, ActorType.User, cancellationToken);
 
         ActorNotFoundFargoApplicationException.ThrowIfNull(actorUser, user.ActorGuid, ActorType.User);
 

@@ -20,7 +20,7 @@ public sealed record ItemCreateCommand(ItemCreateDto Create, Guid? IdempotencyKe
 
 public sealed class ItemCreateCommandHandler(
     ItemService itemService,
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemRepository itemRepository,
     IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
@@ -37,7 +37,7 @@ public sealed class ItemCreateCommandHandler(
 
     public async Task<Guid> HandleAsync(ItemCreateCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.CreateItem);
 

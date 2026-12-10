@@ -26,7 +26,7 @@ public sealed record ArticleDisassembleCommand(Guid ArticleGuid, ArticleDisassem
 /// </remarks>
 public sealed class ArticleDisassembleCommandHandler(
     ItemService itemService,
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
     IAssemblyRepository assemblyRepository,
@@ -41,7 +41,7 @@ public sealed class ArticleDisassembleCommandHandler(
     {
         var disassemble = command.Disassemble;
 
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.AssembleArticle);
 

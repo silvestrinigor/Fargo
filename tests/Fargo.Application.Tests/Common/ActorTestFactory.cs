@@ -9,15 +9,10 @@ using NSubstitute;
 namespace Fargo.Application.Tests.Common;
 
 /// <summary>
-/// Builds a real <see cref="ActorResolver"/> backed by a mocked
-/// <see cref="IUserRepository"/> so handler tests can obtain a resolved
-/// <see cref="ResolvedActor"/> with precise permissions and partition access.
+/// Builds an <see cref="IActorRepository"/> backed by a mocked
+/// <see cref="IUserRepository"/> so handler tests can obtain a <see cref="ResolvedActor"/>
+/// with precise permissions and partition access.
 /// </summary>
-/// <remarks>
-/// The <see cref="ResolvedActor"/> type has an internal constructor, so tests cannot
-/// construct one directly. Instead they configure the repository the resolver
-/// reads from; the resolver then produces a genuine actor.
-/// </remarks>
 public static class ActorTestFactory
 {
     public static Guid ConfigureUserActor(
@@ -54,23 +49,23 @@ public static class ActorTestFactory
             .Returns(Task.FromResult<User?>(null));
     }
 
-    // User-actor tests do not exercise the service account repository, but the provider needs one.
-    public static ActorResolver Resolver(IUserRepository userRepository)
+    // User-actor tests do not exercise the service account repository, but the actor repository needs one.
+    public static IActorRepository Resolver(IUserRepository userRepository)
         => Resolver(userRepository, Substitute.For<IServiceAccountRepository>());
 
-    public static ActorResolver Resolver(
+    public static IActorRepository Resolver(
         IUserRepository userRepository,
         IServiceAccountRepository serviceAccountRepository)
-        => new(new RepositoryAuthorizationProvider(userRepository, serviceAccountRepository));
+        => new RepositoryBackedActorRepository(userRepository, serviceAccountRepository);
 
     /// <summary>
-    /// Answers the authorization port from the mocked repositories, without any caching.
+    /// Answers the actor port from the mocked repositories, without any caching.
     /// </summary>
-    private sealed class RepositoryAuthorizationProvider(
+    private sealed class RepositoryBackedActorRepository(
         IUserRepository userRepository,
-        IServiceAccountRepository serviceAccountRepository) : IActorAuthorizationProvider
+        IServiceAccountRepository serviceAccountRepository) : IActorRepository
     {
-        public async Task<ActorAuthorization?> GetAsync(
+        public async Task<ResolvedActor?> GetResolvedActorAsync(
             Guid actorGuid,
             ActorType actorType,
             CancellationToken cancellationToken = default)
@@ -86,7 +81,7 @@ public static class ActorTestFactory
 
                 var accesses = await serviceAccountRepository.GetAllActivePartitionAccessGuidsAsync(actorGuid, cancellationToken);
 
-                return new ActorAuthorization([.. service.Actor.Permissions], [.. accesses]);
+                return new ResolvedActor(actorGuid, actorType, service.Actor.Permissions, accesses);
             }
 
             var user = await userRepository.GetByGuidAsync(actorGuid, cancellationToken);
@@ -99,7 +94,7 @@ public static class ActorTestFactory
             var permissions = await userRepository.GetAllActivePermissionsFromUserAsync(actorGuid, cancellationToken);
             var partitionAccesses = await userRepository.GetAllActivePartitionAccessGuidsFromUserAsync(actorGuid, cancellationToken);
 
-            return new ActorAuthorization([.. permissions], [.. partitionAccesses]);
+            return new ResolvedActor(actorGuid, actorType, permissions, partitionAccesses);
         }
     }
 }

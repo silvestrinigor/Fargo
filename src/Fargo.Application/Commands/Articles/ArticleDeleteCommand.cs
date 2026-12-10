@@ -10,14 +10,14 @@ public sealed record ArticleDeleteCommand(Guid ArticleGuid) : ICommand;
 
 public sealed class ArticleDeleteCommandHandler(
     ArticleService articleService,
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IArticleRepository articleRepository,
     ICurrentActor currentActor
     ) : ICommandHandler<ArticleDeleteCommand>
 {
     public async Task HandleAsync(ArticleDeleteCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.DeleteArticle);
 

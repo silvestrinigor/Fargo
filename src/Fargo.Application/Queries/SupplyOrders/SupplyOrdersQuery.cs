@@ -21,7 +21,7 @@ public sealed record SupplyOrdersQuery(
 ) : IQuery<PagedResult<SupplyOrderDto>>;
 
 public sealed class SupplyOrdersQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     ISupplyOrderQueryRepository supplyOrderRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<SupplyOrdersQuery, PagedResult<SupplyOrderDto>>
@@ -29,7 +29,7 @@ public sealed class SupplyOrdersQueryHandler(
     public async Task<PagedResult<SupplyOrderDto>> HandleAsync(
         SupplyOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadSupplyOrders);
 

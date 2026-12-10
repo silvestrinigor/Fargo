@@ -34,13 +34,13 @@ public sealed class RealtimeAccessRefreshService(
                 {
                     await using var scope = scopeFactory.CreateAsyncScope();
 
-                    var actorResolver = scope.ServiceProvider.GetRequiredService<ActorResolver>();
+                    var actorRepository = scope.ServiceProvider.GetRequiredService<IActorRepository>();
 
                     await RefreshAsync(
                         registry,
                         async (actorGuid, actorType, cancellationToken) =>
-                            (await actorResolver.GetActorByGuidAndTypeAsync(actorGuid, actorType, cancellationToken)) is { } principal
-                                ? RealtimeAccess.Of(principal)
+                            (await actorRepository.GetResolvedActorAsync(actorGuid, actorType, cancellationToken)) is { } actor
+                                ? RealtimeAccess.Of(actor)
                                 : null,
                         stoppingToken);
                 }

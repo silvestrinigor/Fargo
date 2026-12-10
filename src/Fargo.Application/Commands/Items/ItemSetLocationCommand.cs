@@ -25,7 +25,7 @@ public sealed record ItemSetLocationCommand(
 
 public sealed class ItemSetLocationCommandHandler(
     ItemService itemService,
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemRepository itemRepository,
     IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
@@ -41,7 +41,7 @@ public sealed class ItemSetLocationCommandHandler(
     // held until the decorator commits.
     public async Task HandleAsync(ItemSetLocationCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.MoveItem);
 

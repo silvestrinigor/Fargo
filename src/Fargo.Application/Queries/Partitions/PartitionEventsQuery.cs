@@ -23,7 +23,7 @@ public sealed record PartitionEventsQuery(
 /// through one of the actor's partitions.
 /// </remarks>
 public sealed class PartitionEventsQueryHandler(
-    ActorResolver actorResolver,
+    IActorRepository actorRepository,
     IPartitionEventQueryRepository partitionEventQueryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<PartitionEventsQuery, PagedResult<PartitionEventDto>>
@@ -31,7 +31,7 @@ public sealed class PartitionEventsQueryHandler(
     public async Task<PagedResult<PartitionEventDto>> HandleAsync(
         PartitionEventsQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorResolver.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadPartitionEvents);
 

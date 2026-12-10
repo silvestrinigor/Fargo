@@ -13,7 +13,7 @@ layers above. The domain at the center has no dependencies at all.
 
 | Layer | Project | Responsibility | Depends on |
 | --- | --- | --- | --- |
-| Domain | `Fargo.Core` | Entities, value objects, enums, and the rules that are always true regardless of how data is stored or exposed. Defines ports such as the repository interfaces and `IActorAuthorizationProvider`. | nothing |
+| Domain | `Fargo.Core` | Entities, value objects, enums, and the rules that are always true regardless of how data is stored or exposed. Defines ports such as the repository interfaces, including `IActorRepository`, which returns an actor's `ResolvedActor`. | nothing |
 | Application | `Fargo.Application` | Use cases as CQRS commands and queries with handlers, DTOs, query repository interfaces, and integration event contracts. | Core |
 | Infrastructure | `Fargo.Infrastructure` | Concrete implementations: EF Core persistence, repositories, security, the outbox, RabbitMQ messaging, and the authorization cache. | Application, Core |
 | Hosts | `Fargo.RestApi`, `Fargo.RealtimeHub`, `Fargo.OutboxRelay`, `Fargo.InboxWorker`, `Fargo.Maintenance`, `Fargo.Migrator`, `Fargo.Initializer` | Each host is a composition root that wires the layers together for one job. | Application, Infrastructure, ServiceDefaults |

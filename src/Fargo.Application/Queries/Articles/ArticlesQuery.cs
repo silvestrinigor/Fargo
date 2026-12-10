@@ -18,14 +18,14 @@ public sealed record ArticlesQuery(
 ) : IQuery<PagedResult<ArticleDto>>;
 
 public sealed class ArticlesQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IArticleQueryRepository articleRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ArticlesQuery, PagedResult<ArticleDto>>
 {
     public async Task<PagedResult<ArticleDto>> HandleAsync(ArticlesQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadArticle);
 

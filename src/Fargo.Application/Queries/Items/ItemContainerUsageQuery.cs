@@ -17,7 +17,7 @@ namespace Fargo.Application.Queries.Items;
 public sealed record ItemContainerUsageQuery(Guid ItemGuid) : IQuery<ItemContainerUsageDto?>;
 
 public sealed class ItemContainerUsageQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemQueryRepository itemQueryRepository,
     IArticleQueryRepository articleQueryRepository,
     IItemRepository itemRepository,
@@ -30,7 +30,7 @@ public sealed class ItemContainerUsageQueryHandler(
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadItem);
 

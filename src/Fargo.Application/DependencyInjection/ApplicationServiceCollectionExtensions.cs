@@ -44,7 +44,6 @@ public static class ApplicationServiceCollectionExtensions
             services.TryAddSingleton(TimeProvider.System);
 
             return services
-            .AddScoped<ActorResolver>()
             .AddScoped<ArticleService>()
             .AddScoped<UserService>()
             .AddScoped<UserGroupService>()

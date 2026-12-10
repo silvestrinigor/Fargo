@@ -15,7 +15,7 @@ using System.Text.Json;
 
 namespace Fargo.Infrastructure.Tests.Authorization;
 
-public class ActorAuthorizationProviderTests
+public class ActorRepositoryTests
 {
     private readonly string databaseName = Guid.NewGuid().ToString();
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
@@ -35,7 +35,7 @@ public class ActorAuthorizationProviderTests
     }
 
     // One provider per request scope, as registered in DI.
-    private ActorAuthorizationProvider CreateProvider(FargoDbContext context)
+    private ActorRepository CreateRepository(FargoDbContext context)
         => new(new ActorAuthorizationStateReader(context), cache, userRepository, serviceAccountRepository);
 
     private async Task<Actor> SaveUserAsync(bool active = true)
@@ -63,12 +63,12 @@ public class ActorAuthorizationProviderTests
     }
 
     [Fact]
-    public async Task GetAsync_ShouldReturnThePermissionsAndPartitionAccesses()
+    public async Task GetResolvedActorAsync_ShouldReturnThePermissionsAndPartitionAccesses()
     {
         var actor = await SaveUserAsync();
         await using var context = CreateContext();
 
-        var authorization = await CreateProvider(context).GetAsync(actor.Guid, ActorType.User);
+        var authorization = await CreateRepository(context).GetResolvedActorAsync(actor.Guid, ActorType.User);
 
         Assert.NotNull(authorization);
         Assert.Equal([ActionType.CreateArticle], authorization.Permissions);
@@ -83,7 +83,7 @@ public class ActorAuthorizationProviderTests
         for (var request = 0; request < 3; request++)
         {
             await using var context = CreateContext();
-            await CreateProvider(context).GetAsync(actor.Guid, ActorType.User);
+            await CreateRepository(context).GetResolvedActorAsync(actor.Guid, ActorType.User);
         }
 
         await userRepository.Received(1)
@@ -91,13 +91,13 @@ public class ActorAuthorizationProviderTests
     }
 
     [Fact]
-    public async Task GetAsync_AfterAnAuthorizationChange_ShouldLoadAgain()
+    public async Task GetResolvedActorAsync_AfterAnAuthorizationChange_ShouldLoadAgain()
     {
         var actor = await SaveUserAsync();
 
         await using (var context = CreateContext())
         {
-            await CreateProvider(context).GetAsync(actor.Guid, ActorType.User);
+            await CreateRepository(context).GetResolvedActorAsync(actor.Guid, ActorType.User);
         }
 
         // Any authorization-relevant change renews the stamp.
@@ -110,7 +110,7 @@ public class ActorAuthorizationProviderTests
 
         await using (var context = CreateContext())
         {
-            await CreateProvider(context).GetAsync(actor.Guid, ActorType.User);
+            await CreateRepository(context).GetResolvedActorAsync(actor.Guid, ActorType.User);
         }
 
         await userRepository.Received(2)
@@ -119,25 +119,25 @@ public class ActorAuthorizationProviderTests
     }
 
     [Fact]
-    public async Task GetAsync_WhenTheActorIsInactive_ShouldReturnNullWithoutTouchingTheCache()
+    public async Task GetResolvedActorAsync_WhenTheActorIsInactive_ShouldReturnNullWithoutTouchingTheCache()
     {
         var actor = await SaveUserAsync(active: false);
         await using var context = CreateContext();
 
-        Assert.Null(await CreateProvider(context).GetAsync(actor.Guid, ActorType.User));
+        Assert.Null(await CreateRepository(context).GetResolvedActorAsync(actor.Guid, ActorType.User));
         Assert.Empty(cache.DistinctKeys);
     }
 
     [Fact]
-    public async Task GetAsync_WhenTheActorDoesNotExist_ShouldReturnNull()
+    public async Task GetResolvedActorAsync_WhenTheActorDoesNotExist_ShouldReturnNull()
     {
         await using var context = CreateContext();
 
-        Assert.Null(await CreateProvider(context).GetAsync(Guid.NewGuid(), ActorType.User));
+        Assert.Null(await CreateRepository(context).GetResolvedActorAsync(Guid.NewGuid(), ActorType.User));
     }
 
     [Fact]
-    public async Task GetAsync_WhenTheStampRowIsMissing_ShouldNotCache()
+    public async Task GetResolvedActorAsync_WhenTheStampRowIsMissing_ShouldNotCache()
     {
         var actor = await SaveUserAsync();
 
@@ -149,7 +149,7 @@ public class ActorAuthorizationProviderTests
         }
 
         await using var readContext = CreateContext();
-        Assert.NotNull(await CreateProvider(readContext).GetAsync(actor.Guid, ActorType.User));
+        Assert.NotNull(await CreateRepository(readContext).GetResolvedActorAsync(actor.Guid, ActorType.User));
         Assert.Empty(cache.DistinctKeys);
     }
 

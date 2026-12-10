@@ -10,13 +10,13 @@ namespace Fargo.Infrastructure.Authorization;
 /// the <see cref="IActorAuthorizationCache"/>, keyed by the authorization stamp, or from the database
 /// after something that affects authorization changed.
 /// </summary>
-public sealed class ActorAuthorizationProvider(
+public sealed class ActorRepository(
     ActorAuthorizationStateReader stateReader,
     IActorAuthorizationCache cache,
     IUserRepository userRepository,
-    IServiceAccountRepository serviceAccountRepository) : IActorAuthorizationProvider
+    IServiceAccountRepository serviceAccountRepository) : IActorRepository
 {
-    public async Task<ActorAuthorization?> GetAsync(
+    public async Task<ResolvedActor?> GetResolvedActorAsync(
         Guid actorGuid,
         ActorType actorType,
         CancellationToken cancellationToken = default)
@@ -36,7 +36,7 @@ public sealed class ActorAuthorizationProvider(
                 ct => LoadAsync(actorType, actorGuid, ct),
                 cancellationToken);
 
-        return new ActorAuthorization(cached.Permissions, cached.PartitionAccessGuids);
+        return new ResolvedActor(actorGuid, actorType, cached.Permissions, cached.PartitionAccessGuids);
     }
 
     private async Task<CachedActorAuthorization> LoadAsync(

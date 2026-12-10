@@ -16,7 +16,7 @@ public sealed record PartitionsQuery(
 ) : IQuery<PagedResult<PartitionDto>>;
 
 public sealed class PartitionsQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IPartitionQueryRepository partitionRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<PartitionsQuery, PagedResult<PartitionDto>>
@@ -24,7 +24,7 @@ public sealed class PartitionsQueryHandler(
     public async Task<PagedResult<PartitionDto>> HandleAsync(
         PartitionsQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.GetActorByGuidAndTypeAsync(currentActor.Guid, currentActor.ActorType, cancellationToken);
+        var actor = await actorRepository.GetResolvedActorAsync(currentActor.Guid, currentActor.ActorType, cancellationToken);
 
         ActorNotFoundFargoApplicationException.ThrowIfNull(actor, currentActor.Guid, currentActor.ActorType);
 

@@ -12,7 +12,7 @@ namespace Fargo.Application.Commands.Users;
 public sealed record UserSetPermissionsCommand(Guid UserGuid, PermissionsChangeDto Change) : ICommand;
 
 public sealed class UserSetPermissionsCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserRepository userRepository,
     ICurrentActor currentActor,
     IUserEventRepository userEventRepository,
@@ -23,7 +23,7 @@ public sealed class UserSetPermissionsCommandHandler(
         UserSetPermissionsCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeUserPermissions);
 

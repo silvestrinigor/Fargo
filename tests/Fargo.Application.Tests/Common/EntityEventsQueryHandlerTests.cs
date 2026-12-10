@@ -16,7 +16,7 @@ public class EntityEventsQueryHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly TestCurrentActor currentActor = new();
 
-    private ActorResolver Resolver() => ActorTestFactory.Resolver(userRepository);
+    private IActorRepository Resolver() => ActorTestFactory.Resolver(userRepository);
 
     private void Actor(ActionType permission)
         => ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, permissions: [permission]);

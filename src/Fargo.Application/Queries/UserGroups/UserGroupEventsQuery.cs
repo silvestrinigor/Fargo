@@ -23,7 +23,7 @@ public sealed record UserGroupEventsQuery(
 /// through one of the actor's partitions.
 /// </remarks>
 public sealed class UserGroupEventsQueryHandler(
-    ActorResolver actorResolver,
+    IActorRepository actorRepository,
     IUserGroupEventQueryRepository userGroupEventQueryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<UserGroupEventsQuery, PagedResult<UserGroupEventDto>>
@@ -31,7 +31,7 @@ public sealed class UserGroupEventsQueryHandler(
     public async Task<PagedResult<UserGroupEventDto>> HandleAsync(
         UserGroupEventsQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorResolver.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadUserGroupEvents);
 

@@ -24,14 +24,14 @@ public sealed record AuditLogsQuery(
 /// Requires <see cref="ActionType.ReadAuditLogs"/>, and only returns audit logs of actors the caller can access.
 /// </remarks>
 public sealed class AuditLogsQueryHandler(
-    ActorResolver actorResolver,
+    IActorRepository actorRepository,
     IAuditLogQueryRepository auditLogQueryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<AuditLogsQuery, PagedResult<AuditLogDto>>
 {
     public async Task<PagedResult<AuditLogDto>> HandleAsync(AuditLogsQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorResolver.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadAuditLogs);
 

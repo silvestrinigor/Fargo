@@ -29,7 +29,7 @@ public sealed record SupplyOrderReceiveCommand(
 
 public sealed class SupplyOrderReceiveCommandHandler(
     ItemService itemService,
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     ISupplyOrderRepository supplyOrderRepository,
     IItemRepository itemRepository,
     IArticleItemEventRepository articleItemEventRepository,
@@ -40,7 +40,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
 {
     public async Task HandleAsync(SupplyOrderReceiveCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReceiveSupplyOrder);
 

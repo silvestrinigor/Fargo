@@ -19,7 +19,7 @@ public sealed record UserGroupSetParentCommand(Guid UserGroupGuid, Guid ParentUs
 /// member of the group, so the actor must hold all of them.
 /// </remarks>
 public sealed class UserGroupSetParentCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     UserGroupService userGroupService,
     IUserGroupRepository userGroupRepository,
     ICurrentActor currentActor,
@@ -35,7 +35,7 @@ public sealed class UserGroupSetParentCommandHandler(
         UserGroupSetParentCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeUserGroupParent);
 
@@ -77,7 +77,7 @@ public sealed class UserGroupSetParentCommandHandler(
 public sealed record UserGroupRemoveParentCommand(Guid UserGroupGuid) : ICommand;
 
 public sealed class UserGroupRemoveParentCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserGroupRepository userGroupRepository,
     ICurrentActor currentActor,
     IUserGroupEventRepository userGroupEventRepository,
@@ -88,7 +88,7 @@ public sealed class UserGroupRemoveParentCommandHandler(
         UserGroupRemoveParentCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeUserGroupParent);
 

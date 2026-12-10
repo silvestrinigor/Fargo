@@ -13,7 +13,7 @@ namespace Fargo.Application.Commands.Partitions;
 public sealed record PartitionCreateCommand(PartitionCreateDto Create) : ICommand<Guid>;
 
 public sealed class PartitionCreateCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor,
     IPartitionEventRepository partitionEventRepository,
@@ -24,7 +24,7 @@ public sealed class PartitionCreateCommandHandler(
         PartitionCreateCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.CreatePartition);
 

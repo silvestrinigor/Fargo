@@ -11,7 +11,7 @@ namespace Fargo.Application.Commands.ServiceAccounts;
 public sealed record ServiceAccountSetActiveCommand(Guid ServiceAccountGuid, bool IsActive) : ICommand;
 
 public sealed class ServiceAccountSetActiveCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IServiceAccountRepository serviceAccountRepository,
     ICurrentActor currentActor,
     IServiceAccountEventRepository serviceAccountEventRepository,
@@ -22,7 +22,7 @@ public sealed class ServiceAccountSetActiveCommandHandler(
         ServiceAccountSetActiveCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ActivateServiceAccount);
 

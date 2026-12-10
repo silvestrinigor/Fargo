@@ -22,14 +22,14 @@ public sealed record AssembliesQuery(
 /// one of the actor's partitions.
 /// </remarks>
 public sealed class AssembliesQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IAssemblyQueryRepository assemblyRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<AssembliesQuery, PagedResult<AssemblyDto>>
 {
     public async Task<PagedResult<AssemblyDto>> HandleAsync(AssembliesQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadArticleItemEvents);
 

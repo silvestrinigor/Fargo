@@ -15,10 +15,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddFargoServiceDefaults();
 
-// The application layer provides ActorResolver; the infrastructure layer the
-// repositories it reads and the Fargo JWT validation.
 builder.Services.AddFargoApplication();
 
+// The infrastructure layer provides IActorRepository, the repositories it reads and the Fargo JWT validation.
 builder.Services.AddFargoInfrastructure(builder.Configuration);
 
 // The broker health check is disabled on purpose: while the broker is down the

@@ -28,7 +28,7 @@ public sealed record ArticleAssembleCommand(Guid ArticleGuid, ArticleAssembleDto
 /// </remarks>
 public sealed class ArticleAssembleCommandHandler(
     ItemService itemService,
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
     IAssemblyRepository assemblyRepository,
@@ -44,7 +44,7 @@ public sealed class ArticleAssembleCommandHandler(
     {
         var assemble = command.Assemble;
 
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.AssembleArticle);
 

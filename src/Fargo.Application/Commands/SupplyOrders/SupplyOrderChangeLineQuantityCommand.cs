@@ -14,14 +14,14 @@ public sealed record SupplyOrderChangeLineQuantityCommand(
 ) : ICommand;
 
 public sealed class SupplyOrderChangeLineQuantityCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     ISupplyOrderRepository supplyOrderRepository,
     ICurrentActor currentActor
 ) : ICommandHandler<SupplyOrderChangeLineQuantityCommand>
 {
     public async Task HandleAsync(SupplyOrderChangeLineQuantityCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.EditSupplyOrder);
 

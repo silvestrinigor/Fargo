@@ -13,7 +13,7 @@ namespace Fargo.Application.Commands.Items;
 public sealed record ItemRemoveFromContainerCommand(Guid ItemGuid) : ICommand;
 
 public sealed class ItemRemoveFromContainerCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemRepository itemRepository,
     IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
@@ -23,7 +23,7 @@ public sealed class ItemRemoveFromContainerCommandHandler(
 {
     public async Task HandleAsync(ItemRemoveFromContainerCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.MoveItem);
 

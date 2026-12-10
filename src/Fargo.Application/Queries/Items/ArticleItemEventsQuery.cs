@@ -23,14 +23,14 @@ public sealed record ArticleItemEventsQuery(
 /// through one of the actor's partitions.
 /// </remarks>
 public sealed class ArticleItemEventsQueryHandler(
-    ActorResolver actorResolver,
+    IActorRepository actorRepository,
     IArticleItemEventQueryRepository itemEventQueryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ArticleItemEventsQuery, PagedResult<ArticleItemEventDto>>
 {
     public async Task<PagedResult<ArticleItemEventDto>> HandleAsync(ArticleItemEventsQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorResolver.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadArticleItemEvents);
 

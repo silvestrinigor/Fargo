@@ -17,7 +17,7 @@ public sealed record SettingSetCommand(SettingKey Key, SettingSetDto Set) : ICom
 /// needs <see cref="SettingSetDto.AcknowledgeDataLoss"/>. Turning a setting off never deletes anything.
 /// </remarks>
 public sealed class SettingSetCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     ISettingRepository settingRepository,
     IRetentionRepository retentionRepository,
     ICurrentActor currentActor,
@@ -26,7 +26,7 @@ public sealed class SettingSetCommandHandler(
 {
     public async Task HandleAsync(SettingSetCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.EditSettings);
 

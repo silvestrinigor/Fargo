@@ -15,7 +15,7 @@ public sealed record SupplyOrderAddLineCommand(
 ) : ICommand;
 
 public sealed class SupplyOrderAddLineCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     ISupplyOrderRepository supplyOrderRepository,
     IArticleRepository articleRepository,
     ICurrentActor currentActor
@@ -23,7 +23,7 @@ public sealed class SupplyOrderAddLineCommandHandler(
 {
     public async Task HandleAsync(SupplyOrderAddLineCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.EditSupplyOrder);
 

@@ -17,7 +17,7 @@ public sealed record UserSetPasswordExpirationCommand(Guid UserGuid, PasswordExp
 /// is changed; a zero period means the password must be changed immediately.
 /// </remarks>
 public sealed class UserSetPasswordExpirationCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserRepository userRepository,
     ICurrentActor currentActor,
     IUserEventRepository userEventRepository,
@@ -28,7 +28,7 @@ public sealed class UserSetPasswordExpirationCommandHandler(
         UserSetPasswordExpirationCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeAnotherUserPassword);
 
@@ -57,7 +57,7 @@ public sealed record UserRemovePasswordExpirationCommand(Guid UserGuid) : IComma
 /// Passwords of the user no longer expire by default. Leaves the user as it is when no period is set.
 /// </remarks>
 public sealed class UserRemovePasswordExpirationCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserRepository userRepository,
     ICurrentActor currentActor,
     IUserEventRepository userEventRepository,
@@ -68,7 +68,7 @@ public sealed class UserRemovePasswordExpirationCommandHandler(
         UserRemovePasswordExpirationCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeAnotherUserPassword);
 

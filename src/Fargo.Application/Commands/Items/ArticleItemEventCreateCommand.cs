@@ -25,7 +25,7 @@ public sealed record ArticleItemEventCreateCommand(ArticleItemEventCreateDto Cre
 /// </remarks>
 public sealed class ArticleItemEventCreateCommandHandler(
     ItemService itemService,
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
     IArticleItemEventRepository itemEventRepository,
@@ -38,7 +38,7 @@ public sealed class ArticleItemEventCreateCommandHandler(
     {
         var create = command.Create;
 
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         // Losing and finding stock is an inventory adjustment, with its own permission.
         actor.ThrowIfPermissionDenied(create.EventType is ArticleItemEventType.Lost or ArticleItemEventType.Found

@@ -11,7 +11,7 @@ public static class ActorAuthorizationServiceCollectionExtensions
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Registers the <see cref="IActorAuthorizationProvider"/> and the
+        /// Registers the <see cref="IActorRepository"/> and the
         /// <see cref="IActorAuthorizationCache"/> chosen by
         /// <see cref="ActorAuthorizationCacheOptions.Provider"/>. To move to another backend, register a
         /// different <see cref="IActorAuthorizationCache"/>; to share entries across instances with the
@@ -21,7 +21,7 @@ public static class ActorAuthorizationServiceCollectionExtensions
         {
             services.AddScoped<ActorAuthorizationStateReader>();
 
-            services.AddScoped<IActorAuthorizationProvider, ActorAuthorizationProvider>();
+            services.AddScoped<IActorRepository, ActorRepository>();
 
             var section = configuration.GetSection(ActorAuthorizationCacheOptions.SectionName);
 

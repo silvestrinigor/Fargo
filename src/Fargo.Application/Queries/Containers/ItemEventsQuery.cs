@@ -23,7 +23,7 @@ public sealed record ItemEventsQuery(
 /// through one of the actor's partitions.
 /// </remarks>
 public sealed class ItemEventsQueryHandler(
-    ActorResolver actorResolver,
+    IActorRepository actorRepository,
     IItemEventQueryRepository itemEventQueryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ItemEventsQuery, PagedResult<ItemEventDto>>
@@ -33,7 +33,7 @@ public sealed class ItemEventsQueryHandler(
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        var actor = await actorResolver.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadItemEvents);
 

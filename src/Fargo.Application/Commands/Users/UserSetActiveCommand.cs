@@ -11,7 +11,7 @@ namespace Fargo.Application.Commands.Users;
 public sealed record UserSetActiveCommand(Guid UserGuid, bool IsActive) : ICommand;
 
 public sealed class UserSetActiveCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserRepository userRepository,
     ICurrentActor currentActor,
     IUserEventRepository userEventRepository,
@@ -22,7 +22,7 @@ public sealed class UserSetActiveCommandHandler(
         UserSetActiveCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ActivateUser);
 

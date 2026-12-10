@@ -17,7 +17,7 @@ public sealed record ArticleCreateCommand(
 ) : ICommand<Guid>;
 
 public sealed class ArticleCreateCommandHandler(
-    ArticleService articleService, ActorResolver actorService,
+    ArticleService articleService, IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor,
@@ -27,7 +27,7 @@ public sealed class ArticleCreateCommandHandler(
 {
     public async Task<Guid> HandleAsync(ArticleCreateCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.CreateArticle);
 

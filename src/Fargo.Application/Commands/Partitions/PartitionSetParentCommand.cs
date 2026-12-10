@@ -15,7 +15,7 @@ namespace Fargo.Application.Commands.Partitions;
 public sealed record PartitionSetParentCommand(Guid PartitionGuid, Guid ParentPartitionGuid) : ITransactionalCommand;
 
 public sealed class PartitionSetParentCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     PartitionService partitionService,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor,
@@ -29,7 +29,7 @@ public sealed class PartitionSetParentCommandHandler(
     // the hierarchy advisory lock, which the ambient transaction keeps until commit.
     public async Task HandleAsync(PartitionSetParentCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangePartitionParent);
 

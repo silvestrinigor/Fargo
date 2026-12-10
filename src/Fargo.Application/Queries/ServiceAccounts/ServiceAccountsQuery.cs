@@ -13,14 +13,14 @@ public sealed record ServiceAccountsQuery(
 ) : IQuery<PagedResult<ServiceAccountDto>>;
 
 public sealed class ServiceAccountsQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IServiceAccountQueryRepository serviceAccountQueryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ServiceAccountsQuery, PagedResult<ServiceAccountDto>>
 {
     public async Task<PagedResult<ServiceAccountDto>> HandleAsync(ServiceAccountsQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadServiceAccount);
 

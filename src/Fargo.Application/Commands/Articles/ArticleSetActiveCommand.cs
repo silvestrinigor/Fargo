@@ -14,7 +14,7 @@ public sealed record ArticleSetActiveCommand(Guid ArticleGuid, bool IsActive) : 
 /// variations, packs, kits and container allow-list entries made from it.
 /// </remarks>
 public sealed class ArticleSetActiveCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IArticleRepository articleRepository,
     ICurrentActor currentActor,
     IArticleEventRepository articleEventRepository,
@@ -25,7 +25,7 @@ public sealed class ArticleSetActiveCommandHandler(
         ArticleSetActiveCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ActivateArticle);
 

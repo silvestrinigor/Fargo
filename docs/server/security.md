@@ -49,7 +49,7 @@ Requests act on behalf of a `ResolvedActor` — the authenticated identity
 together with its resolved **permissions** and **partition access**. The current
 identity is provided by `ICurrentActor` (`CurrentUserActor`), which reads the
 token's actor-type claim so a request resolves as either an `ActorType.User` or
-an `ActorType.Service` principal, and `ActorResolver` computes the principal's
+an `ActorType.Service` principal, and `IActorRepository` computes the actor's
 effective permissions and accessible partitions, aggregating what is granted
 directly to the actor and what is inherited through the user's group hierarchy.
 
@@ -58,7 +58,7 @@ touching domain state.
 
 ### How the principal is read, and cached
 
-`ActorResolver` (Core) asks the `IActorAuthorizationProvider` port. Infrastructure
+`IActorRepository` (a Core port) is implemented in Infrastructure, which
 decides whether the answer comes from the cache or the database:
 
 1. **Every request, uncached:** one small query reads the actor's active flag,

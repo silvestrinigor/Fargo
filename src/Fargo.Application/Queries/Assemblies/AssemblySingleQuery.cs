@@ -13,14 +13,14 @@ public sealed record AssemblySingleQuery(Guid AssemblyGuid) : IQuery<AssemblyDto
 /// articles accessible through one of the actor's partitions are returned.
 /// </remarks>
 public sealed class AssemblySingleQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IAssemblyQueryRepository assemblyRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<AssemblySingleQuery, AssemblyDto?>
 {
     public async Task<AssemblyDto?> HandleAsync(AssemblySingleQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadArticleItemEvents);
 

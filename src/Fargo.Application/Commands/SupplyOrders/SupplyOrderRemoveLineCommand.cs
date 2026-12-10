@@ -12,14 +12,14 @@ public sealed record SupplyOrderRemoveLineCommand(
 ) : ICommand;
 
 public sealed class SupplyOrderRemoveLineCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     ISupplyOrderRepository supplyOrderRepository,
     ICurrentActor currentActor
 ) : ICommandHandler<SupplyOrderRemoveLineCommand>
 {
     public async Task HandleAsync(SupplyOrderRemoveLineCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.EditSupplyOrder);
 

@@ -22,16 +22,16 @@ public sealed class ResolvedActor
 
     private readonly ISet<Guid> partitionAccessGuids;
 
-    internal ResolvedActor(
+    public ResolvedActor(
         Guid actorGuid,
         ActorType actorType,
-        ISet<ActionType> permissions,
-        ISet<Guid> partitionAccess)
+        IEnumerable<ActionType> permissions,
+        IEnumerable<Guid> partitionAccess)
     {
         Guid = actorGuid;
         ActorType = actorType;
-        this.permissions = permissions;
-        partitionAccessGuids = partitionAccess;
+        this.permissions = permissions.ToHashSet();
+        partitionAccessGuids = partitionAccess.ToHashSet();
     }
 
     public bool HasPermission(ActionType action)
