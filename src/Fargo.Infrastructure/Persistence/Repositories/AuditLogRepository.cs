@@ -28,6 +28,7 @@ public sealed class AuditLogRepository(FargoDbContext context) : IAuditLogReposi
 
         return auditLog?.ToDto();
     }
+
     private static readonly Sort DefaultSort = new("occurredat", SortDirection.Descending);
 
     private static readonly IReadOnlyDictionary<string, Expression<Func<AuditLog, object?>>> AuditLogSortFields =

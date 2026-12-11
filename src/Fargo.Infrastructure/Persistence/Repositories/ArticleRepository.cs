@@ -399,6 +399,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
 
         return ToDto(itemCounts.FirstOrDefault());
     }
+
     public Task<bool> ExistByGuidAsync(Guid articleGuid, IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null, CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(

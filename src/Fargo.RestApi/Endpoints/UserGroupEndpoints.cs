@@ -174,6 +174,7 @@ public static class UserGroupEndpoints
 
         return TypedResults.NoContent();
     }
+
     private static async Task<NoContent> SetParent(
         Guid userGroupGuid,
         ParentUserGroupDto request,
@@ -184,6 +185,7 @@ public static class UserGroupEndpoints
 
         return TypedResults.NoContent();
     }
+
     private static async Task<NoContent> RemoveParent(
         Guid userGroupGuid,
         ICommandHandler<UserGroupRemoveParentCommand> handler,

@@ -76,6 +76,7 @@ public static class ActorScopeChangeExtensions
         }
     }
 }
+
 /// <summary>
 /// The validated, de-duplicated form of a <see cref="PartitionsChangeDto"/>.
 /// </summary>

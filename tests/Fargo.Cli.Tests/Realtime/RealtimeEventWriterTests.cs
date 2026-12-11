@@ -30,6 +30,7 @@ public class RealtimeEventWriterTests
                 "                      by         0a1b2c3d-0000-4000-8000-000000000003"),
             RealtimeEventWriter.FormatText(Notification));
     }
+
     [Fact]
     public void FormatText_WithData_ShouldPutTheNameInTheHeaderAndListTheDetails()
     {

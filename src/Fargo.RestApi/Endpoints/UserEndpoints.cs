@@ -193,6 +193,7 @@ public static class UserEndpoints
 
         return TypedResults.NoContent();
     }
+
     private static async Task<NoContent> SetPartitions(
         Guid userGuid,
         PartitionsChangeDto request,
@@ -203,6 +204,7 @@ public static class UserEndpoints
 
         return TypedResults.NoContent();
     }
+
     private static async Task<NoContent> ResetPassword(
         Guid userGuid,
         PasswordResetDto request,
@@ -213,6 +215,7 @@ public static class UserEndpoints
 
         return TypedResults.NoContent();
     }
+
     private static async Task<NoContent> SetPasswordExpiration(
         Guid userGuid,
         PasswordExpirationDto request,
@@ -223,6 +226,7 @@ public static class UserEndpoints
 
         return TypedResults.NoContent();
     }
+
     private static async Task<NoContent> RemovePasswordExpiration(
         Guid userGuid,
         ICommandHandler<UserRemovePasswordExpirationCommand> handler,

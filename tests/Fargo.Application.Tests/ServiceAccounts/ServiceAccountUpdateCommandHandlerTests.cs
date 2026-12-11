@@ -49,6 +49,7 @@ public class ServiceAccountUpdateCommandHandlerTests
 
         Assert.Equal("CI runner", account.Actor.Description.Value);
     }
+
     [Fact]
     public async Task HandleAsync_WhenAccountNotFound_ShouldThrow()
     {

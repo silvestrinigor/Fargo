@@ -151,6 +151,7 @@ public class ArticleItemEventCreateCommandHandlerTests
 
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
+
     [Fact]
     public async Task HandleAsync_WhenPermissionDenied_ShouldThrow()
     {

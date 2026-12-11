@@ -229,6 +229,7 @@ public class OutboxSaveChangesInterceptorTests
 
         Assert.Equal(shelf.Guid, consumed.Data!["fromItemContainerGuid"]!.GetValue<Guid>());
     }
+
     [Fact]
     public async Task APartitionAndAUserGroup_ShouldBeNamedByTheirOwnName()
     {
@@ -251,6 +252,7 @@ public class OutboxSaveChangesInterceptorTests
         Assert.Equal("editors", messages.Single(m => m.EntityType == IntegrationEntityTypes.UserGroup).Data!["name"]!.GetValue<string>());
         Assert.Equal("Branch", messages.Single(m => m.EntityType == IntegrationEntityTypes.Partition).Data!["name"]!.GetValue<string>());
     }
+
     [Fact]
     public async Task APartitionChange_ShouldReportTheOldAndNewPartitions()
     {

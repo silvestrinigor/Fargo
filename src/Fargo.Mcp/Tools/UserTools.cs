@@ -175,6 +175,7 @@ public static class UserTools
 
         return $"User '{userGuid}' user groups updated.";
     }
+
     [McpServerTool(Name = "fargo_users_set_partitions")]
     [Description("Change the partitions of a user in one request: the partitions it belongs to (membership) and the partitions it can access. At least one list is required and no partition may be in both the add and remove list of the same kind. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the permission to update.")]
     public static async Task<string> SetUserPartitionsAsync(
@@ -201,6 +202,7 @@ public static class UserTools
 
         return $"User '{userGuid}' partitions updated.";
     }
+
     [McpServerTool(Name = "fargo_users_reset_password")]
     [Description("Reset a user's password. The user must choose a new password at the next sign-in. A caller cannot reset its own password this way. Requires the ChangeAnotherUserPassword permission.")]
     public static async Task<string> ResetUserPasswordAsync(
@@ -251,6 +253,7 @@ public static class UserTools
 
         return $"User '{userGuid}' password expiration removed.";
     }
+
     [McpServerTool(Name = "fargo_users_set_permissions")]
     [Description("Grant and revoke permissions of a user in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. The caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the permission to update.")]
     public static async Task<string> SetUserPermissionsAsync(

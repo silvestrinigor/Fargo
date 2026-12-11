@@ -167,6 +167,7 @@ internal sealed class ArticleItemEventScenario(
         _check.Equal(100d, atAfterCreation?.Active,
             "point-in-time after creation = 100 (before the deletion)");
     }
+
     private async Task VerifyEventListAsync(Guid article, CancellationToken cancellationToken)
     {
         Log.Step("Item events: listing and filtering the recorded events");

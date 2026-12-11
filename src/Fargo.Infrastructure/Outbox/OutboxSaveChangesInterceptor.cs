@@ -317,6 +317,7 @@ public sealed class OutboxSaveChangesInterceptor(
                 .Select(partition => new NameRow(PartitionOwnerKind.Partition, partition.Guid, partition.Name, null));
         }
     }
+
     private static Dictionary<(PartitionOwnerKind, Guid), HashSet<Guid>> CollectPartitions(
         DbContext context,
         IReadOnlyList<DetectedEvent> detected,

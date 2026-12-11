@@ -476,6 +476,7 @@ internal sealed class StockCalculationScenario(
 
         _check.Equal(3d, await ActiveInAsync(plate, bin, cancellationToken), "event disassembly: the plate comes back");
     }
+
     private async Task<Guid> CreateContainerAsync(string baseName, CancellationToken cancellationToken)
     {
         var article = await _admin.V1.Articles.PostAsync(

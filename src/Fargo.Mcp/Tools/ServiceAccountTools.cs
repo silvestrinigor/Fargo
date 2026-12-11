@@ -114,6 +114,7 @@ public static class ServiceAccountTools
 
         return $"Service account '{serviceAccountGuid}' updated.";
     }
+
     [McpServerTool(Name = "fargo_serviceaccounts_set_partitions")]
     [Description("Change the partitions of a service account in one request: the partitions it belongs to (membership) and the partitions it can access. At least one list is required and no partition may be in both the add and remove list of the same kind. The caller needs access to every partition it touches. Requires the ChangeServiceAccountPartitions permission, which is separate from the permission to update.")]
     public static async Task<string> SetServiceAccountPartitionsAsync(
@@ -140,6 +141,7 @@ public static class ServiceAccountTools
 
         return $"Service account '{serviceAccountGuid}' partitions updated.";
     }
+
     [McpServerTool(Name = "fargo_serviceaccounts_set_permissions")]
     [Description("Grant and revoke permissions of a service account in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. The caller cannot change its own permissions. Requires the ChangeServiceAccountPermissions permission, which is separate from the permission to update.")]
     public static async Task<string> SetServiceAccountPermissionsAsync(

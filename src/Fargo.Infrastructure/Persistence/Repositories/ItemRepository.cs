@@ -373,6 +373,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             .OrderBy(item => item.Guid)
             .ToListAsync(cancellationToken);
     }
+
     public void Add(Item item) => context.Items.Add(item);
 
     public void Remove(Item item) => context.Items.Remove(item);

@@ -147,6 +147,7 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
         Assert.Equal(outer.Guid, (await EventsOfAsync(context, inner.Guid)).Single().FromItemContainerGuid);
         Assert.Equal(inner.Guid, (await EventsOfAsync(context, item.Guid)).Single().FromItemContainerGuid);
     }
+
     [Fact]
     public async Task GetItemMoviments_ShouldListTheCreationInsideAContainerAndEveryMovement()
     {

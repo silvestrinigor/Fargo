@@ -156,6 +156,7 @@ public static class ItemTools
 
         return $"Item '{itemGuid}' partitions updated.";
     }
+
     [McpServerTool(Name = "fargo_items_move")]
     [Description("Place an item inside a container, recording a movement. Requires the MoveItem permission, which is separate from the permission to update. For event-tracked articles use the item event tools instead.")]
     public static async Task<string> MoveItemAsync(
@@ -190,6 +191,7 @@ public static class ItemTools
 
         return $"Item '{itemGuid}' removed from its container.";
     }
+
     [McpServerTool(Name = "fargo_items_mark_lost")]
     [Description("Mark an item lost. A lost item keeps its container and position but counts as no stock and takes no capacity, so it drops out of inventory, mass and volume. It can still be moved, and finding it leaves it where it is. A fixed item can be marked lost, and marking a lost item lost does nothing. Placing an item inside a lost container, or inside one nested in a lost container, makes it count as lost too. Requires the MarkItemLost permission. To record lost stock of an event-tracked article use fargo_item_events_lost.")]
     public static async Task<string> MarkItemLostAsync(
