@@ -109,6 +109,13 @@ public static class ItemEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        group.MapPut("/{itemGuid:guid}/fixed", SetItemFixed)
+            .WithName("SetItemFixed")
+            .WithSummary("Fixes an item in place or releases it")
+            .WithDescription("Fixes the item in place (isFixed true) or releases it (isFixed false). A fixed item keeps its container and position but can no longer be moved into another container or removed from its container; releasing it lets it move again. It stays where it is either way. Asking for the state the item already has does nothing. Each change records a fixed or unfixed item event. A consumed item cannot be fixed or unfixed until its kit is disassembled. Requires the FixItem permission.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         group.MapDelete("/{itemGuid:guid}", DeleteItem)
             .WithName("DeleteItem")
             .WithSummary("Deletes an item")
@@ -273,6 +280,19 @@ public static class ItemEndpoints
         CancellationToken cancellationToken)
     {
         var command = new ItemSetLostCommand(itemGuid, request.IsLost);
+
+        await handler.HandleAsync(command, cancellationToken);
+
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<NoContent> SetItemFixed(
+        Guid itemGuid,
+        ItemSetFixedDto request,
+        ICommandHandler<ItemSetFixedCommand> handler,
+        CancellationToken cancellationToken)
+    {
+        var command = new ItemSetFixedCommand(itemGuid, request.IsFixed);
 
         await handler.HandleAsync(command, cancellationToken);
 

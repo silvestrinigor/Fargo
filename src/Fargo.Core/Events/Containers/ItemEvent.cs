@@ -147,6 +147,24 @@ public class ItemEvent : Event
         => new(item, ItemEventType.PartitionsChanged, occurredAt, actorGuid);
 
     /// <summary>
+    /// Records that <paramref name="item"/> was fixed in place. The item keeps its container and position.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is fixed.
+    /// </remarks>
+    public static ItemEvent NewFixedEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Fixed, occurredAt, actorGuid);
+
+    /// <summary>
+    /// Records that <paramref name="item"/> was released. The item keeps its container and position.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is unfixed.
+    /// </remarks>
+    public static ItemEvent NewUnfixedEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Unfixed, occurredAt, actorGuid);
+
+    /// <summary>
     /// Records the creation of <paramref name="item"/>, inside its parent container if it has one.
     /// </summary>
     /// <remarks>

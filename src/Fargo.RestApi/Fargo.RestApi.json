@@ -2626,6 +2626,102 @@
         }
       }
     },
+    "/v1/items/{itemGuid}/fixed": {
+      "put": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Fixes an item in place or releases it",
+        "description": "Fixes the item in place (isFixed true) or releases it (isFixed false). A fixed item keeps its container and position but can no longer be moved into another container or removed from its container; releasing it lets it move again. It stays where it is either way. Asking for the state the item already has does nothing. Each change records a fixed or unfixed item event. A consumed item cannot be fixed or unfixed until its kit is disassembled. Requires the FixItem permission.",
+        "operationId": "SetItemFixed",
+        "parameters": [
+          {
+            "name": "itemGuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemSetFixedDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/article-item-events": {
       "get": {
         "tags": [
@@ -12405,6 +12501,18 @@
           "occurredAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "ItemSetFixedDto": {
+        "required": [
+          "isFixed"
+        ],
+        "type": "object",
+        "properties": {
+          "isFixed": {
+            "type": "boolean",
+            "description": "`true` to fix the item in place, `false` to release it. Asking for the state the\r\n        item already has does nothing."
           }
         }
       },

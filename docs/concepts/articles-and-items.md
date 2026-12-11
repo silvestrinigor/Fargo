@@ -370,6 +370,24 @@ quantities are item events of the `Lost` and `Found` types, recorded with the sa
 the container like a removal does, and found stock enters one like an addition,
 so the inventory and the container figures follow. They need the same permission.
 
+### Fixing items
+
+An item can be **fixed** in place so it does not move by mistake:
+`PUT /v1/items/{guid}/fixed` with `{ "isFixed": true }`
+(MCP: `fargo_items_fix`). It needs the separate **fix item** permission.
+
+- A fixed item **keeps its container** and position. While fixed it cannot be
+  moved into another container or removed from its container; those requests are
+  refused.
+- Fixing changes nothing else: the item still counts as stock, takes capacity,
+  and can be marked lost, repartitioned or deleted.
+- `{ "isFixed": false }` **releases** it (MCP: `fargo_items_unfix`), leaving it
+  where it is. Asking for the state the item already has does nothing.
+- A **consumed** kit component cannot be fixed or unfixed until its kit is
+  disassembled.
+- Each change records a `Fixed` or `Unfixed` item event, and the item response
+  carries `isFixed`.
+
 ### Assembling and disassembling kits and packs
 
 A kit or pack is defined by its components, but nothing turns stock of the

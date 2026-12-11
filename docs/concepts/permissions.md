@@ -13,7 +13,7 @@ create / delete / edit triple, plus a few targeted actions:
 | Area | Permissions |
 | --- | --- |
 | Articles | read, create, delete, edit, activate |
-| Items | read, create, delete, edit, mark lost |
+| Items | read, create, delete, edit, mark lost, fix |
 | Assembly | assemble and disassemble kits and packs |
 | Users | read, create, delete, edit, change another user's password |
 | User groups | read, create, delete, edit, change members |

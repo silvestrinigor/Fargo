@@ -115,6 +115,20 @@ public class ItemTests
     }
 
     [Fact]
+    public void FixAndUnfix_ShouldBeIdempotent()
+    {
+        var item = Item.CreateItem(NonContainer());
+
+        item.Fix();
+        item.Fix();
+        Assert.True(item.IsFixed);
+
+        item.Unfix();
+        item.Unfix();
+        Assert.False(item.IsFixed);
+    }
+
+    [Fact]
     public void RemovePartition_WhenGlobal_ShouldThrow()
     {
         var item = Item.CreateItem(NonContainer());

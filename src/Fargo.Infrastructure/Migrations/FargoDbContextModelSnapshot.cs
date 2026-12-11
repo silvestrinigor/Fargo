@@ -1261,6 +1261,11 @@ namespace Fargo.Infrastructure.Migrations
                         },
                         new
                         {
+                            Id = 208,
+                            Name = "ItemSetFixed"
+                        },
+                        new
+                        {
                             Id = 301,
                             Name = "PartitionCreate"
                         },
@@ -1851,6 +1856,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 61,
                             Name = "AssembleArticle"
+                        },
+                        new
+                        {
+                            Id = 62,
+                            Name = "FixItem"
                         });
                 });
 
@@ -2420,6 +2430,16 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)9,
                             Name = "Restored"
+                        },
+                        new
+                        {
+                            Id = (short)10,
+                            Name = "Fixed"
+                        },
+                        new
+                        {
+                            Id = (short)11,
+                            Name = "Unfixed"
                         });
                 });
 

@@ -179,5 +179,11 @@ public enum ActionType
     /// Assembles or disassembles a kit or pack: consuming components into a kit, or restoring them from one. It is a
     /// stock operation of its own, separate from creating or deleting items.
     /// </summary>
-    AssembleArticle = 61
+    AssembleArticle = 61,
+
+    /// <summary>
+    /// Fixes an item in place or releases it. A fixed item cannot be moved into another container or removed from its
+    /// container, so it is separate from moving an item.
+    /// </summary>
+    FixItem = 62
 }

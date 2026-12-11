@@ -51,4 +51,14 @@ public enum ItemEventType : short
     /// The consumed item was restored when its kit was disassembled, entering its destination container.
     /// </summary>
     Restored = 9,
+
+    /// <summary>
+    /// The item was fixed in place, so it can no longer be moved or removed from its container. It stays where it is.
+    /// </summary>
+    Fixed = 10,
+
+    /// <summary>
+    /// The item was released, so it can be moved and removed again. It stays where it is.
+    /// </summary>
+    Unfixed = 11,
 }

@@ -224,6 +224,38 @@ public static class ItemTools
         return $"Item '{itemGuid}' marked found.";
     }
 
+    [McpServerTool(Name = "fargo_items_fix")]
+    [Description("Fix an item in place. A fixed item keeps its container and position but can no longer be moved into another container or removed from its container, so it stays put until it is unfixed. Fixing an item that is already fixed does nothing. A consumed kit component cannot be fixed until its kit is disassembled. Requires the FixItem permission.")]
+    public static async Task<string> FixItemAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the item to fix in place.")] Guid itemGuid,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        await client.V1.Items[itemGuid].Fixed.PutAsync(new ItemSetFixedDto { IsFixed = true }, cancellationToken: cancellationToken);
+
+        return $"Item '{itemGuid}' fixed in place.";
+    }
+
+    [McpServerTool(Name = "fargo_items_unfix")]
+    [Description("Release a fixed item so it can be moved and removed again. It stays where it is; only its fixed state changes. Unfixing an item that is not fixed does nothing. Requires the FixItem permission.")]
+    public static async Task<string> UnfixItemAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the item to release.")] Guid itemGuid,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        await client.V1.Items[itemGuid].Fixed.PutAsync(
+            new ItemSetFixedDto { IsFixed = false },
+            cancellationToken: cancellationToken);
+
+        return $"Item '{itemGuid}' released.";
+    }
+
     [McpServerTool(Name = "fargo_item_events_lost")]
     [Description("Record a lost event: a quantity of an event-tracked article that cannot be found, leaving the container it was in (required). Like a removal it leaves the stock of the container, and unlike a removal it can come back with fargo_item_events_found. Requires the MarkItemLost permission. Returns the recorded event's GUID.")]
     public static async Task<string> LostArticleItemEventAsync(
