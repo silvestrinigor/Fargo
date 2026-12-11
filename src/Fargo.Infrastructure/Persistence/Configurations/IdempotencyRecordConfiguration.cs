@@ -28,6 +28,10 @@ public sealed class IdempotencyRecordConfiguration : IEntityTypeConfiguration<Id
         .HasMaxLength(IdempotencyRecord.CommandNameMaxLength);
 
         builder
+        .Property(r => r.RequestHash)
+        .HasMaxLength(IdempotencyRecord.RequestHashLength);
+
+        builder
         .Property(r => r.Response)
         .HasColumnType("text");
 

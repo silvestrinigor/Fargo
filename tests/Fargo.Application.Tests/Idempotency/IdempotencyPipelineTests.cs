@@ -157,11 +157,26 @@ public class IdempotencyPipelineTests
     }
 
     [Fact]
-    public async Task WithTheSameKeyAndADifferentRequest_ShouldReplayTheFirstResult()
+    public async Task WithTheSameKeyAndADifferentRequest_ShouldBeRejected()
     {
-        // The key identifies the operation, not the payload: a client that changes the request uses a new key.
-        var (first, _) = await SendCreateAsync(CreateItem(Key1, Guid.NewGuid()));
-        var (second, replayed) = await SendCreateAsync(CreateItem(Key1, Guid.NewGuid()));
+        // The key identifies the operation: reusing it with a changed request is a client mistake, not a retry,
+        // so it is rejected instead of answered with the first result.
+        await SendCreateAsync(CreateItem(Key1, Guid.NewGuid()));
+
+        var exception = await Assert.ThrowsAsync<IdempotencyKeyReusedFargoApplicationException>(
+            () => SendCreateAsync(CreateItem(Key1, Guid.NewGuid())));
+
+        Assert.Equal(Key1, exception.Key);
+        Assert.Equal(1, itemCreateHandler.Calls);
+    }
+
+    [Fact]
+    public async Task WithTheSameKeyAndTheSameRequest_ShouldReplay()
+    {
+        var articleGuid = Guid.NewGuid();
+
+        var (first, _) = await SendCreateAsync(CreateItem(Key1, articleGuid));
+        var (second, replayed) = await SendCreateAsync(CreateItem(Key1, articleGuid));
 
         Assert.True(replayed);
         Assert.Equal(first, second);
@@ -285,12 +300,24 @@ public class IdempotencyPipelineTests
     }
 
     [Fact]
-    public async Task AReceive_WithADifferentQuantityUnderTheSameKey_ShouldReplayAndNotReceiveAgain()
+    public async Task AReceive_WithADifferentQuantityUnderTheSameKey_ShouldBeRejected()
     {
         var orderGuid = Guid.NewGuid();
         await SendReceiveAsync(Receive(orderGuid, Key1, quantity: 5));
 
-        var replayed = await SendReceiveAsync(Receive(orderGuid, Key1, quantity: 6));
+        await Assert.ThrowsAsync<IdempotencyKeyReusedFargoApplicationException>(
+            () => SendReceiveAsync(Receive(orderGuid, Key1, quantity: 6)));
+
+        Assert.Equal(1, receiveHandler.Calls);
+    }
+
+    [Fact]
+    public async Task AReceive_WithTheSameQuantityUnderTheSameKey_ShouldReplay()
+    {
+        var orderGuid = Guid.NewGuid();
+        await SendReceiveAsync(Receive(orderGuid, Key1, quantity: 5));
+
+        var replayed = await SendReceiveAsync(Receive(orderGuid, Key1, quantity: 5));
 
         Assert.True(replayed);
         Assert.Equal(1, receiveHandler.Calls);

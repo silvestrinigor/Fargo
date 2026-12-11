@@ -46,6 +46,10 @@ var app = builder.Build();
 
 app.UseFargoResponseHeaders();
 
+// Adds the Idempotency-Replayed header to any response answered from a stored result, so each endpoint does
+// not have to set it. Runs early, like the other response-header middleware, and writes on response start.
+app.UseFargoIdempotency();
+
 // Must run first so the real client IP and scheme (from the proxy) are seen by
 // HTTPS redirection, authentication, and the rate limiter. No-op unless enabled
 // in configuration (i.e. when actually deployed behind a proxy).

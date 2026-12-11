@@ -1,5 +1,3 @@
-using Fargo.Application.Idempotency;
-
 namespace Fargo.RestApi.Endpoints;
 
 /// <summary>
@@ -11,17 +9,6 @@ internal static class IdempotencyEndpoints
     public const string KeyHeaderName = "Idempotency-Key";
 
     public const string ReplayedHeaderName = "Idempotency-Replayed";
-
-    /// <summary>
-    /// Marks a response that was answered from a stored result instead of running the command again.
-    /// </summary>
-    public static void MarkIfReplayed(this HttpResponse response, IdempotencyOutcome outcome)
-    {
-        if (outcome.Replayed)
-        {
-            response.Headers[ReplayedHeaderName] = "true";
-        }
-    }
 
     /// <summary>
     /// Documents the errors specific to idempotent requests. The 400 is declared once for every endpoint.

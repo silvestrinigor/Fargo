@@ -2,7 +2,6 @@ using Fargo.Application.Abstractions;
 using Fargo.Application.Commands.SupplyOrders;
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.SupplyOrders;
-using Fargo.Application.Idempotency;
 using Fargo.Application.Queries.SupplyOrders;
 using Fargo.Core.Entities.SupplyOrders;
 using Fargo.RestApi.Versioning;
@@ -190,14 +189,10 @@ public static class SupplyOrderEndpoints
         Guid supplyOrderGuid,
         SupplyOrderReceiveDto request,
         [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
-        IdempotencyOutcome outcome,
-        HttpContext httpContext,
         ICommandHandler<SupplyOrderReceiveCommand> handler,
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(new SupplyOrderReceiveCommand(supplyOrderGuid, request, idempotencyKey), cancellationToken);
-
-        httpContext.Response.MarkIfReplayed(outcome);
 
         return TypedResults.NoContent();
     }

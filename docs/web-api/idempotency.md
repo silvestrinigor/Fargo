@@ -44,9 +44,10 @@ Content-Type: application/json
 Generate a new GUID for each operation you want to do once, and reuse it only
 to retry that operation.
 
-The key identifies the operation, not the request body. If you change the
-request, use a new key: the same key with a different body returns the first
-result and ignores the new body. A script that may run twice can derive its key
+The key identifies the operation, not the request body, but the server checks
+that a reused key carries the same request. Reuse a key only to retry the same
+request. The same key with a changed request is rejected with `422`, so change
+the request and the key together. A script that may run twice can derive its key
 from the work it is doing, for example a name-based UUID (version 5) built from
 the order and the delivery it is receiving.
 
@@ -57,7 +58,7 @@ the order and the delivery it is receiving.
 | `200 OK`, `201 Created` or `204 No Content` | The normal result, whether the request ran now or is replayed. |
 | `400 Bad Request` | The key is not a GUID, or is the empty GUID (all zeros). |
 | `409 Conflict` | Another request with the same key is running or has just finished. The response has `Retry-After: 1`. Retry to receive its result. |
-| `422 Unprocessable Content` | The key was already used for a different endpoint. |
+| `422 Unprocessable Content` | The key was already used for a different endpoint, or for the same endpoint with a different request. |
 
 ## How long a key lasts
 

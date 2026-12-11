@@ -31,6 +31,30 @@ public class IdempotentCommandsTests
     }
 
     [Fact]
+    public void EveryIdempotentCommand_IsListedInTheServerDoc()
+    {
+        // The server idempotency page documents the protected commands; a new one must be added there too.
+        var doc = File.ReadAllText(Path.Combine(RepositoryRoot(), "docs", "server", "idempotency.md"));
+
+        foreach (var command in IdempotentCommands())
+        {
+            Assert.Contains(command.Name, doc, StringComparison.Ordinal);
+        }
+    }
+
+    private static string RepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+
+        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "docs")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName ?? throw new InvalidOperationException("Could not find the repository root.");
+    }
+
+    [Fact]
     public void NoIdempotentCommand_ReturnsAResponseThatCarriesASecret()
     {
         // The response of an idempotent command is stored to be replayed, so it must never hold a secret.

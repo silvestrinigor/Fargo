@@ -7,7 +7,7 @@ are cleaned up. For how clients use the header, see
 
 ## What is protected
 
-A command opts in by implementing `IIdempotentCommand`. Three commands do, the
+A command opts in by implementing `IIdempotentCommand`. Five commands do, the
 ones with no natural guard against a retry:
 
 | Command | Endpoint |
@@ -15,6 +15,8 @@ ones with no natural guard against a retry:
 | `SupplyOrderReceiveCommand` | `POST /v1/supply-orders/{guid}/receive` |
 | `ArticleItemEventCreateCommand` | `POST /v1/article-item-events` |
 | `ItemCreateCommand` | `POST /v1/items` |
+| `ItemAssembleCommand` | `POST /v1/items/assemble` |
+| `ItemDisassembleCommand` | `POST /v1/items/disassemble` |
 
 Adding a command to the list is a deliberate decision, and a test lists the
 current set. Never opt in a command whose response holds a secret, because the
@@ -32,10 +34,12 @@ For a command with a key, it looks up a record by caller and key:
 1. **No record, or an expired one:** the command runs. The decorator adds a record
    with the response, and the unit of work saves it together with the command's
    changes.
-2. **A record for the same command:** the stored response is returned. The
-   handler does not run, so nothing is audited or published a second time.
-3. **A record for another command:** the request is rejected with `422`, because
-   the stored response would not fit.
+2. **A record for the same command and the same request:** the stored response is
+   returned. The handler does not run, so nothing is audited or published a
+   second time.
+3. **A record for another command, or a different request:** the request is
+   rejected with `422`. The stored response would not fit another command, and a
+   reused key with a changed request is a client mistake, not a retry.
 
 Because the record is saved in the same transaction as the change, it exists
 only if the change committed. A failed request leaves nothing behind and can be
@@ -44,15 +48,19 @@ unique key lets only one save succeed. The other changes roll back with its
 failed save, and it gets a `409` with `Retry-After`; its retry returns the
 winner's result.
 
-The key identifies the operation, not the payload. The server does not compare
-the request body on a replay. Replay does not check permissions again: it only
-returns a result that the same caller was already allowed to produce.
+The key identifies the operation. The server stores a SHA-256 fingerprint of the
+first request with the record and rejects a retry that reuses the key with a
+different request, so a changed request never gets the first result. The
+fingerprint leaves out the key itself and is compared only within one deployed
+build. Replay does not check permissions again: it only returns a result that
+the same caller was already allowed to produce.
 
 ## Storage
 
 Records live in the `idempotency_keys` table, keyed by the caller's GUID and the
-key. Each row keeps the command name, the response (a GUID or nothing), and its
-creation and expiry times. Deleting an actor deletes its records.
+key. Each row keeps the command name, the request fingerprint, the response (a
+GUID or nothing), and its creation and expiry times. Deleting an actor deletes
+its records.
 
 Each record stores its own expiry, written when it is created from the API's
 `Idempotency:Retention` setting. A record that has expired is treated as absent

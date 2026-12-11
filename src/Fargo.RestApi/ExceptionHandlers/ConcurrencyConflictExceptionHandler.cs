@@ -1,4 +1,6 @@
+using Fargo.Application.Idempotency;
 using Fargo.Core.Common;
+using Fargo.RestApi.Hosting;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,17 +20,29 @@ public sealed class ConcurrencyConflictExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
-        if (exception is not DbUpdateConcurrencyException)
+        if (exception is not DbUpdateConcurrencyException concurrency)
         {
             return false;
+        }
+
+        // Two requests with the same idempotency key raced to reuse an expired record, and the other one renewed
+        // it first. Retrying returns its result, so tell the client to retry shortly, as for the insert race.
+        var isIdempotencyRace = concurrency.Entries.Any(entry => entry.Entity is IdempotencyRecord);
+
+        if (isIdempotencyRace)
+        {
+            httpContext.Response.SetRetryAfter(TimeSpan.FromSeconds(1));
         }
 
         var problem = new ProblemDetails
         {
             Status = StatusCodes.Status409Conflict,
             Title = "Concurrency conflict.",
-            Detail = "The resource was modified by another request. " +
-                     "Re-read the current state and retry the operation.",
+            Detail = isIdempotencyRace
+                ? "Another request with the same idempotency key is being processed or has just completed. " +
+                  "Retry the request to receive its result."
+                : "The resource was modified by another request. " +
+                  "Re-read the current state and retry the operation.",
         };
 
         await ProblemDetailsWriter.WriteAsync(

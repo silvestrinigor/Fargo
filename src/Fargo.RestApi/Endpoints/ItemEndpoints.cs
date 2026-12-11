@@ -3,7 +3,6 @@ using Fargo.Application.Commands.Items;
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos;
 using Fargo.Application.Dtos.Items;
-using Fargo.Application.Idempotency;
 using Fargo.Application.Queries.Items;
 using Fargo.Core.Entities.Items;
 using Fargo.RestApi.Versioning;
@@ -210,7 +209,6 @@ public static class ItemEndpoints
     private static async Task<Created<Guid>> CreateItem(
         ItemCreateDto request,
         [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
-        IdempotencyOutcome outcome,
         HttpContext httpContext,
         ICommandHandler<ItemCreateCommand, Guid> handler,
         CancellationToken cancellationToken)
@@ -219,22 +217,16 @@ public static class ItemEndpoints
 
         var response = await handler.HandleAsync(command, cancellationToken);
 
-        httpContext.Response.MarkIfReplayed(outcome);
-
         return httpContext.Request.CreatedChild(response, response);
     }
 
     private static async Task<Ok<Guid>> AssembleItem(
         ItemAssembleDto request,
         [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
-        IdempotencyOutcome outcome,
-        HttpContext httpContext,
         ICommandHandler<ItemAssembleCommand, Guid> handler,
         CancellationToken cancellationToken)
     {
         var response = await handler.HandleAsync(new ItemAssembleCommand(request, idempotencyKey), cancellationToken);
-
-        httpContext.Response.MarkIfReplayed(outcome);
 
         return TypedResults.Ok(response);
     }
@@ -242,14 +234,10 @@ public static class ItemEndpoints
     private static async Task<Ok<IReadOnlyList<Guid>>> DisassembleItem(
         ItemDisassembleDto request,
         [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
-        IdempotencyOutcome outcome,
-        HttpContext httpContext,
         ICommandHandler<ItemDisassembleCommand, IReadOnlyList<Guid>> handler,
         CancellationToken cancellationToken)
     {
         var response = await handler.HandleAsync(new ItemDisassembleCommand(request, idempotencyKey), cancellationToken);
-
-        httpContext.Response.MarkIfReplayed(outcome);
 
         return TypedResults.Ok(response);
     }

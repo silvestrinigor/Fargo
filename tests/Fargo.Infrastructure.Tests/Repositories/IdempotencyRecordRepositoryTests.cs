@@ -48,7 +48,7 @@ public class IdempotencyRecordRepositoryTests(PostgresFixture postgres) : IClass
     private static readonly Guid Key1 = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
 
     private static IdempotencyRecord NewRecord(Guid actorGuid, Guid key, TimeSpan retention, string? response = null)
-        => IdempotencyRecord.Create(actorGuid, key, "ItemCreateCommand", response, Now, retention);
+        => IdempotencyRecord.Create(actorGuid, key, "ItemCreateCommand", requestHash: null, response, Now, retention);
 
     private async Task AddAsync(params IdempotencyRecord[] records)
     {
@@ -74,13 +74,15 @@ public class IdempotencyRecordRepositoryTests(PostgresFixture postgres) : IClass
     {
         var actorGuid = await CreateActorAsync();
         var guid = Guid.NewGuid().ToString();
-        await AddAsync(NewRecord(actorGuid, Key1, TimeSpan.FromHours(24), response: $"\"{guid}\""));
+        await AddAsync(IdempotencyRecord.Create(
+            actorGuid, Key1, "ItemCreateCommand", requestHash: "ABC123", response: $"\"{guid}\"", Now, TimeSpan.FromHours(24)));
 
         await using var context = postgres.CreateContext();
         var found = await new IdempotencyRecordRepository(context).FindAsync(actorGuid, Key1);
 
         Assert.NotNull(found);
         Assert.Equal("ItemCreateCommand", found!.CommandName);
+        Assert.Equal("ABC123", found.RequestHash);
         Assert.Equal($"\"{guid}\"", found.Response);
         Assert.Equal(Now + TimeSpan.FromHours(24), found.ExpiresAt);
     }
@@ -137,9 +139,9 @@ public class IdempotencyRecordRepositoryTests(PostgresFixture postgres) : IClass
         var first = await new IdempotencyRecordRepository(firstContext).FindAsync(actorGuid, Key1);
         var second = await new IdempotencyRecordRepository(secondContext).FindAsync(actorGuid, Key1);
 
-        first!.Renew("ItemCreateCommand", "\"first\"", Now, TimeSpan.FromHours(24));
+        first!.Renew("ItemCreateCommand", requestHash: null, "\"first\"", Now, TimeSpan.FromHours(24));
 
-        second!.Renew("ItemCreateCommand", "\"second\"", Now, TimeSpan.FromHours(24));
+        second!.Renew("ItemCreateCommand", requestHash: null, "\"second\"", Now, TimeSpan.FromHours(24));
 
         await firstContext.SaveChangesAsync();
 

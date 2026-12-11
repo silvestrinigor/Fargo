@@ -2,7 +2,6 @@ using Fargo.Application.Abstractions;
 using Fargo.Application.Commands.Items;
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Items;
-using Fargo.Application.Idempotency;
 using Fargo.Application.Queries.Items;
 using Fargo.Core.Events;
 using Fargo.RestApi.Versioning;
@@ -72,16 +71,12 @@ public static class ArticleItemEventEndpoints
     private static async Task<Ok<Guid>> CreateArticleItemEvent(
         ArticleItemEventCreateDto request,
         [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
-        IdempotencyOutcome outcome,
-        HttpContext httpContext,
         ICommandHandler<ArticleItemEventCreateCommand, Guid> handler,
         CancellationToken cancellationToken)
     {
         var command = new ArticleItemEventCreateCommand(request, idempotencyKey);
 
         var response = await handler.HandleAsync(command, cancellationToken);
-
-        httpContext.Response.MarkIfReplayed(outcome);
 
         return TypedResults.Ok(response);
     }
