@@ -80,7 +80,6 @@ app.MapItemEndpoints();
 
 app.MapArticleItemEventEndpoints();
 
-app.MapAssemblyEndpoints();
 
 app.MapArticleEventEndpoints();
 

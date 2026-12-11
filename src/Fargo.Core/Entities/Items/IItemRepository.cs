@@ -107,17 +107,6 @@ public interface IItemRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Takes up to <paramref name="count"/> active, unfixed items of an article placed directly inside a container,
-    /// the soonest to expire first and those that never expire last. A container item that still has contents is not
-    /// taken. The items are tracked, with their article.
-    /// </summary>
-    Task<IReadOnlyList<Item>> GetAssemblableItemsAsync(
-        Guid articleGuid,
-        Guid itemContainerGuid,
-        int count,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
     /// The consumed items held inside a kit item, tracked and with their article. Empty when the kit item was not
     /// assembled by Fargo.
     /// </summary>

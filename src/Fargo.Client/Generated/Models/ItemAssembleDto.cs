@@ -8,14 +8,14 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// Builds units of the kit or pack from its components, taken from the source container; the kit is placed in thedestination container.
+    /// Builds one kit or pack item from its component items. The components must all sit directly inside one container, andthe kit item is created in that same container.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class ArticleAssembleDto : IAdditionalDataHolder, IParsable
+    public partial class ItemAssembleDto : IAdditionalDataHolder, IParsable
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Entity-tracked kits only: the component items to consume, exactly the number each component needs for thequantity, all directly inside the source container. When omitted, the active items thatexpire soonest are taken from the source container.</summary>
+        /// <summary>The component items to consume, exactly the set the kit definition requires: for each component article, as manyitems as the kit needs, with no duplicates and nothing extra. All must be active and directly inside one container.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<Guid?>? ComponentItemGuids { get; set; }
@@ -23,13 +23,13 @@ namespace Fargo.Client.Models
 #else
         public List<Guid?> ComponentItemGuids { get; set; }
 #endif
-        /// <summary>The container the kit is placed in.</summary>
-        public Guid? DestinationContainerGuid { get; set; }
-        /// <summary>Reject the assembly when the destination would exceed its maximum mass. Off by default.</summary>
+        /// <summary>Reject the assembly when the container would exceed its maximum mass. Off by default.</summary>
         public bool? EnforceMaxMass { get; set; }
-        /// <summary>Reject the assembly when the destination would exceed its maximum volume. Off by default.</summary>
+        /// <summary>Reject the assembly when the container would exceed its maximum volume. Off by default.</summary>
         public bool? EnforceMaxVolume { get; set; }
-        /// <summary>Entity-tracked kits only: the partitions of the kit items.</summary>
+        /// <summary>The entity-tracked kit or pack article to build.</summary>
+        public Guid? KitArticleGuid { get; set; }
+        /// <summary>The partitions of the new kit item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<Guid?>? PartitionsToAdd { get; set; }
@@ -37,22 +37,12 @@ namespace Fargo.Client.Models
 #else
         public List<Guid?> PartitionsToAdd { get; set; }
 #endif
-        /// <summary>Entity-tracked kits only: when the kit items were produced. Their expiry is this instant plus the shelf life of thekit article. Without it the kit items do not expire.</summary>
+        /// <summary>When the kit item was produced. Its expiry is this instant plus the shelf life of the kit article. Without it thekit item does not expire.</summary>
         public DateTimeOffset? ProducedAt { get; set; }
-        /// <summary>Units to build. A whole number for an entity-tracked kit.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Fargo.Client.Models.Scalar? Quantity { get; set; }
-#nullable restore
-#else
-        public global::Fargo.Client.Models.Scalar Quantity { get; set; }
-#endif
-        /// <summary>The container the components are taken from, directly inside it.</summary>
-        public Guid? SourceContainerGuid { get; set; }
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.Models.ArticleAssembleDto"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemAssembleDto"/> and sets the default values.
         /// </summary>
-        public ArticleAssembleDto()
+        public ItemAssembleDto()
         {
             AdditionalData = new Dictionary<string, object>();
             EnforceMaxMass = false;
@@ -61,12 +51,12 @@ namespace Fargo.Client.Models
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.Models.ArticleAssembleDto"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.Models.ItemAssembleDto"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Fargo.Client.Models.ArticleAssembleDto CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Fargo.Client.Models.ItemAssembleDto CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Fargo.Client.Models.ArticleAssembleDto();
+            return new global::Fargo.Client.Models.ItemAssembleDto();
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -77,13 +67,11 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "componentItemGuids", n => { ComponentItemGuids = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
-                { "destinationContainerGuid", n => { DestinationContainerGuid = n.GetGuidValue(); } },
                 { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
                 { "enforceMaxVolume", n => { EnforceMaxVolume = n.GetBoolValue(); } },
+                { "kitArticleGuid", n => { KitArticleGuid = n.GetGuidValue(); } },
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "producedAt", n => { ProducedAt = n.GetDateTimeOffsetValue(); } },
-                { "quantity", n => { Quantity = n.GetObjectValue<global::Fargo.Client.Models.Scalar>(global::Fargo.Client.Models.Scalar.CreateFromDiscriminatorValue); } },
-                { "sourceContainerGuid", n => { SourceContainerGuid = n.GetGuidValue(); } },
             };
         }
         /// <summary>
@@ -94,13 +82,11 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfPrimitiveValues<Guid?>("componentItemGuids", ComponentItemGuids);
-            writer.WriteGuidValue("destinationContainerGuid", DestinationContainerGuid);
             writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
             writer.WriteBoolValue("enforceMaxVolume", EnforceMaxVolume);
+            writer.WriteGuidValue("kitArticleGuid", KitArticleGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);
             writer.WriteDateTimeOffsetValue("producedAt", ProducedAt);
-            writer.WriteObjectValue<global::Fargo.Client.Models.Scalar>("quantity", Quantity);
-            writer.WriteGuidValue("sourceContainerGuid", SourceContainerGuid);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -33,9 +33,8 @@ The API is organized around these resource groups (shown at the current `v1`):
 | --- | --- | --- |
 | Identity | `/v1/identity` | Authentication: login, logout, token refresh, password change. |
 | Articles | `/v1/articles` | Product catalog definitions. |
-| Items | `/v1/items` | Physical instances of articles and their locations. |
-| Article item events | `/v1/article-item-events` | Stock changes of articles: moved, added, removed, lost and found. Entity-tracked items get them too. |
-| Assemblies | `/v1/assemblies`, `/v1/articles/{guid}/assemble`, `/v1/articles/{guid}/disassemble` | Building kits and packs from their components and taking them apart. The two article endpoints do the work and return the assembly's identifier; `/v1/assemblies` lists and reads the record of each operation. See [Assembling kits and packs](../concepts/articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
+| Items | `/v1/items` | Physical instances of articles and their locations. `POST /v1/items/assemble` and `POST /v1/items/disassemble` build an entity-tracked kit or pack from its component items and take it apart. See [Assembling kits and packs](../concepts/articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
+| Article item events | `/v1/article-item-events` | Stock changes of articles: moved, added, removed, lost and found. Entity-tracked items get them too. The `Assembled` and `Disassembled` event types build an event-tracked kit or pack and take it apart, writing `Consumed` and `Produced` events. See [Assembling kits and packs](../concepts/articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
 | Article events | `/v1/article-events` | History of what happened to articles: created, edited, activated, deactivated, partitions changed. |
 | User, user group, service account and partition events | `/v1/user-events`, `/v1/user-group-events`, `/v1/service-account-events`, `/v1/partition-events` | History of what happened to each of these entities. See [Events](../concepts/events.md). |
 | Item events | `/v1/item-events` | History of an entity-tracked item: created, moved, lost, found, expired, partitions changed, and the capacity bands of a container. See [Events](../concepts/events.md#item-events). |

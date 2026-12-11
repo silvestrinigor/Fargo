@@ -87,7 +87,7 @@ article, and is how the stock of an event-tracked article is counted.
 | Removed | A quantity leaves stock from a container, or an entity-tracked item is deleted. |
 | Lost | Stock can't be found. Event-tracked stock leaves its container like a removal; an entity-tracked item keeps its container. Either can come back. |
 | Found | Lost stock is found and enters a container, or a lost entity-tracked item is found where it is. |
-| Consumed | A quantity leaves a container as a component of a kit being assembled, or the kit leaves it when disassembled. Its `operationGuid` is the [assembly](articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
+| Consumed | A quantity leaves a container as a component of a kit being assembled, or the kit leaves it when disassembled. See [assembling kits and packs](articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
 | Produced | A quantity enters a container as a kit that was assembled, or as the components of a kit that was disassembled. |
 | OpeningBalance | [Retention](#retention) replaced older events with their net stock. |
 

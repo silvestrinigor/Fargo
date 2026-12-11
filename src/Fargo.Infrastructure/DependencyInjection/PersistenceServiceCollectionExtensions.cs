@@ -5,7 +5,6 @@ using Fargo.Core.Audits;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
-using Fargo.Core.Entities.Assemblies;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.SupplyOrders;
@@ -83,8 +82,6 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IItemRepository, ItemRepository>()
         .AddScoped<IItemQueryRepository, ItemRepository>()
         .AddScoped<IArticleItemEventRepository, ArticleItemEventRepository>()
-        .AddScoped<IAssemblyRepository, AssemblyRepository>()
-        .AddScoped<IAssemblyQueryRepository, AssemblyRepository>()
         .AddScoped<IArticleEventRepository, ArticleEventRepository>()
         .AddScoped<IArticleEventQueryRepository, ArticleEventRepository>()
         .AddScoped<IUserEventRepository, UserEventRepository>()

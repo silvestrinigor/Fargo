@@ -52,6 +52,41 @@ Commands:
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-at 2026-03-01T00:00:00Z
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-now
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --idempotency-key 3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091
+  assemble                      Assemble one entity-tracked kit or pack item from its component items.
+  
+                                Pass --component-item once per item: exactly the set the kit definition
+                                requires, with, for each component article, as many items as the kit needs,
+                                no duplicates and nothing extra. Every component must be active and sit
+                                directly inside one and the same container; the new kit item is created in
+                                that container. Each component is consumed into the kit item, where it counts
+                                as no stock and cannot change until the kit is disassembled.
+  
+                                --produced-at and --partition apply to the new kit item. With
+                                --enforce-max-mass and --enforce-max-volume the request is refused when the
+                                container would exceed its maximum once the kit replaces its components. An
+                                event-tracked kit is assembled with "fargo item article-event assemble"
+                                instead. Requires the "assemble article" permission. Prints the new kit
+                                item's GUID.
+  
+                                Example:
+                                  fargo item assemble --kit 11111111-1111-1111-1111-111111111111 --component-item 22222222-2222-2222-2222-222222222222 --component-item 33333333-3333-3333-3333-333333333333
+  disassemble                   Take one entity-tracked kit or pack item apart into its components.
+  
+                                The kit item must be active and sit directly inside a container; its
+                                components, restored or new, are placed in that same container and the kit
+                                item is deleted. A kit item assembled in Fargo gets its consumed component
+                                items back, active again; any other kit item (one received as a finished
+                                kit, for example) gets new component items, so the component articles must be
+                                active.
+  
+                                With --enforce-max-mass and --enforce-max-volume the request is refused when
+                                the container would exceed its maximum once the components replace the kit. An
+                                event-tracked kit is disassembled with "fargo item article-event disassemble"
+                                instead. Requires the "assemble article" permission. Prints the component
+                                item GUIDs.
+  
+                                Example:
+                                  fargo item disassemble --kit-item 11111111-1111-1111-1111-111111111111
   set-partitions <guid>         Change the partitions of an item.
   
                                 This is a separate operation from update and requires the ChangeItemPartitions
@@ -259,6 +294,86 @@ Options:
   --produced-now                       The unit was produced when the item is created: its production date is the instant of the creation. Off by default. Cannot be combined with --produced-at.
   --container <container>              GUID of the parent container item.
   --partitions <partitions>            Partition GUIDs to associate (space-separated).
+  --enforce-max-mass                   Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-volume                 Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
+  --idempotency-key <idempotency-key>  A GUID that makes the request safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.
+  --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help                       Show help and usage information
+  --api-server <api-server>            The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose                        Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo item assemble`
+
+```text
+Description:
+  Assemble one entity-tracked kit or pack item from its component items.
+  
+  Pass --component-item once per item: exactly the set the kit definition
+  requires, with, for each component article, as many items as the kit needs,
+  no duplicates and nothing extra. Every component must be active and sit
+  directly inside one and the same container; the new kit item is created in
+  that container. Each component is consumed into the kit item, where it counts
+  as no stock and cannot change until the kit is disassembled.
+  
+  --produced-at and --partition apply to the new kit item. With
+  --enforce-max-mass and --enforce-max-volume the request is refused when the
+  container would exceed its maximum once the kit replaces its components. An
+  event-tracked kit is assembled with "fargo item article-event assemble"
+  instead. Requires the "assemble article" permission. Prints the new kit
+  item's GUID.
+  
+  Example:
+    fargo item assemble --kit 11111111-1111-1111-1111-111111111111 --component-item 22222222-2222-2222-2222-222222222222 --component-item 33333333-3333-3333-3333-333333333333
+
+Usage:
+  fargo item assemble [options]
+
+Options:
+  --kit <kit> (REQUIRED)                        GUID of the entity-tracked kit or pack article to build.
+  --component-item <component-item> (REQUIRED)  A component item to consume. Repeat the option for each item the kit needs.
+  --produced-at <produced-at>                   When the kit item was produced (ISO 8601 UTC). Its expiry is this instant plus the shelf life of the kit article.
+  --partition <partition>                       A partition GUID for the new kit item. Repeat the option for each partition.
+  --enforce-max-mass                            Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-volume                          Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
+  --idempotency-key <idempotency-key>           A GUID that makes the request safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.
+  --username <username>                         Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>                         Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help                                Show help and usage information
+  --api-server <api-server>                     The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose                                 Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo item disassemble`
+
+```text
+Description:
+  Take one entity-tracked kit or pack item apart into its components.
+  
+  The kit item must be active and sit directly inside a container; its
+  components, restored or new, are placed in that same container and the kit
+  item is deleted. A kit item assembled in Fargo gets its consumed component
+  items back, active again; any other kit item (one received as a finished
+  kit, for example) gets new component items, so the component articles must be
+  active.
+  
+  With --enforce-max-mass and --enforce-max-volume the request is refused when
+  the container would exceed its maximum once the components replace the kit. An
+  event-tracked kit is disassembled with "fargo item article-event disassemble"
+  instead. Requires the "assemble article" permission. Prints the component
+  item GUIDs.
+  
+  Example:
+    fargo item disassemble --kit-item 11111111-1111-1111-1111-111111111111
+
+Usage:
+  fargo item disassemble [options]
+
+Options:
+  --kit-item <kit-item> (REQUIRED)     GUID of the active, entity-tracked kit or pack item to take apart.
   --enforce-max-mass                   Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
   --enforce-max-volume                 Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
   --idempotency-key <idempotency-key>  A GUID that makes the request safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.

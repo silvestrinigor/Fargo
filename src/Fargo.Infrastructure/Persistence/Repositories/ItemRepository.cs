@@ -363,28 +363,6 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         await context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Item>> GetAssemblableItemsAsync(
-        Guid articleGuid,
-        Guid itemContainerGuid,
-        int count,
-        CancellationToken cancellationToken = default)
-    {
-        return await context.Items
-            .Include(item => item.Article)
-            .Where(item =>
-                item.ArticleGuid == articleGuid &&
-                item.ParentItemContainerGuid == itemContainerGuid &&
-                item.Status == ItemStatus.Active &&
-                !item.IsFixed &&
-                (item.Article.ArticleType != ArticleType.Container ||
-                    !context.Items.Any(child => child.ParentItemContainerGuid == item.Guid)))
-            .OrderBy(item => item.ExpiresAt == null)
-            .ThenBy(item => item.ExpiresAt)
-            .ThenBy(item => item.Guid)
-            .Take(count)
-            .ToListAsync(cancellationToken);
-    }
-
     public async Task<IReadOnlyList<Item>> GetConsumedComponentsAsync(
         Guid kitItemGuid,
         CancellationToken cancellationToken = default)

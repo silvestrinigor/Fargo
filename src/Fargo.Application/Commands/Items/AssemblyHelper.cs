@@ -6,7 +6,7 @@ using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using UnitsNet;
 
-namespace Fargo.Application.Commands.Articles;
+namespace Fargo.Application.Commands.Items;
 
 /// <summary>
 /// One component a kit or pack needs per unit.
@@ -14,7 +14,8 @@ namespace Fargo.Application.Commands.Articles;
 internal sealed record AssemblyComponent(Article Article, double Quantity);
 
 /// <summary>
-/// What assembling and disassembling share: the components of a kit or pack, the container checks and the capacity checks.
+/// What assembling and disassembling share across the item and the event endpoints: the components of a kit or pack,
+/// the container checks and the capacity checks.
 /// </summary>
 internal static class AssemblyHelper
 {
@@ -101,10 +102,14 @@ internal static class AssemblyHelper
         return container;
     }
 
+    /// <summary>
+    /// Checks the net mass and volume an assembly or disassembly adds to its container against the container's maximum,
+    /// when the matching flag is set. The net is the produced stock minus the consumed stock, so it can be negative.
+    /// </summary>
     public static async Task ValidateCapacityAsync(
         ItemService itemService,
         IItemRepository itemRepository,
-        Item destination,
+        Item container,
         ContentsMass addedMass,
         ContentsVolume addedVolume,
         bool enforceMaxMass,
@@ -116,18 +121,30 @@ internal static class AssemblyHelper
             return;
         }
 
-        await itemRepository.AcquireContainerCapacityLockAsync(destination.Guid, cancellationToken);
+        await itemRepository.AcquireContainerCapacityLockAsync(container.Guid, cancellationToken);
 
         if (enforceMaxMass)
         {
-            await itemService.ValidateMassCapacityAsync(destination, addedMass, cancellationToken);
+            await itemService.ValidateMassCapacityAsync(container, addedMass, cancellationToken);
         }
 
         if (enforceMaxVolume)
         {
-            await itemService.ValidateVolumeCapacityAsync(destination, addedVolume, cancellationToken);
+            await itemService.ValidateVolumeCapacityAsync(container, addedVolume, cancellationToken);
         }
     }
+
+    /// <summary>
+    /// The net mass placing <paramref name="produced"/> and removing <paramref name="consumed"/> adds to a container.
+    /// </summary>
+    public static ContentsMass NetMass(ContentsMass produced, ContentsMass consumed)
+        => new(produced.Total - consumed.Total, produced.UnknownMassCount);
+
+    /// <summary>
+    /// The net volume placing <paramref name="produced"/> and removing <paramref name="consumed"/> adds to a container.
+    /// </summary>
+    public static ContentsVolume NetVolume(ContentsVolume produced, ContentsVolume consumed)
+        => new(produced.Total - consumed.Total, produced.UnknownVolumeCount);
 
     public static double RequireQuantity(Article article, Scalar quantity)
     {

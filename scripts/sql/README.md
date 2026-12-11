@@ -84,7 +84,6 @@ table per kind holds the rest.
 | `item-events.sql` | Item events: created, moved, lost, found, expired, capacity. |
 | `article-events.sql` | Article events and the fields they changed. |
 | `article-item-events.sql` | Stock movements with quantities. |
-| `assemblies.sql` | Assemblies and disassemblies of kits and packs, with the number of stock events each wrote. |
 | `user-events.sql` | User events. |
 | `user-group-events.sql` | User group events. |
 | `service-account-events.sql` | Service account events. |

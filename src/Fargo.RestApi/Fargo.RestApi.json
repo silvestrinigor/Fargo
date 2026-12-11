@@ -862,270 +862,6 @@
         }
       }
     },
-    "/v1/articles/{articleGuid}/assemble": {
-      "post": {
-        "tags": [
-          "Articles"
-        ],
-        "summary": "Assembles a kit or pack",
-        "description": "Builds quantity units of the kit or pack from its components, taken from the source container, and places the kit in the destination container. The components, the kit and both containers must be accessible to the caller. An event-tracked kit records a Consumed stock event for each component and a Produced event for the kit, and is rejected when the source container holds too little of a component. An entity-tracked kit creates one kit item per unit and consumes the component items into it: give componentItemGuids (exactly the number each component needs, all directly inside the source container) or leave it out to take the active items that expire soonest. A consumed item lives inside its kit item, counts as no stock and cannot change until the kit is disassembled. producedAt and partitionsToAdd apply to the new kit items. Returns the identifier of the assembly, which groups the stock events of the operation. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the destination container would exceed its maximum mass or volume, off by default.",
-        "operationId": "AssembleArticle",
-        "parameters": [
-          {
-            "name": "articleGuid",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ArticleAssembleDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/articles/{articleGuid}/disassemble": {
-      "post": {
-        "tags": [
-          "Articles"
-        ],
-        "summary": "Disassembles a kit or pack",
-        "description": "Takes quantity whole units of the kit or pack apart: the kit leaves the source container and its components enter the destination container. An event-tracked kit records a Consumed event for the kit and a Produced event for each component, and is rejected when the source container holds too few kits. For an entity-tracked kit, give kitItemGuids (exactly quantity active kit items directly inside the source container) or leave it out to take the active kit items that expire soonest. A kit item that was assembled here gets its consumed component items back, active again in the destination; any other kit item (for example one received as a finished kit) gets new component items. The kit item is then deleted. Rejected when a component article is inactive. Returns the identifier of the disassembly. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the destination container would exceed its maximum mass or volume, off by default.",
-        "operationId": "DisassembleArticle",
-        "parameters": [
-          {
-            "name": "articleGuid",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ArticleDisassembleDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/items/{itemGuid}": {
       "get": {
         "tags": [
@@ -2117,6 +1853,255 @@
         }
       }
     },
+    "/v1/items/assemble": {
+      "post": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Assembles a kit or pack item",
+        "description": "Builds one entity-tracked kit or pack item from its component items. Give componentItemGuids: exactly the set the kit definition requires, with, for each component article, as many items as the kit needs, no duplicates and nothing extra. Every component must be active and sit directly inside one and the same container; the new kit item is created in that container. Each component is consumed into the kit item, where it counts as no stock and cannot change until the kit is disassembled. A component that is itself a container must be empty. producedAt (never in the future) and partitionsToAdd apply to the new kit item. Returns the identifier of the new kit item. An event-tracked kit is assembled through POST /article-item-events with eventType Assembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the kit replaces its components, off by default.",
+        "operationId": "AssembleItem",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemAssembleDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/items/disassemble": {
+      "post": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Disassembles a kit or pack item",
+        "description": "Takes one active entity-tracked kit or pack item apart, in the container it sits in. A kit item that Fargo assembled gets its consumed component items back, active again in that container; any other kit item (for example one received as a finished kit) gets new component items, so the component articles must be active. The kit item is then deleted. Returns the identifiers of the restored or created component items. An event-tracked kit is disassembled through POST /article-item-events with eventType Disassembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the components replace the kit, off by default.",
+        "operationId": "DisassembleItem",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemDisassembleDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/items/{itemGuid}/partitions": {
       "put": {
         "tags": [
@@ -2452,7 +2437,7 @@
           "ArticleItemEvents"
         ],
         "summary": "Records an item event of an article",
-        "description": "Records a new item event for the event-tracked article given by articleGuid in the body. The eventType selects the kind: Moved, a quantity moving between containers; Added or Removed, a quantity of stock entering or leaving a container; or stock that was Lost (it leaves the container, like a removal) or Found (it enters one, like an addition). The lost and found types need the MarkItemLost permission instead of CreateItem. Event-based stock is not unit-tracked, so a single addition or removal can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
+        "description": "Records a new item event for the event-tracked article given by articleGuid in the body. The eventType selects the kind: Moved, a quantity moving between containers; Added or Removed, a quantity of stock entering or leaving a container; or stock that was Lost (it leaves the container, like a removal) or Found (it enters one, like an addition). The lost and found types need the MarkItemLost permission instead of CreateItem. Assembled and Disassembled assemble or disassemble whole kits of an event-tracked kit or pack in one container (articleGuid is the kit, quantity the number of kits, itemContainerGuid the container, and fromItemContainerGuid/toItemContainerGuid are not used): Assembled records a consumed event for each component and a produced event for the kit, Disassembled the reverse; both need the AssembleArticle permission and are rejected when the container holds too little of a component (or, for Disassembled, a component article is inactive). The endpoint returns the kit's produced event for an assemble and its consumed event for a disassemble. Event-based stock is not unit-tracked, so a single addition or removal can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
         "operationId": "CreateArticleItemEvent",
         "parameters": [
           {
@@ -2552,230 +2537,6 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/assemblies/{assemblyGuid}": {
-      "get": {
-        "tags": [
-          "Assemblies"
-        ],
-        "summary": "Gets a single assembly",
-        "description": "Retrieves one assembly or disassembly operation by its identifier. Its stock events carry the same identifier as their operation. Requires the ReadArticleItemEvents permission, and the assembly's article must be accessible to the caller.",
-        "operationId": "GetAssembly",
-        "parameters": [
-          {
-            "name": "assemblyGuid",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssemblyDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/assemblies": {
-      "get": {
-        "tags": [
-          "Assemblies"
-        ],
-        "summary": "Gets assemblies",
-        "description": "Retrieves a paginated list of the assemblies and disassemblies of the articles the caller can access, optionally filtered by article, direction (Assemble or Disassemble) and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleguid or direction, prefixed with - for descending. Requires the ReadArticleItemEvents permission.",
-        "operationId": "GetAssemblies",
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "type": "integer",
-              "default": 1
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "maximum": 1000,
-              "minimum": 1,
-              "type": "integer",
-              "default": 1000
-            }
-          },
-          {
-            "name": "articleGuid",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "direction",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/AssemblyDirection"
-            }
-          },
-          {
-            "name": "periodStart",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "periodEnd",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfAssemblyDto"
                 }
               }
             }
@@ -10465,71 +10226,6 @@
       "ActorType": {
         "type": "integer"
       },
-      "ArticleAssembleDto": {
-        "required": [
-          "quantity",
-          "sourceContainerGuid",
-          "destinationContainerGuid"
-        ],
-        "type": "object",
-        "properties": {
-          "quantity": {
-            "description": "Units to build. A whole number for an entity-tracked kit.",
-            "$ref": "#/components/schemas/Scalar"
-          },
-          "sourceContainerGuid": {
-            "type": "string",
-            "description": "The container the components are taken from, directly inside it.",
-            "format": "uuid"
-          },
-          "destinationContainerGuid": {
-            "type": "string",
-            "description": "The container the kit is placed in.",
-            "format": "uuid"
-          },
-          "componentItemGuids": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "Entity-tracked kits only: the component items to consume, exactly the number each component needs for the\r\nquantity, all directly inside the source container. When omitted, the active items that\r\nexpire soonest are taken from the source container."
-          },
-          "producedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Entity-tracked kits only: when the kit items were produced. Their expiry is this instant plus the shelf life of the\r\nkit article. Without it the kit items do not expire.",
-            "format": "date-time"
-          },
-          "partitionsToAdd": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "Entity-tracked kits only: the partitions of the kit items."
-          },
-          "enforceMaxMass": {
-            "type": "boolean",
-            "description": "Reject the assembly when the destination would exceed its maximum mass. Off by default.",
-            "default": false
-          },
-          "enforceMaxVolume": {
-            "type": "boolean",
-            "description": "Reject the assembly when the destination would exceed its maximum volume. Off by default.",
-            "default": false
-          }
-        },
-        "description": "Builds units of the kit or pack from its components, taken from the source container; the kit is placed in the\r\ndestination container."
-      },
       "ArticleContainerAllowedArticleDto": {
         "required": [
           "articleGuid"
@@ -10854,52 +10550,6 @@
           }
         },
         "description": "For each axis, `null` leaves the length unchanged and the matching\r\n`Remove*` flag clears it. The flag takes precedence over the new length."
-      },
-      "ArticleDisassembleDto": {
-        "required": [
-          "quantity",
-          "sourceContainerGuid",
-          "destinationContainerGuid"
-        ],
-        "type": "object",
-        "properties": {
-          "quantity": {
-            "description": "Units to take apart. A whole number for an entity-tracked kit.",
-            "$ref": "#/components/schemas/Scalar"
-          },
-          "sourceContainerGuid": {
-            "type": "string",
-            "description": "The container the kit is taken from, directly inside it.",
-            "format": "uuid"
-          },
-          "destinationContainerGuid": {
-            "type": "string",
-            "description": "The container the components are restored in.",
-            "format": "uuid"
-          },
-          "kitItemGuids": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "Entity-tracked kits only: the kit items to take apart, exactly the quantity of them, all directly\r\ninside the source container. When omitted, the active kit items that expire soonest are taken."
-          },
-          "enforceMaxMass": {
-            "type": "boolean",
-            "description": "Reject the disassembly when the destination would exceed its maximum mass. Off by default.",
-            "default": false
-          },
-          "enforceMaxVolume": {
-            "type": "boolean",
-            "description": "Reject the disassembly when the destination would exceed its maximum volume. Off by default.",
-            "default": false
-          }
-        },
-        "description": "Takes units of the kit or pack apart, from the source container; the components are restored in the destination\r\ncontainer."
       },
       "ArticleDto": {
         "required": [
@@ -11355,14 +11005,6 @@
             ],
             "description": "For the creation of an item, the production date given with it, if any.",
             "format": "date-time"
-          },
-          "operationGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "For a Consumed or Produced event, the assembly that recorded it (see /v1/assemblies). `null` for every other event.",
-            "format": "uuid"
           }
         }
       },
@@ -11490,63 +11132,6 @@
         "type": "object",
         "properties": {
           "fromArticleGuid": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "AssemblyDirection": {
-        "type": "integer"
-      },
-      "AssemblyDto": {
-        "required": [
-          "guid",
-          "direction",
-          "articleGuid",
-          "quantity",
-          "sourceContainerGuid",
-          "destinationContainerGuid",
-          "occurredAt",
-          "actorGuid"
-        ],
-        "type": "object",
-        "properties": {
-          "guid": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "direction": {
-            "$ref": "#/components/schemas/AssemblyDirection"
-          },
-          "articleGuid": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "quantity": {
-            "description": "Units of the kit or pack assembled or disassembled.",
-            "$ref": "#/components/schemas/Scalar"
-          },
-          "sourceContainerGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Where the components were taken from when assembling, or the kit was taken from when disassembling. The container\r\nmay have been deleted since.",
-            "format": "uuid"
-          },
-          "destinationContainerGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Where the kit was placed when assembling, or the components were restored when disassembling. The container may have\r\nbeen deleted since.",
-            "format": "uuid"
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "actorGuid": {
             "type": "string",
             "format": "uuid"
           }
@@ -11727,6 +11312,58 @@
             "$ref": "#/components/schemas/Token"
           }
         }
+      },
+      "ItemAssembleDto": {
+        "required": [
+          "kitArticleGuid",
+          "componentItemGuids"
+        ],
+        "type": "object",
+        "properties": {
+          "kitArticleGuid": {
+            "type": "string",
+            "description": "The entity-tracked kit or pack article to build.",
+            "format": "uuid"
+          },
+          "componentItemGuids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The component items to consume, exactly the set the kit definition requires: for each component article, as many\r\nitems as the kit needs, with no duplicates and nothing extra. All must be active and directly inside one container."
+          },
+          "producedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the kit item was produced. Its expiry is this instant plus the shelf life of the kit article. Without it the\r\nkit item does not expire.",
+            "format": "date-time"
+          },
+          "partitionsToAdd": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The partitions of the new kit item."
+          },
+          "enforceMaxMass": {
+            "type": "boolean",
+            "description": "Reject the assembly when the container would exceed its maximum mass. Off by default.",
+            "default": false
+          },
+          "enforceMaxVolume": {
+            "type": "boolean",
+            "description": "Reject the assembly when the container would exceed its maximum volume. Off by default.",
+            "default": false
+          }
+        },
+        "description": "Builds one kit or pack item from its component items. The components must all sit directly inside one container, and\r\nthe kit item is created in that same container."
       },
       "ItemContainerInventoryDto": {
         "required": [
@@ -11911,6 +11548,30 @@
             "default": false
           }
         }
+      },
+      "ItemDisassembleDto": {
+        "required": [
+          "kitItemGuid"
+        ],
+        "type": "object",
+        "properties": {
+          "kitItemGuid": {
+            "type": "string",
+            "description": "The active, entity-tracked kit or pack item to take apart. It must be directly inside a container.",
+            "format": "uuid"
+          },
+          "enforceMaxMass": {
+            "type": "boolean",
+            "description": "Reject the disassembly when the container would exceed its maximum mass. Off by default.",
+            "default": false
+          },
+          "enforceMaxVolume": {
+            "type": "boolean",
+            "description": "Reject the disassembly when the container would exceed its maximum volume. Off by default.",
+            "default": false
+          }
+        },
+        "description": "Takes one kit or pack item apart. Its components, restored or new, are placed in the container the kit item was in,\r\nand the kit item is deleted."
       },
       "ItemDto": {
         "required": [
@@ -12326,74 +11987,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ArticleItemEventDto"
-            }
-          },
-          "totalCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Matches across all pages, ignoring pagination.",
-            "format": "int32"
-          },
-          "page": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "1-based.",
-            "format": "int32"
-          },
-          "limit": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "sort": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The order applied to the items, which is the default order when the request sent none.",
-                "$ref": "#/components/schemas/Sort"
-              }
-            ]
-          },
-          "totalPages": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          }
-        }
-      },
-      "PagedResultOfAssemblyDto": {
-        "required": [
-          "items",
-          "totalCount",
-          "page",
-          "limit"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AssemblyDto"
             }
           },
           "totalCount": {
@@ -14599,9 +14192,6 @@
     },
     {
       "name": "ArticleItemEvents"
-    },
-    {
-      "name": "Assemblies"
     },
     {
       "name": "ArticleEvents"

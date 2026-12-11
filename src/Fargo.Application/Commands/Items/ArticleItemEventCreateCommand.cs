@@ -8,6 +8,7 @@ using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Events;
+using UnitsNet;
 
 namespace Fargo.Application.Commands.Items;
 
@@ -40,10 +41,13 @@ public sealed class ArticleItemEventCreateCommandHandler(
 
         var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
-        // Losing and finding stock is an inventory adjustment, with its own permission.
-        actor.ThrowIfPermissionDenied(create.EventType is ArticleItemEventType.Lost or ArticleItemEventType.Found
-            ? ActionType.MarkItemLost
-            : ActionType.CreateItem);
+        // Losing and finding stock is an inventory adjustment, and assembling a kit its own operation, each with its own permission.
+        actor.ThrowIfPermissionDenied(create.EventType switch
+        {
+            ArticleItemEventType.Lost or ArticleItemEventType.Found => ActionType.MarkItemLost,
+            ArticleItemEventType.Assembled or ArticleItemEventType.Disassembled => ActionType.AssembleArticle,
+            _ => ActionType.CreateItem,
+        });
 
         var article = await articleRepository.GetByGuidAsync(create.ArticleGuid, cancellationToken);
 
@@ -63,6 +67,12 @@ public sealed class ArticleItemEventCreateCommandHandler(
                 $"The event cannot be dated before {horizon:O}, the stock history horizon of article '{article.Guid}': "
                 + "older stock events were compacted into opening balances by event retention.",
                 FargoErrorType.InvalidOperation);
+        }
+
+        // Assembling and disassembling a kit expand into several consumed and produced events in one container.
+        if (create.EventType is ArticleItemEventType.Assembled or ArticleItemEventType.Disassembled)
+        {
+            return await ExpandAssemblyAsync(create, article, actor, occurredAt, cancellationToken);
         }
 
         // Event-tracked stock always lives in a container: a creation or a found event needs a destination, a deletion or a
@@ -131,6 +141,141 @@ public sealed class ArticleItemEventCreateCommandHandler(
         itemEventRepository.Add(itemEvent);
 
         return itemEvent.Guid;
+    }
+
+    private async Task<Guid> ExpandAssemblyAsync(
+        ArticleItemEventCreateDto create,
+        Article article,
+        ResolvedActor actor,
+        DateTimeOffset occurredAt,
+        CancellationToken cancellationToken)
+    {
+        if (create.FromItemContainerGuid is not null || create.ToItemContainerGuid is not null)
+        {
+            throw new FargoApplicationException(
+                $"A {create.EventType} event uses only 'itemContainerGuid'; it has no origin or destination.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        if (article.TrackingMode != ArticleTrackingMode.Event)
+        {
+            throw new FargoApplicationException(
+                $"Kit '{article.Guid}' is entity-tracked: {(create.EventType == ArticleItemEventType.Assembled ? "assemble" : "disassemble")} it through "
+                + $"POST /items/{(create.EventType == ArticleItemEventType.Assembled ? "assemble" : "disassemble")}.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        var container = await ResolveRequiredContainerAsync(create.ItemContainerGuid, "itemContainerGuid", create.EventType, actor, cancellationToken);
+
+        var units = AssemblyHelper.RequireQuantity(article, create.Quantity);
+
+        var components = await AssemblyHelper.ResolveComponentsAsync(article, articleRepository, actor, cancellationToken);
+
+        return create.EventType == ArticleItemEventType.Assembled
+            ? await AssembleEventStockAsync(create, article, components, units, container, occurredAt, actor, cancellationToken)
+            : await DisassembleEventStockAsync(create, article, components, units, container, occurredAt, actor, cancellationToken);
+    }
+
+    private async Task<Guid> AssembleEventStockAsync(
+        ArticleItemEventCreateDto create,
+        Article article,
+        IReadOnlyList<AssemblyComponent> components,
+        double units,
+        Item container,
+        DateTimeOffset occurredAt,
+        ResolvedActor actor,
+        CancellationToken cancellationToken)
+    {
+        foreach (var component in components)
+        {
+            await itemRepository.AcquireArticleStockInContainerLockAsync(component.Article.Guid, container.Guid, cancellationToken);
+
+            var needed = component.Quantity * units;
+            var available = await itemRepository.GetEventNetQuantityAsync(component.Article.Guid, container.Guid, cancellationToken);
+
+            if (available + 1e-9 < needed)
+            {
+                throw new FargoApplicationException(
+                    $"Container '{container.Guid}' holds {available} of component '{component.Article.Guid}', but {needed} are needed.",
+                    FargoErrorType.InvalidOperation);
+            }
+        }
+
+        foreach (var component in components)
+        {
+            itemEventRepository.Add(ArticleItemEvent.NewConsumedEvent(
+                component.Article, container, Scalar.FromAmount(component.Quantity * units), occurredAt, actor.Guid));
+        }
+
+        var produced = ArticleItemEvent.NewProducedEvent(article, container, Scalar.FromAmount(units), occurredAt, actor.Guid);
+
+        itemEventRepository.Add(produced);
+
+        await AssemblyHelper.ValidateCapacityAsync(
+            itemService,
+            itemRepository,
+            container,
+            AssemblyHelper.NetMass(
+                ItemService.MassOf(article, units),
+                components.Aggregate(ContentsMass.Zero, (sum, c) => sum + ItemService.MassOf(c.Article, c.Quantity * units))),
+            AssemblyHelper.NetVolume(
+                ItemService.VolumeOf(article, units),
+                components.Aggregate(ContentsVolume.Zero, (sum, c) => sum + ItemService.VolumeOf(c.Article, c.Quantity * units))),
+            create.EnforceMaxMass,
+            create.EnforceMaxVolume,
+            cancellationToken);
+
+        return produced.Guid;
+    }
+
+    private async Task<Guid> DisassembleEventStockAsync(
+        ArticleItemEventCreateDto create,
+        Article article,
+        IReadOnlyList<AssemblyComponent> components,
+        double units,
+        Item container,
+        DateTimeOffset occurredAt,
+        ResolvedActor actor,
+        CancellationToken cancellationToken)
+    {
+        AssemblyHelper.ThrowIfComponentInactive(components);
+
+        await itemRepository.AcquireArticleStockInContainerLockAsync(article.Guid, container.Guid, cancellationToken);
+
+        var available = await itemRepository.GetEventNetQuantityAsync(article.Guid, container.Guid, cancellationToken);
+
+        if (available + 1e-9 < units)
+        {
+            throw new FargoApplicationException(
+                $"Container '{container.Guid}' holds {available} of kit '{article.Guid}', but {units} are needed.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        var consumed = ArticleItemEvent.NewConsumedEvent(article, container, Scalar.FromAmount(units), occurredAt, actor.Guid);
+
+        itemEventRepository.Add(consumed);
+
+        foreach (var component in components)
+        {
+            itemEventRepository.Add(ArticleItemEvent.NewProducedEvent(
+                component.Article, container, Scalar.FromAmount(component.Quantity * units), occurredAt, actor.Guid));
+        }
+
+        await AssemblyHelper.ValidateCapacityAsync(
+            itemService,
+            itemRepository,
+            container,
+            AssemblyHelper.NetMass(
+                components.Aggregate(ContentsMass.Zero, (sum, c) => sum + ItemService.MassOf(c.Article, c.Quantity * units)),
+                ItemService.MassOf(article, units)),
+            AssemblyHelper.NetVolume(
+                components.Aggregate(ContentsVolume.Zero, (sum, c) => sum + ItemService.VolumeOf(c.Article, c.Quantity * units)),
+                ItemService.VolumeOf(article, units)),
+            create.EnforceMaxMass,
+            create.EnforceMaxVolume,
+            cancellationToken);
+
+        return consumed.Guid;
     }
 
     private async Task<Item> ResolveRequiredContainerAsync(

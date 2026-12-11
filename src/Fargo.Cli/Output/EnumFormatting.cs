@@ -261,6 +261,8 @@ public enum ArticleItemEventType
     Found = 6,
     Consumed = 8,
     Produced = 9,
+    Assembled = 10,
+    Disassembled = 11,
 }
 
 /// <summary>
@@ -300,15 +302,6 @@ public enum ItemEventType
     Expired = 7,
     Consumed = 8,
     Restored = 9,
-}
-
-/// <summary>
-/// Mirrors the server's AssemblyDirection enum.
-/// </summary>
-public enum AssemblyDirection
-{
-    Assemble = 1,
-    Disassemble = 2,
 }
 
 /// <summary>

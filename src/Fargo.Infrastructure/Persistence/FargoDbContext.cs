@@ -80,7 +80,6 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
     public DbSet<InboxMessage> InboxMessages { get; set; }
     public DbSet<ArticleItemEventCompaction> ArticleItemEventCompactions { get; set; }
     public DbSet<Setting> Settings { get; set; }
-    public DbSet<Fargo.Core.Entities.Assemblies.Assembly> Assemblies { get; set; }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -188,7 +187,6 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new ActorPermissionConfiguration())
         .ApplyConfiguration(new UserGroupPermissionConfiguration())
         .ApplyConfiguration(new ArticleItemEventCompactionConfiguration())
-        .ApplyConfiguration(new AssemblyConfiguration())
         .ApplyConfiguration(new SettingConfiguration())
         .ApplyConfiguration(new ItemContainerMetricsConfiguration())
         .ApplyConfiguration(new ItemContainerMetricsMarkConfiguration())

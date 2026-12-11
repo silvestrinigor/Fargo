@@ -49,4 +49,18 @@ public enum ArticleItemEventType : short
     /// addition it enters active stock.
     /// </summary>
     Produced = 9,
+
+    /// <summary>
+    /// A request-only type for <c>POST /article-item-events</c>: assemble whole kits in one container. It is never
+    /// stored; the server expands it into a <see cref="Consumed"/> event for each component and one <see cref="Produced"/>
+    /// event for the kit.
+    /// </summary>
+    Assembled = 10,
+
+    /// <summary>
+    /// A request-only type for <c>POST /article-item-events</c>: disassemble whole kits in one container. It is never
+    /// stored; the server expands it into a <see cref="Consumed"/> event for the kit and one <see cref="Produced"/>
+    /// event for each component.
+    /// </summary>
+    Disassembled = 11,
 }

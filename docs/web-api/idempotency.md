@@ -17,8 +17,8 @@ attempt.
 | `POST /v1/supply-orders/{guid}/receive` | Receive the goods again. Over-receipt is allowed, so the quantity is counted twice. |
 | `POST /v1/article-item-events` | Record the stock event again. |
 | `POST /v1/items` | Create a second item. |
-| `POST /v1/articles/{guid}/assemble` | Consume the components again and build a second kit. |
-| `POST /v1/articles/{guid}/disassemble` | Take a second kit apart. |
+| `POST /v1/items/assemble` | Consume the components again and build a second kit item. |
+| `POST /v1/items/disassemble` | Take a kit item apart a second time. |
 
 ## How it works
 

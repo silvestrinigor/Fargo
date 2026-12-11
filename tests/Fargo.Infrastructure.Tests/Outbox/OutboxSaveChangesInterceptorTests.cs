@@ -185,17 +185,16 @@ public class OutboxSaveChangesInterceptorTests
     }
 
     [Fact]
-    public async Task AnAssemblyStockEvent_ShouldQueueAnArticleItemMessageWithItsOperationGuid()
+    public async Task AnAssemblyStockEvent_ShouldQueueAnArticleItemMessage()
     {
         var article = Article.NewArticle(new Name("Screw"), ArticleTrackingMode.Event);
         var shelf = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf")));
-        var operation = Guid.NewGuid();
 
         await using (var context = CreateContext())
         {
             context.AddRange(article, shelf);
 
-            context.ArticleItemEvents.Add(ArticleItemEvent.NewConsumedEvent(article, shelf, Scalar.FromAmount(4), operation, Instant, Actor));
+            context.ArticleItemEvents.Add(ArticleItemEvent.NewConsumedEvent(article, shelf, Scalar.FromAmount(4), Instant, Actor));
 
             await context.SaveChangesAsync();
         }
@@ -203,8 +202,7 @@ public class OutboxSaveChangesInterceptorTests
         var message = Read(Assert.Single((await ReadOutboxAsync()), m => Read(m).EventType == "article-item.consumed"));
 
         Assert.Equal(article.Guid, message.EntityGuid);
-        Assert.Equal(operation, message.Data!["operationGuid"]!.GetValue<Guid>());
-        Assert.Equal(4d, message.Data["quantity"]!.GetValue<double>());
+        Assert.Equal(4d, message.Data!["quantity"]!.GetValue<double>());
     }
 
     [Fact]

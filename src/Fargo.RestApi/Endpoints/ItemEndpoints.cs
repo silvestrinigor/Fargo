@@ -66,6 +66,22 @@ public static class ItemEndpoints
             .Produces<Guid>(StatusCodes.Status201Created)
             .ProducesIdempotencyErrors();
 
+        group.MapPost("/assemble", AssembleItem)
+            .WithName("AssembleItem")
+            .WithSummary("Assembles a kit or pack item")
+            .WithDescription("Builds one entity-tracked kit or pack item from its component items. Give componentItemGuids: exactly the set the kit definition requires, with, for each component article, as many items as the kit needs, no duplicates and nothing extra. Every component must be active and sit directly inside one and the same container; the new kit item is created in that container. Each component is consumed into the kit item, where it counts as no stock and cannot change until the kit is disassembled. A component that is itself a container must be empty. producedAt (never in the future) and partitionsToAdd apply to the new kit item. Returns the identifier of the new kit item. An event-tracked kit is assembled through POST /article-item-events with eventType Assembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the kit replaces its components, off by default.")
+            .Produces<Guid>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesIdempotencyErrors();
+
+        group.MapPost("/disassemble", DisassembleItem)
+            .WithName("DisassembleItem")
+            .WithSummary("Disassembles a kit or pack item")
+            .WithDescription("Takes one active entity-tracked kit or pack item apart, in the container it sits in. A kit item that Fargo assembled gets its consumed component items back, active again in that container; any other kit item (for example one received as a finished kit) gets new component items, so the component articles must be active. The kit item is then deleted. Returns the identifiers of the restored or created component items. An event-tracked kit is disassembled through POST /article-item-events with eventType Disassembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the components replace the kit, off by default.")
+            .Produces<IReadOnlyList<Guid>>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesIdempotencyErrors();
+
         group.MapPut("/{itemGuid:guid}/partitions", SetPartitions)
             .WithName("SetItemPartitions")
             .WithSummary("Changes the partitions of an item")
@@ -206,6 +222,36 @@ public static class ItemEndpoints
         httpContext.Response.MarkIfReplayed(outcome);
 
         return httpContext.Request.CreatedChild(response, response);
+    }
+
+    private static async Task<Ok<Guid>> AssembleItem(
+        ItemAssembleDto request,
+        [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
+        IdempotencyOutcome outcome,
+        HttpContext httpContext,
+        ICommandHandler<ItemAssembleCommand, Guid> handler,
+        CancellationToken cancellationToken)
+    {
+        var response = await handler.HandleAsync(new ItemAssembleCommand(request, idempotencyKey), cancellationToken);
+
+        httpContext.Response.MarkIfReplayed(outcome);
+
+        return TypedResults.Ok(response);
+    }
+
+    private static async Task<Ok<IReadOnlyList<Guid>>> DisassembleItem(
+        ItemDisassembleDto request,
+        [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
+        IdempotencyOutcome outcome,
+        HttpContext httpContext,
+        ICommandHandler<ItemDisassembleCommand, IReadOnlyList<Guid>> handler,
+        CancellationToken cancellationToken)
+    {
+        var response = await handler.HandleAsync(new ItemDisassembleCommand(request, idempotencyKey), cancellationToken);
+
+        httpContext.Response.MarkIfReplayed(outcome);
+
+        return TypedResults.Ok(response);
     }
 
     private static async Task<NoContent> SetPartitions(

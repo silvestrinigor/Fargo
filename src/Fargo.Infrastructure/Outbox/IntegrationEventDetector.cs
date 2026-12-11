@@ -205,12 +205,6 @@ internal static class IntegrationEventDetector
             data["producedAt"] = producedAt;
         }
 
-        // An event written by an assembly or a disassembly names it, so a consumer can group the events of one operation.
-        if (e.OperationGuid is { } operationGuid)
-        {
-            data["operationGuid"] = operationGuid;
-        }
-
         return data;
     }
 

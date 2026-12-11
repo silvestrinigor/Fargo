@@ -9,35 +9,35 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
-namespace Fargo.Client.V1.Articles.Item.Disassemble
+namespace Fargo.Client.V1.Items.Assemble
 {
     /// <summary>
-    /// Builds and executes requests for operations under \v1\articles\{articleGuid}\disassemble
+    /// Builds and executes requests for operations under \v1\items\assemble
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class DisassembleRequestBuilder : BaseRequestBuilder
+    public partial class AssembleRequestBuilder : BaseRequestBuilder
     {
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.Articles.Item.Disassemble.DisassembleRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.Items.Assemble.AssembleRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public DisassembleRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleGuid}/disassemble", pathParameters)
+        public AssembleRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/items/assemble", pathParameters)
         {
         }
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.Articles.Item.Disassemble.DisassembleRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.Items.Assemble.AssembleRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public DisassembleRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/articles/{articleGuid}/disassemble", rawUrl)
+        public AssembleRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/items/assemble", rawUrl)
         {
         }
         /// <summary>
-        /// Takes quantity whole units of the kit or pack apart: the kit leaves the source container and its components enter the destination container. An event-tracked kit records a Consumed event for the kit and a Produced event for each component, and is rejected when the source container holds too few kits. For an entity-tracked kit, give kitItemGuids (exactly quantity active kit items directly inside the source container) or leave it out to take the active kit items that expire soonest. A kit item that was assembled here gets its consumed component items back, active again in the destination; any other kit item (for example one received as a finished kit) gets new component items. The kit item is then deleted. Rejected when a component article is inactive. Returns the identifier of the disassembly. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the destination container would exceed its maximum mass or volume, off by default.
+        /// Builds one entity-tracked kit or pack item from its component items. Give componentItemGuids: exactly the set the kit definition requires, with, for each component article, as many items as the kit needs, no duplicates and nothing extra. Every component must be active and sit directly inside one and the same container; the new kit item is created in that container. Each component is consumed into the kit item, where it counts as no stock and cannot change until the kit is disassembled. A component that is itself a container must be empty. producedAt (never in the future) and partitionsToAdd apply to the new kit item. Returns the identifier of the new kit item. An event-tracked kit is assembled through POST /article-item-events with eventType Assembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the kit replaces its components, off by default.
         /// </summary>
         /// <returns>A <see cref="Guid"/></returns>
-        /// <param name="body">Takes units of the kit or pack apart, from the source container; the components are restored in the destinationcontainer.</param>
+        /// <param name="body">Builds one kit or pack item from its component items. The components must all sit directly inside one container, andthe kit item is created in that same container.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
@@ -50,11 +50,11 @@ namespace Fargo.Client.V1.Articles.Item.Disassemble
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<Guid?> PostAsync(global::Fargo.Client.Models.ArticleDisassembleDto body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<Guid?> PostAsync(global::Fargo.Client.Models.ItemAssembleDto body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<Guid?> PostAsync(global::Fargo.Client.Models.ArticleDisassembleDto body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<Guid?> PostAsync(global::Fargo.Client.Models.ItemAssembleDto body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -73,18 +73,18 @@ namespace Fargo.Client.V1.Articles.Item.Disassemble
             return await RequestAdapter.SendPrimitiveAsync<Guid?>(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Takes quantity whole units of the kit or pack apart: the kit leaves the source container and its components enter the destination container. An event-tracked kit records a Consumed event for the kit and a Produced event for each component, and is rejected when the source container holds too few kits. For an entity-tracked kit, give kitItemGuids (exactly quantity active kit items directly inside the source container) or leave it out to take the active kit items that expire soonest. A kit item that was assembled here gets its consumed component items back, active again in the destination; any other kit item (for example one received as a finished kit) gets new component items. The kit item is then deleted. Rejected when a component article is inactive. Returns the identifier of the disassembly. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the destination container would exceed its maximum mass or volume, off by default.
+        /// Builds one entity-tracked kit or pack item from its component items. Give componentItemGuids: exactly the set the kit definition requires, with, for each component article, as many items as the kit needs, no duplicates and nothing extra. Every component must be active and sit directly inside one and the same container; the new kit item is created in that container. Each component is consumed into the kit item, where it counts as no stock and cannot change until the kit is disassembled. A component that is itself a container must be empty. producedAt (never in the future) and partitionsToAdd apply to the new kit item. Returns the identifier of the new kit item. An event-tracked kit is assembled through POST /article-item-events with eventType Assembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the kit replaces its components, off by default.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Takes units of the kit or pack apart, from the source container; the components are restored in the destinationcontainer.</param>
+        /// <param name="body">Builds one kit or pack item from its component items. The components must all sit directly inside one container, andthe kit item is created in that same container.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::Fargo.Client.Models.ArticleDisassembleDto body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Fargo.Client.Models.ItemAssembleDto body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::Fargo.Client.Models.ArticleDisassembleDto body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Fargo.Client.Models.ItemAssembleDto body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -97,18 +97,18 @@ namespace Fargo.Client.V1.Articles.Item.Disassemble
         /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.V1.Articles.Item.Disassemble.DisassembleRequestBuilder"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.V1.Items.Assemble.AssembleRequestBuilder"/></returns>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
-        public global::Fargo.Client.V1.Articles.Item.Disassemble.DisassembleRequestBuilder WithUrl(string rawUrl)
+        public global::Fargo.Client.V1.Items.Assemble.AssembleRequestBuilder WithUrl(string rawUrl)
         {
-            return new global::Fargo.Client.V1.Articles.Item.Disassemble.DisassembleRequestBuilder(rawUrl, RequestAdapter);
+            return new global::Fargo.Client.V1.Items.Assemble.AssembleRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class DisassembleRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class AssembleRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

@@ -3,8 +3,6 @@ using Fargo.Application.Commands.Articles;
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos;
 using Fargo.Application.Dtos.Articles;
-using Fargo.Application.Dtos.Assemblies;
-using Fargo.Application.Idempotency;
 using Fargo.Application.Queries.Articles;
 using Fargo.Core.Informations;
 using Fargo.RestApi.Versioning;
@@ -77,22 +75,6 @@ public static class ArticleEndpoints
             .WithSummary("Deletes an article")
             .WithDescription("Deletes the specified article from the system.")
             .Produces(StatusCodes.Status204NoContent);
-
-        group.MapPost("/{articleGuid:guid}/assemble", AssembleArticle)
-            .WithName("AssembleArticle")
-            .WithSummary("Assembles a kit or pack")
-            .WithDescription("Builds quantity units of the kit or pack from its components, taken from the source container, and places the kit in the destination container. The components, the kit and both containers must be accessible to the caller. An event-tracked kit records a Consumed stock event for each component and a Produced event for the kit, and is rejected when the source container holds too little of a component. An entity-tracked kit creates one kit item per unit and consumes the component items into it: give componentItemGuids (exactly the number each component needs, all directly inside the source container) or leave it out to take the active items that expire soonest. A consumed item lives inside its kit item, counts as no stock and cannot change until the kit is disassembled. producedAt and partitionsToAdd apply to the new kit items. Returns the identifier of the assembly, which groups the stock events of the operation. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the destination container would exceed its maximum mass or volume, off by default.")
-            .Produces<Guid>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesIdempotencyErrors();
-
-        group.MapPost("/{articleGuid:guid}/disassemble", DisassembleArticle)
-            .WithName("DisassembleArticle")
-            .WithSummary("Disassembles a kit or pack")
-            .WithDescription("Takes quantity whole units of the kit or pack apart: the kit leaves the source container and its components enter the destination container. An event-tracked kit records a Consumed event for the kit and a Produced event for each component, and is rejected when the source container holds too few kits. For an entity-tracked kit, give kitItemGuids (exactly quantity active kit items directly inside the source container) or leave it out to take the active kit items that expire soonest. A kit item that was assembled here gets its consumed component items back, active again in the destination; any other kit item (for example one received as a finished kit) gets new component items. The kit item is then deleted. Rejected when a component article is inactive. Returns the identifier of the disassembly. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the destination container would exceed its maximum mass or volume, off by default.")
-            .Produces<Guid>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesIdempotencyErrors();
     }
 
     private static async Task<Results<Ok<ArticleDto>, NotFound>> GetArticleByGuidAsync(
@@ -214,37 +196,5 @@ public static class ArticleEndpoints
         await handler.HandleAsync(command, cancellationToken);
 
         return TypedResults.NoContent();
-    }
-
-    private static async Task<Ok<Guid>> AssembleArticle(
-        Guid articleGuid,
-        ArticleAssembleDto request,
-        [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
-        IdempotencyOutcome outcome,
-        HttpContext httpContext,
-        ICommandHandler<ArticleAssembleCommand, Guid> handler,
-        CancellationToken cancellationToken)
-    {
-        var response = await handler.HandleAsync(new ArticleAssembleCommand(articleGuid, request, idempotencyKey), cancellationToken);
-
-        httpContext.Response.MarkIfReplayed(outcome);
-
-        return TypedResults.Ok(response);
-    }
-
-    private static async Task<Ok<Guid>> DisassembleArticle(
-        Guid articleGuid,
-        ArticleDisassembleDto request,
-        [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
-        IdempotencyOutcome outcome,
-        HttpContext httpContext,
-        ICommandHandler<ArticleDisassembleCommand, Guid> handler,
-        CancellationToken cancellationToken)
-    {
-        var response = await handler.HandleAsync(new ArticleDisassembleCommand(articleGuid, request, idempotencyKey), cancellationToken);
-
-        httpContext.Response.MarkIfReplayed(outcome);
-
-        return TypedResults.Ok(response);
     }
 }

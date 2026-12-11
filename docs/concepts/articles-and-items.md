@@ -361,31 +361,43 @@ so the inventory and the container figures follow. They need the same permission
 ### Assembling and disassembling kits and packs
 
 A kit or pack is defined by its components, but nothing turns stock of the
-components into stock of the kit until it is **assembled**:
-`POST /v1/articles/{guid}/assemble` (CLI: `fargo article assemble`, MCP:
-`fargo_articles_assemble`). It takes the components from a source container and
-places the kit in a destination container. A pack is a kit with one component, so
-the same two operations pack and unpack. Both need the **assemble article**
-permission and access to the article, its components and both containers.
-`POST /v1/articles/{guid}/disassemble` takes whole kits apart again.
+components into stock of the kit until it is **assembled**. A pack is a kit with
+one component, so the same operations pack and unpack. Assembly and disassembly
+always happen inside **one container**, and both need the **assemble article**
+permission and access to the article, its components and that container. The way
+you call them depends on the kit's tracking mode.
 
-- **Event-tracked kits** record a `Consumed` stock event for each component and a
-  `Produced` event for the kit; disassembly does the reverse. Assembly is rejected
-  when the source container holds too little of a component, counted under a lock
-  per article and container so two assemblies cannot use the same stock.
-- **Entity-tracked kits** create one kit item per unit and consume the component
-  items into it. Give the component items, or leave them out to take the active
-  items that expire soonest. A consumed item has the status `Consumed`: it lives
+- **Entity-tracked kits** are assembled with `POST /v1/items/assemble`
+  (CLI: `fargo item assemble`). The body gives the `kitArticleGuid` and the
+  `componentItemGuids` — exactly the items the kit definition requires, with as
+  many items of each component article as the kit needs, no duplicates and nothing
+  extra. All component items must be active and sit directly inside one and the
+  same container. One request builds one kit item (there is no quantity), created
+  in that same container, and the call returns its guid. The component items are
+  consumed into the kit item: a consumed item has the status `Consumed`, lives
   inside the kit item, counts as no stock and cannot be moved, edited or deleted.
-  Disassembly gives a kit item that was assembled in Fargo its component items
-  back, active again in the destination; for any other kit item (received as a
-  finished kit, for example) it creates new component items. The kit item is then
-  deleted. Deleting a kit item deletes its consumed components with it.
-- Each operation is recorded as an **assembly** (`GET /v1/assemblies`), and the
-  stock events it wrote carry its identifier as their operation.
-- `enforceMaxMass` and `enforceMaxVolume` check the destination container, and an
+  `POST /v1/items/disassemble` (CLI: `fargo item disassemble`) takes one active
+  kit item apart in the container it sits in, given its `kitItemGuid`. The
+  components — restored if Fargo assembled the kit, otherwise newly created — are
+  placed in that same container, the kit item is deleted, and the call returns the
+  list of component item guids. Deleting a kit item deletes its consumed
+  components with it.
+- **Event-tracked kits** are assembled and disassembled through
+  `POST /v1/article-item-events` with the event type `Assembled` or `Disassembled`
+  (CLI: `fargo item event assemble` / `fargo item event disassemble`). The request
+  gives the kit's `articleGuid`, a `quantity` of kits (which may be many) and the
+  one `itemContainerGuid` the operation happens in; `fromItemContainerGuid` and
+  `toItemContainerGuid` are not used. The server expands it, in that container,
+  into a `Consumed` event for each component and one `Produced` event for the kit
+  on assembly, and the reverse on disassembly. `Assembled` and `Disassembled` are
+  request-only types: they are never stored, only the `Consumed` and `Produced`
+  events are. Assembly is rejected when the container holds too little of a
+  component.
+- `enforceMaxMass` and `enforceMaxVolume` check the container, and an
   `Idempotency-Key` makes a retry safe. Disassembly is rejected when a component
-  article is inactive.
+  article is inactive. Assembly and disassembly leave no separate record: their
+  history is the ordinary `Consumed` and `Produced` events (and, for entity-tracked
+  kits, the `Consumed`/`Restored` item events) they write.
 ## Movement and history
 
 Whenever an item changes containers, the move is recorded. Fargo keeps a

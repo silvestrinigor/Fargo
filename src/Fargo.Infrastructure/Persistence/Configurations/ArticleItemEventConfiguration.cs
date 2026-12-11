@@ -29,9 +29,6 @@ public class ArticleItemEventConfiguration : IEntityTypeConfiguration<ArticleIte
 
         builder.HasIndex(x => x.ToItemContainerGuid);
 
-        // Groups the events of one assembly or disassembly; the GetAssembly/ListAssemblies queries filter by it.
-        builder.HasIndex(x => x.OperationGuid);
-
         builder.Property(x => x.ProducedAt);
     }
 }

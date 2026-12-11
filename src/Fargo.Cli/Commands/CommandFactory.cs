@@ -1,5 +1,4 @@
 using Fargo.Cli.Commands.Articles;
-using Fargo.Cli.Commands.Assemblies;
 using Fargo.Cli.Commands.Audits;
 using Fargo.Cli.Commands.Config;
 using Fargo.Cli.Commands.Identity;
@@ -68,7 +67,6 @@ public static class CommandFactory
             new ConfigCommand(configurationStore),
             new ArticlesCommand(client),
             new ItemsCommand(client),
-            new AssembliesCommand(client),
             new PartitionsCommand(client),
             new UserGroupsCommand(client),
             new UsersCommand(client),

@@ -64,8 +64,6 @@
           href: ../cli/reference/article.md
         - name: Item
           href: ../cli/reference/item.md
-        - name: Assembly
-          href: ../cli/reference/assembly.md
         - name: Partition
           href: ../cli/reference/partition.md
         - name: User Group

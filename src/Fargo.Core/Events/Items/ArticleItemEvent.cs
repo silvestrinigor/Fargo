@@ -66,12 +66,6 @@ public class ArticleItemEvent : Event
     /// </summary>
     public DateTimeOffset? ProducedAt { get; private init; }
 
-    /// <summary>
-    /// The <see cref="Entities.Assemblies.Assembly"/> this event belongs to, when it was recorded by an assembly or a
-    /// disassembly. <see langword="null"/> for every other event. It groups the events of one operation.
-    /// </summary>
-    public Guid? OperationGuid { get; private init; }
-
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     // Required by EF Core.
     private ArticleItemEvent() { }
@@ -480,16 +474,12 @@ public class ArticleItemEvent : Event
         Article article,
         Item container,
         Scalar quantity,
-        Guid operationGuid,
         DateTimeOffset occurredAt,
         Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(container);
 
-        return new ArticleItemEvent(article, ArticleItemEventType.Consumed, quantity, fromContainer: container, toContainer: null, occurredAt, actorGuid)
-        {
-            OperationGuid = operationGuid,
-        };
+        return new ArticleItemEvent(article, ArticleItemEventType.Consumed, quantity, fromContainer: container, toContainer: null, occurredAt, actorGuid);
     }
 
     /// <summary>
@@ -504,7 +494,6 @@ public class ArticleItemEvent : Event
         Article article,
         Item container,
         Scalar quantity,
-        Guid operationGuid,
         DateTimeOffset occurredAt,
         Guid actorGuid)
     {
@@ -514,10 +503,7 @@ public class ArticleItemEvent : Event
 
         article.ThrowIfInactive("to produce stock");
 
-        return new ArticleItemEvent(article, ArticleItemEventType.Produced, quantity, fromContainer: null, toContainer: container, occurredAt, actorGuid)
-        {
-            OperationGuid = operationGuid,
-        };
+        return new ArticleItemEvent(article, ArticleItemEventType.Produced, quantity, fromContainer: null, toContainer: container, occurredAt, actorGuid);
     }
 
     /// <summary>
@@ -527,7 +513,6 @@ public class ArticleItemEvent : Event
     public static ArticleItemEvent NewItemConsumedEvent(
         Item item,
         Guid? fromContainerGuid,
-        Guid operationGuid,
         DateTimeOffset occurredAt,
         Guid actorGuid)
     {
@@ -541,20 +526,17 @@ public class ArticleItemEvent : Event
             fromContainerGuid,
             toContainerGuid: null,
             occurredAt,
-            actorGuid)
-        {
-            OperationGuid = operationGuid,
-        };
+            actorGuid);
     }
 
     /// <summary>
-    /// Records that <paramref name="item"/> was produced by an assembly, or restored by a disassembly, entering its
-    /// current parent container.
+    /// Records that <paramref name="item"/> was produced by assembling a kit, or restored by disassembling one, entering
+    /// its current parent container.
     /// </summary>
     /// <remarks>
     /// Call it after the item is created and placed (a produced kit), or restored into its destination (a component).
     /// </remarks>
-    public static ArticleItemEvent NewItemProducedEvent(Item item, Guid operationGuid, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ArticleItemEvent NewItemProducedEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -566,10 +548,7 @@ public class ArticleItemEvent : Event
             fromContainerGuid: null,
             toContainerGuid: item.ParentItemContainerGuid,
             occurredAt,
-            actorGuid)
-        {
-            OperationGuid = operationGuid,
-        };
+            actorGuid);
     }
 
     private static void ThrowIfNotContainer(Item? container)

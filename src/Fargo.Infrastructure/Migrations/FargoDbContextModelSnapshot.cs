@@ -629,50 +629,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.ToTable("article_variations", (string)null);
                 });
 
-            modelBuilder.Entity("Fargo.Core.Entities.Assemblies.Assembly", b =>
-                {
-                    b.Property<Guid>("Guid")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("guid");
-
-                    b.Property<Guid>("ActorGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("actor_guid");
-
-                    b.Property<Guid>("ArticleGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("article_guid");
-
-                    b.Property<Guid?>("DestinationContainerGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("destination_container_guid");
-
-                    b.Property<short>("Direction")
-                        .HasColumnType("smallint")
-                        .HasColumnName("direction");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("occurred_at");
-
-                    b.Property<double>("Quantity")
-                        .HasColumnType("double precision")
-                        .HasColumnName("quantity");
-
-                    b.Property<Guid?>("SourceContainerGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("source_container_guid");
-
-                    b.HasKey("Guid")
-                        .HasName("pk_assemblies");
-
-                    b.HasIndex("ArticleGuid")
-                        .HasDatabaseName("ix_assemblies_article_guid");
-
-                    b.ToTable("assemblies", (string)null);
-                });
-
             modelBuilder.Entity("Fargo.Core.Entities.Entity", b =>
                 {
                     b.Property<Guid>("Guid")
@@ -1236,12 +1192,12 @@ namespace Fargo.Infrastructure.Migrations
                         new
                         {
                             Id = 106,
-                            Name = "ArticleAssemble"
+                            Name = "ItemAssemble"
                         },
                         new
                         {
                             Id = 107,
-                            Name = "ArticleDisassemble"
+                            Name = "ItemDisassemble"
                         },
                         new
                         {
@@ -2247,6 +2203,16 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)9,
                             Name = "Produced"
+                        },
+                        new
+                        {
+                            Id = (short)10,
+                            Name = "Assembled"
+                        },
+                        new
+                        {
+                            Id = (short)11,
+                            Name = "Disassembled"
                         });
                 });
 
@@ -3193,10 +3159,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("item_guid");
 
-                    b.Property<Guid?>("OperationGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("operation_guid");
-
                     b.Property<DateTimeOffset?>("ProducedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("produced_at");
@@ -3220,9 +3182,6 @@ namespace Fargo.Infrastructure.Migrations
 
                     b.HasIndex("ItemGuid")
                         .HasDatabaseName("ix_article_item_events_item_guid");
-
-                    b.HasIndex("OperationGuid")
-                        .HasDatabaseName("ix_article_item_events_operation_guid");
 
                     b.HasIndex("ToItemContainerGuid")
                         .HasDatabaseName("ix_article_item_events_to_item_container_guid");
@@ -3743,18 +3702,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.Navigation("FromArticle");
 
                     b.Navigation("VariationArticle");
-                });
-
-            modelBuilder.Entity("Fargo.Core.Entities.Assemblies.Assembly", b =>
-                {
-                    b.HasOne("Fargo.Core.Entities.Articles.Article", "Article")
-                        .WithMany()
-                        .HasForeignKey("ArticleGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_assemblies_articles_article_guid");
-
-                    b.Navigation("Article");
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.Entity", b =>

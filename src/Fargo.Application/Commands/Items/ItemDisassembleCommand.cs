@@ -1,0 +1,140 @@
+using Fargo.Application.Abstractions;
+using Fargo.Application.Common.Actors;
+using Fargo.Application.Common.Exceptions;
+using Fargo.Application.Dtos.Items;
+using Fargo.Application.Persistence.Repositories;
+using Fargo.Core.Common;
+using Fargo.Core.Entities.Actors;
+using Fargo.Core.Entities.Articles;
+using Fargo.Core.Entities.Items;
+using Fargo.Core.Events;
+
+namespace Fargo.Application.Commands.Items;
+
+/// <remarks>
+/// Implements <see cref="ITransactionalCommand"/>: the stock locks are held until the commit.
+/// </remarks>
+public sealed record ItemDisassembleCommand(ItemDisassembleDto Disassemble, Guid? IdempotencyKey = null)
+    : ICommand<IReadOnlyList<Guid>>, IIdempotentCommand, ITransactionalCommand;
+
+/// <remarks>
+/// Takes one entity-tracked kit or pack item apart, in the container it sits in, and returns the guids of its
+/// components. A kit item that Fargo assembled gets its consumed component items back; any other kit item (received as
+/// a finished kit, for example) gets new component items. The kit item is then deleted. Event-tracked kits are
+/// disassembled through the item events endpoint instead.
+/// </remarks>
+public sealed class ItemDisassembleCommandHandler(
+    ItemService itemService,
+    IActorRepository actorRepository,
+    IArticleRepository articleRepository,
+    IItemRepository itemRepository,
+    IArticleItemEventRepository articleItemEventRepository,
+    IItemEventRepository itemEventRepository,
+    ICurrentActor currentActor,
+    TimeProvider timeProvider
+) : ICommandHandler<ItemDisassembleCommand, IReadOnlyList<Guid>>
+{
+    public async Task<IReadOnlyList<Guid>> HandleAsync(ItemDisassembleCommand command, CancellationToken cancellationToken = default)
+    {
+        var disassemble = command.Disassemble;
+
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+
+        actor.ThrowIfPermissionDenied(ActionType.AssembleArticle);
+
+        var kitItem = await itemRepository.GetByGuidAsync(disassemble.KitItemGuid, cancellationToken);
+
+        EntityNotFoundFargoApplicationException.ThrowIfNull(kitItem, disassemble.KitItemGuid);
+
+        actor.ThrowIfAccessDenied(kitItem);
+
+        var article = kitItem.Article;
+
+        if (kitItem.Status != ItemStatus.Active)
+        {
+            throw new FargoApplicationException(
+                $"Kit item '{kitItem.Guid}' is {kitItem.Status}, so it cannot be disassembled.", FargoErrorType.InvalidOperation);
+        }
+
+        if (kitItem.ParentItemContainerGuid is not { } containerGuid)
+        {
+            throw new FargoApplicationException(
+                $"Kit item '{kitItem.Guid}' is not inside a container.", FargoErrorType.InvalidOperation);
+        }
+
+        var container = await AssemblyHelper.ResolveContainerAsync(containerGuid, itemRepository, actor, cancellationToken);
+
+        var components = await AssemblyHelper.ResolveComponentsAsync(article, articleRepository, actor, cancellationToken);
+
+        var now = timeProvider.GetUtcNow();
+
+        var consumed = await itemRepository.GetConsumedComponentsAsync(kitItem.Guid, cancellationToken);
+
+        if (consumed.Count == 0)
+        {
+            // New component stock is created, so the component articles must be active, as for any new stock.
+            AssemblyHelper.ThrowIfComponentInactive(components);
+        }
+
+        await AssemblyHelper.ValidateCapacityAsync(
+            itemService,
+            itemRepository,
+            container,
+            AssemblyHelper.NetMass(
+                components.Aggregate(ContentsMass.Zero, (sum, c) => sum + ItemService.MassOf(c.Article, c.Quantity)),
+                ItemService.MassOf(article, 1)),
+            AssemblyHelper.NetVolume(
+                components.Aggregate(ContentsVolume.Zero, (sum, c) => sum + ItemService.VolumeOf(c.Article, c.Quantity)),
+                ItemService.VolumeOf(article, 1)),
+            disassemble.EnforceMaxMass,
+            disassemble.EnforceMaxVolume,
+            cancellationToken);
+
+        // The kit item leaves the container; its components, restored or new, enter it.
+        articleItemEventRepository.Add(ArticleItemEvent.NewItemConsumedEvent(kitItem, container.Guid, now, actor.Guid));
+
+        var componentGuids = new List<Guid>();
+
+        if (consumed.Count > 0)
+        {
+            foreach (var item in consumed)
+            {
+                await itemService.ValidateAllowedInContainerAsync(container, item, cancellationToken);
+
+                item.Restore(container);
+
+                articleItemEventRepository.Add(ArticleItemEvent.NewItemProducedEvent(item, now, actor.Guid));
+
+                itemEventRepository.Add(ItemEvent.NewRestoredEvent(item, now, actor.Guid));
+
+                componentGuids.Add(item.Guid);
+            }
+        }
+        else
+        {
+            foreach (var component in components)
+            {
+                for (var i = 0; i < (int)component.Quantity; i++)
+                {
+                    var item = Item.CreateItem(component.Article);
+
+                    await itemService.ValidateAllowedInContainerAsync(container, item, cancellationToken);
+
+                    item.PlaceInsideContainer(container);
+
+                    itemRepository.Add(item);
+
+                    articleItemEventRepository.Add(ArticleItemEvent.NewItemProducedEvent(item, now, actor.Guid));
+
+                    itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actor.Guid));
+
+                    componentGuids.Add(item.Guid);
+                }
+            }
+        }
+
+        itemRepository.Remove(kitItem);
+
+        return componentGuids;
+    }
+}

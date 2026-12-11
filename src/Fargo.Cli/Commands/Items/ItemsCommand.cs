@@ -14,6 +14,10 @@ public sealed class ItemsCommand : Command
 
         Add(new CreateItemCommand(client));
 
+        Add(new AssembleItemCommand(client));
+
+        Add(new DisassembleItemCommand(client));
+
         Add(new SetItemPartitionsCommand(client));
 
         Add(new MoveItemCommand(client));

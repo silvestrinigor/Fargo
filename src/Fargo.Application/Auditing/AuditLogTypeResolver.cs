@@ -26,11 +26,11 @@ public static class AuditLogTypeResolver
         [typeof(ArticleSetActiveCommand)] = AuditLogType.ArticleSetActive,
         [typeof(ArticleSetPartitionsCommand)] = AuditLogType.ArticleSetPartitions,
         [typeof(ArticleDeleteCommand)] = AuditLogType.ArticleDelete,
-        [typeof(ArticleAssembleCommand)] = AuditLogType.ArticleAssemble,
-        [typeof(ArticleDisassembleCommand)] = AuditLogType.ArticleDisassemble,
 
         // Items
         [typeof(ItemCreateCommand)] = AuditLogType.ItemCreate,
+        [typeof(ItemAssembleCommand)] = AuditLogType.ItemAssemble,
+        [typeof(ItemDisassembleCommand)] = AuditLogType.ItemDisassemble,
         [typeof(ItemSetPartitionsCommand)] = AuditLogType.ItemSetPartitions,
         [typeof(ItemSetLocationCommand)] = AuditLogType.ItemSetLocation,
         [typeof(ItemRemoveFromContainerCommand)] = AuditLogType.ItemRemoveFromContainer,

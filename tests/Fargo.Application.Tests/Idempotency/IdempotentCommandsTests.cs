@@ -1,5 +1,4 @@
 using Fargo.Application.Abstractions;
-using Fargo.Application.Commands.Articles;
 using Fargo.Application.Commands.Items;
 using Fargo.Application.Commands.SupplyOrders;
 
@@ -22,10 +21,10 @@ public class IdempotentCommandsTests
         // natural guard against a retry: they create stock or physical items, or consume them into a kit.
         Assert.Equal(
             [
-                typeof(ArticleAssembleCommand),
-                typeof(ArticleDisassembleCommand),
                 typeof(ArticleItemEventCreateCommand),
+                typeof(ItemAssembleCommand),
                 typeof(ItemCreateCommand),
+                typeof(ItemDisassembleCommand),
                 typeof(SupplyOrderReceiveCommand),
             ],
             IdempotentCommands());

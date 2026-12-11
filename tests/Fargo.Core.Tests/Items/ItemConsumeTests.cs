@@ -89,27 +89,24 @@ public class ItemConsumeTests
         var box = Container();
         var component = Component(box);
         var kitItem = KitItem();
-        var operation = Guid.NewGuid();
 
         component.Consume(kitItem);
-        var consumed = ArticleItemEvent.NewItemConsumedEvent(component, box.Guid, operation, Instant, Who);
+        var consumed = ArticleItemEvent.NewItemConsumedEvent(component, box.Guid, Instant, Who);
         var consumedHistory = ItemEvent.NewConsumedEvent(component, box.Guid, Instant, Who);
 
         Assert.Equal(ArticleItemEventType.Consumed, consumed.ArticleItemEventType);
         Assert.Equal(box.Guid, consumed.FromItemContainerGuid);
         Assert.Null(consumed.ToItemContainerGuid);
-        Assert.Equal(operation, consumed.OperationGuid);
         Assert.Equal(ItemEventType.Consumed, consumedHistory.ItemEventType);
 
         var destination = Container();
         component.Restore(destination);
-        var produced = ArticleItemEvent.NewItemProducedEvent(component, operation, Instant, Who);
+        var produced = ArticleItemEvent.NewItemProducedEvent(component, Instant, Who);
         var restoredHistory = ItemEvent.NewRestoredEvent(component, Instant, Who);
 
         Assert.Equal(ArticleItemEventType.Produced, produced.ArticleItemEventType);
         Assert.Equal(destination.Guid, produced.ToItemContainerGuid);
         Assert.Null(produced.FromItemContainerGuid);
-        Assert.Equal(operation, produced.OperationGuid);
         Assert.Equal(ItemEventType.Restored, restoredHistory.ItemEventType);
         Assert.Equal(destination.Guid, restoredHistory.ToItemContainerGuid);
     }

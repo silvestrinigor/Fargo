@@ -19,5 +19,9 @@ public sealed class ArticleItemEventCommand : Command
         Add(new LostArticleItemEventCommand(client));
 
         Add(new FoundArticleItemEventCommand(client));
+
+        Add(new AssembleArticleItemEventCommand(client));
+
+        Add(new DisassembleArticleItemEventCommand(client));
     }
 }

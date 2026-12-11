@@ -3,7 +3,6 @@
 using Fargo.Client.V1.ArticleEvents;
 using Fargo.Client.V1.ArticleItemEvents;
 using Fargo.Client.V1.Articles;
-using Fargo.Client.V1.Assemblies;
 using Fargo.Client.V1.AuditLogs;
 using Fargo.Client.V1.Identity;
 using Fargo.Client.V1.ItemEvents;
@@ -47,11 +46,6 @@ namespace Fargo.Client.V1
         public global::Fargo.Client.V1.Articles.ArticlesRequestBuilder Articles
         {
             get => new global::Fargo.Client.V1.Articles.ArticlesRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The assemblies property</summary>
-        public global::Fargo.Client.V1.Assemblies.AssembliesRequestBuilder Assemblies
-        {
-            get => new global::Fargo.Client.V1.Assemblies.AssembliesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The auditLogs property</summary>
         public global::Fargo.Client.V1.AuditLogs.AuditLogsRequestBuilder AuditLogs
