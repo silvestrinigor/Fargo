@@ -59,7 +59,6 @@ internal sealed class ArticlePropertiesScenario(
             {
                 Name = name,
                 Description = description,
-                ArticleType = ArticleTypeDefault,
                 TrackingMode = TrackingEntity,
                 ShelfLife = shelfLife,
                 Color = colorHex,
@@ -110,17 +109,16 @@ internal sealed class ArticlePropertiesScenario(
 
         // Base article the variation/pack/kit reference.
         var baseGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto { Name = N("base-bolt"), ArticleType = ArticleTypeDefault },
+            new ArticleCreateDto { Name = N("base-bolt") },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create base article.");
 
         // Variation of the base article.
-        var variationGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var variationGuid = await _admin.V1.Articles.Variation.PostAsync(
+            new ArticleCreateVariationDto
             {
                 Name = N("bolt-variation"),
-                ArticleType = ArticleTypeVariation,
-                Variation = new ArticleVariationDto { FromArticleGuid = baseGuid },
+                FromArticleGuid = baseGuid,
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create variation article.");
@@ -132,16 +130,12 @@ internal sealed class ArticlePropertiesScenario(
         _check.Equal(baseGuid, variationDto?.Variation?.FromArticleGuid, "variation references base article");
 
         // Pack of 12 of the base article.
-        var packGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var packGuid = await _admin.V1.Articles.Pack.PostAsync(
+            new ArticleCreatePackDto
             {
                 Name = N("bolt-pack-12"),
-                ArticleType = ArticleTypePack,
-                Pack = new ArticlePackDto
-                {
-                    FromArticleGuid = baseGuid,
-                    Quantity = new Scalar { Double = 12 },
-                },
+                FromArticleGuid = baseGuid,
+                Quantity = new Scalar { Double = 12 },
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create pack article.");
@@ -157,11 +151,10 @@ internal sealed class ArticlePropertiesScenario(
         // Kit composed of the base bolt. (The API currently supports a single
         // kit component per article; a multi-component kit hits a server-side EF
         // tracking bug keyed only on the kit article, so we create one here.)
-        var kitGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var kitGuid = await _admin.V1.Articles.Kit.PostAsync(
+            new ArticleCreateKitDto
             {
                 Name = N("bolt-kit"),
-                ArticleType = ArticleTypeKit,
                 KitComponents =
                 [
                     new ArticleKitComponentDto { ArticleGuid = baseGuid, Quantity = new Scalar { Double = 3 } },
@@ -181,15 +174,11 @@ internal sealed class ArticlePropertiesScenario(
             "kit component quantity = 3");
 
         // Container with a max-mass limit.
-        var containerGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var containerGuid = await _admin.V1.Articles.Container.PostAsync(
+            new ArticleCreateContainerDto
             {
                 Name = N("crate"),
-                ArticleType = ArticleTypeContainer,
-                Container = new ArticleContainerDto
-                {
-                    MaxMass = new ArticleContainerDto_maxMass { Value = 50, Unit = "kg" },
-                },
+                MaxMass = new ArticleCreateContainerDto_maxMass { Value = 50, Unit = "kg" },
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create container article.");
@@ -212,7 +201,6 @@ internal sealed class ArticlePropertiesScenario(
             {
                 Name = N("bulk-sand"),
                 Description = "Bulk sand tracked by movement events.",
-                ArticleType = ArticleTypeDefault,
                 TrackingMode = TrackingEvent,
                 Mass = new ArticleCreateDto_mass { Value = 1000, Unit = "kg" },
             },

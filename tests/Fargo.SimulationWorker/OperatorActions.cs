@@ -28,12 +28,11 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
 
     public async Task<string> CreateContainerAsync(OperatorContext ctx, CancellationToken ct)
     {
-        var articleGuid = await ctx.Client.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var articleGuid = await ctx.Client.V1.Articles.Container.PostAsync(
+            new ArticleCreateContainerDto
             {
                 Name = _names.Display("sim-container"),
                 Description = "Simulation storage container.",
-                ArticleType = FargoCodes.ArticleTypeContainer,
                 PartitionsToAdd = [ctx.Account.PartitionGuid],
             },
             cancellationToken: ct)
@@ -71,7 +70,6 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         {
             Name = _names.Display("sim-product"),
             Description = "Simulation product article.",
-            ArticleType = FargoCodes.ArticleTypeDefault,
             TrackingMode = FargoCodes.TrackingEntity,
             PartitionsToAdd = [ctx.Account.PartitionGuid],
         };
@@ -188,7 +186,6 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
             {
                 Name = _names.Display("sim-bulk"),
                 Description = "Simulation event-tracked bulk article.",
-                ArticleType = FargoCodes.ArticleTypeDefault,
                 TrackingMode = FargoCodes.TrackingEvent,
                 PartitionsToAdd = [ctx.Account.PartitionGuid],
             },

@@ -1206,6 +1206,26 @@ namespace Fargo.Infrastructure.Migrations
                         },
                         new
                         {
+                            Id = 108,
+                            Name = "ArticleCreateVariation"
+                        },
+                        new
+                        {
+                            Id = 109,
+                            Name = "ArticleCreatePack"
+                        },
+                        new
+                        {
+                            Id = 110,
+                            Name = "ArticleCreateKit"
+                        },
+                        new
+                        {
+                            Id = 111,
+                            Name = "ArticleCreateContainer"
+                        },
+                        new
+                        {
                             Id = 201,
                             Name = "ItemCreate"
                         },

@@ -24,6 +24,10 @@ public enum AuditLogType
     // Kit assembly, done on items (106, 107 kept from when it lived under articles).
     ItemAssemble = 106,
     ItemDisassemble = 107,
+    ArticleCreateVariation = 108,
+    ArticleCreatePack = 109,
+    ArticleCreateKit = 110,
+    ArticleCreateContainer = 111,
 
     // Items
     ItemCreate = 201,

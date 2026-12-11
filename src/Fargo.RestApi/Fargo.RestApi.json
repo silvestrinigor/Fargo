@@ -592,14 +592,346 @@
         "tags": [
           "Articles"
         ],
-        "summary": "Creates a new article",
-        "description": "Creates a new article with optional partitions, external id, and active state. Returns the generated identifier.",
+        "summary": "Creates a default article",
+        "description": "Creates a plain (default) article with optional partitions and external id. Variations, packs, kits and containers have their own endpoints under /articles. Returns the generated identifier.",
         "operationId": "CreateArticle",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ArticleCreateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/articles/variation": {
+      "post": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Creates a variation article",
+        "description": "Creates a variation of another article (fromArticleGuid), tracked like its source. Returns the generated identifier.",
+        "operationId": "CreateVariationArticle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleCreateVariationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/articles/pack": {
+      "post": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Creates a pack article",
+        "description": "Creates a pack: quantity units of another article (fromArticleGuid), tracked like its source. Returns the generated identifier.",
+        "operationId": "CreatePackArticle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleCreatePackDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/articles/kit": {
+      "post": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Creates a kit article",
+        "description": "Creates a kit: a predefined set of components (kitComponents), each with a quantity. The kit is tracked like its components, which must all share one tracking mode. Returns the generated identifier.",
+        "operationId": "CreateKitArticle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleCreateKitDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/articles/container": {
+      "post": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Creates a container article",
+        "description": "Creates a container article, always entity-tracked, with an optional maximum mass and volume and an optional allow-list. Returns the generated identifier.",
+        "operationId": "CreateContainerArticle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleCreateContainerDto"
               }
             }
           },
@@ -10299,6 +10631,127 @@
           }
         }
       },
+      "ArticleCreateContainerDto": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "maxMass": {
+            "required": [
+              "value",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+                "example": "kg"
+              }
+            },
+            "description": "The mass the contents at any depth may reach. `null` means no limit."
+          },
+          "maxVolume": {
+            "required": [
+              "value",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
+                "example": "m3"
+              }
+            },
+            "description": "The volume the direct contents may take, as the sum of their volumes. `null` means no limit."
+          },
+          "allowedArticles": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ArticleContainerAllowedArticleDto"
+            },
+            "description": "Empty or `null` means the container has no allow-list constraint."
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "shelfLife": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitValueScore": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string",
+            "example": "#FFFFFF"
+          },
+          "mass": {
+            "required": [
+              "value",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+                "example": "kg"
+              }
+            }
+          },
+          "dimension": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ArticleDimensionDto"
+              }
+            ]
+          },
+          "externalId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "partitionsToAdd": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "description": "Creates a container article. Containers are always entity-tracked."
+      },
       "ArticleCreateDto": {
         "required": [
           "name"
@@ -10311,51 +10764,6 @@
           "description": {
             "maxLength": 500,
             "type": "string"
-          },
-          "articleType": {
-            "$ref": "#/components/schemas/ArticleType"
-          },
-          "variation": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Required when ArticleType is ArticleType.Variation.",
-                "$ref": "#/components/schemas/ArticleVariationDto"
-              }
-            ]
-          },
-          "pack": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Required when ArticleType is ArticleType.Pack.",
-                "$ref": "#/components/schemas/ArticlePackDto"
-              }
-            ]
-          },
-          "kitComponents": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/ArticleKitComponentDto"
-            },
-            "description": "Required when ArticleType is ArticleType.Kit."
-          },
-          "container": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ArticleContainerDto"
-              }
-            ]
           },
           "shelfLife": {
             "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
@@ -10407,12 +10815,95 @@
             "minLength": 1,
             "type": "string"
           },
+          "partitionsToAdd": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           "trackingMode": {
             "type": [
               "null",
               "integer"
             ],
-            "description": "Defaults to entity-tracked. For a variation, pack or kit it is taken from the source article and must match it when given. Container articles are always entity-tracked regardless of this value."
+            "description": "Defaults to entity-tracked."
+          }
+        },
+        "description": "Creates a plain (default) article. Variations, packs, kits and containers have their own endpoints and DTOs."
+      },
+      "ArticleCreateKitDto": {
+        "required": [
+          "name",
+          "kitComponents"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "kitComponents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArticleKitComponentDto"
+            },
+            "description": "The components and how many of each the kit holds. At least one is required."
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "shelfLife": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitValueScore": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string",
+            "example": "#FFFFFF"
+          },
+          "mass": {
+            "required": [
+              "value",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+                "example": "kg"
+              }
+            }
+          },
+          "dimension": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ArticleDimensionDto"
+              }
+            ]
+          },
+          "externalId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
           },
           "partitionsToAdd": {
             "type": [
@@ -10424,7 +10915,175 @@
               "format": "uuid"
             }
           }
-        }
+        },
+        "description": "Creates a kit: a predefined set of components, each with a quantity. The kit is tracked like its components, which\r\nmust all share one tracking mode."
+      },
+      "ArticleCreatePackDto": {
+        "required": [
+          "name",
+          "fromArticleGuid",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "fromArticleGuid": {
+            "type": "string",
+            "description": "The article the pack is made of.",
+            "format": "uuid"
+          },
+          "quantity": {
+            "description": "How many units of the source article one pack holds.",
+            "$ref": "#/components/schemas/Scalar"
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "shelfLife": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitValueScore": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string",
+            "example": "#FFFFFF"
+          },
+          "mass": {
+            "required": [
+              "value",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+                "example": "kg"
+              }
+            }
+          },
+          "dimension": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ArticleDimensionDto"
+              }
+            ]
+          },
+          "externalId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "partitionsToAdd": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "description": "Creates a pack: a number of units of one other article. The pack is tracked like its source."
+      },
+      "ArticleCreateVariationDto": {
+        "required": [
+          "name",
+          "fromArticleGuid"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "fromArticleGuid": {
+            "type": "string",
+            "description": "The article this is a variation of.",
+            "format": "uuid"
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "shelfLife": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitValueScore": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string",
+            "example": "#FFFFFF"
+          },
+          "mass": {
+            "required": [
+              "value",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+                "example": "kg"
+              }
+            }
+          },
+          "dimension": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ArticleDimensionDto"
+              }
+            ]
+          },
+          "externalId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "partitionsToAdd": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "description": "Creates a variation of another article. The variation is tracked like its source."
       },
       "ArticleDimensionDto": {
         "type": "object",

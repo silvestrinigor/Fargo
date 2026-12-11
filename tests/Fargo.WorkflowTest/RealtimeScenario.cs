@@ -31,8 +31,6 @@ internal sealed class RealtimeScenario(
     // How long to keep listening on the user that must receive nothing.
     private static readonly TimeSpan SilenceWindow = TimeSpan.FromSeconds(3);
 
-    private const int ArticleTypeDefault = 1;
-
     public async Task RunAsync(Uri realtimeServer, CancellationToken cancellationToken)
     {
         Log.Step($"Real-time: connecting to {realtimeServer}");
@@ -63,7 +61,6 @@ internal sealed class RealtimeScenario(
             new ArticleCreateDto
             {
                 Name = $"realtime-{runTag}",
-                ArticleType = ArticleTypeDefault,
                 PartitionsToAdd = [zoneA],
             },
             cancellationToken: cancellationToken)

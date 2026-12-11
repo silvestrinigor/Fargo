@@ -20,10 +20,6 @@ namespace Fargo.WorkflowTest;
 /// </summary>
 public sealed class WorkflowRunner
 {
-    // ArticleType enum values as exposed by the API (see Fargo.Core.Entities.Articles.ArticleType).
-    private const int ArticleTypeDefault = 1;
-    private const int ArticleTypeContainer = 5;
-
     private readonly FargoApiClient _client;
     private readonly ITokenStore _tokenStore;
     private readonly WorkflowOptions _options;
@@ -211,12 +207,11 @@ public sealed class WorkflowRunner
         {
             var name = $"Container-{i:D2}";
 
-            var articleGuid = await _client.V1.Articles.PostAsync(
-                new ArticleCreateDto
+            var articleGuid = await _client.V1.Articles.Container.PostAsync(
+                new ArticleCreateContainerDto
                 {
                     Name = name,
                     Description = $"Storage container #{i} created by the workflow test.",
-                    ArticleType = ArticleTypeContainer,
                 },
                 cancellationToken: cancellationToken)
                 ?? throw new InvalidOperationException($"Failed to create container article '{name}'.");
@@ -249,7 +244,6 @@ public sealed class WorkflowRunner
                 {
                     Name = articleName,
                     Description = $"Product article #{a} created by the workflow test.",
-                    ArticleType = ArticleTypeDefault,
                 },
                 cancellationToken: cancellationToken)
                 ?? throw new InvalidOperationException($"Failed to create product article '{articleName}'.");

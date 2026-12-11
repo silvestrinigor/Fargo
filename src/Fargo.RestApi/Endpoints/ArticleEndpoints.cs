@@ -46,8 +46,32 @@ public static class ArticleEndpoints
 
         group.MapPost("/", CreateArticleAsync)
             .WithName("CreateArticle")
-            .WithSummary("Creates a new article")
-            .WithDescription("Creates a new article with optional partitions, external id, and active state. Returns the generated identifier.")
+            .WithSummary("Creates a default article")
+            .WithDescription("Creates a plain (default) article with optional partitions and external id. Variations, packs, kits and containers have their own endpoints under /articles. Returns the generated identifier.")
+            .Produces<Guid>(StatusCodes.Status201Created);
+
+        group.MapPost("/variation", CreateVariationArticleAsync)
+            .WithName("CreateVariationArticle")
+            .WithSummary("Creates a variation article")
+            .WithDescription("Creates a variation of another article (fromArticleGuid), tracked like its source. Returns the generated identifier.")
+            .Produces<Guid>(StatusCodes.Status201Created);
+
+        group.MapPost("/pack", CreatePackArticleAsync)
+            .WithName("CreatePackArticle")
+            .WithSummary("Creates a pack article")
+            .WithDescription("Creates a pack: quantity units of another article (fromArticleGuid), tracked like its source. Returns the generated identifier.")
+            .Produces<Guid>(StatusCodes.Status201Created);
+
+        group.MapPost("/kit", CreateKitArticleAsync)
+            .WithName("CreateKitArticle")
+            .WithSummary("Creates a kit article")
+            .WithDescription("Creates a kit: a predefined set of components (kitComponents), each with a quantity. The kit is tracked like its components, which must all share one tracking mode. Returns the generated identifier.")
+            .Produces<Guid>(StatusCodes.Status201Created);
+
+        group.MapPost("/container", CreateContainerArticleAsync)
+            .WithName("CreateContainerArticle")
+            .WithSummary("Creates a container article")
+            .WithDescription("Creates a container article, always entity-tracked, with an optional maximum mass and volume and an optional allow-list. Returns the generated identifier.")
             .Produces<Guid>(StatusCodes.Status201Created);
 
         group.MapPatch("/{articleGuid:guid}", UpdateArticleAsync)
@@ -144,9 +168,51 @@ public static class ArticleEndpoints
         ICommandHandler<ArticleCreateCommand, Guid> handler,
         CancellationToken cancellationToken)
     {
-        var command = new ArticleCreateCommand(request);
+        var articleGuid = await handler.HandleAsync(new ArticleCreateCommand(request), cancellationToken);
 
-        var articleGuid = await handler.HandleAsync(command, cancellationToken);
+        return httpRequest.CreatedChild(articleGuid, articleGuid);
+    }
+
+    private static async Task<Created<Guid>> CreateVariationArticleAsync(
+        ArticleCreateVariationDto request,
+        HttpRequest httpRequest,
+        ICommandHandler<ArticleCreateVariationCommand, Guid> handler,
+        CancellationToken cancellationToken)
+    {
+        var articleGuid = await handler.HandleAsync(new ArticleCreateVariationCommand(request), cancellationToken);
+
+        return httpRequest.CreatedChild(articleGuid, articleGuid);
+    }
+
+    private static async Task<Created<Guid>> CreatePackArticleAsync(
+        ArticleCreatePackDto request,
+        HttpRequest httpRequest,
+        ICommandHandler<ArticleCreatePackCommand, Guid> handler,
+        CancellationToken cancellationToken)
+    {
+        var articleGuid = await handler.HandleAsync(new ArticleCreatePackCommand(request), cancellationToken);
+
+        return httpRequest.CreatedChild(articleGuid, articleGuid);
+    }
+
+    private static async Task<Created<Guid>> CreateKitArticleAsync(
+        ArticleCreateKitDto request,
+        HttpRequest httpRequest,
+        ICommandHandler<ArticleCreateKitCommand, Guid> handler,
+        CancellationToken cancellationToken)
+    {
+        var articleGuid = await handler.HandleAsync(new ArticleCreateKitCommand(request), cancellationToken);
+
+        return httpRequest.CreatedChild(articleGuid, articleGuid);
+    }
+
+    private static async Task<Created<Guid>> CreateContainerArticleAsync(
+        ArticleCreateContainerDto request,
+        HttpRequest httpRequest,
+        ICommandHandler<ArticleCreateContainerCommand, Guid> handler,
+        CancellationToken cancellationToken)
+    {
+        var articleGuid = await handler.HandleAsync(new ArticleCreateContainerCommand(request), cancellationToken);
 
         return httpRequest.CreatedChild(articleGuid, articleGuid);
     }

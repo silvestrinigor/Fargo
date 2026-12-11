@@ -28,8 +28,6 @@ internal sealed class ArticleItemEventScenario(
     string runTag,
     Check check)
 {
-    private const int ArticleTypeDefault = 1;
-    private const int ArticleTypeContainer = 5;
     private const int TrackingEvent = 2;
 
     private const int EventMoviment = 1;
@@ -47,7 +45,6 @@ internal sealed class ArticleItemEventScenario(
             new ArticleCreateDto
             {
                 Name = N("bulk-grain"),
-                ArticleType = ArticleTypeDefault,
                 TrackingMode = TrackingEvent,
             },
             cancellationToken: cancellationToken)
@@ -213,8 +210,8 @@ internal sealed class ArticleItemEventScenario(
 
     private async Task<Guid> CreateContainerAsync(string baseName, CancellationToken cancellationToken)
     {
-        var articleGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto { Name = N(baseName), ArticleType = ArticleTypeContainer },
+        var articleGuid = await _admin.V1.Articles.Container.PostAsync(
+            new ArticleCreateContainerDto { Name = N(baseName) },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException($"Failed to create '{baseName}' container article.");
 

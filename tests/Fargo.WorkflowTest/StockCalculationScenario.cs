@@ -18,10 +18,6 @@ internal sealed class StockCalculationScenario(
     string runTag,
     Check check)
 {
-    private const int ArticleTypeDefault = 1;
-    private const int ArticleTypeVariation = 2;
-    private const int ArticleTypeContainer = 5;
-    private const int ArticleTypeKit = 4;
     private const int ItemStatusConsumed = 3;
 
     private const int TrackingEntity = 1;
@@ -57,7 +53,7 @@ internal sealed class StockCalculationScenario(
         Log.Step("Stock: a lost container drops its contents out of the article total and of the containers above it");
 
         var article = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto { Name = N("lost-widget"), ArticleType = ArticleTypeDefault },
+            new ArticleCreateDto { Name = N("lost-widget") },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create article.");
 
@@ -142,7 +138,6 @@ internal sealed class StockCalculationScenario(
             new ArticleCreateDto
             {
                 Name = N("stock-entity"),
-                ArticleType = ArticleTypeDefault,
                 Mass = new ArticleCreateDto_mass { Value = 2, Unit = "kg" },
                 Dimension = new ArticleDimensionDto
                 {
@@ -205,7 +200,6 @@ internal sealed class StockCalculationScenario(
             new ArticleCreateDto
             {
                 Name = N("stock-event"),
-                ArticleType = ArticleTypeDefault,
                 TrackingMode = TrackingEvent,
                 Mass = new ArticleCreateDto_mass { Value = 1, Unit = "kg" },
             },
@@ -266,39 +260,23 @@ internal sealed class StockCalculationScenario(
             new ArticleCreateDto
             {
                 Name = N("tm-event-source"),
-                ArticleType = ArticleTypeDefault,
                 TrackingMode = TrackingEvent,
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create event-tracked source article.");
 
         // A variation with no tracking mode inherits the source's (Event).
-        var variation = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var variation = await _admin.V1.Articles.Variation.PostAsync(
+            new ArticleCreateVariationDto
             {
                 Name = N("tm-variation"),
-                ArticleType = ArticleTypeVariation,
-                Variation = new ArticleVariationDto { FromArticleGuid = eventSource },
+                FromArticleGuid = eventSource,
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create variation article.");
 
         var variationDto = await _admin.V1.Articles[variation].GetAsync(cancellationToken: cancellationToken);
         _check.Equal(TrackingEvent, variationDto?.TrackingMode, "variation of an event-tracked article is event-tracked");
-
-        // A variation that sets a tracking mode different from the source is rejected.
-        await _check.DeniedAsync(
-            "a variation with a tracking mode different from its source is rejected",
-            () => _admin.V1.Articles.PostAsync(
-                new ArticleCreateDto
-                {
-                    Name = N("tm-mismatch"),
-                    ArticleType = ArticleTypeVariation,
-                    Variation = new ArticleVariationDto { FromArticleGuid = eventSource },
-                    TrackingMode = TrackingEntity,
-                },
-                cancellationToken: cancellationToken),
-            400);
     }
 
     private async Task<double?> ActiveInAsync(Guid article, Guid container, CancellationToken cancellationToken)
@@ -311,20 +289,19 @@ internal sealed class StockCalculationScenario(
     private async Task<(Guid Kit, Guid Screw, Guid Plate)> CreateKitAsync(string baseName, int trackingMode, CancellationToken cancellationToken)
     {
         var screw = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto { Name = N($"{baseName}-screw"), ArticleType = ArticleTypeDefault, TrackingMode = trackingMode },
+            new ArticleCreateDto { Name = N($"{baseName}-screw"), TrackingMode = trackingMode },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create the screw article.");
 
         var plate = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto { Name = N($"{baseName}-plate"), ArticleType = ArticleTypeDefault, TrackingMode = trackingMode },
+            new ArticleCreateDto { Name = N($"{baseName}-plate"), TrackingMode = trackingMode },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create the plate article.");
 
-        var kit = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var kit = await _admin.V1.Articles.Kit.PostAsync(
+            new ArticleCreateKitDto
             {
                 Name = N($"{baseName}-kit"),
-                ArticleType = ArticleTypeKit,
                 KitComponents =
                 [
                     new ArticleKitComponentDto { ArticleGuid = screw, Quantity = new Scalar { Double = 2 } },
@@ -479,8 +456,8 @@ internal sealed class StockCalculationScenario(
 
     private async Task<Guid> CreateContainerAsync(string baseName, CancellationToken cancellationToken)
     {
-        var article = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto { Name = N(baseName), ArticleType = ArticleTypeContainer },
+        var article = await _admin.V1.Articles.Container.PostAsync(
+            new ArticleCreateContainerDto { Name = N(baseName) },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException($"Failed to create '{baseName}' container article.");
 
@@ -492,8 +469,8 @@ internal sealed class StockCalculationScenario(
 
     private async Task<Guid> CreateContainerInAsync(string baseName, Guid parentContainer, CancellationToken cancellationToken)
     {
-        var article = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto { Name = N(baseName), ArticleType = ArticleTypeContainer },
+        var article = await _admin.V1.Articles.Container.PostAsync(
+            new ArticleCreateContainerDto { Name = N(baseName) },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException($"Failed to create '{baseName}' container article.");
 

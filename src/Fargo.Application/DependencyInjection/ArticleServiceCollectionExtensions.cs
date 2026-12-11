@@ -12,6 +12,10 @@ public static class ArticleServiceCollectionExtensions
     {
         public IServiceCollection AddFargoArticleApplication() => services
         .AddFargoCommandHandler<ArticleCreateCommand, Guid, ArticleCreateCommandHandler>()
+        .AddFargoCommandHandler<ArticleCreateVariationCommand, Guid, ArticleCreateVariationCommandHandler>()
+        .AddFargoCommandHandler<ArticleCreatePackCommand, Guid, ArticleCreatePackCommandHandler>()
+        .AddFargoCommandHandler<ArticleCreateKitCommand, Guid, ArticleCreateKitCommandHandler>()
+        .AddFargoCommandHandler<ArticleCreateContainerCommand, Guid, ArticleCreateContainerCommandHandler>()
         .AddFargoCommandHandler<ArticleUpdateCommand, ArticleUpdateCommandHandler>()
         .AddFargoCommandHandler<ArticleSetActiveCommand, ArticleSetActiveCommandHandler>()
         .AddFargoCommandHandler<ArticleSetPartitionsCommand, ArticleSetPartitionsCommandHandler>()

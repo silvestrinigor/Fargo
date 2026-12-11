@@ -44,8 +44,6 @@ internal sealed class LargeTreeScenario(
     string runTag,
     Check check)
 {
-    private const int ArticleTypeDefault = 1;
-    private const int ArticleTypeContainer = 5;
     private const int TrackingEntity = 1;
     private const int TrackingEvent = 2;
 
@@ -354,11 +352,10 @@ internal sealed class LargeTreeScenario(
         var containers = new Dictionary<Guid, Guid>();
         foreach (var leaf in leaves)
         {
-            var containerArticle = await _admin.V1.Articles.PostAsync(
-                new ArticleCreateDto
+            var containerArticle = await _admin.V1.Articles.Container.PostAsync(
+                new ArticleCreateContainerDto
                 {
                     Name = N($"cont-{leaf.Index:D3}"),
-                    ArticleType = ArticleTypeContainer,
                     PartitionsToAdd = [leaf.Guid],
                 },
                 cancellationToken: cancellationToken)
@@ -383,7 +380,6 @@ internal sealed class LargeTreeScenario(
                 {
                     Name = N($"article-{a:D3}"),
                     Description = $"Large-tree article #{a}.",
-                    ArticleType = ArticleTypeDefault,
                     TrackingMode = eventTracked ? TrackingEvent : TrackingEntity,
                     PartitionsToAdd = [partition.Guid],
                 },
@@ -551,7 +547,6 @@ internal sealed class LargeTreeScenario(
                         new ArticleCreateDto
                         {
                             Name = N($"scoped-{grouped.Nameid}"),
-                            ArticleType = ArticleTypeDefault,
                             PartitionsToAdd = [group.PartitionGuid],
                         },
                         cancellationToken: cancellationToken));
@@ -561,7 +556,7 @@ internal sealed class LargeTreeScenario(
                 await _check.DeniedAsync(
                     $"'{grouped.Nameid}' (no CreateArticle) is denied creating an article", () =>
                     client.V1.Articles.PostAsync(
-                        new ArticleCreateDto { Name = N($"nope-{grouped.Nameid}"), ArticleType = ArticleTypeDefault },
+                        new ArticleCreateDto { Name = N($"nope-{grouped.Nameid}") },
                         cancellationToken: cancellationToken),
                     401, 403);
             }
@@ -636,7 +631,6 @@ internal sealed class LargeTreeScenario(
                     new ArticleCreateDto
                     {
                         Name = N($"cc-article-{i:D2}"),
-                        ArticleType = ArticleTypeDefault,
                         PartitionsToAdd = [partition.Guid],
                     },
                     cancellationToken: cancellationToken);
@@ -887,11 +881,10 @@ internal sealed class LargeTreeScenario(
 
         // 9h. Replaying an item creation with the same Idempotency-Key returns the first result.
         var idempotencyPartition = _partitions.First(p => p.Level >= 1 || p.ParentGuid is null).Guid;
-        var idempotencyArticle = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var idempotencyArticle = await _admin.V1.Articles.Container.PostAsync(
+            new ArticleCreateContainerDto
             {
                 Name = N($"idempotency-{_random.Next(100000)}"),
-                ArticleType = ArticleTypeContainer,
                 PartitionsToAdd = [idempotencyPartition],
             },
             cancellationToken: cancellationToken);
@@ -914,11 +907,10 @@ internal sealed class LargeTreeScenario(
     private async Task<Guid> CreateContainerItemAsync(
         Guid partitionGuid, string baseName, CancellationToken cancellationToken)
     {
-        var article = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var article = await _admin.V1.Articles.Container.PostAsync(
+            new ArticleCreateContainerDto
             {
                 Name = N($"{baseName}-{_items.Count}-{_random.Next(100000)}"),
-                ArticleType = ArticleTypeContainer,
                 PartitionsToAdd = [partitionGuid],
             },
             cancellationToken: cancellationToken)

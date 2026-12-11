@@ -66,6 +66,18 @@ Variations, packs, and kits reference the article(s) they are built from, which
 lets the catalog express relationships between products without duplicating
 their definitions.
 
+Each type is created by its own endpoint, which takes only the fields that apply
+to it: `POST /v1/articles` for a default article, `POST /v1/articles/variation`
+for a variation (its `fromArticleGuid`), `POST /v1/articles/pack` for a pack
+(`fromArticleGuid` and `quantity`), `POST /v1/articles/kit` for a kit
+(`kitComponents`, each an article guid and quantity) and
+`POST /v1/articles/container` for a container (optional `maxMass`, `maxVolume`
+and `allowedArticles`). All of them need the *create article* permission, share
+the common article fields (name, description, shelf life, unit value score,
+color, mass, dimension, external id, partitions to add) and return the new
+article's identifier. The CLI mirrors them as
+`fargo article create default|variation|pack|kit|container`.
+
 ### Active and inactive articles
 
 An article is **active** by default. Deactivating it (an operation that needs its

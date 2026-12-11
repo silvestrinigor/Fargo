@@ -7,15 +7,14 @@ using System.IO;
 using System;
 namespace Fargo.Client.Models
 {
+    /// <summary>
+    /// Creates a plain (default) article. Variations, packs, kits and containers have their own endpoints and DTOs.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class ArticleCreateDto : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The articleType property</summary>
-        public int? ArticleType { get; set; }
         /// <summary>The color property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -23,14 +22,6 @@ namespace Fargo.Client.Models
 #nullable restore
 #else
         public string Color { get; set; }
-#endif
-        /// <summary>The container property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Fargo.Client.Models.ArticleContainerDto? Container { get; set; }
-#nullable restore
-#else
-        public global::Fargo.Client.Models.ArticleContainerDto Container { get; set; }
 #endif
         /// <summary>The description property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -56,14 +47,6 @@ namespace Fargo.Client.Models
 #else
         public string ExternalId { get; set; }
 #endif
-        /// <summary>Required when ArticleType is ArticleType.Kit.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public List<global::Fargo.Client.Models.ArticleKitComponentDto>? KitComponents { get; set; }
-#nullable restore
-#else
-        public List<global::Fargo.Client.Models.ArticleKitComponentDto> KitComponents { get; set; }
-#endif
         /// <summary>The mass property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -79,14 +62,6 @@ namespace Fargo.Client.Models
 #nullable restore
 #else
         public string Name { get; set; }
-#endif
-        /// <summary>The pack property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Fargo.Client.Models.ArticlePackDto? Pack { get; set; }
-#nullable restore
-#else
-        public global::Fargo.Client.Models.ArticlePackDto Pack { get; set; }
 #endif
         /// <summary>The partitionsToAdd property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -104,18 +79,10 @@ namespace Fargo.Client.Models
 #else
         public string ShelfLife { get; set; }
 #endif
-        /// <summary>Defaults to entity-tracked. For a variation, pack or kit it is taken from the source article and must match it when given. Container articles are always entity-tracked regardless of this value.</summary>
+        /// <summary>Defaults to entity-tracked.</summary>
         public int? TrackingMode { get; set; }
         /// <summary>From 1 to 10, an abstract relative value of one unit. `null` when not valued.</summary>
         public int? UnitValueScore { get; set; }
-        /// <summary>The variation property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Fargo.Client.Models.ArticleVariationDto? Variation { get; set; }
-#nullable restore
-#else
-        public global::Fargo.Client.Models.ArticleVariationDto Variation { get; set; }
-#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ArticleCreateDto"/> and sets the default values.
         /// </summary>
@@ -141,21 +108,16 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "articleType", n => { ArticleType = n.GetIntValue(); } },
                 { "color", n => { Color = n.GetStringValue(); } },
-                { "container", n => { Container = n.GetObjectValue<global::Fargo.Client.Models.ArticleContainerDto>(global::Fargo.Client.Models.ArticleContainerDto.CreateFromDiscriminatorValue); } },
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "dimension", n => { Dimension = n.GetObjectValue<global::Fargo.Client.Models.ArticleDimensionDto>(global::Fargo.Client.Models.ArticleDimensionDto.CreateFromDiscriminatorValue); } },
                 { "externalId", n => { ExternalId = n.GetStringValue(); } },
-                { "kitComponents", n => { KitComponents = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.ArticleKitComponentDto>(global::Fargo.Client.Models.ArticleKitComponentDto.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "mass", n => { Mass = n.GetObjectValue<global::Fargo.Client.Models.ArticleCreateDto_mass>(global::Fargo.Client.Models.ArticleCreateDto_mass.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "pack", n => { Pack = n.GetObjectValue<global::Fargo.Client.Models.ArticlePackDto>(global::Fargo.Client.Models.ArticlePackDto.CreateFromDiscriminatorValue); } },
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "shelfLife", n => { ShelfLife = n.GetStringValue(); } },
                 { "trackingMode", n => { TrackingMode = n.GetIntValue(); } },
                 { "unitValueScore", n => { UnitValueScore = n.GetIntValue(); } },
-                { "variation", n => { Variation = n.GetObjectValue<global::Fargo.Client.Models.ArticleVariationDto>(global::Fargo.Client.Models.ArticleVariationDto.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -165,21 +127,16 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("articleType", ArticleType);
             writer.WriteStringValue("color", Color);
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleContainerDto>("container", Container);
             writer.WriteStringValue("description", Description);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleDimensionDto>("dimension", Dimension);
             writer.WriteStringValue("externalId", ExternalId);
-            writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.ArticleKitComponentDto>("kitComponents", KitComponents);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleCreateDto_mass>("mass", Mass);
             writer.WriteStringValue("name", Name);
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticlePackDto>("pack", Pack);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);
             writer.WriteStringValue("shelfLife", ShelfLife);
             writer.WriteIntValue("trackingMode", TrackingMode);
             writer.WriteIntValue("unitValueScore", UnitValueScore);
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleVariationDto>("variation", Variation);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

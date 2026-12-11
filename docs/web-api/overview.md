@@ -32,7 +32,7 @@ The API is organized around these resource groups (shown at the current `v1`):
 | Group | Base path | Description |
 | --- | --- | --- |
 | Identity | `/v1/identity` | Authentication: login, logout, token refresh, password change. |
-| Articles | `/v1/articles` | Product catalog definitions. |
+| Articles | `/v1/articles` | Product catalog definitions. `POST /v1/articles` creates a default article; `POST /v1/articles/variation`, `/pack`, `/kit` and `/container` create the other article types, each taking only the fields valid for that type. See [Articles and items](../concepts/articles-and-items.md). |
 | Items | `/v1/items` | Physical instances of articles and their locations. `POST /v1/items/assemble` and `POST /v1/items/disassemble` build an entity-tracked kit or pack from its component items and take it apart. See [Assembling kits and packs](../concepts/articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
 | Article item events | `/v1/article-item-events` | Stock changes of articles: moved, added, removed, lost and found. Entity-tracked items get them too. The `Assembled` and `Disassembled` event types build an event-tracked kit or pack and take it apart, writing `Consumed` and `Produced` events. See [Assembling kits and packs](../concepts/articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
 | Article events | `/v1/article-events` | History of what happened to articles: created, edited, activated, deactivated, partitions changed. |

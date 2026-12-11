@@ -22,6 +22,10 @@ public static class AuditLogTypeResolver
     {
         // Articles
         [typeof(ArticleCreateCommand)] = AuditLogType.ArticleCreate,
+        [typeof(ArticleCreateVariationCommand)] = AuditLogType.ArticleCreateVariation,
+        [typeof(ArticleCreatePackCommand)] = AuditLogType.ArticleCreatePack,
+        [typeof(ArticleCreateKitCommand)] = AuditLogType.ArticleCreateKit,
+        [typeof(ArticleCreateContainerCommand)] = AuditLogType.ArticleCreateContainer,
         [typeof(ArticleUpdateCommand)] = AuditLogType.ArticleUpdate,
         [typeof(ArticleSetActiveCommand)] = AuditLogType.ArticleSetActive,
         [typeof(ArticleSetPartitionsCommand)] = AuditLogType.ArticleSetPartitions,

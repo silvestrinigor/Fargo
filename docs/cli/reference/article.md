@@ -68,45 +68,34 @@ Commands:
                                          fargo article inventory 11111111-1111-1111-1111-111111111111
                                          fargo article inventory 11111111-1111-1111-1111-111111111111 --include-descendants false
                                          fargo article inventory 11111111-1111-1111-1111-111111111111 --at 2026-03-01T12:00:00Z
-  create                               Create a new article.
+  create                               Create a new article. Pick the subcommand for the kind you want:
+                                         default   : a plain article
+                                         variation : a variation of another article
+                                         pack      : a number of units of another article
+                                         kit       : a predefined set of components
+                                         container : an article that can hold other articles
   
-                                       The article type is inferred from the options you pass; you do not set
-                                       it explicitly:
-                                         - variation : --variation-from <guid>
-                                         - pack      : --pack-from <guid> and/or --pack-quantity <n>
-                                         - kit       : one or more --kit-component
-                                         - container : --is-container
-                                         - default   : none of the above
-                                       These are mutually exclusive: combining options that imply different
-                                       types (for example --variation-from with --pack-from) is an error.
+                                       Every subcommand takes --name and the common options (--description,
+                                       --shelf-life, --unit-value-score, --color, --mass, --length-x,
+                                       --length-y, --length-z, --external-id, --partitions). Run a subcommand
+                                       with --help for its own options.
   
                                        Measures are written as a number followed by a unit, e.g. '2.5kg' or
                                        '10cm'. Units are standard abbreviations (mass: g, kg, mg, lb, oz;
-                                       length: mm, cm, m, in, ft). Kit components are written as
-                                       '<article-guid>' or '<article-guid>:<quantity>' and may be repeated.
-                                       Container allowed articles are written as
-                                       '<article-guid>' or '<article-guid>:<max-quantity>' and may be
-                                       repeated; when any are given, only those articles may be placed in
-                                       the container. A max quantity is optional and only valid for an
-                                       entity-tracked article.
+                                       length: mm, cm, m, in, ft).
   
                                        Examples:
-                                         fargo article create --name "Widget"
-                                         fargo article create --name "Widget" --mass 2.5kg --length-x 10cm --length-y 5cm --length-z 2cm
-                                         fargo article create --name "Bundle" \
-                                           --kit-component 11111111-1111-1111-1111-111111111111:2 \
-                                           --kit-component 22222222-2222-2222-2222-222222222222
-                                         fargo article create --name "Case" --is-container --container-max-mass 25kg
-                                         fargo article create --name "Crate" --is-container \
-                                           --allowed-article 11111111-1111-1111-1111-111111111111:10 \
-                                           --allowed-article 22222222-2222-2222-2222-222222222222:5
-                                         fargo article create --name "6-pack" \
-                                           --pack-from 11111111-1111-1111-1111-111111111111 --pack-quantity 6
-                                         fargo article create --name "Blue Widget" \
-                                           --variation-from 11111111-1111-1111-1111-111111111111
-                                         fargo article create --name "Widget" --unit-value-score 7
-                                         fargo article create --name "Widget" --external-id 1234567890128
-                                         fargo article create --name "Bulk sand" --tracking-mode event
+                                         fargo article create default --name "Widget"
+                                         fargo article create default --name "Bulk sand" --tracking-mode event
+                                         fargo article create variation --name "Blue Widget" \
+                                           --from 11111111-1111-1111-1111-111111111111
+                                         fargo article create pack --name "6-pack" \
+                                           --from 11111111-1111-1111-1111-111111111111 --quantity 6
+                                         fargo article create kit --name "Bundle" \
+                                           --component 11111111-1111-1111-1111-111111111111:2 \
+                                           --component 22222222-2222-2222-2222-222222222222
+                                         fargo article create container --name "Crate" --max-mass 25kg \
+                                           --allowed-article 11111111-1111-1111-1111-111111111111:10
   delete <guid>                        Delete an article by GUID.
   
                                        Examples:
@@ -333,75 +322,86 @@ Options:
 
 ```text
 Description:
-  Create a new article.
+  Create a new article. Pick the subcommand for the kind you want:
+    default   : a plain article
+    variation : a variation of another article
+    pack      : a number of units of another article
+    kit       : a predefined set of components
+    container : an article that can hold other articles
   
-  The article type is inferred from the options you pass; you do not set
-  it explicitly:
-    - variation : --variation-from <guid>
-    - pack      : --pack-from <guid> and/or --pack-quantity <n>
-    - kit       : one or more --kit-component
-    - container : --is-container
-    - default   : none of the above
-  These are mutually exclusive: combining options that imply different
-  types (for example --variation-from with --pack-from) is an error.
+  Every subcommand takes --name and the common options (--description,
+  --shelf-life, --unit-value-score, --color, --mass, --length-x,
+  --length-y, --length-z, --external-id, --partitions). Run a subcommand
+  with --help for its own options.
   
   Measures are written as a number followed by a unit, e.g. '2.5kg' or
   '10cm'. Units are standard abbreviations (mass: g, kg, mg, lb, oz;
-  length: mm, cm, m, in, ft). Kit components are written as
-  '<article-guid>' or '<article-guid>:<quantity>' and may be repeated.
-  Container allowed articles are written as
-  '<article-guid>' or '<article-guid>:<max-quantity>' and may be
-  repeated; when any are given, only those articles may be placed in
-  the container. A max quantity is optional and only valid for an
-  entity-tracked article.
+  length: mm, cm, m, in, ft).
   
   Examples:
-    fargo article create --name "Widget"
-    fargo article create --name "Widget" --mass 2.5kg --length-x 10cm --length-y 5cm --length-z 2cm
-    fargo article create --name "Bundle" \
-      --kit-component 11111111-1111-1111-1111-111111111111:2 \
-      --kit-component 22222222-2222-2222-2222-222222222222
-    fargo article create --name "Case" --is-container --container-max-mass 25kg
-    fargo article create --name "Crate" --is-container \
-      --allowed-article 11111111-1111-1111-1111-111111111111:10 \
-      --allowed-article 22222222-2222-2222-2222-222222222222:5
-    fargo article create --name "6-pack" \
-      --pack-from 11111111-1111-1111-1111-111111111111 --pack-quantity 6
-    fargo article create --name "Blue Widget" \
-      --variation-from 11111111-1111-1111-1111-111111111111
-    fargo article create --name "Widget" --unit-value-score 7
-    fargo article create --name "Widget" --external-id 1234567890128
-    fargo article create --name "Bulk sand" --tracking-mode event
+    fargo article create default --name "Widget"
+    fargo article create default --name "Bulk sand" --tracking-mode event
+    fargo article create variation --name "Blue Widget" \
+      --from 11111111-1111-1111-1111-111111111111
+    fargo article create pack --name "6-pack" \
+      --from 11111111-1111-1111-1111-111111111111 --quantity 6
+    fargo article create kit --name "Bundle" \
+      --component 11111111-1111-1111-1111-111111111111:2 \
+      --component 22222222-2222-2222-2222-222222222222
+    fargo article create container --name "Crate" --max-mass 25kg \
+      --allowed-article 11111111-1111-1111-1111-111111111111:10
 
 Usage:
-  fargo article create [options]
+  fargo article create [command] [options]
 
 Options:
-  --name <name> (REQUIRED)                       Name of the article.
-  --description <description>                    Optional description of the article.
-  --shelf-life <shelf-life>                      Optional shelf life (e.g. an ISO-8601 duration like 'P30D').
-  --unit-value-score <unit-value-score>          Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion you choose), not a priority.
-  --color <color>                                Optional color of the article (e.g. a hex code like '#FF0000').
-  --mass <mass>                                  Optional mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case).
-  --length-x <length-x>                          Optional dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case).
-  --length-y <length-y>                          Optional dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case).
-  --length-z <length-z>                          Optional dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case).
-  --variation-from <variation-from>              GUID of the source article this variation is created from. Implies the article is a variation.
-  --pack-from <pack-from>                        GUID of the source article this pack is composed of. Implies the article is a pack.
-  --pack-quantity <pack-quantity>                Quantity of the source article contained in the pack. Implies the article is a pack.
-  --is-container                                 Create the article as a container.
-  --container-max-mass <container-max-mass>      Maximum mass the container can hold, as value+unit, e.g. '25kg'. Units: mg, g, kg, t, oz, lb (any case). Implies the article is a container.
-  --container-max-volume <container-max-volume>  Maximum volume the container can use, as value+unit, e.g. '2m3'. Units: mm3, cm3, m3, in3, ft3 (any case). It is compared with the sum of the volumes (its three dimensions multiplied) of what is directly inside. Implies the article is a container.
-  --allowed-article <allowed-article>            Article allowed inside the container as '<article-guid>' or '<article-guid>:<max-quantity>'. Repeat the option for multiple allowed articles. When one or more are given, only those articles may be inserted into the container. The maximum quantity is optional and may only be set for an entity-tracked article. Implies the article is a container.
-  --external-id <external-id>                    Optional identifier of the article in another system, such as a barcode. Must be unique among articles.
-  --tracking-mode <tracking-mode>                How the article's stock is tracked: 'entity' (each unit is an individual item; the default) or 'event' (aggregate quantities recorded as movement events). Container articles are always entity-tracked. A variation, pack or kit takes its source article's mode, so leave this unset for those types.
-  --kit-component <kit-component>                Kit component as '<article-guid>' or '<article-guid>:<quantity>'. Repeat the option for multiple components. Implies the article is a kit.
-  --partitions <partitions>                      Partition GUIDs to associate the article with (space-separated).
-  --username <username>                          Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>                          Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help                                 Show help and usage information
-  --api-server <api-server>                      The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
-  -v, --verbose                                  Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+Commands:
+  default    Create a plain (default) article.
+  
+             Examples:
+               fargo article create default --name "Widget"
+               fargo article create default --name "Widget" --mass 2.5kg --length-x 10cm --length-y 5cm --length-z 2cm
+               fargo article create default --name "Widget" --unit-value-score 7
+               fargo article create default --name "Widget" --external-id 1234567890128
+               fargo article create default --name "Bulk sand" --tracking-mode event
+  variation  Create a variation of another article. The variation is tracked like its source.
+  
+             Examples:
+               fargo article create variation --name "Blue Widget" \
+                 --from 11111111-1111-1111-1111-111111111111
+  pack       Create a pack: a number of units of one other article. The pack is tracked like its source.
+  
+             Examples:
+               fargo article create pack --name "6-pack" \
+                 --from 11111111-1111-1111-1111-111111111111 --quantity 6
+  kit        Create a kit: a predefined set of components, each with a quantity. The kit is
+             tracked like its components, which must all share one tracking mode.
+  
+             Kit components are written as '<article-guid>' or
+             '<article-guid>:<quantity>' and the option may be repeated.
+  
+             Examples:
+               fargo article create kit --name "Bundle" \
+                 --component 11111111-1111-1111-1111-111111111111:2 \
+                 --component 22222222-2222-2222-2222-222222222222
+  container  Create a container article. Containers are always entity-tracked.
+  
+             Container allowed articles are written as '<article-guid>' or
+             '<article-guid>:<max-quantity>' and the option may be repeated; when
+             any are given, only those articles may be placed in the container. A
+             max quantity is optional and only valid for an entity-tracked article.
+  
+             Examples:
+               fargo article create container --name "Case" --max-mass 25kg
+               fargo article create container --name "Crate" \
+                 --allowed-article 11111111-1111-1111-1111-111111111111:10 \
+                 --allowed-article 22222222-2222-2222-2222-222222222222:5
 
 ```
 

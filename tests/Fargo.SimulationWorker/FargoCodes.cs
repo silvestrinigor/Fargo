@@ -6,10 +6,6 @@ namespace Fargo.SimulationWorker;
 /// </summary>
 internal static class FargoCodes
 {
-    // ArticleType (Fargo.Core.Entities.Articles.ArticleType).
-    public const int ArticleTypeDefault = 1;
-    public const int ArticleTypeContainer = 5;
-
     // ArticleTrackingMode (Fargo.Core.Entities.Articles.ArticleTrackingMode).
     public const int TrackingEntity = 1;
     public const int TrackingEvent = 2;

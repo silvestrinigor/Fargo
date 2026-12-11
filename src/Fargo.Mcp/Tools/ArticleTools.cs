@@ -166,13 +166,13 @@ public static class ArticleTools
     }
 
     [McpServerTool(Name = "fargo_articles_create")]
-    [Description("Create a new article. The article type is inferred from the options given: variationFromArticleGuid = variation; packFromArticleGuid and/or packQuantity = pack; kitComponents = kit; isContainer, containerMaxMass or allowedArticles = container; none = a plain article. These are mutually exclusive. Returns the GUID of the created article.")]
+    [Description("Create a plain (default) article. Variations, packs, kits and containers have their own tools (fargo_articles_create_variation, _pack, _kit, _container). Returns the GUID of the created article.")]
     public static async Task<Guid?> CreateArticleAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The name of the article.")] string name,
         [Description("An optional description of the article.")] string? description = null,
-        [Description("Id of the tracking mode (see fargo_metadata_get, catalog 'article-tracking-modes'). Defaults to Entity, where each unit is an individual item; Event records aggregate quantities as movement events. Container articles are always entity-tracked. A variation, pack or kit takes its source article's mode, so leave this unset for those types.")] int? trackingMode = null,
+        [Description("Id of the tracking mode (see fargo_metadata_get, catalog 'article-tracking-modes'). Defaults to Entity, where each unit is an individual item; Event records aggregate quantities as movement events.")] int? trackingMode = null,
         [Description("Optional shelf life as an ISO-8601 duration, e.g. 'P30D'.")] string? shelfLife = null,
         [Description("Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion the user chooses), not a priority.")] int? unitValueScore = null,
         [Description("Optional color, e.g. a hex code like '#FF0000'.")] string? color = null,
@@ -181,41 +181,15 @@ public static class ArticleTools
         [Description("Optional dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthY = null,
         [Description("Optional dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthZ = null,
         [Description("Optional identifier of the article in another system, such as a barcode. Must be unique among articles.")] string? externalId = null,
-        [Description("GUID of the source article this is a variation of. Implies a variation article.")] Guid? variationFromArticleGuid = null,
-        [Description("GUID of the source article this pack is composed of. Implies a pack article.")] Guid? packFromArticleGuid = null,
-        [Description("Quantity of the source article contained in the pack. Implies a pack article.")] double? packQuantity = null,
-        [Description("Kit components, each as '<article-guid>' or '<article-guid>:<quantity>'. Implies a kit article.")] string[]? kitComponents = null,
-        [Description("Create the article as a container.")] bool isContainer = false,
-        [Description("For container articles, the maximum mass the container can hold, as value+unit, e.g. '25kg'. Units: mg, g, kg, t, oz, lb (any case). Implies a container article.")] string? containerMaxMass = null,
-        [Description("For container articles, the maximum volume the container can use, as value+unit, e.g. '2m3'. Units: mm3, cm3, m3, in3, ft3 (any case). It is compared with the sum of the volumes (its three dimensions multiplied) of what is directly inside. Implies a container article.")] string? containerMaxVolume = null,
-        [Description("For container articles, the articles allowed inside, each as '<article-guid>' or '<article-guid>:<max-quantity>'. When any are given, only those articles may be inserted. The max quantity is optional and only valid for an entity-tracked article. Implies a container article.")] string[]? allowedArticles = null,
         [Description("GUIDs of the partitions to associate the article with.")] Guid[]? partitionsToAdd = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
-        var articleTypeName = InferArticleType(
-            variationPresent: variationFromArticleGuid is not null,
-            packPresent: packFromArticleGuid is not null || packQuantity is not null,
-            kitPresent: kitComponents is { Length: > 0 },
-            containerPresent: isContainer || !string.IsNullOrWhiteSpace(containerMaxMass) || !string.IsNullOrWhiteSpace(containerMaxVolume) || allowedArticles is { Length: > 0 });
-
-        var articleType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleTypes.GetAsync, articleTypeName, cancellationToken);
-
-        // Left null when not given, so the server defaults to Entity, or for a variation, pack or kit takes the
-        // source article's mode. The container check applies only when a mode was explicitly given.
-        if (articleTypeName == "Container"
-            && trackingMode is { } requestedMode
-            && requestedMode == await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleTrackingModes.GetAsync, "Event", cancellationToken))
-        {
-            throw new ArgumentException("Container articles are always entity-tracked; the Event tracking mode cannot be combined with a container.");
-        }
-
         var body = new ArticleCreateDto
         {
             Name = name,
             Description = description,
-            ArticleType = articleType,
             TrackingMode = trackingMode,
             ShelfLife = shelfLife,
             UnitValueScore = unitValueScore,
@@ -240,23 +214,145 @@ public static class ArticleTools
             body.ExternalId = externalId;
         }
 
-        if (variationFromArticleGuid is not null)
+        return await client.V1.Articles.PostAsync(body, cancellationToken: cancellationToken);
+    }
+
+    [McpServerTool(Name = "fargo_articles_create_variation")]
+    [Description("Create a variation article: a variant of another article. The variation is tracked like its source. Returns the GUID of the created article.")]
+    public static async Task<Guid?> CreateArticleVariationAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The name of the article.")] string name,
+        [Description("GUID of the source article this is a variation of.")] Guid fromArticleGuid,
+        [Description("An optional description of the article.")] string? description = null,
+        [Description("Optional shelf life as an ISO-8601 duration, e.g. 'P30D'.")] string? shelfLife = null,
+        [Description("Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion the user chooses), not a priority.")] int? unitValueScore = null,
+        [Description("Optional color, e.g. a hex code like '#FF0000'.")] string? color = null,
+        [Description("Optional mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case).")] string? mass = null,
+        [Description("Optional dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthX = null,
+        [Description("Optional dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthY = null,
+        [Description("Optional dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthZ = null,
+        [Description("Optional identifier of the article in another system, such as a barcode. Must be unique among articles.")] string? externalId = null,
+        [Description("GUIDs of the partitions to associate the article with.")] Guid[]? partitionsToAdd = null,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var body = new ArticleCreateVariationDto
         {
-            body.Variation = new ArticleVariationDto { FromArticleGuid = variationFromArticleGuid };
+            Name = name,
+            Description = description,
+            FromArticleGuid = fromArticleGuid,
+            ShelfLife = shelfLife,
+            UnitValueScore = unitValueScore,
+            Color = color,
+            PartitionsToAdd = ToolInput.ToGuidList(partitionsToAdd)
+        };
+
+        if (!string.IsNullOrWhiteSpace(mass))
+        {
+            var (value, unit) = ToolInput.ParseMeasure(mass, nameof(mass));
+            body.Mass = new ArticleCreateVariationDto_mass { Value = value, Unit = unit };
         }
 
-        if (packFromArticleGuid is not null || packQuantity is not null)
+        var dimension = BuildDimension(lengthX, lengthY, lengthZ);
+        if (dimension is not null)
         {
-            body.Pack = new ArticlePackDto
-            {
-                FromArticleGuid = packFromArticleGuid,
-                Quantity = packQuantity is { } q ? new Scalar { Double = q } : null
-            };
+            body.Dimension = dimension;
         }
 
-        if (kitComponents is { Length: > 0 })
+        if (!string.IsNullOrWhiteSpace(externalId))
         {
-            body.KitComponents = [.. kitComponents
+            body.ExternalId = externalId;
+        }
+
+        return await client.V1.Articles.Variation.PostAsync(body, cancellationToken: cancellationToken);
+    }
+
+    [McpServerTool(Name = "fargo_articles_create_pack")]
+    [Description("Create a pack article: a number of units of one other article. The pack is tracked like its source. Returns the GUID of the created article.")]
+    public static async Task<Guid?> CreateArticlePackAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The name of the article.")] string name,
+        [Description("GUID of the source article this pack is composed of.")] Guid fromArticleGuid,
+        [Description("How many units of the source article one pack holds.")] double quantity,
+        [Description("An optional description of the article.")] string? description = null,
+        [Description("Optional shelf life as an ISO-8601 duration, e.g. 'P30D'.")] string? shelfLife = null,
+        [Description("Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion the user chooses), not a priority.")] int? unitValueScore = null,
+        [Description("Optional color, e.g. a hex code like '#FF0000'.")] string? color = null,
+        [Description("Optional mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case).")] string? mass = null,
+        [Description("Optional dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthX = null,
+        [Description("Optional dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthY = null,
+        [Description("Optional dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthZ = null,
+        [Description("Optional identifier of the article in another system, such as a barcode. Must be unique among articles.")] string? externalId = null,
+        [Description("GUIDs of the partitions to associate the article with.")] Guid[]? partitionsToAdd = null,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var body = new ArticleCreatePackDto
+        {
+            Name = name,
+            Description = description,
+            FromArticleGuid = fromArticleGuid,
+            Quantity = new Scalar { Double = quantity },
+            ShelfLife = shelfLife,
+            UnitValueScore = unitValueScore,
+            Color = color,
+            PartitionsToAdd = ToolInput.ToGuidList(partitionsToAdd)
+        };
+
+        if (!string.IsNullOrWhiteSpace(mass))
+        {
+            var (value, unit) = ToolInput.ParseMeasure(mass, nameof(mass));
+            body.Mass = new ArticleCreatePackDto_mass { Value = value, Unit = unit };
+        }
+
+        var dimension = BuildDimension(lengthX, lengthY, lengthZ);
+        if (dimension is not null)
+        {
+            body.Dimension = dimension;
+        }
+
+        if (!string.IsNullOrWhiteSpace(externalId))
+        {
+            body.ExternalId = externalId;
+        }
+
+        return await client.V1.Articles.Pack.PostAsync(body, cancellationToken: cancellationToken);
+    }
+
+    [McpServerTool(Name = "fargo_articles_create_kit")]
+    [Description("Create a kit article: a predefined set of components, each with a quantity. The components must all share one tracking mode, which the kit is tracked by. Returns the GUID of the created article.")]
+    public static async Task<Guid?> CreateArticleKitAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The name of the article.")] string name,
+        [Description("Kit components, each as '<article-guid>' or '<article-guid>:<quantity>'. At least one is required.")] string[] kitComponents,
+        [Description("An optional description of the article.")] string? description = null,
+        [Description("Optional shelf life as an ISO-8601 duration, e.g. 'P30D'.")] string? shelfLife = null,
+        [Description("Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion the user chooses), not a priority.")] int? unitValueScore = null,
+        [Description("Optional color, e.g. a hex code like '#FF0000'.")] string? color = null,
+        [Description("Optional mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case).")] string? mass = null,
+        [Description("Optional dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthX = null,
+        [Description("Optional dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthY = null,
+        [Description("Optional dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthZ = null,
+        [Description("Optional identifier of the article in another system, such as a barcode. Must be unique among articles.")] string? externalId = null,
+        [Description("GUIDs of the partitions to associate the article with.")] Guid[]? partitionsToAdd = null,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var body = new ArticleCreateKitDto
+        {
+            Name = name,
+            Description = description,
+            ShelfLife = shelfLife,
+            UnitValueScore = unitValueScore,
+            Color = color,
+            PartitionsToAdd = ToolInput.ToGuidList(partitionsToAdd),
+            KitComponents = [.. kitComponents
                 .Select(token =>
                 {
                     var (articleGuid, quantity) = ToolInput.ParseKitComponent(token);
@@ -265,16 +361,108 @@ public static class ArticleTools
                         ArticleGuid = articleGuid,
                         Quantity = quantity is { } q ? new Scalar { Double = q } : null
                     };
+                })]
+        };
+
+        if (!string.IsNullOrWhiteSpace(mass))
+        {
+            var (value, unit) = ToolInput.ParseMeasure(mass, nameof(mass));
+            body.Mass = new ArticleCreateKitDto_mass { Value = value, Unit = unit };
+        }
+
+        var dimension = BuildDimension(lengthX, lengthY, lengthZ);
+        if (dimension is not null)
+        {
+            body.Dimension = dimension;
+        }
+
+        if (!string.IsNullOrWhiteSpace(externalId))
+        {
+            body.ExternalId = externalId;
+        }
+
+        return await client.V1.Articles.Kit.PostAsync(body, cancellationToken: cancellationToken);
+    }
+
+    [McpServerTool(Name = "fargo_articles_create_container")]
+    [Description("Create a container article: an article that can hold items of other articles. Containers are always entity-tracked. Returns the GUID of the created article.")]
+    public static async Task<Guid?> CreateArticleContainerAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The name of the article.")] string name,
+        [Description("An optional description of the article.")] string? description = null,
+        [Description("Optional shelf life as an ISO-8601 duration, e.g. 'P30D'.")] string? shelfLife = null,
+        [Description("Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion the user chooses), not a priority.")] int? unitValueScore = null,
+        [Description("Optional color, e.g. a hex code like '#FF0000'.")] string? color = null,
+        [Description("Optional mass as value+unit, e.g. '2.5kg'. Units: mg, g, kg, t, oz, lb (any case).")] string? mass = null,
+        [Description("Optional dimension along X as value+unit, e.g. '10cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthX = null,
+        [Description("Optional dimension along Y as value+unit, e.g. '5cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthY = null,
+        [Description("Optional dimension along Z as value+unit, e.g. '2cm'. Units: mm, cm, m, in, ft (any case).")] string? lengthZ = null,
+        [Description("Optional identifier of the article in another system, such as a barcode. Must be unique among articles.")] string? externalId = null,
+        [Description("The maximum mass the container can hold, as value+unit, e.g. '25kg'. Units: mg, g, kg, t, oz, lb (any case). Omit for no limit.")] string? maxMass = null,
+        [Description("The maximum volume the container can use, as value+unit, e.g. '2m3'. Units: mm3, cm3, m3, in3, ft3 (any case). It is compared with the sum of the volumes (its three dimensions multiplied) of what is directly inside. Omit for no limit.")] string? maxVolume = null,
+        [Description("The articles allowed inside, each as '<article-guid>' or '<article-guid>:<max-quantity>'. When any are given, only those articles may be inserted. The max quantity is optional and only valid for an entity-tracked article.")] string[]? allowedArticles = null,
+        [Description("GUIDs of the partitions to associate the article with.")] Guid[]? partitionsToAdd = null,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var body = new ArticleCreateContainerDto
+        {
+            Name = name,
+            Description = description,
+            ShelfLife = shelfLife,
+            UnitValueScore = unitValueScore,
+            Color = color,
+            PartitionsToAdd = ToolInput.ToGuidList(partitionsToAdd)
+        };
+
+        if (!string.IsNullOrWhiteSpace(mass))
+        {
+            var (value, unit) = ToolInput.ParseMeasure(mass, nameof(mass));
+            body.Mass = new ArticleCreateContainerDto_mass { Value = value, Unit = unit };
+        }
+
+        var dimension = BuildDimension(lengthX, lengthY, lengthZ);
+        if (dimension is not null)
+        {
+            body.Dimension = dimension;
+        }
+
+        if (!string.IsNullOrWhiteSpace(externalId))
+        {
+            body.ExternalId = externalId;
+        }
+
+        if (!string.IsNullOrWhiteSpace(maxMass))
+        {
+            var (value, unit) = ToolInput.ParseMeasure(maxMass, nameof(maxMass));
+            body.MaxMass = new ArticleCreateContainerDto_maxMass { Value = value, Unit = unit };
+        }
+
+        if (!string.IsNullOrWhiteSpace(maxVolume))
+        {
+            var (value, unit) = ToolInput.ParseMeasure(maxVolume, nameof(maxVolume));
+            body.MaxVolume = new ArticleCreateContainerDto_maxVolume { Value = value, Unit = unit };
+        }
+
+        if (allowedArticles is { Length: > 0 })
+        {
+            body.AllowedArticles = [.. allowedArticles
+                .Select(token =>
+                {
+                    var (articleGuid, maxQuantity) = ToolInput.ParseAllowedArticle(token);
+                    return new ArticleContainerAllowedArticleDto
+                    {
+                        ArticleGuid = articleGuid,
+                        MaxQuantity = maxQuantity is { } q
+                            ? new ArticleContainerAllowedArticleDto.ArticleContainerAllowedArticleDto_maxQuantity { Double = q }
+                            : null
+                    };
                 })];
         }
 
-        var container = BuildContainer(containerMaxMass, containerMaxVolume, allowedArticles);
-        if (container is not null)
-        {
-            body.Container = container;
-        }
-
-        return await client.V1.Articles.PostAsync(body, cancellationToken: cancellationToken);
+        return await client.V1.Articles.Container.PostAsync(body, cancellationToken: cancellationToken);
     }
 
     [McpServerTool(Name = "fargo_articles_delete")]
@@ -432,28 +620,6 @@ public static class ArticleTools
         return inventory?.ToSummary();
     }
 
-    private static string InferArticleType(bool variationPresent, bool packPresent, bool kitPresent, bool containerPresent)
-    {
-        var signals = new (bool Present, string Type, string Hint)[]
-        {
-            (variationPresent, "Variation", "variationFromArticleGuid"),
-            (packPresent, "Pack", "packFromArticleGuid / packQuantity"),
-            (kitPresent, "Kit", "kitComponents"),
-            (containerPresent, "Container", "isContainer / containerMaxMass / containerMaxVolume / allowedArticles"),
-        };
-
-        var present = signals.Where(s => s.Present).ToList();
-
-        if (present.Count > 1)
-        {
-            throw new ArgumentException(
-                $"Conflicting article type options: {string.Join(", ", present.Select(s => s.Hint))}. "
-                + "An article can only be one of variation, pack, kit, or container. Supply the options for a single type.");
-        }
-
-        return present.Count == 1 ? present[0].Type : "Default";
-    }
-
     private static ArticleDimensionDto? BuildDimension(string? lengthX, string? lengthY, string? lengthZ)
     {
         var hasX = !string.IsNullOrWhiteSpace(lengthX);
@@ -528,49 +694,5 @@ public static class ArticleTools
         }
 
         return dimension;
-    }
-
-    private static ArticleContainerDto? BuildContainer(string? containerMaxMass, string? containerMaxVolume, string[]? allowedArticles)
-    {
-        var hasMaxMass = !string.IsNullOrWhiteSpace(containerMaxMass);
-        var hasMaxVolume = !string.IsNullOrWhiteSpace(containerMaxVolume);
-        var hasAllowed = allowedArticles is { Length: > 0 };
-
-        if (!hasMaxMass && !hasMaxVolume && !hasAllowed)
-        {
-            return null;
-        }
-
-        var container = new ArticleContainerDto();
-
-        if (hasMaxMass)
-        {
-            var (value, unit) = ToolInput.ParseMeasure(containerMaxMass!, nameof(containerMaxMass));
-            container.MaxMass = new ArticleContainerDto_maxMass { Value = value, Unit = unit };
-        }
-
-        if (hasMaxVolume)
-        {
-            var (value, unit) = ToolInput.ParseMeasure(containerMaxVolume!, nameof(containerMaxVolume));
-            container.MaxVolume = new ArticleContainerDto_maxVolume { Value = value, Unit = unit };
-        }
-
-        if (hasAllowed)
-        {
-            container.AllowedArticles = [.. allowedArticles!
-                .Select(token =>
-                {
-                    var (articleGuid, maxQuantity) = ToolInput.ParseAllowedArticle(token);
-                    return new ArticleContainerAllowedArticleDto
-                    {
-                        ArticleGuid = articleGuid,
-                        MaxQuantity = maxQuantity is { } q
-                            ? new ArticleContainerAllowedArticleDto.ArticleContainerAllowedArticleDto_maxQuantity { Double = q }
-                            : null
-                    };
-                })];
-        }
-
-        return container;
     }
 }

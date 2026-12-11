@@ -244,7 +244,6 @@ internal sealed class IdentityScenario(
                 new ArticleCreateDto
                 {
                     Name = N("op-widget"),
-                    ArticleType = 1,
                     PartitionsToAdd = [zoneAGuid],
                 },
                 cancellationToken: cancellationToken) ?? Guid.Empty;
@@ -292,7 +291,7 @@ internal sealed class IdentityScenario(
         // No permissions at all: every create must be rejected.
         await _check.DeniedAsync("limited user creates an article (no permission)", () =>
             client.V1.Articles.PostAsync(
-                new ArticleCreateDto { Name = N("lim-widget"), ArticleType = 1 },
+                new ArticleCreateDto { Name = N("lim-widget") },
                 cancellationToken: cancellationToken),
             401, 403);
 

@@ -33,9 +33,6 @@ internal sealed class InventoryScenario(
     string runTag,
     Check check)
 {
-    private const int ArticleTypeDefault = 1;
-    private const int ArticleTypeContainer = 5;
-
     // ArticleItemEventType codes (Fargo.Core Items/Events/ArticleItemEventType).
     private const int EventTypeMoviment = 1;
     private const int EventTypeCreation = 2;
@@ -75,7 +72,7 @@ internal sealed class InventoryScenario(
 
         // One product article, tracked as entities.
         var articleGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto { Name = N("inv-widget"), ArticleType = ArticleTypeDefault },
+            new ArticleCreateDto { Name = N("inv-widget") },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create inventory article.");
 
@@ -277,8 +274,8 @@ internal sealed class InventoryScenario(
 
     private async Task<Guid> CreateContainerAsync(string baseName, CancellationToken cancellationToken)
     {
-        var articleGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto { Name = N(baseName), ArticleType = ArticleTypeContainer },
+        var articleGuid = await _admin.V1.Articles.Container.PostAsync(
+            new ArticleCreateContainerDto { Name = N(baseName) },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException($"Failed to create '{baseName}' container article.");
 

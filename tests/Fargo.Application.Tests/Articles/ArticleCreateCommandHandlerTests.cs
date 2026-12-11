@@ -25,221 +25,97 @@ public class ArticleCreateCommandHandlerTests
     private readonly TestCurrentActor currentActor = new();
     private readonly IArticleEventRepository articleEventRepository = Substitute.For<IArticleEventRepository>();
 
-    private ArticleCreateCommandHandler CreateHandler()
-        => new(
-            new ArticleService(articleRepository),
-            ActorTestFactory.Resolver(userRepository),
-            articleRepository,
-            partitionRepository,
-            currentActor,
-            articleEventRepository,
-            TimeProvider.System);
+    private ArticleCreateCommandHandler DefaultHandler()
+        => new(Service(), Resolver(), articleRepository, partitionRepository, currentActor, articleEventRepository, TimeProvider.System);
+
+    private ArticleCreateVariationCommandHandler VariationHandler()
+        => new(Service(), Resolver(), articleRepository, partitionRepository, currentActor, articleEventRepository, TimeProvider.System);
+
+    private ArticleCreatePackCommandHandler PackHandler()
+        => new(Service(), Resolver(), articleRepository, partitionRepository, currentActor, articleEventRepository, TimeProvider.System);
+
+    private ArticleCreateKitCommandHandler KitHandler()
+        => new(Service(), Resolver(), articleRepository, partitionRepository, currentActor, articleEventRepository, TimeProvider.System);
+
+    private ArticleCreateContainerCommandHandler ContainerHandler()
+        => new(Service(), Resolver(), articleRepository, partitionRepository, currentActor, articleEventRepository, TimeProvider.System);
+
+    private ArticleService Service() => new(articleRepository);
+
+    private IActorRepository Resolver() => ActorTestFactory.Resolver(userRepository);
+
+    private void Allow() => ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+
+    private Article Known(Article article)
+    {
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+
+        return article;
+    }
 
     private static ArticleCreateCommand DefaultCommand()
         => new(new ArticleCreateDto(new Name("Widget")));
 
+    // Default
+
     [Fact]
-    public async Task HandleAsync_WhenValid_ShouldAddArticleAndAuditAndSave()
+    public async Task Default_WhenValid_ShouldAddArticle()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+        Allow();
 
-        var result = await CreateHandler().HandleAsync(DefaultCommand());
+        var result = await DefaultHandler().HandleAsync(DefaultCommand());
 
-        articleRepository.Received(1).Add(Arg.Is<Article>(a => a!.Guid == result));
+        articleRepository.Received(1).Add(Arg.Is<Article>(a => a!.Guid == result && a.ArticleType == ArticleType.Default));
     }
 
     [Fact]
-    public async Task HandleAsync_WhenTrackingModeNotSpecified_ShouldCreateEntityTrackedArticle()
+    public async Task Default_WhenTrackingModeNotSpecified_ShouldBeEntityTracked()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+        Allow();
 
-        await CreateHandler().HandleAsync(DefaultCommand());
+        await DefaultHandler().HandleAsync(DefaultCommand());
 
-        articleRepository.Received(1).Add(
-            Arg.Is<Article>(a => a!.TrackingMode == ArticleTrackingMode.Entity));
+        articleRepository.Received(1).Add(Arg.Is<Article>(a => a!.TrackingMode == ArticleTrackingMode.Entity));
     }
 
     [Fact]
-    public async Task HandleAsync_WhenTrackingModeIsEvent_ShouldCreateEventTrackedArticle()
+    public async Task Default_WhenTrackingModeIsEvent_ShouldBeEventTracked()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+        Allow();
 
-        var command = new ArticleCreateCommand(new ArticleCreateDto(
-            new Name("Bulk sand"),
-            TrackingMode: ArticleTrackingMode.Event));
+        await DefaultHandler().HandleAsync(new ArticleCreateCommand(
+            new ArticleCreateDto(new Name("Bulk sand"), TrackingMode: ArticleTrackingMode.Event)));
 
-        await CreateHandler().HandleAsync(command);
-
-        articleRepository.Received(1).Add(
-            Arg.Is<Article>(a =>
-                a!.TrackingMode == ArticleTrackingMode.Event &&
-                a.ArticleType == ArticleType.Default));
+        articleRepository.Received(1).Add(Arg.Is<Article>(a =>
+            a!.TrackingMode == ArticleTrackingMode.Event && a.ArticleType == ArticleType.Default));
     }
 
     [Fact]
-    public async Task HandleAsync_WhenActorNotFound_ShouldThrow()
+    public async Task Default_WhenActorNotFound_ShouldThrow()
     {
         ActorTestFactory.ConfigureMissingActor(userRepository, currentActor.Guid);
 
-        await Assert.ThrowsAsync<ActorNotFoundFargoApplicationException>(
-            () => CreateHandler().HandleAsync(DefaultCommand()));
+        await Assert.ThrowsAsync<ActorNotFoundFargoApplicationException>(() => DefaultHandler().HandleAsync(DefaultCommand()));
     }
 
     [Fact]
-    public async Task HandleAsync_WhenPermissionDenied_ShouldThrow()
+    public async Task Default_WhenPermissionDenied_ShouldThrow()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, permissions: []);
 
-        await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
-            () => CreateHandler().HandleAsync(DefaultCommand()));
+        await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(() => DefaultHandler().HandleAsync(DefaultCommand()));
     }
 
     [Fact]
-    public async Task HandleAsync_WhenVariationArticleNotFound_ShouldThrow()
+    public async Task Default_WhenExternalIdAlreadyAssigned_ShouldThrowAndNotAdd()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
-        var missing = Guid.NewGuid();
-        articleRepository.GetByGuidAsync(missing, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Article?>(null));
+        Allow();
 
-        var command = new ArticleCreateCommand(new ArticleCreateDto(
-            new Name("Variant"),
-            ArticleType: ArticleType.Variation,
-            Variation: new ArticleVariationDto(missing)));
-
-        await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(
-            () => CreateHandler().HandleAsync(command));
-    }
-
-    [Fact]
-    public async Task HandleAsync_WhenActorHasNoAccessToFromArticle_ShouldThrowAccessDenied()
-    {
-        ActorTestFactory.ConfigureUserActor(
-            userRepository, currentActor.Guid, [ActionType.CreateArticle], partitionAccesses: [Guid.NewGuid()]);
-        var fromArticle = Article.NewArticle(new Name("Base"));
-        articleRepository.GetByGuidAsync(fromArticle.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Article?>(fromArticle));
-
-        var command = new ArticleCreateCommand(new ArticleCreateDto(
-            new Name("Variant"),
-            ArticleType: ArticleType.Variation,
-            Variation: new ArticleVariationDto(fromArticle.Guid)));
-
-        await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(
-            () => CreateHandler().HandleAsync(command));
-    }
-
-    [Fact]
-    public async Task HandleAsync_WhenVariationConfigurationMissing_ShouldThrowApplicationException()
-    {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
-
-        var command = new ArticleCreateCommand(new ArticleCreateDto(
-            new Name("Variant"),
-            ArticleType: ArticleType.Variation,
-            Variation: null));
-
-        await Assert.ThrowsAsync<FargoApplicationException>(
-            () => CreateHandler().HandleAsync(command));
-    }
-
-    [Fact]
-    public async Task HandleAsync_WhenContainerWithAllowedArticles_ShouldResolveAndAttachThem()
-    {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
-
-        var allowed = Article.NewArticle(new Name("Allowed"));
-        articleRepository.GetByGuidAsync(allowed.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Article?>(allowed));
-
-        var command = new ArticleCreateCommand(new ArticleCreateDto(
-            new Name("Crate"),
-            ArticleType: ArticleType.Container,
-            Container: new ArticleContainerDto(
-                MaxMass: null,
-                AllowedArticles: [new ArticleContainerAllowedArticleDto(allowed.Guid, Scalar.FromAmount(10))])));
-
-        await CreateHandler().HandleAsync(command);
-
-        articleRepository.Received(1).Add(
-            Arg.Is<Article>(a =>
-                a!.ArticleType == ArticleType.Container &&
-                a.Container!.AllowedArticles.Count == 1 &&
-                a.Container.AllowedArticles.Single().AllowedArticleGuid == allowed.Guid &&
-                a.Container.AllowedArticles.Single().MaxQuantity!.Value.Value == 10));
-    }
-
-    [Fact]
-    public async Task HandleAsync_WhenContainerWithMaximums_ShouldKeepTheMaximumMassAndTheMaximumVolume()
-    {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
-
-        var command = new ArticleCreateCommand(new ArticleCreateDto(
-            new Name("Floor"),
-            ArticleType: ArticleType.Container,
-            Container: new ArticleContainerDto(
-                MaxMass: Mass.FromKilograms(500),
-                MaxVolume: Volume.FromCubicMeters(12))));
-
-        await CreateHandler().HandleAsync(command);
-
-        articleRepository.Received(1).Add(
-            Arg.Is<Article>(a =>
-                a!.Container!.MaxMass == Mass.FromKilograms(500) &&
-                a.Container.MaxVolume == Volume.FromCubicMeters(12)));
-    }
-
-    [Fact]
-    public async Task HandleAsync_WhenContainerAllowedArticleNotFound_ShouldThrow()
-    {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
-        var missing = Guid.NewGuid();
-        articleRepository.GetByGuidAsync(missing, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Article?>(null));
-
-        var command = new ArticleCreateCommand(new ArticleCreateDto(
-            new Name("Crate"),
-            ArticleType: ArticleType.Container,
-            Container: new ArticleContainerDto(
-                AllowedArticles: [new ArticleContainerAllowedArticleDto(missing, Scalar.FromAmount(1))])));
-
-        await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(
-            () => CreateHandler().HandleAsync(command));
-    }
-
-    [Fact]
-    public async Task HandleAsync_WhenActorHasNoAccessToAllowedArticle_ShouldThrowAccessDenied()
-    {
-        ActorTestFactory.ConfigureUserActor(
-            userRepository, currentActor.Guid, [ActionType.CreateArticle], partitionAccesses: [Guid.NewGuid()]);
-        var allowed = Article.NewArticle(new Name("Allowed"));
-        articleRepository.GetByGuidAsync(allowed.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Article?>(allowed));
-
-        var command = new ArticleCreateCommand(new ArticleCreateDto(
-            new Name("Crate"),
-            ArticleType: ArticleType.Container,
-            Container: new ArticleContainerDto(
-                AllowedArticles: [new ArticleContainerAllowedArticleDto(allowed.Guid, Scalar.FromAmount(1))])));
-
-        await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(
-            () => CreateHandler().HandleAsync(command));
-    }
-
-    [Fact]
-    public async Task HandleAsync_WhenExternalIdAlreadyAssigned_ShouldThrowDomainException()
-    {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
         var externalId = new ExternalId("0000000000000");
-        articleRepository.ExistsByExternalIdAsync(externalId, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(true));
+        articleRepository.ExistsByExternalIdAsync(externalId, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
 
-        var command = new ArticleCreateCommand(new ArticleCreateDto(
-            new Name("Widget"),
-            ExternalId: externalId));
-
-        await Assert.ThrowsAsync<FargoCoreException>(
-            () => CreateHandler().HandleAsync(command));
+        await Assert.ThrowsAsync<FargoCoreException>(() => DefaultHandler().HandleAsync(
+            new ArticleCreateCommand(new ArticleCreateDto(new Name("Widget"), ExternalId: externalId))));
 
         articleRepository.DidNotReceive().Add(Arg.Any<Article>());
 
@@ -247,73 +123,175 @@ public class ArticleCreateCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WhenUnitValueScoreProvided_ShouldStoreIt()
+    public async Task Default_WhenUnitValueScoreProvided_ShouldStoreIt()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+        Allow();
 
-        await CreateHandler().HandleAsync(
-            new ArticleCreateCommand(new ArticleCreateDto(new Name("Widget"), UnitValueScore: new UnitValueScore(7))));
+        await DefaultHandler().HandleAsync(new ArticleCreateCommand(
+            new ArticleCreateDto(new Name("Widget"), UnitValueScore: new UnitValueScore(7))));
 
         articleRepository.Received(1).Add(Arg.Is<Article>(a => a!.UnitValueScore == new UnitValueScore(7)));
     }
 
     [Fact]
-    public async Task HandleAsync_WhenUnitValueScoreNotProvided_ShouldLeaveItNull()
+    public async Task Default_ShouldRecordACreatedEventWithTheCaller()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
+        Allow();
 
-        await CreateHandler().HandleAsync(DefaultCommand());
-
-        articleRepository.Received(1).Add(Arg.Is<Article>(a => a!.UnitValueScore == null));
-    }
-
-    [Fact]
-    public async Task HandleAsync_ShouldRecordACreatedEventWithTheCaller()
-    {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
-
-        var result = await CreateHandler().HandleAsync(DefaultCommand());
+        var result = await DefaultHandler().HandleAsync(DefaultCommand());
 
         articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e =>
-            e!.ArticleGuid == result
-            && e.ArticleEventType == ArticleEventType.Created
-            && e.ActorGuid == currentActor.Guid));
+            e!.ArticleGuid == result && e.ArticleEventType == ArticleEventType.Created && e.ActorGuid == currentActor.Guid));
+    }
+
+    // Variation
+
+    [Fact]
+    public async Task Variation_ShouldBeTrackedLikeItsSource()
+    {
+        Allow();
+
+        var source = Known(Article.NewArticle(new Name("Bulk"), ArticleTrackingMode.Event));
+
+        await VariationHandler().HandleAsync(new ArticleCreateVariationCommand(
+            new ArticleCreateVariationDto(new Name("Variant"), source.Guid)));
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a =>
+            a!.ArticleType == ArticleType.Variation && a.TrackingMode == ArticleTrackingMode.Event));
     }
 
     [Fact]
-    public async Task HandleAsync_WhenVariationOmitsTrackingMode_InheritsTheSourceMode()
+    public async Task Variation_WhenSourceNotFound_ShouldThrow()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
-        var source = Article.NewArticle(new Name("Bulk"), ArticleTrackingMode.Event);
-        articleRepository.GetByGuidAsync(source.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Article?>(source));
+        Allow();
 
-        var command = new ArticleCreateCommand(new ArticleCreateDto(
-            new Name("Variant"),
-            ArticleType: ArticleType.Variation,
-            Variation: new ArticleVariationDto(source.Guid)));
+        var missing = Guid.NewGuid();
+        articleRepository.GetByGuidAsync(missing, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(null));
 
-        await CreateHandler().HandleAsync(command);
-
-        articleRepository.Received(1).Add(
-            Arg.Is<Article>(a => a!.TrackingMode == ArticleTrackingMode.Event));
+        await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(() => VariationHandler().HandleAsync(
+            new ArticleCreateVariationCommand(new ArticleCreateVariationDto(new Name("Variant"), missing))));
     }
 
     [Fact]
-    public async Task HandleAsync_WhenVariationTrackingModeDiffersFromSource_ShouldThrow()
+    public async Task Variation_WhenNoAccessToSource_ShouldThrowAccessDenied()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle]);
-        var source = Article.NewArticle(new Name("Bulk"), ArticleTrackingMode.Event);
-        articleRepository.GetByGuidAsync(source.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Article?>(source));
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle], partitionAccesses: [Guid.NewGuid()]);
 
-        var command = new ArticleCreateCommand(new ArticleCreateDto(
-            new Name("Variant"),
-            ArticleType: ArticleType.Variation,
-            Variation: new ArticleVariationDto(source.Guid),
-            TrackingMode: ArticleTrackingMode.Entity));
+        var source = Known(Article.NewArticle(new Name("Base")));
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
-            () => CreateHandler().HandleAsync(command));
+        await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(() => VariationHandler().HandleAsync(
+            new ArticleCreateVariationCommand(new ArticleCreateVariationDto(new Name("Variant"), source.Guid))));
+    }
+
+    // Pack
+
+    [Fact]
+    public async Task Pack_ShouldBeCreatedFromItsSource()
+    {
+        Allow();
+
+        var source = Known(Article.NewArticle(new Name("Can")));
+
+        await PackHandler().HandleAsync(new ArticleCreatePackCommand(
+            new ArticleCreatePackDto(new Name("6-pack"), source.Guid, Scalar.FromAmount(6))));
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a =>
+            a!.ArticleType == ArticleType.Pack && a.Pack!.FromArticleGuid == source.Guid && a.Pack.Quantity.Value == 6));
+    }
+
+    // Kit
+
+    [Fact]
+    public async Task Kit_ShouldBeCreatedFromItsComponents()
+    {
+        Allow();
+
+        var screw = Known(Article.NewArticle(new Name("Screw")));
+        var plate = Known(Article.NewArticle(new Name("Plate")));
+
+        await KitHandler().HandleAsync(new ArticleCreateKitCommand(new ArticleCreateKitDto(
+            new Name("Bracket kit"),
+            [new ArticleKitComponentDto(screw.Guid, Scalar.FromAmount(2)), new ArticleKitComponentDto(plate.Guid, Scalar.FromAmount(1))])));
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a =>
+            a!.ArticleType == ArticleType.Kit && a.KitComponents.Count == 2));
+    }
+
+    [Fact]
+    public async Task Kit_WithNoComponents_ShouldThrow()
+    {
+        Allow();
+
+        await Assert.ThrowsAsync<FargoApplicationException>(() => KitHandler().HandleAsync(
+            new ArticleCreateKitCommand(new ArticleCreateKitDto(new Name("Empty kit"), []))));
+    }
+
+    [Fact]
+    public async Task Kit_WhenAComponentNotFound_ShouldThrow()
+    {
+        Allow();
+
+        var missing = Guid.NewGuid();
+        articleRepository.GetByGuidAsync(missing, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(null));
+
+        await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(() => KitHandler().HandleAsync(
+            new ArticleCreateKitCommand(new ArticleCreateKitDto(new Name("Kit"), [new ArticleKitComponentDto(missing, Scalar.FromAmount(1))]))));
+    }
+
+    // Container
+
+    [Fact]
+    public async Task Container_WithAllowedArticles_ShouldResolveAndAttachThem()
+    {
+        Allow();
+
+        var allowed = Known(Article.NewArticle(new Name("Allowed")));
+
+        await ContainerHandler().HandleAsync(new ArticleCreateContainerCommand(new ArticleCreateContainerDto(
+            new Name("Crate"),
+            AllowedArticles: [new ArticleContainerAllowedArticleDto(allowed.Guid, Scalar.FromAmount(10))])));
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a =>
+            a!.ArticleType == ArticleType.Container &&
+            a.Container!.AllowedArticles.Count == 1 &&
+            a.Container.AllowedArticles.Single().AllowedArticleGuid == allowed.Guid &&
+            a.Container.AllowedArticles.Single().MaxQuantity!.Value.Value == 10));
+    }
+
+    [Fact]
+    public async Task Container_WithMaximums_ShouldKeepTheMaximumMassAndVolume()
+    {
+        Allow();
+
+        await ContainerHandler().HandleAsync(new ArticleCreateContainerCommand(new ArticleCreateContainerDto(
+            new Name("Floor"), MaxMass: Mass.FromKilograms(500), MaxVolume: Volume.FromCubicMeters(12))));
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a =>
+            a!.Container!.MaxMass == Mass.FromKilograms(500) && a.Container.MaxVolume == Volume.FromCubicMeters(12)));
+    }
+
+    [Fact]
+    public async Task Container_WhenAllowedArticleNotFound_ShouldThrow()
+    {
+        Allow();
+
+        var missing = Guid.NewGuid();
+        articleRepository.GetByGuidAsync(missing, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(null));
+
+        await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(() => ContainerHandler().HandleAsync(
+            new ArticleCreateContainerCommand(new ArticleCreateContainerDto(
+                new Name("Crate"), AllowedArticles: [new ArticleContainerAllowedArticleDto(missing, Scalar.FromAmount(1))]))));
+    }
+
+    [Fact]
+    public async Task Container_WhenNoAccessToAllowedArticle_ShouldThrowAccessDenied()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateArticle], partitionAccesses: [Guid.NewGuid()]);
+
+        var allowed = Known(Article.NewArticle(new Name("Allowed")));
+
+        await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(() => ContainerHandler().HandleAsync(
+            new ArticleCreateContainerCommand(new ArticleCreateContainerDto(
+                new Name("Crate"), AllowedArticles: [new ArticleContainerAllowedArticleDto(allowed.Guid, Scalar.FromAmount(1))]))));
     }
 }
