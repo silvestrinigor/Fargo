@@ -7,7 +7,6 @@ using Fargo.Application.Queries.Articles;
 using Fargo.Core.Informations;
 using Fargo.RestApi.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Fargo.RestApi.Endpoints;
 

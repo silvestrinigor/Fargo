@@ -25,16 +25,19 @@ public static class ServiceAccountEndpoints
             .WithDescription("Retrieves a single service account by its unique identifier. Never returns the secret.")
             .Produces<ServiceAccountDto>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
         group.MapGet("/", GetMany)
             .WithName("GetServiceAccounts")
             .WithSummary("Gets multiple service accounts")
             .WithDescription("Retrieves a paginated list of service accounts, including the total number of matching entries.")
             .Produces<PagedResult<ServiceAccountDto>>(StatusCodes.Status200OK);
+
         group.MapPost("/", Create)
             .WithName("CreateServiceAccount")
             .WithSummary("Creates a new service account")
             .WithDescription("Creates a service account and returns its generated client secret EXACTLY ONCE. Store the secret securely; it cannot be retrieved later (only rotated). Granting permissions requires ChangeServiceAccountPermissions, and adding partitions or partition access requires ChangeServiceAccountPartitions.")
             .Produces<ServiceAccountCreatedDto>(StatusCodes.Status201Created);
+
         group.MapPut("/{serviceAccountGuid:guid}", Update)
             .WithName("UpdateServiceAccount")
             .WithSummary("Updates a service account")
@@ -61,12 +64,14 @@ public static class ServiceAccountEndpoints
             .WithDescription("Adds and removes the partitions the account belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeServiceAccountPartitions permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
         group.MapPost("/{serviceAccountGuid:guid}/rotate-secret", RotateSecret)
             .WithName("RotateServiceAccountSecret")
             .WithSummary("Rotates a service account's secret")
             .WithDescription("Generates a new client secret (returned EXACTLY ONCE) and invalidates all tokens previously issued to the account. Requires the RotateServiceAccountSecret permission, which is separate from the edit permission.")
             .Produces<ServiceAccountCreatedDto>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
         group.MapDelete("/{serviceAccountGuid:guid}", Delete)
             .WithName("DeleteServiceAccount")
             .WithSummary("Deletes a service account")

@@ -20,8 +20,7 @@ public static class UserEndpoints
             .WithSummary("Gets a single user")
             .WithDescription("Retrieves a single user by its unique identifier.")
             .Produces<UserDto>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status404NotFound
-        );
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapGet("/", GetManyUser)
             .WithName("GetUsers")

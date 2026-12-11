@@ -23,52 +23,62 @@ public static class SupplyOrderEndpoints
             .WithDescription("Retrieves a single supply order, including its lines and receiving container, by its unique identifier.")
             .Produces<SupplyOrderDto>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
         group.MapGet("/", GetManySupplyOrders)
             .WithName("GetSupplyOrders")
             .WithSummary("Gets multiple supply orders")
             .WithDescription("Retrieves a paginated list of supply orders, optionally filtered by status and a case-insensitive search over the reference and description.")
             .Produces<PagedResult<SupplyOrderDto>>(StatusCodes.Status200OK);
+
         group.MapPost("/", CreateSupplyOrder)
             .WithName("CreateSupplyOrder")
             .WithSummary("Creates a supply order")
             .WithDescription("Creates a new draft supply order with optional lines, receiving container, and partitions. The order needs a receiving container before it can be placed. Returns the generated identifier.")
             .Produces<Guid>(StatusCodes.Status201Created);
+
         group.MapPost("/{supplyOrderGuid:guid}/lines/{articleGuid:guid}", AddSupplyOrderLine)
             .WithName("AddSupplyOrderLine")
             .WithSummary("Adds a line to a draft supply order")
             .WithDescription("Adds a line for the given article and ordered quantity. Only valid while the order is a draft.")
             .Produces(StatusCodes.Status204NoContent);
+
         group.MapPatch("/{supplyOrderGuid:guid}/lines/{articleGuid:guid}", ChangeSupplyOrderLineQuantity)
             .WithName("ChangeSupplyOrderLineQuantity")
             .WithSummary("Changes a draft supply order line quantity")
             .WithDescription("Changes the ordered quantity of a line. Only valid while the order is a draft.")
             .Produces(StatusCodes.Status204NoContent);
+
         group.MapDelete("/{supplyOrderGuid:guid}/lines/{articleGuid:guid}", RemoveSupplyOrderLine)
             .WithName("RemoveSupplyOrderLine")
             .WithSummary("Removes a line from a draft supply order")
             .WithDescription("Removes the line for the given article. Only valid while the order is a draft.")
             .Produces(StatusCodes.Status204NoContent);
+
         group.MapPut("/{supplyOrderGuid:guid}/receiving-container", SetSupplyOrderReceivingContainer)
             .WithName("SetSupplyOrderReceivingContainer")
             .WithSummary("Sets the receiving container of a draft supply order")
             .WithDescription("Sets or clears the container into which goods are received. A null container clears it. The order cannot be placed without a receiving container, because event-tracked stock always lives in a container. Only valid while the order is a draft.")
             .Produces(StatusCodes.Status204NoContent);
+
         group.MapPost("/{supplyOrderGuid:guid}/place", PlaceSupplyOrder)
             .WithName("PlaceSupplyOrder")
             .WithSummary("Places a supply order")
             .WithDescription("Commits a draft supply order, freezing its lines. Requires at least one line.")
             .Produces(StatusCodes.Status204NoContent);
+
         group.MapPost("/{supplyOrderGuid:guid}/receive", ReceiveSupplyOrder)
             .WithName("ReceiveSupplyOrder")
             .WithSummary("Receives goods against a supply order")
             .WithDescription("Receives the given quantities, effecting the stock change into the order's receiving container and advancing the order's received quantities and status. Over-receipt is permitted, and a received order accepts further receipts, so a retried request would be counted again. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key does nothing and returns the first result. Use a new key for a different receipt. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesIdempotencyErrors();
+
         group.MapPost("/{supplyOrderGuid:guid}/cancel", CancelSupplyOrder)
             .WithName("CancelSupplyOrder")
             .WithSummary("Cancels a supply order")
             .WithDescription("Cancels the supply order. Not allowed once the order is received, closed, or already cancelled.")
             .Produces(StatusCodes.Status204NoContent);
+
         group.MapPost("/{supplyOrderGuid:guid}/close", CloseSupplyOrder)
             .WithName("CloseSupplyOrder")
             .WithSummary("Closes a supply order")

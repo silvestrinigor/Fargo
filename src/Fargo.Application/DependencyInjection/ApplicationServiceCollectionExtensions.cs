@@ -1,5 +1,4 @@
 using Fargo.Application.Inbox;
-using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;

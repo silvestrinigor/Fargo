@@ -20,8 +20,7 @@ public static class UserGroupEndpoints
             .WithSummary("Gets a single user group")
             .WithDescription("Retrieves a single user group by its unique identifier.")
             .Produces<UserGroupDto>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status404NotFound
-        );
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapGet("/", GetManyUserGroup)
             .WithName("GetUserGroups")
