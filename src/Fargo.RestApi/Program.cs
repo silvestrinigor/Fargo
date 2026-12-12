@@ -84,7 +84,6 @@ app.MapItemEndpoints();
 
 app.MapArticleItemEventEndpoints();
 
-
 app.MapArticleEventEndpoints();
 
 app.MapUserEventEndpoints();

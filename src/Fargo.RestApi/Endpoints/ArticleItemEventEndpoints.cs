@@ -45,19 +45,6 @@ public static class ArticleItemEventEndpoints
         Sort? sort,
         IQueryHandler<ArticleItemEventsQuery, PagedResult<ArticleItemEventDto>> handler,
         CancellationToken cancellationToken)
-        => await GetPageAsync(page, limit, articleGuid, eventType, actorGuid, periodStart, periodEnd, sort, handler, cancellationToken);
-
-    private static async Task<Ok<PagedResult<ArticleItemEventDto>>> GetPageAsync(
-        Page? page,
-        Limit? limit,
-        Guid? articleGuid,
-        ArticleItemEventType? eventType,
-        Guid? actorGuid,
-        DateTimeOffset? periodStart,
-        DateTimeOffset? periodEnd,
-        Sort? sort,
-        IQueryHandler<ArticleItemEventsQuery, PagedResult<ArticleItemEventDto>> handler,
-        CancellationToken cancellationToken)
     {
         var withPagination = new Pagination(page ?? Page.FirstPage, limit ?? Limit.MaxLimit);
 
