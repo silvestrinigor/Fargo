@@ -1,5 +1,8 @@
 {
-    "appHost": {
-        "path": "src/Fargo.AppHost/Fargo.AppHost.csproj"
-    }
+  "appHost": {
+    "path": "src/Fargo.AppHost/Fargo.AppHost.csproj"
+  },
+  "sdk": {
+    "version": "17.0.1"
+  }
 }

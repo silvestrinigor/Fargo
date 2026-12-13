@@ -1,0 +1,5 @@
+should exist a new endpoint to get all entities /entities.
+this endpoint will return the entity guid and entity type information.
+
+should exist a new endpoint to get all events /events.
+this endpoint will return the event basic information like guid, occurredat, eventtype, etc.
