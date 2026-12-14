@@ -36,7 +36,7 @@ public sealed class ArticleCreatePackCommandHandler(
         var article = Article.NewArticlePack(create.Name, fromArticle, create.Quantity);
 
         await ArticleCreateHelper.ApplyCommonAndPersistAsync(
-            article, create, articleService, articleRepository, partitionRepository, actorRepository, articleEventRepository, actor, timeProvider, cancellationToken);
+            article, create, articleService, articleRepository, partitionRepository, articleEventRepository, actor, timeProvider, cancellationToken);
 
         return article.Guid;
     }

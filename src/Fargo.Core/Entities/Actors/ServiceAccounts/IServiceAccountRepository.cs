@@ -15,13 +15,6 @@ public interface IServiceAccountRepository
     Task<IReadOnlyCollection<Guid>> GetAllActivePartitionAccessGuidsAsync(
         Guid serviceGuid, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Only the partitions granted to the account, without expanding down the partition tree. Empty when the
-    /// account is inactive or does not exist.
-    /// </summary>
-    Task<IReadOnlyCollection<Guid>> GetGrantedPartitionAccessGuidsAsync(
-        Guid serviceGuid, CancellationToken cancellationToken = default);
-
     void Add(ServiceAccount serviceAccount);
 
     void Remove(ServiceAccount serviceAccount);

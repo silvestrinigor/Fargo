@@ -36,7 +36,7 @@ public sealed class ArticleCreateVariationCommandHandler(
         var article = Article.NewArticleVariation(create.Name, fromArticle);
 
         await ArticleCreateHelper.ApplyCommonAndPersistAsync(
-            article, create, articleService, articleRepository, partitionRepository, actorRepository, articleEventRepository, actor, timeProvider, cancellationToken);
+            article, create, articleService, articleRepository, partitionRepository, articleEventRepository, actor, timeProvider, cancellationToken);
 
         return article.Guid;
     }

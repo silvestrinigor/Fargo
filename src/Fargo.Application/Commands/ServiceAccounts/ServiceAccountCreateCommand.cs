@@ -91,7 +91,7 @@ public sealed class ServiceAccountCreateCommandHandler(
         }
         else
         {
-            foreach (var defaultPartition in await actor.ResolveDefaultPartitionsAsync(actorRepository, partitionRepository, cancellationToken))
+            foreach (var defaultPartition in await actor.ResolveDefaultPartitionsAsync(partitionRepository, cancellationToken))
             {
                 accountActor.AddPartition(defaultPartition);
             }

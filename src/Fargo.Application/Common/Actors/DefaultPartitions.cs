@@ -1,4 +1,4 @@
-﻿using Fargo.Application.Common.Exceptions;
+using Fargo.Application.Common.Exceptions;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Partitions;
@@ -34,12 +34,10 @@ public static class DefaultPartitionsExtensions
     /// <exception cref="ActorWithoutPartitionAccessFargoApplicationException">The actor is granted no partition.</exception>
     public static async Task<IReadOnlyCollection<Partition>> ResolveDefaultPartitionsAsync(
         this ResolvedActor actor,
-        IActorRepository actorRepository,
         IPartitionRepository partitionRepository,
         CancellationToken cancellationToken = default)
     {
-        var granted = await actorRepository.GetGrantedPartitionAccessGuidsAsync(
-            actor.Guid, actor.ActorType, cancellationToken);
+        var granted = actor.GrantedPartitionAccessGuids;
 
         if (granted.Count == 0)
         {
@@ -48,7 +46,7 @@ public static class DefaultPartitionsExtensions
 
         var partitions = new List<Partition>();
 
-        foreach (var partitionGuid in granted.Where(g => g != FargoCoreWellKnowGuids.GlobalPartitionGuid).Distinct())
+        foreach (var partitionGuid in granted.Where(g => g != FargoCoreWellKnowGuids.GlobalPartitionGuid))
         {
             var partition = await partitionRepository.GetByGuidAsync(partitionGuid, cancellationToken);
 

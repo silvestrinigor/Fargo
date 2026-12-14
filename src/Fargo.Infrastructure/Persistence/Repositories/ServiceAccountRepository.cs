@@ -29,19 +29,6 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
             .Include(account => account.Actor).ThenInclude(actor => actor.PartitionAccesses)
             .AsSplitQuery();
 
-    public async Task<IReadOnlyCollection<Guid>> GetGrantedPartitionAccessGuidsAsync(
-        Guid serviceGuid,
-        CancellationToken cancellationToken = default)
-    {
-        var account = await IncludeAggregate(serviceAccounts)
-            .AsNoTracking()
-            .SingleOrDefaultAsync(a => a.ActorGuid == serviceGuid, cancellationToken);
-
-        return account is { Actor.IsActive: true }
-            ? [.. account.Actor.PartitionAccesses.Select(a => a.PartitionGuid)]
-            : [];
-    }
-
     public async Task<IReadOnlyCollection<Guid>> GetAllActivePartitionAccessGuidsAsync(
         Guid serviceGuid,
         CancellationToken cancellationToken = default)
