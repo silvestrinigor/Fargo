@@ -19,7 +19,7 @@ namespace Fargo.Application.Commands.SupplyOrders;
 ///
 /// An entity-tracked article materializes one <see cref="Item"/> per received unit, in the order's
 /// receiving container, so the quantity must be a whole number. An event-tracked
-/// article records a single <see cref="ArticleItemEventType.Added"/> event, which may be fractional.
+/// article records a single <see cref="ItemEventType.StockAdded"/> event of the receiving container, which may be fractional.
 /// </remarks>
 public sealed record SupplyOrderReceiveCommand(
     Guid SupplyOrderGuid,
@@ -111,9 +111,8 @@ public sealed class SupplyOrderReceiveCommandHandler(
             }
             else
             {
-                var itemEvent = ArticleItemEvent.NewAddedEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow(), actor.Guid);
-
-                articleItemEventRepository.Add(itemEvent);
+                itemEventRepository.Add(
+                    ItemEvent.NewStockAddedEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow(), actor.Guid));
             }
 
             order.RegisterReceipt(receiveLine.ArticleGuid, receiveLine.Quantity);

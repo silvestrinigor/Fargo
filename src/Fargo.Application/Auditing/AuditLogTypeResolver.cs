@@ -5,6 +5,7 @@ using Fargo.Application.Commands.Items;
 using Fargo.Application.Commands.Partitions;
 using Fargo.Application.Commands.ServiceAccounts;
 using Fargo.Application.Commands.Settings;
+using Fargo.Application.Commands.Stock;
 using Fargo.Application.Commands.SupplyOrders;
 using Fargo.Application.Commands.UserGroups;
 using Fargo.Application.Commands.Users;
@@ -39,7 +40,6 @@ public static class AuditLogTypeResolver
         [typeof(ItemSetLocationCommand)] = AuditLogType.ItemSetLocation,
         [typeof(ItemRemoveFromContainerCommand)] = AuditLogType.ItemRemoveFromContainer,
         [typeof(ItemDeleteCommand)] = AuditLogType.ItemDelete,
-        [typeof(ArticleItemEventCreateCommand)] = AuditLogType.ArticleItemEventCreate,
         [typeof(ItemSetLostCommand)] = AuditLogType.ItemSetLost,
         [typeof(ItemSetFixedCommand)] = AuditLogType.ItemSetFixed,
 
@@ -101,6 +101,15 @@ public static class AuditLogTypeResolver
         [typeof(SupplyOrderReceiveCommand)] = AuditLogType.SupplyOrderReceive,
         [typeof(SupplyOrderCancelCommand)] = AuditLogType.SupplyOrderCancel,
         [typeof(SupplyOrderCloseCommand)] = AuditLogType.SupplyOrderClose,
+
+        // Event-tracked stock
+        [typeof(StockAddCommand)] = AuditLogType.StockAdd,
+        [typeof(StockRemoveCommand)] = AuditLogType.StockRemove,
+        [typeof(StockMoveCommand)] = AuditLogType.StockMove,
+        [typeof(StockMarkLostCommand)] = AuditLogType.StockMarkLost,
+        [typeof(StockMarkFoundCommand)] = AuditLogType.StockMarkFound,
+        [typeof(StockAssembleCommand)] = AuditLogType.StockAssemble,
+        [typeof(StockDisassembleCommand)] = AuditLogType.StockDisassemble,
     };
 
     /// <exception cref="NotSupportedException">

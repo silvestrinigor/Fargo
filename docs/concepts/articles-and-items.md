@@ -143,46 +143,43 @@ unnecessary, for example:
   movements, is so large that creating and moving one item row per unit would be
   impractical. Recording an aggregate quantity per event is far cheaper.
 
-Event-tracked stock always lives in a container. There are three kinds of event,
-and each carries a positive **quantity** and the **instant** it occurred (which
-may be back-dated, e.g. when importing historical data):
+Event-tracked stock always lives in a container. Each change is a
+[stock event](events.md#stock-events) of the container, with a positive
+**quantity** and the **instant** it occurred (which may be back-dated, e.g. when
+importing historical data). Each operation has its own `POST` under
+`/item-events`:
 
-- An **addition** (`Added`) adds stock to a **container** (its destination).
-- A **movement** (`Moved`) moves stock from one container (the origin) to another (the
-  destination); both are required, and they must differ.
-- A **removal** (`Removed`) takes stock out of a **container** (its origin). The
-  stock is then out of the system. Moving stock to "no container" is not possible:
-  record a removal instead.
+| Operation | Path | CLI |
+| --- | --- | --- |
+| Add stock to a container | `POST /item-events/added` | `fargo item event add` |
+| Remove stock from a container for good | `POST /item-events/removed` | `fargo item event remove` |
+| Move stock from one container to another | `POST /item-events/moved` | `fargo item event move` |
+| Mark stock lost in a container | `POST /item-events/lost` | `fargo item event lost` |
+| Mark lost stock found in a container | `POST /item-events/found` | `fargo item event found` |
+| Assemble kits in a container | `POST /item-events/assembled` | `fargo item event assemble` |
+| Disassemble kits in a container | `POST /item-events/disassembled` | `fargo item event disassemble` |
+
+A move needs both containers, and they must differ. It is two events, one owned
+by each container, joined by a `correlationGuid`, which the request returns. The
+other requests return the guid of the event they recorded, or the correlation
+of an assembly. Moving stock to "no container" is not possible: record a removal
+instead. The paths are only for event-tracked articles: creating, moving or
+deleting an *entity-tracked* item goes through `/items`, and the item gets its
+own [item event](events.md#item-events).
 
 Because event-based stock is not unit-tracked, these are not tied to an item
-identity, so one event can cover many units at once. The stock inside a
-container that is deleted is out of the system too, and no longer counts in any
-inventory. Events recorded before this rule, with no
-container on a side where one is now required, stay as history.
+identity, so one event can cover many units at once. Every stock event counts
+toward the inventory: an increase adds its quantity to its container and a
+decrease subtracts it.
 
-All three kinds count toward the inventory: an addition adds its quantity to its
-container, a removal subtracts it, and a movement does both. (Earlier versions
-counted only movements, so additions and removals recorded back then, including
-goods received against a supply order, now appear in the totals.)
-
-All item events are recorded the same way: a `POST` to
-**`/article-item-events`** with the `articleGuid` in the body, whose
-`eventType` selects the kind (moved, added, removed, lost, or found). There is no
-separate verb for a removal: it is just an event with `eventType = removed`.
-Each call returns the identifier of the recorded event. (The CLI exposes this as
-`fargo item event create|delete|move|lost|found`.) Creating or deleting an *entity-tracked*
-item is unrelated and still goes through `POST /items` / `DELETE /items/{guid}`.
-Fargo then records the article item event itself, and the item gets its own
-[item event](events.md#item-events) too.
-
-**Item events belong to their article.** They are listed at
-`GET /article-item-events`, for every article you can access or for one article with the
-`articleGuid` filter (the list can also be sorted and filtered by event type, actor, and
-time period). You can read an article's events only if you can access that
-article. Deleting an event-tracked article deletes its events, and deleting an
-entity-tracked article, which is only allowed once it has no items, deletes the
-events of its items. Deleting a single *item* does not delete its events: they
-stay as the item's history.
+**Stock events belong to their container.** They are listed at
+`GET /item-events`, filtered by container (`itemGuid`), by article
+(`articleGuid`) or by operation (`correlationGuid`), and sorted and filtered by
+event type, actor and time period like other events. You can read a
+container's stock events only if you can access that container, whatever the
+partitions of the article. Deleting a container deletes its stock events, and
+the stock inside it is out of the system. Deleting an event-tracked article
+deletes its stock events in every container.
 
 **Every event records the actor that caused it.** The actor is stored as a plain
 GUID, not a link, so the event stays after the actor is deleted and the GUID may
@@ -253,7 +250,7 @@ A container article can have a **maximum mass**. It is **not enforced by
 default**: an item, a move or stock can make a container heavier than its
 maximum, and the container is then simply over-full. A request that should
 respect it says so with `enforceMaxMass: true` (CLI: `--enforce-max-mass`), on
-item create, item move, item event create and move, and supply order receive.
+item create, item move, stock added, moved and found, and supply order receive.
 The request is then refused with `400 Bad Request` when the container would end
 up over its maximum, and the error names the container, its maximum and the
 projected mass.
@@ -358,17 +355,17 @@ that sits inside a lost container is hidden from the default item list and
 carries `insideLostContainer` in its item response, so stock put there by mistake
 can be spotted (`GET /v1/items?status=1` lists active items without the hiding).
 
-Each change records an item event and an article item event, published as
-`item.lost` and `item.found`, and as `article-item.lost` and
-`article-item.found`. The lost items are listed with `GET /v1/items?status=2`;
+Each change records an item event, published as `item.lost` and `item.found`.
+The lost items are listed with `GET /v1/items?status=2`;
 the container each was lost in is read from its `Lost` event, which keeps the
 container at the time.
 
 Stock of an **event-tracked** article has no item to mark. Its lost and found
-quantities are item events of the `Lost` and `Found` types, recorded with the same
-`POST` as the other types (CLI: `fargo item event lost|found`). Lost stock leaves
-the container like a removal does, and found stock enters one like an addition,
-so the inventory and the container figures follow. They need the same permission.
+quantities are `StockLost` and `StockFound` events of the container, recorded with
+`POST /item-events/lost` and `POST /item-events/found` (CLI:
+`fargo item event lost|found`). Lost stock leaves the container's stock like a
+removal does, and found stock enters it like an addition, so the inventory and
+the container figures follow. They need the same permission.
 
 ### Fixing items
 
@@ -412,22 +409,20 @@ you call them depends on the kit's tracking mode.
   placed in that same container, the kit item is deleted, and the call returns the
   list of component item guids. Deleting a kit item deletes its consumed
   components with it.
-- **Event-tracked kits** are assembled and disassembled through
-  `POST /v1/article-item-events` with the event type `Assembled` or `Disassembled`
-  (CLI: `fargo item event assemble` / `fargo item event disassemble`). The request
+- **Event-tracked kits** are assembled with `POST /v1/item-events/assembled` and
+  disassembled with `POST /v1/item-events/disassembled` (CLI:
+  `fargo item event assemble` / `fargo item event disassemble`). The request
   gives the kit's `articleGuid`, a `quantity` of kits (which may be many) and the
-  one `itemContainerGuid` the operation happens in; `fromItemContainerGuid` and
-  `toItemContainerGuid` are not used. The server expands it, in that container,
-  into a `Consumed` event for each component and one `Produced` event for the kit
-  on assembly, and the reverse on disassembly. `Assembled` and `Disassembled` are
-  request-only types: they are never stored, only the `Consumed` and `Produced`
-  events are. Assembly is rejected when the container holds too little of a
-  component.
+  one `itemContainerGuid` the operation happens in. The server records, in that
+  container, a `StockConsumed` event for each component and one `StockProduced`
+  event for the kit on assembly, and the reverse on disassembly, all with one
+  `correlationGuid`, which the request returns. Assembly is rejected when the
+  container holds too little of a component.
 - `enforceMaxMass` and `enforceMaxVolume` check the container, and an
   `Idempotency-Key` makes a retry safe. Disassembly is rejected when a component
   article is inactive. Assembly and disassembly leave no separate record: their
-  history is the ordinary `Consumed` and `Produced` events (and, for entity-tracked
-  kits, the `Consumed`/`Restored` item events) they write.
+  history is the `StockConsumed` and `StockProduced` events (and, for
+  entity-tracked kits, the `Consumed`/`Restored` item events) they write.
 ## Movement and history
 
 Whenever an item changes containers, the move is recorded. Fargo keeps a

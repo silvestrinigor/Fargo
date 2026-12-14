@@ -45,8 +45,8 @@ internal sealed record DetectedEvent(
 ///   <item><description>
 ///     Every added stored event (article, article item, item, user, user group, service account and partition events)
 ///     produces one event of the same type. Article item events are <c>article-item.*</c>, about the article, and item
-///     events are <c>item.*</c>, about the item, so a change of an entity-tracked item, which records both, is published
-///     twice under two types. Opening balances are skipped: compaction changes no stock.
+///     events are <c>item.*</c>, about the item. A stock event is an item event about its container, so a stock move
+///     publishes one message per container. Opening balances are skipped: compaction changes no stock.
 ///   </description></item>
 ///   <item><description>
 ///     A deleted article, user, service account, user group or partition produces <c>&lt;entity&gt;.deleted</c>. Its
@@ -148,6 +148,8 @@ internal static class IntegrationEventDetector
                 ["maxMass"] = MassData(e.MaxMass!.Value),
             }),
 
+        ItemEvent { ItemEventType: ItemEventType.StockOpeningBalance } => null,
+
         ItemEvent e => Stored(
             e, IntegrationEventTypes.For(IntegrationEntityTypes.Item, e.ItemEventType),
             IntegrationEntityTypes.Item, e.ItemGuid, PartitionOwnerKind.Item, e.ItemGuid,
@@ -208,14 +210,30 @@ internal static class IntegrationEventDetector
         return data;
     }
 
-    // The article is known only when the item is loaded, which it is for every event a handler records.
+    // The article is known only when the item is loaded, which it is for every event a handler records. A stock event
+    // names its stocked article instead, and nothing about other containers or items.
     private static JsonObject? ItemData(ItemEvent e)
     {
         var data = new JsonObject();
 
+        if (e.StockEffect is { } effect)
+        {
+            data["articleGuid"] = e.ArticleGuid;
+            data["quantity"] = e.Quantity?.Value;
+            data["stockEffect"] = effect.ToString();
+            data["correlationGuid"] = e.CorrelationGuid;
+
+            return data;
+        }
+
         if (e.Item is { } item)
         {
             data["articleGuid"] = item.ArticleGuid;
+        }
+
+        if (e.CorrelationGuid is { } correlationGuid)
+        {
+            data["correlationGuid"] = correlationGuid;
         }
 
         if (e.ItemEventType is ItemEventType.Created or ItemEventType.Moved or ItemEventType.Lost or ItemEventType.Found or ItemEventType.Consumed or ItemEventType.Restored)

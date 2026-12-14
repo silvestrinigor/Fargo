@@ -213,7 +213,11 @@ public static class ToolResults
         dto.PreviousBand,
         dto.NewBand,
         dto.UsedMass.ToSummary(),
-        dto.MaxMass.ToSummary());
+        dto.MaxMass.ToSummary(),
+        dto.ArticleGuid,
+        dto.Quantity?.Double,
+        dto.StockEffect,
+        dto.CorrelationGuid);
 
     public static ItemContainerUsageSummary ToSummary(this ItemContainerUsageDto dto) => new(
         dto.ContainerGuid,
@@ -245,19 +249,6 @@ public static class ToolResults
         dto.MovedToItemContainerGuid,
         dto.OccurredAt);
 
-    public static ArticleItemEventSummary ToSummary(this ArticleItemEventDto dto) => new(
-        dto.Guid,
-        dto.ArticleGuid,
-        dto.ActorGuid,
-        dto.EventType,
-        dto.OccurredAt,
-        dto.ItemGuid,
-        dto.Quantity?.Double,
-        dto.FromItemContainerGuid,
-        dto.ToItemContainerGuid,
-        dto.Compaction is { } compaction
-            ? new ArticleItemEventCompactionSummary(compaction.CompactedThrough, compaction.CompactedEventCount, compaction.RetentionPeriod, compaction.PerformedAt)
-            : null);
 
     public static SettingSummary ToSummary(this SettingDto dto) => new(dto.Key, dto.Scope, dto.Value, dto.UpdatedAt, dto.UpdatedByActorGuid);
 }
@@ -407,7 +398,11 @@ public sealed record ItemEventSummary(
     int? PreviousBand,
     int? NewBand,
     MassSummary? UsedMass,
-    MassSummary? MaxMass);
+    MassSummary? MaxMass,
+    Guid? ArticleGuid,
+    double? Quantity,
+    int? StockEffect,
+    Guid? CorrelationGuid);
 
 /// <param name="Volume">
 /// The volume used by what is directly inside the container, against its maximum volume.
@@ -455,26 +450,6 @@ public sealed record ItemMovimentSummary(
     Guid? MovedToItemContainerGuid,
     DateTimeOffset? OccurredAt);
 
-public sealed record ArticleItemEventSummary(
-    Guid? Guid,
-    Guid? ArticleGuid,
-    Guid? ActorGuid,
-    int? EventType,
-    DateTimeOffset? OccurredAt,
-    Guid? ItemGuid,
-    double? Quantity,
-    Guid? FromItemContainerGuid,
-    Guid? ToItemContainerGuid,
-    ArticleItemEventCompactionSummary? Compaction);
-
-/// <summary>
-/// Why an opening balance exists: event retention replaced the older stock events of the article with it.
-/// </summary>
-public sealed record ArticleItemEventCompactionSummary(
-    DateTimeOffset? CompactedThrough,
-    long? CompactedEventCount,
-    string? RetentionPeriod,
-    DateTimeOffset? PerformedAt);
 
 public sealed record SettingSummary(
     int? Key,

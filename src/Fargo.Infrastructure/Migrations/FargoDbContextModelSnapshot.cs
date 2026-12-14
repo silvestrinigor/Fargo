@@ -1251,11 +1251,6 @@ namespace Fargo.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 206,
-                            Name = "ArticleItemEventCreate"
-                        },
-                        new
-                        {
                             Id = 207,
                             Name = "ItemSetLost"
                         },
@@ -1488,6 +1483,41 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 909,
                             Name = "SupplyOrderClose"
+                        },
+                        new
+                        {
+                            Id = 1001,
+                            Name = "StockAdd"
+                        },
+                        new
+                        {
+                            Id = 1002,
+                            Name = "StockRemove"
+                        },
+                        new
+                        {
+                            Id = 1003,
+                            Name = "StockMove"
+                        },
+                        new
+                        {
+                            Id = 1004,
+                            Name = "StockMarkLost"
+                        },
+                        new
+                        {
+                            Id = 1005,
+                            Name = "StockMarkFound"
+                        },
+                        new
+                        {
+                            Id = 1006,
+                            Name = "StockAssemble"
+                        },
+                        new
+                        {
+                            Id = 1007,
+                            Name = "StockDisassemble"
                         });
                 });
 
@@ -2440,6 +2470,51 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)11,
                             Name = "Unfixed"
+                        },
+                        new
+                        {
+                            Id = (short)12,
+                            Name = "StockAdded"
+                        },
+                        new
+                        {
+                            Id = (short)13,
+                            Name = "StockRemoved"
+                        },
+                        new
+                        {
+                            Id = (short)14,
+                            Name = "StockMovedTo"
+                        },
+                        new
+                        {
+                            Id = (short)15,
+                            Name = "StockMovedFrom"
+                        },
+                        new
+                        {
+                            Id = (short)16,
+                            Name = "StockLost"
+                        },
+                        new
+                        {
+                            Id = (short)17,
+                            Name = "StockFound"
+                        },
+                        new
+                        {
+                            Id = (short)18,
+                            Name = "StockConsumed"
+                        },
+                        new
+                        {
+                            Id = (short)19,
+                            Name = "StockProduced"
+                        },
+                        new
+                        {
+                            Id = (short)20,
+                            Name = "StockOpeningBalance"
                         });
                 });
 
@@ -2538,6 +2613,40 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)7,
                             Name = "SecretRotated"
+                        });
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.StockEffect>", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stock_effects");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_stock_effects_name");
+
+                    b.ToTable("stock_effects", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            Name = "Increase"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            Name = "Decrease"
                         });
                 });
 
@@ -3238,6 +3347,14 @@ namespace Fargo.Infrastructure.Migrations
                 {
                     b.HasBaseType("Fargo.Core.Events.Event");
 
+                    b.Property<Guid?>("ArticleGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("article_guid");
+
+                    b.Property<Guid?>("CorrelationGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_guid");
+
                     b.Property<bool?>("ExpiredInsideLostContainer")
                         .HasColumnType("boolean")
                         .HasColumnName("expired_inside_lost_container");
@@ -3272,6 +3389,14 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("previous_band");
 
+                    b.Property<double?>("Quantity")
+                        .HasColumnType("double precision")
+                        .HasColumnName("quantity");
+
+                    b.Property<short?>("StockEffect")
+                        .HasColumnType("smallint")
+                        .HasColumnName("stock_effect");
+
                     b.Property<Guid?>("ToItemContainerGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("to_item_container_guid");
@@ -3298,6 +3423,9 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("used_mass_value");
 
+                    b.HasIndex("CorrelationGuid")
+                        .HasDatabaseName("ix_item_events_correlation_guid");
+
                     b.HasIndex("ItemEventType")
                         .HasDatabaseName("ix_item_events_item_event_type");
 
@@ -3310,11 +3438,17 @@ namespace Fargo.Infrastructure.Migrations
                     b.HasIndex("PreviousBand")
                         .HasDatabaseName("ix_item_events_previous_band");
 
+                    b.HasIndex("StockEffect")
+                        .HasDatabaseName("ix_item_events_stock_effect");
+
                     b.HasIndex("maxMassUnit")
                         .HasDatabaseName("ix_item_events_max_mass_unit");
 
                     b.HasIndex("usedMassUnit")
                         .HasDatabaseName("ix_item_events_used_mass_unit");
+
+                    b.HasIndex("ArticleGuid", "ItemGuid")
+                        .HasDatabaseName("ix_item_events_article_guid_item_guid");
 
                     b.ToTable("item_events", null, t =>
                         {
@@ -4164,6 +4298,12 @@ namespace Fargo.Infrastructure.Migrations
 
             modelBuilder.Entity("Fargo.Core.Events.ItemEvent", b =>
                 {
+                    b.HasOne("Fargo.Core.Entities.Articles.Article", null)
+                        .WithMany()
+                        .HasForeignKey("ArticleGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_item_events_articles_article_guid");
+
                     b.HasOne("Fargo.Core.Events.Event", null)
                         .WithOne()
                         .HasForeignKey("Fargo.Core.Events.ItemEvent", "Guid")
@@ -4196,6 +4336,12 @@ namespace Fargo.Infrastructure.Migrations
                         .HasForeignKey("PreviousBand")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_item_events_capacity_bands_previous_band");
+
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.StockEffect>", null)
+                        .WithMany()
+                        .HasForeignKey("StockEffect")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_item_events_stock_effects_stock_effect");
 
                     b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Units.MassUnitType>", null)
                         .WithMany()

@@ -51,6 +51,8 @@ public class ItemEventsQueryHandlerTests
                 from,
                 to,
                 Arg.Any<Sort?>(),
+                Arg.Any<Guid?>(),
+                Arg.Any<Guid?>(),
                 Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(expected));
 
@@ -67,6 +69,8 @@ public class ItemEventsQueryHandlerTests
             from,
             to,
             Arg.Any<Sort?>(),
+            Arg.Any<Guid?>(),
+            Arg.Any<Guid?>(),
             Arg.Any<CancellationToken>());
     }
 }

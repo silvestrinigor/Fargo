@@ -94,7 +94,6 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IPartitionEventQueryRepository, PartitionEventRepository>()
         .AddScoped<IItemEventRepository, ItemEventRepository>()
         .AddScoped<IItemEventQueryRepository, ItemEventRepository>()
-        .AddScoped<IArticleItemEventQueryRepository, ArticleItemEventRepository>()
         .AddScoped<IUserRepository, UserRepository>()
         .AddScoped<IUserQueryRepository, UserRepository>()
         .AddScoped<IUserGroupRepository, UserGroupRepository>()

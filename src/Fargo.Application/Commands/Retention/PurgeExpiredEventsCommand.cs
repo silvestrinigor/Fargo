@@ -60,7 +60,8 @@ public sealed class PurgeExpiredEventsCommandHandler(
 
             deleted += deletedOfType;
 
-            if (eventType == EventType.Item)
+            // Stock events are item events, so the item event retention decides when they are compacted.
+            if (eventType == EventType.Container)
             {
                 stockCutoff = cutoff;
                 stockRetention = retention;

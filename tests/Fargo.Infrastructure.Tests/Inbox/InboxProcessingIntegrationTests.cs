@@ -121,11 +121,13 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         return await context.InboxMessages.AsNoTracking().SingleAsync(m => m.MessageId == messageId);
     }
 
-    private async Task<List<ArticleItemEvent>> StockEventsAsync()
+    private async Task<List<ItemEvent>> StockEventsAsync()
     {
         await using var context = postgres.CreateContext();
 
-        return await context.ArticleItemEvents.AsNoTracking().Where(e => e.ArticleGuid == articleGuid).ToListAsync();
+        return await context.ItemEvents.AsNoTracking()
+            .Where(e => e.ArticleGuid == articleGuid && e.StockEffect != null)
+            .ToListAsync();
     }
 
     [Fact]
@@ -141,8 +143,8 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         Assert.Equal(InboxOutcome.Processed, result.Outcome);
 
         var itemEvent = Assert.Single(await StockEventsAsync());
-        Assert.Equal(ArticleItemEventType.Added, itemEvent.ArticleItemEventType);
-        Assert.Equal(boxGuid, itemEvent.ToItemContainerGuid);
+        Assert.Equal(ItemEventType.StockAdded, itemEvent.ItemEventType);
+        Assert.Equal(boxGuid, itemEvent.ItemGuid);
         Assert.Equal(actorGuid, itemEvent.ActorGuid);
 
         var row = await RowAsync(envelope.MessageId);
@@ -152,7 +154,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
 
         await using var context = postgres.CreateContext();
         var audit = await context.AuditLogs.AsNoTracking()
-            .Where(a => a.ActorGuid == actorGuid && a.AuditLogType == AuditLogType.ArticleItemEventCreate)
+            .Where(a => a.ActorGuid == actorGuid && a.AuditLogType == AuditLogType.StockAdd)
             .SingleAsync();
         Assert.Equal(AuditSourceType.Integration, audit.SourceType);
         Assert.Equal("203.0.113.9", audit.IpAddress?.ToString());
@@ -173,8 +175,8 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         Assert.Equal(InboxOutcome.Processed, moved.Outcome);
         Assert.Equal(InboxOutcome.Processed, deleted.Outcome);
         Assert.Equal(
-            new[] { ArticleItemEventType.Added, ArticleItemEventType.Removed, ArticleItemEventType.Moved }.Order(),
-            (await StockEventsAsync()).Select(e => e.ArticleItemEventType).Order());
+            new[] { ItemEventType.StockAdded, ItemEventType.StockMovedTo, ItemEventType.StockMovedFrom, ItemEventType.StockRemoved }.Order(),
+            (await StockEventsAsync()).Select(e => e.ItemEventType).Order());
     }
 
     [Fact]

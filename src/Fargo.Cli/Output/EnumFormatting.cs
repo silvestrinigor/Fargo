@@ -41,7 +41,6 @@ public enum AuditLogType
     ItemSetLocation = 203,
     ItemRemoveFromContainer = 204,
     ItemDelete = 205,
-    ArticleItemEventCreate = 206,
     ItemSetLost = 207,
     PartitionCreate = 301,
     PartitionUpdate = 302,
@@ -88,6 +87,13 @@ public enum AuditLogType
     SupplyOrderReceive = 907,
     SupplyOrderCancel = 908,
     SupplyOrderClose = 909,
+    StockAdd = 1001,
+    StockRemove = 1002,
+    StockMove = 1003,
+    StockMarkLost = 1004,
+    StockMarkFound = 1005,
+    StockAssemble = 1006,
+    StockDisassemble = 1007,
 }
 
 /// <summary>
@@ -302,6 +308,26 @@ public enum ItemEventType
     Expired = 7,
     Consumed = 8,
     Restored = 9,
+    Fixed = 10,
+    Unfixed = 11,
+    StockAdded = 12,
+    StockRemoved = 13,
+    StockMovedTo = 14,
+    StockMovedFrom = 15,
+    StockLost = 16,
+    StockFound = 17,
+    StockConsumed = 18,
+    StockProduced = 19,
+    StockOpeningBalance = 20,
+}
+
+/// <summary>
+/// Mirrors the server's StockEffect enum.
+/// </summary>
+public enum StockEffect
+{
+    Increase = 1,
+    Decrease = 2,
 }
 
 /// <summary>

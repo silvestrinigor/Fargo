@@ -122,11 +122,11 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
         var loadedArticle = await context.Articles.SingleAsync(a => a.Guid == article.Guid);
         var loadedBox = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == container.Guid);
 
-        context.ArticleItemEvents.Add(type switch
+        context.ItemEvents.AddRange(type switch
         {
-            ArticleItemEventType.Added => ArticleItemEvent.NewAddedEvent(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
-            ArticleItemEventType.Lost => ArticleItemEvent.NewLostEvent(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
-            ArticleItemEventType.Found => ArticleItemEvent.NewFoundEvent(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
+            ArticleItemEventType.Added => StockEvents.Added(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
+            ArticleItemEventType.Lost => StockEvents.Lost(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
+            ArticleItemEventType.Found => StockEvents.Found(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
             _ => throw new ArgumentOutOfRangeException(nameof(type)),
         });
 

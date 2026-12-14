@@ -63,6 +63,11 @@ public static class IntegrationEventTypes
 
     public const string DeletedSuffix = ".deleted";
 
+    /// <summary>
+    /// The prefix of the stock events of a container: <c>item.stock-added</c>, <c>item.stock-moved-to</c> and so on.
+    /// </summary>
+    public const string ItemStockPrefix = "item.stock-";
+
     public static string For<TEnum>(string entityType, TEnum change)
         where TEnum : struct, Enum
         => $"{entityType}.{ToKebabCase(change.ToString())}";

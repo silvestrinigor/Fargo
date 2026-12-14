@@ -190,9 +190,9 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
         context.Articles.AddRange(sand, gravel);
 
         context.Items.Add(silo);
-        var sandEvent = ArticleItemEvent.NewAddedEvent(sand, silo, UnitsNet.Scalar.FromAmount(10), Instant, Actor);
-        var gravelEvent = ArticleItemEvent.NewAddedEvent(gravel, silo, UnitsNet.Scalar.FromAmount(5), Instant, Actor);
-        context.ArticleItemEvents.AddRange(sandEvent, gravelEvent);
+        var sandEvent = ItemEvent.NewStockAddedEvent(sand, silo, UnitsNet.Scalar.FromAmount(10), Instant, Actor);
+        var gravelEvent = ItemEvent.NewStockAddedEvent(gravel, silo, UnitsNet.Scalar.FromAmount(5), Instant, Actor);
+        context.ItemEvents.AddRange(sandEvent, gravelEvent);
 
         await context.SaveChangesAsync();
 
@@ -204,8 +204,8 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
 
         await context.SaveChangesAsync();
 
-        Assert.False(await context.ArticleItemEvents.AnyAsync(e => e.Guid == sandEvent.Guid));
-        Assert.True(await context.ArticleItemEvents.AnyAsync(e => e.Guid == gravelEvent.Guid));
+        Assert.False(await context.ItemEvents.AnyAsync(e => e.Guid == sandEvent.Guid));
+        Assert.True(await context.ItemEvents.AnyAsync(e => e.Guid == gravelEvent.Guid));
 
         // The base table row goes with it; nothing is left behind without event data.
         var baseRows = await context.Database
@@ -242,12 +242,12 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
         context.Articles.Add(sand);
 
         context.Items.Add(silo);
-        var itemEvent = ArticleItemEvent.NewAddedEvent(sand, silo, UnitsNet.Scalar.FromAmount(1), Instant, Actor);
-        context.ArticleItemEvents.Add(itemEvent);
+        var itemEvent = ItemEvent.NewStockAddedEvent(sand, silo, UnitsNet.Scalar.FromAmount(1), Instant, Actor);
+        context.ItemEvents.Add(itemEvent);
 
         await context.SaveChangesAsync();
 
-        var stored = await context.ArticleItemEvents.AsNoTracking().SingleAsync(e => e.Guid == itemEvent.Guid);
+        var stored = await context.ItemEvents.AsNoTracking().SingleAsync(e => e.Guid == itemEvent.Guid);
 
         Assert.Equal(Actor, stored.ActorGuid);
     }

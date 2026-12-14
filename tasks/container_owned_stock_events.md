@@ -93,22 +93,26 @@ are one unit of the item's article and do not name the item.
 
 1. **Core.** Done: fields, enum values, factories for event-tracked stock and for entity items, correlation on item
    events, unit tests. `ArticleItemEvent` stays until phase 3 so the build stays green.
-2. **Persistence.** `ItemEventConfiguration`, `stock_effects` reference table, indexes on `(ArticleGuid, OccurredAt)`
-   and `CorrelationGuid`, migration that backfills `item_events` and drops legacy rows. Run old and new inventory SQL
-   on the same data and compare.
-3. **Write path.** Switch every handler to the new factories, then delete `ArticleItemEvent`:
-   `ArticleItemEventCreate`, `ItemCreate`, `ItemDelete`, `ItemSetLocation`, `ItemRemoveFromContainer`,
-   `ItemSetLost`, `ItemAssemble`, `ItemDisassemble`, `SupplyOrderReceive`, `CompactArticleStock`.
-4. **Read path.** Rewrite `GetEventInventoryInfoByGuidAsync`, `ContainerMetricsCalculator` and
-   `ItemStockHistoryRepository` on `item_events`. Add the `correlationGuid` filter and stock fields to
-   `/item-events`. Remove the article-item-events query and endpoint; add the new write endpoint.
-5. **Outbox and realtime.** Mirror stock events as `item.*`, schema version 5, container partitions on each message.
-   Replace the `item.deleted` trigger. Update `NotificationDataPolicy`.
-6. **Surfaces.** Generated client, CLI, MCP, inbox handlers, simulation worker, WorkflowTest, docs.
-7. **Drop.** Remove `article_item_events`, `ArticleItemEventType`, `ArticleItemEventCompaction` if it is replaced,
-   and the `ReadArticleItemEvents` permission.
-
-## Open checks
-
-- Decide the write endpoint name.
-- Decide whether the compaction record stays per article (the horizon) or moves.
+2. **Persistence.** Done: `ItemEventConfiguration`, `stock_effects` reference table, indexes on
+   `(ArticleGuid, ItemGuid)` and `CorrelationGuid`, migration `ContainerOwnedStockEvents` that backfills `item_events`
+   (a move becomes two events correlated by the old event guid) and drops legacy rows, a trigger that marks the
+   container of a stock event for metrics, and the article mass and volume triggers pointed at `item_events`. Audit
+   logs of the removed command become `Legacy`.
+3. **Write path, event-tracked stock.** Done: `POST /item-events/added`, `removed`, `moved`, `lost`, `found`,
+   `assembled`, `disassembled`, one command each (`StockAddCommand` and so on, audit types 1001 to 1007). A move and an
+   assembly return their correlation. `ArticleItemEventCreateCommand` and `/article-item-events` are removed. The inbox
+   maps its stock messages to the new commands.
+4. **Read path.** Done: inventory, container metrics, assembly availability and compaction read `item_events`.
+   Retention compacts stock events of event-tracked articles on the item event retention and never purges them.
+   `/item-events` has the stock fields and the `articleGuid` and `correlationGuid` filters, and lists a decrease before
+   an increase at the same instant.
+5. **Outbox.** Done: stock events publish as `item.stock-*` about the container, with its partitions and name, and no
+   other container or item. Opening balances publish nothing.
+6. **Write path, entity items.** Switch `ItemCreate`, `ItemDelete`, `ItemSetLocation`, `ItemRemoveFromContainer`,
+   `ItemSetLost`, `ItemAssemble`, `ItemDisassemble` and `SupplyOrderReceive` from `ArticleItemEvent` to the container
+   stock events, with one correlation per operation. Replace the `item.deleted` trigger, which comes from the removed
+   stock event of an entity item. Event-tracked receipt in `SupplyOrderReceive` moves to `ItemEvent` too.
+7. **Surfaces.** Regenerate the Kiota client, then move the CLI and MCP stock commands to `/item-events/*` (they still
+   call `/article-item-events`, which is gone). Simulation worker, WorkflowTest, docs.
+8. **Drop.** Remove `article_item_events`, `ArticleItemEvent`, `ArticleItemEventType`, the `article-item` integration
+   type and the `ReadArticleItemEvents` permission. Rename `ArticleItemEventCompaction` if it stays.

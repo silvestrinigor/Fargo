@@ -64,7 +64,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
     /// <summary>
     /// Records stock events of an article in containers that are already stored, in a context that tracks them.
     /// </summary>
-    private async Task RecordAsync(Article article, Item[] containers, Func<Article, Item[], ArticleItemEvent[]> create)
+    private async Task RecordAsync(Article article, Item[] containers, Func<Article, Item[], ItemEvent[]> create)
     {
         await using var context = postgres.CreateContext();
 
@@ -76,7 +76,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
             loadedContainers.Add(await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == container.Guid));
         }
 
-        context.ArticleItemEvents.AddRange(create(loadedArticle, [.. loadedContainers]));
+        context.ItemEvents.AddRange(create(loadedArticle, [.. loadedContainers]));
 
         await context.SaveChangesAsync();
     }
@@ -196,7 +196,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
 
         await ClearMarksAsync(from, to);
 
-        await RecordAsync(sand, [from, to], (a, c) => [ArticleItemEvent.NewMovedEvent(a, c[0], c[1], Scalar.FromAmount(1), Instant, Actor)]);
+        await RecordAsync(sand, [from, to], (a, c) => [.. StockEvents.Moved(a, c[0], c[1], Scalar.FromAmount(1), Instant, Actor)]);
 
         Assert.Equal(new[] { from.Guid, to.Guid }.ToHashSet(), await MarkedAsync(from, to));
     }
@@ -214,7 +214,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
 
         await SaveAsync(sand, withItem, withStock, elsewhere, partItem);
 
-        await RecordAsync(sand, [withStock], (a, c) => [ArticleItemEvent.NewAddedEvent(a, c[0], Scalar.FromAmount(3), Instant, Actor)]);
+        await RecordAsync(sand, [withStock], (a, c) => [.. StockEvents.Added(a, c[0], Scalar.FromAmount(3), Instant, Actor)]);
 
         await ClearMarksAsync(withItem, withStock, elsewhere);
 
@@ -280,10 +280,10 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         await SaveAsync(sand, water, shelf, crate, anvil, mystery);
         await RecordAsync(sand, [crate, shelf], (a, c) =>
         [
-            ArticleItemEvent.NewAddedEvent(a, c[0], Scalar.FromAmount(3), Instant, Actor),
-            ArticleItemEvent.NewMovedEvent(a, c[0], c[1], Scalar.FromAmount(1), Instant.AddMinutes(1), Actor),
+            .. StockEvents.Added(a, c[0], Scalar.FromAmount(3), Instant, Actor),
+            .. StockEvents.Moved(a, c[0], c[1], Scalar.FromAmount(1), Instant.AddMinutes(1), Actor),
         ]);
-        await RecordAsync(water, [crate], (a, c) => [ArticleItemEvent.NewAddedEvent(a, c[0], Scalar.FromAmount(4), Instant, Actor)]);
+        await RecordAsync(water, [crate], (a, c) => [.. StockEvents.Added(a, c[0], Scalar.FromAmount(4), Instant, Actor)]);
 
         await RecalculateAsync(shelf, crate);
 
@@ -304,10 +304,10 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         await SaveAsync(sand, bin, other, overdrawn);
         await RecordAsync(sand, [bin, other, overdrawn], (a, c) =>
         [
-            ArticleItemEvent.NewAddedEvent(a, c[0], Scalar.FromAmount(3), Instant, Actor),
-            ArticleItemEvent.NewMovedEvent(a, c[0], c[1], Scalar.FromAmount(3), Instant.AddMinutes(1), Actor),
-            ArticleItemEvent.NewRemovedEvent(a, c[1], Scalar.FromAmount(3), Instant.AddMinutes(2), Actor),
-            ArticleItemEvent.NewRemovedEvent(a, c[2], Scalar.FromAmount(2), Instant.AddMinutes(2), Actor),
+            .. StockEvents.Added(a, c[0], Scalar.FromAmount(3), Instant, Actor),
+            .. StockEvents.Moved(a, c[0], c[1], Scalar.FromAmount(3), Instant.AddMinutes(1), Actor),
+            .. StockEvents.Removed(a, c[1], Scalar.FromAmount(3), Instant.AddMinutes(2), Actor),
+            .. StockEvents.Removed(a, c[2], Scalar.FromAmount(2), Instant.AddMinutes(2), Actor),
         ]);
 
         await RecalculateAsync(bin, other, overdrawn);

@@ -212,11 +212,10 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
             return await CreateBulkArticleAsync(ctx, ct);
         }
 
-        await ctx.Client.V1.ArticleItemEvents.PostAsync(
-            new ArticleItemEventCreateDto
+        await ctx.Client.V1.ItemEvents.Added.PostAsync(
+            new StockIncreaseDto
             {
                 ArticleGuid = article.Value,
-                EventType = FargoCodes.EventCreation,
                 Quantity = new Scalar { Double = ctx.Random.Next(10, 200) },
                 ItemContainerGuid = container.Value,
             },
@@ -242,11 +241,10 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         }
         while (to == from);
 
-        await ctx.Client.V1.ArticleItemEvents.PostAsync(
-            new ArticleItemEventCreateDto
+        await ctx.Client.V1.ItemEvents.Moved.PostAsync(
+            new StockMoveDto
             {
                 ArticleGuid = article.Value,
-                EventType = FargoCodes.EventMoviment,
                 Quantity = new Scalar { Double = ctx.Random.Next(1, 30) },
                 FromItemContainerGuid = from,
                 ToItemContainerGuid = to,
@@ -265,11 +263,10 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
             return await BulkReceiptAsync(ctx, ct);
         }
 
-        await ctx.Client.V1.ArticleItemEvents.PostAsync(
-            new ArticleItemEventCreateDto
+        await ctx.Client.V1.ItemEvents.Removed.PostAsync(
+            new StockDecreaseDto
             {
                 ArticleGuid = article.Value,
-                EventType = FargoCodes.EventDeletion,
                 Quantity = new Scalar { Double = ctx.Random.Next(1, 10) },
                 ItemContainerGuid = container.Value,
             },
@@ -309,7 +306,7 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
                 return "audit-list-items";
 
             case 2:
-                await ctx.Client.V1.ArticleItemEvents.GetAsync(cfg =>
+                await ctx.Client.V1.ItemEvents.GetAsync(cfg =>
                 {
                     cfg.QueryParameters.Page = 1;
                     cfg.QueryParameters.Limit = 20;

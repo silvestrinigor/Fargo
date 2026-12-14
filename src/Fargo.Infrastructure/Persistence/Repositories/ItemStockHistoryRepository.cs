@@ -1,4 +1,5 @@
 using Fargo.Application.Persistence.Repositories;
+using Fargo.Core.Entities.Articles;
 using Fargo.Core.Events;
 using Microsoft.EntityFrameworkCore;
 
@@ -54,12 +55,15 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
         CancellationToken cancellationToken = default)
     {
         FormattableString query = $"""
-        SELECT DISTINCT moviment.article_guid AS value
-        FROM article_item_events AS moviment
+        SELECT DISTINCT stock.article_guid AS value
+        FROM item_events AS stock
         INNER JOIN events AS event
-            ON event.guid = moviment.guid
-        WHERE moviment.item_guid IS NULL
-          AND moviment.article_item_event_type <> {(short)ArticleItemEventType.OpeningBalance}
+            ON event.guid = stock.guid
+        INNER JOIN articles AS article
+            ON article.guid = stock.article_guid
+        WHERE stock.stock_effect IS NOT NULL
+          AND article.tracking_mode = {(int)ArticleTrackingMode.Event}
+          AND stock.item_event_type <> {(short)ItemEventType.StockOpeningBalance}
           AND event.occurred_at < {cutoff}
         """;
 
@@ -72,49 +76,41 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
         CancellationToken cancellationToken = default)
     {
         // One statement: the DELETE returns the rows it removed and the SELECT sums exactly those, so an event inserted
-        // concurrently is either deleted and counted, or neither. Deleting the events rows cascades to article_item_events.
+        // concurrently is either deleted and counted, or neither. Deleting the events rows cascades to item_events.
         //
-        // Every type counts the same way as in the inventory queries: quantity into a container is plus, quantity out
-        // of it is minus. Earlier opening balances are deleted and summed too, so they fold into the new ones, but they
-        // are not counted as compacted events. Legacy events with no container and the stock of deleted containers do
-        // not count in today's stock, so they get no balance.
+        // Every stock event counts the same way as in the inventory queries: an increase is plus, a decrease is minus,
+        // per owning container. The two halves of a move share their instant, so the cutoff never splits them. Earlier
+        // opening balances are deleted and summed too, so they fold into the new ones, but they are not counted as
+        // compacted events. Stock events belong to their container, so every net is of a container that exists.
         //
         // The first row carries the count and no container; the others carry one net per container.
         FormattableString query = $"""
         WITH deleted AS
         (
             DELETE FROM events AS event
-            USING article_item_events AS moviment
-            WHERE moviment.guid = event.guid
-              AND moviment.article_guid = {articleGuid}
-              AND moviment.item_guid IS NULL
+            USING item_events AS stock
+            WHERE stock.guid = event.guid
+              AND stock.article_guid = {articleGuid}
+              AND stock.stock_effect IS NOT NULL
               AND event.occurred_at < {cutoff}
             RETURNING
-                moviment.article_item_event_type AS article_item_event_type,
-                moviment.from_item_container_guid AS from_guid,
-                moviment.to_item_container_guid AS to_guid,
-                moviment.quantity AS quantity
-        ),
-        moves AS
-        (
-            SELECT to_guid AS container_guid, quantity FROM deleted WHERE to_guid IS NOT NULL
-            UNION ALL
-            SELECT from_guid AS container_guid, -quantity FROM deleted WHERE from_guid IS NOT NULL
+                stock.item_event_type AS item_event_type,
+                stock.item_guid AS container_guid,
+                CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END AS signed
         )
         SELECT
             NULL::uuid AS container_guid,
             0::double precision AS net,
-            COUNT(*) FILTER (WHERE article_item_event_type <> {(short)ArticleItemEventType.OpeningBalance}) AS compacted_event_count
+            COUNT(*) FILTER (WHERE item_event_type <> {(short)ItemEventType.StockOpeningBalance}) AS compacted_event_count
         FROM deleted
         UNION ALL
         SELECT
-            moves.container_guid,
-            SUM(moves.quantity),
+            deleted.container_guid,
+            SUM(deleted.signed),
             0::bigint
-        FROM moves
-        WHERE EXISTS (SELECT 1 FROM items WHERE items.guid = moves.container_guid)
-        GROUP BY moves.container_guid
-        HAVING SUM(moves.quantity) <> 0
+        FROM deleted
+        GROUP BY deleted.container_guid
+        HAVING SUM(deleted.signed) <> 0
         """;
 
         var rows = await context.Database.SqlQuery<CompactedStockRow>(query).ToListAsync(cancellationToken);

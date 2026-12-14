@@ -1,4 +1,5 @@
 using Fargo.Application.Commands.Items;
+using Fargo.Application.Commands.Stock;
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Containers;
 using Fargo.Application.Dtos.Items;
@@ -23,12 +24,17 @@ public static class ItemServiceCollectionExtensions
         .AddFargoCommandHandler<ItemExpireBatchCommand, int, ItemExpireBatchCommandHandler>()
         .AddFargoCommandHandler<ItemRemoveFromContainerCommand, ItemRemoveFromContainerCommandHandler>()
         .AddFargoCommandHandler<ItemDeleteCommand, ItemDeleteCommandHandler>()
-        .AddFargoCommandHandler<ArticleItemEventCreateCommand, Guid, ArticleItemEventCreateCommandHandler>()
+        .AddFargoCommandHandler<StockAddCommand, Guid, StockAddCommandHandler>()
+        .AddFargoCommandHandler<StockRemoveCommand, Guid, StockRemoveCommandHandler>()
+        .AddFargoCommandHandler<StockMoveCommand, Guid, StockMoveCommandHandler>()
+        .AddFargoCommandHandler<StockMarkLostCommand, Guid, StockMarkLostCommandHandler>()
+        .AddFargoCommandHandler<StockMarkFoundCommand, Guid, StockMarkFoundCommandHandler>()
+        .AddFargoCommandHandler<StockAssembleCommand, Guid, StockAssembleCommandHandler>()
+        .AddFargoCommandHandler<StockDisassembleCommand, Guid, StockDisassembleCommandHandler>()
         .AddFargoQueryHandler<ItemSingleQuery, ItemDto?, ItemSingleQueryHandler>()
         .AddFargoQueryHandler<ItemsQuery, PagedResult<ItemSummaryDto>, ItemsQueryHandler>()
         .AddFargoQueryHandler<ItemLocationQuery, IReadOnlyCollection<ItemDto>, ItemLocationQueryHandler>()
         .AddFargoQueryHandler<ItemMovimentsQuery, IReadOnlyCollection<ItemMovimentDto>?, ItemMovimentsQueryHandler>()
-        .AddFargoQueryHandler<ArticleItemEventsQuery, PagedResult<ArticleItemEventDto>, ArticleItemEventsQueryHandler>()
         .AddFargoQueryHandler<ItemContainerInventoryByGuidQuery, IReadOnlyCollection<ItemContainerInventoryDto>?, ItemContainerInventoryQueryHandler>()
         .AddFargoQueryHandler<ItemContainerUsageQuery, ItemContainerUsageDto?, ItemContainerUsageQueryHandler>()
         .AddFargoQueryHandler<ItemEventsQuery, PagedResult<ItemEventDto>, ItemEventsQueryHandler>()
