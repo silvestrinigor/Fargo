@@ -22,7 +22,7 @@ public static class ArticleServiceCollectionExtensions
         .AddFargoCommandHandler<ArticleDeleteCommand, ArticleDeleteCommandHandler>()
         .AddFargoQueryHandler<ArticleByGuidQuery, ArticleDto?, ArticleQueryHandler>()
         .AddFargoQueryHandler<ArticleByExternalIdQuery, ArticleDto?, ArticleQueryHandler>()
-        .AddFargoQueryHandler<ArticlesQuery, PagedResult<ArticleDto>, ArticlesQueryHandler>()
+        .AddFargoQueryHandler<ArticlesQuery, PagedResult<ArticleSummaryDto>, ArticlesQueryHandler>()
         .AddFargoQueryHandler<ArticleEventsQuery, PagedResult<ArticleEventDto>, ArticleEventsQueryHandler>()
         .AddFargoQueryHandler<ArticleInventoryByGuidQuery, ArticleInventoryDto?, ArticleInventoryQueryHandler>();
     }

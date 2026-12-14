@@ -581,7 +581,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfArticleDto"
+                  "$ref": "#/components/schemas/PagedResultOfArticleSummaryDto"
                 }
               }
             }
@@ -11798,6 +11798,64 @@
           }
         }
       },
+      "ArticleSummaryDto": {
+        "required": [
+          "guid",
+          "name",
+          "description",
+          "externalId",
+          "articleType",
+          "trackingMode",
+          "isActive",
+          "color",
+          "unitValueScore"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "externalId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "articleType": {
+            "$ref": "#/components/schemas/ArticleType"
+          },
+          "trackingMode": {
+            "$ref": "#/components/schemas/ArticleTrackingMode"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitValueScore": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "From 1 to 10, an abstract relative value of one unit. `null` when not valued."
+          }
+        },
+        "description": "What an article list returns: the columns of the article itself, without the dimension, mass, shelf life, partitions\r\nand the variation, pack, kit and container parts. ArticleDto, from the get-by-guid and\r\nget-by-external-id queries, has the rest."
+      },
       "ArticleTrackingMode": {
         "type": "integer",
         "description": "How the stock of an Article is tracked; chosen per article and fixed for its\r\nlifetime."
@@ -12605,74 +12663,6 @@
         "type": "string",
         "description": "A case-insensitive identifier of 3 to 100 characters, stored in lower case. It may contain only\r\nletters, digits, '.', '_' and '-', must start and end with a letter or digit, and cannot\r\ncontain consecutive special characters."
       },
-      "PagedResultOfArticleDto": {
-        "required": [
-          "items",
-          "totalCount",
-          "page",
-          "limit"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ArticleDto"
-            }
-          },
-          "totalCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Matches across all pages, ignoring pagination.",
-            "format": "int32"
-          },
-          "page": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "1-based.",
-            "format": "int32"
-          },
-          "limit": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "sort": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The order applied to the items, which is the default order when the request sent none.",
-                "$ref": "#/components/schemas/Sort"
-              }
-            ]
-          },
-          "totalPages": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          }
-        }
-      },
       "PagedResultOfArticleEventDto": {
         "required": [
           "items",
@@ -12754,6 +12744,74 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ArticleItemEventDto"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Matches across all pages, ignoring pagination.",
+            "format": "int32"
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "1-based.",
+            "format": "int32"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PagedResultOfArticleSummaryDto": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArticleSummaryDto"
             }
           },
           "totalCount": {

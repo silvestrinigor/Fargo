@@ -41,7 +41,7 @@ public static class ArticleEndpoints
             .WithName("GetArticles")
             .WithSummary("Gets multiple articles")
             .WithDescription("Retrieves a paginated list of articles, including the total number of matching entries.")
-            .Produces<PagedResult<ArticleDto>>(StatusCodes.Status200OK);
+            .Produces<PagedResult<ArticleSummaryDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", CreateArticleAsync)
             .WithName("CreateArticle")
@@ -139,12 +139,12 @@ public static class ArticleEndpoints
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    private static async Task<Ok<PagedResult<ArticleDto>>> GetManyArticleAsync(
+    private static async Task<Ok<PagedResult<ArticleSummaryDto>>> GetManyArticleAsync(
         Page? page, Limit? limit,
         Guid[]? childOfAnyOfThesePartitions,
         Sort? sort,
         string? search,
-        IQueryHandler<ArticlesQuery, PagedResult<ArticleDto>> handler,
+        IQueryHandler<ArticlesQuery, PagedResult<ArticleSummaryDto>> handler,
         CancellationToken cancellationToken)
     {
         var withPagination = new Pagination(

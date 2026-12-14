@@ -22,6 +22,20 @@ public static class ToolResults
         dto.ExternalId,
         dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray());
 
+    /// <summary>
+    /// From the article list, which carries no partitions.
+    /// </summary>
+    public static ArticleSummary ToSummary(this ArticleSummaryDto dto) => new(
+        dto.Guid,
+        dto.Name,
+        dto.Description,
+        dto.ArticleType,
+        dto.TrackingMode,
+        dto.IsActive,
+        dto.UnitValueScore,
+        dto.ExternalId,
+        null);
+
     public static ArticleEventSummary ToSummary(this ArticleEventDto dto) => new(
         dto.Guid,
         dto.ArticleGuid,
