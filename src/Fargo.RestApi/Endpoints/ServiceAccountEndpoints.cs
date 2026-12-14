@@ -38,10 +38,10 @@ public static class ServiceAccountEndpoints
             .WithDescription("Creates a service account and returns its generated client secret EXACTLY ONCE. Store the secret securely; it cannot be retrieved later (only rotated). Granting permissions requires ChangeServiceAccountPermissions, and adding partitions or partition access requires ChangeServiceAccountPartitions.")
             .Produces<ServiceAccountCreatedDto>(StatusCodes.Status201Created);
 
-        group.MapPut("/{serviceAccountGuid:guid}", Update)
+        group.MapPatch("/{serviceAccountGuid:guid}", Update)
             .WithName("UpdateServiceAccount")
-            .WithSummary("Updates a service account")
-            .WithDescription("Updates the description of a service account. Use the is-active, permissions and partitions endpoints for the rest.")
+            .WithSummary("Updates part of a service account")
+            .WithDescription("Updates only the description when it is included in the request body. Use the is-active, permissions and partitions endpoints for the rest.")
             .Produces(StatusCodes.Status204NoContent);
 
         group.MapPut("/{serviceAccountGuid:guid}/is-active", SetActive)

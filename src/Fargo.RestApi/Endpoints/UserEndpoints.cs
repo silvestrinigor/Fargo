@@ -34,10 +34,10 @@ public static class UserEndpoints
             .WithDescription("Creates a new user with optional partitions, user groups, and permissions. Returns the generated identifier. Granting permissions requires ChangeUserPermissions, adding partitions or partition access requires ChangeUserPartitions, and adding user groups requires ChangeUserGroupMembers.")
             .Produces<Guid>(StatusCodes.Status201Created);
 
-        group.MapPut("/{userGuid:guid}", UpdateUser)
+        group.MapPatch("/{userGuid:guid}", UpdateUser)
             .WithName("UpdateUser")
-            .WithSummary("Replaces an existing user")
-            .WithDescription("Updates the username, names and description of a user. Use the is-active, permissions, user-groups, partitions, password and password-expiration endpoints for the rest.")
+            .WithSummary("Updates part of an existing user")
+            .WithDescription("Updates only the username, names and description included in the request body; the fields left out keep their value. Use the is-active, permissions, user-groups, partitions, password and password-expiration endpoints for the rest.")
             .Produces(StatusCodes.Status204NoContent);
 
         group.MapPut("/{userGuid:guid}/is-active", SetActive)
