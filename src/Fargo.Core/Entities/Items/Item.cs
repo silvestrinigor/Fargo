@@ -277,6 +277,12 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         ParentItemContainerGuid = container.Guid;
     }
 
+    /// <summary>
+    /// A consumed component belongs to its kit item until the kit is disassembled, so it cannot be deleted on its own.
+    /// </summary>
+    /// <exception cref="FargoCoreException">The item is consumed.</exception>
+    public void ValidateCanBeDeleted() => ThrowIfConsumed("deleted");
+
     private void ThrowIfConsumed(string action)
     {
         if (Status == ItemStatus.Consumed)
