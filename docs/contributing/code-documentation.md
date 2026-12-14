@@ -14,12 +14,12 @@ something wrong?* If not, leave the comment out.
 | Keep | Example |
 |---|---|
 | A one-sentence type summary, when the name does not say what the type is for | `OutboxMessage`: "An integration event waiting to be published, stored in the same transaction as the change that produced it." |
-| Behaviour a caller could get wrong | `SecurityPrincipal.HasAccess`: an entity with no partitions is accessible. |
+| Behaviour a caller could get wrong | `ResolvedActor.HasAccess`: an entity with no partitions is accessible. |
 | Concurrency, ordering, side effects | `FargoTokenRefresher`: only one refresh at a time, because the API revokes a refresh token when it is used. |
 | What `null`, an empty result or a unit means, when it is not obvious | "`null` while the message is still waiting to be published." |
 | Why something is done, in `<remarks>` | "Disposing a broken channel can throw; there is nothing to recover." |
 | Domain exceptions a caller is expected to catch | `<exception cref="FargoCoreException">` on a domain method that guards an invariant. |
-| Short summaries on the public client libraries | `Fargo.Client`, `Fargo.Client.Realtime`, `Fargo.Realtime.Contracts` are used by other developers, who see the summaries in IntelliSense. |
+| Short summaries on the public client libraries | `Fargo.Client`, including its `Contracts` folder, is used by other developers, who see the summaries in IntelliSense. |
 
 Inline `//` comments follow the same rule: keep the ones that explain why, a
 workaround or a non-obvious decision.

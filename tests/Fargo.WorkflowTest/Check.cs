@@ -47,6 +47,7 @@ internal sealed class Check
         try
         {
             await operation();
+
             Pass($"allowed: {description}");
         }
         catch (FargoApiException ex)
@@ -68,6 +69,7 @@ internal sealed class Check
         try
         {
             await operation();
+
             Fail($"denied: {description} — but the operation succeeded");
         }
         catch (FargoApiException ex) when (expected.Contains(ex.StatusCode))

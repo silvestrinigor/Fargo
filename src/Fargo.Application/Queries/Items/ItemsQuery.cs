@@ -19,7 +19,7 @@ public sealed record ItemsQuery(
 ) : IQuery<PagedResult<ItemDto>>;
 
 public sealed class ItemsQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemQueryRepository itemRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ItemsQuery, PagedResult<ItemDto>>
@@ -30,7 +30,7 @@ public sealed class ItemsQueryHandler(
     {
         var pagination = query.WithPagination;
 
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadItem);
 

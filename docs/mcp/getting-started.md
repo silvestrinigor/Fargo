@@ -4,8 +4,8 @@ This guide shows how to configure the Fargo MCP server and register it with an
 MCP host.
 
 > [!NOTE]
-> The MCP server talks to a running Fargo API. Start the API first (see
-> [Getting Started](../getting-started.md)) and note its base URL.
+> The MCP server talks to a running Fargo API. Start the services first (see
+> [Getting Started](../getting-started.md)) and note the base URL of the API.
 
 ## Configuration
 

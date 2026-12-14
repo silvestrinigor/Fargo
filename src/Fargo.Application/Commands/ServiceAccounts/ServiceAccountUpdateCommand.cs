@@ -16,7 +16,7 @@ public sealed record ServiceAccountUpdateCommand(
 ) : ICommand;
 
 public sealed class ServiceAccountUpdateCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IServiceAccountRepository serviceAccountRepository,
     ICurrentActor currentActor,
     IServiceAccountEventRepository serviceAccountEventRepository,
@@ -25,7 +25,7 @@ public sealed class ServiceAccountUpdateCommandHandler(
 {
     public async Task HandleAsync(ServiceAccountUpdateCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.EditServiceAccount);
 

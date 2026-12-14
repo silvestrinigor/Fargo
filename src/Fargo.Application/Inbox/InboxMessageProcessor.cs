@@ -68,6 +68,7 @@ public sealed class InboxMessageProcessor
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(envelope);
+
         ArgumentNullException.ThrowIfNull(headers);
 
         var correlationId = Truncate(headers.CorrelationId, InboxMessage.CorrelationIdMaxLength);

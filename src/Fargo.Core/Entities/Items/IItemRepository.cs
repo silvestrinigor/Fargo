@@ -73,12 +73,44 @@ public interface IItemRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Takes up to <paramref name="batchSize"/> active items whose expiry is at or before <paramref name="now"/> and was
-    /// not reported yet, oldest expiry first, and locks them until the transaction ends. Items another process holds are
-    /// skipped, so two instances never take the same item. It must be called inside a transaction.
+    /// Takes up to <paramref name="batchSize"/> items whose expiry is at or before <paramref name="now"/> and was
+    /// not reported yet, oldest expiry first, and locks them until the transaction ends. Lost items are included,
+    /// because a lost item still expires. Items another process holds are skipped, so two instances never take the
+    /// same item. It must be called inside a transaction.
     /// </summary>
     Task<IReadOnlyList<Item>> TakeExpiredAsync(DateTimeOffset now, int batchSize, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Of the given items, the ones that sit directly or nested inside a container whose own status is lost. An item's
+    /// own status is not considered, only its containers'.
+    /// </summary>
+    Task<IReadOnlySet<Guid>> GetGuidsInsideLostContainerAsync(
+        IReadOnlyCollection<Guid> itemGuids,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The net quantity of an event-tracked article recorded in one container: what entered it minus what left it, by
+    /// the direction of every stock event. What is in nested containers is not counted.
+    /// </summary>
+    Task<double> GetEventNetQuantityAsync(
+        Guid articleGuid,
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Takes a transaction-scoped lock on the stock of one article in one container, so two assemblies cannot both use
+    /// the same stock. It must be called inside a transaction.
+    /// </summary>
+    Task AcquireArticleStockInContainerLockAsync(
+        Guid articleGuid,
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The consumed items held inside a kit item, tracked and with their article. Empty when the kit item was not
+    /// assembled by Fargo.
+    /// </summary>
+    Task<IReadOnlyList<Item>> GetConsumedComponentsAsync(Guid kitItemGuid, CancellationToken cancellationToken = default);
     /// <summary>
     /// Takes a transaction-scoped lock on the mass capacity of one container, so two placements that check its
     /// maximum mass cannot both pass on the same contents. It must be called inside a transaction.

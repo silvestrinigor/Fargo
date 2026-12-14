@@ -70,7 +70,9 @@ public sealed class ContainerMetricsRepository(FargoDbContext context) : IContai
                     direct_contained_mass_in_grams,
                     unknown_mass_count,
                     direct_contained_volume_in_cubic_millimeters,
-                    unknown_volume_count
+                    unknown_volume_count,
+                    direct_lost_mass_in_grams,
+                    direct_lost_volume_in_cubic_millimeters
                 FROM item_container_metrics
                 WHERE container_guid = ANY({guids}::uuid[])
                 """)
@@ -85,6 +87,8 @@ public sealed class ContainerMetricsRepository(FargoDbContext context) : IContai
                 .Where(f => !stored.TryGetValue(f.ContainerGuid, out var before)
                     || before.UnknownMassCount != f.UnknownMassCount
                     || before.UnknownVolumeCount != f.UnknownVolumeCount
+                    || Math.Abs(before.DirectLostMassInGrams - f.DirectLostMassInGrams) > 1e-9
+                    || Math.Abs(before.DirectLostVolumeInCubicMillimeters - f.DirectLostVolumeInCubicMillimeters) > 1e-6
                     || Math.Abs(before.DirectContainedMassInGrams - f.DirectContainedMassInGrams) > 1e-9
                     || Math.Abs(before.DirectContainedVolumeInCubicMillimeters - f.DirectContainedVolumeInCubicMillimeters) > 1e-6)
                 .Select(f => f.ContainerGuid)

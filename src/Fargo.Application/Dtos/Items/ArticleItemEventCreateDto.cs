@@ -8,7 +8,11 @@ namespace Fargo.Application.Dtos.Items;
 /// containers are required: a movement needs <see cref="FromItemContainerGuid"/> and
 /// <see cref="ToItemContainerGuid"/>; a creation needs <see cref="ItemContainerGuid"/> as its destination, and a deletion
 /// needs it as its origin. Lost stock leaves the container it was in, like a deletion, and found stock enters one, like a
-/// creation; both need <see cref="ItemContainerGuid"/> and the permission to mark items lost. Event-based stock is not unit-tracked, so one event can create or delete many units.
+/// creation; both need <see cref="ItemContainerGuid"/> and the permission to mark items lost. Assembling and disassembling
+/// an event-tracked kit (<see cref="ArticleItemEventType.Assembled"/> and <see cref="ArticleItemEventType.Disassembled"/>)
+/// happen in one container, so they use only <see cref="ItemContainerGuid"/>, with <see cref="ArticleGuid"/> the kit and
+/// <see cref="Quantity"/> the number of kits; they need the assemble permission and expand into the consumed and produced
+/// events of the operation. Event-based stock is not unit-tracked, so one event can create or delete many units.
 /// <see cref="ArticleGuid"/> is the article the event belongs to, which must be event-tracked.
 /// </remarks>
 /// <param name="ArticleGuid">The event-tracked article the stock belongs to.</param>

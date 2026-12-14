@@ -43,6 +43,7 @@ public class ServiceAccountTests
         var partition = Partition.CreatePartition(new Name("P"), global);
 
         actor.AddPartition(partition);
+
         actor.AddPartition(partition);
 
         Assert.Single(actor.Partitions, p => p.PartitionGuid == partition.Guid);
@@ -90,6 +91,7 @@ public class ServiceAccountTests
         var access = Partition.CreatePartition(new Name("Access"), global);
 
         actor.AddPartition(membership);
+
         actor.AddPartitionAccess(access);
 
         // Membership drives PartitionGuids; access drives PartitionAccesses.
@@ -105,6 +107,7 @@ public class ServiceAccountTests
         var access = Partition.CreatePartition(new Name("Access"), global);
 
         actor.AddPartitionAccess(access);
+
         actor.AddPartitionAccess(access);
 
         Assert.Single(actor.PartitionAccesses, a => a.PartitionGuid == access.Guid);
@@ -121,6 +124,7 @@ public class ServiceAccountTests
         // deactivated and the account's auth version is rotated so previously
         // issued tokens stop validating.
         actor.Deactivate();
+
         account.RotateAuthVersion();
 
         Assert.False(actor.IsActive);

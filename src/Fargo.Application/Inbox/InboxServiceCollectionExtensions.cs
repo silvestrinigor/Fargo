@@ -17,7 +17,9 @@ public static class InboxServiceCollectionExtensions
         public IServiceCollection AddFargoInboxApplication()
         {
             services.AddScoped<InboxExecutionContext>();
+
             services.AddScoped<InboxMessageRegistry>();
+
             services.AddScoped<InboxMessageProcessor>();
 
             services

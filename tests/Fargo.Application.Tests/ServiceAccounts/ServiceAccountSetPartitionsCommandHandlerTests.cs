@@ -65,7 +65,9 @@ public class ServiceAccountSetPartitionsCommandHandlerTests
         ActorCanReach(addMembership, removeMembership, addAccess, removeAccess);
         var account = NewAccount();
         account.Actor.AddPartition(removeMembership);
+
         account.Actor.AddPartitionAccess(removeAccess);
+
         Existing(account);
 
         await CreateHandler().HandleAsync(new ServiceAccountSetPartitionsCommand(
@@ -161,6 +163,7 @@ public class ServiceAccountSetPartitionsCommandHandlerTests
         ActorCanReach();
         var account = NewAccount();
         account.Actor.AddPartition(NewPartition("restricted"));
+
         Existing(account);
 
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(

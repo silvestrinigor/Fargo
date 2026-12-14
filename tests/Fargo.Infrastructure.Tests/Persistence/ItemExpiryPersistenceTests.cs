@@ -69,6 +69,7 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
             var count = await handler.HandleAsync(new ItemExpireBatchCommand(100));
 
             await context.SaveChangesAsync();
+
             await transaction.CommitAsync();
 
             if (count == 0)
@@ -133,16 +134,21 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         var noDate = Item.CreateItem(shortLife);
         var lost = Item.CreateItem(shortLife, produced);
         lost.MarkLost();
+
         await SaveAsync(shortLife, longLife, noLife, due, notDue, noShelfLife, noDate, lost);
 
         await ExpireAsync(now);
+
         await ExpireAsync(now);
 
         var expired = Assert.Single(await ExpiredEventsAsync(due));
         Assert.Equal(produced.AddDays(1), expired.OccurredAt);
         Assert.Equal(FargoCoreWellKnowGuids.SystemActorGuid, expired.ActorGuid);
 
-        foreach (var other in new[] { notDue, noShelfLife, noDate, lost })
+        // A lost item keeps its container and can still expire, so it is reported like any due item.
+        Assert.Single(await ExpiredEventsAsync(lost));
+
+        foreach (var other in new[] { notDue, noShelfLife, noDate })
         {
             Assert.Empty(await ExpiredEventsAsync(other));
         }
@@ -257,5 +263,47 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         Assert.Equal(produced.AddDays(1), expired.OccurredAt);
         Assert.Equal(FargoCoreWellKnowGuids.SystemActorGuid, expired.ActorGuid);
         Assert.False(expired.Data!.ContainsKey("producedAt"));
+    }
+
+    [Fact]
+    public async Task TheExpiredEvent_RecordsAndPublishes_WhetherTheItemWasLostOrInsideALostContainer()
+    {
+        var article = Milk(TimeSpan.FromDays(1));
+        var boxArticle = Article.NewArticleContainer(new Name($"Box {Guid.NewGuid()}"));
+        var now = new DateTimeOffset(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
+        var produced = now.AddDays(-4);
+
+        var box = Item.CreateItem(boxArticle);
+        var inBox = Item.CreateItem(article, produced);
+        inBox.PlaceInsideContainer(box);
+        var lostItem = Item.CreateItem(article, produced);
+        lostItem.MarkLost();
+
+        await SaveAsync(article, boxArticle, box, inBox, lostItem);
+
+        // Lose the container, so inBox is inside a lost container while keeping its own active status.
+        await using (var context = postgres.CreateContext())
+        {
+            (await context.Items.SingleAsync(i => i.Guid == box.Guid)).MarkLost();
+            await context.SaveChangesAsync();
+        }
+
+        await ExpireAsync(now);
+
+        var inBoxEvent = Assert.Single(await ExpiredEventsAsync(inBox));
+        Assert.False(inBoxEvent.ExpiredWhileLost);
+        Assert.True(inBoxEvent.ExpiredInsideLostContainer);
+
+        var lostEvent = Assert.Single(await ExpiredEventsAsync(lostItem));
+        Assert.True(lostEvent.ExpiredWhileLost);
+        Assert.False(lostEvent.ExpiredInsideLostContainer);
+
+        await using var read = postgres.CreateContext();
+        var message = await read.OutboxMessages.AsNoTracking()
+            .Where(m => m.AggregateGuid == inBox.Guid && m.EventType == "item.expired")
+            .SingleAsync();
+        var published = JsonSerializer.Deserialize<IntegrationEventMessage>(message.Body, IntegrationEventJson.Options)!;
+        Assert.True(published.Data!["insideLostContainer"]!.GetValue<bool>());
+        Assert.False(published.Data!["whileLost"]!.GetValue<bool>());
     }
 }

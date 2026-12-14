@@ -42,6 +42,7 @@ public class ItemPartitionsEventPersistenceTests(PostgresFixture postgres) : ICl
         await using var context = postgres.CreateContext();
 
         context.Items.Add(thing);
+
         context.ItemEvents.Add(ItemEvent.NewPartitionsChangedEvent(thing, Instant, Guid.NewGuid()));
 
         await context.SaveChangesAsync();
@@ -85,6 +86,7 @@ public class ItemPartitionsEventPersistenceTests(PostgresFixture postgres) : ICl
         var guid = await context.ItemEvents.Where(e => e.ItemGuid == thing.Guid).Select(e => e.Guid).SingleAsync();
 
         context.Items.Remove(await context.Items.SingleAsync(i => i.Guid == thing.Guid));
+
         await context.SaveChangesAsync();
 
         Assert.False(await context.ItemEvents.AnyAsync(e => e.ItemGuid == thing.Guid));

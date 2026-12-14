@@ -20,6 +20,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             .ThenInclude(parent => parent!.Article)
                 .ThenInclude(article => article.Container)
                     .ThenInclude(container => container!.AllowedArticles)
+        .AsSplitQuery()
         .SingleOrDefaultAsync(item => item.Guid == itemGuid, cancellationToken);
     }
 
@@ -28,10 +29,12 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         Guid articleGuid,
         CancellationToken cancellationToken = default)
     {
+        // Lost items do not count against the container's allowed-article limit.
         return context.Items
         .Where(item =>
             item.ParentItemContainerGuid == itemContainerGuid &&
-            item.ArticleGuid == articleGuid)
+            item.ArticleGuid == articleGuid &&
+            item.Status == ItemStatus.Active)
         .CountAsync(cancellationToken);
     }
 
@@ -129,9 +132,11 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         CancellationToken cancellationToken)
     {
         FormattableString query = $"""
+        -- in_lost is true for a container below the scope that is lost or sits inside a lost one: what is directly in it
+        -- counts as lost. The scope itself, and what is above it, is not considered.
         WITH RECURSIVE container_set AS
         (
-            SELECT item.guid
+            SELECT item.guid, false AS in_lost
             FROM items AS item
             INNER JOIN articles AS article
                 ON article.guid = item.article_guid
@@ -140,7 +145,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
             UNION ALL
 
-            SELECT child.guid
+            SELECT child.guid, parent.in_lost OR child.status = {(short)ItemStatus.Lost}
             FROM items AS child
             INNER JOIN container_set AS parent
                 ON child.parent_item_container_guid = parent.guid
@@ -155,6 +160,9 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             metrics.unknown_mass_count,
             metrics.direct_contained_volume_in_cubic_millimeters,
             metrics.unknown_volume_count,
+            metrics.direct_lost_mass_in_grams,
+            metrics.direct_lost_volume_in_cubic_millimeters,
+            member.in_lost,
             metrics.calculated_at,
             (metrics.container_guid IS NULL
                 OR EXISTS (SELECT 1 FROM item_container_metrics_dirty AS mark WHERE mark.container_guid = member.guid)) AS is_stale,
@@ -177,6 +185,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             .ToDictionary(f => f.ContainerGuid);
 
         double grams = 0;
+        double lostGrams = 0;
+        double rootLostCubicMillimeters = 0;
         var unknown = 0;
         double rootCubicMillimeters = 0;
         var rootUnknownVolume = 0;
@@ -189,13 +199,13 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                 // A container deleted since the first statement has no fresh figure and counts as empty.
                 if (fresh.TryGetValue(row.ContainerGuid, out var figure))
                 {
-                    grams += figure.DirectContainedMassInGrams;
-                    unknown += figure.UnknownMassCount;
+                    AddMass(row.InLost, figure.DirectContainedMassInGrams, figure.UnknownMassCount, figure.DirectLostMassInGrams);
 
                     if (row.ContainerGuid == itemContainerGuid)
                     {
                         rootCubicMillimeters = figure.DirectContainedVolumeInCubicMillimeters;
                         rootUnknownVolume = figure.UnknownVolumeCount;
+                        rootLostCubicMillimeters = figure.DirectLostVolumeInCubicMillimeters;
                     }
                 }
 
@@ -203,13 +213,13 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             }
             else
             {
-                grams += row.DirectContainedMassInGrams ?? 0;
-                unknown += row.UnknownMassCount ?? 0;
+                AddMass(row.InLost, row.DirectContainedMassInGrams ?? 0, row.UnknownMassCount ?? 0, row.DirectLostMassInGrams ?? 0);
 
                 if (row.ContainerGuid == itemContainerGuid)
                 {
                     rootCubicMillimeters = row.DirectContainedVolumeInCubicMillimeters ?? 0;
                     rootUnknownVolume = row.UnknownVolumeCount ?? 0;
+                    rootLostCubicMillimeters = row.DirectLostVolumeInCubicMillimeters ?? 0;
                 }
 
                 calculatedAt = row.CalculatedAt is { } at && at < calculatedAt ? at : calculatedAt;
@@ -220,7 +230,24 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         return new ContainerContents(
             new ContentsMass(UnitsNet.Mass.FromGrams(grams), unknown),
             new ContentsVolume(UnitsNet.Volume.FromCubicMillimeters(rootCubicMillimeters), rootUnknownVolume),
-            calculatedAt);
+            calculatedAt,
+            UnitsNet.Mass.FromGrams(lostGrams),
+            UnitsNet.Volume.FromCubicMillimeters(rootLostCubicMillimeters));
+
+        // Below a lost container everything counts as lost, active or not; elsewhere only the lost part does.
+        void AddMass(bool inLost, double active, int unknownCount, double lost)
+        {
+            if (inLost)
+            {
+                lostGrams += active + lost;
+            }
+            else
+            {
+                grams += active;
+                unknown += unknownCount;
+                lostGrams += lost;
+            }
+        }
     }
 
     private sealed record StoredContainerFigure(
@@ -229,6 +256,9 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         int? UnknownMassCount,
         double? DirectContainedVolumeInCubicMillimeters,
         int? UnknownVolumeCount,
+        double? DirectLostMassInGrams,
+        double? DirectLostVolumeInCubicMillimeters,
+        bool InLost,
         DateTimeOffset? CalculatedAt,
         bool IsStale,
         DateTimeOffset ReadAt);
@@ -240,12 +270,14 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
     {
         // The rows are locked by the select, and loaded as tracked entities by the second statement. SKIP LOCKED: an item
         // another instance is reporting is left to it.
+        // A lost item keeps its container and can still expire, so it is included; only its status differs. A consumed
+        // item is not stock and does not expire, so it is excluded.
         FormattableString query = $"""
         SELECT item.guid
         FROM items AS item
         WHERE item.expires_at <= {now}
           AND item.expired_notified_at IS NULL
-          AND item.status = {(short)ItemStatus.Active}
+          AND item.status <> {(short)ItemStatus.Consumed}
         ORDER BY item.expires_at, item.guid
         LIMIT {batchSize}
         FOR UPDATE SKIP LOCKED;
@@ -276,18 +308,18 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         FormattableString query = $"""
         WITH RECURSIVE item_tree AS
         (
-            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid
+            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid, child.status AS status
             FROM items AS child
             WHERE child.parent_item_container_guid = {itemContainerGuid}
 
             UNION ALL
 
-            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid
+            SELECT child.guid AS item_guid, child.article_guid, child.parent_item_container_guid AS parent_item_guid, child.status AS status
             FROM items AS child
             INNER JOIN item_tree AS parent
                 ON child.parent_item_container_guid = parent.item_guid
         )
-        SELECT item_guid, article_guid, parent_item_guid
+        SELECT item_guid, article_guid, parent_item_guid, status
         FROM item_tree;
         """;
 
@@ -296,11 +328,129 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<double> GetEventNetQuantityAsync(
+        Guid articleGuid,
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default)
+    {
+        // The direction of every event decides, not its type: what enters the container counts, what leaves it does
+        // not, so Consumed and Produced need no special case.
+        FormattableString query = $"""
+        SELECT COALESCE(SUM(
+            CASE WHEN moviment.to_item_container_guid = {itemContainerGuid} THEN moviment.quantity ELSE 0 END
+            -
+            CASE WHEN moviment.from_item_container_guid = {itemContainerGuid} THEN moviment.quantity ELSE 0 END
+        ), 0)::double precision AS "Value"
+        FROM article_item_events AS moviment
+        WHERE moviment.article_guid = {articleGuid}
+        """;
+
+        return await context.Database.SqlQuery<double>(query).SingleAsync(cancellationToken);
+    }
+
+    // The class key of the two-key advisory lock form, with the article and the container hashed together as the second
+    // key, so it never collides with the other lock key spaces.
+    private const int ArticleStockInContainerLockClass = 0x5EC0_A55E;
+
+    public async Task AcquireArticleStockInContainerLockAsync(
+        Guid articleGuid,
+        Guid itemContainerGuid,
+        CancellationToken cancellationToken = default)
+    {
+        // Transaction-scoped: released when the surrounding transaction ends, so callers are transactional commands.
+        FormattableString query = $"SELECT pg_advisory_xact_lock({ArticleStockInContainerLockClass}, hashtext({articleGuid}::text || {itemContainerGuid}::text))";
+
+        await context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Item>> GetConsumedComponentsAsync(
+        Guid kitItemGuid,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Items
+            .Include(item => item.Article)
+            .Where(item => item.ParentItemContainerGuid == kitItemGuid && item.Status == ItemStatus.Consumed)
+            .OrderBy(item => item.Guid)
+            .ToListAsync(cancellationToken);
+    }
+
     public void Add(Item item) => context.Items.Add(item);
 
     public void Remove(Item item) => context.Items.Remove(item);
 
-    public Task<ItemDto?> GetInfoByGuidAsync(
+    public async Task<IReadOnlySet<Guid>> GetGuidsInsideLostContainerAsync(
+        IReadOnlyCollection<Guid> itemGuids,
+        CancellationToken cancellationToken = default)
+        => await GuidsInsideLostContainerAsync(itemGuids, cancellationToken);
+
+    // The guids, among the given ones, that sit directly or nested inside a container whose own status is Lost. Walks
+    // up from each item through its ancestors, so the item's own status is never considered, only its containers'.
+    private async Task<HashSet<Guid>> GuidsInsideLostContainerAsync(
+        IReadOnlyCollection<Guid> itemGuids,
+        CancellationToken cancellationToken)
+    {
+        if (itemGuids.Count == 0)
+        {
+            return [];
+        }
+
+        var guids = itemGuids.ToArray();
+
+        FormattableString query = $"""
+        WITH RECURSIVE climb AS
+        (
+            SELECT item.guid AS item_guid, item.parent_item_container_guid AS ancestor_guid
+            FROM items AS item
+            WHERE item.guid = ANY({guids}::uuid[])
+
+            UNION ALL
+
+            SELECT child.item_guid, ancestor.parent_item_container_guid
+            FROM climb AS child
+            INNER JOIN items AS ancestor
+                ON ancestor.guid = child.ancestor_guid
+        )
+        SELECT DISTINCT climb.item_guid AS value
+        FROM climb
+        INNER JOIN items AS ancestor
+            ON ancestor.guid = climb.ancestor_guid
+        WHERE ancestor.status = {(short)ItemStatus.Lost};
+        """;
+
+        var inside = await context.Database.SqlQuery<Guid>(query).ToListAsync(cancellationToken);
+
+        return [.. inside];
+    }
+
+    // Every item that sits directly or nested inside any lost container. Walks down from the lost containers, which are
+    // normally few, so it is cheaper than climbing from every item.
+    private async Task<Guid[]> AllGuidsInsideAnyLostContainerAsync(CancellationToken cancellationToken)
+    {
+        FormattableString query = $"""
+        WITH RECURSIVE lost_subtree AS
+        (
+            SELECT child.guid
+            FROM items AS child
+            INNER JOIN items AS lost
+                ON lost.guid = child.parent_item_container_guid
+            WHERE lost.status = {(short)ItemStatus.Lost}
+
+            UNION ALL
+
+            SELECT descendant.guid
+            FROM items AS descendant
+            INNER JOIN lost_subtree AS ancestor
+                ON descendant.parent_item_container_guid = ancestor.guid
+        )
+        SELECT guid AS value FROM lost_subtree;
+        """;
+
+        var guids = await context.Database.SqlQuery<Guid>(query).ToListAsync(cancellationToken);
+
+        return [.. guids];
+    }
+
+    public async Task<ItemDto?> GetInfoByGuidAsync(
         Guid entityGuid,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         CancellationToken cancellationToken = default)
@@ -309,12 +459,19 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             context.Items.AsNoTracking(),
             childOfAnyOfThesePartitions);
 
-        var itemTask = queryFiltered
+        var item = await queryFiltered
             .Where(item => item.Guid == entityGuid)
             .Select(ItemDtoMappings.Projection)
             .SingleOrDefaultAsync(cancellationToken);
 
-        return itemTask;
+        if (item is null)
+        {
+            return null;
+        }
+
+        var insideLost = await GuidsInsideLostContainerAsync([entityGuid], cancellationToken);
+
+        return insideLost.Contains(entityGuid) ? item with { InsideLostContainer = true } : item;
     }
 
     private static readonly Sort DefaultSort = new("guid", SortDirection.Ascending);
@@ -344,9 +501,21 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
         queryFiltered = ApplySearch(queryFiltered, search);
 
-        if (status is not null)
+        // Lost items, and items inside a lost container, are hidden unless a status is asked for explicitly. An
+        // explicit status turns off that hiding and matches the status as given.
+        Guid[]? insideLostToHide = null;
+
+        if (status is { } requestedStatus)
         {
-            queryFiltered = queryFiltered.Where(i => i.Status == status);
+            queryFiltered = queryFiltered.Where(i => i.Status == requestedStatus);
+        }
+        else
+        {
+            insideLostToHide = await AllGuidsInsideAnyLostContainerAsync(cancellationToken);
+
+            queryFiltered = queryFiltered
+                .Where(i => i.Status == ItemStatus.Active)
+                .Where(i => !insideLostToHide.Contains(i.Guid));
         }
 
         // An item without an expiry never matches.
@@ -362,6 +531,18 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             .WithPagination(pagination)
             .Select(ItemDtoMappings.Projection)
             .ToListAsync(cancellationToken);
+
+        // The default listing already excluded items inside a lost container, so only an explicit status filter can
+        // surface them; flag those on the returned page.
+        if (status is not null)
+        {
+            var insideLost = await GuidsInsideLostContainerAsync([.. items.Select(i => i.Guid)], cancellationToken);
+
+            if (insideLost.Count > 0)
+            {
+                items = [.. items.Select(i => insideLost.Contains(i.Guid) ? i with { InsideLostContainer = true } : i)];
+            }
+        }
 
         return new PagedResult<ItemDto>(
             items,
@@ -432,6 +613,13 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         .Where(i => guids.Contains(i.Guid))
         .Select(ItemDtoMappings.Projection)
         .ToListAsync(cancellationToken);
+
+        var insideLost = await GuidsInsideLostContainerAsync(guids, cancellationToken);
+
+        if (insideLost.Count > 0)
+        {
+            items = [.. items.Select(i => insideLost.Contains(i.Guid) ? i with { InsideLostContainer = true } : i)];
+        }
 
         // The IN-based projection does not preserve the depth order produced by
         // the recursive query, so reorder the results to match: item first,
@@ -532,28 +720,66 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         IReadOnlyCollection<Guid>? articleGuids = null,
         CancellationToken cancellationToken = default)
     {
-        var query = context.Items.AsQueryable();
-
+        // Scoped to given containers: those containers are the query scope, so their direct contents count even when a
+        // container is itself lost. Only items with their own lost status are left out here.
         if (itemContainerGuids is { Count: > 0 })
         {
-            query = query.Where(x =>
-                x.ParentItemContainerGuid != null &&
-                itemContainerGuids.Contains(x.ParentItemContainerGuid.Value)
-            );
+            var scoped = itemContainerGuids.ToArray();
+
+            var query = context.Items
+                .Where(x => x.Status == ItemStatus.Active
+                    && x.ParentItemContainerGuid != null
+                    && scoped.Contains(x.ParentItemContainerGuid.Value));
+
+            if (articleGuids is { Count: > 0 })
+            {
+                var scopedArticles = articleGuids.ToArray();
+                query = query.Where(i => scopedArticles.Contains(i.ArticleGuid));
+            }
+
+            // Group on the server and count per article. EF Core cannot translate the LINQ CountBy operator to SQL,
+            // so use GroupBy + Count(), which maps to a GROUP BY ... COUNT(*) query.
+            return await query
+                .GroupBy(item => item.ArticleGuid)
+                .Select(group => new ItemContainerInventoryDto(group.Key, group.Count()))
+                .ToListAsync(cancellationToken);
         }
 
-        if (articleGuids is { Count: > 0 })
-        {
-            query = query.Where(i => articleGuids.Contains(i.ArticleGuid));
-        }
+        // Whole system: items sitting anywhere inside a lost container count as lost and are excluded, as are items
+        // with their own lost status.
+        var articleFilter = articleGuids is { Count: > 0 } ? articleGuids.ToArray() : null;
 
-        // Group on the server and count per article. EF Core cannot translate the
-        // LINQ CountBy operator to SQL, so use GroupBy + Count(), which maps to a
-        // GROUP BY ... COUNT(*) query.
-        return await query
-            .GroupBy(item => item.ArticleGuid)
-            .Select(group => new ItemContainerInventoryDto(group.Key, group.Count()))
+        FormattableString wholeQuery = $"""
+        WITH RECURSIVE lost_subtree AS
+        (
+            SELECT child.guid
+            FROM items AS child
+            INNER JOIN items AS lost
+                ON lost.guid = child.parent_item_container_guid
+            WHERE lost.status = {(short)ItemStatus.Lost}
+
+            UNION ALL
+
+            SELECT descendant.guid
+            FROM items AS descendant
+            INNER JOIN lost_subtree AS ancestor
+                ON descendant.parent_item_container_guid = ancestor.guid
+        )
+        SELECT
+            item.article_guid AS article_guid,
+            COUNT(*)::int AS total_count
+        FROM items AS item
+        WHERE item.status = {(short)ItemStatus.Active}
+          AND item.guid NOT IN (SELECT guid FROM lost_subtree)
+          AND ({articleFilter}::uuid[] IS NULL OR item.article_guid = ANY({articleFilter}::uuid[]))
+        GROUP BY item.article_guid;
+        """;
+
+        var rows = await context.Database
+            .SqlQuery<InventoryRow>(wholeQuery)
             .ToListAsync(cancellationToken);
+
+        return [.. rows.Select(r => new ItemContainerInventoryDto(r.ArticleGuid, r.TotalCount))];
     }
 
     public async Task<IReadOnlyCollection<ItemContainerInventoryDto>> GetInventoryInfoByGuidAtInstantAsync(
@@ -597,6 +823,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                 ON child_article.guid = child_item.article_guid
             WHERE {includeDescendents}
               AND child_article.article_type = {(int)ArticleType.Container}
+              AND child.status = {(short)ItemStatus.Active}
         ),
         contained AS
         (
@@ -607,6 +834,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             INNER JOIN items AS contained_item
                 ON contained_item.guid = history.item_guid
             WHERE history.valid_period @> {at}::timestamptz
+              AND history.status = {(short)ItemStatus.Active}
               AND ({articleFilter}::uuid[] IS NULL OR contained_item.article_guid = ANY({articleFilter}::uuid[]))
         )
         SELECT
@@ -671,6 +899,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                 ON child_article.guid = child.article_guid
             WHERE {includeDescendents}
               AND child_article.article_type = {(int)ArticleType.Container}
+              AND child.status = {(short)ItemStatus.Active}
         )
         SELECT
             moviment.article_guid AS article_guid,

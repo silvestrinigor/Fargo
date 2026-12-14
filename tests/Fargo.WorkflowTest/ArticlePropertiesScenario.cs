@@ -59,7 +59,6 @@ internal sealed class ArticlePropertiesScenario(
             {
                 Name = name,
                 Description = description,
-                ArticleType = ArticleTypeDefault,
                 TrackingMode = TrackingEntity,
                 ShelfLife = shelfLife,
                 Color = colorHex,
@@ -81,10 +80,15 @@ internal sealed class ArticlePropertiesScenario(
         _check.That(dto is not null, "fully-populated article is retrievable");
 
         _check.Equal(name, dto?.Name, "article name round-trips");
+
         _check.Equal(description, dto?.Description, "article description round-trips");
+
         _check.Equal(ArticleTypeDefault, dto?.ArticleType, "article type is Default");
+
         _check.Equal(TrackingEntity, dto?.TrackingMode, "tracking mode is Entity");
+
         _check.Equal(shelfLife, dto?.ShelfLife, "shelf life round-trips");
+
         _check.Equal(ean13, dto?.ExternalId, "external id round-trips");
 
         // Mass comes back as a {value, unit} object; the server normalises units,
@@ -93,7 +97,9 @@ internal sealed class ArticlePropertiesScenario(
 
         // Dimensions: all three axes present.
         _check.That(dto?.Dimension?.LengthX is not null, "dimension X is set");
+
         _check.That(dto?.Dimension?.LengthY is not null, "dimension Y is set");
+
         _check.That(dto?.Dimension?.LengthZ is not null, "dimension Z is set");
     }
 
@@ -103,17 +109,16 @@ internal sealed class ArticlePropertiesScenario(
 
         // Base article the variation/pack/kit reference.
         var baseGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto { Name = N("base-bolt"), ArticleType = ArticleTypeDefault },
+            new ArticleCreateDto { Name = N("base-bolt") },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create base article.");
 
         // Variation of the base article.
-        var variationGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var variationGuid = await _admin.V1.Articles.Variation.PostAsync(
+            new ArticleCreateVariationDto
             {
                 Name = N("bolt-variation"),
-                ArticleType = ArticleTypeVariation,
-                Variation = new ArticleVariationDto { FromArticleGuid = baseGuid },
+                FromArticleGuid = baseGuid,
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create variation article.");
@@ -121,19 +126,16 @@ internal sealed class ArticlePropertiesScenario(
         var variationDto = await _admin.V1.Articles[variationGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypeVariation, variationDto?.ArticleType, "variation article type");
+
         _check.Equal(baseGuid, variationDto?.Variation?.FromArticleGuid, "variation references base article");
 
         // Pack of 12 of the base article.
-        var packGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var packGuid = await _admin.V1.Articles.Pack.PostAsync(
+            new ArticleCreatePackDto
             {
                 Name = N("bolt-pack-12"),
-                ArticleType = ArticleTypePack,
-                Pack = new ArticlePackDto
-                {
-                    FromArticleGuid = baseGuid,
-                    Quantity = new Scalar { Double = 12 },
-                },
+                FromArticleGuid = baseGuid,
+                Quantity = new Scalar { Double = 12 },
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create pack article.");
@@ -141,17 +143,18 @@ internal sealed class ArticlePropertiesScenario(
         var packDto = await _admin.V1.Articles[packGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypePack, packDto?.ArticleType, "pack article type");
+
         _check.Equal(baseGuid, packDto?.Pack?.FromArticleGuid, "pack references base article");
+
         _check.Equal(12d, packDto?.Pack?.Quantity?.Double, "pack quantity = 12");
 
         // Kit composed of the base bolt. (The API currently supports a single
         // kit component per article; a multi-component kit hits a server-side EF
         // tracking bug keyed only on the kit article, so we create one here.)
-        var kitGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var kitGuid = await _admin.V1.Articles.Kit.PostAsync(
+            new ArticleCreateKitDto
             {
                 Name = N("bolt-kit"),
-                ArticleType = ArticleTypeKit,
                 KitComponents =
                 [
                     new ArticleKitComponentDto { ArticleGuid = baseGuid, Quantity = new Scalar { Double = 3 } },
@@ -163,6 +166,7 @@ internal sealed class ArticlePropertiesScenario(
         var kitDto = await _admin.V1.Articles[kitGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypeKit, kitDto?.ArticleType, "kit article type");
+
         _check.Equal(1, kitDto?.KitComponents?.Count ?? 0, "kit has 1 component");
         _check.Equal(baseGuid, kitDto?.KitComponents?.FirstOrDefault()?.ArticleGuid,
             "kit component references base article");
@@ -170,15 +174,11 @@ internal sealed class ArticlePropertiesScenario(
             "kit component quantity = 3");
 
         // Container with a max-mass limit.
-        var containerGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto
+        var containerGuid = await _admin.V1.Articles.Container.PostAsync(
+            new ArticleCreateContainerDto
             {
                 Name = N("crate"),
-                ArticleType = ArticleTypeContainer,
-                Container = new ArticleContainerDto
-                {
-                    MaxMass = new ArticleContainerDto_maxMass { Value = 50, Unit = "kg" },
-                },
+                MaxMass = new ArticleCreateContainerDto_maxMass { Value = 50, Unit = "kg" },
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create container article.");
@@ -186,6 +186,7 @@ internal sealed class ArticlePropertiesScenario(
         var containerDto = await _admin.V1.Articles[containerGuid]
             .GetAsync(cancellationToken: cancellationToken);
         _check.Equal(ArticleTypeContainer, containerDto?.ArticleType, "container article type");
+
         _check.That(containerDto?.Container is not null, "container payload present");
 
         return baseGuid;
@@ -200,7 +201,6 @@ internal sealed class ArticlePropertiesScenario(
             {
                 Name = N("bulk-sand"),
                 Description = "Bulk sand tracked by movement events.",
-                ArticleType = ArticleTypeDefault,
                 TrackingMode = TrackingEvent,
                 Mass = new ArticleCreateDto_mass { Value = 1000, Unit = "kg" },
             },

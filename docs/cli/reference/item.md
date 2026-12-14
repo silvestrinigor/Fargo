@@ -12,11 +12,11 @@ Usage:
   fargo item [command] [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 Commands:
   list                          List items as a table.
@@ -52,6 +52,41 @@ Commands:
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-at 2026-03-01T00:00:00Z
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --produced-now
                                   fargo item create --article 11111111-1111-1111-1111-111111111111 --idempotency-key 3f2b8c1e-9d4a-4b7e-8c2f-1a5d6e7f8091
+  assemble                      Assemble one entity-tracked kit or pack item from its component items.
+  
+                                Pass --component-item once per item: exactly the set the kit definition
+                                requires, with, for each component article, as many items as the kit needs,
+                                no duplicates and nothing extra. Every component must be active and sit
+                                directly inside one and the same container; the new kit item is created in
+                                that container. Each component is consumed into the kit item, where it counts
+                                as no stock and cannot change until the kit is disassembled.
+  
+                                --produced-at and --partition apply to the new kit item. With
+                                --enforce-max-mass and --enforce-max-volume the request is refused when the
+                                container would exceed its maximum once the kit replaces its components. An
+                                event-tracked kit is assembled with "fargo item article-event assemble"
+                                instead. Requires the "assemble article" permission. Prints the new kit
+                                item's GUID.
+  
+                                Example:
+                                  fargo item assemble --kit 11111111-1111-1111-1111-111111111111 --component-item 22222222-2222-2222-2222-222222222222 --component-item 33333333-3333-3333-3333-333333333333
+  disassemble                   Take one entity-tracked kit or pack item apart into its components.
+  
+                                The kit item must be active and sit directly inside a container; its
+                                components, restored or new, are placed in that same container and the kit
+                                item is deleted. A kit item assembled in Fargo gets its consumed component
+                                items back, active again; any other kit item (one received as a finished
+                                kit, for example) gets new component items, so the component articles must be
+                                active.
+  
+                                With --enforce-max-mass and --enforce-max-volume the request is refused when
+                                the container would exceed its maximum once the components replace the kit. An
+                                event-tracked kit is disassembled with "fargo item article-event disassemble"
+                                instead. Requires the "assemble article" permission. Prints the component
+                                item GUIDs.
+  
+                                Example:
+                                  fargo item disassemble --kit-item 11111111-1111-1111-1111-111111111111
   set-partitions <guid>         Change the partitions of an item.
   
                                 This is a separate operation from update and requires the ChangeItemPartitions
@@ -78,27 +113,23 @@ Commands:
                                   fargo item remove-from-container 22222222-2222-2222-2222-222222222222
   lost <guid>                   Mark an item lost.
   
-                                A lost item leaves its container, which it remembers, so it is in no
-                                inventory and takes no capacity. It cannot be moved until it is found
-                                ('fargo item found'). What is inside a lost container stays inside it.
-                                A fixed item cannot be marked lost. Marking a lost item lost does nothing.
-                                Requires the "mark item lost" permission. To record lost stock of an
-                                event-tracked article, use 'item event create' with the lost type.
+                                A lost item keeps its container and position but is counted as no stock
+                                and takes no capacity, so it drops out of inventory, mass and volume. It
+                                can still be moved, and finding it ('fargo item found') leaves it where it
+                                is. Marking a lost item lost does nothing. Requires the "mark item lost"
+                                permission. To record lost stock of an event-tracked article, use
+                                'item event create' with the lost type.
   
                                 Examples:
                                   fargo item lost 22222222-2222-2222-2222-222222222222
   found <guid>                  Mark a lost item found.
   
-                                The item goes into the container given with --container, or back into the
-                                container it was lost from, or stays loose when that container no longer
-                                exists or is lost itself. The placement is checked like a move: cycles,
-                                the allowed articles, and with --enforce-max-mass and --enforce-max-volume
-                                the capacity of the container. Marking an item that is not lost found
-                                does nothing. Requires the "mark item lost" permission.
+                                The item stays where it is; only its status changes back to active, so it
+                                counts as stock again. Marking an item that is not lost found does nothing.
+                                Requires the "mark item lost" permission.
   
                                 Examples:
                                   fargo item found 22222222-2222-2222-2222-222222222222
-                                  fargo item found 22222222-2222-2222-2222-222222222222 --container 33333333-3333-3333-3333-333333333333
   delete <guid>                 Delete an item by GUID.
   
                                 Examples:
@@ -133,6 +164,10 @@ Commands:
                                 and the output says when there are any. The figure is kept up to
                                 date in the background; "Calculated at" is the age of the oldest
                                 stored figure behind it.
+  
+                                Lost mass and lost volume are the lost items, lost event-tracked stock and, for
+                                the mass, everything inside a lost container below this one. Lost stock takes no
+                                capacity, so it is not part of the used figures.
   
                                 Examples:
                                   fargo item usage 22222222-2222-2222-2222-222222222222
@@ -201,7 +236,7 @@ Options:
   --username <username>              Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>              Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help                     Show help and usage information
-  --server <server>                  The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  --api-server <api-server>          The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose                      Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
@@ -222,11 +257,11 @@ Arguments:
   <guid>  The item GUID.
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -265,7 +300,87 @@ Options:
   --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help                       Show help and usage information
-  --server <server>                    The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  --api-server <api-server>            The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose                        Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo item assemble`
+
+```text
+Description:
+  Assemble one entity-tracked kit or pack item from its component items.
+  
+  Pass --component-item once per item: exactly the set the kit definition
+  requires, with, for each component article, as many items as the kit needs,
+  no duplicates and nothing extra. Every component must be active and sit
+  directly inside one and the same container; the new kit item is created in
+  that container. Each component is consumed into the kit item, where it counts
+  as no stock and cannot change until the kit is disassembled.
+  
+  --produced-at and --partition apply to the new kit item. With
+  --enforce-max-mass and --enforce-max-volume the request is refused when the
+  container would exceed its maximum once the kit replaces its components. An
+  event-tracked kit is assembled with "fargo item article-event assemble"
+  instead. Requires the "assemble article" permission. Prints the new kit
+  item's GUID.
+  
+  Example:
+    fargo item assemble --kit 11111111-1111-1111-1111-111111111111 --component-item 22222222-2222-2222-2222-222222222222 --component-item 33333333-3333-3333-3333-333333333333
+
+Usage:
+  fargo item assemble [options]
+
+Options:
+  --kit <kit> (REQUIRED)                        GUID of the entity-tracked kit or pack article to build.
+  --component-item <component-item> (REQUIRED)  A component item to consume. Repeat the option for each item the kit needs.
+  --produced-at <produced-at>                   When the kit item was produced (ISO 8601 UTC). Its expiry is this instant plus the shelf life of the kit article.
+  --partition <partition>                       A partition GUID for the new kit item. Repeat the option for each partition.
+  --enforce-max-mass                            Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-volume                          Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
+  --idempotency-key <idempotency-key>           A GUID that makes the request safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.
+  --username <username>                         Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>                         Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help                                Show help and usage information
+  --api-server <api-server>                     The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose                                 Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo item disassemble`
+
+```text
+Description:
+  Take one entity-tracked kit or pack item apart into its components.
+  
+  The kit item must be active and sit directly inside a container; its
+  components, restored or new, are placed in that same container and the kit
+  item is deleted. A kit item assembled in Fargo gets its consumed component
+  items back, active again; any other kit item (one received as a finished
+  kit, for example) gets new component items, so the component articles must be
+  active.
+  
+  With --enforce-max-mass and --enforce-max-volume the request is refused when
+  the container would exceed its maximum once the components replace the kit. An
+  event-tracked kit is disassembled with "fargo item article-event disassemble"
+  instead. Requires the "assemble article" permission. Prints the component
+  item GUIDs.
+  
+  Example:
+    fargo item disassemble --kit-item 11111111-1111-1111-1111-111111111111
+
+Usage:
+  fargo item disassemble [options]
+
+Options:
+  --kit-item <kit-item> (REQUIRED)     GUID of the active, entity-tracked kit or pack item to take apart.
+  --enforce-max-mass                   Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-volume                 Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
+  --idempotency-key <idempotency-key>  A GUID that makes the request safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.
+  --username <username>                Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>                Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help                       Show help and usage information
+  --api-server <api-server>            The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose                        Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
@@ -290,13 +405,13 @@ Arguments:
   <guid>  The an item GUID.
 
 Options:
-  --add <add>            Partition GUIDs to add (space-separated).
-  --remove <remove>      Partition GUIDs to remove (space-separated).
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --add <add>                Partition GUIDs to add (space-separated).
+  --remove <remove>          Partition GUIDs to remove (space-separated).
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -322,14 +437,14 @@ Arguments:
   <guid>  The item GUID.
 
 Options:
-  --to <to> (REQUIRED)   GUID of the destination container item.
-  --enforce-max-mass     Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
-  --enforce-max-volume   Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --to <to> (REQUIRED)       GUID of the destination container item.
+  --enforce-max-mass         Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
+  --enforce-max-volume       Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -351,11 +466,11 @@ Arguments:
   <guid>  The item GUID.
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -375,11 +490,11 @@ Arguments:
   <guid>  The item GUID.
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -405,12 +520,12 @@ Arguments:
   <guid>  The item GUID.
 
 Options:
-  --at <at>              Instant (ISO 8601, e.g. 2026-03-01T12:00:00Z) at which to evaluate the location. Defaults to now.
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --at <at>                  Instant (ISO 8601, e.g. 2026-03-01T12:00:00Z) at which to evaluate the location. Defaults to now.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -430,11 +545,11 @@ Arguments:
   <guid>  The item GUID.
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -459,12 +574,12 @@ Arguments:
   <guid>  The container item GUID.
 
 Options:
-  --at <at>              Instant (ISO 8601, e.g. 2026-03-01T12:00:00Z) at which to evaluate the inventory. Defaults to now.
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --at <at>                  Instant (ISO 8601, e.g. 2026-03-01T12:00:00Z) at which to evaluate the inventory. Defaults to now.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -480,6 +595,10 @@ Description:
   date in the background; "Calculated at" is the age of the oldest
   stored figure behind it.
   
+  Lost mass and lost volume are the lost items, lost event-tracked stock and, for
+  the mass, everything inside a lost container below this one. Lost stock takes no
+  capacity, so it is not part of the used figures.
+  
   Examples:
     fargo item usage 22222222-2222-2222-2222-222222222222
 
@@ -490,11 +609,11 @@ Arguments:
   <guid>  The container item GUID.
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -535,19 +654,19 @@ Usage:
   fargo item item-events [options]
 
 Options:
-  --item <item>          Only show events of this item GUID.
-  --type <type>          Only show events of this type id (see 'fargo metadata item-event-types').
-  --actor <actor>        Only show events caused by this actor GUID. Capacity events are caused by the system actor.
-  --from <from>          Only show events at or after this instant (ISO 8601 UTC).
-  --to <to>              Only show events at or before this instant (ISO 8601 UTC).
-  --page <page>          Page number to retrieve (starts at 1). Disables interactive paging.
-  --limit <limit>        Maximum number of events per page. Disables interactive paging.
-  --sort <sort>          Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, itemguid. Default: occurredat.
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --item <item>              Only show events of this item GUID.
+  --type <type>              Only show events of this type id (see 'fargo metadata item-event-types').
+  --actor <actor>            Only show events caused by this actor GUID. Capacity events are caused by the system actor.
+  --from <from>              Only show events at or after this instant (ISO 8601 UTC).
+  --to <to>                  Only show events at or before this instant (ISO 8601 UTC).
+  --page <page>              Page number to retrieve (starts at 1). Disables interactive paging.
+  --limit <limit>            Maximum number of events per page. Disables interactive paging.
+  --sort <sort>              Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, itemguid. Default: occurredat.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -557,12 +676,12 @@ Options:
 Description:
   Mark an item lost.
   
-  A lost item leaves its container, which it remembers, so it is in no
-  inventory and takes no capacity. It cannot be moved until it is found
-  ('fargo item found'). What is inside a lost container stays inside it.
-  A fixed item cannot be marked lost. Marking a lost item lost does nothing.
-  Requires the "mark item lost" permission. To record lost stock of an
-  event-tracked article, use 'item event create' with the lost type.
+  A lost item keeps its container and position but is counted as no stock
+  and takes no capacity, so it drops out of inventory, mass and volume. It
+  can still be moved, and finding it ('fargo item found') leaves it where it
+  is. Marking a lost item lost does nothing. Requires the "mark item lost"
+  permission. To record lost stock of an event-tracked article, use
+  'item event create' with the lost type.
   
   Examples:
     fargo item lost 22222222-2222-2222-2222-222222222222
@@ -574,11 +693,11 @@ Arguments:
   <guid>  The item GUID.
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -588,16 +707,12 @@ Options:
 Description:
   Mark a lost item found.
   
-  The item goes into the container given with --container, or back into the
-  container it was lost from, or stays loose when that container no longer
-  exists or is lost itself. The placement is checked like a move: cycles,
-  the allowed articles, and with --enforce-max-mass and --enforce-max-volume
-  the capacity of the container. Marking an item that is not lost found
-  does nothing. Requires the "mark item lost" permission.
+  The item stays where it is; only its status changes back to active, so it
+  counts as stock again. Marking an item that is not lost found does nothing.
+  Requires the "mark item lost" permission.
   
   Examples:
     fargo item found 22222222-2222-2222-2222-222222222222
-    fargo item found 22222222-2222-2222-2222-222222222222 --container 33333333-3333-3333-3333-333333333333
 
 Usage:
   fargo item found <guid> [options]
@@ -606,14 +721,11 @@ Arguments:
   <guid>  The item GUID.
 
 Options:
-  --container <container>  GUID of the container to put the item in. Defaults to the container it was lost from.
-  --enforce-max-mass       Reject the request when the destination container would exceed its maximum mass. Off by default: without it the container can end up over its maximum.
-  --enforce-max-volume     Reject the request when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default: without it the container can end up over its maximum.
-  --username <username>    Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>    Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help           Show help and usage information
-  --server <server>        The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose            Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 

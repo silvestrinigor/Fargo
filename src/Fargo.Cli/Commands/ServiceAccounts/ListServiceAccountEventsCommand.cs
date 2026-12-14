@@ -72,12 +72,19 @@ public sealed class ListServiceAccountEventsCommand : Command
         };
 
         Add(serviceAccountOption);
+
         Add(typeOption);
+
         Add(actorOption);
+
         Add(fromOption);
+
         Add(toOption);
+
         Add(pageOption);
+
         Add(limitOption);
+
         Add(sortOption);
 
         SetAction(async (parseResult, cancellationToken) =>

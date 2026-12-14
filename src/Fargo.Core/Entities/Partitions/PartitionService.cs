@@ -18,6 +18,7 @@ public sealed class PartitionService(IPartitionRepository partitionRepository)
         Partition parentPartition, Partition childPartition, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(parentPartition);
+
         ArgumentNullException.ThrowIfNull(childPartition);
 
         var createsCircularHierarchy = await CreatesCircularHierarchyAsync(

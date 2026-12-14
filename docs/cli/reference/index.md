@@ -13,8 +13,8 @@ or browse the full command tree below.
 ```text
 fargo
 ├─ config         Manage CLI configuration
-│  ├─ set-server
-│  ├─ get-server
+│  ├─ set-api-server
+│  ├─ get-api-server
 │  ├─ set-realtime-server
 │  ├─ get-realtime-server
 │  └─ show
@@ -81,7 +81,7 @@ fargo
 
 These are available in addition to each command's own options:
 
-- `--server <url>` — override the configured server for this invocation
+- `--api-server <url>` — override the configured API server for this invocation
   (available on every command).
 - `--username <name>` / `--password <value>` — authenticate ad hoc for this
   invocation (resource commands only, not the `identity` commands).

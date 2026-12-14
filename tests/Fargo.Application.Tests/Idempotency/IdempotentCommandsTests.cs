@@ -18,10 +18,40 @@ public class IdempotentCommandsTests
     public void OnlyTheCommandsWhoseRetryWouldDoDamage_AreIdempotent()
     {
         // A deliberate list: adding a command here is a decision, not a side effect. These are the ones with no
-        // natural guard against a retry: they create stock or physical items.
+        // natural guard against a retry: they create stock or physical items, or consume them into a kit.
         Assert.Equal(
-            [typeof(ArticleItemEventCreateCommand), typeof(ItemCreateCommand), typeof(SupplyOrderReceiveCommand)],
+            [
+                typeof(ArticleItemEventCreateCommand),
+                typeof(ItemAssembleCommand),
+                typeof(ItemCreateCommand),
+                typeof(ItemDisassembleCommand),
+                typeof(SupplyOrderReceiveCommand),
+            ],
             IdempotentCommands());
+    }
+
+    [Fact]
+    public void EveryIdempotentCommand_IsListedInTheServerDoc()
+    {
+        // The server idempotency page documents the protected commands; a new one must be added there too.
+        var doc = File.ReadAllText(Path.Combine(RepositoryRoot(), "docs", "server", "idempotency.md"));
+
+        foreach (var command in IdempotentCommands())
+        {
+            Assert.Contains(command.Name, doc, StringComparison.Ordinal);
+        }
+    }
+
+    private static string RepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+
+        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "docs")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName ?? throw new InvalidOperationException("Could not find the repository root.");
     }
 
     [Fact]

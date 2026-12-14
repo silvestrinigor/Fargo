@@ -15,7 +15,7 @@ public sealed record UserUpdateCommand(
 
 public sealed class UserUpdateCommandHandler(
     UserService userService,
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserRepository userRepository,
     ICurrentActor currentActor,
     IUserEventRepository userEventRepository,
@@ -26,7 +26,7 @@ public sealed class UserUpdateCommandHandler(
         UserUpdateCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.EditUser);
 

@@ -11,7 +11,7 @@ public sealed record UserGroupSingleQuery(
 ) : IQuery<UserGroupDto?>;
 
 public sealed class UserGroupSingleQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserGroupQueryRepository userGroupRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<UserGroupSingleQuery, UserGroupDto?>
@@ -20,7 +20,7 @@ public sealed class UserGroupSingleQueryHandler(
         UserGroupSingleQuery query,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.GetActorByGuidAndTypeAsync(currentActor.Guid, currentActor.ActorType, cancellationToken);
+        var actor = await actorRepository.GetResolvedActorAsync(currentActor.Guid, currentActor.ActorType, cancellationToken);
 
         ActorNotFoundFargoApplicationException.ThrowIfNull(actor, currentActor.Guid, currentActor.ActorType);
 

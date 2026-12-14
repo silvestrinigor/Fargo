@@ -1,0 +1,6 @@
+when the actor dont inform the partitions to add in the entity he is creating,
+entity should be added in all partitions the user have access (only directily access).
+so, if the user have access to only the global partition, the global partition will be that default partition to add.
+if the user have access to a partition y with global parent partition, the default partition added will be y, and global partition will be added too.
+
+if the user for some reason dont have access to any partition, he wont be able to create any entity because he cant insert the entity in any partition.

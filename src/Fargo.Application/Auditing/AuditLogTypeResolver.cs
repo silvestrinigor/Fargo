@@ -22,6 +22,10 @@ public static class AuditLogTypeResolver
     {
         // Articles
         [typeof(ArticleCreateCommand)] = AuditLogType.ArticleCreate,
+        [typeof(ArticleCreateVariationCommand)] = AuditLogType.ArticleCreateVariation,
+        [typeof(ArticleCreatePackCommand)] = AuditLogType.ArticleCreatePack,
+        [typeof(ArticleCreateKitCommand)] = AuditLogType.ArticleCreateKit,
+        [typeof(ArticleCreateContainerCommand)] = AuditLogType.ArticleCreateContainer,
         [typeof(ArticleUpdateCommand)] = AuditLogType.ArticleUpdate,
         [typeof(ArticleSetActiveCommand)] = AuditLogType.ArticleSetActive,
         [typeof(ArticleSetPartitionsCommand)] = AuditLogType.ArticleSetPartitions,
@@ -29,12 +33,15 @@ public static class AuditLogTypeResolver
 
         // Items
         [typeof(ItemCreateCommand)] = AuditLogType.ItemCreate,
+        [typeof(ItemAssembleCommand)] = AuditLogType.ItemAssemble,
+        [typeof(ItemDisassembleCommand)] = AuditLogType.ItemDisassemble,
         [typeof(ItemSetPartitionsCommand)] = AuditLogType.ItemSetPartitions,
         [typeof(ItemSetLocationCommand)] = AuditLogType.ItemSetLocation,
         [typeof(ItemRemoveFromContainerCommand)] = AuditLogType.ItemRemoveFromContainer,
         [typeof(ItemDeleteCommand)] = AuditLogType.ItemDelete,
         [typeof(ArticleItemEventCreateCommand)] = AuditLogType.ArticleItemEventCreate,
         [typeof(ItemSetLostCommand)] = AuditLogType.ItemSetLost,
+        [typeof(ItemSetFixedCommand)] = AuditLogType.ItemSetFixed,
 
         // Partitions
         [typeof(PartitionCreateCommand)] = AuditLogType.PartitionCreate,

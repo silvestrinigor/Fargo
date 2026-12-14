@@ -19,7 +19,7 @@ public sealed record UserResetPasswordCommand(Guid UserGuid, PasswordResetDto Re
 /// identity password change.
 /// </remarks>
 public sealed class UserResetPasswordCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserRepository userRepository,
     IPasswordHasher passwordHasher,
     ICurrentActor currentActor,
@@ -31,7 +31,7 @@ public sealed class UserResetPasswordCommandHandler(
         UserResetPasswordCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeAnotherUserPassword);
 

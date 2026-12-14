@@ -59,7 +59,9 @@ public sealed class GetAuditLogCommand : Command
         var data = metadata?.AdditionalData;
 
         Console.WriteLine();
+
         Console.WriteLine("Metadata");
+
         Console.WriteLine("--------");
 
         if (data is null || data.Count == 0)

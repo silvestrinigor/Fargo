@@ -64,6 +64,7 @@ public class UserSetUserGroupsCommandHandlerTests
         Existing(target);
         var group = NewGroup("editors", ActionType.CreateItem);
         Existing(group);
+
         userGroupRepository.StubInheritedPermissions(group, ActionType.CreateItem);
 
         await CreateHandler().HandleAsync(Add(target, group));
@@ -81,6 +82,7 @@ public class UserSetUserGroupsCommandHandlerTests
         Existing(target);
         var group = NewGroup("deleters", ActionType.DeleteItem);
         Existing(group);
+
         userGroupRepository.StubInheritedPermissions(group, ActionType.DeleteItem);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
@@ -99,6 +101,7 @@ public class UserSetUserGroupsCommandHandlerTests
         // The group itself needs only CreateItem; the permission the actor lacks comes from an ancestor.
         var group = NewGroup("child", ActionType.CreateItem);
         Existing(group);
+
         userGroupRepository.StubInheritedPermissions(group, ActionType.CreateItem, ActionType.DeleteItem);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
@@ -114,7 +117,9 @@ public class UserSetUserGroupsCommandHandlerTests
         var target = NewTarget();
         var group = NewGroup("deleters", ActionType.DeleteItem);
         target.AddUserGroup(group);
+
         Existing(target);
+
         Existing(group);
 
         await CreateHandler().HandleAsync(

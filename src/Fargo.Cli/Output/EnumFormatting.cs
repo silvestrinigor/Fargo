@@ -34,6 +34,8 @@ public enum AuditLogType
     ArticleSetActive = 103,
     ArticleSetPartitions = 104,
     ArticleDelete = 105,
+    ArticleAssemble = 106,
+    ArticleDisassemble = 107,
     ItemCreate = 201,
     ItemSetPartitions = 202,
     ItemSetLocation = 203,
@@ -243,6 +245,7 @@ public enum ActionType
     EditSettings = 58,
     ReadItemEvents = 59,
     MarkItemLost = 60,
+    AssembleArticle = 61,
 }
 
 /// <summary>
@@ -256,6 +259,10 @@ public enum ArticleItemEventType
     OpeningBalance = 4,
     Lost = 5,
     Found = 6,
+    Consumed = 8,
+    Produced = 9,
+    Assembled = 10,
+    Disassembled = 11,
 }
 
 /// <summary>
@@ -265,6 +272,7 @@ public enum ItemStatus
 {
     Active = 1,
     Lost = 2,
+    Consumed = 3,
 }
 
 /// <summary>
@@ -292,6 +300,8 @@ public enum ItemEventType
     Lost = 5,
     Found = 6,
     Expired = 7,
+    Consumed = 8,
+    Restored = 9,
 }
 
 /// <summary>

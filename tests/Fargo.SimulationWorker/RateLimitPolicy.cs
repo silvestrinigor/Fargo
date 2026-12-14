@@ -33,6 +33,7 @@ internal sealed class RateLimitPolicy(SimulationOptions options, Metrics metrics
             catch (FargoApiException ex) when (ex.StatusCode == RateLimitedStatus)
             {
                 _metrics.RecordRateLimited();
+
                 await BackoffAsync(++attempt, cancellationToken);
             }
         }

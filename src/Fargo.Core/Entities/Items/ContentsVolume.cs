@@ -15,6 +15,7 @@ public sealed record ContentsVolume(Volume Total, int UnknownVolumeCount)
     public static ContentsVolume operator +(ContentsVolume left, ContentsVolume right)
     {
         ArgumentNullException.ThrowIfNull(left);
+
         ArgumentNullException.ThrowIfNull(right);
 
         return new(left.Total + right.Total, left.UnknownVolumeCount + right.UnknownVolumeCount);

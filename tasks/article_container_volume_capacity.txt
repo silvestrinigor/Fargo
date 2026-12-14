@@ -1,3 +1,0 @@
-new property volume capacity to define the max volume capacity of that article container.
-update endpoints, clients, documentation. check the task tasks/container_usage_information.txt.
-update docs, tests, clients.

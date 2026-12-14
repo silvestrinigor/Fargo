@@ -47,6 +47,7 @@ public class UserSetActiveCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ActivateUser]);
         var user = Actor.NewUser(new Nameid("target")).User!;
         user.Actor.Deactivate();
+
         Existing(user);
 
         await CreateHandler().HandleAsync(new UserSetActiveCommand(user.ActorGuid, true));

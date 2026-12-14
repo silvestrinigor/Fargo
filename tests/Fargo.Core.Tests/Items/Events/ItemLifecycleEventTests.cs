@@ -94,6 +94,7 @@ public class ItemLifecycleEventTests
         Assert.Throws<FargoCoreException>(
             () => ArticleItemEvent.NewAddedEvent(EventArticle(), notAContainer, Qty(1), Instant, Actor));
     }
+
     [Fact]
     public void EveryFactory_ShouldRecordTheActor()
     {

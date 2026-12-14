@@ -15,6 +15,7 @@ public class UserGroupRepositoryTests
         var repo = new UserGroupRepository(context);
         var group = UserGroup.CreateUserGroup(new Nameid("editors"));
         repo.Add(group);
+
         await context.SaveChangesAsync();
 
         var found = await repo.GetByGuidAsync(group.Guid);
@@ -29,6 +30,7 @@ public class UserGroupRepositoryTests
         await using var context = TestDbContextFactory.Create();
         var repo = new UserGroupRepository(context);
         repo.Add(UserGroup.CreateUserGroup(new Nameid("viewers")));
+
         await context.SaveChangesAsync();
 
         Assert.True(await repo.ExistsByNameidAsync(new Nameid("viewers")));
@@ -43,8 +45,11 @@ public class UserGroupRepositoryTests
         var parent = UserGroup.CreateUserGroup(new Nameid("parent"));
         var child = UserGroup.CreateUserGroup(new Nameid("child"));
         child.SetParentUserGroup(parent);
+
         repo.Add(parent);
+
         repo.Add(child);
+
         await context.SaveChangesAsync();
 
         Assert.True(await repo.HasChildrenUserGroupAsync(parent.Guid));
@@ -58,6 +63,7 @@ public class UserGroupRepositoryTests
         var repo = new UserGroupRepository(context);
         var group = UserGroup.CreateUserGroup(new Nameid("ops"));
         repo.Add(group);
+
         await context.SaveChangesAsync();
 
         var dto = await repo.GetInfoByGuidAsync(group.Guid);
@@ -72,7 +78,9 @@ public class UserGroupRepositoryTests
         await using var context = TestDbContextFactory.Create();
         var repo = new UserGroupRepository(context);
         repo.Add(UserGroup.CreateUserGroup(new Nameid("grp1")));
+
         repo.Add(UserGroup.CreateUserGroup(new Nameid("grp2")));
+
         await context.SaveChangesAsync();
 
         var page = await repo.GetManyInfoAsync(new Pagination(new Page(1), new Limit(50)));
@@ -90,6 +98,7 @@ public class UserGroupRepositoryTests
         Assert.False(await repo.AnyAsync());
 
         repo.Add(UserGroup.CreateUserGroup(new Nameid("some")));
+
         await context.SaveChangesAsync();
 
         Assert.True(await repo.AnyAsync());

@@ -47,8 +47,8 @@ The scope is optional. When used, it names the area changed.
 | `core` | `Fargo.Core` |
 | `application` | `Fargo.Application` |
 | `infrastructure` | `Fargo.Infrastructure` |
-| `http` | `Fargo.Api` and `Fargo.Client` |
-| `realtime` | `Fargo.Realtime`, `Fargo.Client.Realtime`, and `Fargo.Realtime.Contracts` |
+| `http` | `Fargo.RestApi` and `Fargo.Client` |
+| `realtime` | `Fargo.RealtimeHub`, and the real-time client and hub contract in `Fargo.Client` |
 | `cli` | `Fargo.Cli` |
 | `mcp` | `Fargo.Mcp` |
 | `migration` | `Fargo.Migrator` |

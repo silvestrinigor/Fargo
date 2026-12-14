@@ -128,6 +128,7 @@ public class ContainerMetricsCommandHandlerTests
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
         eventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+
         await repository.DidNotReceiveWithAnyArgs().SetReportedBandsAsync(default!);
     }
 
@@ -176,6 +177,7 @@ public class ContainerMetricsCommandHandlerTests
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
         eventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+
         await itemRepository.DidNotReceiveWithAnyArgs().GetContainerContentsAsync(default, default);
         await repository.Received(1).SetReportedBandsAsync(
             Arg.Is<IReadOnlyDictionary<Guid, CapacityBand>>(b => b[shelf.Guid] == CapacityBand.None), Arg.Any<CancellationToken>());
@@ -239,7 +241,9 @@ public class ContainerMetricsCommandHandlerTests
 
         Assert.Equal(3, count);
         await repository.Received(1).RecalculateAsync(first, clock.GetUtcNow(), Arg.Any<CancellationToken>());
+
         await repository.Received(1).RecalculateAsync(second, clock.GetUtcNow(), Arg.Any<CancellationToken>());
+
         await repository.DidNotReceiveWithAnyArgs().MarkContainersAsync(default!);
     }
 

@@ -44,7 +44,9 @@ public sealed class FoundArticleItemEventCommand : Command
         };
 
         Add(articleOption);
+
         Add(quantityOption);
+
         Add(containerOption);
         var idempotencyKey = new IdempotencyKeyOption();
 
@@ -55,6 +57,7 @@ public sealed class FoundArticleItemEventCommand : Command
 
         var enforceMaxVolumeOption = EnforceMaxVolumeOption.Create();
         Add(enforceMaxVolumeOption);
+
         Add(idempotencyKey.Option);
 
         SetAction(async (parseResult, cancellationToken) =>

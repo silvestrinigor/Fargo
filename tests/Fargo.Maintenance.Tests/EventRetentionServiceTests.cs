@@ -38,7 +38,9 @@ public class EventRetentionServiceTests
         var services = new ServiceCollection();
 
         services.AddSingleton(retention);
+
         services.AddSingleton(purge);
+
         services.AddSingleton(compact);
 
         return new EventRetentionService(
@@ -76,7 +78,9 @@ public class EventRetentionServiceTests
         await compact.Received(1).HandleAsync(
             Arg.Is<CompactArticleStockCommand>(c => c.ArticleGuid == first && c.Cutoff == Cutoff && c.Retention == TimeSpan.FromDays(30)),
             Arg.Any<CancellationToken>());
+
         await compact.Received(1).HandleAsync(Arg.Is<CompactArticleStockCommand>(c => c.ArticleGuid == second), Arg.Any<CancellationToken>());
+
         await jobLock.Received(1).DisposeAsync();
     }
 

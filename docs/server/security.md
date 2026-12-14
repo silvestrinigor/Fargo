@@ -2,7 +2,7 @@
 
 Fargo authenticates callers with JWT bearer tokens and authorizes them with a
 combination of **permissions** and **partition access**, resolved into a
-`SecurityPrincipal`. Every state change is recorded in an audit log.
+`ResolvedActor`. Every state change is recorded in an audit log.
 
 ## Authentication
 
@@ -45,11 +45,11 @@ Like a user, a service account is a **partitioned** entity: it carries both a **
 
 ## The security principal
 
-Requests act on behalf of a `SecurityPrincipal` — the authenticated identity
+Requests act on behalf of a `ResolvedActor` — the authenticated identity
 together with its resolved **permissions** and **partition access**. The current
 identity is provided by `ICurrentActor` (`CurrentUserActor`), which reads the
 token's actor-type claim so a request resolves as either an `ActorType.User` or
-an `ActorType.Service` principal, and `ActorResolver` computes the principal's
+an `ActorType.Service` principal, and `IActorRepository` computes the actor's
 effective permissions and accessible partitions, aggregating what is granted
 directly to the actor and what is inherited through the user's group hierarchy.
 
@@ -58,7 +58,7 @@ touching domain state.
 
 ### How the principal is read, and cached
 
-`ActorResolver` (Core) asks the `IActorAuthorizationProvider` port. Infrastructure
+`IActorRepository` (a Core port) is implemented in Infrastructure, which
 decides whether the answer comes from the cache or the database:
 
 1. **Every request, uncached:** one small query reads the actor's active flag,
@@ -172,7 +172,7 @@ Access to a partitioned resource is granted when the resource has no partitions,
 or when any of its partitions is in the actor's accessible set:
 
 ```csharp
-// Fargo.Core.Actors.SecurityPrincipal
+// Fargo.Core.Actors.ResolvedActor
 public bool HasAccess(IPartitionedGuidsReadOnly partitioned)
 {
     if (partitioned.PartitionGuids.Count == 0)

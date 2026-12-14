@@ -12,7 +12,7 @@ public static class ActorPermissionChangeExtensions
     /// changes, so it can neither hand out nor take away what it does not have itself.
     /// </remarks>
     public static void ApplyPermissionsChange(
-        this SecurityPrincipal actor,
+        this ResolvedActor actor,
         IReadOnlyList<ActionType> toAdd,
         IReadOnlyList<ActionType> toRemove,
         Action<ActionType> grant,
@@ -36,7 +36,7 @@ public static class ActorPermissionChangeExtensions
     /// <summary>
     /// An actor cannot change its own permissions, so it can neither lock itself out nor widen its own access.
     /// </summary>
-    public static void ThrowIfChangingOwnPermissions(this SecurityPrincipal actor, Guid targetActorGuid, ActorType targetActorType)
+    public static void ThrowIfChangingOwnPermissions(this ResolvedActor actor, Guid targetActorGuid, ActorType targetActorType)
     {
         if (actor.Guid == targetActorGuid && actor.ActorType == targetActorType)
         {

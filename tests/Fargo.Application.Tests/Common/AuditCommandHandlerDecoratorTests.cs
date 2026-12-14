@@ -65,6 +65,7 @@ public class AuditCommandHandlerDecoratorTests
         await decorator.HandleAsync(Command());
 
         await inner.Received(1).HandleAsync(Arg.Any<ArticleCreateCommand>(), Arg.Any<CancellationToken>());
+
         auditLogRepository.DidNotReceive().Add(Arg.Any<AuditLog>());
     }
 
@@ -89,7 +90,9 @@ public class AuditCommandHandlerDecoratorTests
         var inner = Substitute.For<ICommandHandler<ArticleCreateCommand>>();
         var requestContext = Substitute.For<IRequestContext>();
         requestContext.SourceType.Returns(AuditSourceType.Integration);
+
         requestContext.IpAddress.Returns(IPAddress.Parse("192.168.1.100"));
+
         requestContext.IsLlmRequest.Returns(true);
 
         var decorator = new AuditCommandHandlerDecorator<ArticleCreateCommand>(

@@ -218,7 +218,7 @@ internal static class IntegrationEventDetector
             data["articleGuid"] = item.ArticleGuid;
         }
 
-        if (e.ItemEventType is ItemEventType.Created or ItemEventType.Moved or ItemEventType.Lost or ItemEventType.Found)
+        if (e.ItemEventType is ItemEventType.Created or ItemEventType.Moved or ItemEventType.Lost or ItemEventType.Found or ItemEventType.Consumed or ItemEventType.Restored)
         {
             data["fromItemContainerGuid"] = e.FromItemContainerGuid;
             data["toItemContainerGuid"] = e.ToItemContainerGuid;
@@ -227,6 +227,12 @@ internal static class IntegrationEventDetector
         if (e is { ItemEventType: ItemEventType.Created, Item.ProducedAt: { } producedAt })
         {
             data["producedAt"] = producedAt;
+        }
+
+        if (e.ItemEventType is ItemEventType.Expired)
+        {
+            data["whileLost"] = e.ExpiredWhileLost;
+            data["insideLostContainer"] = e.ExpiredInsideLostContainer;
         }
 
         return data.Count == 0 ? null : data;

@@ -36,8 +36,11 @@ public sealed class UpdateUserCommand : Command
         };
 
         Add(guidArgument);
+
         Add(usernameOption);
+
         Add(firstNameOption);
+
         Add(lastNameOption);
 
         SetAction(async (parseResult, cancellationToken) =>

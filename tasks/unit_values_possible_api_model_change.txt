@@ -1,0 +1,1 @@
+analize the possibility to change the unit values rest api format from { "value" : 1, "unit" : "kg" } to "1 kg".

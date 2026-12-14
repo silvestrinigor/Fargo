@@ -76,9 +76,9 @@ public static class ToolResults
         dto.IsFixed,
         dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray(),
         dto.Status,
-        dto.LostFromContainerGuid,
         dto.ProducedAt,
-        dto.ExpiresAt);
+        dto.ExpiresAt,
+        dto.InsideLostContainer == true ? true : null);
 
     public static UserSummary ToSummary(this UserDto dto) => new(
         dto.Guid,
@@ -139,7 +139,12 @@ public static class ToolResults
     };
 
     public static ArticleInventorySummary ToSummary(this ArticleInventoryDto dto) => new(
-        dto.TotalCount);
+        dto.Active,
+        dto.Lost,
+        dto.ActiveMass is null ? null : new MassSummary(dto.ActiveMass.Value, dto.ActiveMass.Unit),
+        dto.LostMass is null ? null : new MassSummary(dto.LostMass.Value, dto.LostMass.Unit),
+        dto.ActiveVolume is null ? null : new VolumeSummary(dto.ActiveVolume.Value, dto.ActiveVolume.Unit),
+        dto.LostVolume is null ? null : new VolumeSummary(dto.LostVolume.Value, dto.LostVolume.Unit));
 
     public static ItemContainerInventorySummary ToSummary(this ItemContainerInventoryDto dto) => new(
         dto.ArticleGuid,
@@ -165,13 +170,15 @@ public static class ToolResults
             : new ContainerMassUsageSummary(
                 dto.Mass.Used.ToSummary(),
                 dto.Mass.Maximum.ToSummary(),
-                dto.Mass.UtilizationPercentage),
+                dto.Mass.UtilizationPercentage,
+                dto.Mass.Lost.ToSummary()),
         dto.Volume is null
             ? null
             : new ContainerVolumeUsageSummary(
                 dto.Volume.Used.ToSummary(),
                 dto.Volume.Maximum.ToSummary(),
-                dto.Volume.UtilizationPercentage),
+                dto.Volume.UtilizationPercentage,
+                dto.Volume.Lost.ToSummary()),
         dto.ContainsItemsWithoutMass,
         dto.ContainsItemsWithoutVolume,
         dto.CalculatedAt);
@@ -261,10 +268,10 @@ public sealed record PartitionSummary(
     bool? IsGlobalPartition,
     Guid? ParentPartitionGuid);
 
-/// <param name="Status">1 active, 2 lost. A lost item is in no container.</param>
-/// <param name="LostFromContainerGuid">Where a lost item was, so finding it can put it back.</param>
+/// <param name="Status">1 active, 2 lost. A lost item keeps its container but does not count as stock.</param>
 /// <param name="ProducedAt">When the unit was produced, if it was given when the item was created.</param>
 /// <param name="ExpiresAt">Null when the item does not expire: it has no production date or its article has no shelf life.</param>
+/// <param name="InsideLostContainer">True when the item sits inside a lost container, so it does not count as stock even if its own status is active.</param>
 public sealed record ItemSummary(
     Guid? Guid,
     Guid? ArticleGuid,
@@ -272,9 +279,9 @@ public sealed record ItemSummary(
     bool? IsFixed,
     Guid[]? Partitions,
     int? Status,
-    Guid? LostFromContainerGuid,
     DateTimeOffset? ProducedAt,
-    DateTimeOffset? ExpiresAt);
+    DateTimeOffset? ExpiresAt,
+    bool? InsideLostContainer = null);
 
 public sealed record UserSummary(
     Guid? Guid,
@@ -317,8 +324,17 @@ public sealed record AuditLogSummary(
     DateTimeOffset? OccurredAt,
     IReadOnlyDictionary<string, object?>? Metadata);
 
+/// <param name="Active">Active stock. Lost items and items inside a lost container are not counted.</param>
+/// <param name="Lost">Stock that counts as lost: lost items, lost event-tracked stock, and everything inside a lost container below the queried scope.</param>
+/// <param name="ActiveMass">Active stock times the mass of the article. Null when the article has no mass.</param>
+/// <param name="ActiveVolume">Active stock times the volume of the article. Null when the article has no volume.</param>
 public sealed record ArticleInventorySummary(
-    double? TotalCount);
+    double? Active,
+    double? Lost,
+    MassSummary? ActiveMass,
+    MassSummary? LostMass,
+    VolumeSummary? ActiveVolume,
+    VolumeSummary? LostVolume);
 
 public sealed record ItemContainerInventorySummary(
     Guid? ArticleGuid,
@@ -364,14 +380,16 @@ public sealed record ItemContainerUsageSummary(
 public sealed record ContainerMassUsageSummary(
     MassSummary? Used,
     MassSummary? Maximum,
-    double? UtilizationPercentage);
+    double? UtilizationPercentage,
+    MassSummary? Lost = null);
 
 /// <param name="Maximum">Null when the container has no maximum volume.</param>
 /// <param name="UtilizationPercentage">Above 100 when over the maximum. Null without a maximum.</param>
 public sealed record ContainerVolumeUsageSummary(
     VolumeSummary? Used,
     VolumeSummary? Maximum,
-    double? UtilizationPercentage);
+    double? UtilizationPercentage,
+    VolumeSummary? Lost = null);
 
 public sealed record MassSummary(
     double? Value,

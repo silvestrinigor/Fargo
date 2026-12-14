@@ -107,12 +107,6 @@ Messages are applied one at a time, in the order the queue delivers them. Read
 `fargo.inbox.dlq` in the RabbitMQ management UI, fix the cause, and publish the
 message again with a new `messageId` if it should still apply.
 
-## Finding the names
-
-An authenticated client reads the names in the inbox from
-`GET /v1/discovery` (`fargo server info --messaging`), so they need not be copied
-by hand. The API binds `Inbox` only to report them: give it the same values as
-the worker. The document holds no broker address and no credentials.
 ## Configuration
 
 | Setting | Default | Meaning |

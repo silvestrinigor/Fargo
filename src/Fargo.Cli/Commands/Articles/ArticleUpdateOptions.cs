@@ -93,20 +93,35 @@ internal sealed class ArticleUpdateOptions
     public void AddTo(Command command)
     {
         command.Add(Name);
+
         command.Add(Description);
+
         command.Add(ShelfLife);
+
         command.Add(RemoveShelfLife);
+
         command.Add(UnitValueScore);
+
         command.Add(RemoveUnitValueScore);
+
         command.Add(Mass);
+
         command.Add(RemoveMass);
+
         command.Add(LengthX);
+
         command.Add(LengthY);
+
         command.Add(LengthZ);
+
         command.Add(RemoveLengthX);
+
         command.Add(RemoveLengthY);
+
         command.Add(RemoveLengthZ);
+
         command.Add(ExternalId);
+
         command.Add(RemoveExternalId);
     }
 

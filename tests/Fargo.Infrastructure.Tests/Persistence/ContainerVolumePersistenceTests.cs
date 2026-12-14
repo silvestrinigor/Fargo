@@ -109,6 +109,7 @@ public class ContainerVolumePersistenceTests(PostgresFixture postgres) : IClassF
     {
         var floor = Floor();
         await SaveAsync(floor);
+
         await AddToAsync(floor, Thing(2, 3), Thing(1, 1), Thing(1, null), Thing(null, null));
 
         var volume = await DirectVolumeAsync(floor);
@@ -123,8 +124,11 @@ public class ContainerVolumePersistenceTests(PostgresFixture postgres) : IClassF
         var floor = Floor();
         var crate = Item.CreateItem(Article.NewArticleContainer(new Name($"Crate {Guid.NewGuid()}")));
         crate.Article.SetMetrics(null, Length.FromMeters(1), Length.FromMeters(2), Length.FromMeters(1));
+
         crate.PlaceInsideContainer(floor);
+
         await SaveAsync(floor, crate);
+
         await AddToAsync(crate, Thing(10, 10));
 
         Assert.Equal(2, (await DirectVolumeAsync(floor)).Total.CubicMeters, 6);
@@ -169,8 +173,11 @@ public class ContainerVolumePersistenceTests(PostgresFixture postgres) : IClassF
     {
         var floor = Floor();
         await SaveAsync(floor);
+
         await AddToAsync(floor, Thing(2, 2));
+
         await RecalculateAsync(floor);
+
         await ClearMarksAsync(floor);
 
         await using (var context = postgres.CreateContext())
@@ -188,8 +195,11 @@ public class ContainerVolumePersistenceTests(PostgresFixture postgres) : IClassF
         var floor = Floor();
         var thing = Thing(1, 1);
         await SaveAsync(floor);
+
         await AddToAsync(floor, thing);
+
         await RecalculateAsync(floor);
+
         await ClearMarksAsync(floor);
 
         await using (var context = postgres.CreateContext())
@@ -214,8 +224,11 @@ public class ContainerVolumePersistenceTests(PostgresFixture postgres) : IClassF
         var floor = Floor();
         var thing = Thing(1, 1);
         await SaveAsync(floor);
+
         await AddToAsync(floor, thing);
+
         await RecalculateAsync(floor);
+
         await ClearMarksAsync(floor);
 
         await using (var context = postgres.CreateContext())
@@ -257,9 +270,13 @@ public class ContainerVolumePersistenceTests(PostgresFixture postgres) : IClassF
         var floor = Floor(10);
         var crate = Item.CreateItem(Article.NewArticleContainer(new Name($"Crate {Guid.NewGuid()}")));
         crate.Article.SetMetrics(null, Length.FromMeters(2), Length.FromMeters(2), Length.FromMeters(1));
+
         crate.PlaceInsideContainer(floor);
+
         await SaveAsync(floor, crate);
+
         await AddToAsync(crate, Thing(50, 50));
+
         await AddToAsync(floor, Thing(2, 3));
 
         await using var context = postgres.CreateContext();

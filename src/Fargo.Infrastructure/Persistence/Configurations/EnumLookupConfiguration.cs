@@ -49,27 +49,49 @@ internal static class EnumLookupConfiguration
         .HasEnumLookup<ActionType>("action_types");
 
         modelBuilder.Entity<Entity>().HasEnumForeignKey(x => x.EntityType);
+
         modelBuilder.Entity<Event>().HasEnumForeignKey(x => x.EventType);
+
         modelBuilder.Entity<ArticleItemEvent>().HasEnumForeignKey(x => x.ArticleItemEventType);
+
         modelBuilder.Entity<Item>().HasEnumForeignKey(x => x.Status);
+
         modelBuilder.Entity<ArticleEvent>().HasEnumForeignKey(x => x.ArticleEventType);
+
         modelBuilder.Entity<UserEvent>().HasEnumForeignKey(x => x.UserEventType);
+
         modelBuilder.Entity<UserGroupEvent>().HasEnumForeignKey(x => x.UserGroupEventType);
+
         modelBuilder.Entity<ServiceAccountEvent>().HasEnumForeignKey(x => x.ServiceAccountEventType);
+
         modelBuilder.Entity<PartitionEvent>().HasEnumForeignKey(x => x.PartitionEventType);
+
         modelBuilder.Entity<ItemEvent>().HasEnumForeignKey(x => x.ItemEventType);
+
         modelBuilder.Entity<ItemEvent>().HasOptionalEnumForeignKey(x => x.PreviousBand);
+
         modelBuilder.Entity<ItemEvent>().HasOptionalEnumForeignKey(x => x.NewBand);
+
         modelBuilder.Entity<ItemContainerMetrics>().HasEnumForeignKey(x => x.LastReportedBand);
+
         modelBuilder.Entity<Actor>().HasEnumForeignKey(x => x.ActorType);
+
         modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.AuditLogType);
+
         modelBuilder.Entity<AuditLog>().HasEnumForeignKey(x => x.SourceType);
+
         modelBuilder.Entity<Article>().HasEnumForeignKey(x => x.ArticleType);
+
         modelBuilder.Entity<Article>().HasEnumForeignKey(x => x.TrackingMode);
+
         modelBuilder.Entity<SupplyOrder>().HasEnumForeignKey(x => x.Status);
+
         modelBuilder.Entity<ActorPermission>().HasEnumForeignKey(x => x.ActionType);
+
         modelBuilder.Entity<UserGroupPermission>().HasEnumForeignKey(x => x.ActionType);
+
         modelBuilder.Entity<Setting>().HasEnumForeignKey(x => x.Key);
+
         modelBuilder.Entity<InboxMessage>().HasEnumForeignKey(x => x.Status);
 
         return modelBuilder;

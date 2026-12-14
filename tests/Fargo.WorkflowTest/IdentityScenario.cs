@@ -21,7 +21,6 @@ internal sealed class IdentityScenario(
     Check check)
 {
     // Well-known seeded global partition (Fargo.Core FargoCoreWellKnowGuids).
-    private static readonly Guid GlobalPartitionGuid = Guid.Parse("00000000-0000-0000-0000-000000000002");
 
     private readonly FargoApiClient _admin = admin;
     private readonly FargoClientBuilder _clientBuilder = clientBuilder;
@@ -46,6 +45,7 @@ internal sealed class IdentityScenario(
 
         // 5. Permission enforcement: log in as each user and assert allowed vs denied.
         await VerifyOperatorPermissionsAsync(operatorUser, zoneAGuid, cancellationToken);
+
         await VerifyLimitedUserDeniedAsync(limitedUser, cancellationToken);
 
         // 6. Partition access scoping: an entity in a zone is visible only to
@@ -244,7 +244,6 @@ internal sealed class IdentityScenario(
                 new ArticleCreateDto
                 {
                     Name = N("op-widget"),
-                    ArticleType = 1,
                     PartitionsToAdd = [zoneAGuid],
                 },
                 cancellationToken: cancellationToken) ?? Guid.Empty;
@@ -292,7 +291,7 @@ internal sealed class IdentityScenario(
         // No permissions at all: every create must be rejected.
         await _check.DeniedAsync("limited user creates an article (no permission)", () =>
             client.V1.Articles.PostAsync(
-                new ArticleCreateDto { Name = N("lim-widget"), ArticleType = 1 },
+                new ArticleCreateDto { Name = N("lim-widget") },
                 cancellationToken: cancellationToken),
             401, 403);
 

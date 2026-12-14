@@ -80,12 +80,19 @@ public sealed class ListItemEventsCommand : Command
         };
 
         Add(itemOption);
+
         Add(typeOption);
+
         Add(actorOption);
+
         Add(fromOption);
+
         Add(toOption);
+
         Add(pageOption);
+
         Add(limitOption);
+
         Add(sortOption);
 
         SetAction(async (parseResult, cancellationToken) =>

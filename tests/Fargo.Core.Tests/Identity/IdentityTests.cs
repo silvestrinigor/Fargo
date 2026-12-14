@@ -54,6 +54,7 @@ public class RefreshTokenTests
         var token = RefreshToken.Create(Guid.NewGuid(), Hash(), Now);
 
         token.Revoke(Now);
+
         token.Revoke(Now.AddMinutes(5));
 
         Assert.Equal(Now, token.RevokedAt);
@@ -98,6 +99,7 @@ public class AuthenticationAttemptServiceTests
     public async Task IsAllowedAsync_WhenNoFailures_ShouldAllow()
     {
         SetupCounts(ip: 0, actor: 0, combined: 0);
+
         SetupLastFail(null);
 
         var result = await Service().IsAllowedAsync("user", "127.0.0.1", CancellationToken.None);
@@ -111,6 +113,7 @@ public class AuthenticationAttemptServiceTests
     {
         // 5+ combined IP+user failures with a recent (now) last failure -> blocked.
         SetupCounts(ip: 0, actor: 0, combined: 5);
+
         SetupLastFail(Now);
 
         var result = await Service().IsAllowedAsync("user", "127.0.0.1", CancellationToken.None);
@@ -123,6 +126,7 @@ public class AuthenticationAttemptServiceTests
     public async Task IsAllowedAsync_WhenActorThresholdAndRecentFailure_ShouldBlock()
     {
         SetupCounts(ip: 0, actor: 5, combined: 0);
+
         SetupLastFail(Now);
 
         var result = await Service().IsAllowedAsync("user", "127.0.0.1", CancellationToken.None);
@@ -136,6 +140,7 @@ public class AuthenticationAttemptServiceTests
         // 5+ combined failures, but the last failure is older than the 5-minute
         // window, so the time-window condition is not met and the attempt is allowed.
         SetupCounts(ip: 0, actor: 0, combined: 5);
+
         SetupLastFail(Now - TimeSpan.FromMinutes(6));
 
         var result = await Service().IsAllowedAsync("user", "127.0.0.1", CancellationToken.None);
@@ -149,6 +154,7 @@ public class AuthenticationAttemptServiceTests
         // Counts exceed thresholds but there is no last failure timestamp, so the
         // time-window conditions are not met and the attempt is allowed.
         SetupCounts(ip: 50, actor: 50, combined: 50);
+
         SetupLastFail(null);
 
         var result = await Service().IsAllowedAsync("user", "127.0.0.1", CancellationToken.None);

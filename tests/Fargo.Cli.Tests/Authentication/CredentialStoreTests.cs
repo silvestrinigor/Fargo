@@ -36,14 +36,14 @@ public class CredentialStoreTests
     }
 
     [Theory]
-    [InlineData("config set-server --url https://localhost:7563/", true)]
+    [InlineData("config set-api-server --url https://localhost:7563/", true)]
     [InlineData("identity login", true)]
     [InlineData("article list", false)]
     public void CommandGroups_ShouldMatchTheInvokedCommandOrItsParents(string commandLine, bool expected)
     {
         var root = new RootCommand
         {
-            new Command("config") { new Command("set-server") { new Option<string>("--url") } },
+            new Command("config") { new Command("set-api-server") { new Option<string>("--url") } },
             new Command("identity") { new Command("login") },
             new Command("article") { new Command("list") },
         };

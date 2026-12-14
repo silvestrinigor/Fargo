@@ -12,11 +12,11 @@ Usage:
   fargo setting [command] [options]
 
 Options:
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 Commands:
   list       List the settings that are set, as a table.
@@ -73,12 +73,12 @@ Usage:
   fargo setting list [options]
 
 Options:
-  --key <key>            Only show this key: event-retention or audit-log-retention (or its number).
-  --username <username>  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help         Show help and usage information
-  --server <server>      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --key <key>                Only show this key: event-retention or audit-log-retention (or its number).
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -116,15 +116,15 @@ Arguments:
   <key>  event-retention or audit-log-retention (or its number, see 'fargo metadata setting-keys').
 
 Options:
-  --scope <scope>          For event-retention, the kind of event it applies to (see 'fargo metadata event-types'). Omit for every kind.
-  --days <days>            How many days to keep the data.
-  --off                    Turn the setting off: keep the data forever, or use the general value again for a scope.
-  --acknowledge-data-loss  Confirm that the next retention run deletes the data older than the new value.
-  --username <username>    Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>    Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help           Show help and usage information
-  --server <server>        The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose            Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --scope <scope>            For event-retention, the kind of event it applies to (see 'fargo metadata event-types'). Omit for every kind.
+  --days <days>              How many days to keep the data.
+  --off                      Turn the setting off: keep the data forever, or use the general value again for a scope.
+  --acknowledge-data-loss    Confirm that the next retention run deletes the data older than the new value.
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 

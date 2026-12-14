@@ -40,6 +40,7 @@ public class UserGroupTests
         var group = UserGroup.CreateUserGroup(default);
 
         group.AddPermission(ActionType.CreateItem);
+
         group.AddPermission(ActionType.CreateItem);
 
         Assert.Single(group.Permissions, p => p == ActionType.CreateItem);

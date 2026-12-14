@@ -16,7 +16,7 @@ public sealed record SupplyOrderSetReceivingContainerCommand(
 ) : ICommand;
 
 public sealed class SupplyOrderSetReceivingContainerCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     ISupplyOrderRepository supplyOrderRepository,
     IItemRepository itemRepository,
     ICurrentActor currentActor
@@ -24,7 +24,7 @@ public sealed class SupplyOrderSetReceivingContainerCommandHandler(
 {
     public async Task HandleAsync(SupplyOrderSetReceivingContainerCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.EditSupplyOrder);
 

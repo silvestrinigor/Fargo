@@ -43,7 +43,9 @@ public class SupplyOrderReceiveCommandHandlerTests
     {
         var order = SupplyOrder.NewSupplyOrder(new Name("PO-1"), TimeProvider.System.GetUtcNow());
         order.AddLine(article, ordered);
+
         order.SetReceivingContainer(container ?? Item.CreateItem(Article.NewArticleContainer(new Name("Dock"))));
+
         order.Place(TimeProvider.System.GetUtcNow());
         supplyOrderRepository.GetByGuidAsync(order.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<SupplyOrder?>(order));
@@ -147,6 +149,7 @@ public class SupplyOrderReceiveCommandHandlerTests
             new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(sand.Guid, Qty(70))], EnforceMaxMass: true)));
 
         itemEventRepository.Received(1).Add(Arg.Any<ArticleItemEvent>());
+
         await itemRepository.Received(2).AcquireContainerCapacityLockAsync(dock.Guid, Arg.Any<CancellationToken>());
     }
 
@@ -172,7 +175,9 @@ public class SupplyOrderReceiveCommandHandlerTests
             new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(tiles.Guid, Qty(70))], EnforceMaxVolume: true)));
 
         itemEventRepository.Received(1).Add(Arg.Any<ArticleItemEvent>());
+
         await itemRepository.Received(2).AcquireContainerCapacityLockAsync(dock.Guid, Arg.Any<CancellationToken>());
+
         await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
     }
 }

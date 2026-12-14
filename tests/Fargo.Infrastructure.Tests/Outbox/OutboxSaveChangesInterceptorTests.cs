@@ -57,7 +57,9 @@ public class OutboxSaveChangesInterceptorTests
 
         article ??= Article.NewArticle(new Name("Widget"));
         context.Articles.Add(article);
+
         context.ArticleEvents.Add(ArticleEvent.NewCreatedEvent(article, Instant, Actor));
+
         await context.SaveChangesAsync();
 
         return article;
@@ -71,6 +73,7 @@ public class OutboxSaveChangesInterceptorTests
             ?? Partition.CreateGlobalPartition(new Name("Global"));
         var branch = Partition.CreatePartition(new Name("Branch"), global);
         context.Partitions.Add(branch);
+
         await context.SaveChangesAsync();
 
         return branch;
@@ -85,6 +88,7 @@ public class OutboxSaveChangesInterceptorTests
             context.Articles.Add(article);
             var created = ArticleEvent.NewCreatedEvent(article, Instant, Actor);
             context.ArticleEvents.Add(created);
+
             await context.SaveChangesAsync();
 
             var stored = Assert.Single(await ReadOutboxAsync());
@@ -100,7 +104,8 @@ public class OutboxSaveChangesInterceptorTests
             Assert.Equal(IntegrationEntityTypes.Article, message.EntityType);
             Assert.Equal(article.Guid, message.EntityGuid);
             Assert.Equal([FargoCoreWellKnowGuids.GlobalPartitionGuid], message.PartitionGuids);
-            Assert.Null(message.Data);
+            Assert.Equal(["name"], message.Data!.Select(p => p.Key));
+            Assert.Equal("Widget", message.Data["name"]!.GetValue<string>());
         }
     }
 
@@ -130,6 +135,7 @@ public class OutboxSaveChangesInterceptorTests
             var loaded = await context.Articles.SingleAsync(a => a.Guid == article.Guid);
             loaded.Name = new Name("Renamed");
             context.ArticleEvents.Add(ArticleEvent.NewEditedEvent(loaded, ["name"], Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -138,6 +144,113 @@ public class OutboxSaveChangesInterceptorTests
         Assert.Equal(IntegrationEventTypes.ArticleEdited, edited.EventType);
         Assert.Equal([FargoCoreWellKnowGuids.GlobalPartitionGuid], edited.PartitionGuids);
         Assert.Equal("name", edited.Data!["changedFields"]![0]!.GetValue<string>());
+        Assert.Equal("Renamed", edited.Data["name"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task AnItemEvent_ShouldBeNamedAfterItsArticle_EvenWhenTheArticleIsNotTracked()
+    {
+        var widget = Article.NewArticle(new Name("Widget"));
+        var item = Item.CreateItem(widget);
+
+        await using (var context = CreateContext())
+        {
+            context.Articles.Add(widget);
+
+            context.Items.Add(item);
+
+            context.ArticleItemEvents.Add(ArticleItemEvent.NewItemCreatedEvent(item, Instant, Actor));
+
+            await context.SaveChangesAsync();
+        }
+
+        await using (var context = CreateContext())
+        {
+            // Only the item is loaded: its article has to be read from the database.
+            var loaded = await context.Items.SingleAsync(i => i.Guid == item.Guid);
+            context.ArticleItemEvents.Add(ArticleItemEvent.NewItemDeletedEvent(loaded, Instant, Actor));
+
+            context.Items.Remove(loaded);
+
+            await context.SaveChangesAsync();
+        }
+
+        var messages = (await ReadOutboxAsync()).Select(Read).ToList();
+        var deleted = Assert.Single(messages, m => m.EventType == IntegrationEventTypes.ItemDeleted);
+        var removed = Assert.Single(messages, m => m.EventType == "article-item.removed");
+
+        Assert.Equal("Widget", deleted.Data!["name"]!.GetValue<string>());
+        Assert.Equal("Widget", removed.Data!["name"]!.GetValue<string>());
+        Assert.All(messages.Where(m => m.Data is not null), m => Assert.Equal("Widget", m.Data!["name"]!.GetValue<string>()));
+    }
+
+    [Fact]
+    public async Task AnAssemblyStockEvent_ShouldQueueAnArticleItemMessage()
+    {
+        var article = Article.NewArticle(new Name("Screw"), ArticleTrackingMode.Event);
+        var shelf = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf")));
+
+        await using (var context = CreateContext())
+        {
+            context.AddRange(article, shelf);
+
+            context.ArticleItemEvents.Add(ArticleItemEvent.NewConsumedEvent(article, shelf, Scalar.FromAmount(4), Instant, Actor));
+
+            await context.SaveChangesAsync();
+        }
+
+        var message = Read(Assert.Single((await ReadOutboxAsync()), m => Read(m).EventType == "article-item.consumed"));
+
+        Assert.Equal(article.Guid, message.EntityGuid);
+        Assert.Equal(4d, message.Data!["quantity"]!.GetValue<double>());
+    }
+
+    [Fact]
+    public async Task AConsumedAndARestoredItem_ShouldQueueItemMessagesWithTheirContainers()
+    {
+        var article = Article.NewArticle(new Name("Screw"));
+        var shelf = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf")));
+        var kit = Item.CreateItem(Article.NewArticle(new Name("Kit")));
+        var item = Item.CreateItem(article);
+        item.PlaceInsideContainer(shelf);
+
+        item.Consume(kit);
+
+        await using (var context = CreateContext())
+        {
+            context.AddRange(shelf, kit, item);
+
+            context.ItemEvents.Add(ItemEvent.NewConsumedEvent(item, shelf.Guid, Instant, Actor));
+
+            await context.SaveChangesAsync();
+        }
+
+        var consumed = Read(Assert.Single(await ReadOutboxAsync(), m => Read(m).EventType == "item.consumed"));
+
+        Assert.Equal(shelf.Guid, consumed.Data!["fromItemContainerGuid"]!.GetValue<Guid>());
+    }
+
+    [Fact]
+    public async Task APartitionAndAUserGroup_ShouldBeNamedByTheirOwnName()
+    {
+        var branch = await SaveBranchPartitionAsync();
+        var group = UserGroup.CreateUserGroup(new Nameid("editors"));
+
+        await using (var context = CreateContext())
+        {
+            context.UserGroups.Add(group);
+
+            context.UserGroupEvents.Add(UserGroupEvent.NewCreatedEvent(group, Instant, Actor));
+
+            context.PartitionEvents.Add(PartitionEvent.NewCreatedEvent(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid), Instant, Actor));
+
+            await context.SaveChangesAsync();
+        }
+
+        var messages = (await ReadOutboxAsync()).Select(Read).ToList();
+
+        Assert.Equal("editors", messages.Single(m => m.EntityType == IntegrationEntityTypes.UserGroup).Data!["name"]!.GetValue<string>());
+        Assert.Equal("Branch", messages.Single(m => m.EntityType == IntegrationEntityTypes.Partition).Data!["name"]!.GetValue<string>());
     }
 
     [Fact]
@@ -150,7 +263,9 @@ public class OutboxSaveChangesInterceptorTests
         {
             var loaded = await context.Articles.Include(a => a.Partitions).SingleAsync(a => a.Guid == article.Guid);
             loaded.AddPartition(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid));
+
             context.ArticleEvents.Add(ArticleEvent.NewPartitionsChangedEvent(loaded, Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -160,7 +275,9 @@ public class OutboxSaveChangesInterceptorTests
         {
             var loaded = await context.Articles.Include(a => a.Partitions).SingleAsync(a => a.Guid == article.Guid);
             loaded.RemovePartition(branch.Guid);
+
             context.ArticleEvents.Add(ArticleEvent.NewPartitionsChangedEvent(loaded, Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -182,6 +299,7 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             context.Articles.Remove(await context.Articles.SingleAsync(a => a.Guid == article.Guid));
+
             await context.SaveChangesAsync();
         }
 
@@ -193,6 +311,7 @@ public class OutboxSaveChangesInterceptorTests
         Assert.Equal(Caller, deleted.ActorGuid);
         Assert.Equal(Caller, stored.ActorGuid);
         Assert.Equal([FargoCoreWellKnowGuids.GlobalPartitionGuid], deleted.PartitionGuids);
+        Assert.Equal("Widget", deleted.Data!["name"]!.GetValue<string>());
     }
 
     [Fact]
@@ -203,6 +322,7 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             context.Articles.Remove(await context.Articles.SingleAsync(a => a.Guid == article.Guid));
+
             await context.SaveChangesAsync();
         }
 
@@ -218,10 +338,13 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             group.AddPartition(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid));
+
             context.UserGroups.Add(group);
+
             context.UserGroupEvents.Add(UserGroupEvent.NewCreatedEvent(group, Instant, Actor));
             context.PartitionEvents.Add(PartitionEvent.NewEditedEvent(
                 await context.Partitions.SingleAsync(p => p.Guid == branch.Guid), ["name"], Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
@@ -244,14 +367,18 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             user.Actor.AddPartition(await context.Partitions.SingleAsync(p => p.Guid == branch.Guid));
+
             context.Users.Add(user);
+
             context.UserEvents.Add(UserEvent.NewCreatedEvent(user.Actor, Instant, Actor));
+
             await context.SaveChangesAsync();
         }
 
         await using (var context = CreateContext())
         {
             context.Actors.Remove(await context.Actors.SingleAsync(a => a.Guid == user.ActorGuid));
+
             await context.SaveChangesAsync();
         }
 
@@ -260,6 +387,7 @@ public class OutboxSaveChangesInterceptorTests
         Assert.Equal(["user.created", "user.deleted"], messages.Select(m => m.EventType));
         Assert.All(messages, m => Assert.Contains(branch.Guid, m.PartitionGuids));
         Assert.All(messages, m => Assert.Equal(IntegrationEntityTypes.User, m.EntityType));
+        Assert.All(messages, m => Assert.Equal("someone", m.Data!["name"]!.GetValue<string>()));
     }
 
     [Fact]
@@ -272,9 +400,13 @@ public class OutboxSaveChangesInterceptorTests
         await using (var context = CreateContext())
         {
             context.Items.Add(bin);
+
             context.Attach(sand);
+
             context.ArticleItemEvents.Add(ArticleItemEvent.NewAddedEvent(sand, bin, Scalar.FromAmount(12.5), Instant, Actor));
+
             context.ArticleItemEvents.Add(ArticleItemEvent.NewOpeningBalanceEvent(sand.Guid, bin.Guid, 3, Instant));
+
             await context.SaveChangesAsync();
         }
 
@@ -314,6 +446,7 @@ public class OutboxSaveChangesInterceptorTests
 
         var article = Article.NewArticle(new Name("Widget"));
         context.Articles.Add(article);
+
         context.ArticleEvents.Add(ArticleEvent.NewCreatedEvent(article, Instant, Actor));
 
         failingSave.FailNextSave = true;
@@ -334,7 +467,9 @@ public class OutboxSaveChangesInterceptorTests
         {
             var article = Article.NewArticle(new Name("Widget"));
             context.Articles.Add(article);
+
             context.ArticleEvents.Add(ArticleEvent.NewCreatedEvent(article, Instant, Actor));
+
             context.SaveChanges();
         }
 

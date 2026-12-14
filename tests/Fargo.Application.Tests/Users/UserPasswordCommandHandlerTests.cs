@@ -84,6 +84,7 @@ public class UserPasswordCommandHandlerTests
     {
         var self = NewTarget();
         ActorTestFactory.ConfigureUserActor(userRepository, self.ActorGuid, [ActionType.ChangeAnotherUserPassword]);
+
         Existing(self);
 
         await Assert.ThrowsAsync<FargoApplicationException>(

@@ -34,15 +34,10 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     public bool IsFixed { get; private set; } = false;
 
     /// <summary>
-    /// A lost item is in no container and cannot be moved until it is found, see <see cref="MarkLost"/>.
+    /// A lost item is one that cannot be found right now. It keeps its container and can still be moved; losing it
+    /// and finding it only change <see cref="Status"/>. It does not count as stock while lost. See <see cref="MarkLost"/>.
     /// </summary>
     public ItemStatus Status { get; private set; } = ItemStatus.Active;
-
-    /// <summary>
-    /// The container the item was in when it was lost, so finding it can put it back. <see langword="null"/> when the
-    /// item is not lost or was loose. Not a foreign key: the container can be deleted while the item is lost.
-    /// </summary>
-    public Guid? LostFromContainerGuid { get; private set; }
 
     /// <summary>
     /// When the unit was produced, given when it was created. <see langword="null"/> when it is not known. It is not the
@@ -129,14 +124,18 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// <remarks>
     /// Checks only what the item and the parent show: the parent is not the item itself, is a
     /// container article, and the item is not fixed. Checks that traverse the hierarchy, such as
-    /// indirect circular references, are done by <see cref="ItemService"/>.
+    /// indirect circular references, are done by <see cref="ItemService"/>. Placing an item into a lost
+    /// container is allowed: the item then counts as lost like everything else inside it, until the
+    /// container is found or the item is taken out.
     /// </remarks>
     /// <exception cref="FargoCoreException">
-    /// The parent is the item itself or not a container, the parent is lost, the item is lost, or the item is fixed.
+    /// The parent is the item itself or not a container, or the item is fixed.
     /// </exception>
     public void PlaceInsideContainer(Item parentItemContainer)
     {
         ArgumentNullException.ThrowIfNull(parentItemContainer);
+
+        ThrowIfConsumed("moved");
 
         if (parentItemContainer.Guid == Guid)
         {
@@ -147,20 +146,6 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         {
             throw new FargoCoreException(
                 $"Item '{parentItemContainer.Guid}' is not a container item.", FargoErrorType.InvalidOperation);
-        }
-
-        if (parentItemContainer.Status == ItemStatus.Lost)
-        {
-            throw new FargoCoreException(
-                $"Container '{parentItemContainer.Guid}' is lost, so nothing can be placed inside it.",
-                FargoErrorType.InvalidOperation);
-        }
-
-        if (Status == ItemStatus.Lost)
-        {
-            throw new FargoCoreException(
-                $"The lost item {Guid} cannot be moved to container {parentItemContainer.Guid}. Mark it found first.",
-                FargoErrorType.InvalidOperation);
         }
 
         if (IsFixed)
@@ -183,6 +168,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </exception>
     public void RemoveFromContainers()
     {
+        ThrowIfConsumed("removed from its container");
+
         if (IsFixed)
         {
             throw new FargoCoreException(
@@ -196,46 +183,27 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     }
 
     /// <summary>
-    /// Takes the item out of its container and marks it lost, remembering the container so finding it can put it back.
-    /// What is inside a lost container stays inside it, so nothing else changes.
+    /// Marks the item lost. It keeps its container and position; only <see cref="Status"/> changes. A lost item does
+    /// not count as stock and is hidden from listings by default, but it can still be moved.
     /// </summary>
     /// <remarks>
-    /// Idempotent. Call <see cref="ArticleItemEvent"/> factories for the record of the loss with the parent the item had.
+    /// Idempotent. Record the loss with the <see cref="ArticleItemEvent"/> factory, which keeps the container the item
+    /// was in.
     /// </remarks>
-    /// <exception cref="FargoCoreException">The item is fixed, which cannot be removed from its container.</exception>
     public void MarkLost()
     {
-        if (Status == ItemStatus.Lost)
-        {
-            return;
-        }
-
-        if (IsFixed)
-        {
-            throw new FargoCoreException(
-                $"The fixed item {Guid} cannot be marked lost. Unfix it first.",
-                FargoErrorType.InvalidOperation);
-        }
-
-        LostFromContainerGuid = ParentItemContainerGuid;
-
-        ParentItemContainer = null;
-
-        ParentItemContainerGuid = null;
+        ThrowIfConsumed("marked lost");
 
         Status = ItemStatus.Lost;
     }
 
     /// <summary>
-    /// Marks the item found, and places it inside <paramref name="destination"/> when one is given. Without one the
-    /// item is loose.
+    /// Marks the item found, leaving it where it is. Only <see cref="Status"/> changes.
     /// </summary>
     /// <remarks>
-    /// Idempotent: an item that is not lost is left as it is. As for any placement, checks that read other items, such
-    /// as cycles and the allow-list, are done by <see cref="ItemService"/>.
+    /// Idempotent: an item that is not lost is left as it is.
     /// </remarks>
-    /// <exception cref="FargoCoreException">The destination cannot hold the item, see <see cref="PlaceInsideContainer"/>.</exception>
-    public void MarkFound(Item? destination)
+    public void MarkFound()
     {
         if (Status != ItemStatus.Lost)
         {
@@ -243,12 +211,79 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         }
 
         Status = ItemStatus.Active;
+    }
 
-        LostFromContainerGuid = null;
+    /// <summary>
+    /// Consumes the item as a component of <paramref name="kitItem"/> while a kit is assembled: it enters the kit item
+    /// and its status becomes <see cref="ItemStatus.Consumed"/>. It then counts as no stock and cannot change again
+    /// until it is restored by disassembly.
+    /// </summary>
+    /// <remarks>
+    /// Placing an item inside a kit item, which is not a container, is allowed only here. The instant and the container
+    /// the component left are recorded in the <see cref="ItemEventType.Consumed"/> and the stock
+    /// <see cref="ArticleItemEventType.Consumed"/> events, so the item keeps no extra field.
+    /// </remarks>
+    /// <exception cref="FargoCoreException">The item is not active, is the kit item itself, or is fixed.</exception>
+    public void Consume(Item kitItem)
+    {
+        ArgumentNullException.ThrowIfNull(kitItem);
 
-        if (destination is not null)
+        if (kitItem.Guid == Guid)
         {
-            PlaceInsideContainer(destination);
+            throw new FargoCoreException(
+                $"Item '{Guid}' cannot be consumed into itself.", FargoErrorType.InvalidOperation);
+        }
+
+        if (Status != ItemStatus.Active)
+        {
+            throw new FargoCoreException(
+                $"Only an active item can be consumed; item '{Guid}' is {Status}.", FargoErrorType.InvalidOperation);
+        }
+
+        if (IsFixed)
+        {
+            throw new FargoCoreException(
+                $"The fixed item {Guid} cannot be consumed.", FargoErrorType.InvalidOperation);
+        }
+
+        ParentItemContainer = kitItem;
+        ParentItemContainerGuid = kitItem.Guid;
+        Status = ItemStatus.Consumed;
+    }
+
+    /// <summary>
+    /// Restores a consumed component into <paramref name="container"/> while its kit is disassembled: its status
+    /// becomes <see cref="ItemStatus.Active"/> again and it enters the container.
+    /// </summary>
+    /// <exception cref="FargoCoreException">The item is not consumed, or the destination is not a container item.</exception>
+    public void Restore(Item container)
+    {
+        ArgumentNullException.ThrowIfNull(container);
+
+        if (Status != ItemStatus.Consumed)
+        {
+            throw new FargoCoreException(
+                $"Only a consumed item can be restored; item '{Guid}' is {Status}.", FargoErrorType.InvalidOperation);
+        }
+
+        if (container.Article.ArticleType != ArticleType.Container)
+        {
+            throw new FargoCoreException(
+                $"Item '{container.Guid}' is not a container item.", FargoErrorType.InvalidOperation);
+        }
+
+        Status = ItemStatus.Active;
+        ParentItemContainer = container;
+        ParentItemContainerGuid = container.Guid;
+    }
+
+    private void ThrowIfConsumed(string action)
+    {
+        if (Status == ItemStatus.Consumed)
+        {
+            throw new FargoCoreException(
+                $"The consumed item {Guid} cannot be {action} until it is restored by disassembly.",
+                FargoErrorType.InvalidOperation);
         }
     }
 
@@ -257,6 +292,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </remarks>
     public void Fix()
     {
+        ThrowIfConsumed("fixed");
+
         IsFixed = true;
     }
 
@@ -265,6 +302,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </remarks>
     public void Unfix()
     {
+        ThrowIfConsumed("unfixed");
+
         IsFixed = false;
     }
 
@@ -274,6 +313,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     public void AddPartition(Partition partition)
     {
         ArgumentNullException.ThrowIfNull(partition);
+
+        ThrowIfConsumed("re-partitioned");
 
         if (partitions.Any(p => p.PartitionGuid == partition.Guid))
         {
@@ -291,6 +332,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </exception>
     public void RemovePartition(Guid partitionGuid)
     {
+        ThrowIfConsumed("re-partitioned");
+
         if (partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
             throw new FargoCoreException(

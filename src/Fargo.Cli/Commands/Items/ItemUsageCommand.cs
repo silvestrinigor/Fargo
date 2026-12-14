@@ -18,6 +18,10 @@ public sealed class ItemUsageCommand : Command
             date in the background; "Calculated at" is the age of the oldest
             stored figure behind it.
 
+            Lost mass and lost volume are the lost items, lost event-tracked stock and, for
+            the mass, everything inside a lost container below this one. Lost stock takes no
+            capacity, so it is not part of the used figures.
+
             Examples:
               fargo item usage 22222222-2222-2222-2222-222222222222
             """)
@@ -55,10 +59,12 @@ public sealed class ItemUsageCommand : Command
             .Field("Used mass", FormatMass(usage.Mass?.Used))
             .Field("Maximum mass", FormatMass(usage.Mass?.Maximum))
             .Field("Mass utilization", FormatPercentage(usage.Mass?.UtilizationPercentage))
+            .Field("Lost mass", FormatMass(usage.Mass?.Lost))
             .Field("Contains items without mass", usage.ContainsItemsWithoutMass)
             .Field("Used volume", FormatMeasure(usage.Volume?.Used))
             .Field("Maximum volume", FormatMeasure(usage.Volume?.Maximum))
             .Field("Volume utilization", FormatPercentage(usage.Volume?.UtilizationPercentage))
+            .Field("Lost volume", FormatMeasure(usage.Volume?.Lost))
             .Field("Contains items without volume", usage.ContainsItemsWithoutVolume)
             .Field("Calculated at", usage.CalculatedAt?.ToString("u", CultureInfo.InvariantCulture))
             .Write();

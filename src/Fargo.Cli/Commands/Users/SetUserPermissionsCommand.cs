@@ -39,7 +39,9 @@ public sealed class SetUserPermissionsCommand : Command
         };
 
         Add(guidArgument);
+
         Add(addOption);
+
         Add(removeOption);
 
         SetAction(async (parseResult, cancellationToken) =>

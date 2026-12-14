@@ -23,6 +23,7 @@ public sealed class HybridActorAuthorizationCache(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(key);
+
         ArgumentNullException.ThrowIfNull(factory);
 
         return await cache.GetOrCreateAsync(

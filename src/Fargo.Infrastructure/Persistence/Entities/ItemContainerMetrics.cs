@@ -35,6 +35,18 @@ internal sealed class ItemContainerMetrics
     /// </summary>
     public int UnknownVolumeCount { get; set; }
 
+    /// <summary>
+    /// The mass of the lost items directly inside the container, plus the lost balance of its event-tracked stock (lost
+    /// minus found quantities) times the unit mass. Items and stock that are active are not in it: whether a container is
+    /// itself lost is decided by the query, because it depends on the container the query starts from.
+    /// </summary>
+    public double DirectLostMassInGrams { get; set; }
+
+    /// <summary>
+    /// The volumes of the lost items directly inside the container and of its lost event-tracked stock.
+    /// </summary>
+    public double DirectLostVolumeInCubicMillimeters { get; set; }
+
     public DateTimeOffset CalculatedAt { get; set; }
 
     /// <summary>

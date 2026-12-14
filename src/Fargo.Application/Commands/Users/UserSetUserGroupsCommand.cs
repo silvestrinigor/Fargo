@@ -17,7 +17,7 @@ public sealed record UserSetUserGroupsCommand(Guid UserGuid, UserGroupsChangeDto
 /// actor must hold all of them. Removals only need access to the group.
 /// </remarks>
 public sealed class UserSetUserGroupsCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserRepository userRepository,
     IUserGroupRepository userGroupRepository,
     ICurrentActor currentActor,
@@ -29,7 +29,7 @@ public sealed class UserSetUserGroupsCommandHandler(
         UserSetUserGroupsCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeUserGroupMembers);
 

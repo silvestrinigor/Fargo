@@ -63,6 +63,18 @@ public class ItemEvent : Event
     /// </summary>
     public Mass? MaxMass => MeasurementUnits.ToMass(maxMassValue, maxMassUnit);
 
+    /// <summary>
+    /// For an <see cref="ItemEventType.Expired"/> event, whether the item had its own lost status when it expired.
+    /// <see langword="null"/> for every other type.
+    /// </summary>
+    public bool? ExpiredWhileLost { get; private init; }
+
+    /// <summary>
+    /// For an <see cref="ItemEventType.Expired"/> event, whether the item was inside a lost container when it expired,
+    /// so it was not counting as stock. <see langword="null"/> for every other type.
+    /// </summary>
+    public bool? ExpiredInsideLostContainer { get; private init; }
+
     // Stored as a value and a MassUnitType, like the maximum mass of a container article.
     private double? usedMassValue;
 
@@ -135,6 +147,24 @@ public class ItemEvent : Event
         => new(item, ItemEventType.PartitionsChanged, occurredAt, actorGuid);
 
     /// <summary>
+    /// Records that <paramref name="item"/> was fixed in place. The item keeps its container and position.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is fixed.
+    /// </remarks>
+    public static ItemEvent NewFixedEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Fixed, occurredAt, actorGuid);
+
+    /// <summary>
+    /// Records that <paramref name="item"/> was released. The item keeps its container and position.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is unfixed.
+    /// </remarks>
+    public static ItemEvent NewUnfixedEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Unfixed, occurredAt, actorGuid);
+
+    /// <summary>
     /// Records the creation of <paramref name="item"/>, inside its parent container if it has one.
     /// </summary>
     /// <remarks>
@@ -161,15 +191,15 @@ public class ItemEvent : Event
         };
 
     /// <summary>
-    /// Records that <paramref name="item"/> was lost, leaving <paramref name="fromContainerGuid"/> if it was in one.
+    /// Records that <paramref name="item"/> was lost in its container. The item keeps the container.
     /// </summary>
     /// <remarks>
-    /// Call it after the item is marked lost, with the parent it had.
+    /// Call it after the item is marked lost.
     /// </remarks>
-    public static ItemEvent NewLostEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ItemEvent NewLostEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
         => new(item, ItemEventType.Lost, occurredAt, actorGuid)
         {
-            FromItemContainerGuid = fromContainerGuid,
+            FromItemContainerGuid = item.ParentItemContainerGuid,
         };
 
     /// <summary>
@@ -188,8 +218,39 @@ public class ItemEvent : Event
     /// Records that <paramref name="item"/> reached the end of its shelf life. The item stays where it is.
     /// </summary>
     /// <remarks>
-    /// Caused by the system actor, because the maintenance service finds the expired items.
+    /// Caused by the system actor, because the maintenance service finds the expired items. <paramref name="whileLost"/>
+    /// and <paramref name="insideLostContainer"/> record the item's stock state at the time, so the notices can say so.
     /// </remarks>
-    public static ItemEvent NewExpiredEvent(Item item, DateTimeOffset occurredAt)
-        => new(item, ItemEventType.Expired, occurredAt, FargoCoreWellKnowGuids.SystemActorGuid);
+    public static ItemEvent NewExpiredEvent(Item item, DateTimeOffset occurredAt, bool whileLost, bool insideLostContainer)
+        => new(item, ItemEventType.Expired, occurredAt, FargoCoreWellKnowGuids.SystemActorGuid)
+        {
+            ExpiredWhileLost = whileLost,
+            ExpiredInsideLostContainer = insideLostContainer,
+        };
+
+    /// <summary>
+    /// Records that <paramref name="item"/> was consumed as a kit component, leaving <paramref name="fromContainerGuid"/>
+    /// for the kit item.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is consumed into the kit.
+    /// </remarks>
+    public static ItemEvent NewConsumedEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Consumed, occurredAt, actorGuid)
+        {
+            FromItemContainerGuid = fromContainerGuid,
+        };
+
+    /// <summary>
+    /// Records that the consumed <paramref name="item"/> was restored into its parent container when its kit was
+    /// disassembled.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is restored and placed.
+    /// </remarks>
+    public static ItemEvent NewRestoredEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+        => new(item, ItemEventType.Restored, occurredAt, actorGuid)
+        {
+            ToItemContainerGuid = item.ParentItemContainerGuid,
+        };
 }

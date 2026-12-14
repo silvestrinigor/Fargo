@@ -63,6 +63,7 @@ public class ItemSetPartitionsCommandHandlerTests
         ActorCanReach(toAdd, toRemove);
         var target = NewTarget();
         target.AddPartition(toRemove);
+
         Existing(target);
 
         await CreateHandler().HandleAsync(new ItemSetPartitionsCommand(
@@ -108,6 +109,7 @@ public class ItemSetPartitionsCommandHandlerTests
         ActorCanReach();
         var target = NewTarget();
         target.AddPartition(restricted);
+
         Existing(target);
 
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(
@@ -171,6 +173,7 @@ public class ItemSetPartitionsCommandHandlerTests
             userRepository, currentActor.Guid, [ActionType.ChangeItemPartitions], partitionAccesses: [Guid.NewGuid()]);
         var target = NewTarget();
         target.AddPartition(NewPartition("restricted"));
+
         Existing(target);
 
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(

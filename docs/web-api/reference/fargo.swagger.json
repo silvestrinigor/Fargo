@@ -442,8 +442,8 @@
         "tags": [
           "Articles"
         ],
-        "summary": "Creates a new article",
-        "description": "Creates a new article with optional partitions, external id, and active state. Returns the generated identifier.",
+        "summary": "Creates a default article",
+        "description": "Creates a plain (default) article with optional partitions and external id. Variations, packs, kits and containers have their own endpoints under /articles. Returns the generated identifier.",
         "operationId": "CreateArticle",
         "consumes": [
           "application/json"
@@ -459,6 +459,270 @@
             "required": true,
             "schema": {
               "$ref": "#/definitions/ArticleCreateDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "201": {
+            "description": "Created",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      }
+    },
+    "/v1/articles/variation": {
+      "post": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Creates a variation article",
+        "description": "Creates a variation of another article (fromArticleGuid), tracked like its source. Returns the generated identifier.",
+        "operationId": "CreateVariationArticle",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ArticleCreateVariationDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "201": {
+            "description": "Created",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      }
+    },
+    "/v1/articles/pack": {
+      "post": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Creates a pack article",
+        "description": "Creates a pack: quantity units of another article (fromArticleGuid), tracked like its source. Returns the generated identifier.",
+        "operationId": "CreatePackArticle",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ArticleCreatePackDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "201": {
+            "description": "Created",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      }
+    },
+    "/v1/articles/kit": {
+      "post": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Creates a kit article",
+        "description": "Creates a kit: a predefined set of components (kitComponents), each with a quantity. The kit is tracked like its components, which must all share one tracking mode. Returns the generated identifier.",
+        "operationId": "CreateKitArticle",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ArticleCreateKitDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "201": {
+            "description": "Created",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      }
+    },
+    "/v1/articles/container": {
+      "post": {
+        "tags": [
+          "Articles"
+        ],
+        "summary": "Creates a container article",
+        "description": "Creates a container article, always entity-tracked, with an optional maximum mass and volume and an optional allow-list. Returns the generated identifier.",
+        "operationId": "CreateContainerArticle",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ArticleCreateContainerDto"
             }
           }
         ],
@@ -1377,6 +1641,189 @@
         }
       }
     },
+    "/v1/items/assemble": {
+      "post": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Assembles a kit or pack item",
+        "description": "Builds one entity-tracked kit or pack item from its component items. Give componentItemGuids: exactly the set the kit definition requires, with, for each component article, as many items as the kit needs, no duplicates and nothing extra. Every component must be active and sit directly inside one and the same container; the new kit item is created in that container. Each component is consumed into the kit item, where it counts as no stock and cannot change until the kit is disassembled. A component that is itself a container must be empty. producedAt (never in the future) and partitionsToAdd apply to the new kit item. Returns the identifier of the new kit item. An event-tracked kit is assembled through POST /article-item-events with eventType Assembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the kit replaces its components, off by default.",
+        "operationId": "AssembleItem",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ItemAssembleDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
+    "/v1/items/disassemble": {
+      "post": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Disassembles a kit or pack item",
+        "description": "Takes one active entity-tracked kit or pack item apart, in the container it sits in. A kit item that Fargo assembled gets its consumed component items back, active again in that container; any other kit item (for example one received as a finished kit) gets new component items, so the component articles must be active. The kit item is then deleted. Returns the identifiers of the restored or created component items. An event-tracked kit is disassembled through POST /article-item-events with eventType Disassembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the components replace the kit, off by default.",
+        "operationId": "DisassembleItem",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ItemDisassembleDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
     "/v1/items/{itemGuid}/partitions": {
       "put": {
         "tags": [
@@ -1457,7 +1904,7 @@
           "Items"
         ],
         "summary": "Marks an item lost or found",
-        "description": "Marks the item lost (isLost true) or found (isLost false). A lost item leaves its container, which it remembers, so it is in no inventory and takes no capacity; it cannot be moved or placed in a container until it is found, and nothing can be placed inside a lost container. What is inside a lost container stays inside it. A fixed item cannot be marked lost. Finding an item puts it in parentItemContainerGuid when given, otherwise back in the container it was lost from, or leaves it loose when that container no longer exists or is lost. A placement is checked like a move: cycles, the allow-list, and, with enforceMaxMass and enforceMaxVolume, the capacity of the container (see the location endpoint). Asking for the state the item already has does nothing. Each change records a lost or found item event. Requires the MarkItemLost permission. Lost event-tracked stock is recorded as item events of the lost and found types instead.",
+        "description": "Marks the item lost (isLost true) or found (isLost false). A lost item keeps its container and position, so it is in no inventory and takes no capacity, but it can still be moved. Finding it only marks it active again; it stays where it is. Asking for the state the item already has does nothing. Each change records a lost or found item event. Requires the MarkItemLost permission. Lost event-tracked stock is recorded as item events of the lost and found types instead.",
         "operationId": "SetItemLost",
         "consumes": [
           "application/json"
@@ -1632,7 +2079,7 @@
           "ArticleItemEvents"
         ],
         "summary": "Records an item event of an article",
-        "description": "Records a new item event for the event-tracked article given by articleGuid in the body. The eventType selects the kind: Moved, a quantity moving between containers; Added or Removed, a quantity of stock entering or leaving a container; or stock that was Lost (it leaves the container, like a removal) or Found (it enters one, like an addition). The lost and found types need the MarkItemLost permission instead of CreateItem. Event-based stock is not unit-tracked, so a single addition or removal can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
+        "description": "Records a new item event for the event-tracked article given by articleGuid in the body. The eventType selects the kind: Moved, a quantity moving between containers; Added or Removed, a quantity of stock entering or leaving a container; or stock that was Lost (it leaves the container, like a removal) or Found (it enters one, like an addition). The lost and found types need the MarkItemLost permission instead of CreateItem. Assembled and Disassembled assemble or disassemble whole kits of an event-tracked kit or pack in one container (articleGuid is the kit, quantity the number of kits, itemContainerGuid the container, and fromItemContainerGuid/toItemContainerGuid are not used): Assembled records a consumed event for each component and a produced event for the kit, Disassembled the reverse; both need the AssembleArticle permission and are rejected when the container holds too little of a component (or, for Disassembled, a component article is inactive). The endpoint returns the kit's produced event for an assemble and its consumed event for a disassemble. Event-based stock is not unit-tracked, so a single addition or removal can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
         "operationId": "CreateArticleItemEvent",
         "consumes": [
           "application/json"
@@ -7467,58 +7914,6 @@
           }
         }
       }
-    },
-    "/v1/discovery": {
-      "get": {
-        "tags": [
-          "Discovery"
-        ],
-        "summary": "Gets the server version and the messaging names",
-        "description": "Returns the version of the server and the names an integrator needs to exchange messages with it: the integration events exchange, their schema version and entity types, and the inbox exchange, queue and message types. It holds no broker address and no credentials. The addresses of the services are in the public document at /.well-known/fargo.",
-        "operationId": "GetServerDiscovery",
-        "produces": [
-          "application/problem+json",
-          "application/json"
-        ],
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "$ref": "#/definitions/ProblemDetails"
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "$ref": "#/definitions/ProblemDetails"
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "$ref": "#/definitions/ProblemDetails"
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "schema": {
-              "$ref": "#/definitions/ProblemDetails"
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "$ref": "#/definitions/ProblemDetails"
-            }
-          },
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/ServerDiscoveryDto"
-            }
-          }
-        }
-      }
     }
   },
   "definitions": {
@@ -7590,7 +7985,7 @@
         },
         "maxVolume": {
           "type": "object",
-          "description": "The volume the direct contents may take, as the sum of their volumes (the three dimensions of each\narticle multiplied). `null` means no limit.",
+          "description": "The volume the direct contents may take, as the sum of their volumes (the three dimensions of each\r\narticle multiplied). `null` means no limit.",
           "required": [
             "value",
             "unit"
@@ -7608,8 +8003,121 @@
         }
       }
     },
+    "ArticleCreateContainerDto": {
+      "type": "object",
+      "description": "Creates a container article. Containers are always entity-tracked.",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/Name"
+        },
+        "maxMass": {
+          "type": "object",
+          "description": "The mass the contents at any depth may reach. `null` means no limit.",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+              "example": "kg"
+            }
+          }
+        },
+        "maxVolume": {
+          "type": "object",
+          "description": "The volume the direct contents may take, as the sum of their volumes. `null` means no limit.",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
+              "example": "m3"
+            }
+          }
+        },
+        "allowedArticles": {
+          "type": "array",
+          "description": "Empty or `null` means the container has no allow-list constraint.",
+          "items": {
+            "$ref": "#/definitions/ArticleContainerAllowedArticleDto"
+          },
+          "x-nullable": true
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "shelfLife": {
+          "type": "string",
+          "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+          "x-nullable": true
+        },
+        "unitValueScore": {
+          "type": "integer",
+          "maximum": 10,
+          "minimum": 1
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "example": "#FFFFFF"
+        },
+        "mass": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+              "example": "kg"
+            }
+          }
+        },
+        "dimension": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "externalId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "partitionsToAdd": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "x-nullable": true
+        }
+      }
+    },
     "ArticleCreateDto": {
       "type": "object",
+      "description": "Creates a plain (default) article. Variations, packs, kits and containers have their own endpoints and DTOs.",
       "required": [
         "name"
       ],
@@ -7620,38 +8128,6 @@
         "description": {
           "type": "string",
           "maxLength": 500
-        },
-        "articleType": {
-          "$ref": "#/definitions/ArticleType"
-        },
-        "variation": {
-          "allOf": [
-            {
-              "x-nullable": true
-            }
-          ]
-        },
-        "pack": {
-          "allOf": [
-            {
-              "x-nullable": true
-            }
-          ]
-        },
-        "kitComponents": {
-          "type": "array",
-          "description": "Required when ArticleType is ArticleType.Kit.",
-          "items": {
-            "$ref": "#/definitions/ArticleKitComponentDto"
-          },
-          "x-nullable": true
-        },
-        "container": {
-          "allOf": [
-            {
-              "x-nullable": true
-            }
-          ]
         },
         "shelfLife": {
           "type": "string",
@@ -7698,8 +8174,238 @@
           "maxLength": 128,
           "minLength": 1
         },
+        "partitionsToAdd": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "x-nullable": true
+        },
         "trackingMode": {
-          "$ref": "#/definitions/ArticleTrackingMode"
+          "type": "integer",
+          "description": "Defaults to entity-tracked.",
+          "x-nullable": true
+        }
+      }
+    },
+    "ArticleCreateKitDto": {
+      "type": "object",
+      "description": "Creates a kit: a predefined set of components, each with a quantity. The kit is tracked like its components, which\r\nmust all share one tracking mode.",
+      "required": [
+        "name",
+        "kitComponents"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/Name"
+        },
+        "kitComponents": {
+          "type": "array",
+          "description": "The components and how many of each the kit holds. At least one is required.",
+          "items": {
+            "$ref": "#/definitions/ArticleKitComponentDto"
+          }
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "shelfLife": {
+          "type": "string",
+          "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+          "x-nullable": true
+        },
+        "unitValueScore": {
+          "type": "integer",
+          "maximum": 10,
+          "minimum": 1
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "example": "#FFFFFF"
+        },
+        "mass": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+              "example": "kg"
+            }
+          }
+        },
+        "dimension": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "externalId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "partitionsToAdd": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "x-nullable": true
+        }
+      }
+    },
+    "ArticleCreatePackDto": {
+      "type": "object",
+      "description": "Creates a pack: a number of units of one other article. The pack is tracked like its source.",
+      "required": [
+        "name",
+        "fromArticleGuid",
+        "quantity"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/Name"
+        },
+        "fromArticleGuid": {
+          "type": "string",
+          "description": "The article the pack is made of.",
+          "format": "uuid"
+        },
+        "quantity": {
+          "$ref": "#/definitions/Scalar"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "shelfLife": {
+          "type": "string",
+          "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+          "x-nullable": true
+        },
+        "unitValueScore": {
+          "type": "integer",
+          "maximum": 10,
+          "minimum": 1
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "example": "#FFFFFF"
+        },
+        "mass": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+              "example": "kg"
+            }
+          }
+        },
+        "dimension": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "externalId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "partitionsToAdd": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "x-nullable": true
+        }
+      }
+    },
+    "ArticleCreateVariationDto": {
+      "type": "object",
+      "description": "Creates a variation of another article. The variation is tracked like its source.",
+      "required": [
+        "name",
+        "fromArticleGuid"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/Name"
+        },
+        "fromArticleGuid": {
+          "type": "string",
+          "description": "The article this is a variation of.",
+          "format": "uuid"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "shelfLife": {
+          "type": "string",
+          "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+          "x-nullable": true
+        },
+        "unitValueScore": {
+          "type": "integer",
+          "maximum": 10,
+          "minimum": 1
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "example": "#FFFFFF"
+        },
+        "mass": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+              "example": "kg"
+            }
+          }
+        },
+        "dimension": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "externalId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
         },
         "partitionsToAdd": {
           "type": "array",
@@ -7769,7 +8475,7 @@
     },
     "ArticleDimensionUpdateDto": {
       "type": "object",
-      "description": "For each axis, `null` leaves the length unchanged and the matching\n`Remove*` flag clears it. The flag takes precedence over the new length.",
+      "description": "For each axis, `null` leaves the length unchanged and the matching\r\n`Remove*` flag clears it. The flag takes precedence over the new length.",
       "properties": {
         "lengthX": {
           "type": "object",
@@ -7967,7 +8673,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -7992,13 +8698,91 @@
     "ArticleInventoryDto": {
       "type": "object",
       "required": [
-        "totalCount"
+        "active",
+        "lost"
       ],
       "properties": {
-        "totalCount": {
-          "description": "Whole number for entity-tracked articles; for event-tracked articles the net of movement\nevents (received minus dispatched), which may be fractional.",
+        "active": {
+          "description": "The active stock: a whole number of items for entity-tracked articles, or the net of movement events (received\r\nminus dispatched) for event-tracked articles, which may be fractional. Lost items and items inside a lost\r\ncontainer are not counted.",
           "format": "double",
           "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+        },
+        "lost": {
+          "description": "The stock that counts as lost, in the same unit as Active. For an entity-tracked article, the\r\nitems with their own lost status plus the active items inside a lost container below the queried scope. For an\r\nevent-tracked article, the lost balance (lost minus found quantities) plus the net stock inside lost containers\r\nbelow the scope. The queried container itself, and what is above it, is never considered lost. Consumed items are\r\nin neither figure.",
+          "format": "double",
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+        },
+        "activeMass": {
+          "type": "object",
+          "description": "Active times the mass of the article. `null` when the article has no mass.",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+              "example": "kg"
+            }
+          }
+        },
+        "lostMass": {
+          "type": "object",
+          "description": "`null` when the article has no mass.",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
+              "example": "kg"
+            }
+          }
+        },
+        "activeVolume": {
+          "type": "object",
+          "description": "Active times the volume of the article (its three dimensions multiplied). `null`\r\n        when the article has no volume. Stock is not stacked, so this is the volume the stock occupies on its own.",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
+              "example": "m3"
+            }
+          }
+        },
+        "lostVolume": {
+          "type": "object",
+          "description": "`null` when the article has no volume.",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
+              "example": "m3"
+            }
+          }
         }
       }
     },
@@ -8013,7 +8797,7 @@
       "properties": {
         "compactedThrough": {
           "type": "string",
-          "description": "The stock history horizon of the article: the opening balance replaces every stock event before it, and stock at an\nearlier instant is no longer known.",
+          "description": "The stock history horizon of the article: the opening balance replaces every stock event before it, and stock at an\r\nearlier instant is no longer known.",
           "format": "date-time"
         },
         "compactedEventCount": {
@@ -8078,12 +8862,12 @@
         },
         "enforceMaxMass": {
           "type": "boolean",
-          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the\nquantity times the article's mass). Off by default.",
+          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the\r\nquantity times the article's mass). Off by default.",
           "default": false
         },
         "enforceMaxVolume": {
           "type": "boolean",
-          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum volume (the\nquantity times the volume of the article). Off by default.",
+          "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum volume (the\r\nquantity times the volume of the article). Off by default.",
           "default": false
         }
       }
@@ -8112,7 +8896,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -8133,13 +8917,13 @@
         },
         "fromItemContainerGuid": {
           "type": "string",
-          "description": "`null` when the event has no origin: a creation, an item that was loose, or an event recorded\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
+          "description": "`null` when the event has no origin: a creation, an item that was loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
           "format": "uuid",
           "x-nullable": true
         },
         "toItemContainerGuid": {
           "type": "string",
-          "description": "`null` when the event has no destination: a deletion, an item that is loose, or an event recorded\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
+          "description": "`null` when the event has no destination: a deletion, an item that is loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
           "format": "uuid",
           "x-nullable": true
         },
@@ -8195,14 +8979,14 @@
     },
     "ArticleTrackingMode": {
       "type": "integer",
-      "description": "How the stock of an Article is tracked; chosen per article and fixed for its\nlifetime."
+      "description": "How the stock of an Article is tracked; chosen per article and fixed for its\r\nlifetime."
     },
     "ArticleType": {
       "type": "integer"
     },
     "ArticleUpdateDto": {
       "type": "object",
-      "description": "`null` leaves a value unchanged. The `Remove*` flags clear the value and take\n        precedence over the matching new value.",
+      "description": "`null` leaves a value unchanged. The `Remove*` flags clear the value and take\r\n        precedence over the matching new value.",
       "properties": {
         "name": {
           "type": "string",
@@ -8329,7 +9113,7 @@
     },
     "AuditLogType": {
       "type": "integer",
-      "description": "The command an audit log records, one member per audited command. The member is named after the command\nwithout its Command suffix."
+      "description": "The command an audit log records, one member per audited command. The member is named after the command\r\nwithout its Command suffix."
     },
     "AuditSourceType": {
       "type": "integer"
@@ -8452,48 +9236,51 @@
         }
       }
     },
-    "InboxDiscoveryDto": {
+    "ItemAssembleDto": {
       "type": "object",
+      "description": "Builds one kit or pack item from its component items. The components must all sit directly inside one container, and\r\nthe kit item is created in that same container.",
       "required": [
-        "exchange",
-        "queue",
-        "messageTypes"
+        "kitArticleGuid",
+        "componentItemGuids"
       ],
       "properties": {
-        "exchange": {
-          "type": "string"
+        "kitArticleGuid": {
+          "type": "string",
+          "description": "The entity-tracked kit or pack article to build.",
+          "format": "uuid"
         },
-        "queue": {
-          "type": "string"
-        },
-        "messageTypes": {
+        "componentItemGuids": {
           "type": "array",
+          "description": "The component items to consume, exactly the set the kit definition requires: for each component article, as many\r\nitems as the kit needs, with no duplicates and nothing extra. All must be active and directly inside one container.",
           "items": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
-        }
-      }
-    },
-    "IntegrationEventsDiscoveryDto": {
-      "type": "object",
-      "required": [
-        "exchange",
-        "schemaVersion",
-        "entityTypes"
-      ],
-      "properties": {
-        "exchange": {
-          "type": "string"
         },
-        "schemaVersion": {
-          "format": "int32",
-          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        "producedAt": {
+          "type": "string",
+          "description": "When the kit item was produced. Its expiry is this instant plus the shelf life of the kit article. Without it the\r\nkit item does not expire.",
+          "format": "date-time",
+          "x-nullable": true
         },
-        "entityTypes": {
+        "partitionsToAdd": {
           "type": "array",
+          "description": "The partitions of the new kit item.",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "format": "uuid"
+          },
+          "x-nullable": true
+        },
+        "enforceMaxMass": {
+          "type": "boolean",
+          "description": "Reject the assembly when the container would exceed its maximum mass. Off by default.",
+          "default": false
+        },
+        "enforceMaxVolume": {
+          "type": "boolean",
+          "description": "Reject the assembly when the container would exceed its maximum volume. Off by default.",
+          "default": false
         }
       }
     },
@@ -8509,7 +9296,7 @@
           "format": "uuid"
         },
         "totalCount": {
-          "description": "Whole number for entity-tracked articles; for event-tracked articles the net of movement\nevents (received minus dispatched), which may be fractional.",
+          "description": "Whole number for entity-tracked articles; for event-tracked articles the net of movement\r\nevents (received minus dispatched), which may be fractional.",
           "format": "double",
           "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
         }
@@ -8520,7 +9307,8 @@
       "required": [
         "used",
         "maximum",
-        "utilizationPercentage"
+        "utilizationPercentage",
+        "lost"
       ],
       "properties": {
         "used": {
@@ -8534,10 +9322,12 @@
           ]
         },
         "utilizationPercentage": {
-          "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
           "format": "double",
           "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
           "x-nullable": true
+        },
+        "lost": {
+          "$ref": "#/definitions/Mass"
         }
       }
     },
@@ -8564,11 +9354,11 @@
         },
         "containsItemsWithoutMass": {
           "type": "boolean",
-          "description": "Whether something inside the container, at any depth, has no known mass. It counts as zero in\nMass, so the used mass is then a lower bound."
+          "description": "Whether something inside the container, at any depth, has no known mass. It counts as zero in\r\nMass, so the used mass is then a lower bound."
         },
         "containsItemsWithoutVolume": {
           "type": "boolean",
-          "description": "Whether something directly inside the container has no volume (its article lacks a dimension). It\ncounts as zero in Volume, so the used volume is then a lower bound."
+          "description": "Whether something directly inside the container has no volume (its article lacks a dimension). It\r\ncounts as zero in Volume, so the used volume is then a lower bound."
         },
         "calculatedAt": {
           "type": "string",
@@ -8582,7 +9372,8 @@
       "required": [
         "used",
         "maximum",
-        "utilizationPercentage"
+        "utilizationPercentage",
+        "lost"
       ],
       "properties": {
         "used": {
@@ -8596,10 +9387,12 @@
           ]
         },
         "utilizationPercentage": {
-          "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
           "format": "double",
           "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
           "x-nullable": true
+        },
+        "lost": {
+          "$ref": "#/definitions/Volume"
         }
       }
     },
@@ -8628,23 +9421,47 @@
         },
         "enforceMaxMass": {
           "type": "boolean",
-          "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\nrequest succeeds even when the container ends up over its maximum.",
+          "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\r\nrequest succeeds even when the container ends up over its maximum.",
           "default": false
         },
         "enforceMaxVolume": {
           "type": "boolean",
-          "description": "Reject the request when the destination container would exceed its maximum volume, the sum of the volumes of what\nis directly inside it. Off by default.",
+          "description": "Reject the request when the destination container would exceed its maximum volume, the sum of the volumes of what\r\nis directly inside it. Off by default.",
           "default": false
         },
         "producedAt": {
           "type": "string",
-          "description": "When the unit was produced, if it is known; the shelf life of its article counts from it. It is not the time the item\nis created in the system, and it cannot be changed afterwards. Without it the item does not expire. It cannot be in\nthe future.",
+          "description": "When the unit was produced, if it is known; the shelf life of its article counts from it. It is not the time the item\r\nis created in the system, and it cannot be changed afterwards. Without it the item does not expire. It cannot be in\r\nthe future.",
           "format": "date-time",
           "x-nullable": true
         },
         "producedNow": {
           "type": "boolean",
-          "description": "Says the unit was produced when the item is created: the production date is the instant of the creation, taken from\nthe server clock, the same as the time of the creation event. Off by default. It cannot be combined with\nProducedAt, which gives another date.",
+          "description": "Says the unit was produced when the item is created: the production date is the instant of the creation, taken from\r\nthe server clock, the same as the time of the creation event. Off by default. It cannot be combined with\r\nProducedAt, which gives another date.",
+          "default": false
+        }
+      }
+    },
+    "ItemDisassembleDto": {
+      "type": "object",
+      "description": "Takes one kit or pack item apart. Its components, restored or new, are placed in the container the kit item was in,\r\nand the kit item is deleted.",
+      "required": [
+        "kitItemGuid"
+      ],
+      "properties": {
+        "kitItemGuid": {
+          "type": "string",
+          "description": "The active, entity-tracked kit or pack item to take apart. It must be directly inside a container.",
+          "format": "uuid"
+        },
+        "enforceMaxMass": {
+          "type": "boolean",
+          "description": "Reject the disassembly when the container would exceed its maximum mass. Off by default.",
+          "default": false
+        },
+        "enforceMaxVolume": {
+          "type": "boolean",
+          "description": "Reject the disassembly when the container would exceed its maximum volume. Off by default.",
           "default": false
         }
       }
@@ -8685,12 +9502,6 @@
         "status": {
           "$ref": "#/definitions/ItemStatus"
         },
-        "lostFromContainerGuid": {
-          "type": "string",
-          "description": "The container a lost item was in, where finding it puts it back. `null` when the item is not lost or\nwas loose. The container may have been deleted since.",
-          "format": "uuid",
-          "x-nullable": true
-        },
         "producedAt": {
           "type": "string",
           "description": "When the unit was produced, if it was given when the item was created.",
@@ -8699,9 +9510,14 @@
         },
         "expiresAt": {
           "type": "string",
-          "description": "ProducedAt plus the shelf life of the article. `null` when the item does not expire:\n        it has no production date or its article has no shelf life.",
+          "description": "ProducedAt plus the shelf life of the article. `null` when the item does not expire:\r\n        it has no production date or its article has no shelf life.",
           "format": "date-time",
           "x-nullable": true
+        },
+        "insideLostContainer": {
+          "type": "boolean",
+          "description": "`true` when the item sits, directly or nested, inside a container that is lost, so it does not\r\n        count as stock even if its own status is active. Worked out from the current container tree, not stored.",
+          "default": false
         }
       }
     },
@@ -8732,7 +9548,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. Capacity and expiry events are recorded by the maintenance service, so it is the\nsystem actor; the other events are caused by the actor that changed the item.\nThe guid is not a link: it may name an actor that no longer exists.",
+          "description": "The actor that caused the event. Capacity and expiry events are recorded by the maintenance service, so it is the\r\nsystem actor; the other events are caused by the actor that changed the item.\r\nThe guid is not a link: it may name an actor that no longer exists.",
           "format": "uuid"
         },
         "eventType": {
@@ -8744,13 +9560,13 @@
         },
         "fromItemContainerGuid": {
           "type": "string",
-          "description": "The container the item left, for a moved or lost event. `null` when it was loose, and for the other\ntypes. Not a link: the container may be deleted.",
+          "description": "The container the item left, for a moved or lost event. `null` when it was loose, and for the other\r\ntypes. Not a link: the container may be deleted.",
           "format": "uuid",
           "x-nullable": true
         },
         "toItemContainerGuid": {
           "type": "string",
-          "description": "The container the item entered, for a created, moved or found event. `null` when it is loose, and for\nthe other types. Not a link: the container may be deleted.",
+          "description": "The container the item entered, for a created, moved or found event. `null` when it is loose, and for\r\nthe other types. Not a link: the container may be deleted.",
           "format": "uuid",
           "x-nullable": true
         },
@@ -8813,12 +9629,12 @@
         },
         "enforceMaxMass": {
           "type": "boolean",
-          "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\nrequest succeeds even when the container ends up over its maximum.",
+          "description": "Reject the request when the destination container would exceed its maximum mass. Off by default: without it the\r\nrequest succeeds even when the container ends up over its maximum.",
           "default": false
         },
         "enforceMaxVolume": {
           "type": "boolean",
-          "description": "Reject the request when the destination container would exceed its maximum volume. A moved container takes its own\nvolume only. Off by default.",
+          "description": "Reject the request when the destination container would exceed its maximum volume. A moved container takes its own\r\nvolume only. Off by default.",
           "default": false
         }
       }
@@ -8831,23 +9647,7 @@
       "properties": {
         "isLost": {
           "type": "boolean",
-          "description": "`true` to mark the item lost, `false` to mark it found. Asking for the state the item\n        already has does nothing."
-        },
-        "parentItemContainerGuid": {
-          "type": "string",
-          "description": "Only when marking found: the container to put the item in. Without it the item goes back to the container it was lost\nfrom, or stays loose when that container is gone or is itself lost.",
-          "format": "uuid",
-          "x-nullable": true
-        },
-        "enforceMaxMass": {
-          "type": "boolean",
-          "description": "Only when marking found into a container: reject the request when the container would exceed its maximum mass. Off by\ndefault.",
-          "default": false
-        },
-        "enforceMaxVolume": {
-          "type": "boolean",
-          "description": "Only when marking found into a container: reject the request when the container would exceed its maximum volume. Off by\ndefault.",
-          "default": false
+          "description": "`true` to mark the item lost, `false` to mark it found. Asking for the state the item\r\n        already has does nothing."
         }
       }
     },
@@ -8901,7 +9701,7 @@
     },
     "Nameid": {
       "type": "string",
-      "description": "A case-insensitive identifier of 3 to 100 characters, stored in lower case. It may contain only\nletters, digits, '.', '_' and '-', must start and end with a letter or digit, and cannot\ncontain consecutive special characters.",
+      "description": "A case-insensitive identifier of 3 to 100 characters, stored in lower case. It may contain only\r\nletters, digits, '.', '_' and '-', must start and end with a letter or digit, and cannot\r\ncontain consecutive special characters.",
       "maxLength": 100,
       "minLength": 3,
       "pattern": "^[a-z0-9][a-z0-9._-]*[a-z0-9]$"
@@ -9722,7 +10522,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -9746,7 +10546,7 @@
     },
     "PartitionMembershipsChangeDto": {
       "type": "object",
-      "description": "Request body of the dedicated partition endpoints of articles and items, which belong to partitions\nbut have no partition access of their own. At least one partition must be given, and none may be in\nboth lists.",
+      "description": "Request body of the dedicated partition endpoints of articles and items, which belong to partitions\r\nbut have no partition access of their own. At least one partition must be given, and none may be in\r\nboth lists.",
       "properties": {
         "partitionsToAdd": {
           "type": "array",
@@ -9768,7 +10568,7 @@
     },
     "PartitionsChangeDto": {
       "type": "object",
-      "description": "Request body of the dedicated partition endpoints. Membership is the partitions the target\nbelongs to; access is the partitions it may reach. At least one list must be given, and no\npartition may be in both the add and the remove list of the same kind.",
+      "description": "Request body of the dedicated partition endpoints. Membership is the partitions the target\r\nbelongs to; access is the partitions it may reach. At least one list must be given, and no\r\npartition may be in both the add and the remove list of the same kind.",
       "properties": {
         "partitionsToAdd": {
           "type": "array",
@@ -9820,14 +10620,14 @@
     },
     "Password": {
       "type": "string",
-      "description": "A plaintext password: 9 to 512 characters, no spaces, with at least one letter, one digit and\none special (non-letter, non-digit) character.",
+      "description": "A plaintext password: 9 to 512 characters, no spaces, with at least one letter, one digit and\r\none special (non-letter, non-digit) character.",
       "format": "password",
       "maxLength": 512,
       "minLength": 9
     },
     "PasswordExpirationDto": {
       "type": "object",
-      "description": "How long a user's password stays valid by default. The period is not named after the password so\nthe audit log does not redact it.",
+      "description": "How long a user's password stays valid by default. The period is not named after the password so\r\nthe audit log does not redact it.",
       "required": [
         "expirationPeriod"
       ],
@@ -9851,7 +10651,7 @@
     },
     "PermissionsChangeDto": {
       "type": "object",
-      "description": "Request body of the dedicated permission endpoints: the permissions to grant and to revoke in\none request. At least one must be given, and no permission may appear in both.",
+      "description": "Request body of the dedicated permission endpoints: the permissions to grant and to revoke in\r\none request. At least one must be given, and no permission may appear in both.",
       "properties": {
         "permissionsToAdd": {
           "type": "array",
@@ -9902,46 +10702,9 @@
         }
       ]
     },
-    "ServerDiscoveryDto": {
-      "type": "object",
-      "required": [
-        "server",
-        "events",
-        "inbox"
-      ],
-      "properties": {
-        "server": {
-          "$ref": "#/definitions/ServerInfoDto"
-        },
-        "events": {
-          "$ref": "#/definitions/IntegrationEventsDiscoveryDto"
-        },
-        "inbox": {
-          "$ref": "#/definitions/InboxDiscoveryDto"
-        }
-      }
-    },
-    "ServerInfoDto": {
-      "type": "object",
-      "required": [
-        "version",
-        "apiVersions"
-      ],
-      "properties": {
-        "version": {
-          "type": "string"
-        },
-        "apiVersions": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      }
-    },
     "ServiceAccountCreatedDto": {
       "type": "object",
-      "description": "Result of creating a service account or rotating its secret. The plaintext\nstring ServiceAccountCreatedDto.ClientSecret is returned exactly once and cannot be retrieved again.",
+      "description": "Result of creating a service account or rotating its secret. The plaintext\r\nstring ServiceAccountCreatedDto.ClientSecret is returned exactly once and cannot be retrieved again.",
       "required": [
         "guid",
         "clientId",
@@ -10073,7 +10836,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -10121,7 +10884,7 @@
     },
     "ServiceTokenResultDto": {
       "type": "object",
-      "description": "Unlike a user login, no refresh token is returned: the service re-exchanges its client\ncredentials when the access token nears expiry.",
+      "description": "Unlike a user login, no refresh token is returned: the service re-exchanges its client\r\ncredentials when the access token nears expiry.",
       "required": [
         "accessToken",
         "expiresAt"
@@ -10183,13 +10946,13 @@
         },
         "value": {
           "type": "string",
-          "description": "How long to keep the data, between 1 and 36500 days. `null` turns the setting off, so the data is\nkept forever (or, for a scoped event retention, the general value applies again).",
+          "description": "How long to keep the data, between 1 and 36500 days. `null` turns the setting off, so the data is\r\nkept forever (or, for a scoped event retention, the general value applies again).",
           "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
           "x-nullable": true
         },
         "acknowledgeDataLoss": {
           "type": "boolean",
-          "description": "Must be `true` when data older than the new value exists, because the next retention run deletes it\n(stock events are compacted into opening balances, so their detail is lost but not the stock).",
+          "description": "Must be `true` when data older than the new value exists, because the next retention run deletes it\r\n(stock events are compacted into opening balances, so their detail is lost but not the stock).",
           "default": false
         }
       }
@@ -10226,7 +10989,7 @@
         },
         "receivingContainerGuid": {
           "type": "string",
-          "description": "A container accessible to the caller. It may be missing on a draft, but the order cannot be placed without one:\nevent-tracked stock always lives in a container.",
+          "description": "A container accessible to the caller. It may be missing on a draft, but the order cannot be placed without one:\r\nevent-tracked stock always lives in a container.",
           "format": "uuid",
           "x-nullable": true
         },
@@ -10382,12 +11145,12 @@
         },
         "enforceMaxMass": {
           "type": "boolean",
-          "description": "Reject the receipt when the receiving container would exceed its maximum mass with every line received. Off by\ndefault.",
+          "description": "Reject the receipt when the receiving container would exceed its maximum mass with every line received. Off by\r\ndefault.",
           "default": false
         },
         "enforceMaxVolume": {
           "type": "boolean",
-          "description": "Reject the receipt when the receiving container would exceed its maximum volume with every line received. Off by\ndefault.",
+          "description": "Reject the receipt when the receiving container would exceed its maximum volume with every line received. Off by\r\ndefault.",
           "default": false
         }
       }
@@ -10424,11 +11187,11 @@
     },
     "SupplyOrderStatus": {
       "type": "integer",
-      "description": "Lifecycle of a SupplyOrder: Draft, then Placed, then PartiallyReceived or Received,\nthen Closed. An order can be Cancelled until it is received or closed."
+      "description": "Lifecycle of a SupplyOrder: Draft, then Placed, then PartiallyReceived or Received,\r\nthen Closed. An order can be Cancelled until it is received or closed."
     },
     "Token": {
       "type": "string",
-      "description": "An opaque security token (such as an access or refresh token): 50 to 4096 characters with no\nwhitespace. The domain does not interpret its value.",
+      "description": "An opaque security token (such as an access or refresh token): 50 to 4096 characters with no\r\nwhitespace. The domain does not interpret its value.",
       "maxLength": 4096,
       "minLength": 50
     },
@@ -10633,7 +11396,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -10780,7 +11543,7 @@
         },
         "actorGuid": {
           "type": "string",
-          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\nlonger exists. It is the system actor for events no authenticated actor caused.",
+          "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
           "format": "uuid"
         },
         "eventType": {
@@ -10804,7 +11567,7 @@
     },
     "UserGroupsChangeDto": {
       "type": "object",
-      "description": "Request body of the dedicated user-group membership endpoint. At least one group must be given,\nand none may be in both lists.",
+      "description": "Request body of the dedicated user-group membership endpoint. At least one group must be given,\r\nand none may be in both lists.",
       "properties": {
         "userGroupsToAdd": {
           "type": "array",
@@ -10936,9 +11699,6 @@
     },
     {
       "name": "SupplyOrders"
-    },
-    {
-      "name": "Discovery"
     }
   ]
 }

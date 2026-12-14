@@ -9,6 +9,7 @@ public sealed class SettingsCommand : Command
         : base("setting", "View and change run-time settings: how long events and audit logs are kept.")
     {
         Add(new ListSettingsCommand(client));
+
         Add(new SetSettingCommand(client));
     }
 }

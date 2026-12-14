@@ -13,7 +13,7 @@ namespace Fargo.Application.Commands.Items;
 public sealed record ItemRemoveFromContainerCommand(Guid ItemGuid) : ICommand;
 
 public sealed class ItemRemoveFromContainerCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemRepository itemRepository,
     IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
@@ -23,7 +23,7 @@ public sealed class ItemRemoveFromContainerCommandHandler(
 {
     public async Task HandleAsync(ItemRemoveFromContainerCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.MoveItem);
 
@@ -44,7 +44,13 @@ public sealed class ItemRemoveFromContainerCommandHandler(
 
         var now = timeProvider.GetUtcNow();
 
-        articleItemEventRepository.Add(ArticleItemEvent.NewItemMovedEvent(item, previousParentGuid, now, actor.Guid));
+        // A lost item already left active stock when it was marked lost, so removing it from its container records
+        // only the item history, not a stock movement that would double-count it.
+        if (item.Status != ItemStatus.Lost)
+        {
+            articleItemEventRepository.Add(ArticleItemEvent.NewItemMovedEvent(item, previousParentGuid, now, actor.Guid));
+        }
+
         itemEventRepository.Add(ItemEvent.NewMovedEvent(item, previousParentGuid, now, actor.Guid));
     }
 }

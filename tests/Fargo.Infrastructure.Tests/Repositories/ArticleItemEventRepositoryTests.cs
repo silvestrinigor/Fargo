@@ -33,8 +33,11 @@ public class ArticleItemEventRepositoryTests
             article, container, Qty(10), DateTimeOffset.UtcNow.AddHours(-2), Guid.NewGuid());
         var newer = ArticleItemEvent.NewRemovedEvent(
             article, container, Qty(4), DateTimeOffset.UtcNow.AddHours(-1), Guid.NewGuid());
+
         eventRepo.Add(newer);
+
         eventRepo.Add(older);
+
         await context.SaveChangesAsync();
 
         var page = await eventRepo.GetManyInfoAsync(
@@ -65,8 +68,11 @@ public class ArticleItemEventRepositoryTests
             article, container, Qty(10), DateTimeOffset.UtcNow.AddDays(-10), Guid.NewGuid());
         var recent = ArticleItemEvent.NewAddedEvent(
             article, container, Qty(5), DateTimeOffset.UtcNow.AddDays(-1), Guid.NewGuid());
+
         eventRepo.Add(old);
+
         eventRepo.Add(recent);
+
         await context.SaveChangesAsync();
 
         var page = await eventRepo.GetManyInfoAsync(

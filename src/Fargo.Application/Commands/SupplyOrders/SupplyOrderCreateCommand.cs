@@ -13,7 +13,7 @@ namespace Fargo.Application.Commands.SupplyOrders;
 public sealed record SupplyOrderCreateCommand(SupplyOrderCreateDto Create) : ICommand<Guid>;
 
 public sealed class SupplyOrderCreateCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     ISupplyOrderRepository supplyOrderRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
@@ -26,7 +26,7 @@ public sealed class SupplyOrderCreateCommandHandler(
     {
         var create = command.Create;
 
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.CreateSupplyOrder);
 

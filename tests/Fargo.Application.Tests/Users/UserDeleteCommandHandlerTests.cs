@@ -79,6 +79,7 @@ public class UserDeleteCommandHandlerTests
             () => CreateHandler().HandleAsync(new UserDeleteCommand(user.ActorGuid)));
 
         userRepository.DidNotReceive().Remove(Arg.Any<User>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
@@ -94,6 +95,7 @@ public class UserDeleteCommandHandlerTests
             () => CreateHandler().HandleAsync(new UserDeleteCommand(admin.ActorGuid)));
 
         userRepository.DidNotReceive().Remove(Arg.Any<User>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 }

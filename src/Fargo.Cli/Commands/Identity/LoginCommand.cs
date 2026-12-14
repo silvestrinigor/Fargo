@@ -35,6 +35,7 @@ public sealed class LoginCommand : Command
         };
 
         Add(usernameOption);
+
         Add(passwordOption);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -76,4 +77,3 @@ public sealed class LoginCommand : Command
         });
     }
 }
-

@@ -11,11 +11,11 @@
 
 set -e
 
-OPENAPI_JSON="src/Fargo.Api/Fargo.Api.json"
+OPENAPI_JSON="src/Fargo.RestApi/Fargo.RestApi.json"
 SWAGGER_JSON="docs/web-api/reference/fargo.swagger.json"
 
 echo "Generating OpenAPI document from the HTTP API project..."
-dotnet build src/Fargo.Api/Fargo.Api.csproj \
+dotnet build src/Fargo.RestApi/Fargo.RestApi.csproj \
     -c Release \
     --nologo
 

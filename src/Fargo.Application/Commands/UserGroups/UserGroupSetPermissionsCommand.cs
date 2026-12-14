@@ -16,7 +16,7 @@ namespace Fargo.Application.Commands.UserGroups;
 public sealed record UserGroupSetPermissionsCommand(Guid UserGroupGuid, PermissionsChangeDto Change) : ICommand;
 
 public sealed class UserGroupSetPermissionsCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserGroupRepository userGroupRepository,
     ICurrentActor currentActor,
     IUserGroupEventRepository userGroupEventRepository,
@@ -27,7 +27,7 @@ public sealed class UserGroupSetPermissionsCommandHandler(
         UserGroupSetPermissionsCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeUserGroupPermissions);
 

@@ -11,7 +11,7 @@ public sealed record ItemMovimentsQuery(
 ) : IQuery<IReadOnlyCollection<ItemMovimentDto>?>;
 
 public sealed class ItemMovimentsQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemQueryRepository itemQueryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ItemMovimentsQuery, IReadOnlyCollection<ItemMovimentDto>?>
@@ -19,7 +19,7 @@ public sealed class ItemMovimentsQueryHandler(
     public async Task<IReadOnlyCollection<ItemMovimentDto>?> HandleAsync(
         ItemMovimentsQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadItem);
 

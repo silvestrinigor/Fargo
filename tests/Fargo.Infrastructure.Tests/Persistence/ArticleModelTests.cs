@@ -24,13 +24,13 @@ public class ArticleModelTests
     }
 
     [Fact]
-    public void IsActive_DefaultsToTrueInTheDatabaseButIsAlwaysSentExplicitly()
+    public void IsActive_HasNoDatabaseDefaultAndIsAlwaysSentExplicitly()
     {
         var property = RelationalModel().FindEntityType(typeof(Article))!.FindProperty(nameof(Article.IsActive))!;
 
-        // The default keeps existing rows active when the column is added. Never-generated makes EF write an
-        // explicit false instead of replacing it with the default.
-        Assert.Equal(true, property.GetDefaultValue());
+        // The entity sets IsActive to true, so the database needs no default. Never-generated makes EF write the
+        // value, false included.
+        Assert.False(property.TryGetDefaultValue(out _));
         Assert.Equal(ValueGenerated.Never, property.ValueGenerated);
     }
 

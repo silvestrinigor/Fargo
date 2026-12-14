@@ -46,8 +46,8 @@ flowchart LR
 | Change in the save | Event type |
 | --- | --- |
 | A stored event is added | ``<entity>.<type>`` in kebab case, for example ``article.created``, ``article.partitions-changed``, ``user.password-reset``, ``user-group.parent-changed``, ``service-account.secret-rotated``, ``partition.edited``, ``container.capacity-changed``, ``item.partitions-changed`` |
-| An article item event is added | ``article-item.added``, ``article-item.moved``, ``article-item.removed``, ``article-item.lost`` or ``article-item.found``, about the article |
-| An item event is added | ``item.created``, ``item.moved``, ``item.lost``, ``item.found``, ``item.expired`` or ``item.partitions-changed``, about the item |
+| An article item event is added | ``article-item.added``, ``article-item.moved``, ``article-item.removed``, ``article-item.lost``, ``article-item.found``, ``article-item.consumed`` or ``article-item.produced``, about the article. Assembling or disassembling a kit writes ``consumed`` and ``produced`` events |
+| An item event is added | ``item.created``, ``item.moved``, ``item.lost``, ``item.found``, ``item.expired``, ``item.consumed``, ``item.restored`` or ``item.partitions-changed``, about the item. ``item.consumed`` is a component entering a kit item, and ``item.restored`` is it coming back when the kit is disassembled |
 | An article, user, service account, user group or partition is deleted | ``<entity>.deleted`` |
 
 The event types of each entity are the stored event types, listed in the
@@ -100,7 +100,7 @@ Messages have schema version **4**, the same format for every entity:
   "entityType": "article",
   "entityGuid": "a3e9d1c2-0000-4000-8000-000000000002",
   "partitionGuids": ["10000000-0000-4000-8000-000000000001"],
-  "data": { "changedFields": ["name"] }
+  "data": { "name": "Screw M6", "changedFields": ["name"] }
 }
 ```
 
@@ -167,13 +167,6 @@ to events can reuse it by registering its own handler with
 
 To send commands to Fargo through RabbitMQ instead, see [Inbox](inbox.md).
 
-## Finding the names
-
-An authenticated client reads the exchange, the schema version and the entity
-types from `GET /v1/discovery` (`fargo server info --messaging`), so they need
-not be copied by hand. The API binds `RabbitMqEvents` only to report the
-exchange: give it the same value as the publisher. The document holds no broker
-address and no credentials.
 ## Configuration
 
 | Section | Key | Default | Meaning |

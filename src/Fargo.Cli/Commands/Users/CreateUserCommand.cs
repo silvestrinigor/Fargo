@@ -45,9 +45,13 @@ public sealed class CreateUserCommand : Command
         };
 
         Add(usernameOption);
+
         Add(passwordOption);
+
         Add(firstNameOption);
+
         Add(lastNameOption);
+
         Add(isActiveOption);
 
         SetAction(async (parseResult, cancellationToken) =>

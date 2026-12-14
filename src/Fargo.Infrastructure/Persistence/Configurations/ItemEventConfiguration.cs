@@ -20,9 +20,11 @@ public class ItemEventConfiguration : IEntityTypeConfiguration<ItemEvent>
         .OnDelete(DeleteBehavior.Cascade);
 
         builder.Ignore(x => x.UsedMass);
+
         builder.Ignore(x => x.MaxMass);
 
         builder.HasMass("usedMass", "item_events");
+
         builder.HasMass("maxMass", "item_events");
     }
 }

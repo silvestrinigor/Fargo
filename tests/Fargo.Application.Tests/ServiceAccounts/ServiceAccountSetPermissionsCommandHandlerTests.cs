@@ -45,6 +45,7 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
             [ActionType.ChangeServiceAccountPermissions, ActionType.CreateItem, ActionType.DeleteItem]);
         var account = NewAccount();
         account.Actor.AddPermission(ActionType.DeleteItem);
+
         Existing(account);
 
         await CreateHandler().HandleAsync(new ServiceAccountSetPermissionsCommand(
@@ -90,6 +91,7 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ChangeServiceAccountPermissions]);
         var account = NewAccount();
         account.Actor.AddPermission(ActionType.DeleteItem);
+
         Existing(account);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
@@ -131,7 +133,9 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
     {
         var account = NewAccount();
         account.Actor.AddPermission(ActionType.ChangeServiceAccountPermissions);
+
         account.Actor.AddPermission(ActionType.CreateItem);
+
         Existing(account);
         serviceAccountRepository.GetAllActivePartitionAccessGuidsAsync(account.ActorGuid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([FargoCoreWellKnowGuids.GlobalPartitionGuid]));
@@ -166,6 +170,7 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
         var restricted = Partition.CreatePartition(new Name("restricted"), global);
         var account = NewAccount();
         account.Actor.AddPartition(restricted);
+
         Existing(account);
 
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(

@@ -45,10 +45,13 @@ curl "https://localhost:7563/v1/articles?page=1&limit=20&childOfAnyOfThesePartit
 curl -X POST https://localhost:7563/v1/articles \
   -H "Authorization: Bearer <access-token>" \
   -H "Content-Type: application/json" \
-  -d '{ "name": "Widget", "articleType": 1 }'
+  -d '{ "name": "Widget" }'
 ```
 
-The response is the identifier of the created article.
+The response is the identifier of the created article. `POST /v1/articles`
+creates a **default** article; the other article types have their own endpoints
+— `POST /v1/articles/variation`, `/pack`, `/kit` and `/container` — each taking
+only the fields that apply to it.
 
 To create an **event-tracked** article (whose stock is recorded as movement
 events rather than individual items), set `trackingMode` to `2` (Event); the
@@ -58,7 +61,7 @@ default is `1` (Entity):
 curl -X POST https://localhost:7563/v1/articles \
   -H "Authorization: Bearer <access-token>" \
   -H "Content-Type: application/json" \
-  -d '{ "name": "Bulk sand", "articleType": 1, "trackingMode": 2 }'
+  -d '{ "name": "Bulk sand", "trackingMode": 2 }'
 ```
 
 ## 4. Refresh the token when it expires
@@ -82,10 +85,10 @@ curl https://localhost:7563/v1/audit-logs/<audit-log-guid> \
 ## Using the CLI instead
 
 The `fargo` command-line client wraps these calls, stores your session token,
-and targets a configurable server:
+and targets a configurable API server:
 
 ```bash
-fargo config set-server --url https://localhost:7563
+fargo config set-api-server --url https://localhost:7563
 fargo identity login --username admin
 fargo article list
 fargo audit get <audit-log-guid>

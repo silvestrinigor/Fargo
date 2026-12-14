@@ -20,9 +20,5 @@ public class ArticleConfiguration : IEntityTypeConfiguration<Article>
         builder.HasMass("mass", "articles");
 
         builder.HasIndex(a => a.ExternalId).IsUnique().HasFilter("external_id IS NOT NULL");
-
-        builder.Property(a => a.IsActive)
-            .HasDefaultValue(true)
-            .ValueGeneratedNever();
     }
 }

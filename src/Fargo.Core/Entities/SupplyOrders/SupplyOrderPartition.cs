@@ -22,6 +22,7 @@ public class SupplyOrderPartition
     internal SupplyOrderPartition(SupplyOrder supplyOrder, Partition partition)
     {
         ArgumentNullException.ThrowIfNull(supplyOrder);
+
         ArgumentNullException.ThrowIfNull(partition);
 
         SupplyOrder = supplyOrder;

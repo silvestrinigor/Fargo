@@ -12,8 +12,8 @@ namespace Fargo.WorkflowTest;
 ///     for good). Event-tracked stock always lives in a container, so every event
 ///     names the container(s) it uses.
 ///  3. Verify the computed inventory matches the net of the event quantities:
-///       - article total  = created − deleted
-///       - per container   = quantity in − quantity out
+///       - article total  = created âˆ’ deleted
+///       - per container   = quantity in âˆ’ quantity out
 ///       - a transfer between two containers nets zero at the article level
 ///       - point-in-time ('at') reflects only events up to that instant
 ///  4. List item events and verify the recorded set and the filters.
@@ -28,8 +28,6 @@ internal sealed class ArticleItemEventScenario(
     string runTag,
     Check check)
 {
-    private const int ArticleTypeDefault = 1;
-    private const int ArticleTypeContainer = 5;
     private const int TrackingEvent = 2;
 
     private const int EventMoviment = 1;
@@ -47,7 +45,6 @@ internal sealed class ArticleItemEventScenario(
             new ArticleCreateDto
             {
                 Name = N("bulk-grain"),
-                ArticleType = ArticleTypeDefault,
                 TrackingMode = TrackingEvent,
             },
             cancellationToken: cancellationToken)
@@ -59,6 +56,7 @@ internal sealed class ArticleItemEventScenario(
         var containerB = await CreateContainerAsync("event-ContainerB", cancellationToken);
 
         await RecordEventsAndVerifyAsync(article, containerA, containerB, cancellationToken);
+
         await VerifyEventListAsync(article, cancellationToken);
     }
 
@@ -120,26 +118,26 @@ internal sealed class ArticleItemEventScenario(
             400);
         // ----- Assertions on the computed (live) inventory -----
 
-        // Article total across the whole system = created (100) − deleted (10) = 90.
+        // Article total across the whole system = created (100) âˆ’ deleted (10) = 90.
         var total = await _admin.V1.Articles[article].Inventory
             .GetAsync(cancellationToken: cancellationToken);
-        _check.Equal(90d, total?.TotalCount, "event article total inventory = 90 (100 created − 10 deleted)");
+        _check.Equal(90d, total?.Active, "event article total inventory = 90 (100 created âˆ’ 10 deleted)");
 
-        // Container A net = +100 (creation) − 40 (transfer out) = 60.
+        // Container A net = +100 (creation) âˆ’ 40 (transfer out) = 60.
         var invA = await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [containerA];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(60d, invA?.TotalCount, "Container A net = 60 (+100 −40)");
+        _check.Equal(60d, invA?.Active, "Container A net = 60 (+100 âˆ’40)");
 
-        // Container B net = +40 (transfer in) − 10 (deletion) = 30.
+        // Container B net = +40 (transfer in) âˆ’ 10 (deletion) = 30.
         var invB = await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [containerB];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(30d, invB?.TotalCount, "Container B net = 30 (+40 −10)");
+        _check.Equal(30d, invB?.Active, "Container B net = 30 (+40 âˆ’10)");
 
         // Container inventory endpoint reports the same per-article net for A and B.
         var containerAInv = await _admin.V1.Items[containerA].Inventory
@@ -157,15 +155,16 @@ internal sealed class ArticleItemEventScenario(
         // Before any event: computed inventory = 0.
         var atBeforeEvents = await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
             cfg.QueryParameters.At = beforeEvents, cancellationToken);
-        _check.Equal(0d, atBeforeEvents?.TotalCount,
+        _check.Equal(0d, atBeforeEvents?.Active,
             "point-in-time before any event = 0");
 
         // Just after the creation (before transfer/deletion): total = 100.
         var atAfterCreation = await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
             cfg.QueryParameters.At = afterCreation, cancellationToken);
-        _check.Equal(100d, atAfterCreation?.TotalCount,
+        _check.Equal(100d, atAfterCreation?.Active,
             "point-in-time after creation = 100 (before the deletion)");
     }
+
     private async Task VerifyEventListAsync(Guid article, CancellationToken cancellationToken)
     {
         Log.Step("Item events: listing and filtering the recorded events");
@@ -211,8 +210,8 @@ internal sealed class ArticleItemEventScenario(
 
     private async Task<Guid> CreateContainerAsync(string baseName, CancellationToken cancellationToken)
     {
-        var articleGuid = await _admin.V1.Articles.PostAsync(
-            new ArticleCreateDto { Name = N(baseName), ArticleType = ArticleTypeContainer },
+        var articleGuid = await _admin.V1.Articles.Container.PostAsync(
+            new ArticleCreateContainerDto { Name = N(baseName) },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException($"Failed to create '{baseName}' container article.");
 

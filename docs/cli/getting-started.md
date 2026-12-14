@@ -38,14 +38,20 @@ the `dotnet run` form:
 dotnet run --project src/Fargo.Cli -- <command>
 ```
 
-## 2. Point the CLI at a server
+## 2. Point the CLI at the API
 
-Set and persist the server the CLI connects to by default:
+Set and persist the address of the API as the default:
 
 ```bash
-fargo config set-server --url https://localhost:7563
+fargo config set-api-server --url https://localhost:7563
 fargo config show
 ```
+
+To use another API for a single command, pass
+`--api-server https://staging.example.com` to it.
+
+The real-time service has its own address, which only `fargo realtime watch`
+needs. See [Watch changes live](#6-watch-changes-live).
 
 ## 3. Log in
 
@@ -99,8 +105,8 @@ fargo audit get 809434f3-c3b6-4f74-ad15-74e41d26468e
 
 ## 6. Watch changes live
 
-Print changes as they happen, until Ctrl+C. The real-time service has its own
-URL; a fresh configuration defaults to `https://localhost:7571`:
+Print changes as they happen, until Ctrl+C. Give the CLI the address of the
+real-time service, once or on each run:
 
 ```bash
 fargo config set-realtime-server --url https://localhost:7571
@@ -112,10 +118,10 @@ and options.
 
 ## Ad-hoc flows
 
-Override the server for a single command without changing your configuration:
+Override the API for a single command without changing your configuration:
 
 ```bash
-fargo article list --server https://staging.example.com
+fargo article list --api-server https://staging.example.com
 ```
 
 Authenticate as a different user for a single command without changing your

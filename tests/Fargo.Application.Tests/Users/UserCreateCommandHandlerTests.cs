@@ -82,6 +82,7 @@ public class UserCreateCommandHandlerTests
             () => CreateHandler().HandleAsync(SimpleCommand()));
 
         userRepository.DidNotReceive().Add(Arg.Any<User>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 

@@ -10,7 +10,8 @@ public class LlmClientHeaderTests
     public void AddLlmClientHeader_MarksEveryApiRequestAsAnLlmClient()
     {
         var services = new ServiceCollection();
-        services.AddFargoHttpClient(new Uri("https://localhost:7001"));
+        services.AddFargo(new Uri("https://localhost:7001"));
+
         services.AddLlmClientHeader();
 
         using var provider = services.BuildServiceProvider();

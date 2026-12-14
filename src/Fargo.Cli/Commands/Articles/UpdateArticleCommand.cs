@@ -29,6 +29,7 @@ public sealed class UpdateArticleCommand : Command
         var options = new ArticleUpdateOptions();
 
         Add(guidArgument);
+
         options.AddTo(this);
 
         SetAction(async (parseResult, cancellationToken) =>

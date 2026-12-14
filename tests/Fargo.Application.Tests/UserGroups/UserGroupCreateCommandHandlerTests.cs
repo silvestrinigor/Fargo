@@ -83,6 +83,7 @@ public class UserGroupCreateCommandHandlerTests
                 new UserGroupCreateCommand(new UserGroupCreateDto(new Nameid("editors")))));
 
         userGroupRepository.DidNotReceive().Add(Arg.Any<UserGroup>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
@@ -120,6 +121,7 @@ public class UserGroupCreateCommandHandlerTests
                     new UserGroupCreateDto(new Nameid("editors"), PartitionsToAdd: [otherPartition.Guid]))));
 
         userGroupRepository.DidNotReceive().Add(Arg.Any<UserGroup>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 

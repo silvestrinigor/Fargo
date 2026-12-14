@@ -32,9 +32,9 @@ The API is organized around these resource groups (shown at the current `v1`):
 | Group | Base path | Description |
 | --- | --- | --- |
 | Identity | `/v1/identity` | Authentication: login, logout, token refresh, password change. |
-| Articles | `/v1/articles` | Product catalog definitions. |
-| Items | `/v1/items` | Physical instances of articles and their locations. |
-| Article item events | `/v1/article-item-events` | Stock changes of articles: moved, added, removed, lost and found. Entity-tracked items get them too. |
+| Articles | `/v1/articles` | Product catalog definitions. `POST /v1/articles` creates a default article; `POST /v1/articles/variation`, `/pack`, `/kit` and `/container` create the other article types, each taking only the fields valid for that type. See [Articles and items](../concepts/articles-and-items.md). |
+| Items | `/v1/items` | Physical instances of articles and their locations. `POST /v1/items/assemble` and `POST /v1/items/disassemble` build an entity-tracked kit or pack from its component items and take it apart. See [Assembling kits and packs](../concepts/articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
+| Article item events | `/v1/article-item-events` | Stock changes of articles: moved, added, removed, lost and found. Entity-tracked items get them too. The `Assembled` and `Disassembled` event types build an event-tracked kit or pack and take it apart, writing `Consumed` and `Produced` events. See [Assembling kits and packs](../concepts/articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
 | Article events | `/v1/article-events` | History of what happened to articles: created, edited, activated, deactivated, partitions changed. |
 | User, user group, service account and partition events | `/v1/user-events`, `/v1/user-group-events`, `/v1/service-account-events`, `/v1/partition-events` | History of what happened to each of these entities. See [Events](../concepts/events.md). |
 | Item events | `/v1/item-events` | History of an entity-tracked item: created, moved, lost, found, expired, partitions changed, and the capacity bands of a container. See [Events](../concepts/events.md#item-events). |
@@ -156,18 +156,6 @@ recorded event, since an event has no address of its own.
 | `api-supported-versions` | Every versioned endpoint | The versions the endpoint supports. |
 | `Cache-Control` | Every response | `no-store`: responses are not cached unless an endpoint says otherwise. |
 | `X-Content-Type-Options` | Every response | `nosniff`. |
-
-## Discovery
-
-Two endpoints describe the server:
-
-- `GET /.well-known/fargo` needs no token and is not versioned. It gives the
-  API address and, when the deployment has one, the real-time service address
-  and status.
-- `GET /v1/discovery` needs a token. It gives the server version and the
-  messaging names for integrators.
-
-See [Discovery](../server/operations.md#discovery).
 
 ## Idempotency
 

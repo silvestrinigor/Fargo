@@ -53,6 +53,7 @@ public sealed class SupplyOrderLine
     internal SupplyOrderLine(SupplyOrder supplyOrder, Article article, Scalar orderedQuantity)
     {
         ArgumentNullException.ThrowIfNull(supplyOrder);
+
         ArgumentNullException.ThrowIfNull(article);
 
         ValidateOrderedQuantity(orderedQuantity);

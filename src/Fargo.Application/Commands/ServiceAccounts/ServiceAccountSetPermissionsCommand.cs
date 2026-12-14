@@ -12,7 +12,7 @@ namespace Fargo.Application.Commands.ServiceAccounts;
 public sealed record ServiceAccountSetPermissionsCommand(Guid ServiceAccountGuid, PermissionsChangeDto Change) : ICommand;
 
 public sealed class ServiceAccountSetPermissionsCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IServiceAccountRepository serviceAccountRepository,
     ICurrentActor currentActor,
     IServiceAccountEventRepository serviceAccountEventRepository,
@@ -23,7 +23,7 @@ public sealed class ServiceAccountSetPermissionsCommandHandler(
         ServiceAccountSetPermissionsCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeServiceAccountPermissions);
 

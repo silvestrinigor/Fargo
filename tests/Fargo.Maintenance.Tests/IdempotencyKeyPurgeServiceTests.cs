@@ -101,10 +101,12 @@ public class IdempotencyKeyPurgeServiceTests
             Assert.Single(handler.ReceivedCalls());
 
             timeProvider.Advance(settings.PurgeInterval);
+
             await WaitForCallAsync();
             Assert.Equal(2, handler.ReceivedCalls().Count());
 
             timeProvider.Advance(settings.PurgeInterval);
+
             await WaitForCallAsync();
             Assert.Equal(3, handler.ReceivedCalls().Count());
         }
@@ -160,6 +162,7 @@ public class IdempotencyKeyPurgeServiceTests
             await WaitForCallAsync();
 
             timeProvider.Advance(settings.PurgeInterval);
+
             await WaitForCallAsync();
 
             Assert.Equal(2, Volatile.Read(ref failures));

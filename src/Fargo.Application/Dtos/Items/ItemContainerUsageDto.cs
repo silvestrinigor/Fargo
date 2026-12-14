@@ -25,36 +25,44 @@ public sealed record ItemContainerUsageDto(
     DateTimeOffset CalculatedAt
 );
 
-/// <param name="Used">In the unit of <paramref name="Maximum"/>, or in kilograms without a maximum.</param>
+/// <param name="Used">In the unit of <paramref name="Maximum"/>, or in kilograms without a maximum. Active stock only.</param>
+/// <param name="Lost">
+/// The mass that counts as lost, in the same unit as <paramref name="Used">: lost items, lost event-tracked stock and
+/// everything inside a lost container below this one. It takes no capacity.
+/// </param>
 /// <param name="Maximum"><see langword="null"/> when the container has no maximum mass.</param>
 /// <param name="UtilizationPercentage">
 /// Above 100 when the container is over its maximum. <see langword="null"/> without a maximum.
 /// </param>
-public sealed record ItemContainerMassUsageDto(Mass Used, Mass? Maximum, double? UtilizationPercentage)
+public sealed record ItemContainerMassUsageDto(Mass Used, Mass? Maximum, double? UtilizationPercentage, Mass Lost)
 {
-    public static ItemContainerMassUsageDto From(ContainerMassUsage usage)
+    public static ItemContainerMassUsageDto From(ContainerMassUsage usage, Mass lost)
     {
         ArgumentNullException.ThrowIfNull(usage);
 
         var unit = usage.Maximum?.Unit ?? UnitsNet.Units.MassUnit.Kilogram;
 
-        return new ItemContainerMassUsageDto(usage.Used.ToUnit(unit), usage.Maximum, usage.UtilizationPercentage);
+        return new ItemContainerMassUsageDto(usage.Used.ToUnit(unit), usage.Maximum, usage.UtilizationPercentage, lost.ToUnit(unit));
     }
 }
 
-/// <param name="Used">In the unit of <paramref name="Maximum"/>, or in cubic meters without a maximum.</param>
+/// <param name="Used">In the unit of <paramref name="Maximum"/>, or in cubic meters without a maximum. Active stock only.</param>
+/// <param name="Lost">
+/// The volume of what is directly inside the container and counts as lost, in the same unit as <paramref name="Used">.
+/// It takes no capacity.
+/// </param>
 /// <param name="Maximum"><see langword="null"/> when the container has no maximum volume.</param>
 /// <param name="UtilizationPercentage">
 /// Above 100 when the container is over its maximum. <see langword="null"/> without a maximum.
 /// </param>
-public sealed record ItemContainerVolumeUsageDto(Volume Used, Volume? Maximum, double? UtilizationPercentage)
+public sealed record ItemContainerVolumeUsageDto(Volume Used, Volume? Maximum, double? UtilizationPercentage, Volume Lost)
 {
-    public static ItemContainerVolumeUsageDto From(ContainerVolumeUsage usage)
+    public static ItemContainerVolumeUsageDto From(ContainerVolumeUsage usage, Volume lost)
     {
         ArgumentNullException.ThrowIfNull(usage);
 
         var unit = usage.Maximum?.Unit ?? UnitsNet.Units.VolumeUnit.CubicMeter;
 
-        return new ItemContainerVolumeUsageDto(usage.Used.ToUnit(unit), usage.Maximum, usage.UtilizationPercentage);
+        return new ItemContainerVolumeUsageDto(usage.Used.ToUnit(unit), usage.Maximum, usage.UtilizationPercentage, lost.ToUnit(unit));
     }
 }

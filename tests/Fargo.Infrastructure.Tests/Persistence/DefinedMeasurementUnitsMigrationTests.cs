@@ -58,6 +58,7 @@ public sealed class DefinedMeasurementUnitsMigrationTests : IAsyncLifetime
         var migrator = context.GetService<IMigrator>();
 
         await migrator.MigrateAsync(BeforeMigration);
+
         await SeedAsync(context, "KG");
 
         await migrator.MigrateAsync(UnitsMigration);
@@ -84,6 +85,7 @@ public sealed class DefinedMeasurementUnitsMigrationTests : IAsyncLifetime
         var migrator = context.GetService<IMigrator>();
 
         await migrator.MigrateAsync(BeforeMigration);
+
         await SeedAsync(context, "st");
 
         var exception = await Assert.ThrowsAnyAsync<Exception>(() => migrator.MigrateAsync(UnitsMigration));

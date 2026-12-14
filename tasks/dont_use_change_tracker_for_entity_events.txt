@@ -1,0 +1,2 @@
+events should be created in the application command or inside the core.
+do not use change tracker verification in infra to create entity events.

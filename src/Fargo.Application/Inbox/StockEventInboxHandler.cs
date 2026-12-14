@@ -51,8 +51,7 @@ public sealed class ItemFoundInboxHandler(ICommandHandler<ItemSetLostCommand> ha
         ArgumentNullException.ThrowIfNull(payload);
 
         return handler.HandleAsync(
-            new ItemSetLostCommand(
-                payload.ItemGuid, false, payload.ParentItemContainerGuid, payload.EnforceMaxMass, payload.EnforceMaxVolume),
+            new ItemSetLostCommand(payload.ItemGuid, false),
             cancellationToken);
     }
 }

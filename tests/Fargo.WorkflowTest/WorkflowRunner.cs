@@ -20,17 +20,16 @@ namespace Fargo.WorkflowTest;
 /// </summary>
 public sealed class WorkflowRunner
 {
-    // ArticleType enum values as exposed by the API (see Fargo.Core.Entities.Articles.ArticleType).
-    private const int ArticleTypeDefault = 1;
-    private const int ArticleTypeContainer = 5;
-
     private readonly FargoApiClient _client;
     private readonly ITokenStore _tokenStore;
     private readonly WorkflowOptions _options;
     private readonly Random _random;
     private readonly string _runTag;
 
-    public WorkflowRunner(FargoApiClient client, ITokenStore tokenStore, IOptions<WorkflowOptions> options)
+    public WorkflowRunner(
+        FargoApiClient client,
+        ITokenStore tokenStore,
+        IOptions<WorkflowOptions> options)
     {
         _client = client;
         _tokenStore = tokenStore;
@@ -49,17 +48,31 @@ public sealed class WorkflowRunner
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
         Log.Banner("Fargo workflow test");
-        Log.Info($"Server           : {_options.Server}");
+
+        Log.Info($"API              : {_options.Server}");
+
         Log.Info($"User             : {_options.Username}");
+
         Log.Info($"Containers       : {_options.Containers}");
+
         Log.Info($"Product articles : {_options.Articles}");
+
         Log.Info($"Items / article  : {_options.ItemsPerArticle}");
+
         Log.Info($"Random moves     : {_options.Moves} (seed {_options.Seed})");
+
         Log.Info($"Identity scenario: {(_options.RunIdentityScenarios ? "enabled" : "disabled")}");
+
         Log.Info($"Inventory scenario: {(_options.RunInventoryScenarios ? "enabled" : "disabled")}");
+
+        Log.Info($"Stock calc scenario: {(_options.RunStockCalculationScenario ? "enabled" : "disabled")}");
+
         Log.Info($"Article props scenario: {(_options.RunArticlePropertyScenarios ? "enabled" : "disabled")}");
+
         Log.Info($"Item events scenario: {(_options.RunArticleItemEventScenarios ? "enabled" : "disabled")}");
+
         Log.Info($"Large-tree scenario: {(_options.RunLargeTreeScenario ? "enabled" : "disabled")}");
+
         Log.Info($"Run tag          : {_runTag}");
 
         var check = new Check();
@@ -94,6 +107,13 @@ public sealed class WorkflowRunner
             await inventory.RunAsync(cancellationToken);
         }
 
+        // --- Stock, mass and volume calculation scenario ---
+        if (_options.RunStockCalculationScenario)
+        {
+            var stock = new StockCalculationScenario(_client, _runTag, check);
+            await stock.RunAsync(cancellationToken);
+        }
+
         // --- Article property coverage scenario ---
         if (_options.RunArticlePropertyScenarios)
         {
@@ -117,21 +137,27 @@ public sealed class WorkflowRunner
         }
 
         // --- Real-time push scenario ---
-        if (_options.RunRealtimeScenario && _options.RealtimeServer is { } realtimeServer)
+        if (_options.RunRealtimeScenario)
         {
-            var realtime = new RealtimeScenario(_client, _tokenStore, _options, _runTag, check);
-            await realtime.RunAsync(realtimeServer, cancellationToken);
-        }
-        else if (_options.RunRealtimeScenario)
-        {
-            Log.Info("Real-time scenario skipped: Workflow:RealtimeServer is not set.");
+            if (_options.RealtimeServer is { } realtimeServer)
+            {
+                var realtime = new RealtimeScenario(_client, _tokenStore, _options, _runTag, check);
+                await realtime.RunAsync(realtimeServer, cancellationToken);
+            }
+            else
+            {
+                Log.Info("Real-time scenario skipped: Workflow:RealtimeServer is not set.");
+            }
         }
 
         var totalFailures = inventoryFailures + check.Failures;
 
         Log.Banner("SUMMARY");
+
         Log.Info($"Inventory verification failures : {inventoryFailures}");
+
         Log.Info($"Identity/authz checks passed    : {check.Passed}");
+
         Log.Info($"Identity/authz checks failed    : {check.Failures}");
 
         if (totalFailures == 0)
@@ -181,12 +207,11 @@ public sealed class WorkflowRunner
         {
             var name = $"Container-{i:D2}";
 
-            var articleGuid = await _client.V1.Articles.PostAsync(
-                new ArticleCreateDto
+            var articleGuid = await _client.V1.Articles.Container.PostAsync(
+                new ArticleCreateContainerDto
                 {
                     Name = name,
                     Description = $"Storage container #{i} created by the workflow test.",
-                    ArticleType = ArticleTypeContainer,
                 },
                 cancellationToken: cancellationToken)
                 ?? throw new InvalidOperationException($"Failed to create container article '{name}'.");
@@ -197,6 +222,7 @@ public sealed class WorkflowRunner
                 ?? throw new InvalidOperationException($"Failed to create container item for '{name}'.");
 
             containers.Add(new ContainerRef(name, articleGuid, itemGuid));
+
             Log.Success($"{name}: article {Short(articleGuid)}, item {Short(itemGuid)}");
         }
 
@@ -218,7 +244,6 @@ public sealed class WorkflowRunner
                 {
                     Name = articleName,
                     Description = $"Product article #{a} created by the workflow test.",
-                    ArticleType = ArticleTypeDefault,
                 },
                 cancellationToken: cancellationToken)
                 ?? throw new InvalidOperationException($"Failed to create product article '{articleName}'.");

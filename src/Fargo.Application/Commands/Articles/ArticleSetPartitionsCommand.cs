@@ -12,7 +12,7 @@ namespace Fargo.Application.Commands.Articles;
 public sealed record ArticleSetPartitionsCommand(Guid ArticleGuid, PartitionMembershipsChangeDto Change) : ICommand;
 
 public sealed class ArticleSetPartitionsCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor,
@@ -24,7 +24,7 @@ public sealed class ArticleSetPartitionsCommandHandler(
         ArticleSetPartitionsCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeArticlePartitions);
 

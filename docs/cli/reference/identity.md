@@ -12,9 +12,9 @@ Usage:
   fargo identity [command] [options]
 
 Options:
-  -?, -h, --help     Show help and usage information
-  --server <server>  The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose      Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 Commands:
   login            Authenticate with the Fargo server and store the session token.
@@ -60,7 +60,7 @@ Options:
   --username <username> (REQUIRED)  Username.
   --password <password>             Password. If omitted, you will be prompted to enter it securely.
   -?, -h, --help                    Show help and usage information
-  --server <server>                 The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  --api-server <api-server>         The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose                     Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
@@ -78,9 +78,9 @@ Usage:
   fargo identity logout [options]
 
 Options:
-  -?, -h, --help     Show help and usage information
-  --server <server>  The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
-  -v, --verbose      Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -105,7 +105,7 @@ Options:
   --current-password <current-password>  Current password. If omitted, you will be prompted securely.
   --new-password <new-password>          New password. If omitted, you will be prompted securely.
   -?, -h, --help                         Show help and usage information
-  --server <server>                      The Fargo server URL to connect to (e.g. https://localhost:7563). Overrides the configured server for this invocation.
+  --api-server <api-server>              The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose                          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```

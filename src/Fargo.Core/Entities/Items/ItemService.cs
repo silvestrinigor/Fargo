@@ -22,6 +22,7 @@ public sealed class ItemService(IItemRepository itemRepository)
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(parentContainerItem);
+
         ArgumentNullException.ThrowIfNull(memberItem);
 
         var createsCircularHierarchy = await CreatesCircularHierarchyAsync(
@@ -55,6 +56,7 @@ public sealed class ItemService(IItemRepository itemRepository)
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(parentContainerItem);
+
         ArgumentNullException.ThrowIfNull(memberItem);
 
         var container = parentContainerItem.Article.Container;
@@ -141,6 +143,7 @@ public sealed class ItemService(IItemRepository itemRepository)
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(parentContainerItem);
+
         ArgumentNullException.ThrowIfNull(added);
 
         if (parentContainerItem.Article.Container?.MaxMass is not { } maxMass)
@@ -204,6 +207,7 @@ public sealed class ItemService(IItemRepository itemRepository)
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(parentContainerItem);
+
         ArgumentNullException.ThrowIfNull(added);
 
         if (parentContainerItem.Article.Container?.MaxVolume is not { } maxVolume)

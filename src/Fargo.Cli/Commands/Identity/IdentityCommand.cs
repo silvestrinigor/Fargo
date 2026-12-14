@@ -10,7 +10,9 @@ public sealed class IdentityCommand : Command
         : base("identity", "Authenticate with the Fargo server (login, logout, change password).")
     {
         Add(new LoginCommand(client, tokenStore));
+
         Add(new LogoutCommand(client, tokenStore));
+
         Add(new ChangePasswordCommand(client));
     }
 }

@@ -1,7 +1,6 @@
 using Fargo.Application.Commands.Items;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
-using Fargo.Application.Persistence;
 using Fargo.Application.Tests.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
@@ -18,7 +17,6 @@ public class ItemDeleteCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
     private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
-    private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly TestCurrentActor currentActor = new();
 
     private ItemDeleteCommandHandler CreateHandler()
@@ -56,7 +54,7 @@ public class ItemDeleteCommandHandlerTests
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Box")));
         itemRepository.GetByGuidAsync(container.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Item?>(container));
-        var inner = new ContainedItem(Guid.NewGuid(), Guid.NewGuid(), container.Guid);
+        var inner = new ContainedItem(Guid.NewGuid(), Guid.NewGuid(), container.Guid, ItemStatus.Active);
         itemRepository.GetContainedItemsAsync(container.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<ContainedItem>>([inner]));
 

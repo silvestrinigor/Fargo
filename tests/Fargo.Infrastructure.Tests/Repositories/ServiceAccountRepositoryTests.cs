@@ -26,7 +26,9 @@ public class ServiceAccountRepositoryTests
 
         var account = NewAccount("svc");
         account.Actor.AddPartition(partition);
+
         repo.Add(account);
+
         await context.SaveChangesAsync();
 
         var found = await repo.GetByGuidAsync(account.ActorGuid);
@@ -47,7 +49,9 @@ public class ServiceAccountRepositoryTests
 
         var account = NewAccount("svc");
         account.Actor.AddPartition(partition);
+
         repo.Add(account);
+
         await context.SaveChangesAsync();
 
         var dto = await repo.GetInfoByGuidAsync(account.ActorGuid, [partition.Guid]);
@@ -70,7 +74,9 @@ public class ServiceAccountRepositoryTests
 
         var account = NewAccount("svc");
         account.Actor.AddPartition(partition);
+
         repo.Add(account);
+
         await context.SaveChangesAsync();
 
         // Actor can only reach an unrelated partition -> the account is not visible.
@@ -87,6 +93,7 @@ public class ServiceAccountRepositoryTests
 
         var account = NewAccount("svc");
         repo.Add(account);
+
         await context.SaveChangesAsync();
 
         // Null filter = unscoped read: returns the account regardless of membership.
@@ -111,8 +118,11 @@ public class ServiceAccountRepositoryTests
         inA.Actor.AddPartition(a);
         var inB = NewAccount("in-b");
         inB.Actor.AddPartition(b);
+
         repo.Add(inA);
+
         repo.Add(inB);
+
         await context.SaveChangesAsync();
 
         var page = await repo.GetManyInfoAsync(

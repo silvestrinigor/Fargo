@@ -9,14 +9,14 @@ namespace Fargo.Application.Commands.SupplyOrders;
 public sealed record SupplyOrderCancelCommand(Guid SupplyOrderGuid) : ICommand;
 
 public sealed class SupplyOrderCancelCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     ISupplyOrderRepository supplyOrderRepository,
     ICurrentActor currentActor
 ) : ICommandHandler<SupplyOrderCancelCommand>
 {
     public async Task HandleAsync(SupplyOrderCancelCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.CancelSupplyOrder);
 

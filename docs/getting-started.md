@@ -29,9 +29,10 @@ See [Operations](server/operations.md#running-locally) for the details and
 [Architecture](server/architecture.md#startup-and-orchestration) for the
 startup graph.
 
-The Aspire dashboard shows each service's address. By default the HTTP API is
-at `https://localhost:7563` and the real-time service at
-`https://localhost:7571`.
+The Aspire dashboard shows each service's address. By default the HTTP API is at
+`https://localhost:7563` and the real-time service at `https://localhost:7571`.
+Clients are given these addresses: the API address for every client, and the
+real-time address for the clients that watch changes.
 
 ## Running the tests
 

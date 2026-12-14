@@ -50,6 +50,7 @@ public class UserTests
         var actor = Actor.NewUser(default);
 
         actor.AddPermission(ActionType.CreateItem);
+
         actor.AddPermission(ActionType.CreateItem);
 
         Assert.Single(actor.Permissions, p => p == ActionType.CreateItem);
@@ -154,6 +155,7 @@ public class UserTests
         var group = UserGroup.CreateUserGroup(new Nameid("grp"));
 
         user.AddUserGroup(group);
+
         user.AddUserGroup(group);
 
         Assert.Single(user.UserGroupMemberships, m => m.UserGroupGuid == group.Guid);

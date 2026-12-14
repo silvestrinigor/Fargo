@@ -26,6 +26,7 @@ public class ActorPartitionAccess
     internal ActorPartitionAccess(Actor actor, Partition partition)
     {
         ArgumentNullException.ThrowIfNull(actor);
+
         ArgumentNullException.ThrowIfNull(partition);
 
         Actor = actor;

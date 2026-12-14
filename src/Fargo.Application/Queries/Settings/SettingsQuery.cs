@@ -14,14 +14,14 @@ public sealed record SettingsQuery(SettingKey? Key = null) : IQuery<IReadOnlyLis
 /// no entry.
 /// </remarks>
 public sealed class SettingsQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     ISettingRepository settingRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<SettingsQuery, IReadOnlyList<SettingDto>>
 {
     public async Task<IReadOnlyList<SettingDto>> HandleAsync(SettingsQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadSettings);
 

@@ -4,7 +4,7 @@ namespace Fargo.Application.Common.Actors;
 
 public static class ActorPermissionVerificationExtension
 {
-    public static void ThrowIfPermissionDenied(this SecurityPrincipal actor, ActionType action)
+    public static void ThrowIfPermissionDenied(this ResolvedActor actor, ActionType action)
     {
         if (!actor.HasPermission(action))
         {

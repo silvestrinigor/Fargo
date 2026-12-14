@@ -27,6 +27,7 @@ public sealed class ArticleKitComponent
     internal ArticleKitComponent(Article kitArticle, Article fromArticle, Scalar quantity)
     {
         ArgumentNullException.ThrowIfNull(kitArticle);
+
         ArgumentNullException.ThrowIfNull(fromArticle);
 
         fromArticle.ThrowIfInactive("as a kit component");

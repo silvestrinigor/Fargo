@@ -20,9 +20,4 @@ public sealed record InboxStockEventPayload(
 
 public sealed record InboxItemLostPayload(Guid ItemGuid);
 
-/// <param name="ParentItemContainerGuid">Where the item is put; <see langword="null"/> uses the container it was lost from.</param>
-public sealed record InboxItemFoundPayload(
-    Guid ItemGuid,
-    Guid? ParentItemContainerGuid = null,
-    bool EnforceMaxMass = false,
-    bool EnforceMaxVolume = false);
+public sealed record InboxItemFoundPayload(Guid ItemGuid);

@@ -41,7 +41,9 @@ public class ArticleEventPersistenceTests(PostgresFixture postgres) : IClassFixt
         var created = ArticleEvent.NewCreatedEvent(article, Instant, Actor);
         var edited = ArticleEvent.NewEditedEvent(article, ["name", "mass"], Instant.AddMinutes(1), Actor);
         context.Articles.Add(article);
+
         context.ArticleEvents.AddRange(created, edited);
+
         await context.SaveChangesAsync();
 
         var stored = await context.ArticleEvents.AsNoTracking()
@@ -64,13 +66,17 @@ public class ArticleEventPersistenceTests(PostgresFixture postgres) : IClassFixt
         var doomedEvent = ArticleEvent.NewCreatedEvent(doomed, Instant, Actor);
         var keptEvent = ArticleEvent.NewCreatedEvent(kept, Instant, Actor);
         context.Articles.AddRange(doomed, kept);
+
         context.ArticleEvents.AddRange(doomedEvent, keptEvent);
+
         await context.SaveChangesAsync();
 
         // A request loads only the article, so the database deletes the events: when tracked, EF would delete their
         // base rows after the trigger already did.
         context.ChangeTracker.Clear();
+
         context.Articles.Remove(await context.Articles.SingleAsync(a => a.Guid == doomed.Guid));
+
         await context.SaveChangesAsync();
 
         Assert.False(await context.ArticleEvents.AnyAsync(e => e.Guid == doomedEvent.Guid));
@@ -92,11 +98,14 @@ public class ArticleEventPersistenceTests(PostgresFixture postgres) : IClassFixt
             await context.Partitions.SingleAsync(p => p.Guid == FargoCoreWellKnowGuids.GlobalPartitionGuid));
         var scoped = Article.NewArticle(new Name($"Scoped {Guid.NewGuid()}"));
         scoped.AddPartition(otherPartition);
+
         context.Partitions.Add(otherPartition);
+
         context.Articles.AddRange(global, scoped);
         context.ArticleEvents.AddRange(
             ArticleEvent.NewCreatedEvent(global, Instant, Actor),
             ArticleEvent.NewCreatedEvent(scoped, Instant, Actor));
+
         await context.SaveChangesAsync();
 
         var repository = new ArticleEventRepository(context);

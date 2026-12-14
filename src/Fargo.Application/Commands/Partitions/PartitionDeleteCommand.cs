@@ -10,7 +10,7 @@ public sealed record PartitionDeleteCommand(Guid PartitionGuid) : ICommand;
 
 public sealed class PartitionDeleteCommandHandler(
     PartitionService partitionService,
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor
 ) : ICommandHandler<PartitionDeleteCommand>
@@ -19,7 +19,7 @@ public sealed class PartitionDeleteCommandHandler(
         PartitionDeleteCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.DeletePartition);
 

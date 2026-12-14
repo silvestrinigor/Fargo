@@ -52,16 +52,27 @@ public class IdempotencyPipelineTests
 
         var services = new ServiceCollection();
         services.AddSingleton(unitOfWork);
+
         services.AddSingleton(auditLogRepository);
+
         services.AddSingleton<IIdempotencyRecordRepository>(records);
+
         services.AddSingleton<TimeProvider>(timeProvider);
+
         services.AddSingleton(Microsoft.Extensions.Options.Options.Create(options));
+
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+
         services.AddScoped(_ => currentActor);
+
         services.AddSingleton(itemCreateHandler);
+
         services.AddSingleton(receiveHandler);
+
         services.AddFargoIdempotencyApplication();
+
         services.AddFargoCommandHandler<ItemCreateCommand, Guid, CountingItemCreateHandler>();
+
         services.AddFargoCommandHandler<SupplyOrderReceiveCommand, CountingReceiveHandler>();
 
         provider = services.BuildServiceProvider();
@@ -101,6 +112,7 @@ public class IdempotencyPipelineTests
     public async Task WithoutAKey_ShouldRunEveryTimeAndStoreNothing()
     {
         await SendCreateAsync(CreateItem(null));
+
         await SendCreateAsync(CreateItem(null));
 
         Assert.Equal(2, itemCreateHandler.Calls);
@@ -136,18 +148,35 @@ public class IdempotencyPipelineTests
     public async Task ARetry_ShouldNotBeAuditedAgain()
     {
         await SendCreateAsync(CreateItem(Key1));
+
         await SendCreateAsync(CreateItem(Key1));
+
         await SendCreateAsync(CreateItem(Key1));
 
         auditLogRepository.Received(1).Add(Arg.Any<AuditLog>());
     }
 
     [Fact]
-    public async Task WithTheSameKeyAndADifferentRequest_ShouldReplayTheFirstResult()
+    public async Task WithTheSameKeyAndADifferentRequest_ShouldBeRejected()
     {
-        // The key identifies the operation, not the payload: a client that changes the request uses a new key.
-        var (first, _) = await SendCreateAsync(CreateItem(Key1, Guid.NewGuid()));
-        var (second, replayed) = await SendCreateAsync(CreateItem(Key1, Guid.NewGuid()));
+        // The key identifies the operation: reusing it with a changed request is a client mistake, not a retry,
+        // so it is rejected instead of answered with the first result.
+        await SendCreateAsync(CreateItem(Key1, Guid.NewGuid()));
+
+        var exception = await Assert.ThrowsAsync<IdempotencyKeyReusedFargoApplicationException>(
+            () => SendCreateAsync(CreateItem(Key1, Guid.NewGuid())));
+
+        Assert.Equal(Key1, exception.Key);
+        Assert.Equal(1, itemCreateHandler.Calls);
+    }
+
+    [Fact]
+    public async Task WithTheSameKeyAndTheSameRequest_ShouldReplay()
+    {
+        var articleGuid = Guid.NewGuid();
+
+        var (first, _) = await SendCreateAsync(CreateItem(Key1, articleGuid));
+        var (second, replayed) = await SendCreateAsync(CreateItem(Key1, articleGuid));
 
         Assert.True(replayed);
         Assert.Equal(first, second);
@@ -241,6 +270,7 @@ public class IdempotencyPipelineTests
         currentActor = new TestCurrentActor { IsAuthenticated = false };
 
         await SendCreateAsync(CreateItem(Key1));
+
         await SendCreateAsync(CreateItem(Key1));
 
         Assert.Equal(2, itemCreateHandler.Calls);
@@ -270,12 +300,24 @@ public class IdempotencyPipelineTests
     }
 
     [Fact]
-    public async Task AReceive_WithADifferentQuantityUnderTheSameKey_ShouldReplayAndNotReceiveAgain()
+    public async Task AReceive_WithADifferentQuantityUnderTheSameKey_ShouldBeRejected()
     {
         var orderGuid = Guid.NewGuid();
         await SendReceiveAsync(Receive(orderGuid, Key1, quantity: 5));
 
-        var replayed = await SendReceiveAsync(Receive(orderGuid, Key1, quantity: 6));
+        await Assert.ThrowsAsync<IdempotencyKeyReusedFargoApplicationException>(
+            () => SendReceiveAsync(Receive(orderGuid, Key1, quantity: 6)));
+
+        Assert.Equal(1, receiveHandler.Calls);
+    }
+
+    [Fact]
+    public async Task AReceive_WithTheSameQuantityUnderTheSameKey_ShouldReplay()
+    {
+        var orderGuid = Guid.NewGuid();
+        await SendReceiveAsync(Receive(orderGuid, Key1, quantity: 5));
+
+        var replayed = await SendReceiveAsync(Receive(orderGuid, Key1, quantity: 5));
 
         Assert.True(replayed);
         Assert.Equal(1, receiveHandler.Calls);
@@ -287,6 +329,7 @@ public class IdempotencyPipelineTests
         var orderGuid = Guid.NewGuid();
 
         await SendReceiveAsync(Receive(orderGuid, Key1));
+
         await SendReceiveAsync(Receive(orderGuid, Key2));
 
         Assert.Equal(2, receiveHandler.Calls);
@@ -298,6 +341,7 @@ public class IdempotencyPipelineTests
         var orderGuid = Guid.NewGuid();
 
         await SendReceiveAsync(Receive(orderGuid, null));
+
         await SendReceiveAsync(Receive(orderGuid, null));
 
         Assert.Equal(2, receiveHandler.Calls);

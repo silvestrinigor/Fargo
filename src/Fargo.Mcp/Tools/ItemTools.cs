@@ -19,7 +19,7 @@ public static class ItemTools
         [Description("Only return items that belong to any of these partition GUIDs.")] Guid[]? partitions = null,
         [Description("Case-insensitive text to match against the article external id of the item.")] string? search = null,
         [Description("Sort field, optionally prefixed with '-' for descending (e.g. -guid). Fields: guid, article, parentcontainer, isfixed, expiresat.")] string? sort = null,
-        [Description("Only return items with this status id: 1 active, 2 lost. A lost item is in no container; its lostFromContainerGuid says where it was.")] int? status = null,
+        [Description("Only return items with this status id: 1 active, 2 lost. A lost item keeps its container but does not count as stock. Lost items are hidden unless you pass status 2.")] int? status = null,
         [Description("Only return items that expire at or before this instant (ISO 8601 UTC): use the current time for the items that already expired, or a later one for those that expire soon. An item without a production date, or whose article has no shelf life, never expires. Sort by expiresat to see the first to expire.")] DateTimeOffset? expiresBefore = null,
         CancellationToken cancellationToken = default)
     {
@@ -156,6 +156,7 @@ public static class ItemTools
 
         return $"Item '{itemGuid}' partitions updated.";
     }
+
     [McpServerTool(Name = "fargo_items_move")]
     [Description("Place an item inside a container, recording a movement. Requires the MoveItem permission, which is separate from the permission to update. For event-tracked articles use the item event tools instead.")]
     public static async Task<string> MoveItemAsync(
@@ -190,8 +191,9 @@ public static class ItemTools
 
         return $"Item '{itemGuid}' removed from its container.";
     }
+
     [McpServerTool(Name = "fargo_items_mark_lost")]
-    [Description("Mark an item lost. A lost item leaves its container, which it remembers, so it is in no inventory and takes no capacity, and it cannot be moved until it is found. What is inside a lost container stays inside it. A fixed item cannot be marked lost, and marking a lost item lost does nothing. Requires the MarkItemLost permission. To record lost stock of an event-tracked article use fargo_item_events_lost.")]
+    [Description("Mark an item lost. A lost item keeps its container and position but counts as no stock and takes no capacity, so it drops out of inventory, mass and volume. It can still be moved, and finding it leaves it where it is. A fixed item can be marked lost, and marking a lost item lost does nothing. Placing an item inside a lost container, or inside one nested in a lost container, makes it count as lost too. Requires the MarkItemLost permission. To record lost stock of an event-tracked article use fargo_item_events_lost.")]
     public static async Task<string> MarkItemLostAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -206,29 +208,52 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_items_mark_found")]
-    [Description("Mark a lost item found. It goes into parentItemContainerGuid when given, otherwise back into the container it was lost from, or stays loose when that container no longer exists or is lost itself. The placement is checked like a move: cycles, the allowed articles and, when asked, the maximum mass and volume. Marking an item that is not lost found does nothing. Requires the MarkItemLost permission.")]
+    [Description("Mark a lost item found. It stays where it is; only its status changes back to active so it counts as stock again. Marking an item that is not lost found does nothing. Requires the MarkItemLost permission.")]
     public static async Task<string> MarkItemFoundAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The GUID of the item that was found.")] Guid itemGuid,
-        [Description("The GUID of the container to put the item in. Defaults to the container it was lost from.")] Guid? parentItemContainerGuid = null,
-        [Description("Reject the request when the container would exceed its maximum mass. Off by default.")] bool enforceMaxMass = false,
-        [Description("Reject the request when the container would exceed its maximum volume. Off by default.")] bool enforceMaxVolume = false,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
         await client.V1.Items[itemGuid].Lost.PutAsync(
-            new ItemSetLostDto
-            {
-                IsLost = false,
-                ParentItemContainerGuid = parentItemContainerGuid,
-                EnforceMaxMass = enforceMaxMass,
-                EnforceMaxVolume = enforceMaxVolume,
-            },
+            new ItemSetLostDto { IsLost = false },
             cancellationToken: cancellationToken);
 
         return $"Item '{itemGuid}' marked found.";
+    }
+
+    [McpServerTool(Name = "fargo_items_fix")]
+    [Description("Fix an item in place. A fixed item keeps its container and position but can no longer be moved into another container or removed from its container, so it stays put until it is unfixed. Fixing an item that is already fixed does nothing. A consumed kit component cannot be fixed until its kit is disassembled. Requires the FixItem permission.")]
+    public static async Task<string> FixItemAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the item to fix in place.")] Guid itemGuid,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        await client.V1.Items[itemGuid].Fixed.PutAsync(new ItemSetFixedDto { IsFixed = true }, cancellationToken: cancellationToken);
+
+        return $"Item '{itemGuid}' fixed in place.";
+    }
+
+    [McpServerTool(Name = "fargo_items_unfix")]
+    [Description("Release a fixed item so it can be moved and removed again. It stays where it is; only its fixed state changes. Unfixing an item that is not fixed does nothing. Requires the FixItem permission.")]
+    public static async Task<string> UnfixItemAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the item to release.")] Guid itemGuid,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        await client.V1.Items[itemGuid].Fixed.PutAsync(
+            new ItemSetFixedDto { IsFixed = false },
+            cancellationToken: cancellationToken);
+
+        return $"Item '{itemGuid}' released.";
     }
 
     [McpServerTool(Name = "fargo_item_events_lost")]
@@ -514,7 +539,7 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_items_get_usage")]
-    [Description("Get how much of its maximum mass and its maximum volume a container item uses. The mass counts everything inside the container, including the containers nested in it. The volume is the volume of what is directly inside it: the sum of the volumes (its three dimensions multiplied) of its items and event-tracked stock, with the same fields as the mass (used, maximum, utilization percentage) and containsItemsWithoutVolume for items with no volume, which count as zero. The maximum and the utilization percentage are null when the container has no maximum mass, and the percentage is above 100 when it holds more than the maximum. Items without a known mass count as zero and containsItemsWithoutMass says whether there are any. The figure is kept up to date in the background; calculatedAt is the age of the oldest stored figure behind it. Fails when the item is not a container.")]
+    [Description("Get how much of its maximum mass and its maximum volume a container item uses. The mass counts everything inside the container, including the containers nested in it. The volume is the volume of what is directly inside it: the sum of the volumes (its three dimensions multiplied) of its items and event-tracked stock, with the same fields as the mass (used, maximum, utilization percentage) and containsItemsWithoutVolume for items with no volume, which count as zero. The maximum and the utilization percentage are null when the container has no maximum mass, and the percentage is above 100 when it holds more than the maximum. Items without a known mass count as zero and containsItemsWithoutMass says whether there are any. The figure is kept up to date in the background; calculatedAt is the age of the oldest stored figure behind it. Both carry a lost figure next to the used one: the mass or volume of lost items, lost event-tracked stock and, for the mass, everything inside a lost container below this one. Lost stock takes no capacity. Fails when the item is not a container.")]
     public static async Task<ItemContainerUsageSummary?> GetItemUsageAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,

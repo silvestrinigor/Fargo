@@ -34,7 +34,9 @@ public sealed class CreateUserGroupCommand : Command
         };
 
         Add(nameidOption);
+
         Add(isActiveOption);
+
         Add(parentOption);
 
         SetAction(async (parseResult, cancellationToken) =>

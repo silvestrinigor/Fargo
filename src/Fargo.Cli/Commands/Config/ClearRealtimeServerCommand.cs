@@ -8,10 +8,9 @@ public sealed class ClearRealtimeServerCommand : Command
 {
     public ClearRealtimeServerCommand(IFargoCliConfigurationStore configurationStore)
         : base("clear-realtime-server", """
-            Remove the configured real-time service URL, so the CLI finds it from the server again.
+            Remove the configured real-time service URL.
 
-            Without a configured URL, 'fargo realtime watch' asks the server where the real-time
-            service is (see 'fargo server info').
+            Without a configured URL, 'fargo realtime watch' needs --realtime-server.
 
             Examples:
               fargo config clear-realtime-server

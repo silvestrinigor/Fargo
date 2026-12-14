@@ -21,6 +21,7 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
                 .ThenInclude(line => line.Article)
             .Include(order => order.Partitions)
             .Include(order => order.ReceivingContainer)
+            .AsSplitQuery()
             .SingleOrDefaultAsync(order => order.Guid == supplyOrderGuid, cancellationToken);
     }
 
@@ -31,6 +32,7 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
     {
         return ApplyPartitionFilter(context.SupplyOrders.AsNoTracking(), childOfAnyOfThesePartitions)
             .Where(order => order.Guid == supplyOrderGuid)
+            .AsSplitQuery()
             .Select(SupplyOrderDtoMappings.Projection)
             .SingleOrDefaultAsync(cancellationToken);
     }
@@ -69,6 +71,7 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
         var orders = await queryFiltered
             .ApplySort(sort, SupplyOrderSortFields, DefaultSort, o => o.Guid)
             .WithPagination(pagination)
+            .AsSplitQuery()
             .Select(SupplyOrderDtoMappings.Projection)
             .ToListAsync(cancellationToken);
 

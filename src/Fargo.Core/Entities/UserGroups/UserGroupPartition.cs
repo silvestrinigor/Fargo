@@ -23,6 +23,7 @@ public class UserGroupPartition
     internal UserGroupPartition(UserGroup userGroup, Partition partition)
     {
         ArgumentNullException.ThrowIfNull(userGroup);
+
         ArgumentNullException.ThrowIfNull(partition);
 
         UserGroup = userGroup;

@@ -1,5 +1,6 @@
 using Fargo.Core.Audits;
 using Fargo.Core.Entities.Actors;
+using Fargo.Infrastructure.Persistence.ValueComparers;
 using Fargo.Infrastructure.Persistence.ValueConverters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -33,7 +34,7 @@ public sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 
         builder
         .Property(x => x.Metadata)
-        .HasConversion(new AuditMetadataValueConverter())
+        .HasConversion(new AuditMetadataValueConverter(), new AuditMetadataValueComparer())
         .HasColumnType("jsonb");
     }
 }

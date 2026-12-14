@@ -64,7 +64,9 @@ public class UserGroupSetPartitionsCommandHandlerTests
         ActorCanReach(addMembership, removeMembership, addAccess, removeAccess);
         var group = NewGroup();
         group.AddPartition(removeMembership);
+
         group.AddPartitionAccess(removeAccess);
+
         Existing(group);
 
         await CreateHandler().HandleAsync(new UserGroupSetPartitionsCommand(

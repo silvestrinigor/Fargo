@@ -19,7 +19,7 @@ public sealed record ItemLocationQuery(
 ) : IQuery<IReadOnlyCollection<ItemDto>>;
 
 public sealed class ItemLocationQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemQueryRepository itemRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ItemLocationQuery, IReadOnlyCollection<ItemDto>>
@@ -27,7 +27,7 @@ public sealed class ItemLocationQueryHandler(
     public async Task<IReadOnlyCollection<ItemDto>> HandleAsync(
         ItemLocationQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadItem);
 

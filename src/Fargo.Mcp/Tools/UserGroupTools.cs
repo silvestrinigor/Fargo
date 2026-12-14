@@ -131,6 +131,7 @@ public static class UserGroupTools
 
         return $"User group '{userGroupGuid}' updated.";
     }
+
     [McpServerTool(Name = "fargo_usergroups_set_partitions")]
     [Description("Change the partitions of a user group in one request: the partitions it belongs to (membership) and the partitions it can access. At least one list is required and no partition may be in both the add and remove list of the same kind. The caller needs access to every partition it touches. Requires the ChangeUserGroupPartitions permission, which is separate from the permission to update.")]
     public static async Task<string> SetUserGroupPartitionsAsync(
@@ -157,6 +158,7 @@ public static class UserGroupTools
 
         return $"User group '{userGroupGuid}' partitions updated.";
     }
+
     [McpServerTool(Name = "fargo_usergroups_set_parent")]
     [Description("Place a user group under a parent group. Members of the group inherit the permissions of the parent and of its ancestors, so the caller must hold all of them. Rejects an assignment that would create a cycle. Requires the ChangeUserGroupParent permission, which is separate from the permission to update.")]
     public static async Task<string> SetUserGroupParentAsync(
@@ -189,6 +191,7 @@ public static class UserGroupTools
 
         return $"User group '{userGroupGuid}' detached from its parent.";
     }
+
     [McpServerTool(Name = "fargo_usergroups_set_permissions")]
     [Description("Grant and revoke permissions of a user group in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. Requires the ChangeUserGroupPermissions permission, which is separate from the permission to update.")]
     public static async Task<string> SetUserGroupPermissionsAsync(

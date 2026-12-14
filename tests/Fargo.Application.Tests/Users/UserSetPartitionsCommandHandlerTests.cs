@@ -62,7 +62,9 @@ public class UserSetPartitionsCommandHandlerTests
         ActorCanReach(addMembership, removeMembership, addAccess, removeAccess);
         var target = NewTarget();
         target.Actor.AddPartition(removeMembership);
+
         target.Actor.AddPartitionAccess(removeAccess);
+
         Existing(target);
 
         await CreateHandler().HandleAsync(new UserSetPartitionsCommand(

@@ -39,7 +39,9 @@ public sealed class SetServiceAccountPermissionsCommand : Command
         };
 
         Add(guidArgument);
+
         Add(addOption);
+
         Add(removeOption);
 
         SetAction(async (parseResult, cancellationToken) =>

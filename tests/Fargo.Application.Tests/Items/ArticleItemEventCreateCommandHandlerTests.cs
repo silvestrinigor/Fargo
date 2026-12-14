@@ -148,8 +148,10 @@ public class ArticleItemEventCreateCommandHandlerTests
             () => CreateHandler().HandleAsync(new ArticleItemEventCreateCommand(new ArticleItemEventCreateDto(article.Guid, ArticleItemEventType.Added, Qty(1), ItemContainerGuid: container.Guid))));
 
         itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
+
     [Fact]
     public async Task HandleAsync_WhenPermissionDenied_ShouldThrow()
     {
@@ -286,6 +288,7 @@ public class ArticleItemEventCreateCommandHandlerTests
         await CreateHandler().HandleAsync(new ArticleItemEventCreateCommand(new ArticleItemEventCreateDto(article.Guid, ArticleItemEventType.Added, Qty(20), ItemContainerGuid: silo.Guid, EnforceMaxMass: true)));
 
         itemEventRepository.Received(1).Add(Arg.Any<ArticleItemEvent>());
+
         await itemRepository.Received(2).AcquireContainerCapacityLockAsync(silo.Guid, Arg.Any<CancellationToken>());
     }
 
@@ -319,7 +322,9 @@ public class ArticleItemEventCreateCommandHandlerTests
         await CreateHandler().HandleAsync(new ArticleItemEventCreateCommand(new ArticleItemEventCreateDto(article.Guid, ArticleItemEventType.Added, Qty(20), ItemContainerGuid: yard.Guid, EnforceMaxVolume: true)));
 
         itemEventRepository.Received(1).Add(Arg.Any<ArticleItemEvent>());
+
         await itemRepository.Received(2).AcquireContainerCapacityLockAsync(yard.Guid, Arg.Any<CancellationToken>());
+
         await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
     }
 
@@ -336,6 +341,7 @@ public class ArticleItemEventCreateCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.MarkItemLost]);
 
         await CreateHandler().HandleAsync(new ArticleItemEventCreateCommand(new ArticleItemEventCreateDto(article.Guid, ArticleItemEventType.Lost, Qty(4), ItemContainerGuid: container.Guid)));
+
         await CreateHandler().HandleAsync(new ArticleItemEventCreateCommand(new ArticleItemEventCreateDto(article.Guid, ArticleItemEventType.Found, Qty(2), ItemContainerGuid: container.Guid)));
 
         itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>

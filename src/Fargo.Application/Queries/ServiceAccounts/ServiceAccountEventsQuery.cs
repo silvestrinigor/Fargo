@@ -23,7 +23,7 @@ public sealed record ServiceAccountEventsQuery(
 /// through one of the actor's partitions.
 /// </remarks>
 public sealed class ServiceAccountEventsQueryHandler(
-    ActorResolver actorResolver,
+    IActorRepository actorRepository,
     IServiceAccountEventQueryRepository serviceAccountEventQueryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<ServiceAccountEventsQuery, PagedResult<ServiceAccountEventDto>>
@@ -31,7 +31,7 @@ public sealed class ServiceAccountEventsQueryHandler(
     public async Task<PagedResult<ServiceAccountEventDto>> HandleAsync(
         ServiceAccountEventsQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorResolver.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadServiceAccountEvents);
 

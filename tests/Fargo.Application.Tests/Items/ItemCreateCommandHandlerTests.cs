@@ -144,6 +144,7 @@ public class ItemCreateCommandHandlerTests
             () => CreateHandler().HandleAsync(command));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
@@ -273,7 +274,9 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateCommand(new ItemCreateDto(article.Guid, ParentItemContainerGuid: container.Guid)));
 
         itemRepository.Received(1).Add(Arg.Any<Item>());
+
         await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
+
         await itemRepository.DidNotReceiveWithAnyArgs().AcquireContainerCapacityLockAsync(default);
     }
 
@@ -286,6 +289,7 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateDto(article.Guid, ParentItemContainerGuid: container.Guid, EnforceMaxMass: true))));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+
         await itemRepository.Received(1).AcquireContainerCapacityLockAsync(container.Guid, Arg.Any<CancellationToken>());
     }
 
@@ -318,7 +322,9 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateDto(article.Guid, ParentItemContainerGuid: floor.Guid, EnforceMaxVolume: true))));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+
         await itemRepository.Received(1).AcquireContainerCapacityLockAsync(floor.Guid, Arg.Any<CancellationToken>());
+
         await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
 
         // Without the flag the same request goes through and nothing is checked.
@@ -326,6 +332,7 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateDto(article.Guid, ParentItemContainerGuid: floor.Guid)));
 
         itemRepository.Received(1).Add(Arg.Any<Item>());
+
         await itemRepository.Received(1).GetDirectContentsVolumeAsync(floor.Guid, Arg.Any<CancellationToken>());
     }
 
@@ -406,6 +413,7 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateDto(article.Guid, ProducedAt: DateTimeOffset.UtcNow.AddDays(-1), ProducedNow: true))));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+
         itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
     }
 

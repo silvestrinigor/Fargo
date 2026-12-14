@@ -1,5 +1,4 @@
 using Fargo.Application.Inbox;
-using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
@@ -44,7 +43,6 @@ public static class ApplicationServiceCollectionExtensions
             services.TryAddSingleton(TimeProvider.System);
 
             return services
-            .AddScoped<ActorResolver>()
             .AddScoped<ArticleService>()
             .AddScoped<UserService>()
             .AddScoped<UserGroupService>()

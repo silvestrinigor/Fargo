@@ -12,7 +12,7 @@ public sealed record ItemDeleteCommand(
 ) : ICommand;
 
 public sealed class ItemDeleteCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IItemRepository itemRepository,
     IArticleItemEventRepository articleItemEventRepository,
     ICurrentActor currentActor,
@@ -23,7 +23,7 @@ public sealed class ItemDeleteCommandHandler(
         ItemDeleteCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.DeleteItem);
 
@@ -35,7 +35,7 @@ public sealed class ItemDeleteCommandHandler(
 
         var now = timeProvider.GetUtcNow();
 
-        // Deleting a container deletes the items inside it in the database, so each one needs its own event.
+        // Deleting a container deletes the items inside it in the database, so each one needs its own event. Consumed\r\n        // components are not stock, so they get none.
         var containedItems = await itemRepository.GetContainedItemsAsync(item.Guid, cancellationToken);
 
         foreach (var containedItem in containedItems)
@@ -43,7 +43,12 @@ public sealed class ItemDeleteCommandHandler(
             articleItemEventRepository.Add(ArticleItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, containedItem.ParentItemGuid, now, actor.Guid));
         }
 
-        articleItemEventRepository.Add(ArticleItemEvent.NewItemDeletedEvent(item, now, actor.Guid));
+        // A lost item already left active stock when it was marked lost, so deleting it records no stock removal that
+        // would double-count it.
+        if (item.Status != ItemStatus.Lost)
+        {
+            articleItemEventRepository.Add(ArticleItemEvent.NewItemDeletedEvent(item, now, actor.Guid));
+        }
 
         itemRepository.Remove(item);
     }

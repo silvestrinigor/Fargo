@@ -16,7 +16,7 @@ public sealed record UserCreateCommand(
 ) : ICommand<Guid>;
 
 public sealed class UserCreateCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     UserService userService,
     IUserRepository userRepository,
     IPartitionRepository partitionRepository,
@@ -30,7 +30,7 @@ public sealed class UserCreateCommandHandler(
     public async Task<Guid> HandleAsync(
         UserCreateCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.CreateUser);
 

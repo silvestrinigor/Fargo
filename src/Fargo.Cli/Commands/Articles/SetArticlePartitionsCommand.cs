@@ -37,7 +37,9 @@ public sealed class SetArticlePartitionsCommand : Command
         };
 
         Add(guidArgument);
+
         Add(addOption);
+
         Add(removeOption);
 
         SetAction(async (parseResult, cancellationToken) =>

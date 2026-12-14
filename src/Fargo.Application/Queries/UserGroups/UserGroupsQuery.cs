@@ -16,7 +16,7 @@ public sealed record UserGroupsQuery(
 ) : IQuery<PagedResult<UserGroupDto>>;
 
 public sealed class UserGroupsQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserGroupQueryRepository userGroupRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<UserGroupsQuery, PagedResult<UserGroupDto>>
@@ -25,7 +25,7 @@ public sealed class UserGroupsQueryHandler(
         UserGroupsQuery query,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.GetActorByGuidAndTypeAsync(currentActor.Guid, currentActor.ActorType, cancellationToken);
+        var actor = await actorRepository.GetResolvedActorAsync(currentActor.Guid, currentActor.ActorType, cancellationToken);
 
         ActorNotFoundFargoApplicationException.ThrowIfNull(actor, currentActor.Guid, currentActor.ActorType);
 

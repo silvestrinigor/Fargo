@@ -22,6 +22,7 @@ public class UserUserGroup
     internal UserUserGroup(User user, UserGroup userGroup)
     {
         ArgumentNullException.ThrowIfNull(user);
+
         ArgumentNullException.ThrowIfNull(userGroup);
 
         User = user;

@@ -49,6 +49,7 @@ public sealed class UserGroupService(IUserGroupRepository userGroupRepository)
         UserGroup parentUserGroup, UserGroup childUserGroup, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(parentUserGroup);
+
         ArgumentNullException.ThrowIfNull(childUserGroup);
 
         var createsCircularHierarchy = await CreatesCircularHierarchyAsync(

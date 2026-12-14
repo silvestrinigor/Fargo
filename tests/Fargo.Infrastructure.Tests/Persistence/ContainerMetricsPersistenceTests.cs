@@ -133,6 +133,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var crate = NewContainer();
         var tool = NewItem(1);
         crate.PlaceInsideContainer(shelf);
+
         tool.PlaceInsideContainer(crate);
 
         await SaveAsync(shelf, crate, tool);
@@ -147,7 +148,9 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var to = NewContainer();
         var tool = NewItem(1);
         tool.PlaceInsideContainer(from);
+
         await SaveAsync(from, to, tool);
+
         await ClearMarksAsync(from, to);
 
         await using (var context = postgres.CreateContext())
@@ -155,6 +158,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
             var moved = await context.Items.SingleAsync(i => i.Guid == tool.Guid);
             var destination = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == to.Guid);
             moved.PlaceInsideContainer(destination);
+
             await context.SaveChangesAsync();
         }
 
@@ -167,12 +171,15 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var bin = NewContainer();
         var tool = NewItem(1);
         tool.PlaceInsideContainer(bin);
+
         await SaveAsync(bin, tool);
+
         await ClearMarksAsync(bin);
 
         await using (var context = postgres.CreateContext())
         {
             context.Items.Remove(await context.Items.SingleAsync(i => i.Guid == tool.Guid));
+
             await context.SaveChangesAsync();
         }
 
@@ -186,6 +193,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var to = NewContainer();
         var sand = WithMass(Article.NewArticle(new Name($"Sand {Guid.NewGuid()}"), ArticleTrackingMode.Event), 2);
         await SaveAsync(sand, from, to);
+
         await ClearMarksAsync(from, to);
 
         await RecordAsync(sand, [from, to], (a, c) => [ArticleItemEvent.NewMovedEvent(a, c[0], c[1], Scalar.FromAmount(1), Instant, Actor)]);
@@ -203,8 +211,11 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var sand = WithMass(Article.NewArticle(new Name($"Sand {Guid.NewGuid()}"), ArticleTrackingMode.Event), 2);
         var partItem = Item.CreateItem(part);
         partItem.PlaceInsideContainer(withItem);
+
         await SaveAsync(sand, withItem, withStock, elsewhere, partItem);
+
         await RecordAsync(sand, [withStock], (a, c) => [ArticleItemEvent.NewAddedEvent(a, c[0], Scalar.FromAmount(3), Instant, Actor)]);
+
         await ClearMarksAsync(withItem, withStock, elsewhere);
 
         await using (var context = postgres.CreateContext())
@@ -224,13 +235,17 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var crate = NewContainer();
         var tool = NewItem(1);
         crate.PlaceInsideContainer(shelf);
+
         tool.PlaceInsideContainer(crate);
+
         await SaveAsync(shelf, crate, tool);
+
         await RecalculateAsync(shelf, crate);
 
         await using (var context = postgres.CreateContext())
         {
             context.Items.Remove(await context.Items.SingleAsync(i => i.Guid == crate.Guid));
+
             await context.SaveChangesAsync();
         }
 
@@ -257,8 +272,11 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var sand = WithMass(Article.NewArticle(new Name($"Sand {Guid.NewGuid()}"), ArticleTrackingMode.Event), 2);
         var water = Article.NewArticle(new Name($"Water {Guid.NewGuid()}"), ArticleTrackingMode.Event);
         crate.PlaceInsideContainer(shelf);
+
         anvil.PlaceInsideContainer(shelf);
+
         mystery.PlaceInsideContainer(crate);
+
         await SaveAsync(sand, water, shelf, crate, anvil, mystery);
         await RecordAsync(sand, [crate, shelf], (a, c) =>
         [
@@ -307,10 +325,15 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var anvil = NewItem(20);
         var mystery = NewItem(null);
         crate.PlaceInsideContainer(shelf);
+
         anvil.PlaceInsideContainer(shelf);
+
         mystery.PlaceInsideContainer(crate);
+
         await SaveAsync(shelf, crate, anvil, mystery);
+
         await RecalculateAsync(shelf, crate);
+
         await ClearMarksAsync(shelf, crate);
 
         await using var context = postgres.CreateContext();
@@ -331,8 +354,11 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var bin = NewContainer();
         var tool = NewItem(3);
         tool.PlaceInsideContainer(bin);
+
         await SaveAsync(bin, tool);
+
         await RecalculateAsync(bin);
+
         await ClearMarksAsync(bin);
 
         await using (var context = postgres.CreateContext())
@@ -354,6 +380,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var bin = NewContainer();
         var tool = NewItem(3);
         tool.PlaceInsideContainer(bin);
+
         await SaveAsync(bin, tool);
 
         // Marked and without a figure yet.
@@ -365,12 +392,14 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         }
 
         await RecalculateAsync(bin);
+
         await ClearMarksAsync(bin);
 
         // A change marks the container again: the stored figure is stale and is not used.
         await using (var context = postgres.CreateContext())
         {
             context.Items.Remove(await context.Items.SingleAsync(i => i.Guid == tool.Guid));
+
             await context.SaveChangesAsync();
         }
 
@@ -398,8 +427,11 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var shelf = NewContainer();
         var crate = NewContainer();
         crate.PlaceInsideContainer(shelf);
+
         await SaveAsync(shelf, crate);
+
         await RecalculateAsync(shelf, crate);
+
         await ClearMarksAsync(shelf, crate);
 
         var oldest = DateTimeOffset.UtcNow.AddHours(-3);
@@ -420,8 +452,11 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var part = WithMass(Article.NewArticle(new Name($"Part {Guid.NewGuid()}")), 1);
         var partItem = Item.CreateItem(part);
         partItem.PlaceInsideContainer(bin);
+
         await SaveAsync(bin, partItem);
+
         await RecalculateAsync(bin);
+
         await ClearMarksAsync(bin);
 
         await using (var context = postgres.CreateContext())
@@ -441,6 +476,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var bin = NewContainer();
         var tool = NewItem(3);
         tool.PlaceInsideContainer(bin);
+
         await SaveAsync(bin, tool);
 
         await using var context = postgres.CreateContext();
@@ -504,8 +540,11 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var tool = NewItem(2);
         var other = NewItem(3);
         tool.PlaceInsideContainer(corrupted);
+
         other.PlaceInsideContainer(missing);
+
         await SaveAsync(corrupted, missing, tool, other);
+
         await RecalculateAsync(corrupted);
 
         await using (var context = postgres.CreateContext())
@@ -535,7 +574,9 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var crate = NewContainer();
         var anvil = NewItem(8);
         crate.PlaceInsideContainer(shelf);
+
         anvil.PlaceInsideContainer(crate);
+
         await SaveAsync(shelf, crate, anvil);
 
         await using var context = postgres.CreateContext();

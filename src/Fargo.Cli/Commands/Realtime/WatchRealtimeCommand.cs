@@ -1,10 +1,8 @@
-using Fargo.Cli.Authentication;
 using Fargo.Cli.Commands.Config;
 using Fargo.Cli.Configurations;
 using Fargo.Cli.ErrorHandling;
 using Fargo.Client.Authentication;
 using Fargo.Client.Realtime;
-using Fargo.Realtime.Contracts;
 using System.CommandLine;
 using System.Net;
 
@@ -15,20 +13,24 @@ public sealed class WatchRealtimeCommand : Command
     public WatchRealtimeCommand(
         IFargoCliConfigurationStore configurationStore,
         FargoTokenRefresher tokenRefresher,
-        ITokenStore tokenStore,
-        RealtimeAddressResolver addressResolver,
-        ActiveServerContext activeServer)
+        ITokenStore tokenStore)
         : base("watch", """
             Print each change, as it happens, to the entities your user can read.
 
             Connects to the Fargo real-time service and keeps running until Ctrl+C.
             The service address is --realtime-server, else the one set with
-            'fargo config set-realtime-server', else the one the server announces
-            (see 'fargo server info').
-            Only changes to entities in partitions you can access are shown; today
-            these are article changes (created, edited, deleted). The line shows
-            what changed; read the entity with the matching get command for its
-            details.
+            'fargo config set-realtime-server'.
+            Only changes to entities in partitions you can access are shown:
+            articles (including stock changes), items, users, user groups,
+            service accounts and partitions.
+
+            Each change is shown as a block with what the real-time service sent:
+            when it happened, the event type (such as item.moved or
+            user.permissions-changed), the entity's name, the entity type, the
+            entity GUID, the kind of change, the GUID of the user or service
+            account that made it, and details such as the changed fields or the
+            containers of a move. The service sends the name and the details only
+            when your user may read them. Nothing is read from the API.
 
             Changes are written to standard output; connection messages go to
             standard error, so --json output can be piped. Changes made while the
@@ -45,7 +47,7 @@ public sealed class WatchRealtimeCommand : Command
     {
         var realtimeServerOption = new Option<string?>("--realtime-server")
         {
-            Description = "The real-time service URL. Defaults to the configured one, else the one the server announces."
+            Description = "The real-time service URL. Defaults to the configured one."
         };
 
         var jsonOption = new Option<bool>("--json")
@@ -54,6 +56,7 @@ public sealed class WatchRealtimeCommand : Command
         };
 
         Add(realtimeServerOption);
+
         Add(jsonOption);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -75,11 +78,9 @@ public sealed class WatchRealtimeCommand : Command
                 optionServer = parsed;
             }
 
-            var address = await addressResolver.ResolveAsync(
+            var address = RealtimeAddressResolver.Resolve(
                 optionServer,
-                configurationStore.Load().RealtimeServer,
-                activeServer.Server,
-                cancellationToken);
+                configurationStore.Load().RealtimeServer);
 
             if (address.Url is not { } realtimeServer)
             {
@@ -87,12 +88,6 @@ public sealed class WatchRealtimeCommand : Command
                 return 1;
             }
 
-            if (address.Status == FargoDiscovery.Statuses.Down)
-            {
-                // The status can be 30 seconds old, so try anyway.
-                Console.Error.WriteLine(
-                    $"The server reports the real-time service at {realtimeServer} as down. Trying to connect anyway...");
-            }
             if (await tokenStore.GetAsync(cancellationToken) is null)
             {
                 Console.Error.WriteLine(
@@ -121,6 +116,13 @@ public sealed class WatchRealtimeCommand : Command
                 lock (output)
                 {
                     Console.Out.WriteLine(line);
+
+                    if (!json)
+                    {
+                        // A block spans several lines: leave a blank one between changes.
+                        Console.Out.WriteLine();
+                    }
+
                     Console.Out.Flush();
                 }
 

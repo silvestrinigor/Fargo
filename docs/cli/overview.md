@@ -36,7 +36,7 @@ fargo article create --help
 
 | Group | Description |
 | --- | --- |
-| `config` | Manage CLI configuration (the server URLs the CLI connects to). |
+| `config` | Manage CLI configuration (the API URL and the real-time service URL). |
 | `identity` | Authenticate: login, logout, change password. |
 | `articles` | Manage articles — the catalog of product definitions. |
 | `items` | Manage items — physical instances of articles and their locations. |
@@ -45,13 +45,12 @@ fargo article create --help
 | `users` | Manage user accounts. |
 | `audit` | View audit logs — a record of actions performed in the system. |
 | `realtime` | Watch changes pushed live by the real-time service (see below). |
-| `server` | Show what the server announces: its services and, for integrators, its messaging names. |
 
 ## Global options
 
 | Option | Scope | Description |
 | --- | --- | --- |
-| `--server <url>` | Every command | Override the configured server for this one invocation. |
+| `--api-server <url>` | Every command | Override the configured API address for this one invocation. |
 | `--username <name>` | Resource commands | Authenticate ad hoc for this one invocation (with `--password`). Not available on `identity` commands. |
 | `--password <value>` | Resource commands | Paired with `--username`. Not available on `identity` commands. |
 
@@ -70,7 +69,7 @@ changing your stored session. They are intentionally unavailable on the
   `sudo apt install libsecret-1-0 gnome-keyring`. On a headless machine,
   pass `--username` and `--password` to sign in for a single command instead.
 - **Tokens are bound to the server they were issued for.** A token obtained
-  against one server is never sent to another, so switching `--server` or the
+  against one server is never sent to another, so switching `--api-server` or the
   configured server will not reuse the wrong token.
 - **Expired access tokens are refreshed automatically.** Before a command runs,
   if the stored access token has expired, the CLI refreshes it using the stored
@@ -104,24 +103,51 @@ explanation and a trace id for support.
 ## Watching live changes
 
 `fargo realtime watch` connects to the [real-time service](../server/realtime.md)
-and prints one line per change, until Ctrl+C:
+and prints a block per change, until Ctrl+C:
 
 ```text
 $ fargo realtime watch
 Watching https://localhost:7571/hubs/fargo. Press Ctrl+C to stop.
-2026-11-06 14:03:22Z  created  article  a3e9d1c2-0000-4000-8000-000000000002
-2026-11-06 14:03:40Z  edited   article  a3e9d1c2-0000-4000-8000-000000000002
+2026-11-06 14:03:40Z  article.edited  Screw M6
+                      entity     article
+                      guid       a3e9d1c2-0000-4000-8000-000000000002
+                      change     edited
+                      by         0a1b2c3d-0000-4000-8000-000000000003
+                      changed    name, description
+
+2026-11-06 14:04:05Z  item.moved  Screw M6
+                      entity     item
+                      guid       8e2e2681-37a4-43dc-a77d-20d2b153c2ce
+                      change     edited
+                      by         0a1b2c3d-0000-4000-8000-000000000003
+                      article    5b1f0e7a-0000-4000-8000-000000000010
+                      from       8c2d4f11-0000-4000-8000-000000000011
+                      to         9d3e5a22-0000-4000-8000-000000000012
 ```
 
-- **What you see:** only changes to entities in partitions you can access.
-  Today those are article changes. A line shows what changed; use
-  `fargo article get <guid>` for the details.
-- **Where it connects:** you only need the API address. The CLI asks the server
-  where the real-time service is (`fargo server info` shows it), and honors
-  `--server`. To override that, pass `--realtime-server`, or keep a URL with
-  `fargo config set-realtime-server --url <url>`, which takes precedence over
-  the server until `fargo config clear-realtime-server`.- **Scripting:** `--json` writes one JSON object per line on standard output.
-  Connection messages go to standard error, so the output can be piped.
+- **What you see:** only changes to entities in partitions you can access:
+  articles (including stock changes), items, users, user groups, service
+  accounts and partitions.
+- **Fields:** everything shown comes from the real-time service. The header is
+  the time, the event type (such as `item.moved` or
+  `user.permissions-changed`) and the entity's name. `entity` is the entity
+  type, `guid` the entity, `change` the kind of change (`created`, `edited`,
+  `stock-changed` or `deleted`) and `by` the GUID of the user or service
+  account that made it. The lines after `by` are the details of the event, such
+  as `changed` (the fields an edit changed), `quantity`, `from` and `to`.
+- **What depends on your permissions:** the service sends the name and the
+  details only when your user may read them, with the same permissions the API
+  requires (for example `ReadArticle` for an article's name and
+  `ReadArticleEvents` for its details). Without them the block shows less. The
+  CLI makes no API calls. A deleted entity still has its name. A stock change
+  names the article, not the item.
+- **Where it connects:** the real-time service has its own address. Pass
+  `--realtime-server <url>`, or keep one with
+  `fargo config set-realtime-server --url <url>` until
+  `fargo config clear-realtime-server`. The option wins over the configured one.
+- **Scripting:** `--json` writes each notification as received, one JSON object
+  per line on standard output, as sent by the service. Connection messages go to
+  standard error, so the output can be piped.
 - **Sessions:** it uses your logged-in session or `--username`/`--password`, and
   refreshes the access token while it runs, so a long watch outlives the token.
 - **Interruptions:** if the connection drops, it reconnects on its own and says

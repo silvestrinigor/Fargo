@@ -60,9 +60,13 @@ public sealed class SetSettingCommand : Command
         };
 
         Add(keyArgument);
+
         Add(scopeOption);
+
         Add(daysOption);
+
         Add(offOption);
+
         Add(acknowledgeOption);
 
         Validators.Add(result =>

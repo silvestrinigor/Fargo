@@ -179,6 +179,7 @@ public class ArticleTests
         var partition = Partition.CreatePartition(new Name("P"), global);
 
         article.AddPartition(partition);
+
         article.AddPartition(partition);
 
         Assert.Single(article.PartitionGuids, g => g == partition.Guid);

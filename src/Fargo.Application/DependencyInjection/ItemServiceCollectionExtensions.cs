@@ -14,9 +14,12 @@ public static class ItemServiceCollectionExtensions
     {
         public IServiceCollection AddFargoItemApplication() => services
         .AddFargoCommandHandler<ItemCreateCommand, Guid, ItemCreateCommandHandler>()
+        .AddFargoCommandHandler<ItemAssembleCommand, Guid, ItemAssembleCommandHandler>()
+        .AddFargoCommandHandler<ItemDisassembleCommand, IReadOnlyList<Guid>, ItemDisassembleCommandHandler>()
         .AddFargoCommandHandler<ItemSetPartitionsCommand, ItemSetPartitionsCommandHandler>()
         .AddFargoCommandHandler<ItemSetLocationCommand, ItemSetLocationCommandHandler>()
         .AddFargoCommandHandler<ItemSetLostCommand, ItemSetLostCommandHandler>()
+        .AddFargoCommandHandler<ItemSetFixedCommand, ItemSetFixedCommandHandler>()
         .AddFargoCommandHandler<ItemExpireBatchCommand, int, ItemExpireBatchCommandHandler>()
         .AddFargoCommandHandler<ItemRemoveFromContainerCommand, ItemRemoveFromContainerCommandHandler>()
         .AddFargoCommandHandler<ItemDeleteCommand, ItemDeleteCommandHandler>()

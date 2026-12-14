@@ -11,7 +11,7 @@ public sealed record PartitionSingleQuery(
 ) : IQuery<PartitionDto?>;
 
 public sealed class PartitionSingleQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IPartitionQueryRepository partitionRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<PartitionSingleQuery, PartitionDto?>
@@ -19,7 +19,7 @@ public sealed class PartitionSingleQueryHandler(
     public async Task<PartitionDto?> HandleAsync(
         PartitionSingleQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.GetActorByGuidAndTypeAsync(currentActor.Guid, currentActor.ActorType, cancellationToken);
+        var actor = await actorRepository.GetResolvedActorAsync(currentActor.Guid, currentActor.ActorType, cancellationToken);
 
         ActorNotFoundFargoApplicationException.ThrowIfNull(actor, currentActor.Guid, currentActor.ActorType);
 

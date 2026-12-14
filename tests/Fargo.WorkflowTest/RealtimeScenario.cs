@@ -2,7 +2,7 @@ using Fargo.Client;
 using Fargo.Client.Authentication;
 using Fargo.Client.Models;
 using Fargo.Client.Realtime;
-using Fargo.Realtime.Contracts;
+using Fargo.RealtimeHub.Contracts;
 using System.Collections.Concurrent;
 
 namespace Fargo.WorkflowTest;
@@ -31,8 +31,6 @@ internal sealed class RealtimeScenario(
     // How long to keep listening on the user that must receive nothing.
     private static readonly TimeSpan SilenceWindow = TimeSpan.FromSeconds(3);
 
-    private const int ArticleTypeDefault = 1;
-
     public async Task RunAsync(Uri realtimeServer, CancellationToken cancellationToken)
     {
         Log.Step($"Real-time: connecting to {realtimeServer}");
@@ -52,7 +50,9 @@ internal sealed class RealtimeScenario(
         await using var userBClient = Connect(realtimeServer, new StoredAccessTokenSource(userBTokens), userBInbox);
 
         await check.AllowedAsync("admin connects to the hub", () => adminClient.StartAsync(cancellationToken));
+
         await check.AllowedAsync("user with Realtime-A access connects", () => userAClient.StartAsync(cancellationToken));
+
         await check.AllowedAsync("user with Realtime-B access connects", () => userBClient.StartAsync(cancellationToken));
 
         Log.Step("Real-time: creating, editing and deleting an article in Realtime-A");
@@ -61,7 +61,6 @@ internal sealed class RealtimeScenario(
             new ArticleCreateDto
             {
                 Name = $"realtime-{runTag}",
-                ArticleType = ArticleTypeDefault,
                 PartitionsToAdd = [zoneA],
             },
             cancellationToken: cancellationToken)
@@ -98,7 +97,9 @@ internal sealed class RealtimeScenario(
         Log.Step("Real-time: cleaning up");
 
         await adminClient.StopAsync(cancellationToken);
+
         await userAClient.StopAsync(cancellationToken);
+
         await userBClient.StopAsync(cancellationToken);
 
         await check.AllowedAsync("admin deletes rt-a user", () =>

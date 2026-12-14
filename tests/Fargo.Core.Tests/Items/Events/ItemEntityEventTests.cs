@@ -49,6 +49,7 @@ public class ItemEntityEventTests
         var first = Container();
         var second = Container();
         item.PlaceInsideContainer(first);
+
         item.PlaceInsideContainer(second);
 
         var itemEvent = ArticleItemEvent.NewItemMovedEvent(item, first.Guid, Instant, Actor);
@@ -65,6 +66,7 @@ public class ItemEntityEventTests
         var item = Widget();
         var container = Container();
         item.PlaceInsideContainer(container);
+
         item.RemoveFromContainers();
 
         var itemEvent = ArticleItemEvent.NewItemMovedEvent(item, container.Guid, Instant, Actor);

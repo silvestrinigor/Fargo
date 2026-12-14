@@ -34,6 +34,7 @@ public class PartitionRepositoryTests
         var child = Partition.CreatePartition(Name.FromString("Child"), global);
 
         context.Partitions.AddRange(global, child);
+
         await context.SaveChangesAsync();
 
         var repository = new PartitionRepository(context);
@@ -63,6 +64,7 @@ public class PartitionRepositoryTests
         var other = Partition.CreatePartition(Name.FromString("Other"), global);
 
         context.Partitions.AddRange(global, branch, leaf, other);
+
         await context.SaveChangesAsync();
 
         var repository = new PartitionRepository(context);

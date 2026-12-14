@@ -31,6 +31,7 @@ public sealed class ResetUserPasswordCommand : Command
         };
 
         Add(guidArgument);
+
         Add(passwordOption);
 
         SetAction(async (parseResult, cancellationToken) =>

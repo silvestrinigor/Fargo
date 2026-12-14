@@ -33,7 +33,7 @@ public static class FargoAuthenticationServiceCollectionExtensions
         /// <summary>
         /// Registers the client authentication services, reading the API
         /// base address when the refresh client is created, so it can follow a
-        /// runtime override (for example a <c>--server</c> option).
+        /// runtime override (for example a <c>--api-server</c> option).
         /// </summary>
         public IServiceCollection AddFargoClientAuthentication(Func<IServiceProvider, Uri> apiBaseAddress)
         {

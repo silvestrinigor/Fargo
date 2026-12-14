@@ -12,14 +12,14 @@ public sealed record AuditLogSingleQuery(Guid AuditLogGuid) : IQuery<AuditLogDto
 /// Requires <see cref="ActionType.ReadAuditLogs"/>. Null when the audit log does not exist or belongs to an actor the caller cannot access.
 /// </remarks>
 public sealed class AuditLogSingleQueryHandler(
-    ActorResolver actorResolver,
+    IActorRepository actorRepository,
     IAuditLogQueryRepository auditLogQueryRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<AuditLogSingleQuery, AuditLogDto?>
 {
     public async Task<AuditLogDto?> HandleAsync(AuditLogSingleQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorResolver.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ReadAuditLogs);
 

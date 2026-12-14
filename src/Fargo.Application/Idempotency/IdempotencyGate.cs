@@ -25,7 +25,7 @@ internal sealed class IdempotencyGate(
     /// </returns>
     /// <exception cref="FargoApplicationException">The key is the empty GUID.</exception>
     /// <exception cref="IdempotencyKeyReusedFargoApplicationException">
-    /// The key was already used for a different command.
+    /// The key was already used for a different command, or for a different request.
     /// </exception>
     public async Task<IdempotencyScope?> BeginAsync(
         IdempotentCommand command, string commandName, CancellationToken cancellationToken)
@@ -44,6 +44,8 @@ internal sealed class IdempotencyGate(
 
         var now = timeProvider.GetUtcNow();
 
+        var requestHash = IdempotencyFingerprint.Compute(command);
+
         var existing = await repository.FindAsync(currentActor.Guid, key, cancellationToken);
 
         if (existing is not null && !existing.IsExpiredAt(now))
@@ -51,6 +53,11 @@ internal sealed class IdempotencyGate(
             if (!existing.IsFor(commandName))
             {
                 throw new IdempotencyKeyReusedFargoApplicationException(key, existing.CommandName);
+            }
+
+            if (!existing.IsForRequest(requestHash))
+            {
+                throw IdempotencyKeyReusedFargoApplicationException.ForDifferentRequest(key);
             }
 
             outcome.MarkReplayed();
@@ -61,7 +68,7 @@ internal sealed class IdempotencyGate(
         }
 
         return IdempotencyScope.Run(
-            repository, currentActor.Guid, key, commandName, now, options.Value.Retention, existing);
+            repository, currentActor.Guid, key, commandName, requestHash, now, options.Value.Retention, existing);
     }
 }
 
@@ -71,6 +78,7 @@ internal sealed class IdempotencyScope
     private readonly Guid actorGuid;
     private readonly Guid key;
     private readonly string commandName = null!;
+    private readonly string? requestHash;
     private readonly DateTimeOffset now;
     private readonly TimeSpan retention;
     private readonly IdempotencyRecord? expired;
@@ -93,6 +101,7 @@ internal sealed class IdempotencyScope
         Guid actorGuid,
         Guid key,
         string commandName,
+        string? requestHash,
         DateTimeOffset now,
         TimeSpan retention,
         IdempotencyRecord? expired)
@@ -101,6 +110,7 @@ internal sealed class IdempotencyScope
         this.actorGuid = actorGuid;
         this.key = key;
         this.commandName = commandName;
+        this.requestHash = requestHash;
         this.now = now;
         this.retention = retention;
         this.expired = expired;
@@ -113,10 +123,11 @@ internal sealed class IdempotencyScope
         Guid actorGuid,
         Guid key,
         string commandName,
+        string? requestHash,
         DateTimeOffset now,
         TimeSpan retention,
         IdempotencyRecord? expired)
-        => new(repository, actorGuid, key, commandName, now, retention, expired);
+        => new(repository, actorGuid, key, commandName, requestHash, now, retention, expired);
 
     /// <summary>
     /// Records the result in the context, so it is saved with the change the command made.
@@ -125,11 +136,11 @@ internal sealed class IdempotencyScope
     {
         if (expired is not null)
         {
-            expired.Renew(commandName, response, now, retention);
+            expired.Renew(commandName, requestHash, response, now, retention);
 
             return;
         }
 
-        repository!.Add(IdempotencyRecord.Create(actorGuid, key, commandName, response, now, retention));
+        repository!.Add(IdempotencyRecord.Create(actorGuid, key, commandName, requestHash, response, now, retention));
     }
 }

@@ -12,14 +12,14 @@ public sealed record ServiceAccountDeleteCommand(
 ) : ICommand;
 
 public sealed class ServiceAccountDeleteCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IServiceAccountRepository serviceAccountRepository,
     ICurrentActor currentActor
 ) : ICommandHandler<ServiceAccountDeleteCommand>
 {
     public async Task HandleAsync(ServiceAccountDeleteCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.DeleteServiceAccount);
 

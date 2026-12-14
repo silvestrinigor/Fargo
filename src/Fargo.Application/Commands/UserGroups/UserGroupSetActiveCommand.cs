@@ -10,7 +10,7 @@ namespace Fargo.Application.Commands.UserGroups;
 public sealed record UserGroupSetActiveCommand(Guid UserGroupGuid, bool IsActive) : ICommand;
 
 public sealed class UserGroupSetActiveCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserGroupRepository userGroupRepository,
     ICurrentActor currentActor,
     IUserGroupEventRepository userGroupEventRepository,
@@ -21,7 +21,7 @@ public sealed class UserGroupSetActiveCommandHandler(
         UserGroupSetActiveCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.ActivateUserGroup);
 

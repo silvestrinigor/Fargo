@@ -32,6 +32,8 @@ public class ItemExpireBatchCommandHandlerTests
         var second = Expiring(new DateTimeOffset(2026, 4, 10, 0, 0, 0, TimeSpan.Zero), TimeSpan.FromDays(5));
         itemRepository.TakeExpiredAsync(clock.GetUtcNow(), 100, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyList<Item>>([first, second]));
+        itemRepository.GetGuidsInsideLostContainerAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlySet<Guid>>(new HashSet<Guid>()));
 
         var count = await CreateHandler().HandleAsync(new ItemExpireBatchCommand(100));
 
@@ -42,7 +44,9 @@ public class ItemExpireBatchCommandHandlerTests
             e.ItemGuid == first.Guid
             && e.ItemEventType == ItemEventType.Expired
             && e.OccurredAt == first.ExpiresAt
-            && e.ActorGuid == FargoCoreWellKnowGuids.SystemActorGuid));
+            && e.ActorGuid == FargoCoreWellKnowGuids.SystemActorGuid
+            && e.ExpiredWhileLost == false
+            && e.ExpiredInsideLostContainer == false));
         itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ItemGuid == second.Guid && e.OccurredAt == second.ExpiresAt));
     }
 

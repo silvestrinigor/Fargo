@@ -68,6 +68,7 @@ public class ItemExpiryTests
         var item = Item.CreateItem(Milk(TimeSpan.FromDays(1)), Produced);
 
         item.MarkExpiredNotified(Produced.AddDays(2));
+
         item.MarkExpiredNotified(Produced.AddDays(5));
 
         Assert.Equal(Produced.AddDays(2), item.ExpiredNotifiedAt);
@@ -89,7 +90,7 @@ public class ItemExpiryTests
     {
         var item = Item.CreateItem(Milk(TimeSpan.FromDays(1)), Produced);
 
-        var expired = ItemEvent.NewExpiredEvent(item, Produced.AddDays(1));
+        var expired = ItemEvent.NewExpiredEvent(item, Produced.AddDays(1), whileLost: false, insideLostContainer: false);
 
         Assert.Equal(ItemEventType.Expired, expired.ItemEventType);
         Assert.Equal(item.Guid, expired.ItemGuid);

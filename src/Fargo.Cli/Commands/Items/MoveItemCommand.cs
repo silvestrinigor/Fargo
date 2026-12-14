@@ -33,6 +33,7 @@ public sealed class MoveItemCommand : Command
         };
 
         Add(guidArgument);
+
         Add(toOption);
 
         var enforceMaxMassOption = EnforceMaxMassOption.Create();

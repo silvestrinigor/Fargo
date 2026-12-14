@@ -16,6 +16,7 @@ builder.Services.AddFargoInfrastructure(builder.Configuration);
 // The actor and the origin of a command come from the message, not from an HTTP request. These registrations replace the
 // HTTP ones that AddFargoInfrastructure added, and resolve to the one context the processor fills in for each message.
 builder.Services.AddScoped<ICurrentActor>(sp => sp.GetRequiredService<InboxExecutionContext>());
+
 builder.Services.AddScoped<IRequestContext>(sp => sp.GetRequiredService<InboxExecutionContext>());
 
 // The broker is required here, so its health check stays on: without it the worker has nothing to do.

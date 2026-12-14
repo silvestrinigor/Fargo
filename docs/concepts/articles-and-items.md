@@ -66,6 +66,18 @@ Variations, packs, and kits reference the article(s) they are built from, which
 lets the catalog express relationships between products without duplicating
 their definitions.
 
+Each type is created by its own endpoint, which takes only the fields that apply
+to it: `POST /v1/articles` for a default article, `POST /v1/articles/variation`
+for a variation (its `fromArticleGuid`), `POST /v1/articles/pack` for a pack
+(`fromArticleGuid` and `quantity`), `POST /v1/articles/kit` for a kit
+(`kitComponents`, each an article guid and quantity) and
+`POST /v1/articles/container` for a container (optional `maxMass`, `maxVolume`
+and `allowedArticles`). All of them need the *create article* permission, share
+the common article fields (name, description, shelf life, unit value score,
+color, mass, dimension, external id, partitions to add) and return the new
+article's identifier. The CLI mirrors them as
+`fargo article create default|variation|pack|kit|container`.
+
 ### Active and inactive articles
 
 An article is **active** by default. Deactivating it (an operation that needs its
@@ -97,7 +109,9 @@ An item knows which article it instantiates and where it currently lives.
 Not every kind of stock is best represented as individually numbered units.
 Each article therefore chooses a **tracking mode** that decides how its stock is
 recorded. The mode is chosen when the article is created and is fixed for the
-article's lifetime. (Container articles are always entity-tracked.)
+article's lifetime. (Container articles are always entity-tracked. A variation,
+pack, or kit takes the mode of the article it is built from — a kit's components
+must all share one mode — so you do not set the mode for these types.)
 
 ### Entity tracking (the default)
 
@@ -208,8 +222,8 @@ plus the shelf life, shown as `expiresAt`.
 
 When an item expires, the maintenance service records an **Expired**
 [item event](events.md#item-events) for it, dated at the instant its shelf life ended, and the event is published as
-`item.expired`. It is recorded once per item, up to a few minutes after the expiry,
-and not for a lost item. It moves nothing: the item stays where it is. The list above
+`item.expired`. It is recorded once per item, up to a few minutes after the expiry.
+It moves nothing: the item stays where it is. The list above
 does not depend on the service, so it is right even when the service is stopped. See
 [Shelf life expiry](../server/operations.md#shelf-life-expiry).
 
@@ -299,6 +313,7 @@ container.
 | `volume.used` | The volume of what is directly inside, counted as described above. In the unit of the maximum volume, or in cubic meters when there is none. |
 | `volume.maximum` | The maximum volume of the container article. `null` when it has none. |
 | `volume.utilizationPercentage` | `volume.used` as a percentage of `volume.maximum`. Above 100 when the container is over it. `null` without a maximum. |
+| `mass.lost`, `volume.lost` | The mass and volume that count as [lost](#lost-and-found-figures), in the same unit as `used`. They take no capacity and are not part of `used`. |
 | `containsItemsWithoutMass` | Whether anything inside has no mass and so counts as zero. When `true`, `mass.used` is a lower bound. |
 | `containsItemsWithoutVolume` | Whether anything directly inside has no volume and so counts as zero. When `true`, `volume.used` is a lower bound. |
 | `calculatedAt` | When the oldest stored figure behind the result was calculated. |
@@ -317,29 +332,37 @@ An item that cannot be found is marked **lost**: `PUT /v1/items/{guid}/lost` wit
 needs the separate **mark item lost** permission, because it adjusts the
 inventory.
 
-- A lost item **leaves its container**, and remembers it. It is then in no
-  inventory and takes no capacity, so every count, usage figure and capacity
-  check is right without anything extra to ask for. Asked for a past instant, the
-  inventory still shows the item from before it was lost.
-- A lost item cannot be moved or placed in a container until it is found, and a
-  fixed item cannot be marked lost.
-- What is inside a lost container **stays inside it**. Only the container leaves
-  its parent, so everything in it leaves the inventory of what held it with it.
-- Nothing can be placed inside a lost container, and stock cannot enter it.
-  Taking things out of it is still possible.
+- A lost item **keeps its container** and stays where it is. It leaves every
+  count, usage figure and capacity check, which read an item's status, so the
+  figures are right without anything extra to ask for. Asked for a past instant,
+  the inventory still shows the item as it was before it was lost.
+- A lost item can still be moved, placed in a container or deleted, and a fixed
+  item can be marked lost. Moving or deleting a lost item records the change in
+  its history but does not touch the stock of its article, because the item has
+  already left the inventory.
 
-`{ "isLost": false }` marks the item **found** (CLI: `fargo item found`). It goes
-into `parentItemContainerGuid` when given, otherwise back into the container it
-was lost from, or it stays loose when that container is gone or is lost itself.
-The placement is checked like a move: cycles, the allowed articles and, with
-`enforceMaxMass` and `enforceMaxVolume`, the capacity of the container. Marking an
-item lost or found twice does nothing and records nothing.
+`{ "isLost": false }` marks the item **found** (CLI: `fargo item found`). It
+keeps its current container; finding takes no destination. Marking an item lost
+or found twice does nothing and records nothing.
 
-Each change records an item event and an article item event, `Lost` leaving the
-container and `Found` entering one, published as `item.lost` and `item.found`,
-and as `article-item.lost` and `article-item.found`. The lost items
-are listed with `GET /v1/items?status=2`, which also gives the container each
-was lost from.
+When the lost item is a **container**, everything inside it, nested containers
+included, counts as lost while the container is lost, even though each item keeps
+its own active status. Placing an item or event-tracked stock into a lost
+container is allowed, directly or into a container nested in one; it then counts
+as lost like the rest of its contents, until the container is found or the item
+is taken out. A container's lost status only matters *below* the container a
+query starts from: querying a lost container, or a container nested in one,
+counts its contents as active, because it is the scope; counting a container
+above a lost one stops at the lost container, so its subtree drops out. An item
+that sits inside a lost container is hidden from the default item list and
+carries `insideLostContainer` in its item response, so stock put there by mistake
+can be spotted (`GET /v1/items?status=1` lists active items without the hiding).
+
+Each change records an item event and an article item event, published as
+`item.lost` and `item.found`, and as `article-item.lost` and
+`article-item.found`. The lost items are listed with `GET /v1/items?status=2`;
+the container each was lost in is read from its `Lost` event, which keeps the
+container at the time.
 
 Stock of an **event-tracked** article has no item to mark. Its lost and found
 quantities are item events of the `Lost` and `Found` types, recorded with the same
@@ -347,6 +370,64 @@ quantities are item events of the `Lost` and `Found` types, recorded with the sa
 the container like a removal does, and found stock enters one like an addition,
 so the inventory and the container figures follow. They need the same permission.
 
+### Fixing items
+
+An item can be **fixed** in place so it does not move by mistake:
+`PUT /v1/items/{guid}/fixed` with `{ "isFixed": true }`
+(MCP: `fargo_items_fix`). It needs the separate **fix item** permission.
+
+- A fixed item **keeps its container** and position. While fixed it cannot be
+  moved into another container or removed from its container; those requests are
+  refused.
+- Fixing changes nothing else: the item still counts as stock, takes capacity,
+  and can be marked lost, repartitioned or deleted.
+- `{ "isFixed": false }` **releases** it (MCP: `fargo_items_unfix`), leaving it
+  where it is. Asking for the state the item already has does nothing.
+- A **consumed** kit component cannot be fixed or unfixed until its kit is
+  disassembled.
+- Each change records a `Fixed` or `Unfixed` item event, and the item response
+  carries `isFixed`.
+
+### Assembling and disassembling kits and packs
+
+A kit or pack is defined by its components, but nothing turns stock of the
+components into stock of the kit until it is **assembled**. A pack is a kit with
+one component, so the same operations pack and unpack. Assembly and disassembly
+always happen inside **one container**, and both need the **assemble article**
+permission and access to the article, its components and that container. The way
+you call them depends on the kit's tracking mode.
+
+- **Entity-tracked kits** are assembled with `POST /v1/items/assemble`
+  (CLI: `fargo item assemble`). The body gives the `kitArticleGuid` and the
+  `componentItemGuids` — exactly the items the kit definition requires, with as
+  many items of each component article as the kit needs, no duplicates and nothing
+  extra. All component items must be active and sit directly inside one and the
+  same container. One request builds one kit item (there is no quantity), created
+  in that same container, and the call returns its guid. The component items are
+  consumed into the kit item: a consumed item has the status `Consumed`, lives
+  inside the kit item, counts as no stock and cannot be moved, edited or deleted.
+  `POST /v1/items/disassemble` (CLI: `fargo item disassemble`) takes one active
+  kit item apart in the container it sits in, given its `kitItemGuid`. The
+  components — restored if Fargo assembled the kit, otherwise newly created — are
+  placed in that same container, the kit item is deleted, and the call returns the
+  list of component item guids. Deleting a kit item deletes its consumed
+  components with it.
+- **Event-tracked kits** are assembled and disassembled through
+  `POST /v1/article-item-events` with the event type `Assembled` or `Disassembled`
+  (CLI: `fargo item event assemble` / `fargo item event disassemble`). The request
+  gives the kit's `articleGuid`, a `quantity` of kits (which may be many) and the
+  one `itemContainerGuid` the operation happens in; `fromItemContainerGuid` and
+  `toItemContainerGuid` are not used. The server expands it, in that container,
+  into a `Consumed` event for each component and one `Produced` event for the kit
+  on assembly, and the reverse on disassembly. `Assembled` and `Disassembled` are
+  request-only types: they are never stored, only the `Consumed` and `Produced`
+  events are. Assembly is rejected when the container holds too little of a
+  component.
+- `enforceMaxMass` and `enforceMaxVolume` check the container, and an
+  `Idempotency-Key` makes a retry safe. Disassembly is rejected when a component
+  article is inactive. Assembly and disassembly leave no separate record: their
+  history is the ordinary `Consumed` and `Produced` events (and, for entity-tracked
+  kits, the `Consumed`/`Restored` item events) they write.
 ## Movement and history
 
 Whenever an item changes containers, the move is recorded. Fargo keeps a
@@ -372,6 +453,27 @@ inventory questions:
 Both can also be evaluated **as of a past instant**, reconstructed from the
 containment history.
 
+### Lost and found figures
+
+The inventory of an article reports two stock figures, `active` and `lost`, and the
+mass and volume of each (`activeMass`, `lostMass`, `activeVolume`, `lostVolume`;
+they are `null` when the article has no mass or no dimensions). A container's usage
+reports `lost` next to `used` for its mass and its volume. The figures are available
+now and, for the stock counts, as of a past instant, using the status each item and
+container had then.
+
+- **Entity-tracked:** `lost` is the items with their own lost status, plus the
+  active items inside a lost container below the container you ask about.
+- **Event-tracked:** `lost` is the lost balance (the `Lost` quantities minus the
+  `Found` quantities) plus the net stock inside lost containers below the scope.
+- A container's lost status only matters *below* the container a query starts
+  from. Asking about a lost container shows its contents as active and nothing as
+  lost; asking about the container above it shows them as lost. An item that is
+  lost on its own and sits inside a lost container is counted once, as lost.
+- A lost container drops out of the active mass of the containers above it, with
+  everything inside it, and that mass moves to the lost figure. Lost mass and
+  lost volume never count against a maximum.
+- Consumed kit components are in neither figure.
 ### How event-tracked stock is counted
 
 For an event-tracked article there are no item rows to count. Its inventory is

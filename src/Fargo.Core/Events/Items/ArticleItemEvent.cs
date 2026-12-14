@@ -97,6 +97,7 @@ public class ArticleItemEvent : Event
         }
 
         ThrowIfNotContainer(fromContainer);
+
         ThrowIfNotContainer(toContainer);
 
         EventType = EventType.Item;
@@ -169,6 +170,7 @@ public class ArticleItemEvent : Event
         Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(fromContainer);
+
         ArgumentNullException.ThrowIfNull(toContainer);
 
         if (fromContainer.Guid == toContainer.Guid)
@@ -177,8 +179,6 @@ public class ArticleItemEvent : Event
                 $"A movement event cannot have the same origin and destination container '{fromContainer.Guid}'.",
                 FargoErrorType.InvalidOperation);
         }
-
-        ThrowIfLost(toContainer);
 
         return new ArticleItemEvent(
             article,
@@ -205,10 +205,10 @@ public class ArticleItemEvent : Event
         Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(article);
+
         ArgumentNullException.ThrowIfNull(container);
 
         article.ThrowIfInactive("to record new stock");
-        ThrowIfLost(container);
 
         return new(
             article,
@@ -278,7 +278,7 @@ public class ArticleItemEvent : Event
     /// Records that <paramref name="quantity"/> of lost event-tracked stock was found, in a container.
     /// </summary>
     /// <exception cref="FargoCoreException">
-    /// The article is not event-tracked or is inactive, the quantity is not strictly positive, or the container is lost or is
+    /// The article is not event-tracked or is inactive, the quantity is not strictly positive, or the container is
     /// not a container-type article.
     /// </exception>
     public static ArticleItemEvent NewFoundEvent(
@@ -289,10 +289,10 @@ public class ArticleItemEvent : Event
         Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(article);
+
         ArgumentNullException.ThrowIfNull(container);
 
         article.ThrowIfInactive("to record found stock");
-        ThrowIfLost(container);
 
         return new(
             article,
@@ -349,12 +349,13 @@ public class ArticleItemEvent : Event
     }
 
     /// <summary>
-    /// Records that <paramref name="item"/> was lost, leaving <paramref name="fromContainerGuid"/> if it was in one.
+    /// Records that <paramref name="item"/> was lost in its container. The item keeps the container; the event marks
+    /// that the quantity left active stock.
     /// </summary>
     /// <remarks>
-    /// Call it after the item is marked lost, with the parent it had.
+    /// Call it after the item is marked lost.
     /// </remarks>
-    public static ArticleItemEvent NewItemLostEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ArticleItemEvent NewItemLostEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -363,7 +364,7 @@ public class ArticleItemEvent : Event
             item.ArticleGuid,
             ArticleItemEventType.Lost,
             Scalar.FromAmount(1),
-            fromContainerGuid,
+            fromContainerGuid: item.ParentItemContainerGuid,
             toContainerGuid: null,
             occurredAt,
             actorGuid);
@@ -461,14 +462,93 @@ public class ArticleItemEvent : Event
             FargoCoreWellKnowGuids.SystemActorGuid);
     }
 
-    private static void ThrowIfLost(Item container)
+    /// <summary>
+    /// Records that <paramref name="quantity"/> of event-tracked stock was consumed as a kit component when a kit was
+    /// assembled. Like a removal it leaves the container; it can come back when the kit is disassembled.
+    /// </summary>
+    /// <exception cref="FargoCoreException">
+    /// The article is not event-tracked, the quantity is not strictly positive, or the container is not a container-type
+    /// article.
+    /// </exception>
+    public static ArticleItemEvent NewConsumedEvent(
+        Article article,
+        Item container,
+        Scalar quantity,
+        DateTimeOffset occurredAt,
+        Guid actorGuid)
     {
-        if (container.Status == ItemStatus.Lost)
-        {
-            throw new FargoCoreException(
-                $"Container '{container.Guid}' is lost, so stock cannot enter it.",
-                FargoErrorType.InvalidOperation);
-        }
+        ArgumentNullException.ThrowIfNull(container);
+
+        return new ArticleItemEvent(article, ArticleItemEventType.Consumed, quantity, fromContainer: container, toContainer: null, occurredAt, actorGuid);
+    }
+
+    /// <summary>
+    /// Records that <paramref name="quantity"/> of event-tracked stock was produced in a container by assembling a kit,
+    /// or restored by disassembling one. Like an addition it enters the container.
+    /// </summary>
+    /// <exception cref="FargoCoreException">
+    /// The article is not event-tracked or is inactive, the quantity is not strictly positive, or the container is not a
+    /// container-type article.
+    /// </exception>
+    public static ArticleItemEvent NewProducedEvent(
+        Article article,
+        Item container,
+        Scalar quantity,
+        DateTimeOffset occurredAt,
+        Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(article);
+
+        ArgumentNullException.ThrowIfNull(container);
+
+        article.ThrowIfInactive("to produce stock");
+
+        return new ArticleItemEvent(article, ArticleItemEventType.Produced, quantity, fromContainer: null, toContainer: container, occurredAt, actorGuid);
+    }
+
+    /// <summary>
+    /// Records that <paramref name="item"/> was consumed as a kit component, leaving <paramref name="fromContainerGuid"/>
+    /// for the kit item.
+    /// </summary>
+    public static ArticleItemEvent NewItemConsumedEvent(
+        Item item,
+        Guid? fromContainerGuid,
+        DateTimeOffset occurredAt,
+        Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return new ArticleItemEvent(
+            item.Guid,
+            item.ArticleGuid,
+            ArticleItemEventType.Consumed,
+            Scalar.FromAmount(1),
+            fromContainerGuid,
+            toContainerGuid: null,
+            occurredAt,
+            actorGuid);
+    }
+
+    /// <summary>
+    /// Records that <paramref name="item"/> was produced by assembling a kit, or restored by disassembling one, entering
+    /// its current parent container.
+    /// </summary>
+    /// <remarks>
+    /// Call it after the item is created and placed (a produced kit), or restored into its destination (a component).
+    /// </remarks>
+    public static ArticleItemEvent NewItemProducedEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return new ArticleItemEvent(
+            item.Guid,
+            item.ArticleGuid,
+            ArticleItemEventType.Produced,
+            Scalar.FromAmount(1),
+            fromContainerGuid: null,
+            toContainerGuid: item.ParentItemContainerGuid,
+            occurredAt,
+            actorGuid);
     }
 
     private static void ThrowIfNotContainer(Item? container)

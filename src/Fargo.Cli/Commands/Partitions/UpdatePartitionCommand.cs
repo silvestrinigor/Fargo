@@ -34,7 +34,9 @@ public sealed class UpdatePartitionCommand : Command
         };
 
         Add(guidArgument);
+
         Add(nameOption);
+
         Add(descriptionOption);
 
         SetAction(async (parseResult, cancellationToken) =>

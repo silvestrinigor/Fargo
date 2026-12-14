@@ -61,6 +61,7 @@ public class UserGroupParentCommandHandlerTests
             [ActionType.ChangeUserGroupParent, ActionType.CreateItem, ActionType.DeleteItem]);
         var parent = NewGroup("parent", ActionType.CreateItem);
         Existing(parent);
+
         userGroupRepository.StubInheritedPermissions(parent, ActionType.CreateItem, ActionType.DeleteItem);
         var group = NewGroup("child");
         Existing(group);
@@ -78,6 +79,7 @@ public class UserGroupParentCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ChangeUserGroupParent]);
         var parent = NewGroup("parent", ActionType.DeleteItem);
         Existing(parent);
+
         userGroupRepository.StubInheritedPermissions(parent, ActionType.DeleteItem);
         var group = NewGroup("child");
         Existing(group);
@@ -96,6 +98,7 @@ public class UserGroupParentCommandHandlerTests
         // The parent itself needs only CreateItem; the permission the actor lacks comes from an ancestor.
         var parent = NewGroup("parent", ActionType.CreateItem);
         Existing(parent);
+
         userGroupRepository.StubInheritedPermissions(parent, ActionType.CreateItem, ActionType.DeleteItem);
         var group = NewGroup("child");
         Existing(group);
@@ -112,6 +115,7 @@ public class UserGroupParentCommandHandlerTests
         Existing(parent);
         var group = NewGroup("child");
         group.SetParentUserGroup(parent);
+
         Existing(group);
 
         await CreateSetHandler().HandleAsync(new UserGroupSetParentCommand(group.Guid, parent.Guid));
@@ -135,6 +139,7 @@ public class UserGroupParentCommandHandlerTests
         var group = NewGroup("group");
         var descendant = NewGroup("descendant");
         Existing(group);
+
         Existing(descendant);
         userGroupRepository.GetDescendantUserGroupGuidsAsync(group.Guid, false, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([descendant.Guid]));
@@ -193,6 +198,7 @@ public class UserGroupParentCommandHandlerTests
         var parent = NewGroup("parent", ActionType.DeleteItem);
         var group = NewGroup("child");
         group.SetParentUserGroup(parent);
+
         Existing(group);
 
         await CreateRemoveHandler().HandleAsync(new UserGroupRemoveParentCommand(group.Guid));

@@ -13,7 +13,7 @@ namespace Fargo.Application.Commands.UserGroups;
 public sealed record UserGroupCreateCommand(UserGroupCreateDto Create) : ICommand<Guid>;
 
 public sealed class UserGroupCreateCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     UserGroupService userGroupService,
     IUserGroupRepository userGroupRepository,
     IPartitionRepository partitionRepository,
@@ -26,7 +26,7 @@ public sealed class UserGroupCreateCommandHandler(
         UserGroupCreateCommand command,
         CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.CreateUserGroup);
 

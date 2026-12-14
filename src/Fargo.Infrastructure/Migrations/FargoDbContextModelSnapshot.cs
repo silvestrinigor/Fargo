@@ -48,6 +48,11 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
 
+                    b.Property<string>("RequestHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("request_hash");
+
                     b.Property<string>("Response")
                         .HasColumnType("text")
                         .HasColumnName("response");
@@ -559,7 +564,7 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("quantity");
 
-                    b.HasKey("KitArticleGuid")
+                    b.HasKey("KitArticleGuid", "FromArticleGuid")
                         .HasName("pk_article_kit_components");
 
                     b.HasIndex("FromArticleGuid")
@@ -1004,6 +1009,18 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("direct_contained_volume_in_cubic_millimeters");
 
+                    b.Property<double>("DirectLostMassInGrams")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(0.0)
+                        .HasColumnName("direct_lost_mass_in_grams");
+
+                    b.Property<double>("DirectLostVolumeInCubicMillimeters")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(0.0)
+                        .HasColumnName("direct_lost_volume_in_cubic_millimeters");
+
                     b.Property<short>("LastReportedBand")
                         .HasColumnType("smallint")
                         .HasColumnName("last_reported_band");
@@ -1179,6 +1196,36 @@ namespace Fargo.Infrastructure.Migrations
                         },
                         new
                         {
+                            Id = 106,
+                            Name = "ItemAssemble"
+                        },
+                        new
+                        {
+                            Id = 107,
+                            Name = "ItemDisassemble"
+                        },
+                        new
+                        {
+                            Id = 108,
+                            Name = "ArticleCreateVariation"
+                        },
+                        new
+                        {
+                            Id = 109,
+                            Name = "ArticleCreatePack"
+                        },
+                        new
+                        {
+                            Id = 110,
+                            Name = "ArticleCreateKit"
+                        },
+                        new
+                        {
+                            Id = 111,
+                            Name = "ArticleCreateContainer"
+                        },
+                        new
+                        {
                             Id = 201,
                             Name = "ItemCreate"
                         },
@@ -1211,6 +1258,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 207,
                             Name = "ItemSetLost"
+                        },
+                        new
+                        {
+                            Id = 208,
+                            Name = "ItemSetFixed"
                         },
                         new
                         {
@@ -1799,6 +1851,16 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = 60,
                             Name = "MarkItemLost"
+                        },
+                        new
+                        {
+                            Id = 61,
+                            Name = "AssembleArticle"
+                        },
+                        new
+                        {
+                            Id = 62,
+                            Name = "FixItem"
                         });
                 });
 
@@ -2004,6 +2066,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)2,
                             Name = "Lost"
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            Name = "Consumed"
                         });
                 });
 
@@ -2161,6 +2228,26 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)6,
                             Name = "Found"
+                        },
+                        new
+                        {
+                            Id = (short)8,
+                            Name = "Consumed"
+                        },
+                        new
+                        {
+                            Id = (short)9,
+                            Name = "Produced"
+                        },
+                        new
+                        {
+                            Id = (short)10,
+                            Name = "Assembled"
+                        },
+                        new
+                        {
+                            Id = (short)11,
+                            Name = "Disassembled"
                         });
                 });
 
@@ -2333,6 +2420,26 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (short)7,
                             Name = "Expired"
+                        },
+                        new
+                        {
+                            Id = (short)8,
+                            Name = "Consumed"
+                        },
+                        new
+                        {
+                            Id = (short)9,
+                            Name = "Restored"
+                        },
+                        new
+                        {
+                            Id = (short)10,
+                            Name = "Fixed"
+                        },
+                        new
+                        {
+                            Id = (short)11,
+                            Name = "Unfixed"
                         });
                 });
 
@@ -2813,7 +2920,6 @@ namespace Fargo.Infrastructure.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
-                        .HasDefaultValue(true)
                         .HasColumnName("is_active");
 
                     b.Property<double?>("MassInGrams")
@@ -2896,10 +3002,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_fixed");
 
-                    b.Property<Guid?>("LostFromContainerGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("lost_from_container_guid");
-
                     b.Property<Guid?>("ParentItemContainerGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("parent_item_container_guid");
@@ -2909,9 +3011,7 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnName("produced_at");
 
                     b.Property<short>("Status")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("smallint")
-                        .HasDefaultValue((short)1)
                         .HasColumnName("status");
 
                     b.Property<uint>("xmin")
@@ -2932,6 +3032,9 @@ namespace Fargo.Infrastructure.Migrations
 
                     b.HasIndex("Status")
                         .HasDatabaseName("ix_items_status");
+
+                    b.HasIndex("ArticleGuid", "Status")
+                        .HasDatabaseName("ix_items_article_guid_status");
 
                     b.ToTable("items", (string)null);
                 });
@@ -3134,6 +3237,14 @@ namespace Fargo.Infrastructure.Migrations
             modelBuilder.Entity("Fargo.Core.Events.ItemEvent", b =>
                 {
                     b.HasBaseType("Fargo.Core.Events.Event");
+
+                    b.Property<bool?>("ExpiredInsideLostContainer")
+                        .HasColumnType("boolean")
+                        .HasColumnName("expired_inside_lost_container");
+
+                    b.Property<bool?>("ExpiredWhileLost")
+                        .HasColumnType("boolean")
+                        .HasColumnName("expired_while_lost");
 
                     b.Property<Guid?>("FromItemContainerGuid")
                         .HasColumnType("uuid")

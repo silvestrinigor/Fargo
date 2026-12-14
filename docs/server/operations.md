@@ -31,15 +31,15 @@ in dependency order:
 
 The Aspire dashboard shows each resource, its logs and its address. The API
 defaults to `https://localhost:7563` and the real-time service to
-`https://localhost:7571`. See
+`https://localhost:7571`. Clients are given these addresses directly. See
 [Architecture](architecture.md#startup-and-orchestration) for the startup graph.
 
 ## Services
 
 | Service | Project | Responsibility |
 | --- | --- | --- |
-| API | `Fargo.Api` | Serves the HTTP API. |
-| Real-time | `Fargo.Realtime` | Pushes changes to connected clients. See [Real-time Updates](realtime.md). |
+| API | `Fargo.RestApi` | Serves the HTTP API. |
+| Real-time | `Fargo.RealtimeHub` | Pushes changes to connected clients. See [Real-time Updates](realtime.md). |
 | Event publisher | `Fargo.OutboxRelay` | Publishes integration events to RabbitMQ. See [Integration Events](integration-events.md). |
 | Inbox worker | `Fargo.InboxWorker` | Applies the commands that trusted systems publish to RabbitMQ. See [Inbox](inbox.md). |
 | Maintenance | `Fargo.Maintenance` | Deletes expired idempotency keys, published outbox messages and finished inbox messages, and applies event and audit log retention, on a timer. See [Idempotency](idempotency.md), [Integration Events](integration-events.md#configuration) and [Retention](#retention). |
@@ -75,7 +75,6 @@ the real-time service validates the tokens the API issues. See
 | --- | --- | --- |
 | `RateLimiting` | API | [Cross-Cutting Concerns](cross-cutting.md#rate-limiting) |
 | `ForwardedHeaders` | API | [Behind a proxy](#behind-a-proxy) below |
-| `Discovery` | API | [Discovery](#discovery) below |
 | `ActorAuthorizationCache` | API, real-time | [Security](security.md#how-the-principal-is-read-and-cached) |
 | `Outbox`, `RabbitMqEvents` | Event publisher | [Integration Events](integration-events.md#configuration) |
 | `Inbox`, `RabbitMqConsumer` | Inbox worker | [Inbox](inbox.md#configuration) |
@@ -113,28 +112,6 @@ redirection, authentication and rate limiting:
 With neither list set, any peer is trusted. Only do that when the API can be
 reached solely through the proxy.
 
-### Discovery
-
-The API serves `GET /.well-known/fargo`, so a client given only the API address
-finds the real-time service. The `Discovery` section sets what it says:
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `Discovery:Realtime:Url` | empty | Public base URL of the real-time service. When empty, the deployment has no real-time service and the document leaves it out. Must be an absolute http or https URL. |
-| `Discovery:Realtime:HealthUrl` | `Url` + `/health` | Address the API probes for the status. Set it when the public address is not reachable from the API's network, or the reverse. |
-| `Discovery:Api:Url` | empty | Public base URL of the API. When empty, it is built from the request, which the [forwarded headers](#behind-a-proxy) correct behind a proxy. |
-
-The API probes the health URL at most once every 30 seconds, with a 2 second
-timeout, and reports `up`, `down` or `unknown` (before the first probe). A
-request never waits on the probe. Under Aspire, the AppHost sets
-`Discovery__Realtime__Url` from the real-time `https` endpoint.
-
-The document is anonymous and holds only public URLs. It is limited by the
-`RateLimiting:Discovery` policy (60 per minute per client IP by default).
-`GET /v1/discovery` is the authenticated companion with the server version and
-the messaging names: see
-[Integration Events](integration-events.md#finding-the-names) and
-[Inbox](inbox.md#finding-the-names).
 ### Retention
 
 How long events and audit logs are kept is a run-time setting, changed through

@@ -9,7 +9,7 @@ namespace Fargo.Application.Queries.Users;
 public sealed record UserSingleQuery(Guid UserGuid) : IQuery<UserDto?>;
 
 public sealed class UserSingleQueryHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserQueryRepository userRepository,
     ICurrentActor currentActor
 ) : IQueryHandler<UserSingleQuery, UserDto?>
@@ -17,7 +17,7 @@ public sealed class UserSingleQueryHandler(
     public async Task<UserDto?> HandleAsync(
         UserSingleQuery query, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.GetActorByGuidAndTypeAsync(currentActor.Guid, currentActor.ActorType, cancellationToken);
+        var actor = await actorRepository.GetResolvedActorAsync(currentActor.Guid, currentActor.ActorType, cancellationToken);
 
         ActorNotFoundFargoApplicationException.ThrowIfNull(actor, currentActor.Guid, currentActor.ActorType);
 

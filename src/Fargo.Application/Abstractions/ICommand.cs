@@ -32,6 +32,7 @@ public interface IIdempotentCommand : ICommand
     /// </summary>
     Guid? IdempotencyKey { get; }
 }
+
 /// <summary>
 /// Exempt from the total <c>AuditLogType</c> mapping. For system or background operations registered
 /// outside the audited command pipeline, such as the outbox relay.

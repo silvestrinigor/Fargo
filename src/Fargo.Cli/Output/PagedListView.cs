@@ -41,6 +41,7 @@ public static class PagedListView
         {
             var result = await fetch(page ?? 1, limit ?? DefaultPageSize);
             renderer(result?.Items ?? []);
+
             PrintStaticFooter(result);
             return;
         }

@@ -72,12 +72,19 @@ public sealed class ListPartitionEventsCommand : Command
         };
 
         Add(partitionOption);
+
         Add(typeOption);
+
         Add(actorOption);
+
         Add(fromOption);
+
         Add(toOption);
+
         Add(pageOption);
+
         Add(limitOption);
+
         Add(sortOption);
 
         SetAction(async (parseResult, cancellationToken) =>

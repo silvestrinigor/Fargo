@@ -40,6 +40,7 @@ public sealed class ItemLocationCommand : Command
         };
 
         Add(guidArgument);
+
         Add(atOption);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -85,7 +86,9 @@ public sealed class ItemLocationCommand : Command
         var breadcrumb = string.Join(
             " \u203A ",
             outerToInner.Select(i => Short(i.Guid)));
+
         Console.WriteLine(breadcrumb);
+
         Console.WriteLine();
 
         TreeNode? root = null;

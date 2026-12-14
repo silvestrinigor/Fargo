@@ -16,7 +16,7 @@ public sealed record ServiceAccountRotateSecretCommand(
 ) : ICommand<ServiceAccountCreatedDto>;
 
 public sealed class ServiceAccountRotateSecretCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IServiceAccountRepository serviceAccountRepository,
     IClientSecretGenerator secretGenerator,
     IPasswordHasher passwordHasher,
@@ -27,7 +27,7 @@ public sealed class ServiceAccountRotateSecretCommandHandler(
 {
     public async Task<ServiceAccountCreatedDto> HandleAsync(ServiceAccountRotateSecretCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.RotateServiceAccountSecret);
 

@@ -38,7 +38,9 @@ public class CompactArticleStockCommandHandlerTests
         Received.InOrder(() =>
         {
             stockHistory.AcquireArticleStockLockAsync(ArticleGuid, true, Arg.Any<CancellationToken>());
+
             stockHistory.GetCompactionAsync(ArticleGuid, Arg.Any<CancellationToken>());
+
             stockHistory.DeleteStockEventsBeforeAsync(ArticleGuid, Cutoff, Arg.Any<CancellationToken>());
         });
     }
@@ -97,6 +99,7 @@ public class CompactArticleStockCommandHandlerTests
 
         Assert.True(result.Skipped);
         await stockHistory.DidNotReceiveWithAnyArgs().DeleteStockEventsBeforeAsync(default, default);
+
         itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
     }
 

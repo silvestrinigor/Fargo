@@ -117,6 +117,27 @@ M3 dispatch  B -> null     10   A=60,  B=30       total=90
 24. **Event listing & filters**: the article has 5 events total and 3 movement
     events when filtered by `eventType`.
 
+## Stock calculation scenario
+
+Toggle with `Workflow:RunStockCalculationScenario`. Checks stock, mass and volume
+through the public client for both tracking modes, and the derived-article
+tracking-mode rule. See `StockCalculationScenario.cs`.
+
+25. **Entity-tracked mass and volume**: an article of known mass and dimensions is
+    placed in a container; the article inventory count is exact, and the
+    container's used mass and volume are present and drop when a unit is removed.
+26. **Event-tracked stock and mass**: adding then removing quantities moves the
+    net stock (10 then 6) and the container's used mass down with it.
+27. **Derived tracking mode**: a variation of an event-tracked article is
+    event-tracked, and creating one with a different tracking mode is rejected.
+28. **Lost container stock**: in a Shelf holding a nested Box (2 units), one unit
+    directly, and one loose unit, the article total is 4, the Shelf-with-descendants
+    count is 3 and the Box count is 2. After the Box is marked lost, the two units
+    in it drop out: the article total is 2 and the Shelf count is 1, while querying
+    the lost Box itself still counts its 2 units (it is the query scope) and an item
+    inside it comes back flagged `insideLostContainer` with its own status still
+    active. Finding the Box restores every count and clears the flag.
+
 Each assertion is logged individually; the process exits non-zero if any check
 fails.
 
@@ -133,7 +154,7 @@ API:
 dotnet run --project src/server/Fargo.AppHost
 ```
 
-Note the API URL from the Aspire dashboard (or run `Fargo.Api`
+Note the API URL from the Aspire dashboard (or run `Fargo.RestApi`
 standalone against your own PostgreSQL and point `Workflow:Server` at it).
 
 ## Run

@@ -10,7 +10,7 @@ namespace Fargo.Application.Commands.Users;
 public sealed record UserDeleteCommand(Guid UserGuid) : ICommand;
 
 public sealed class UserDeleteCommandHandler(
-    ActorResolver actorService,
+    IActorRepository actorRepository,
     IUserRepository userRepository,
     ICurrentActor currentActor
 ) : ICommandHandler<UserDeleteCommand>
@@ -18,7 +18,7 @@ public sealed class UserDeleteCommandHandler(
     public async Task HandleAsync(
         UserDeleteCommand command, CancellationToken cancellationToken = default)
     {
-        var actor = await actorService.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
+        var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.DeleteUser);
 

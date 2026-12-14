@@ -10,8 +10,7 @@ public sealed class SetRealtimeServerCommand : Command
         : base("set-realtime-server", """
             Set and persist the Fargo real-time service URL used by 'fargo realtime watch'.
 
-            The real-time service is separate from the API, so it has its own URL.
-            This is used when 'fargo realtime watch' does not pass --realtime-server.
+            It is used when 'fargo realtime watch' does not pass --realtime-server.
 
             Examples:
               fargo config set-realtime-server --url https://localhost:7571

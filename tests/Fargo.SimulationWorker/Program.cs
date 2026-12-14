@@ -63,7 +63,7 @@ var options = builder.Configuration
     ?? throw new InvalidOperationException(
         $"Missing '{SimulationOptions.SectionName}' configuration section.");
 
-builder.Services.AddFargoHttpClient(options.Server);
+builder.Services.AddFargo(options.Server);
 
 builder.Services.AddHostedService<SimulationService>();
 

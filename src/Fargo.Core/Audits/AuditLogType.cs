@@ -21,6 +21,13 @@ public enum AuditLogType
     ArticleSetActive = 103,
     ArticleSetPartitions = 104,
     ArticleDelete = 105,
+    // Kit assembly, done on items (106, 107 kept from when it lived under articles).
+    ItemAssemble = 106,
+    ItemDisassemble = 107,
+    ArticleCreateVariation = 108,
+    ArticleCreatePack = 109,
+    ArticleCreateKit = 110,
+    ArticleCreateContainer = 111,
 
     // Items
     ItemCreate = 201,
@@ -30,6 +37,7 @@ public enum AuditLogType
     ItemDelete = 205,
     ArticleItemEventCreate = 206,
     ItemSetLost = 207,
+    ItemSetFixed = 208,
 
     // Partitions
     PartitionCreate = 301,
