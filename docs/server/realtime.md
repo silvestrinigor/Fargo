@@ -105,11 +105,11 @@ Access is kept current in three ways:
 | `created` | A `.created` event. |
 | `deleted` | A `.deleted` event. |
 | `edited` | Any other change: an edit, an activation, a move, a permission or partition change, and so on. |
-| `stock-changed` | An `item.stock-*` event. The entity is the container that holds the stock and `data.articleGuid` the article: read the container's or the article's inventory again. |
+| `stock-changed` | A `stock.*` event. The entity is the container that holds the stock and `data.articleGuid` the article: read the container's or the article's inventory again. |
 
 `eventType` says what happened, in the form `<entity>.<change>` (the routing key of the integration
 event, see [Integration Events](integration-events.md)): for example `item.moved`,
-`user.permissions-changed`, `partition.parent-changed` or `item.stock-moved-to`. New values can appear:
+`user.permissions-changed`, `partition.parent-changed` or `stock.moved-to`. New values can appear:
 treat an unknown one like its `changeType`. `actorGuid` is the user or service account that made the change
 (the system actor when neither did). A capacity change of a container (`container.capacity-changed`) is sent
 as an `item`.
@@ -135,7 +135,7 @@ whose actor holds the permission for it:
 | --- | --- | --- |
 | `article` | `ReadArticle` | `ReadArticleEvents` |
 
-| `item`, `container` (stock events included) | `ReadArticle` | `ReadItemEvents` |
+| `item`, `container`, `stock` (stock events) | `ReadArticle` | `ReadItemEvents` |
 | `user` | `ReadUser` | `ReadUserEvents` |
 | `user-group` | `ReadUserGroup` | `ReadUserGroupEvents` |
 | `service-account` | `ReadServiceAccount` | `ReadServiceAccountEvents` |

@@ -147,17 +147,17 @@ Event-tracked stock always lives in a container. Each change is a
 [stock event](events.md#stock-events) of the container, with a positive
 **quantity** and the **instant** it occurred (which may be back-dated, e.g. when
 importing historical data). Each operation has its own `POST` under
-`/item-events`:
+`/stock-events`:
 
 | Operation | Path | CLI |
 | --- | --- | --- |
-| Add stock to a container | `POST /item-events/added` | `fargo item event add` |
-| Remove stock from a container for good | `POST /item-events/removed` | `fargo item event remove` |
-| Move stock from one container to another | `POST /item-events/moved` | `fargo item event move` |
-| Mark stock lost in a container | `POST /item-events/lost` | `fargo item event lost` |
-| Mark lost stock found in a container | `POST /item-events/found` | `fargo item event found` |
-| Assemble kits in a container | `POST /item-events/assembled` | `fargo item event assemble` |
-| Disassemble kits in a container | `POST /item-events/disassembled` | `fargo item event disassemble` |
+| Add stock to a container | `POST /stock-events/added` | `fargo stock add` |
+| Remove stock from a container for good | `POST /stock-events/removed` | `fargo stock remove` |
+| Move stock from one container to another | `POST /stock-events/moved` | `fargo stock move` |
+| Mark stock lost in a container | `POST /stock-events/lost` | `fargo stock lost` |
+| Mark lost stock found in a container | `POST /stock-events/found` | `fargo stock found` |
+| Assemble kits in a container | `POST /stock-events/assembled` | `fargo stock assemble` |
+| Disassemble kits in a container | `POST /stock-events/disassembled` | `fargo stock disassemble` |
 
 A move needs both containers, and they must differ. It is two events, one owned
 by each container, joined by a `correlationGuid`, which the request returns. The
@@ -173,7 +173,7 @@ toward the inventory: an increase adds its quantity to its container and a
 decrease subtracts it.
 
 **Stock events belong to their container.** They are listed at
-`GET /item-events`, filtered by container (`itemGuid`), by article
+`GET /stock-events`, filtered by container (`containerGuid`), by article
 (`articleGuid`) or by operation (`correlationGuid`), and sorted and filtered by
 event type, actor and time period like other events. You can read a
 container's stock events only if you can access that container, whatever the
@@ -364,8 +364,8 @@ container at the time.
 
 Stock of an **event-tracked** article has no item to mark. Its lost and found
 quantities are `StockLost` and `StockFound` events of the container, recorded with
-`POST /item-events/lost` and `POST /item-events/found` (CLI:
-`fargo item event lost|found`). Lost stock leaves the container's stock like a
+`POST /stock-events/lost` and `POST /stock-events/found` (CLI:
+`fargo stock lost|found`). Lost stock leaves the container's stock like a
 removal does, and found stock enters it like an addition, so the inventory and
 the container figures follow. They need the same permission.
 
@@ -411,9 +411,9 @@ you call them depends on the kit's tracking mode.
   placed in that same container, the kit item is deleted, and the call returns the
   list of component item guids. Deleting a kit item deletes its consumed
   components with it.
-- **Event-tracked kits** are assembled with `POST /v1/item-events/assembled` and
-  disassembled with `POST /v1/item-events/disassembled` (CLI:
-  `fargo item event assemble` / `fargo item event disassemble`). The request
+- **Event-tracked kits** are assembled with `POST /v1/stock-events/assembled` and
+  disassembled with `POST /v1/stock-events/disassembled` (CLI:
+  `fargo stock assemble` / `fargo stock disassemble`). The request
   gives the kit's `articleGuid`, a `quantity` of kits (which may be many) and the
   one `itemContainerGuid` the operation happens in. The server records, in that
   container, a `StockConsumed` event for each component and one `StockProduced`

@@ -82,11 +82,11 @@ public class ArticleActiveTests
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Silo")));
 
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewStockAddedEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
+            () => StockEvent.NewStockAddedEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewStockFoundEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
+            () => StockEvent.NewStockFoundEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewStockProducedEvent(article, container, Scalar.FromAmount(1), Guid.NewGuid(), Instant, Actor));
+            () => StockEvent.NewStockProducedEvent(article, container, Scalar.FromAmount(1), Guid.NewGuid(), Instant, Actor));
     }
 
     [Fact]
@@ -96,11 +96,11 @@ public class ArticleActiveTests
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Silo")));
         var other = Item.CreateItem(Article.NewArticleContainer(new Name("Other")));
 
-        var (origin, destination) = ItemEvent.NewStockMovedEvents(article, container, other, Scalar.FromAmount(1), Instant, Actor);
-        Assert.Equal(container.Guid, origin.ItemGuid);
-        Assert.Equal(other.Guid, destination.ItemGuid);
-        Assert.NotNull(ItemEvent.NewStockRemovedEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
-        Assert.NotNull(ItemEvent.NewStockLostEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
+        var (origin, destination) = StockEvent.NewStockMovedEvents(article, container, other, Scalar.FromAmount(1), Instant, Actor);
+        Assert.Equal(container.Guid, origin.ContainerGuid);
+        Assert.Equal(other.Guid, destination.ContainerGuid);
+        Assert.NotNull(StockEvent.NewStockRemovedEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
+        Assert.NotNull(StockEvent.NewStockLostEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
     }
     [Fact]
     public void AddLine_WhenArticleInactive_ShouldThrow()

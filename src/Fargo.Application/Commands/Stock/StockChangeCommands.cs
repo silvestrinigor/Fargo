@@ -40,7 +40,7 @@ public sealed class StockAddCommandHandler(
     IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     IItemStockHistoryRepository stockHistoryRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -48,8 +48,8 @@ public sealed class StockAddCommandHandler(
 {
     public Task<Guid> HandleAsync(StockAddCommand command, CancellationToken cancellationToken = default)
         => StockIncrease.HandleAsync(
-            command.Add, ActionType.CreateItem, ItemEvent.NewStockAddedEvent,
-            itemService, actorRepository, articleRepository, itemRepository, itemEventRepository, stockHistoryRepository,
+            command.Add, ActionType.CreateItem, StockEvent.NewStockAddedEvent,
+            itemService, actorRepository, articleRepository, itemRepository, stockEventRepository, stockHistoryRepository,
             currentActor, timeProvider, cancellationToken);
 }
 
@@ -58,7 +58,7 @@ public sealed class StockMarkFoundCommandHandler(
     IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     IItemStockHistoryRepository stockHistoryRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -66,8 +66,8 @@ public sealed class StockMarkFoundCommandHandler(
 {
     public Task<Guid> HandleAsync(StockMarkFoundCommand command, CancellationToken cancellationToken = default)
         => StockIncrease.HandleAsync(
-            command.Found, ActionType.MarkItemLost, ItemEvent.NewStockFoundEvent,
-            itemService, actorRepository, articleRepository, itemRepository, itemEventRepository, stockHistoryRepository,
+            command.Found, ActionType.MarkItemLost, StockEvent.NewStockFoundEvent,
+            itemService, actorRepository, articleRepository, itemRepository, stockEventRepository, stockHistoryRepository,
             currentActor, timeProvider, cancellationToken);
 }
 
@@ -75,7 +75,7 @@ public sealed class StockRemoveCommandHandler(
     IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     IItemStockHistoryRepository stockHistoryRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -83,8 +83,8 @@ public sealed class StockRemoveCommandHandler(
 {
     public Task<Guid> HandleAsync(StockRemoveCommand command, CancellationToken cancellationToken = default)
         => StockDecrease.HandleAsync(
-            command.Remove, ActionType.CreateItem, ItemEvent.NewStockRemovedEvent,
-            actorRepository, articleRepository, itemRepository, itemEventRepository, stockHistoryRepository,
+            command.Remove, ActionType.CreateItem, StockEvent.NewStockRemovedEvent,
+            actorRepository, articleRepository, itemRepository, stockEventRepository, stockHistoryRepository,
             currentActor, timeProvider, cancellationToken);
 }
 
@@ -92,7 +92,7 @@ public sealed class StockMarkLostCommandHandler(
     IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     IItemStockHistoryRepository stockHistoryRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -100,12 +100,12 @@ public sealed class StockMarkLostCommandHandler(
 {
     public Task<Guid> HandleAsync(StockMarkLostCommand command, CancellationToken cancellationToken = default)
         => StockDecrease.HandleAsync(
-            command.Lost, ActionType.MarkItemLost, ItemEvent.NewStockLostEvent,
-            actorRepository, articleRepository, itemRepository, itemEventRepository, stockHistoryRepository,
+            command.Lost, ActionType.MarkItemLost, StockEvent.NewStockLostEvent,
+            actorRepository, articleRepository, itemRepository, stockEventRepository, stockHistoryRepository,
             currentActor, timeProvider, cancellationToken);
 }
 
-internal delegate ItemEvent StockEventFactory(
+internal delegate StockEvent StockEventFactory(
     Article article, Item container, UnitsNet.Scalar quantity, DateTimeOffset occurredAt, Guid actorGuid);
 
 internal static class StockIncrease
@@ -118,7 +118,7 @@ internal static class StockIncrease
         IActorRepository actorRepository,
         IArticleRepository articleRepository,
         IItemRepository itemRepository,
-        IItemEventRepository itemEventRepository,
+        IStockEventRepository stockEventRepository,
         IItemStockHistoryRepository stockHistoryRepository,
         ICurrentActor currentActor,
         TimeProvider timeProvider,
@@ -138,7 +138,7 @@ internal static class StockIncrease
             itemService, itemRepository, container, context.Article, request.Quantity,
             request.EnforceMaxMass, request.EnforceMaxVolume, cancellationToken);
 
-        itemEventRepository.Add(stockEvent);
+        stockEventRepository.Add(stockEvent);
 
         return stockEvent.Guid;
     }
@@ -153,7 +153,7 @@ internal static class StockDecrease
         IActorRepository actorRepository,
         IArticleRepository articleRepository,
         IItemRepository itemRepository,
-        IItemEventRepository itemEventRepository,
+        IStockEventRepository stockEventRepository,
         IItemStockHistoryRepository stockHistoryRepository,
         ICurrentActor currentActor,
         TimeProvider timeProvider,
@@ -169,7 +169,7 @@ internal static class StockDecrease
 
         var stockEvent = factory(context.Article, container, request.Quantity, context.OccurredAt, context.Actor.Guid);
 
-        itemEventRepository.Add(stockEvent);
+        stockEventRepository.Add(stockEvent);
 
         return stockEvent.Guid;
     }

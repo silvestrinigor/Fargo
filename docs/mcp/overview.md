@@ -3,8 +3,9 @@
 `Fargo.Mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) (MCP)
 server that exposes the Fargo API as a set of tools an AI agent can call. It lets
 MCP-capable hosts — such as Claude Desktop, Claude Code, Cursor, or VS Code's MCP
-client — list, read, and manage Fargo articles, items, item events, partitions,
-users, user groups, and audit logs through natural-language-driven tool calls.
+client — list, read, and manage Fargo articles, items, item events, stock events,
+partitions, users, user groups, and audit logs through natural-language-driven
+tool calls.
 
 Under the hood it is a thin layer over the same strongly-typed
 [`Fargo.Client`](~/api/Fargo.Client.FargoApiClient.yml) Kiota client that
@@ -33,7 +34,8 @@ Tools are grouped by resource and named `fargo_<resource>_<action>`:
 | --- | --- | --- |
 | Articles | `fargo_articles_list`, `fargo_articles_get`, `fargo_articles_get_by_external_id`, `fargo_articles_create`, `fargo_articles_update`, `fargo_articles_set_active`, `fargo_articles_set_partitions`, `fargo_articles_delete`, `fargo_articles_get_inventory` | Read/write |
 | Items | `fargo_items_list`, `fargo_items_get`, `fargo_items_create`, `fargo_items_set_partitions`, `fargo_items_move`, `fargo_items_remove_from_container`, `fargo_items_delete`, `fargo_items_get_location`, `fargo_items_list_moviments`, `fargo_items_get_inventory`, `fargo_items_get_usage`, `fargo_items_mark_lost`, `fargo_items_mark_found`, `fargo_items_fix`, `fargo_items_unfix` | Read/write |
-| Item events | `fargo_item_events_list`, `fargo_item_events_add`, `fargo_item_events_remove`, `fargo_item_events_move`, `fargo_item_events_lost`, `fargo_item_events_found` | Read/write |
+| Item events | `fargo_item_events_list` | Read-only |
+| Stock events | `fargo_stock_events_list`, `fargo_stock_events_add`, `fargo_stock_events_remove`, `fargo_stock_events_move`, `fargo_stock_events_lost`, `fargo_stock_events_found`, `fargo_stock_events_assemble`, `fargo_stock_events_disassemble` | Read/write |
 | Partitions | `fargo_partitions_list`, `fargo_partitions_get`, `fargo_partitions_create`, `fargo_partitions_update`, `fargo_partitions_set_parent`, `fargo_partitions_delete` | Read/write |
 | Users | `fargo_users_list`, `fargo_users_get`, `fargo_users_create`, `fargo_users_update`, `fargo_users_set_active`, `fargo_users_set_permissions`, `fargo_users_set_user_groups`, `fargo_users_set_partitions`, `fargo_users_reset_password`, `fargo_users_set_password_expiration`, `fargo_users_remove_password_expiration`, `fargo_users_delete` | Read/write |
 | User groups | `fargo_usergroups_list`, `fargo_usergroups_get`, `fargo_usergroups_create`, `fargo_usergroups_update`, `fargo_usergroups_set_active`, `fargo_usergroups_set_permissions`, `fargo_usergroups_set_partitions`, `fargo_usergroups_set_parent`, `fargo_usergroups_remove_parent`, `fargo_usergroups_delete` | Read/write |

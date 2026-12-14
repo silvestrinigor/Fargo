@@ -187,7 +187,7 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// not count as stock and is hidden from listings by default, but it can still be moved.
     /// </summary>
     /// <remarks>
-    /// Idempotent. Record the loss with the <see cref="ArticleItemEvent"/> factory, which keeps the container the item
+    /// Idempotent. Record the loss with the <see cref="Fargo.Core.Events.StockEvent"/> factory, which keeps the container the item
     /// was in.
     /// </remarks>
     public void MarkLost()
@@ -220,8 +220,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </summary>
     /// <remarks>
     /// Placing an item inside a kit item, which is not a container, is allowed only here. The instant and the container
-    /// the component left are recorded in the <see cref="ItemEventType.Consumed"/> and the stock
-    /// <see cref="ArticleItemEventType.Consumed"/> events, so the item keeps no extra field.
+    /// the component left are recorded in the <see cref="Fargo.Core.Events.ItemEventType.Consumed"/> and the stock
+    /// <see cref="Fargo.Core.Events.StockEventType.StockConsumed"/> events, so the item keeps no extra field.
     /// </remarks>
     /// <exception cref="FargoCoreException">The item is not active, is the kit item itself, or is fixed.</exception>
     public void Consume(Item kitItem)

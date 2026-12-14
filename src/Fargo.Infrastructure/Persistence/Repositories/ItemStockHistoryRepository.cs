@@ -56,14 +56,13 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
     {
         FormattableString query = $"""
         SELECT DISTINCT stock.article_guid AS value
-        FROM item_events AS stock
+        FROM stock_events AS stock
         INNER JOIN events AS event
             ON event.guid = stock.guid
         INNER JOIN articles AS article
             ON article.guid = stock.article_guid
-        WHERE stock.stock_effect IS NOT NULL
-          AND article.tracking_mode = {(int)ArticleTrackingMode.Event}
-          AND stock.item_event_type <> {(short)ItemEventType.StockOpeningBalance}
+        WHERE article.tracking_mode = {(int)ArticleTrackingMode.Event}
+          AND stock.stock_event_type <> {(short)StockEventType.StockOpeningBalance}
           AND event.occurred_at < {cutoff}
         """;
 
@@ -88,20 +87,19 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
         WITH deleted AS
         (
             DELETE FROM events AS event
-            USING item_events AS stock
+            USING stock_events AS stock
             WHERE stock.guid = event.guid
               AND stock.article_guid = {articleGuid}
-              AND stock.stock_effect IS NOT NULL
               AND event.occurred_at < {cutoff}
             RETURNING
-                stock.item_event_type AS item_event_type,
-                stock.item_guid AS container_guid,
+                stock.stock_event_type AS stock_event_type,
+                stock.container_guid AS container_guid,
                 CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END AS signed
         )
         SELECT
             NULL::uuid AS container_guid,
             0::double precision AS net,
-            COUNT(*) FILTER (WHERE item_event_type <> {(short)ItemEventType.StockOpeningBalance}) AS compacted_event_count
+            COUNT(*) FILTER (WHERE stock_event_type <> {(short)StockEventType.StockOpeningBalance}) AS compacted_event_count
         FROM deleted
         UNION ALL
         SELECT

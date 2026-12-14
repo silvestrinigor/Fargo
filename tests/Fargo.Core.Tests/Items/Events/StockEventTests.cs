@@ -7,7 +7,7 @@ using UnitsNet;
 
 namespace Fargo.Core.Tests.Items.Events;
 
-public class ItemStockEventTests
+public class StockEventTests
 {
     private static readonly DateTimeOffset Instant = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
@@ -24,52 +24,39 @@ public class ItemStockEventTests
 
     private static Scalar Qty(double amount) => Scalar.FromAmount(amount);
 
-    // A stock event carries only what concerns its container: no counterpart container and no item.
-    private static void AssertOnlyContainerInformation(ItemEvent stockEvent)
-    {
-        Assert.Null(stockEvent.FromItemContainerGuid);
-        Assert.Null(stockEvent.ToItemContainerGuid);
-        Assert.Null(stockEvent.PreviousBand);
-        Assert.Null(stockEvent.NewBand);
-        Assert.Null(stockEvent.ExpiredWhileLost);
-        Assert.Null(stockEvent.ExpiredInsideLostContainer);
-    }
-
     [Fact]
     public void Added_IsOwnedByTheContainer_AndIncreasesItsStock()
     {
         var article = EventArticle();
         var container = Container();
 
-        var stockEvent = ItemEvent.NewStockAddedEvent(article, container, Qty(10), Instant, Actor);
+        var stockEvent = StockEvent.NewStockAddedEvent(article, container, Qty(10), Instant, Actor);
 
-        Assert.Equal(ItemEventType.StockAdded, stockEvent.ItemEventType);
-        Assert.Equal(EventType.Container, stockEvent.EventType);
-        Assert.Equal(container.Guid, stockEvent.ItemGuid);
+        Assert.Equal(StockEventType.StockAdded, stockEvent.StockEventType);
+        Assert.Equal(EventType.Stock, stockEvent.EventType);
+        Assert.Equal(container.Guid, stockEvent.ContainerGuid);
         Assert.Equal(article.Guid, stockEvent.ArticleGuid);
         Assert.Equal(StockEffect.Increase, stockEvent.StockEffect);
-        Assert.Equal(10, stockEvent.Quantity!.Value.Amount);
+        Assert.Equal(10, stockEvent.Quantity.Amount);
         Assert.Null(stockEvent.CorrelationGuid);
         Assert.Equal(Instant, stockEvent.OccurredAt);
         Assert.Equal(Actor, stockEvent.ActorGuid);
-        AssertOnlyContainerInformation(stockEvent);
     }
 
     [Theory]
-    [InlineData(ItemEventType.StockRemoved)]
-    [InlineData(ItemEventType.StockLost)]
-    public void RemovedAndLost_DecreaseTheStockOfTheContainer(ItemEventType type)
+    [InlineData(StockEventType.StockRemoved)]
+    [InlineData(StockEventType.StockLost)]
+    public void RemovedAndLost_DecreaseTheStockOfTheContainer(StockEventType type)
     {
         var container = Container();
 
-        var stockEvent = type == ItemEventType.StockRemoved
-            ? ItemEvent.NewStockRemovedEvent(EventArticle(), container, Qty(4), Instant, Actor)
-            : ItemEvent.NewStockLostEvent(EventArticle(), container, Qty(4), Instant, Actor);
+        var stockEvent = type == StockEventType.StockRemoved
+            ? StockEvent.NewStockRemovedEvent(EventArticle(), container, Qty(4), Instant, Actor)
+            : StockEvent.NewStockLostEvent(EventArticle(), container, Qty(4), Instant, Actor);
 
-        Assert.Equal(type, stockEvent.ItemEventType);
-        Assert.Equal(container.Guid, stockEvent.ItemGuid);
+        Assert.Equal(type, stockEvent.StockEventType);
+        Assert.Equal(container.Guid, stockEvent.ContainerGuid);
         Assert.Equal(StockEffect.Decrease, stockEvent.StockEffect);
-        AssertOnlyContainerInformation(stockEvent);
     }
 
     [Fact]
@@ -77,9 +64,9 @@ public class ItemStockEventTests
     {
         var container = Container();
 
-        var stockEvent = ItemEvent.NewStockFoundEvent(EventArticle(), container, Qty(4), Instant, Actor);
+        var stockEvent = StockEvent.NewStockFoundEvent(EventArticle(), container, Qty(4), Instant, Actor);
 
-        Assert.Equal(container.Guid, stockEvent.ItemGuid);
+        Assert.Equal(container.Guid, stockEvent.ContainerGuid);
         Assert.Equal(StockEffect.Increase, stockEvent.StockEffect);
     }
 
@@ -88,8 +75,8 @@ public class ItemStockEventTests
     {
         var correlation = Guid.NewGuid();
 
-        var consumed = ItemEvent.NewStockConsumedEvent(EventArticle(), Container(), Qty(2), correlation, Instant, Actor);
-        var produced = ItemEvent.NewStockProducedEvent(EventArticle(), Container(), Qty(1), correlation, Instant, Actor);
+        var consumed = StockEvent.NewStockConsumedEvent(EventArticle(), Container(), Qty(2), correlation, Instant, Actor);
+        var produced = StockEvent.NewStockProducedEvent(EventArticle(), Container(), Qty(1), correlation, Instant, Actor);
 
         Assert.Equal(StockEffect.Decrease, consumed.StockEffect);
         Assert.Equal(StockEffect.Increase, produced.StockEffect);
@@ -104,17 +91,15 @@ public class ItemStockEventTests
         var from = Container();
         var to = Container();
 
-        var (movedTo, movedFrom) = ItemEvent.NewStockMovedEvents(article, from, to, Qty(50), Instant, Actor);
+        var (movedTo, movedFrom) = StockEvent.NewStockMovedEvents(article, from, to, Qty(50), Instant, Actor);
 
-        Assert.Equal(ItemEventType.StockMovedTo, movedTo.ItemEventType);
-        Assert.Equal(from.Guid, movedTo.ItemGuid);
+        Assert.Equal(StockEventType.StockMovedTo, movedTo.StockEventType);
+        Assert.Equal(from.Guid, movedTo.ContainerGuid);
         Assert.Equal(StockEffect.Decrease, movedTo.StockEffect);
-        AssertOnlyContainerInformation(movedTo);
 
-        Assert.Equal(ItemEventType.StockMovedFrom, movedFrom.ItemEventType);
-        Assert.Equal(to.Guid, movedFrom.ItemGuid);
+        Assert.Equal(StockEventType.StockMovedFrom, movedFrom.StockEventType);
+        Assert.Equal(to.Guid, movedFrom.ContainerGuid);
         Assert.Equal(StockEffect.Increase, movedFrom.StockEffect);
-        AssertOnlyContainerInformation(movedFrom);
 
         Assert.NotNull(movedTo.CorrelationGuid);
         Assert.Equal(movedTo.CorrelationGuid, movedFrom.CorrelationGuid);
@@ -128,8 +113,8 @@ public class ItemStockEventTests
     [Fact]
     public void Moved_EachCallGetsItsOwnCorrelation()
     {
-        var first = ItemEvent.NewStockMovedEvents(EventArticle(), Container(), Container(), Qty(1), Instant, Actor);
-        var second = ItemEvent.NewStockMovedEvents(EventArticle(), Container(), Container(), Qty(1), Instant, Actor);
+        var first = StockEvent.NewStockMovedEvents(EventArticle(), Container(), Container(), Qty(1), Instant, Actor);
+        var second = StockEvent.NewStockMovedEvents(EventArticle(), Container(), Container(), Qty(1), Instant, Actor);
 
         Assert.NotEqual(first.Origin.CorrelationGuid, second.Origin.CorrelationGuid);
     }
@@ -140,7 +125,7 @@ public class ItemStockEventTests
         var container = Container();
 
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewStockMovedEvents(EventArticle(), container, container, Qty(1), Instant, Actor));
+            () => StockEvent.NewStockMovedEvents(EventArticle(), container, container, Qty(1), Instant, Actor));
     }
 
     [Fact]
@@ -149,7 +134,7 @@ public class ItemStockEventTests
         var entityArticle = Article.NewArticle(new Name("Widget"), ArticleTrackingMode.Entity);
 
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewStockAddedEvent(entityArticle, Container(), Qty(1), Instant, Actor));
+            () => StockEvent.NewStockAddedEvent(entityArticle, Container(), Qty(1), Instant, Actor));
     }
 
     [Theory]
@@ -158,14 +143,14 @@ public class ItemStockEventTests
     public void Stock_WhenQuantityIsNotStrictlyPositive_Throws(double amount)
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewStockRemovedEvent(EventArticle(), Container(), Qty(amount), Instant, Actor));
+            () => StockEvent.NewStockRemovedEvent(EventArticle(), Container(), Qty(amount), Instant, Actor));
     }
 
     [Fact]
     public void Stock_WhenOwnerIsNotAContainer_Throws()
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewStockAddedEvent(EventArticle(), EntityItem(), Qty(1), Instant, Actor));
+            () => StockEvent.NewStockAddedEvent(EventArticle(), EntityItem(), Qty(1), Instant, Actor));
     }
 
     [Fact]
@@ -175,7 +160,7 @@ public class ItemStockEventTests
         article.Deactivate();
 
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewStockAddedEvent(article, Container(), Qty(1), Instant, Actor));
+            () => StockEvent.NewStockAddedEvent(article, Container(), Qty(1), Instant, Actor));
     }
 
     [Fact]
@@ -184,16 +169,15 @@ public class ItemStockEventTests
         var articleGuid = Guid.NewGuid();
         var containerGuid = Guid.NewGuid();
 
-        var balance = ItemEvent.NewStockOpeningBalanceEvent(articleGuid, containerGuid, 6.5, Instant);
+        var balance = StockEvent.NewStockOpeningBalanceEvent(articleGuid, containerGuid, 6.5, Instant);
 
-        Assert.Equal(ItemEventType.StockOpeningBalance, balance.ItemEventType);
-        Assert.Equal(containerGuid, balance.ItemGuid);
+        Assert.Equal(StockEventType.StockOpeningBalance, balance.StockEventType);
+        Assert.Equal(containerGuid, balance.ContainerGuid);
         Assert.Equal(articleGuid, balance.ArticleGuid);
         Assert.Equal(StockEffect.Increase, balance.StockEffect);
-        Assert.Equal(6.5, balance.Quantity!.Value.Amount);
+        Assert.Equal(6.5, balance.Quantity.Amount);
         Assert.Equal(Instant, balance.OccurredAt);
         Assert.Equal(FargoCoreWellKnowGuids.SystemActorGuid, balance.ActorGuid);
-        AssertOnlyContainerInformation(balance);
     }
 
     [Fact]
@@ -201,11 +185,11 @@ public class ItemStockEventTests
     {
         var containerGuid = Guid.NewGuid();
 
-        var balance = ItemEvent.NewStockOpeningBalanceEvent(Guid.NewGuid(), containerGuid, -2, Instant);
+        var balance = StockEvent.NewStockOpeningBalanceEvent(Guid.NewGuid(), containerGuid, -2, Instant);
 
-        Assert.Equal(containerGuid, balance.ItemGuid);
+        Assert.Equal(containerGuid, balance.ContainerGuid);
         Assert.Equal(StockEffect.Decrease, balance.StockEffect);
-        Assert.Equal(2, balance.Quantity!.Value.Amount);
+        Assert.Equal(2, balance.Quantity.Amount);
     }
 
     [Theory]
@@ -215,7 +199,7 @@ public class ItemStockEventTests
     public void OpeningBalance_ZeroOrNonFiniteNet_Throws(double net)
     {
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewStockOpeningBalanceEvent(Guid.NewGuid(), Guid.NewGuid(), net, Instant));
+            () => StockEvent.NewStockOpeningBalanceEvent(Guid.NewGuid(), Guid.NewGuid(), net, Instant));
     }
 
     [Fact]
@@ -225,16 +209,15 @@ public class ItemStockEventTests
         var containerGuid = Guid.NewGuid();
         var correlation = Guid.NewGuid();
 
-        var stockEvent = ItemEvent.NewItemStockAddedEvent(item, containerGuid, correlation, Instant, Actor);
+        var stockEvent = StockEvent.NewItemStockAddedEvent(item, containerGuid, correlation, Instant, Actor);
 
-        Assert.Equal(ItemEventType.StockAdded, stockEvent.ItemEventType);
-        Assert.Equal(containerGuid, stockEvent.ItemGuid);
-        Assert.NotEqual(item.Guid, stockEvent.ItemGuid);
+        Assert.Equal(StockEventType.StockAdded, stockEvent.StockEventType);
+        Assert.Equal(containerGuid, stockEvent.ContainerGuid);
+        Assert.NotEqual(item.Guid, stockEvent.ContainerGuid);
         Assert.Equal(item.ArticleGuid, stockEvent.ArticleGuid);
-        Assert.Equal(1, stockEvent.Quantity!.Value.Amount);
+        Assert.Equal(1, stockEvent.Quantity.Amount);
         Assert.Equal(StockEffect.Increase, stockEvent.StockEffect);
         Assert.Equal(correlation, stockEvent.CorrelationGuid);
-        AssertOnlyContainerInformation(stockEvent);
     }
 
     [Fact]
@@ -246,24 +229,24 @@ public class ItemStockEventTests
 
         var events = new[]
         {
-            ItemEvent.NewItemStockAddedEvent(item, container, correlation, Instant, Actor),
-            ItemEvent.NewItemStockRemovedEvent(item, container, correlation, Instant, Actor),
-            ItemEvent.NewItemStockLostEvent(item, container, correlation, Instant, Actor),
-            ItemEvent.NewItemStockFoundEvent(item, container, correlation, Instant, Actor),
-            ItemEvent.NewItemStockConsumedEvent(item, container, correlation, Instant, Actor),
-            ItemEvent.NewItemStockProducedEvent(item, container, correlation, Instant, Actor),
+            StockEvent.NewItemStockAddedEvent(item, container, correlation, Instant, Actor),
+            StockEvent.NewItemStockRemovedEvent(item, container, correlation, Instant, Actor),
+            StockEvent.NewItemStockLostEvent(item, container, correlation, Instant, Actor),
+            StockEvent.NewItemStockFoundEvent(item, container, correlation, Instant, Actor),
+            StockEvent.NewItemStockConsumedEvent(item, container, correlation, Instant, Actor),
+            StockEvent.NewItemStockProducedEvent(item, container, correlation, Instant, Actor),
         };
 
         Assert.Equal(
             [
-                (ItemEventType.StockAdded, StockEffect.Increase),
-                (ItemEventType.StockRemoved, StockEffect.Decrease),
-                (ItemEventType.StockLost, StockEffect.Decrease),
-                (ItemEventType.StockFound, StockEffect.Increase),
-                (ItemEventType.StockConsumed, StockEffect.Decrease),
-                (ItemEventType.StockProduced, StockEffect.Increase),
+                (StockEventType.StockAdded, StockEffect.Increase),
+                (StockEventType.StockRemoved, StockEffect.Decrease),
+                (StockEventType.StockLost, StockEffect.Decrease),
+                (StockEventType.StockFound, StockEffect.Increase),
+                (StockEventType.StockConsumed, StockEffect.Decrease),
+                (StockEventType.StockProduced, StockEffect.Increase),
             ],
-            events.Select(e => (e.ItemEventType, e.StockEffect!.Value)));
+            events.Select(e => (e.StockEventType, e.StockEffect)));
     }
 
     [Fact]
@@ -275,15 +258,16 @@ public class ItemStockEventTests
         var correlation = Guid.NewGuid();
 
         var itemMoved = ItemEvent.NewMovedEvent(item, fromGuid, Instant, Actor, correlation);
-        var (movedTo, movedFrom) = ItemEvent.NewItemStockMovedEvents(item, fromGuid, toGuid, correlation, Instant, Actor);
+        var (movedTo, movedFrom) = StockEvent.NewItemStockMovedEvents(item, fromGuid, toGuid, correlation, Instant, Actor);
 
         Assert.Equal(item.Guid, itemMoved.ItemGuid);
-        Assert.Equal(fromGuid, movedTo.ItemGuid);
-        Assert.Equal(ItemEventType.StockMovedTo, movedTo.ItemEventType);
-        Assert.Equal(toGuid, movedFrom.ItemGuid);
-        Assert.Equal(ItemEventType.StockMovedFrom, movedFrom.ItemEventType);
+        Assert.Equal(fromGuid, movedTo.ContainerGuid);
+        Assert.Equal(StockEventType.StockMovedTo, movedTo.StockEventType);
+        Assert.Equal(toGuid, movedFrom.ContainerGuid);
+        Assert.Equal(StockEventType.StockMovedFrom, movedFrom.StockEventType);
 
-        Assert.All([itemMoved, movedTo, movedFrom], e => Assert.Equal(correlation, e.CorrelationGuid));
+        Assert.Equal(correlation, itemMoved.CorrelationGuid);
+        Assert.All([movedTo, movedFrom], e => Assert.Equal(correlation, e.CorrelationGuid));
     }
 
     [Fact]
@@ -292,7 +276,7 @@ public class ItemStockEventTests
         var container = Guid.NewGuid();
 
         Assert.Throws<FargoCoreException>(
-            () => ItemEvent.NewItemStockMovedEvents(EntityItem(), container, container, Guid.NewGuid(), Instant, Actor));
+            () => StockEvent.NewItemStockMovedEvents(EntityItem(), container, container, Guid.NewGuid(), Instant, Actor));
     }
 
     [Fact]
@@ -309,14 +293,14 @@ public class ItemStockEventTests
         var to = Guid.NewGuid();
         var correlation = Guid.NewGuid();
 
-        var events = ItemEvent.NewItemStockRelocatedEvents(item, from, to, correlation, Instant, Actor);
+        var events = StockEvent.NewItemStockRelocatedEvents(item, from, to, correlation, Instant, Actor);
 
         Assert.Equal(2, events.Count);
-        Assert.Equal(ItemEventType.StockMovedTo, events[0].ItemEventType);
-        Assert.Equal(from, events[0].ItemGuid);
+        Assert.Equal(StockEventType.StockMovedTo, events[0].StockEventType);
+        Assert.Equal(from, events[0].ContainerGuid);
         Assert.Equal(StockEffect.Decrease, events[0].StockEffect);
-        Assert.Equal(ItemEventType.StockMovedFrom, events[1].ItemEventType);
-        Assert.Equal(to, events[1].ItemGuid);
+        Assert.Equal(StockEventType.StockMovedFrom, events[1].StockEventType);
+        Assert.Equal(to, events[1].ContainerGuid);
         Assert.Equal(StockEffect.Increase, events[1].StockEffect);
         Assert.All(events, e => Assert.Equal(correlation, e.CorrelationGuid));
         Assert.All(events, e => Assert.Equal(item.ArticleGuid, e.ArticleGuid));
@@ -328,11 +312,11 @@ public class ItemStockEventTests
         var to = Guid.NewGuid();
         var correlation = Guid.NewGuid();
 
-        var events = ItemEvent.NewItemStockRelocatedEvents(EntityItem(), null, to, correlation, Instant, Actor);
+        var events = StockEvent.NewItemStockRelocatedEvents(EntityItem(), null, to, correlation, Instant, Actor);
 
         var added = Assert.Single(events);
-        Assert.Equal(ItemEventType.StockAdded, added.ItemEventType);
-        Assert.Equal(to, added.ItemGuid);
+        Assert.Equal(StockEventType.StockAdded, added.StockEventType);
+        Assert.Equal(to, added.ContainerGuid);
         Assert.Equal(correlation, added.CorrelationGuid);
     }
 
@@ -342,11 +326,11 @@ public class ItemStockEventTests
         var from = Guid.NewGuid();
         var correlation = Guid.NewGuid();
 
-        var events = ItemEvent.NewItemStockRelocatedEvents(EntityItem(), from, null, correlation, Instant, Actor);
+        var events = StockEvent.NewItemStockRelocatedEvents(EntityItem(), from, null, correlation, Instant, Actor);
 
         var removed = Assert.Single(events);
-        Assert.Equal(ItemEventType.StockRemoved, removed.ItemEventType);
-        Assert.Equal(from, removed.ItemGuid);
+        Assert.Equal(StockEventType.StockRemoved, removed.StockEventType);
+        Assert.Equal(from, removed.ContainerGuid);
         Assert.Equal(correlation, removed.CorrelationGuid);
     }
 
@@ -355,6 +339,7 @@ public class ItemStockEventTests
     {
         var container = Guid.NewGuid();
 
-        Assert.Empty(ItemEvent.NewItemStockRelocatedEvents(EntityItem(), container, container, Guid.NewGuid(), Instant, Actor));
-        Assert.Empty(ItemEvent.NewItemStockRelocatedEvents(EntityItem(), null, null, Guid.NewGuid(), Instant, Actor));
-    }}
+        Assert.Empty(StockEvent.NewItemStockRelocatedEvents(EntityItem(), container, container, Guid.NewGuid(), Instant, Actor));
+        Assert.Empty(StockEvent.NewItemStockRelocatedEvents(EntityItem(), null, null, Guid.NewGuid(), Instant, Actor));
+    }
+}

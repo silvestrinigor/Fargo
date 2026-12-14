@@ -78,16 +78,15 @@ internal static class ContainerMetricsCalculator
         event_net AS
         (
             SELECT
-                stock.item_guid AS container_guid,
+                stock.container_guid AS container_guid,
                 stock.article_guid,
                 SUM(CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END) AS net
-            FROM item_events AS stock
+            FROM stock_events AS stock
             INNER JOIN articles AS stocked_article
                 ON stocked_article.guid = stock.article_guid
-            WHERE stock.stock_effect IS NOT NULL
-              AND stocked_article.tracking_mode = {(int)ArticleTrackingMode.Event}
-              AND stock.item_guid = ANY({guids}::uuid[])
-            GROUP BY stock.item_guid, stock.article_guid
+            WHERE stocked_article.tracking_mode = {(int)ArticleTrackingMode.Event}
+              AND stock.container_guid = ANY({guids}::uuid[])
+            GROUP BY stock.container_guid, stock.article_guid
             HAVING SUM(CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END) > 0
         ),
         item_lost AS
@@ -108,25 +107,25 @@ internal static class ContainerMetricsCalculator
         event_lost_net AS
         (
             SELECT
-                stock.item_guid AS container_guid,
+                stock.container_guid AS container_guid,
                 stock.article_guid,
                 SUM(
                     CASE
-                        WHEN stock.item_event_type = {(short)ItemEventType.StockLost} THEN stock.quantity
-                        WHEN stock.item_event_type = {(short)ItemEventType.StockFound} THEN -stock.quantity
+                        WHEN stock.stock_event_type = {(short)StockEventType.StockLost} THEN stock.quantity
+                        WHEN stock.stock_event_type = {(short)StockEventType.StockFound} THEN -stock.quantity
                         ELSE 0
                     END) AS net
-            FROM item_events AS stock
+            FROM stock_events AS stock
             INNER JOIN articles AS stocked_article
                 ON stocked_article.guid = stock.article_guid
-            WHERE stock.item_event_type IN ({(short)ItemEventType.StockLost}, {(short)ItemEventType.StockFound})
+            WHERE stock.stock_event_type IN ({(short)StockEventType.StockLost}, {(short)StockEventType.StockFound})
               AND stocked_article.tracking_mode = {(int)ArticleTrackingMode.Event}
-              AND stock.item_guid = ANY({guids}::uuid[])
-            GROUP BY stock.item_guid, stock.article_guid
+              AND stock.container_guid = ANY({guids}::uuid[])
+            GROUP BY stock.container_guid, stock.article_guid
             HAVING SUM(
                 CASE
-                    WHEN stock.item_event_type = {(short)ItemEventType.StockLost} THEN stock.quantity
-                    WHEN stock.item_event_type = {(short)ItemEventType.StockFound} THEN -stock.quantity
+                    WHEN stock.stock_event_type = {(short)StockEventType.StockLost} THEN stock.quantity
+                    WHEN stock.stock_event_type = {(short)StockEventType.StockFound} THEN -stock.quantity
                     ELSE 0
                 END) > 0
         ),

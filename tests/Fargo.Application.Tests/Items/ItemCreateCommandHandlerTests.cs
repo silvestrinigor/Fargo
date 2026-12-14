@@ -22,6 +22,7 @@ public class ItemCreateCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
     private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IStockEventRepository stockEventRepository = Substitute.For<IStockEventRepository>();
     private readonly IArticleRepository articleRepository = Substitute.For<IArticleRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
@@ -33,6 +34,7 @@ public class ItemCreateCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
+            stockEventRepository,
             articleRepository,
             partitionRepository,
             currentActor,
@@ -40,15 +42,13 @@ public class ItemCreateCommandHandlerTests
 
     private void AssertCreatedInside(Item container, Article article)
     {
-        var events = itemEventRepository.AddedEvents();
-
-        Assert.Equal(2, events.Count);
-
-        var created = Assert.Single(events, e => e.ItemEventType == ItemEventType.Created);
-        var stockAdded = Assert.Single(events, e => e.ItemEventType == ItemEventType.StockAdded);
-
+        var created = Assert.Single(itemEventRepository.AddedEvents());
+        Assert.Equal(ItemEventType.Created, created.ItemEventType);
         Assert.Equal(container.Guid, created.ToItemContainerGuid);
-        Assert.Equal(container.Guid, stockAdded.ItemGuid);
+
+        var stockAdded = Assert.Single(stockEventRepository.AddedEvents());
+        Assert.Equal(StockEventType.StockAdded, stockAdded.StockEventType);
+        Assert.Equal(container.Guid, stockAdded.ContainerGuid);
         Assert.Equal(article.Guid, stockAdded.ArticleGuid);
         Assert.Equal(StockEffect.Increase, stockAdded.StockEffect);
         Assert.NotNull(created.CorrelationGuid);

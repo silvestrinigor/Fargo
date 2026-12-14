@@ -16,14 +16,12 @@ public sealed record ItemEventsQuery(
     DateTimeOffset? PeriodStart = null,
     DateTimeOffset? PeriodEnd = null,
     Sort? Sort = null,
-    Guid? ArticleGuid = null,
     Guid? CorrelationGuid = null
 ) : IQuery<PagedResult<ItemEventDto>>;
 
 /// <remarks>
 /// Requires <see cref="ActionType.ReadItemEvents"/>, and only returns events of items accessible
-/// through one of the actor's partitions. A stock event belongs to its container, so it follows the container's
-/// partitions, not the article's.
+/// through one of the actor's partitions.
 /// </remarks>
 public sealed class ItemEventsQueryHandler(
     IActorRepository actorRepository,
@@ -49,7 +47,6 @@ public sealed class ItemEventsQueryHandler(
             query.PeriodStart,
             query.PeriodEnd,
             query.Sort,
-            query.ArticleGuid,
             query.CorrelationGuid,
             cancellationToken);
     }

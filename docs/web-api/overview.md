@@ -37,7 +37,8 @@ The API is organized around these resource groups (shown at the current `v1`):
 
 | Article events | `/v1/article-events` | History of what happened to articles: created, edited, activated, deactivated, partitions changed. |
 | User, user group, service account and partition events | `/v1/user-events`, `/v1/user-group-events`, `/v1/service-account-events`, `/v1/partition-events` | History of what happened to each of these entities. See [Events](../concepts/events.md). |
-| Item events | `/v1/item-events` | History of items (created, moved, lost, found, expired, fixed, partitions changed, the capacity bands of a container) and the stock of event-tracked articles in each container. `POST /v1/item-events/added`, `removed`, `moved`, `lost`, `found`, `assembled` and `disassembled` record that stock. See [Stock events](../concepts/events.md#stock-events). |
+| Item events | `/v1/item-events` | History of items: created, moved, lost, found, expired, fixed, partitions changed, and the capacity bands of a container. See [Events](../concepts/events.md). |
+| Stock events | `/v1/stock-events` | The stock of event-tracked articles in each container. `POST /v1/stock-events/added`, `removed`, `moved`, `lost`, `found`, `assembled` and `disassembled` record stock. See [Stock events](../concepts/events.md#stock-events). |
 | Partitions | `/v1/partitions` | The hierarchy used to scope and group data. |
 | Users | `/v1/users` | User accounts. |
 | User groups | `/v1/user-groups` | Collections of users that share permissions. |
@@ -159,7 +160,7 @@ Content-Type: application/json
 ```
 
 Creating a service account returns its identifier and client secret in the
-body. The stock requests under `POST /v1/item-events/` return `200 OK` with the
+body. The stock requests under `POST /v1/stock-events/` return `200 OK` with the
 identifier of the recorded event, or the correlation guid of a move or an
 assembly, since an event has no address of its own.
 

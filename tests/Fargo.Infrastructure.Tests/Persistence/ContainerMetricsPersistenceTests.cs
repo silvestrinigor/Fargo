@@ -64,7 +64,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
     /// <summary>
     /// Records stock events of an article in containers that are already stored, in a context that tracks them.
     /// </summary>
-    private async Task RecordAsync(Article article, Item[] containers, Func<Article, Item[], ItemEvent[]> create)
+    private async Task RecordAsync(Article article, Item[] containers, Func<Article, Item[], StockEvent[]> create)
     {
         await using var context = postgres.CreateContext();
 
@@ -76,7 +76,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
             loadedContainers.Add(await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == container.Guid));
         }
 
-        context.ItemEvents.AddRange(create(loadedArticle, [.. loadedContainers]));
+        context.StockEvents.AddRange(create(loadedArticle, [.. loadedContainers]));
 
         await context.SaveChangesAsync();
     }

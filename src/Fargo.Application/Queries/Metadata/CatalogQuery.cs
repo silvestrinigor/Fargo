@@ -36,6 +36,7 @@ public enum MetadataCatalog
     EventTypes = 18,
     ItemEventTypes = 19,
     CapacityBands = 20,
+    StockEventTypes = 21,
 }
 
 public sealed record CatalogQuery(MetadataCatalog Catalog) : IQuery<IReadOnlyList<CatalogEntryDto>>;
@@ -67,6 +68,7 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.EventTypes] = Describe<EventType>(),
             [MetadataCatalog.ItemEventTypes] = Describe<ItemEventType>(),
             [MetadataCatalog.CapacityBands] = Describe<CapacityBand>(),
+            [MetadataCatalog.StockEventTypes] = Describe<StockEventType>(),
         };
 
     public Task<IReadOnlyList<CatalogEntryDto>> HandleAsync(CatalogQuery query, CancellationToken cancellationToken = default)

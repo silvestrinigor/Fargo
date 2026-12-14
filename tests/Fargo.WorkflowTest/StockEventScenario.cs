@@ -13,8 +13,8 @@ namespace Fargo.WorkflowTest;
 ///     (stock leaves container B for good). Event-tracked stock always lives in a
 ///     container, so every call names the container(s) it uses.
 ///  3. Verify the computed inventory matches the net of the event quantities:
-///       - article total  = created âˆ’ deleted
-///       - per container   = quantity in âˆ’ quantity out
+///       - article total  = created Ã¢Ë†â€™ deleted
+///       - per container   = quantity in Ã¢Ë†â€™ quantity out
 ///       - a transfer between two containers nets zero at the article level
 ///       - point-in-time ('at') reflects only events up to that instant
 ///  4. List stock events and verify the recorded set and the filters.
@@ -31,9 +31,9 @@ internal sealed class StockEventScenario(
 {
     private const int TrackingEvent = 2;
 
-    // ItemEventType codes of the stock events (Fargo.Core ItemEventType).
-    private const int EventStockMovedTo = 14;
-    private const int EventStockMovedFrom = 15;
+    // StockEventType codes of the stock events (Fargo.Core StockEventType).
+    private const int EventStockMovedTo = 3;
+    private const int EventStockMovedFrom = 4;
 
     private readonly FargoApiClient _admin = admin;
     private readonly string _tag = runTag;
@@ -74,7 +74,7 @@ internal sealed class StockEventScenario(
 
         // E1: add 100 to A. total=100, A=100.
         RequireId(
-            await _admin.V1.ItemEvents.Added.PostAsync(
+            await _admin.V1.StockEvents.Added.PostAsync(
                 new StockIncreaseDto
                 {
                     ArticleGuid = article,
@@ -90,7 +90,7 @@ internal sealed class StockEventScenario(
         // E2: move 40 from A to B. total unchanged (100), A=60, B=40. The call returns the
         // correlation guid shared by the StockMovedTo (A) and StockMovedFrom (B) events.
         _moveCorrelation = RequireId(
-            await _admin.V1.ItemEvents.Moved.PostAsync(
+            await _admin.V1.StockEvents.Moved.PostAsync(
                 new StockMoveDto
                 {
                     ArticleGuid = article,
@@ -103,7 +103,7 @@ internal sealed class StockEventScenario(
 
         // E3: remove 10 from B (out of the system). total=90, B=30.
         RequireId(
-            await _admin.V1.ItemEvents.Removed.PostAsync(
+            await _admin.V1.StockEvents.Removed.PostAsync(
                 new StockDecreaseDto
                 {
                     ArticleGuid = article,
@@ -116,13 +116,13 @@ internal sealed class StockEventScenario(
         // A move or add without its containers is rejected: stock always lives in a container.
         await _check.DeniedAsync(
             "an add without a container is rejected",
-            () => _admin.V1.ItemEvents.Added.PostAsync(
+            () => _admin.V1.StockEvents.Added.PostAsync(
                 new StockIncreaseDto { ArticleGuid = article, Quantity = new Scalar { Double = 1 } },
                 cancellationToken: cancellationToken),
             400);
         await _check.DeniedAsync(
             "a move with only a destination is rejected",
-            () => _admin.V1.ItemEvents.Moved.PostAsync(
+            () => _admin.V1.StockEvents.Moved.PostAsync(
                 new StockMoveDto
                 {
                     ArticleGuid = article,
@@ -132,26 +132,26 @@ internal sealed class StockEventScenario(
                 cancellationToken: cancellationToken),
             400);        // ----- Assertions on the computed (live) inventory -----
 
-        // Article total across the whole system = created (100) âˆ’ deleted (10) = 90.
+        // Article total across the whole system = created (100) Ã¢Ë†â€™ deleted (10) = 90.
         var total = await _admin.V1.Articles[article].Inventory
             .GetAsync(cancellationToken: cancellationToken);
-        _check.Equal(90d, total?.Active, "event article total inventory = 90 (100 created âˆ’ 10 deleted)");
+        _check.Equal(90d, total?.Active, "event article total inventory = 90 (100 created Ã¢Ë†â€™ 10 deleted)");
 
-        // Container A net = +100 (creation) âˆ’ 40 (transfer out) = 60.
+        // Container A net = +100 (creation) Ã¢Ë†â€™ 40 (transfer out) = 60.
         var invA = await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [containerA];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(60d, invA?.Active, "Container A net = 60 (+100 âˆ’40)");
+        _check.Equal(60d, invA?.Active, "Container A net = 60 (+100 Ã¢Ë†â€™40)");
 
-        // Container B net = +40 (transfer in) âˆ’ 10 (deletion) = 30.
+        // Container B net = +40 (transfer in) Ã¢Ë†â€™ 10 (deletion) = 30.
         var invB = await _admin.V1.Articles[article].Inventory.GetAsync(cfg =>
         {
             cfg.QueryParameters.InsideItemContainerGuids = [containerB];
             cfg.QueryParameters.IncludeDescendents = false;
         }, cancellationToken);
-        _check.Equal(30d, invB?.Active, "Container B net = 30 (+40 âˆ’10)");
+        _check.Equal(30d, invB?.Active, "Container B net = 30 (+40 Ã¢Ë†â€™10)");
 
         // Container inventory endpoint reports the same per-article net for A and B.
         var containerAInv = await _admin.V1.Items[containerA].Inventory
@@ -186,7 +186,7 @@ internal sealed class StockEventScenario(
         // All events for the article: 1 added + 2 for the move (MovedTo, MovedFrom) + 1 removed = 4.
         await _check.AllowedAsync("admin lists stock events for the article", async () =>
         {
-            var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
+            var page = await _admin.V1.StockEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = article;
                 cfg.QueryParameters.Page = 1;
@@ -199,7 +199,7 @@ internal sealed class StockEventScenario(
         // Filter by event type: one StockMovedTo and one StockMovedFrom.
         await _check.AllowedAsync("admin lists StockMovedTo events only", async () =>
         {
-            var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
+            var page = await _admin.V1.StockEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = article;
                 cfg.QueryParameters.EventType = EventStockMovedTo;
@@ -208,12 +208,12 @@ internal sealed class StockEventScenario(
             }, cancellationToken);
 
             _check.Equal(1, page?.Items?.Count ?? 0, "article has 1 StockMovedTo event");
-            _check.Equal(containerA, page?.Items?.FirstOrDefault()?.ItemGuid, "StockMovedTo is owned by the origin container");
+            _check.Equal(containerA, page?.Items?.FirstOrDefault()?.ContainerGuid, "StockMovedTo is owned by the origin container");
         });
 
         await _check.AllowedAsync("admin lists StockMovedFrom events only", async () =>
         {
-            var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
+            var page = await _admin.V1.StockEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = article;
                 cfg.QueryParameters.EventType = EventStockMovedFrom;
@@ -222,13 +222,13 @@ internal sealed class StockEventScenario(
             }, cancellationToken);
 
             _check.Equal(1, page?.Items?.Count ?? 0, "article has 1 StockMovedFrom event");
-            _check.Equal(containerB, page?.Items?.FirstOrDefault()?.ItemGuid, "StockMovedFrom is owned by the destination container");
+            _check.Equal(containerB, page?.Items?.FirstOrDefault()?.ContainerGuid, "StockMovedFrom is owned by the destination container");
         });
 
         // The move's correlation guid groups exactly its two events.
         await _check.AllowedAsync("admin lists the events of the move by correlation", async () =>
         {
-            var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
+            var page = await _admin.V1.StockEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.CorrelationGuid = _moveCorrelation;
                 cfg.QueryParameters.Page = 1;
@@ -241,10 +241,10 @@ internal sealed class StockEventScenario(
         // Filter by owning container: A owns the Added and the StockMovedTo; B owns the StockMovedFrom and the Removed.
         await _check.AllowedAsync("admin lists the stock events of container A", async () =>
         {
-            var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
+            var page = await _admin.V1.StockEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = article;
-                cfg.QueryParameters.ItemGuid = containerA;
+                cfg.QueryParameters.ContainerGuid = containerA;
                 cfg.QueryParameters.Page = 1;
                 cfg.QueryParameters.Limit = 50;
             }, cancellationToken);
@@ -254,10 +254,10 @@ internal sealed class StockEventScenario(
 
         await _check.AllowedAsync("admin lists the stock events of container B", async () =>
         {
-            var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
+            var page = await _admin.V1.StockEvents.GetAsync(cfg =>
             {
                 cfg.QueryParameters.ArticleGuid = article;
-                cfg.QueryParameters.ItemGuid = containerB;
+                cfg.QueryParameters.ContainerGuid = containerB;
                 cfg.QueryParameters.Page = 1;
                 cfg.QueryParameters.Limit = 50;
             }, cancellationToken);

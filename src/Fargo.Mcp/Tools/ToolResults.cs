@@ -214,7 +214,15 @@ public static class ToolResults
         dto.NewBand,
         dto.UsedMass.ToSummary(),
         dto.MaxMass.ToSummary(),
+        dto.CorrelationGuid);
+
+    public static StockEventSummary ToSummary(this StockEventDto dto) => new(
+        dto.Guid,
+        dto.ContainerGuid,
         dto.ArticleGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
         dto.Quantity?.Double,
         dto.StockEffect,
         dto.CorrelationGuid);
@@ -399,7 +407,19 @@ public sealed record ItemEventSummary(
     int? NewBand,
     MassSummary? UsedMass,
     MassSummary? MaxMass,
+    Guid? CorrelationGuid);
+
+/// <param name="ContainerGuid">The container whose own stock changed.</param>
+/// <param name="Quantity">The quantity, always positive; 1 for an entity item.</param>
+/// <param name="StockEffect">Whether it increased or decreased the own stock of the container, nested containers not included.</param>
+/// <param name="CorrelationGuid">Joins the events of one operation: the halves of a stock move, a kit assembly, or an item's event with the stock events of its containers. Null when the event stands alone.</param>
+public sealed record StockEventSummary(
+    Guid? Guid,
+    Guid? ContainerGuid,
     Guid? ArticleGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
     double? Quantity,
     int? StockEffect,
     Guid? CorrelationGuid);

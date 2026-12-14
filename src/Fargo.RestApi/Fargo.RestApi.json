@@ -3423,7 +3423,7 @@
           "ItemEvents"
         ],
         "summary": "Gets item events",
-        "description": "Retrieves a paginated list of the events of every item the caller can access, optionally filtered by item, article, correlation, event type, actor, and time period, oldest first by default, including the total number of matching entries. Item history: a created, moved, lost, found, consumed or restored event records the item entering or leaving a container: fromItemContainerGuid is the container it left and toItemContainerGuid the one it entered, null when it was or is loose. An expired event is recorded by the maintenance service when the shelf life of the item ends, with the system actor and no containers. A fixed or unfixed event records the item being fixed in place or released. A partitions changed event is recorded when the partitions of an item change. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band. It carries the previous and the new band, the used mass and the maximum mass, with the system actor. Stock events (StockAdded, StockRemoved, StockMovedTo, StockMovedFrom, StockLost, StockFound, StockConsumed, StockProduced, StockOpeningBalance) belong to a container: itemGuid is the container, and they carry articleGuid, quantity and stockEffect, the increase or decrease of the container's own stock, nested containers not included. They name no other container and no item. A move is a StockMovedTo of the origin and a StockMovedFrom of the destination; the two, the events of a kit assembly, and the item event of an entity item with the stock events of its containers share a correlationGuid: filter by it to see the events of one operation that the caller can access. Entity items count as a quantity of 1, and their stock events are history only. When event retention is set, older stock events of event-tracked articles are replaced by StockOpeningBalance events with the system actor. Events at the same instant list a stock decrease before an increase. Use sort to order the list: occurredat, itemeventtype or itemguid, prefixed with - for descending. Events belong to their item and are deleted with it. Requires the ReadItemEvents permission.",
+        "description": "Retrieves a paginated list of the events of every item the caller can access, optionally filtered by item, correlation, event type, actor, and time period, oldest first by default, including the total number of matching entries. Item history: a created, moved, lost, found, consumed or restored event records the item entering or leaving a container: fromItemContainerGuid is the container it left and toItemContainerGuid the one it entered, null when it was or is loose. An expired event is recorded by the maintenance service when the shelf life of the item ends, with the system actor and no containers. A fixed or unfixed event records the item being fixed in place or released. A partitions changed event is recorded when the partitions of an item change. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band. It carries the previous and the new band, the used mass and the maximum mass, with the system actor. An entity item's own event and the stock events of its containers from the same operation share a correlationGuid: filter by it, and read the stock events under /stock-events. Use sort to order the list: occurredat, itemeventtype or itemguid, prefixed with - for descending. Events belong to their item and are deleted with it. Requires the ReadItemEvents permission.",
         "operationId": "GetItemEvents",
         "parameters": [
           {
@@ -3447,14 +3447,6 @@
           },
           {
             "name": "itemGuid",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "articleGuid",
             "in": "query",
             "schema": {
               "type": "string",
@@ -3572,10 +3564,165 @@
         }
       }
     },
-    "/v1/item-events/added": {
+    "/v1/stock-events": {
+      "get": {
+        "tags": [
+          "StockEvents"
+        ],
+        "summary": "Gets stock events",
+        "description": "Retrieves a paginated list of the stock events of every container the caller can access, optionally filtered by container, article, correlation, event type, actor, and time period, oldest first by default, including the total number of matching entries. A stock event belongs to a container: containerGuid is the container, and it carries articleGuid, quantity and stockEffect, the increase or decrease of the container's own stock, nested containers not included. It names no other container and no item. A move is a StockMovedTo of the origin and a StockMovedFrom of the destination; the two, the events of a kit assembly, and an entity item's item event with the stock events of its containers share a correlationGuid: filter by it to see the events of one operation that the caller can access. Entity items count as a quantity of 1, and their stock events are history only. When event retention is set, older stock events of event-tracked articles are replaced by StockOpeningBalance events with the system actor. Events at the same instant list a stock decrease before an increase. Use sort to order the list: occurredat, stockeventtype or containerguid, prefixed with - for descending. Events belong to their container and are deleted with it. Requires the ReadItemEvents permission.",
+        "operationId": "GetStockEvents",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "default": 1000
+            }
+          },
+          {
+            "name": "containerGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "articleGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "correlationGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/StockEventType"
+            }
+          },
+          {
+            "name": "actorGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "periodStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "periodEnd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfStockEventDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-events/added": {
       "post": {
         "tags": [
-          "ItemEvents"
+          "StockEvents"
         ],
         "summary": "Adds event-tracked stock to a container",
         "description": "Records quantity of the event-tracked article entering the container as a StockAdded event. The article must be active. Returns the identifier of the event. Requires the CreateItem permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again. Set enforceMaxMass to reject the request when the container would exceed its maximum mass (quantity times the article's mass; articles without a mass count as zero), and enforceMaxVolume to reject it when it would exceed its maximum volume (quantity times the article's volume). Both are off by default.",
@@ -3685,10 +3832,10 @@
         }
       }
     },
-    "/v1/item-events/removed": {
+    "/v1/stock-events/removed": {
       "post": {
         "tags": [
-          "ItemEvents"
+          "StockEvents"
         ],
         "summary": "Removes event-tracked stock from a container",
         "description": "Records quantity of the event-tracked article leaving the container for good as a StockRemoved event. Returns the identifier of the event. Requires the CreateItem permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again.",
@@ -3798,13 +3945,13 @@
         }
       }
     },
-    "/v1/item-events/moved": {
+    "/v1/stock-events/moved": {
       "post": {
         "tags": [
-          "ItemEvents"
+          "StockEvents"
         ],
         "summary": "Moves event-tracked stock between containers",
-        "description": "Records quantity of the event-tracked article moving from one container to another, which can be nested inside the first: a StockMovedTo event of the origin and a StockMovedFrom event of the destination, saved together with one correlation. Needs access to both containers. Returns the correlation guid; list both events with GET /item-events?correlationGuid=. Capacity flags apply to the destination. Requires the CreateItem permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again. Set enforceMaxMass to reject the request when the container would exceed its maximum mass (quantity times the article's mass; articles without a mass count as zero), and enforceMaxVolume to reject it when it would exceed its maximum volume (quantity times the article's volume). Both are off by default.",
+        "description": "Records quantity of the event-tracked article moving from one container to another, which can be nested inside the first: a StockMovedTo event of the origin and a StockMovedFrom event of the destination, saved together with one correlation. Needs access to both containers. Returns the correlation guid; list both events with GET /stock-events?correlationGuid=. Capacity flags apply to the destination. Requires the CreateItem permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again. Set enforceMaxMass to reject the request when the container would exceed its maximum mass (quantity times the article's mass; articles without a mass count as zero), and enforceMaxVolume to reject it when it would exceed its maximum volume (quantity times the article's volume). Both are off by default.",
         "operationId": "MoveStock",
         "parameters": [
           {
@@ -3911,13 +4058,13 @@
         }
       }
     },
-    "/v1/item-events/lost": {
+    "/v1/stock-events/lost": {
       "post": {
         "tags": [
-          "ItemEvents"
+          "StockEvents"
         ],
         "summary": "Marks event-tracked stock lost in a container",
-        "description": "Records quantity of the event-tracked article lost in the container as a StockLost event. It leaves the container's stock like a removal, and can come back with POST /item-events/found. Returns the identifier of the event. Requires the MarkItemLost permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again.",
+        "description": "Records quantity of the event-tracked article lost in the container as a StockLost event. It leaves the container's stock like a removal, and can come back with POST /stock-events/found. Returns the identifier of the event. Requires the MarkItemLost permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again.",
         "operationId": "MarkStockLost",
         "parameters": [
           {
@@ -4024,10 +4171,10 @@
         }
       }
     },
-    "/v1/item-events/found": {
+    "/v1/stock-events/found": {
       "post": {
         "tags": [
-          "ItemEvents"
+          "StockEvents"
         ],
         "summary": "Marks lost event-tracked stock found in a container",
         "description": "Records quantity of lost stock of the event-tracked article found in the container as a StockFound event. The article must be active. Returns the identifier of the event. Requires the MarkItemLost permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again. Set enforceMaxMass to reject the request when the container would exceed its maximum mass (quantity times the article's mass; articles without a mass count as zero), and enforceMaxVolume to reject it when it would exceed its maximum volume (quantity times the article's volume). Both are off by default.",
@@ -4137,10 +4284,10 @@
         }
       }
     },
-    "/v1/item-events/assembled": {
+    "/v1/stock-events/assembled": {
       "post": {
         "tags": [
-          "ItemEvents"
+          "StockEvents"
         ],
         "summary": "Assembles event-tracked kits in a container",
         "description": "Assembles quantity whole kits of the event-tracked kit or pack in articleGuid inside the container: a StockConsumed event for each component and a StockProduced event for the kit, all with one correlation. Rejected when the container holds too little of a component. Returns the correlation guid. Capacity flags check the net mass and volume the assembly adds. Requires the AssembleArticle permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again. Set enforceMaxMass to reject the request when the container would exceed its maximum mass (quantity times the article's mass; articles without a mass count as zero), and enforceMaxVolume to reject it when it would exceed its maximum volume (quantity times the article's volume). Both are off by default.",
@@ -4250,10 +4397,10 @@
         }
       }
     },
-    "/v1/item-events/disassembled": {
+    "/v1/stock-events/disassembled": {
       "post": {
         "tags": [
-          "ItemEvents"
+          "StockEvents"
         ],
         "summary": "Disassembles event-tracked kits in a container",
         "description": "Disassembles quantity whole kits of the event-tracked kit or pack in articleGuid inside the container: a StockConsumed event for the kit and a StockProduced event for each component, all with one correlation. Rejected when the container holds too few kits or a component article is inactive. Returns the correlation guid. Capacity flags check the net mass and volume the disassembly adds. Requires the AssembleArticle permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again. Set enforceMaxMass to reject the request when the container would exceed its maximum mass (quantity times the article's mass; articles without a mass count as zero), and enforceMaxVolume to reject it when it would exceed its maximum volume (quantity times the article's volume). Both are off by default.",
@@ -8950,6 +9097,81 @@
         }
       }
     },
+    "/v1/metadata/stock-event-types": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the stock event types",
+        "description": "Gets the stock event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetStockEventTypes",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/metadata/capacity-bands": {
       "get": {
         "tags": [
@@ -12369,17 +12591,6 @@
           }
         }
       },
-      "IdentityLogOutDto": {
-        "required": [
-          "refreshToken"
-        ],
-        "type": "object",
-        "properties": {
-          "refreshToken": {
-            "$ref": "#/components/schemas/Token"
-          }
-        }
-      },
       "IdentityLoginDto": {
         "required": [
           "nameid",
@@ -12392,6 +12603,17 @@
           },
           "password": {
             "type": "string"
+          }
+        }
+      },
+      "IdentityLogOutDto": {
+        "required": [
+          "refreshToken"
+        ],
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "$ref": "#/components/schemas/Token"
           }
         }
       },
@@ -12760,9 +12982,6 @@
           "newBand",
           "usedMass",
           "maxMass",
-          "articleGuid",
-          "quantity",
-          "stockEffect",
           "correlationGuid"
         ],
         "type": "object",
@@ -12773,12 +12992,12 @@
           },
           "itemGuid": {
             "type": "string",
-            "description": "The item the event is about. For a stock event, the container whose stock changed.",
+            "description": "The item the event is about.",
             "format": "uuid"
           },
           "actorGuid": {
             "type": "string",
-            "description": "The actor that caused the event. Capacity, expiry and opening balance events are recorded by the maintenance\r\nservice, so it is the system actor; the other events are caused by the actor that changed the item or the stock.\r\nThe guid is not a link: it may name an actor that no longer exists.",
+            "description": "The actor that caused the event. Capacity and expiry events are recorded by the maintenance service, so it is the\r\nsystem actor; the other events are caused by the actor that changed the item. The guid is not a link: it may name\r\nan actor that no longer exists.",
             "format": "uuid"
           },
           "eventType": {
@@ -12793,7 +13012,7 @@
               "null",
               "string"
             ],
-            "description": "The container the item left, for a moved, lost or consumed event of the item. `null` when it was\r\nloose, and for the other types, stock events included. Not a link: the container may be deleted.",
+            "description": "The container the item left, for a moved, lost or consumed event. `null` when it was loose, and for\r\nthe other types. Not a link: the container may be deleted.",
             "format": "uuid"
           },
           "toItemContainerGuid": {
@@ -12801,7 +13020,7 @@
               "null",
               "string"
             ],
-            "description": "The container the item entered, for a created, moved, found or restored event of the item. `null` when\r\nit is loose, and for the other types, stock events included. Not a link: the container may be deleted.",
+            "description": "The container the item entered, for a created, moved, found or restored event. `null` when it is\r\nloose, and for the other types. Not a link: the container may be deleted.",
             "format": "uuid"
           },
           "previousBand": {
@@ -12840,38 +13059,12 @@
               }
             ]
           },
-          "articleGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "For a stock event, the article whose stock changed. `null` otherwise.",
-            "format": "uuid"
-          },
-          "quantity": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "For a stock event, the quantity, always positive; 1 for an entity item. `null` otherwise.",
-                "$ref": "#/components/schemas/Scalar"
-              }
-            ]
-          },
-          "stockEffect": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "description": "For a stock event, whether it increased or decreased the own stock of the container, nested containers not\r\nincluded. `null` otherwise."
-          },
           "correlationGuid": {
             "type": [
               "null",
               "string"
             ],
-            "description": "Joins the events of one operation: the two halves of a stock move, the events of a kit assembly, or an item's event\r\nand the stock events of its containers. `null` when the event stands alone.",
+            "description": "Joins an item's event with the stock events of its containers from the same operation. `null` when\r\nthe event stands alone.",
             "format": "uuid"
           }
         }
@@ -13665,6 +13858,74 @@
           }
         }
       },
+      "PagedResultOfStockEventDto": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockEventDto"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Matches across all pages, ignoring pagination.",
+            "format": "int32"
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "1-based.",
+            "format": "int32"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          }
+        }
+      },
       "PagedResultOfSupplyOrderSummaryDto": {
         "required": [
           "items",
@@ -14155,20 +14416,6 @@
         },
         "description": "Request body of the dedicated partition endpoints of articles and items, which belong to partitions\r\nbut have no partition access of their own. At least one partition must be given, and none may be in\r\nboth lists."
       },
-      "PartitionUpdateDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "maxLength": 100,
-            "minLength": 1,
-            "type": "string"
-          },
-          "description": {
-            "maxLength": 500,
-            "type": "string"
-          }
-        }
-      },
       "PartitionsChangeDto": {
         "type": "object",
         "properties": {
@@ -14214,6 +14461,20 @@
           }
         },
         "description": "Request body of the dedicated partition endpoints. Membership is the partitions the target\r\nbelongs to; access is the partitions it may reach. At least one list must be given, and no\r\npartition may be in both the add and the remove list of the same kind."
+      },
+      "PartitionUpdateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        }
       },
       "Password": {
         "maxLength": 512,
@@ -14318,6 +14579,27 @@
           }
         ]
       },
+      "ServiceAccountCreatedDto": {
+        "required": [
+          "guid",
+          "clientId",
+          "clientSecret"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientSecret": {
+            "type": "string"
+          }
+        },
+        "description": "Result of creating a service account or rotating its secret. The plaintext\r\nstring ServiceAccountCreatedDto.ClientSecret is returned exactly once and cannot be retrieved again."
+      },
       "ServiceAccountCreateDto": {
         "required": [
           "clientId"
@@ -14369,27 +14651,6 @@
             }
           }
         }
-      },
-      "ServiceAccountCreatedDto": {
-        "required": [
-          "guid",
-          "clientId",
-          "clientSecret"
-        ],
-        "type": "object",
-        "properties": {
-          "guid": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "clientId": {
-            "type": "string"
-          },
-          "clientSecret": {
-            "type": "string"
-          }
-        },
-        "description": "Result of creating a service account or rotating its secret. The plaintext\r\nstring ServiceAccountCreatedDto.ClientSecret is returned exactly once and cannot be retrieved again."
       },
       "ServiceAccountDto": {
         "required": [
@@ -14704,6 +14965,68 @@
         "description": "Stock of an event-tracked article leaving a container: removed, or lost."
       },
       "StockEffect": {
+        "type": "integer",
+        "description": "How a stock event changed the own stock of the container that owns it: the stock directly inside it, nested\r\ncontainers not included."
+      },
+      "StockEventDto": {
+        "required": [
+          "guid",
+          "containerGuid",
+          "articleGuid",
+          "actorGuid",
+          "eventType",
+          "occurredAt",
+          "quantity",
+          "stockEffect",
+          "correlationGuid"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "containerGuid": {
+            "type": "string",
+            "description": "The container whose own stock changed.",
+            "format": "uuid"
+          },
+          "articleGuid": {
+            "type": "string",
+            "description": "The stocked article.",
+            "format": "uuid"
+          },
+          "actorGuid": {
+            "type": "string",
+            "description": "The actor that caused the event. An opening balance is recorded by the maintenance service, so it is the system\r\nactor. The guid is not a link: it may name an actor that no longer exists.",
+            "format": "uuid"
+          },
+          "eventType": {
+            "$ref": "#/components/schemas/StockEventType"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "quantity": {
+            "description": "The quantity, always positive; 1 for an entity item.",
+            "$ref": "#/components/schemas/Scalar"
+          },
+          "stockEffect": {
+            "description": "Whether it increased or decreased the own stock of the container, nested containers not included.",
+            "$ref": "#/components/schemas/StockEffect"
+          },
+          "correlationGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Joins the events of one operation: the two halves of a stock move, the events of a kit assembly, or an item's event\r\nand the stock events of its containers. `null` when the event stands alone.",
+            "format": "uuid"
+          }
+        }
+      },
+      "StockEventType": {
         "type": "integer"
       },
       "StockIncreaseDto": {
@@ -15475,6 +15798,32 @@
       "UserGroupEventType": {
         "type": "integer"
       },
+      "UserGroupsChangeDto": {
+        "type": "object",
+        "properties": {
+          "userGroupsToAdd": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "userGroupsToRemove": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "description": "Request body of the dedicated user-group membership endpoint. At least one group must be given,\r\nand none may be in both lists."
+      },
       "UserGroupSummaryDto": {
         "required": [
           "guid",
@@ -15526,32 +15875,6 @@
             "type": "string"
           }
         }
-      },
-      "UserGroupsChangeDto": {
-        "type": "object",
-        "properties": {
-          "userGroupsToAdd": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          "userGroupsToRemove": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        },
-        "description": "Request body of the dedicated user-group membership endpoint. At least one group must be given,\r\nand none may be in both lists."
       },
       "UserSummaryDto": {
         "required": [
@@ -15668,6 +15991,9 @@
     },
     {
       "name": "ItemEvents"
+    },
+    {
+      "name": "StockEvents"
     },
     {
       "name": "Settings"

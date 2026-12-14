@@ -4,7 +4,7 @@ using Fargo.Core.Entities.Articles;
 namespace Fargo.Core.Events;
 
 /// <summary>
-/// Why an article has <see cref="ItemEventType.StockOpeningBalance"/> events: event retention replaced the stock events of
+/// Why an article has <see cref="StockEventType.StockOpeningBalance"/> events: event retention replaced the stock events of
 /// the article older than <see cref="CompactedThrough"/> with one opening balance per container.
 /// </summary>
 /// <remarks>

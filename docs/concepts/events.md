@@ -4,6 +4,10 @@ An **event** is a record of something that happened, kept as history. Fargo has
 events for articles, items, users, user groups, service accounts and partitions,
 and for the stock that containers hold.
 
+Item events are the history of items, and stock events are the stock of
+event-tracked articles inside a container. They are separate resources served
+under separate paths.
+
 | Events | Path | What they record | Permission |
 | --- | --- | --- | --- |
 | Article events | `/article-events` | An article was created, edited, activated, deactivated, or had its partitions changed. | Read article events |
@@ -11,7 +15,8 @@ and for the stock that containers hold.
 | User group events | `/user-group-events` | A user group was created, edited, activated, deactivated, or had its permissions, partitions or parent changed. | Read user group events |
 | Service account events | `/service-account-events` | A service account was created, edited, activated, deactivated, had its permissions or partitions changed, or had its secret rotated. | Read service account events |
 | Partition events | `/partition-events` | A partition was created, edited, or moved under another parent. | Read partition events |
-| Item events | `/item-events` | An item was created, moved, lost, found, expired, fixed or released, or had its partitions changed; a container moved into another capacity band; or a container's stock of an event-tracked article changed. See [Item events](#item-events) and [Stock events](#stock-events). | Read item events |
+| Item events | `/item-events` | An item was created, moved, lost, found, expired, fixed or released, or had its partitions changed; or a container moved into another capacity band. See [Item events](#item-events). | Read item events |
+| Stock events | `/stock-events` | A container's stock of an event-tracked article was added, removed, moved, lost, found, consumed or produced, or an opening balance was written. See [Stock events](#stock-events). | Read item events |
 
 ## Rules every event follows
 
@@ -79,12 +84,11 @@ The types are available from the `user-event-types`, `user-group-event-types`,
 ## Stock events
 
 A **stock event** is a change in the stock of an event-tracked article inside one
-container. It is an [item event](#item-events) that belongs to the container, and
-the stock of an event-tracked article is the sum of its stock events. Its
-`itemGuid` is the container, and it carries the `articleGuid`, the `quantity`
-(always positive) and the `stockEffect`: whether it increased or decreased the
-container's **own stock**, the stock directly inside it, nested containers not
-included.
+container. It belongs to the container, and the stock of an event-tracked article
+is the sum of its stock events. Its `containerGuid` is the container, and it
+carries the `articleGuid`, the `quantity` (always positive) and the `stockEffect`:
+whether it increased or decreased the container's **own stock**, the stock
+directly inside it, nested containers not included.
 
 | Type | Effect | Recorded when |
 | --- | --- | --- |
@@ -98,21 +102,22 @@ included.
 | StockProduced | Increase | A kit is assembled, or the components of a disassembled kit come back. |
 | StockOpeningBalance | Either | [Retention](#retention) replaced older events with their net stock. |
 
-You record them with one `POST` per operation under `/item-events`: `added`,
+You record them with one `POST` per operation under `/stock-events`: `added`,
 `removed`, `moved`, `lost`, `found`, `assembled` and `disassembled`. Each takes
 the article, the container and the quantity, and is only for event-tracked
-articles; entity-tracked items are changed through `/items`.
+articles; entity-tracked items are changed through `/items`. The list of types
+is available from the `stock-event-types` metadata catalog.
 
 A stock event names its own container and no other, and never an item. The
 events of one operation share a `correlationGuid` instead:
 
 - **A move is two events**, saved together at the same instant: a StockMovedTo
   of the origin and a StockMovedFrom of the destination. `POST
-  /item-events/moved` returns their correlation.
+  /stock-events/moved` returns their correlation.
 - **An assembly** is a StockConsumed for each component and a StockProduced for
   the kit, all with one correlation, which `assembled` and `disassembled` return.
 
-`GET /item-events?correlationGuid=<guid>` lists the events of one operation that
+`GET /stock-events?correlationGuid=<guid>` lists the events of one operation that
 you can access. If you can see the origin of a move but not its destination, you
 learn that the stock left, not where it went.
 
@@ -137,8 +142,9 @@ item is deleted, the StockRemoved of its container is the record that stays.
 ## Item events
 
 An **item event** is something that happened to an item. It belongs to the item
-and is deleted with it, so there is no deletion type. Besides the types below, the
-item events of a container include its [stock events](#stock-events).
+and is deleted with it, so there is no deletion type. A container's stock of
+event-tracked articles is a separate [stock event](#stock-events), not an item
+event.
 
 | Type | Recorded when |
 | --- | --- |
@@ -213,20 +219,20 @@ with it.
 
 Events are kept forever unless the `EventRetention` setting is set. It can have a
 general value and one value per kind of event (`article`, `user`, `user-group`,
-`service-account`, `partition`, `container`); the kind's own value wins.
-`container` is the item events, stock events included. With a value, the
-maintenance service removes older events about once an hour.
+`service-account`, `partition`, `container`, `stock`); the kind's own value wins.
+`container` is the item history, and `stock` is the stock events. With a value,
+the maintenance service removes older events about once an hour.
 
 Most events are simply deleted, the stock events of entity-tracked items
 included. The stock of an event-tracked article is the sum
 of its stock events, though, so deleting them would change the stock. Instead,
-retention **compacts** them: for each container it replaces the stock events
-before the cutoff with one **opening balance** that holds their net quantity, so
-the stock stays exactly the same. For example, if an article had 10 added in
-container A, 4 moved from A to B and 1 removed from B, the compaction leaves an
-opening balance of 6 in A and one of 3 in B. One cutoff applies to every
-container of the article, so the two halves of a move are always compacted
-together.
+retention **compacts** them under the `stock` scope: for each container it
+replaces the stock events before the cutoff with one **opening balance** that
+holds their net quantity, so the stock stays exactly the same. For example, if an
+article had 10 added in container A, 4 moved from A to B and 1 removed from B, the
+compaction leaves an opening balance of 6 in A and one of 3 in B. One cutoff
+applies to every container of the article, so the two halves of a move are always
+compacted together.
 
 What the opening balance tells you:
 

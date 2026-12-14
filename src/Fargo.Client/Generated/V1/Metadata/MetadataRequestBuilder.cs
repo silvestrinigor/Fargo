@@ -17,6 +17,7 @@ using Fargo.Client.V1.Metadata.MassUnits;
 using Fargo.Client.V1.Metadata.PartitionEventTypes;
 using Fargo.Client.V1.Metadata.ServiceAccountEventTypes;
 using Fargo.Client.V1.Metadata.SettingKeys;
+using Fargo.Client.V1.Metadata.StockEventTypes;
 using Fargo.Client.V1.Metadata.SupplyOrderStatuses;
 using Fargo.Client.V1.Metadata.UserEventTypes;
 using Fargo.Client.V1.Metadata.UserGroupEventTypes;
@@ -119,6 +120,11 @@ namespace Fargo.Client.V1.Metadata
         public global::Fargo.Client.V1.Metadata.SettingKeys.SettingKeysRequestBuilder SettingKeys
         {
             get => new global::Fargo.Client.V1.Metadata.SettingKeys.SettingKeysRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The stockEventTypes property</summary>
+        public global::Fargo.Client.V1.Metadata.StockEventTypes.StockEventTypesRequestBuilder StockEventTypes
+        {
+            get => new global::Fargo.Client.V1.Metadata.StockEventTypes.StockEventTypesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The supplyOrderStatuses property</summary>
         public global::Fargo.Client.V1.Metadata.SupplyOrderStatuses.SupplyOrderStatusesRequestBuilder SupplyOrderStatuses

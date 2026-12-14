@@ -1,9 +1,10 @@
+using Fargo.Cli.Commands.Items;
 using Fargo.Cli.Output;
 using Fargo.Client;
 using Fargo.Client.Models;
 using System.CommandLine;
 
-namespace Fargo.Cli.Commands.Items;
+namespace Fargo.Cli.Commands.Stock;
 
 public sealed class DisassembleStockEventCommand : Command
 {
@@ -21,7 +22,7 @@ public sealed class DisassembleStockEventCommand : Command
             GUID.
 
             Example:
-              fargo item event disassemble --article 11111111-1111-1111-1111-111111111111 --quantity 2 --container 22222222-2222-2222-2222-222222222222
+              fargo stock disassemble --article 11111111-1111-1111-1111-111111111111 --quantity 2 --container 22222222-2222-2222-2222-222222222222
             """)
     {
         var options = new StockEventOptions(
@@ -52,7 +53,7 @@ public sealed class DisassembleStockEventCommand : Command
             var quantity = parseResult.GetValue(options.Quantity);
             var container = parseResult.GetValue(containerOption);
 
-            var correlation = await client.V1.ItemEvents.Disassembled.PostAsync(
+            var correlation = await client.V1.StockEvents.Disassembled.PostAsync(
                 new StockAssemblyDto
                 {
                     ArticleGuid = article,
