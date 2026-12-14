@@ -114,6 +114,14 @@ public static class ToolResults
         dto.IsAdminUserGroup,
         dto.ParentUserGroup);
 
+    public static UserGroupSummary ToSummary(this UserGroupSummaryDto dto) => new(
+        dto.Guid,
+        dto.Nameid,
+        dto.Description,
+        dto.IsActive,
+        dto.IsAdminUserGroup,
+        dto.ParentUserGroup);
+
     public static ServiceAccountSummary ToSummary(this ServiceAccountDto dto) => new(
         dto.Guid,
         dto.ClientId,

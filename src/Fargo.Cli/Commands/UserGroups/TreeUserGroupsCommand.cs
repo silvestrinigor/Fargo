@@ -61,9 +61,9 @@ public sealed class TreeUserGroupsCommand : Command
                 }
             }
 
-            var groupsByGuid = new Dictionary<Guid, UserGroupDto>();
-            var childrenByParent = new Dictionary<Guid, List<UserGroupDto>>();
-            var rootGroups = new List<UserGroupDto>();
+            var groupsByGuid = new Dictionary<Guid, UserGroupSummaryDto>();
+            var childrenByParent = new Dictionary<Guid, List<UserGroupSummaryDto>>();
+            var rootGroups = new List<UserGroupSummaryDto>();
 
             foreach (var group in groups)
             {
@@ -119,8 +119,8 @@ public sealed class TreeUserGroupsCommand : Command
     }
 
     private static TreeNode BuildGroupNode(
-        UserGroupDto group,
-        IReadOnlyDictionary<Guid, List<UserGroupDto>> childrenByParent,
+        UserGroupSummaryDto group,
+        IReadOnlyDictionary<Guid, List<UserGroupSummaryDto>> childrenByParent,
         IReadOnlyDictionary<Guid, List<UserSummaryDto>> usersByGroup,
         HashSet<Guid> visited)
     {
@@ -151,7 +151,7 @@ public sealed class TreeUserGroupsCommand : Command
         return node;
     }
 
-    private static string GroupLabel(UserGroupDto group)
+    private static string GroupLabel(UserGroupSummaryDto group)
     {
         var name = group.Nameid ?? group.Guid?.ToString() ?? "(unknown)";
         var label = $"[group] {name}";

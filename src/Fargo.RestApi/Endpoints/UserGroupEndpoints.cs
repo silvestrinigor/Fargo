@@ -26,7 +26,7 @@ public static class UserGroupEndpoints
             .WithName("GetUserGroups")
             .WithSummary("Gets multiple user groups")
             .WithDescription("Retrieves a paginated list of user groups, including the total number of matching entries.")
-            .Produces<PagedResult<UserGroupDto>>(StatusCodes.Status200OK);
+            .Produces<PagedResult<UserGroupSummaryDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", CreateUserGroup)
             .WithName("CreateUserGroup")
@@ -95,13 +95,13 @@ public static class UserGroupEndpoints
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    private static async Task<Ok<PagedResult<UserGroupDto>>> GetManyUserGroup(
+    private static async Task<Ok<PagedResult<UserGroupSummaryDto>>> GetManyUserGroup(
         int? page,
         int? limit,
         Guid[]? childOfAnyOfThesePartitions,
         Sort? sort,
         string? search,
-        IQueryHandler<UserGroupsQuery, PagedResult<UserGroupDto>> handler,
+        IQueryHandler<UserGroupsQuery, PagedResult<UserGroupSummaryDto>> handler,
         CancellationToken cancellationToken)
     {
         var withPagination = new Pagination(

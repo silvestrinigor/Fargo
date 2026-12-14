@@ -5456,7 +5456,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfUserGroupDto"
+                  "$ref": "#/components/schemas/PagedResultOfUserGroupSummaryDto"
                 }
               }
             }
@@ -13479,7 +13479,7 @@
           }
         }
       },
-      "PagedResultOfUserGroupDto": {
+      "PagedResultOfUserGroupEventDto": {
         "required": [
           "items",
           "totalCount",
@@ -13491,7 +13491,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/UserGroupDto"
+              "$ref": "#/components/schemas/UserGroupEventDto"
             }
           },
           "totalCount": {
@@ -13547,7 +13547,7 @@
           }
         }
       },
-      "PagedResultOfUserGroupEventDto": {
+      "PagedResultOfUserGroupSummaryDto": {
         "required": [
           "items",
           "totalCount",
@@ -13559,7 +13559,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/UserGroupEventDto"
+              "$ref": "#/components/schemas/UserGroupSummaryDto"
             }
           },
           "totalCount": {
@@ -14948,6 +14948,43 @@
           }
         },
         "description": "Request body of the dedicated user-group membership endpoint. At least one group must be given,\r\nand none may be in both lists."
+      },
+      "UserGroupSummaryDto": {
+        "required": [
+          "guid",
+          "nameid",
+          "description",
+          "isActive",
+          "isAdminUserGroup",
+          "parentUserGroup"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameid": {
+            "$ref": "#/components/schemas/Nameid"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isAdminUserGroup": {
+            "type": "boolean"
+          },
+          "parentUserGroup": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "description": "What a user group list returns: the group's own columns, without the permissions, partitions and partition accesses.\r\nUserGroupDto, from the get-by-guid query, has the rest."
       },
       "UserGroupUpdateDto": {
         "type": "object",
