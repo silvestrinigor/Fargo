@@ -8,6 +8,7 @@ using Fargo.Cli.Commands.Partitions;
 using Fargo.Cli.Commands.Realtime;
 using Fargo.Cli.Commands.ServiceAccounts;
 using Fargo.Cli.Commands.Settings;
+using Fargo.Cli.Commands.Stock;
 using Fargo.Cli.Commands.UserGroups;
 using Fargo.Cli.Commands.Users;
 using Fargo.Cli.Configurations;
@@ -67,6 +68,7 @@ public static class CommandFactory
             new ConfigCommand(configurationStore),
             new ArticlesCommand(client),
             new ItemsCommand(client),
+            new StockCommand(client),
             new PartitionsCommand(client),
             new UserGroupsCommand(client),
             new UsersCommand(client),

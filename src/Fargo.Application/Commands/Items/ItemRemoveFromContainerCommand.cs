@@ -16,6 +16,7 @@ public sealed class ItemRemoveFromContainerCommandHandler(
     IActorRepository actorRepository,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemRemoveFromContainerCommand>
@@ -47,9 +48,9 @@ public sealed class ItemRemoveFromContainerCommandHandler(
 
         itemEventRepository.Add(ItemEvent.NewMovedEvent(item, previousParentGuid, now, actor.Guid, correlationGuid));
 
-        foreach (var stockEvent in ItemEvent.NewItemStockRelocatedEvents(item, previousParentGuid, null, correlationGuid, now, actor.Guid))
+        foreach (var stockEvent in StockEvent.NewItemStockRelocatedEvents(item, previousParentGuid, null, correlationGuid, now, actor.Guid))
         {
-            itemEventRepository.Add(stockEvent);
+            stockEventRepository.Add(stockEvent);
         }
     }
 }

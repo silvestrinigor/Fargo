@@ -19,6 +19,7 @@ public class ItemSetLocationCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
     private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IStockEventRepository stockEventRepository = Substitute.For<IStockEventRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     private ItemSetLocationCommandHandler CreateHandler()
@@ -27,6 +28,7 @@ public class ItemSetLocationCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
+            stockEventRepository,
             currentActor,
             TimeProvider.System);
 
@@ -54,16 +56,15 @@ public class ItemSetLocationCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, parentContainer.Guid));
 
         Assert.Equal(parentContainer.Guid, item.ParentItemContainerGuid);
-        var events = itemEventRepository.AddedEvents();
-        Assert.Equal(2, events.Count);
-
-        var moved = Assert.Single(events, e => e.ItemEventType == ItemEventType.Moved);
+        var moved = Assert.Single(itemEventRepository.AddedEvents());
+        Assert.Equal(ItemEventType.Moved, moved.ItemEventType);
         Assert.Equal(item.Guid, moved.ItemGuid);
         Assert.Null(moved.FromItemContainerGuid);
         Assert.Equal(parentContainer.Guid, moved.ToItemContainerGuid);
 
-        var added = Assert.Single(events, e => e.ItemEventType == ItemEventType.StockAdded);
-        Assert.Equal(parentContainer.Guid, added.ItemGuid);
+        var added = Assert.Single(stockEventRepository.AddedEvents());
+        Assert.Equal(StockEventType.StockAdded, added.StockEventType);
+        Assert.Equal(parentContainer.Guid, added.ContainerGuid);
         Assert.Equal(item.ArticleGuid, added.ArticleGuid);
         Assert.NotNull(moved.CorrelationGuid);
         Assert.Equal(moved.CorrelationGuid, added.CorrelationGuid);
@@ -82,18 +83,18 @@ public class ItemSetLocationCommandHandlerTests
 
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, destination.Guid));
 
-        var events = itemEventRepository.AddedEvents();
-        Assert.Equal(3, events.Count);
+        var moved = Assert.Single(itemEventRepository.AddedEvents());
+        Assert.Equal(ItemEventType.Moved, moved.ItemEventType);
 
-        var moved = Assert.Single(events, e => e.ItemEventType == ItemEventType.Moved);
-        var movedTo = Assert.Single(events, e => e.ItemEventType == ItemEventType.StockMovedTo);
-        var movedFrom = Assert.Single(events, e => e.ItemEventType == ItemEventType.StockMovedFrom);
+        var stockEvents = stockEventRepository.AddedEvents();
+        var movedTo = Assert.Single(stockEvents, e => e.StockEventType == StockEventType.StockMovedTo);
+        var movedFrom = Assert.Single(stockEvents, e => e.StockEventType == StockEventType.StockMovedFrom);
 
         Assert.Equal(origin.Guid, moved.FromItemContainerGuid);
-        Assert.Equal(origin.Guid, movedTo.ItemGuid);
-        Assert.Equal(destination.Guid, movedFrom.ItemGuid);
+        Assert.Equal(origin.Guid, movedTo.ContainerGuid);
+        Assert.Equal(destination.Guid, movedFrom.ContainerGuid);
         Assert.NotNull(moved.CorrelationGuid);
-        Assert.All(events, e => Assert.Equal(moved.CorrelationGuid, e.CorrelationGuid));
+        Assert.All(stockEvents, e => Assert.Equal(moved.CorrelationGuid, e.CorrelationGuid));
     }
 
     [Fact]
@@ -110,9 +111,9 @@ public class ItemSetLocationCommandHandlerTests
 
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, destination.Guid));
 
-        var events = itemEventRepository.AddedEvents();
-        Assert.Contains(events, e => e.ItemEventType == ItemEventType.StockMovedTo && e.ItemGuid == origin.Guid);
-        Assert.Contains(events, e => e.ItemEventType == ItemEventType.StockMovedFrom && e.ItemGuid == destination.Guid);
+        var events = stockEventRepository.AddedEvents();
+        Assert.Contains(events, e => e.StockEventType == StockEventType.StockMovedTo && e.ContainerGuid == origin.Guid);
+        Assert.Contains(events, e => e.StockEventType == StockEventType.StockMovedFrom && e.ContainerGuid == destination.Guid);
     }
 
     [Fact]

@@ -23,6 +23,7 @@ public sealed class ItemSetLostCommandHandler(
     IActorRepository actorRepository,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemSetLostCommand>
@@ -58,7 +59,7 @@ public sealed class ItemSetLostCommandHandler(
 
             if (item.ParentItemContainerGuid is { } lostIn)
             {
-                itemEventRepository.Add(ItemEvent.NewItemStockLostEvent(item, lostIn, lostCorrelation, lostAt, actor.Guid));
+                stockEventRepository.Add(StockEvent.NewItemStockLostEvent(item, lostIn, lostCorrelation, lostAt, actor.Guid));
             }
 
             return;
@@ -79,7 +80,7 @@ public sealed class ItemSetLostCommandHandler(
 
         if (item.ParentItemContainerGuid is { } foundIn)
         {
-            itemEventRepository.Add(ItemEvent.NewItemStockFoundEvent(item, foundIn, foundCorrelation, foundAt, actor.Guid));
+            stockEventRepository.Add(StockEvent.NewItemStockFoundEvent(item, foundIn, foundCorrelation, foundAt, actor.Guid));
         }
     }
 }

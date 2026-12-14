@@ -28,6 +28,7 @@ public sealed class ItemAssembleCommandHandler(
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -100,7 +101,7 @@ public sealed class ItemAssembleCommandHandler(
 
         itemEventRepository.Add(ItemEvent.NewCreatedEvent(kitItem, now, actor.Guid, correlationGuid));
 
-        itemEventRepository.Add(ItemEvent.NewItemStockProducedEvent(kitItem, container.Guid, correlationGuid, now, actor.Guid));
+        stockEventRepository.Add(StockEvent.NewItemStockProducedEvent(kitItem, container.Guid, correlationGuid, now, actor.Guid));
 
         foreach (var item in picks)
         {
@@ -108,7 +109,7 @@ public sealed class ItemAssembleCommandHandler(
 
             itemEventRepository.Add(ItemEvent.NewConsumedEvent(item, container.Guid, now, actor.Guid, correlationGuid));
 
-            itemEventRepository.Add(ItemEvent.NewItemStockConsumedEvent(item, container.Guid, correlationGuid, now, actor.Guid));
+            stockEventRepository.Add(StockEvent.NewItemStockConsumedEvent(item, container.Guid, correlationGuid, now, actor.Guid));
         }
 
         return kitItem.Guid;

@@ -20,8 +20,8 @@ The first release handles stock that is tracked by events, and lost and found it
 | `ItemLost` | Marks an item as lost. | `itemGuid` |
 | `ItemFound` | Marks an item as found. | `itemGuid`, optional `parentItemContainerGuid` |
 
-The `Stock*` messages are the same as the stock requests under `/v1/item-events`:
-`StockAdded` runs `StockAddCommand` (`POST /v1/item-events/added`),
+The `Stock*` messages are the same as the stock requests under `/v1/stock-events`:
+`StockAdded` runs `StockAddCommand` (`POST /v1/stock-events/added`),
 `StockMoved` `StockMoveCommand` (`moved`), `StockRemoved`
 `StockRemoveCommand` (`removed`), `StockLost` `StockMarkLostCommand` (`lost`)
 and `StockFound` `StockMarkFoundCommand` (`found`). Every optional field of

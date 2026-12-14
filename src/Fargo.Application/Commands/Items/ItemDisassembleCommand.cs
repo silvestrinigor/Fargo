@@ -28,6 +28,7 @@ public sealed class ItemDisassembleCommandHandler(
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemDisassembleCommand, IReadOnlyList<Guid>>
@@ -92,7 +93,7 @@ public sealed class ItemDisassembleCommandHandler(
         // disassembly shares one correlation.
         var correlationGuid = Guid.NewGuid();
 
-        itemEventRepository.Add(ItemEvent.NewItemStockConsumedEvent(kitItem, container.Guid, correlationGuid, now, actor.Guid));
+        stockEventRepository.Add(StockEvent.NewItemStockConsumedEvent(kitItem, container.Guid, correlationGuid, now, actor.Guid));
 
         var componentGuids = new List<Guid>();
 
@@ -106,7 +107,7 @@ public sealed class ItemDisassembleCommandHandler(
 
                 itemEventRepository.Add(ItemEvent.NewRestoredEvent(item, now, actor.Guid, correlationGuid));
 
-                itemEventRepository.Add(ItemEvent.NewItemStockProducedEvent(item, container.Guid, correlationGuid, now, actor.Guid));
+                stockEventRepository.Add(StockEvent.NewItemStockProducedEvent(item, container.Guid, correlationGuid, now, actor.Guid));
 
                 componentGuids.Add(item.Guid);
             }
@@ -127,7 +128,7 @@ public sealed class ItemDisassembleCommandHandler(
 
                     itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actor.Guid, correlationGuid));
 
-                    itemEventRepository.Add(ItemEvent.NewItemStockProducedEvent(item, container.Guid, correlationGuid, now, actor.Guid));
+                    stockEventRepository.Add(StockEvent.NewItemStockProducedEvent(item, container.Guid, correlationGuid, now, actor.Guid));
 
                     componentGuids.Add(item.Guid);
                 }

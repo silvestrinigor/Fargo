@@ -45,8 +45,8 @@ internal sealed record DetectedEvent(
 /// <list type="bullet">
 ///   <item><description>
 ///     Every added stored event (article, item, user, user group, service account and partition events) produces one
-///     event of the same type. Item events are <c>item.*</c>, about the item. A stock event is an item event about its
-///     container, so a stock move publishes one message per container. Opening balances are skipped: compaction
+///     event of the same type. Item events are <c>item.*</c>, about the item. A stock event is <c>stock.*</c> about
+///     its container, so a stock move publishes one message per container. Opening balances are skipped: compaction
 ///     changes no stock.
 ///   </description></item>
 ///   <item><description>
@@ -133,12 +133,18 @@ internal static class IntegrationEventDetector
                 ["maxMass"] = MassData(e.MaxMass!.Value),
             }),
 
-        ItemEvent { ItemEventType: ItemEventType.StockOpeningBalance } => null,
-
         ItemEvent e => Stored(
             e, IntegrationEventTypes.For(IntegrationEntityTypes.Item, e.ItemEventType),
             IntegrationEntityTypes.Item, e.ItemGuid, PartitionOwnerKind.Item, e.ItemGuid,
             ItemData(e)),
+
+        // Opening balances are skipped: compaction changes no stock.
+        StockEvent { StockEventType: StockEventType.StockOpeningBalance } => null,
+
+        StockEvent e => Stored(
+            e, IntegrationEventTypes.ForStock(e.StockEventType),
+            IntegrationEntityTypes.Stock, e.ContainerGuid, PartitionOwnerKind.Item, e.ContainerGuid,
+            StockData(e)),
 
         _ => null,
     };
@@ -176,21 +182,10 @@ internal static class IntegrationEventDetector
     private static DetectedEvent Deleted(string entityType, Guid guid, PartitionOwnerKind ownerKind, JsonObject? data = null)
         => new(Guid.Empty, IntegrationEventTypes.Deleted(entityType), entityType, guid, ownerKind, guid, null, null, data);
 
-    // The article is known only when the item is loaded, which it is for every event a handler records. A stock event
-    // names its stocked article instead, and nothing about other containers or items.
+    // The article is known only when the item is loaded, which it is for every event a handler records.
     private static JsonObject? ItemData(ItemEvent e)
     {
         var data = new JsonObject();
-
-        if (e.StockEffect is { } effect)
-        {
-            data["articleGuid"] = e.ArticleGuid;
-            data["quantity"] = e.Quantity?.Value;
-            data["stockEffect"] = effect.ToString();
-            data["correlationGuid"] = e.CorrelationGuid;
-
-            return data;
-        }
 
         if (e.Item is { } item)
         {
@@ -221,6 +216,17 @@ internal static class IntegrationEventDetector
 
         return data.Count == 0 ? null : data;
     }
+
+    // A stock event names its stocked article, quantity, effect and correlation, and nothing about other containers
+    // or items.
+    private static JsonObject StockData(StockEvent e)
+        => new()
+        {
+            ["articleGuid"] = e.ArticleGuid,
+            ["quantity"] = e.Quantity.Value,
+            ["stockEffect"] = e.StockEffect.ToString(),
+            ["correlationGuid"] = e.CorrelationGuid,
+        };
 
     private static JsonObject MassData(UnitsNet.Mass mass)
         => new() { ["value"] = mass.Value, ["unit"] = MeasurementUnits.Of(mass.Unit).Abbreviation };

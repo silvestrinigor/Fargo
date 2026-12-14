@@ -120,7 +120,7 @@ configuration, so it needs no restart. Both are off by default: nothing is delet
 
 | Setting key | Scope | Applies to |
 | --- | --- | --- |
-| `EventRetention` | none, or one event type | Every kind of event, or only that kind. A scoped value wins over the general one. |
+| `EventRetention` | none, or one event kind (`article`, `user`, `user-group`, `service-account`, `partition`, `container`, `stock`) | Every kind of event, or only that kind. A scoped value wins over the general one. |
 | `AuditLogRetention` | none | Audit logs. |
 
 Values are between 1 and 36500 days. Setting a value that would delete existing

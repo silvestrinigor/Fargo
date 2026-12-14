@@ -17,6 +17,7 @@ public class ItemRemoveFromContainerCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
     private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IStockEventRepository stockEventRepository = Substitute.For<IStockEventRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     private ItemRemoveFromContainerCommandHandler CreateHandler()
@@ -24,6 +25,7 @@ public class ItemRemoveFromContainerCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
+            stockEventRepository,
             currentActor,
             TimeProvider.System);
 
@@ -46,16 +48,15 @@ public class ItemRemoveFromContainerCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemRemoveFromContainerCommand(item.Guid));
 
         Assert.Null(item.ParentItemContainerGuid);
-        var events = itemEventRepository.AddedEvents();
-        Assert.Equal(2, events.Count);
-
-        var moved = Assert.Single(events, e => e.ItemEventType == ItemEventType.Moved);
+        var moved = Assert.Single(itemEventRepository.AddedEvents());
+        Assert.Equal(ItemEventType.Moved, moved.ItemEventType);
         Assert.Equal(item.Guid, moved.ItemGuid);
         Assert.Equal(box.Guid, moved.FromItemContainerGuid);
         Assert.Null(moved.ToItemContainerGuid);
 
-        var removed = Assert.Single(events, e => e.ItemEventType == ItemEventType.StockRemoved);
-        Assert.Equal(box.Guid, removed.ItemGuid);
+        var removed = Assert.Single(stockEventRepository.AddedEvents());
+        Assert.Equal(StockEventType.StockRemoved, removed.StockEventType);
+        Assert.Equal(box.Guid, removed.ContainerGuid);
         Assert.Equal(item.ArticleGuid, removed.ArticleGuid);
         Assert.Equal(StockEffect.Decrease, removed.StockEffect);
         Assert.NotNull(moved.CorrelationGuid);
@@ -76,7 +77,7 @@ public class ItemRemoveFromContainerCommandHandlerTests
 
         var events = itemEventRepository.AddedEvents();
         Assert.Contains(events, e => e.ItemEventType == ItemEventType.Moved);
-        Assert.Contains(events, e => e.ItemEventType == ItemEventType.StockRemoved && e.ItemGuid == box.Guid);
+        Assert.Contains(stockEventRepository.AddedEvents(), e => e.StockEventType == StockEventType.StockRemoved && e.ContainerGuid == box.Guid);
     }
 
     [Fact]
@@ -90,6 +91,7 @@ public class ItemRemoveFromContainerCommandHandlerTests
 
         Assert.Null(item.ParentItemContainerGuid);
         itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
+        stockEventRepository.DidNotReceive().Add(Arg.Any<StockEvent>());
     }
 
     [Fact]

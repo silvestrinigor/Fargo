@@ -58,7 +58,7 @@ public class OutboxNamePersistenceTests(PostgresFixture postgres) : IClassFixtur
         {
             var loaded = await context.Items.SingleAsync(i => i.Guid == item.Guid);
 
-            context.ItemEvents.Add(ItemEvent.NewItemStockRemovedEvent(loaded, container.Guid, Guid.NewGuid(), Instant, Actor));
+            context.StockEvents.Add(StockEvent.NewItemStockRemovedEvent(loaded, container.Guid, Guid.NewGuid(), Instant, Actor));
 
             context.Items.Remove(loaded);
 
@@ -72,7 +72,7 @@ public class OutboxNamePersistenceTests(PostgresFixture postgres) : IClassFixtur
             .ToList();
 
         var itemDeleted = Assert.Single(messages, m => m.EventType == IntegrationEventTypes.ItemDeleted);
-        var stockRemoved = Assert.Single(messages, m => m.EventType == "item.stock-removed");
+        var stockRemoved = Assert.Single(messages, m => m.EventType == "stock.removed");
 
         Assert.Equal(widget.Name.Value, itemDeleted.Data![IntegrationEventMessage.NameKey]!.GetValue<string>());
         Assert.Equal(widget.Guid, itemDeleted.Data!["articleGuid"]!.GetValue<Guid>());

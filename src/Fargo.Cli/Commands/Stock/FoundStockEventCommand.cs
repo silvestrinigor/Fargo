@@ -1,9 +1,10 @@
+using Fargo.Cli.Commands.Items;
 using Fargo.Cli.Output;
 using Fargo.Client;
 using Fargo.Client.Models;
 using System.CommandLine;
 
-namespace Fargo.Cli.Commands.Items;
+namespace Fargo.Cli.Commands.Stock;
 
 public sealed class FoundStockEventCommand : Command
 {
@@ -11,14 +12,14 @@ public sealed class FoundStockEventCommand : Command
         : base("found", """
             Mark lost stock of an event-tracked article found in a container (a
             StockFound event of the container). It is the opposite of
-            'fargo item event lost'.
+            'fargo stock lost'.
 
             With --enforce-max-mass and --enforce-max-volume the event is refused when the
             container would exceed its maximum mass or volume. Requires the "mark item
             lost" permission. Prints the recorded event's GUID.
 
             Example:
-              fargo item event found --article 11111111-1111-1111-1111-111111111111 --quantity 100 --container 22222222-2222-2222-2222-222222222222
+              fargo stock found --article 11111111-1111-1111-1111-111111111111 --quantity 100 --container 22222222-2222-2222-2222-222222222222
             """)
     {
         var options = new StockEventOptions(
@@ -49,7 +50,7 @@ public sealed class FoundStockEventCommand : Command
             var quantity = parseResult.GetValue(options.Quantity);
             var container = parseResult.GetValue(containerOption);
 
-            var guid = await client.V1.ItemEvents.Found.PostAsync(
+            var guid = await client.V1.StockEvents.Found.PostAsync(
                 new StockIncreaseDto
                 {
                     ArticleGuid = article,

@@ -12,14 +12,14 @@ public sealed record ItemDeleteCommand(
 ) : ICommand;
 
 /// <remarks>
-/// The item's events go with it. Its container keeps a <see cref="ItemEventType.StockRemoved"/> event, which is the only
+/// The item's events go with it. Its container keeps a <see cref="StockEventType.StockRemoved"/> event, which is the only
 /// record of the deletion. Deleting a container deletes every item inside it, and their containers with them, so those
 /// items leave no stock event.
 /// </remarks>
 public sealed class ItemDeleteCommandHandler(
     IActorRepository actorRepository,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemDeleteCommand>
@@ -51,7 +51,7 @@ public sealed class ItemDeleteCommandHandler(
 
         if (item.ParentItemContainerGuid is { } parentGuid)
         {
-            itemEventRepository.Add(ItemEvent.NewItemStockRemovedEvent(
+            stockEventRepository.Add(StockEvent.NewItemStockRemovedEvent(
                 item, parentGuid, Guid.NewGuid(), timeProvider.GetUtcNow(), actor.Guid));
         }
 

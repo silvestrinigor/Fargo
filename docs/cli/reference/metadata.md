@@ -83,6 +83,10 @@ Commands:
   
                                Examples:
                                  fargo metadata item-event-types
+  stock-event-types            List the stock event types.
+  
+                               Examples:
+                                 fargo metadata stock-event-types
   capacity-bands               List the capacity bands of a container.
   
                                Examples:
@@ -420,6 +424,27 @@ Description:
 
 Usage:
   fargo metadata item-event-types [options]
+
+Options:
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo metadata stock-event-types`
+
+```text
+Description:
+  List the stock event types.
+  
+  Examples:
+    fargo metadata stock-event-types
+
+Usage:
+  fargo metadata stock-event-types [options]
 
 Options:
   --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.

@@ -76,14 +76,14 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
             {
                 case 0:
                     var created = random.Next(1, 50);
-                    context.ItemEvents.AddRange(StockEvents.Added(article, containers[c], Qty(created), at, Actor));
+                    context.StockEvents.AddRange(StockEvents.Added(article, containers[c], Qty(created), at, Actor));
                     stock[c] += created;
                     break;
 
                 case 1 when stock[c] > 0:
                     var to = (c + 1 + random.Next(containers.Length - 1)) % containers.Length;
                     var moved = random.Next(1, (int)stock[c] + 1);
-                    context.ItemEvents.AddRange(StockEvents.Moved(article, containers[c], containers[to], Qty(moved), at, Actor));
+                    context.StockEvents.AddRange(StockEvents.Moved(article, containers[c], containers[to], Qty(moved), at, Actor));
                     stock[c] -= moved;
                     stock[to] += moved;
                     break;
@@ -91,7 +91,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
                 default:
                     // Sometimes more than is there, so negative nets are exercised too.
                     var deleted = random.Next(1, 30);
-                    context.ItemEvents.AddRange(StockEvents.Removed(article, containers[c], Qty(deleted), at, Actor));
+                    context.StockEvents.AddRange(StockEvents.Removed(article, containers[c], Qty(deleted), at, Actor));
                     stock[c] -= deleted;
                     break;
             }
@@ -128,7 +128,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
 
         var handler = new CompactArticleStockCommandHandler(
             new ItemStockHistoryRepository(context),
-            new ItemEventRepository(context),
+            new StockEventRepository(context),
             new FixedClock(cutoff + Retention),
             NullLogger<CompactArticleStockCommandHandler>.Instance);
 
@@ -145,7 +145,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
     {
         await using var context = postgres.CreateContext();
 
-        return await context.ItemEvents.CountAsync(e => e.ArticleGuid == articleGuid && e.StockEffect != null);
+        return await context.StockEvents.CountAsync(e => e.ArticleGuid == articleGuid);
     }
 
     // The stock events a compaction at the cutoff replaces: every one before it, earlier opening balances excluded.
@@ -153,10 +153,9 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
     {
         await using var context = postgres.CreateContext();
 
-        return await context.ItemEvents.CountAsync(e =>
+        return await context.StockEvents.CountAsync(e =>
             e.ArticleGuid == articleGuid
-            && e.StockEffect != null
-            && e.ItemEventType != ItemEventType.StockOpeningBalance
+            && e.StockEventType != StockEventType.StockOpeningBalance
             && e.OccurredAt < cutoff);
     }
 
@@ -189,8 +188,8 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         }
 
         await using var context = postgres.CreateContext();
-        var balances = await context.ItemEvents.AsNoTracking()
-            .Where(e => e.ArticleGuid == stock.ArticleGuid && e.ItemEventType == ItemEventType.StockOpeningBalance)
+        var balances = await context.StockEvents.AsNoTracking()
+            .Where(e => e.ArticleGuid == stock.ArticleGuid && e.StockEventType == StockEventType.StockOpeningBalance)
             .ToListAsync();
         Assert.Equal(result.OpeningBalanceCount, balances.Count);
         Assert.All(balances, b =>
@@ -198,7 +197,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
             Assert.Equal(cutoff, b.OccurredAt);
             Assert.Equal(FargoCoreWellKnowGuids.SystemActorGuid, b.ActorGuid);
         });
-        Assert.False(await context.ItemEvents.AnyAsync(e => e.ArticleGuid == stock.ArticleGuid && e.OccurredAt < cutoff));
+        Assert.False(await context.StockEvents.AnyAsync(e => e.ArticleGuid == stock.ArticleGuid && e.OccurredAt < cutoff));
 
         var compaction = await context.ArticleStockCompactions.AsNoTracking().SingleAsync(c => c.ArticleGuid == stock.ArticleGuid);
         Assert.Equal(cutoff, compaction.CompactedThrough);
@@ -216,8 +215,8 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         var orphans = await context.Database.SqlQuery<int>($"""
             SELECT count(*)::integer AS "Value"
             FROM events AS event
-            WHERE event.event_type = {(int)EventType.Container}
-              AND NOT EXISTS (SELECT 1 FROM item_events AS item_event WHERE item_event.guid = event.guid)
+            WHERE event.event_type = {(int)EventType.Stock}
+              AND NOT EXISTS (SELECT 1 FROM stock_events AS stock_event WHERE stock_event.guid = event.guid)
             """).SingleAsync();
         Assert.Equal(0, orphans);
     }
@@ -253,7 +252,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         await using var context = postgres.CreateContext();
         var compaction = await context.ArticleStockCompactions.AsNoTracking().SingleAsync(c => c.ArticleGuid == stock.ArticleGuid);
         Assert.Equal(firstReplaced + secondReplaced, compaction.CompactedEventCount);
-        Assert.False(await context.ItemEvents.AnyAsync(e => e.ArticleGuid == stock.ArticleGuid && e.OccurredAt < Start.AddMinutes(30)));
+        Assert.False(await context.StockEvents.AnyAsync(e => e.ArticleGuid == stock.ArticleGuid && e.OccurredAt < Start.AddMinutes(30)));
     }
 
     [Fact]
@@ -272,7 +271,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         Assert.Equal(1, await context.ArticleStockCompactions.CountAsync(c => c.ArticleGuid == stock.ArticleGuid));
         Assert.Equal(
             results.Single(r => !r.Skipped).OpeningBalanceCount,
-            await context.ItemEvents.CountAsync(e => e.ArticleGuid == stock.ArticleGuid && e.ItemEventType == ItemEventType.StockOpeningBalance));
+            await context.StockEvents.CountAsync(e => e.ArticleGuid == stock.ArticleGuid && e.StockEventType == StockEventType.StockOpeningBalance));
     }
 
     [Fact]

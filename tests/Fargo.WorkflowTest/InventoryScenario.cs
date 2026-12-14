@@ -7,22 +7,22 @@ namespace Fargo.WorkflowTest;
 /// Exercises and verifies the Fargo inventory calculations through the public
 /// HTTP client, asserting the computed numbers against known expected values:
 ///
-///  â€¢ Article inventory (<c>GET /v1/articles/{guid}/inventory</c>) for an
+///  Ã¢â‚¬Â¢ Article inventory (<c>GET /v1/articles/{guid}/inventory</c>) for an
 ///    entity-tracked article: total item count, direct-container count
 ///    (<c>includeDescendents=false</c>) and descendant-inclusive count
 ///    (<c>includeDescendents=true</c>, the default), plus a point-in-time count
 ///    reconstructed from containment history (<c>at</c>).
-///  â€¢ Item-container inventory (<c>GET /v1/items/{guid}/inventory</c>): the
+///  Ã¢â‚¬Â¢ Item-container inventory (<c>GET /v1/items/{guid}/inventory</c>): the
 ///    per-article contents of a container, computed recursively.
-///  â€¢ The event-based tracking path (<c>POST /v1/item-events/*, GET /v1/item-events</c>): the scenario
+///  Ã¢â‚¬Â¢ The event-based tracking path (<c>POST /v1/item-events/*, GET /v1/item-events</c>): the scenario
 ///    asserts that recording an item event against an entity-tracked article is
 ///    rejected, and that listing item events honours its filters and permission.
 ///
 /// Containment layout built for the assertions (all items are of one article):
 ///
-///   Shelf (container)                 â† 2 items directly
-///     â””â”€â”€ Tote (nested container)      â† 3 items directly
-///   Pallet (container)                â† 1 item directly, then emptied
+///   Shelf (container)                 Ã¢â€ Â 2 items directly
+///     Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ Tote (nested container)      Ã¢â€ Â 3 items directly
+///   Pallet (container)                Ã¢â€ Â 1 item directly, then emptied
 ///
 /// So: Shelf direct = 2, Shelf incl. descendants = 2 + 3 = 5, Pallet = 1,
 /// article total = 2 + 3 + 1 = 6.
@@ -226,7 +226,7 @@ internal sealed class InventoryScenario(
         // Accept 400 (the domain invariant surfaces as a bad request) or 403/404.
         await _check.DeniedAsync(
             "recording a stock move against an entity-tracked article is rejected",
-            () => _admin.V1.ItemEvents.Moved.PostAsync(
+            () => _admin.V1.StockEvents.Moved.PostAsync(
                 new StockMoveDto
                 {
                     ArticleGuid = layout.ArticleGuid,
@@ -239,7 +239,7 @@ internal sealed class InventoryScenario(
 
         await _check.DeniedAsync(
             "recording a stock add against an entity-tracked article is rejected",
-            () => _admin.V1.ItemEvents.Added.PostAsync(
+            () => _admin.V1.StockEvents.Added.PostAsync(
                 new StockIncreaseDto
                 {
                     ArticleGuid = layout.ArticleGuid,

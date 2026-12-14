@@ -1,9 +1,10 @@
+using Fargo.Cli.Commands.Items;
 using Fargo.Cli.Output;
 using Fargo.Client;
 using Fargo.Client.Models;
 using System.CommandLine;
 
-namespace Fargo.Cli.Commands.Items;
+namespace Fargo.Cli.Commands.Stock;
 
 public sealed class AssembleStockEventCommand : Command
 {
@@ -21,7 +22,7 @@ public sealed class AssembleStockEventCommand : Command
             'fargo item assemble' instead. Prints the correlation GUID.
 
             Example:
-              fargo item event assemble --article 11111111-1111-1111-1111-111111111111 --quantity 5 --container 22222222-2222-2222-2222-222222222222
+              fargo stock assemble --article 11111111-1111-1111-1111-111111111111 --quantity 5 --container 22222222-2222-2222-2222-222222222222
             """)
     {
         var options = new StockEventOptions(
@@ -52,7 +53,7 @@ public sealed class AssembleStockEventCommand : Command
             var quantity = parseResult.GetValue(options.Quantity);
             var container = parseResult.GetValue(containerOption);
 
-            var correlation = await client.V1.ItemEvents.Assembled.PostAsync(
+            var correlation = await client.V1.StockEvents.Assembled.PostAsync(
                 new StockAssemblyDto
                 {
                     ArticleGuid = article,

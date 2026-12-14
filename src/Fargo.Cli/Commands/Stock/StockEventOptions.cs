@@ -1,6 +1,7 @@
+using Fargo.Cli.Commands.Items;
 using System.CommandLine;
 
-namespace Fargo.Cli.Commands.Items;
+namespace Fargo.Cli.Commands.Stock;
 
 /// <summary>
 /// The options every stock event command shares: the article, the quantity, the instant and the idempotency key.

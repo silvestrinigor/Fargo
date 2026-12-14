@@ -1,9 +1,10 @@
+using Fargo.Cli.Commands.Items;
 using Fargo.Cli.Output;
 using Fargo.Client;
 using Fargo.Client.Models;
 using System.CommandLine;
 
-namespace Fargo.Cli.Commands.Items;
+namespace Fargo.Cli.Commands.Stock;
 
 public sealed class MoveStockEventCommand : Command
 {
@@ -17,10 +18,10 @@ public sealed class MoveStockEventCommand : Command
             both containers. With --enforce-max-mass and --enforce-max-volume the move is
             refused when --to would exceed its maximum. Requires the "create item"
             permission. Prints the correlation GUID; list both events with
-            'fargo item item-events --correlation <guid>'.
+            'fargo stock list --correlation <guid>'.
 
             Example:
-              fargo item event move --article 11111111-1111-1111-1111-111111111111 --quantity 5 --from 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333
+              fargo stock move --article 11111111-1111-1111-1111-111111111111 --quantity 5 --from 22222222-2222-2222-2222-222222222222 --to 33333333-3333-3333-3333-333333333333
             """)
     {
         var options = new StockEventOptions(
@@ -55,7 +56,7 @@ public sealed class MoveStockEventCommand : Command
             var from = parseResult.GetValue(fromOption);
             var to = parseResult.GetValue(toOption);
 
-            var correlation = await client.V1.ItemEvents.Moved.PostAsync(
+            var correlation = await client.V1.StockEvents.Moved.PostAsync(
                 new StockMoveDto
                 {
                     ArticleGuid = article,
