@@ -25,7 +25,7 @@ public static class ItemServiceCollectionExtensions
         .AddFargoCommandHandler<ItemDeleteCommand, ItemDeleteCommandHandler>()
         .AddFargoCommandHandler<ArticleItemEventCreateCommand, Guid, ArticleItemEventCreateCommandHandler>()
         .AddFargoQueryHandler<ItemSingleQuery, ItemDto?, ItemSingleQueryHandler>()
-        .AddFargoQueryHandler<ItemsQuery, PagedResult<ItemDto>, ItemsQueryHandler>()
+        .AddFargoQueryHandler<ItemsQuery, PagedResult<ItemSummaryDto>, ItemsQueryHandler>()
         .AddFargoQueryHandler<ItemLocationQuery, IReadOnlyCollection<ItemDto>, ItemLocationQueryHandler>()
         .AddFargoQueryHandler<ItemMovimentsQuery, IReadOnlyCollection<ItemMovimentDto>?, ItemMovimentsQueryHandler>()
         .AddFargoQueryHandler<ArticleItemEventsQuery, PagedResult<ArticleItemEventDto>, ArticleItemEventsQueryHandler>()

@@ -16,15 +16,15 @@ public sealed record ItemsQuery(
     string? Search = null,
     ItemStatus? Status = null,
     DateTimeOffset? ExpiresBefore = null
-) : IQuery<PagedResult<ItemDto>>;
+) : IQuery<PagedResult<ItemSummaryDto>>;
 
 public sealed class ItemsQueryHandler(
     IActorRepository actorRepository,
     IItemQueryRepository itemRepository,
     ICurrentActor currentActor
-) : IQueryHandler<ItemsQuery, PagedResult<ItemDto>>
+) : IQueryHandler<ItemsQuery, PagedResult<ItemSummaryDto>>
 {
-    public async Task<PagedResult<ItemDto>> HandleAsync(
+    public async Task<PagedResult<ItemSummaryDto>> HandleAsync(
         ItemsQuery query,
         CancellationToken cancellationToken = default)
     {

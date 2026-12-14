@@ -2066,7 +2066,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfItemDto"
+                  "$ref": "#/components/schemas/PagedResultOfItemSummaryDto"
                 }
               }
             }
@@ -12612,6 +12612,59 @@
         "type": "integer",
         "default": 1
       },
+      "ItemSummaryDto": {
+        "required": [
+          "guid",
+          "articleGuid",
+          "parentContainerGuid",
+          "isFixed",
+          "status",
+          "producedAt",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "articleGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentContainerGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "isFixed": {
+            "type": "boolean"
+          },
+          "status": {
+            "description": "A lost item keeps its container and position but does not count as stock.",
+            "$ref": "#/components/schemas/ItemStatus"
+          },
+          "producedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the unit was produced, if it was given when the item was created.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "`null` when the item does not expire: it has no production date or its article has no shelf life.",
+            "format": "date-time"
+          }
+        },
+        "description": "What an item list returns: the item's own columns, without its partitions and the lost-container flag.\r\nItemDto, from the get-by-guid query, has the rest."
+      },
       "LastName": {
         "maxLength": 100,
         "minLength": 1,
@@ -12935,7 +12988,7 @@
           }
         }
       },
-      "PagedResultOfItemDto": {
+      "PagedResultOfItemEventDto": {
         "required": [
           "items",
           "totalCount",
@@ -12947,7 +13000,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ItemDto"
+              "$ref": "#/components/schemas/ItemEventDto"
             }
           },
           "totalCount": {
@@ -13003,7 +13056,7 @@
           }
         }
       },
-      "PagedResultOfItemEventDto": {
+      "PagedResultOfItemSummaryDto": {
         "required": [
           "items",
           "totalCount",
@@ -13015,7 +13068,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ItemEventDto"
+              "$ref": "#/components/schemas/ItemSummaryDto"
             }
           },
           "totalCount": {

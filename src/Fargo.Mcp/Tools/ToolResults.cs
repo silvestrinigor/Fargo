@@ -94,6 +94,19 @@ public static class ToolResults
         dto.ExpiresAt,
         dto.InsideLostContainer == true ? true : null);
 
+    /// <summary>
+    /// From the item list, which carries no partitions or lost-container flag.
+    /// </summary>
+    public static ItemSummary ToSummary(this ItemSummaryDto dto) => new(
+        dto.Guid,
+        dto.ArticleGuid,
+        dto.ParentContainerGuid,
+        dto.IsFixed,
+        null,
+        dto.Status,
+        dto.ProducedAt,
+        dto.ExpiresAt);
+
     public static UserSummary ToSummary(this UserDto dto) => new(
         dto.Guid,
         dto.Nameid,

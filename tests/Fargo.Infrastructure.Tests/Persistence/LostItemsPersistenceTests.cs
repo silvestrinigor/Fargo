@@ -498,7 +498,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
     }
 
     [Fact]
-    public async Task TheListHidesItemsInsideALostContainer_AndFlagsThemWhenShown()
+    public async Task TheListHidesItemsInsideALostContainer_UnlessAStatusIsAsked()
     {
         var box = Box();
         var inside = Thing(1);
@@ -517,9 +517,9 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         // The item is active on its own, but its container is lost, so the default listing hides it.
         Assert.DoesNotContain(defaultList.Items, i => i.Guid == inside.Guid);
 
-        // Asking for active items explicitly turns off the hiding and flags it as inside a lost container.
+        // Asking for active items explicitly turns off the hiding. The list does not flag it as inside a lost container:
+        // that flag comes from the get-by-guid query (see ItemInfo_FlagsAnItemInsideALostContainer).
         var dto = Assert.Single(active.Items, i => i.Guid == inside.Guid);
-        Assert.True(dto.InsideLostContainer);
         Assert.Equal(ItemStatus.Active, dto.Status);
     }
 
