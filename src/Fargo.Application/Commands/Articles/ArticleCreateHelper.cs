@@ -21,6 +21,7 @@ internal static class ArticleCreateHelper
         ArticleService articleService,
         IArticleRepository articleRepository,
         IPartitionRepository partitionRepository,
+        IActorRepository actorRepository,
         IArticleEventRepository articleEventRepository,
         ResolvedActor actor,
         TimeProvider timeProvider,
@@ -53,6 +54,13 @@ internal static class ArticleCreateHelper
 
                 actor.ThrowIfAccessDenied(partition);
 
+                article.AddPartition(partition);
+            }
+        }
+        else
+        {
+            foreach (var partition in await actor.ResolveDefaultPartitionsAsync(actorRepository, partitionRepository, cancellationToken))
+            {
                 article.AddPartition(partition);
             }
         }

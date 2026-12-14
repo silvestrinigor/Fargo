@@ -39,6 +39,11 @@ public static class ActorTestFactory
             .Returns(Task.FromResult(
                 partitionAccesses ?? [FargoCoreWellKnowGuids.GlobalPartitionGuid]));
 
+        userRepository
+            .GetGrantedPartitionAccessGuidsFromUserAsync(guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(
+                partitionAccesses ?? [FargoCoreWellKnowGuids.GlobalPartitionGuid]));
+
         return guid;
     }
 
@@ -65,6 +70,14 @@ public static class ActorTestFactory
         IUserRepository userRepository,
         IServiceAccountRepository serviceAccountRepository) : IActorRepository
     {
+        public Task<IReadOnlyCollection<Guid>> GetGrantedPartitionAccessGuidsAsync(
+            Guid actorGuid,
+            ActorType actorType,
+            CancellationToken cancellationToken = default)
+            => actorType == ActorType.Service
+                ? serviceAccountRepository.GetGrantedPartitionAccessGuidsAsync(actorGuid, cancellationToken)
+                : userRepository.GetGrantedPartitionAccessGuidsFromUserAsync(actorGuid, cancellationToken);
+
         public async Task<ResolvedActor?> GetResolvedActorAsync(
             Guid actorGuid,
             ActorType actorType,

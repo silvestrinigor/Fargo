@@ -34,7 +34,7 @@ public sealed class ArticleCreateCommandHandler(
         var article = Article.NewArticle(create.Name, create.TrackingMode ?? ArticleTrackingMode.Entity);
 
         await ArticleCreateHelper.ApplyCommonAndPersistAsync(
-            article, create, articleService, articleRepository, partitionRepository, articleEventRepository, actor, timeProvider, cancellationToken);
+            article, create, articleService, articleRepository, partitionRepository, actorRepository, articleEventRepository, actor, timeProvider, cancellationToken);
 
         return article.Guid;
     }

@@ -103,6 +103,13 @@ public sealed class UserCreateCommandHandler(
                 userActor.AddPartition(partition);
             }
         }
+        else
+        {
+            foreach (var defaultPartition in await actor.ResolveDefaultPartitionsAsync(actorRepository, partitionRepository, cancellationToken))
+            {
+                userActor.AddPartition(defaultPartition);
+            }
+        }
 
         if (command.Create.UserGroupsToAdd is { Count: > 0 } userGroups)
         {

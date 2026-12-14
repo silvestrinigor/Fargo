@@ -8,4 +8,10 @@ public interface IActorRepository
     /// actor is inactive. Deactivation must take effect immediately.
     /// </summary>
     Task<ResolvedActor?> GetResolvedActorAsync(Guid actorGuid, ActorType actorType, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The partitions granted to the actor itself (for a user, also through its user groups), without expanding
+    /// down the partition tree. Empty when the actor does not exist or is inactive.
+    /// </summary>
+    Task<IReadOnlyCollection<Guid>> GetGrantedPartitionAccessGuidsAsync(Guid actorGuid, ActorType actorType, CancellationToken cancellationToken = default);
 }

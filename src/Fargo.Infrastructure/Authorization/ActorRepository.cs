@@ -39,6 +39,23 @@ public sealed class ActorRepository(
         return new ResolvedActor(actorGuid, actorType, cached.Permissions, cached.PartitionAccessGuids);
     }
 
+    public async Task<IReadOnlyCollection<Guid>> GetGrantedPartitionAccessGuidsAsync(
+        Guid actorGuid,
+        ActorType actorType,
+        CancellationToken cancellationToken = default)
+    {
+        var state = await stateReader.GetAsync(actorGuid, actorType, cancellationToken);
+
+        if (state is not { IsActive: true })
+        {
+            return [];
+        }
+
+        return actorType == ActorType.User
+            ? await userRepository.GetGrantedPartitionAccessGuidsFromUserAsync(actorGuid, cancellationToken)
+            : await serviceAccountRepository.GetGrantedPartitionAccessGuidsAsync(actorGuid, cancellationToken);
+    }
+
     private async Task<CachedActorAuthorization> LoadAsync(
         ActorType actorType,
         Guid actorGuid,

@@ -80,6 +80,17 @@ partitions it belongs to. An actor may access the resource when:
 Because access is inherited downward, "a partition the actor can access"
 includes any partition that is a descendant of one the actor was granted.
 
+## Partitions of a new entity
+
+Every entity is created in the **global partition**, and that membership cannot be removed.
+
+When a create request names partitions, those are added (the actor needs access to each). When it names none, the
+entity is also added to every partition **granted to the actor itself**, for a user including the partitions granted
+to its user groups. Access reached only by inheritance down the tree does not count. So an actor granted only the global
+partition creates entities in the global partition alone, and an actor granted partition `Y` creates them in `Y` and in
+the global partition.
+
+An actor with no partition granted cannot create an entity without naming a partition: the request fails with `403`.
 ## Why this matters beyond reads
 
 Partitions are enforced on both reads and writes:

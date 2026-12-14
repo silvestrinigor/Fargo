@@ -53,7 +53,7 @@ public sealed class ArticleCreateKitCommandHandler(
         var article = Article.NewArticleKit(create.Name, kitComponents);
 
         await ArticleCreateHelper.ApplyCommonAndPersistAsync(
-            article, create, articleService, articleRepository, partitionRepository, articleEventRepository, actor, timeProvider, cancellationToken);
+            article, create, articleService, articleRepository, partitionRepository, actorRepository, articleEventRepository, actor, timeProvider, cancellationToken);
 
         return article.Guid;
     }
