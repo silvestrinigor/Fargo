@@ -23,8 +23,8 @@ Today one converter (`MeasurementJsonConverter`) reads and writes the object for
 `OpenApiSchemaTransformers`. In the generated client, every use of a measurement is its own wrapper class
 (`ArticleCreateDto_mass`, `ArticleUpdateDto_mass`, ...): 20 files.
 
-Two parsers already read the compact form `2.5kg`, in the CLI (`MeasureParser`, 31 references in the CLI) and in the MCP
-tools (`ToolInput.ParseMeasure`, 7 references). Both split the token and then build the `{ value, unit }` object. The
+Two parsers already read the compact form `2.5kg`: the CLI (`MeasureParser`) and the MCP tools
+(`ToolInput.ParseMeasure`). Both split the token and then build the `{ value, unit }` object. The
 CLI scan accepts `,` but the number parse (invariant culture, no thousands separator) then rejects `2,5kg`. It also
 splits `1e3kg` wrongly, because `e` is not treated as part of the number.
 
@@ -70,8 +70,8 @@ splits `1e3kg` wrongly, because `e` is not treated as part of the number.
 1. Server: replace the three registrations with one text converter (read, write, errors), update the OpenAPI
    transformer, and update the XML documentation of the DTOs.
 2. Regenerate the Kiota client; add the parse and format helper to `Fargo.Client`.
-3. CLI and MCP: send the text and drop the object building (about 30 lines in the CLI and 7 in the MCP tools\n   touch measurements). Update their tests (4 matching lines in `Fargo.Cli.Tests`, 7 in
-   `Fargo.Mcp.Tests`).
+3. CLI and MCP: send the text and drop the object building. Roughly 30 lines in the CLI and 7 in the MCP tools touch
+   measurements. Update their tests (4 matching lines in `Fargo.Cli.Tests`, 7 in `Fargo.Mcp.Tests`).
 4. Tests: converter tests for each type (valid forms, case, exponent, rejected forms, round-trip), and an end-to-end
    create-and-read of an article with mass and dimensions.
 5. Docs: `docs/web-api/overview.md` and the generated CLI and API references.
