@@ -2,6 +2,7 @@ using Fargo.Application.Commands.Items;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Tests.Common;
+using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
@@ -66,6 +67,25 @@ public class ItemDeleteCommandHandlerTests
                  && e.ArticleItemEventType == ArticleItemEventType.Removed
                  && e.FromItemContainerGuid == container.Guid));
         itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e!.ItemGuid == container.Guid));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenItemIsConsumed_ShouldThrowAndDeleteNothing()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.DeleteItem]);
+        var box = Item.CreateItem(Article.NewArticleContainer(new Name("Box")));
+        var component = NewItem();
+        component.PlaceInsideContainer(box);
+        component.Consume(Item.CreateItem(Article.NewArticleKit(
+            new Name("Kit"), [(Article.NewArticle(new Name("Part")), UnitsNet.Scalar.FromAmount(1))])));
+        itemRepository.GetByGuidAsync(component.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Item?>(component));
+
+        await Assert.ThrowsAsync<FargoCoreException>(
+            () => CreateHandler().HandleAsync(new ItemDeleteCommand(component.Guid)));
+
+        itemRepository.DidNotReceive().Remove(Arg.Any<Item>());
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
     }
 
     [Fact]

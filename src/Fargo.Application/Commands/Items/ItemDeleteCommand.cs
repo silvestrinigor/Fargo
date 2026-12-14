@@ -33,9 +33,12 @@ public sealed class ItemDeleteCommandHandler(
 
         actor.ThrowIfAccessDenied(item);
 
+        item.ValidateCanBeDeleted();
+
         var now = timeProvider.GetUtcNow();
 
-        // Deleting a container deletes the items inside it in the database, so each one needs its own event. Consumed\r\n        // components are not stock, so they get none.
+        // Deleting a container deletes the items inside it in the database, so each one needs its own event. Consumed
+        // components are not stock, so they get none.
         var containedItems = await itemRepository.GetContainedItemsAsync(item.Guid, cancellationToken);
 
         foreach (var containedItem in containedItems)

@@ -40,6 +40,31 @@ public class ItemConsumeTests
     }
 
     [Fact]
+    public void ValidateCanBeDeleted_RejectsAConsumedItem()
+    {
+        var component = Component(Container());
+        component.Consume(KitItem());
+
+        var exception = Assert.Throws<FargoCoreException>(component.ValidateCanBeDeleted);
+
+        Assert.Equal(FargoErrorType.InvalidOperation, exception.ErrorType);
+    }
+
+    [Fact]
+    public void ValidateCanBeDeleted_AcceptsAnActiveItem_AndARestoredOne()
+    {
+        var box = Container();
+        var component = Component(box);
+
+        component.ValidateCanBeDeleted();
+
+        component.Consume(KitItem());
+        component.Restore(box);
+
+        component.ValidateCanBeDeleted();
+    }
+
+    [Fact]
     public void Consume_RejectsAnItemThatIsNotActive()
     {
         var component = Component(Container());
