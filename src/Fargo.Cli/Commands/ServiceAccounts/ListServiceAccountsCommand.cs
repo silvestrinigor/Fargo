@@ -53,7 +53,7 @@ public sealed class ListServiceAccountsCommand : Command
 
                     return result is null
                         ? null
-                        : new PageData<ServiceAccountDto>(
+                        : new PageData<ServiceAccountSummaryDto>(
                             result.Items ?? [],
                             result.TotalCount ?? 0,
                             result.Page ?? p,
@@ -69,9 +69,9 @@ public sealed class ListServiceAccountsCommand : Command
         });
     }
 
-    private static void Render(IReadOnlyList<ServiceAccountDto> items)
+    private static void Render(IReadOnlyList<ServiceAccountSummaryDto> items)
     {
-        new TableWriter<ServiceAccountDto>()
+        new TableWriter<ServiceAccountSummaryDto>()
             .Column("GUID", a => a.Guid?.ToString())
             .Column("CLIENT ID", a => a.ClientId)
             .Column("ACTIVE", a => a.IsActive?.ToString())

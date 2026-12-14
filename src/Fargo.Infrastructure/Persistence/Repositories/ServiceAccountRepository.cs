@@ -98,7 +98,7 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
 
     private static readonly Sort DefaultSort = new("guid", SortDirection.Ascending);
 
-    public async Task<PagedResult<ServiceAccountDto>> GetManyInfoAsync(
+    public async Task<PagedResult<ServiceAccountSummaryDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         CancellationToken cancellationToken = default)
@@ -112,11 +112,10 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
         var accounts = await query
             .OrderBy(a => a.ActorGuid)
             .WithPagination(pagination)
-            .AsSplitQuery()
-            .Select(ServiceAccountDtoMappings.Projection)
+            .Select(ServiceAccountSummaryDtoMappings.Projection)
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<ServiceAccountDto>(
+        return new PagedResult<ServiceAccountSummaryDto>(
             accounts,
             totalCount,
             pagination.Page.Value,

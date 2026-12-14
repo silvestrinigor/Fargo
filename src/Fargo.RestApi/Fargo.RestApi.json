@@ -9184,7 +9184,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfServiceAccountDto"
+                  "$ref": "#/components/schemas/PagedResultOfServiceAccountSummaryDto"
                 }
               }
             }
@@ -13207,7 +13207,7 @@
           }
         }
       },
-      "PagedResultOfServiceAccountDto": {
+      "PagedResultOfServiceAccountEventDto": {
         "required": [
           "items",
           "totalCount",
@@ -13219,7 +13219,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ServiceAccountDto"
+              "$ref": "#/components/schemas/ServiceAccountEventDto"
             }
           },
           "totalCount": {
@@ -13275,7 +13275,7 @@
           }
         }
       },
-      "PagedResultOfServiceAccountEventDto": {
+      "PagedResultOfServiceAccountSummaryDto": {
         "required": [
           "items",
           "totalCount",
@@ -13287,7 +13287,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ServiceAccountEventDto"
+              "$ref": "#/components/schemas/ServiceAccountSummaryDto"
             }
           },
           "totalCount": {
@@ -14159,6 +14159,31 @@
       },
       "ServiceAccountEventType": {
         "type": "integer"
+      },
+      "ServiceAccountSummaryDto": {
+        "required": [
+          "guid",
+          "clientId",
+          "description",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "description": "What a service account list returns: the account's own columns, without the permissions, partitions and partition\r\naccesses. ServiceAccountDto, from the get-by-guid query, has the rest. Never exposes the secret."
       },
       "ServiceAccountUpdateDto": {
         "type": "object",

@@ -130,6 +130,17 @@ public static class ToolResults
         dto.Permissions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray(),
         dto.PartitionAccessGuids?.Where(g => g.HasValue).Select(g => g!.Value).ToArray());
 
+    /// <summary>
+    /// From the service account list, which carries no permissions or partition accesses.
+    /// </summary>
+    public static ServiceAccountSummary ToSummary(this ServiceAccountSummaryDto dto) => new(
+        dto.Guid,
+        dto.ClientId,
+        dto.Description,
+        dto.IsActive,
+        null,
+        null);
+
     public static ServiceAccountCreatedSummary ToCreatedSummary(this ServiceAccountCreatedDto dto) => new(
         dto.Guid,
         dto.ClientId,
