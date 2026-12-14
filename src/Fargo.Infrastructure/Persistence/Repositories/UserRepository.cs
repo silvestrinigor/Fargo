@@ -61,7 +61,7 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
             ["isactive"] = u => u.Actor.IsActive,
         };
 
-    public async Task<PagedResult<UserDto>> GetManyInfoAsync(
+    public async Task<PagedResult<UserSummaryDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
@@ -80,11 +80,10 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
         var result = await queryFiltered
             .ApplySort(sort, UserSortFields, DefaultSort, u => u.ActorGuid)
             .WithPagination(pagination)
-            .AsSplitQuery()
-            .Select(UserDtoMappings.Projection)
+            .Select(UserSummaryDtoMappings.Projection)
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<UserDto>(
+        return new PagedResult<UserSummaryDto>(
             result,
             totalCount,
             pagination.Page.Value,

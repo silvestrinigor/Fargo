@@ -4341,7 +4341,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfUserDto"
+                  "$ref": "#/components/schemas/PagedResultOfUserSummaryDto"
                 }
               }
             }
@@ -13411,74 +13411,6 @@
           }
         }
       },
-      "PagedResultOfUserDto": {
-        "required": [
-          "items",
-          "totalCount",
-          "page",
-          "limit"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UserDto"
-            }
-          },
-          "totalCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Matches across all pages, ignoring pagination.",
-            "format": "int32"
-          },
-          "page": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "1-based.",
-            "format": "int32"
-          },
-          "limit": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "sort": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The order applied to the items, which is the default order when the request sent none.",
-                "$ref": "#/components/schemas/Sort"
-              }
-            ]
-          },
-          "totalPages": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          }
-        }
-      },
       "PagedResultOfUserEventDto": {
         "required": [
           "items",
@@ -13628,6 +13560,74 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserGroupEventDto"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Matches across all pages, ignoring pagination.",
+            "format": "int32"
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "1-based.",
+            "format": "int32"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PagedResultOfUserSummaryDto": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserSummaryDto"
             }
           },
           "totalCount": {
@@ -14963,6 +14963,53 @@
             "type": "string"
           }
         }
+      },
+      "UserSummaryDto": {
+        "required": [
+          "guid",
+          "nameid",
+          "firstName",
+          "lastName",
+          "description",
+          "isActive",
+          "isAdmin"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameid": {
+            "$ref": "#/components/schemas/Nameid"
+          },
+          "firstName": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isAdmin": {
+            "type": "boolean"
+          }
+        },
+        "description": "What a user list returns: the user's own columns, without the authentication settings, permissions, partitions,\r\npartition accesses and user groups. UserDto, from the get-by-guid query, has the rest."
       },
       "UserUpdateDto": {
         "type": "object",

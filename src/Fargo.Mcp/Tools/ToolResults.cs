@@ -100,6 +100,12 @@ public static class ToolResults
         dto.IsActive,
         dto.IsAdmin);
 
+    public static UserSummary ToSummary(this UserSummaryDto dto) => new(
+        dto.Guid,
+        dto.Nameid,
+        dto.IsActive,
+        dto.IsAdmin);
+
     public static UserGroupSummary ToSummary(this UserGroupDto dto) => new(
         dto.Guid,
         dto.Nameid,

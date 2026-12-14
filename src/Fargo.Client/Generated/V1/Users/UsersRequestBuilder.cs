@@ -62,7 +62,7 @@ namespace Fargo.Client.V1.Users
         /// <summary>
         /// Retrieves a paginated list of users, including the total number of matching entries.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfUserDto"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfUserSummaryDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
@@ -72,11 +72,11 @@ namespace Fargo.Client.V1.Users
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Fargo.Client.Models.PagedResultOfUserDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Users.UsersRequestBuilder.UsersRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfUserSummaryDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Users.UsersRequestBuilder.UsersRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Fargo.Client.Models.PagedResultOfUserDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Users.UsersRequestBuilder.UsersRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfUserSummaryDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Users.UsersRequestBuilder.UsersRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -88,7 +88,7 @@ namespace Fargo.Client.V1.Users
                 { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfUserDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfUserDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfUserSummaryDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfUserSummaryDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Creates a new user with optional partitions, user groups, and permissions. Returns the generated identifier. Granting permissions requires ChangeUserPermissions, adding partitions or partition access requires ChangeUserPartitions, and adding user groups requires ChangeUserGroupMembers.

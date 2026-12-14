@@ -39,7 +39,7 @@ public class ArticleListQueryTests(PostgresFixture postgres) : IClassFixture<Pos
         var sql = context.Articles.Select(ArticleSummaryDtoMapping.Projection).ToQueryString();
 
         // The one join is to the base table every entity shares; none reaches a child table.
-        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(sql, "JOIN").Count);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(sql, "JOIN"));
         Assert.Contains("JOIN articles", sql, StringComparison.OrdinalIgnoreCase);
 
         foreach (var table in new[] { "article_dimensions", "article_partitions", "article_variations", "article_packs", "article_kit_components", "article_containers" })

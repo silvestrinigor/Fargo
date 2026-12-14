@@ -26,7 +26,7 @@ public static class UserEndpoints
             .WithName("GetUsers")
             .WithSummary("Gets multiple users")
             .WithDescription("Retrieves a paginated list of users, including the total number of matching entries.")
-            .Produces<PagedResult<UserDto>>(StatusCodes.Status200OK);
+            .Produces<PagedResult<UserSummaryDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", CreateUser)
             .WithName("CreateUser")
@@ -109,13 +109,13 @@ public static class UserEndpoints
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    private static async Task<Ok<PagedResult<UserDto>>> GetManyUser(
+    private static async Task<Ok<PagedResult<UserSummaryDto>>> GetManyUser(
         int? page,
         int? limit,
         Guid[]? childOfAnyOfThesePartitions,
         Sort? sort,
         string? search,
-        IQueryHandler<UsersQuery, PagedResult<UserDto>> handler,
+        IQueryHandler<UsersQuery, PagedResult<UserSummaryDto>> handler,
         CancellationToken cancellationToken
     )
     {
