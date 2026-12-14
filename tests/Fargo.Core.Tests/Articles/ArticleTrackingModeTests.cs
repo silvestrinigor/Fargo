@@ -13,6 +13,17 @@ public class ArticleTrackingModeTests
         => Article.NewArticle(new Name("Source"), mode);
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    [InlineData(255)]
+    public void NewArticle_UndefinedTrackingMode_Throws(byte value)
+    {
+        var ex = Assert.Throws<FargoCoreException>(() => Article.NewArticle(Aname, (ArticleTrackingMode)value));
+
+        Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
+    }
+
+    [Theory]
     [InlineData(ArticleTrackingMode.Entity)]
     [InlineData(ArticleTrackingMode.Event)]
     public void NewArticleVariation_TakesTheSourceTrackingMode(ArticleTrackingMode mode)

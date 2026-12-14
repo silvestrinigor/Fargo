@@ -1,4 +1,4 @@
-namespace Fargo.RestApi.ExceptionHandlers;
+﻿namespace Fargo.RestApi.ExceptionHandlers;
 
 public static class ExceptionHandlerExtensions
 {
@@ -14,8 +14,11 @@ public static class ExceptionHandlerExtensions
 
         services.AddExceptionHandler<InfrastructureExceptionHandler>();
 
+        services.AddExceptionHandler<ArgumentExceptionHandler>();
+
         services.AddExceptionHandler<BadRequestExceptionHandler>();
 
         return services;
     }
 }
+
