@@ -170,6 +170,13 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
 
     public static Article NewArticle(Name name, ArticleTrackingMode trackingMode = ArticleTrackingMode.Entity)
     {
+        if (!Enum.IsDefined(trackingMode))
+        {
+            throw new FargoCoreException(
+                $"Tracking mode '{(int)trackingMode}' is not valid. Valid values: {string.Join(", ", Enum.GetValues<ArticleTrackingMode>().Select(m => $"{(int)m} ({m})"))}.",
+                FargoErrorType.InvalidOperation);
+        }
+
         var article = new Article
         {
             Name = name,
