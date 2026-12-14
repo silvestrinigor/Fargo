@@ -177,8 +177,8 @@ public sealed class ListItemEventsCommand : Command
             .Column("TO", e => e.NewBand is not null
                 ? EnumFormatting.Format<CapacityBand>(e.NewBand)
                 : e.ToItemContainerGuid?.ToString())
-            .Column("USED", e => ItemUsageCommand.FormatMass(e.UsedMass))
-            .Column("MAX", e => ItemUsageCommand.FormatMass(e.MaxMass))
+            .Column("USED", e => e.UsedMass)
+            .Column("MAX", e => e.MaxMass)
             .Column("OCCURRED AT", e => e.OccurredAt?.ToString("u"))
             .EmptyMessage("No item events found.")
             .Write(items);

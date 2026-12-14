@@ -31,8 +31,9 @@ public static class JsonSerializerOptionsExtensions
         options.Converters.Add(new Int32ValueJsonConverter<Page>(i => new Page(i), v => v.Value));
         options.Converters.Add(new Int32ValueJsonConverter<UnitValueScore>(i => new UnitValueScore(i), v => v.Value));
 
-        options.Converters.Add(new MeasurementJsonConverter<Mass, MassUnit>(
+        options.Converters.Add(new MeasurementTextJsonConverter<Mass, MassUnit>(
             "Mass",
+            "2.5 kg",
             MeasurementUnits.MassAbbreviations,
             s => MeasurementUnits.TryParseMass(s, out var u) ? u.UnitsNetUnit : null,
             (v, u) => Mass.From(v, u),
@@ -40,8 +41,9 @@ public static class JsonSerializerOptionsExtensions
             q => q.Unit,
             u => MeasurementUnits.Of(u).Abbreviation));
 
-        options.Converters.Add(new MeasurementJsonConverter<Length, LengthUnit>(
+        options.Converters.Add(new MeasurementTextJsonConverter<Length, LengthUnit>(
             "Length",
+            "10 cm",
             MeasurementUnits.LengthAbbreviations,
             s => MeasurementUnits.TryParseLength(s, out var u) ? u.UnitsNetUnit : null,
             (v, u) => Length.From(v, u),
@@ -49,8 +51,9 @@ public static class JsonSerializerOptionsExtensions
             q => q.Unit,
             u => MeasurementUnits.Of(u).Abbreviation));
 
-        options.Converters.Add(new MeasurementJsonConverter<Volume, VolumeUnit>(
+        options.Converters.Add(new MeasurementTextJsonConverter<Volume, VolumeUnit>(
             "Volume",
+            "1.5 m3",
             MeasurementUnits.VolumeAbbreviations,
             s => MeasurementUnits.TryParseVolume(s, out var u) ? u.UnitsNetUnit : null,
             (v, u) => Volume.From(v, u),

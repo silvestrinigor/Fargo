@@ -22,21 +22,21 @@ namespace Fargo.Client.Models
 #else
         public List<global::Fargo.Client.Models.ArticleContainerAllowedArticleDto> AllowedArticles { get; set; }
 #endif
-        /// <summary>The maxMass property</summary>
+        /// <summary>A number and a unit, written as text, for example &quot;2.5 kg&quot;. Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.ArticleContainerDto_maxMass? MaxMass { get; set; }
+        public string? MaxMass { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.ArticleContainerDto_maxMass MaxMass { get; set; }
+        public string MaxMass { get; set; }
 #endif
-        /// <summary>The volume the direct contents may take, as the sum of their volumes (the three dimensions of eacharticle multiplied). `null` means no limit.</summary>
+        /// <summary>A number and a unit, written as text, for example &quot;1.5 m3&quot;. Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.ArticleContainerDto_maxVolume? MaxVolume { get; set; }
+        public string? MaxVolume { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.ArticleContainerDto_maxVolume MaxVolume { get; set; }
+        public string MaxVolume { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ArticleContainerDto"/> and sets the default values.
@@ -64,8 +64,8 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "allowedArticles", n => { AllowedArticles = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.ArticleContainerAllowedArticleDto>(global::Fargo.Client.Models.ArticleContainerAllowedArticleDto.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "maxMass", n => { MaxMass = n.GetObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxMass>(global::Fargo.Client.Models.ArticleContainerDto_maxMass.CreateFromDiscriminatorValue); } },
-                { "maxVolume", n => { MaxVolume = n.GetObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxVolume>(global::Fargo.Client.Models.ArticleContainerDto_maxVolume.CreateFromDiscriminatorValue); } },
+                { "maxMass", n => { MaxMass = n.GetStringValue(); } },
+                { "maxVolume", n => { MaxVolume = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -76,8 +76,8 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.ArticleContainerAllowedArticleDto>("allowedArticles", AllowedArticles);
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxMass>("maxMass", MaxMass);
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleContainerDto_maxVolume>("maxVolume", MaxVolume);
+            writer.WriteStringValue("maxMass", MaxMass);
+            writer.WriteStringValue("maxVolume", MaxVolume);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

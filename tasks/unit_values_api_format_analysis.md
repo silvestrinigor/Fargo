@@ -2,6 +2,10 @@
 
 Task: `unit_values_possible_api_model_change.txt`. Analysis only. No code changes.
 
+## Outcome
+
+Decided and implemented on the REST API: requests and responses use `"2.5 kg"` for mass, length and volume. The exponent is kept in the output (option A below), written without a plus sign (`1E17`). The audit metadata is unchanged. The sections below are the analysis that led to the decision; where the implementation differs, it says so.
+
 ## Conclusion
 
 The change is feasible and I recommend it for mass, length and volume, as one change set on `/v1`. It removes two
@@ -37,8 +41,7 @@ splits `1e3kg` wrongly, because `e` is not treated as part of the number.
   case, as today. A leading sign, a decimal point and an exponent are allowed. A missing number, a missing unit, `NaN`,
   `Infinity`, a thousands separator or a decimal comma is rejected with a 400 that names the type and lists the units,
   like today's messages.
-- **OpenAPI:** `type: string` with a `pattern` and an `example` per type. The units differ per type, so `Mass`, `Length`
-  and `Volume` stay three schemas. The inlined length object becomes a reference to one `Length` schema.
+- **OpenAPI:** `type: string` with a description (units, any case, optional space) and an `example` per type. There is no `pattern`: the units are accepted in any case, which a JSON Schema pattern cannot say. The inlined length object becomes one `Length` schema.
 - **Generated client:** the 20 wrapper models disappear and each field becomes `string?`.
 
 ## Gains
@@ -78,7 +81,6 @@ splits `1e3kg` wrongly, because `e` is not treated as part of the number.
 
 ## Decisions
 
-1. Do it, or keep `{ value, unit }` and only move the compact parser into `Fargo.Client` so the CLI and MCP share it? The
-   second option is a small change with no breaking effect, but it keeps the two shapes.
-2. Exponent in the output (lossless, recommended) or fixed decimals?
-3. Should the audit metadata follow the new format, so a measurement looks the same everywhere?
+1. Do the switch for the REST API request and response. **Decided: yes.**
+2. Exponent in the output (lossless) or fixed decimals? **Decided: keep the exponent.** Numbers below 0.0001 or from 1e17 up are written with one, such as `1E-05 kg` and `1E17 kg`; input accepts both forms.
+3. The audit metadata keeps `{ value, unit }` for now. **Decided: REST API only.**

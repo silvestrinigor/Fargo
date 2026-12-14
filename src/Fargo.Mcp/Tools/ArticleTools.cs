@@ -199,8 +199,7 @@ public static class ArticleTools
 
         if (!string.IsNullOrWhiteSpace(mass))
         {
-            var (value, unit) = ToolInput.ParseMeasure(mass, nameof(mass));
-            body.Mass = new ArticleCreateDto_mass { Value = value, Unit = unit };
+            body.Mass = ToolInput.Measure(mass, nameof(mass));
         }
 
         var dimension = BuildDimension(lengthX, lengthY, lengthZ);
@@ -251,8 +250,7 @@ public static class ArticleTools
 
         if (!string.IsNullOrWhiteSpace(mass))
         {
-            var (value, unit) = ToolInput.ParseMeasure(mass, nameof(mass));
-            body.Mass = new ArticleCreateVariationDto_mass { Value = value, Unit = unit };
+            body.Mass = ToolInput.Measure(mass, nameof(mass));
         }
 
         var dimension = BuildDimension(lengthX, lengthY, lengthZ);
@@ -305,8 +303,7 @@ public static class ArticleTools
 
         if (!string.IsNullOrWhiteSpace(mass))
         {
-            var (value, unit) = ToolInput.ParseMeasure(mass, nameof(mass));
-            body.Mass = new ArticleCreatePackDto_mass { Value = value, Unit = unit };
+            body.Mass = ToolInput.Measure(mass, nameof(mass));
         }
 
         var dimension = BuildDimension(lengthX, lengthY, lengthZ);
@@ -366,8 +363,7 @@ public static class ArticleTools
 
         if (!string.IsNullOrWhiteSpace(mass))
         {
-            var (value, unit) = ToolInput.ParseMeasure(mass, nameof(mass));
-            body.Mass = new ArticleCreateKitDto_mass { Value = value, Unit = unit };
+            body.Mass = ToolInput.Measure(mass, nameof(mass));
         }
 
         var dimension = BuildDimension(lengthX, lengthY, lengthZ);
@@ -419,8 +415,7 @@ public static class ArticleTools
 
         if (!string.IsNullOrWhiteSpace(mass))
         {
-            var (value, unit) = ToolInput.ParseMeasure(mass, nameof(mass));
-            body.Mass = new ArticleCreateContainerDto_mass { Value = value, Unit = unit };
+            body.Mass = ToolInput.Measure(mass, nameof(mass));
         }
 
         var dimension = BuildDimension(lengthX, lengthY, lengthZ);
@@ -436,14 +431,12 @@ public static class ArticleTools
 
         if (!string.IsNullOrWhiteSpace(maxMass))
         {
-            var (value, unit) = ToolInput.ParseMeasure(maxMass, nameof(maxMass));
-            body.MaxMass = new ArticleCreateContainerDto_maxMass { Value = value, Unit = unit };
+            body.MaxMass = ToolInput.Measure(maxMass, nameof(maxMass));
         }
 
         if (!string.IsNullOrWhiteSpace(maxVolume))
         {
-            var (value, unit) = ToolInput.ParseMeasure(maxVolume, nameof(maxVolume));
-            body.MaxVolume = new ArticleCreateContainerDto_maxVolume { Value = value, Unit = unit };
+            body.MaxVolume = ToolInput.Measure(maxVolume, nameof(maxVolume));
         }
 
         if (allowedArticles is { Length: > 0 })
@@ -519,8 +512,7 @@ public static class ArticleTools
 
         if (!string.IsNullOrWhiteSpace(mass))
         {
-            var (value, unit) = ToolInput.ParseMeasure(mass, nameof(mass));
-            body.Mass = new ArticleUpdateDto_mass { Value = value, Unit = unit };
+            body.Mass = ToolInput.Measure(mass, nameof(mass));
         }
 
         var dimension = BuildDimensionUpdate(lengthX, removeLengthX, lengthY, removeLengthY, lengthZ, removeLengthZ);
@@ -635,20 +627,17 @@ public static class ArticleTools
 
         if (hasX)
         {
-            var (value, unit) = ToolInput.ParseMeasure(lengthX!, nameof(lengthX));
-            dimension.LengthX = new ArticleDimensionDto_lengthX { Value = value, Unit = unit };
+            dimension.LengthX = ToolInput.Measure(lengthX!, nameof(lengthX));
         }
 
         if (hasY)
         {
-            var (value, unit) = ToolInput.ParseMeasure(lengthY!, nameof(lengthY));
-            dimension.LengthY = new ArticleDimensionDto_lengthY { Value = value, Unit = unit };
+            dimension.LengthY = ToolInput.Measure(lengthY!, nameof(lengthY));
         }
 
         if (hasZ)
         {
-            var (value, unit) = ToolInput.ParseMeasure(lengthZ!, nameof(lengthZ));
-            dimension.LengthZ = new ArticleDimensionDto_lengthZ { Value = value, Unit = unit };
+            dimension.LengthZ = ToolInput.Measure(lengthZ!, nameof(lengthZ));
         }
 
         return dimension;
@@ -677,20 +666,17 @@ public static class ArticleTools
 
         if (hasX)
         {
-            var (value, unit) = ToolInput.ParseMeasure(lengthX!, nameof(lengthX));
-            dimension.LengthX = new ArticleDimensionUpdateDto_lengthX { Value = value, Unit = unit };
+            dimension.LengthX = ToolInput.Measure(lengthX!, nameof(lengthX));
         }
 
         if (hasY)
         {
-            var (value, unit) = ToolInput.ParseMeasure(lengthY!, nameof(lengthY));
-            dimension.LengthY = new ArticleDimensionUpdateDto_lengthY { Value = value, Unit = unit };
+            dimension.LengthY = ToolInput.Measure(lengthY!, nameof(lengthY));
         }
 
         if (hasZ)
         {
-            var (value, unit) = ToolInput.ParseMeasure(lengthZ!, nameof(lengthZ));
-            dimension.LengthZ = new ArticleDimensionUpdateDto_lengthZ { Value = value, Unit = unit };
+            dimension.LengthZ = ToolInput.Measure(lengthZ!, nameof(lengthZ));
         }
 
         return dimension;

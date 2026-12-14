@@ -24,13 +24,13 @@ namespace Fargo.Client.Models
         public Guid? Guid { get; set; }
         /// <summary>The item the event is about.</summary>
         public Guid? ItemGuid { get; set; }
-        /// <summary>The maxMass property</summary>
+        /// <summary>The maximum mass of the container when the event was recorded. `null` unless the type isItemEventType.CapacityChanged.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.Mass? MaxMass { get; set; }
+        public string? MaxMass { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.Mass MaxMass { get; set; }
+        public string MaxMass { get; set; }
 #endif
         /// <summary>`null` unless the type is ItemEventType.CapacityChanged.</summary>
         public int? NewBand { get; set; }
@@ -40,13 +40,13 @@ namespace Fargo.Client.Models
         public int? PreviousBand { get; set; }
         /// <summary>The container the item entered, for a created, moved or found event. `null` when it is loose, and forthe other types. Not a link: the container may be deleted.</summary>
         public Guid? ToItemContainerGuid { get; set; }
-        /// <summary>The usedMass property</summary>
+        /// <summary>The mass inside the container, nested containers included, when the event was recorded. In the unit ofMaxMass. `null` unless the type is ItemEventType.CapacityChanged.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.Mass? UsedMass { get; set; }
+        public string? UsedMass { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.Mass UsedMass { get; set; }
+        public string UsedMass { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemEventDto"/> and sets the default values.
@@ -78,12 +78,12 @@ namespace Fargo.Client.Models
                 { "fromItemContainerGuid", n => { FromItemContainerGuid = n.GetGuidValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "itemGuid", n => { ItemGuid = n.GetGuidValue(); } },
-                { "maxMass", n => { MaxMass = n.GetObjectValue<global::Fargo.Client.Models.Mass>(global::Fargo.Client.Models.Mass.CreateFromDiscriminatorValue); } },
+                { "maxMass", n => { MaxMass = n.GetStringValue(); } },
                 { "newBand", n => { NewBand = n.GetIntValue(); } },
                 { "occurredAt", n => { OccurredAt = n.GetDateTimeOffsetValue(); } },
                 { "previousBand", n => { PreviousBand = n.GetIntValue(); } },
                 { "toItemContainerGuid", n => { ToItemContainerGuid = n.GetGuidValue(); } },
-                { "usedMass", n => { UsedMass = n.GetObjectValue<global::Fargo.Client.Models.Mass>(global::Fargo.Client.Models.Mass.CreateFromDiscriminatorValue); } },
+                { "usedMass", n => { UsedMass = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -98,12 +98,12 @@ namespace Fargo.Client.Models
             writer.WriteGuidValue("fromItemContainerGuid", FromItemContainerGuid);
             writer.WriteGuidValue("guid", Guid);
             writer.WriteGuidValue("itemGuid", ItemGuid);
-            writer.WriteObjectValue<global::Fargo.Client.Models.Mass>("maxMass", MaxMass);
+            writer.WriteStringValue("maxMass", MaxMass);
             writer.WriteIntValue("newBand", NewBand);
             writer.WriteDateTimeOffsetValue("occurredAt", OccurredAt);
             writer.WriteIntValue("previousBand", PreviousBand);
             writer.WriteGuidValue("toItemContainerGuid", ToItemContainerGuid);
-            writer.WriteObjectValue<global::Fargo.Client.Models.Mass>("usedMass", UsedMass);
+            writer.WriteStringValue("usedMass", UsedMass);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

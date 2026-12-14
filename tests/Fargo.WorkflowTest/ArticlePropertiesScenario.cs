@@ -62,12 +62,12 @@ internal sealed class ArticlePropertiesScenario(
                 TrackingMode = TrackingEntity,
                 ShelfLife = shelfLife,
                 Color = colorHex,
-                Mass = new ArticleCreateDto_mass { Value = massValue, Unit = massUnit },
+                Mass = FormattableString.Invariant($"{massValue} {massUnit}"),
                 Dimension = new ArticleDimensionDto
                 {
-                    LengthX = new ArticleDimensionDto_lengthX { Value = lenX, Unit = lengthUnit },
-                    LengthY = new ArticleDimensionDto_lengthY { Value = lenY, Unit = lengthUnit },
-                    LengthZ = new ArticleDimensionDto_lengthZ { Value = lenZ, Unit = lengthUnit },
+                    LengthX = FormattableString.Invariant($"{lenX} {lengthUnit}"),
+                    LengthY = FormattableString.Invariant($"{lenY} {lengthUnit}"),
+                    LengthZ = FormattableString.Invariant($"{lenZ} {lengthUnit}"),
                 },
                 ExternalId = ean13,
             },
@@ -91,7 +91,7 @@ internal sealed class ArticlePropertiesScenario(
 
         _check.Equal(ean13, dto?.ExternalId, "external id round-trips");
 
-        // Mass comes back as a {value, unit} object; the server normalises units,
+        // Mass comes back as text such as "2.5 kg"; the server normalises units,
         // so assert the mass is present and positive rather than an exact unit.
         _check.That(dto?.Mass is not null, "article mass is set");
 
@@ -178,7 +178,7 @@ internal sealed class ArticlePropertiesScenario(
             new ArticleCreateContainerDto
             {
                 Name = N("crate"),
-                MaxMass = new ArticleCreateContainerDto_maxMass { Value = 50, Unit = "kg" },
+                MaxMass = "50 kg",
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create container article.");
@@ -202,7 +202,7 @@ internal sealed class ArticlePropertiesScenario(
                 Name = N("bulk-sand"),
                 Description = "Bulk sand tracked by movement events.",
                 TrackingMode = TrackingEvent,
-                Mass = new ArticleCreateDto_mass { Value = 1000, Unit = "kg" },
+                Mass = "1000 kg",
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create event-tracked article.");

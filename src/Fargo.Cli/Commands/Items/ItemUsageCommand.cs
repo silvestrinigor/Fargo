@@ -56,28 +56,19 @@ public sealed class ItemUsageCommand : Command
         new DetailWriter()
             .Title("Container usage")
             .Field("GUID", usage.ContainerGuid)
-            .Field("Used mass", FormatMass(usage.Mass?.Used))
-            .Field("Maximum mass", FormatMass(usage.Mass?.Maximum))
+            .Field("Used mass", usage.Mass?.Used)
+            .Field("Maximum mass", usage.Mass?.Maximum)
             .Field("Mass utilization", FormatPercentage(usage.Mass?.UtilizationPercentage))
-            .Field("Lost mass", FormatMass(usage.Mass?.Lost))
+            .Field("Lost mass", usage.Mass?.Lost)
             .Field("Contains items without mass", usage.ContainsItemsWithoutMass)
-            .Field("Used volume", FormatMeasure(usage.Volume?.Used))
-            .Field("Maximum volume", FormatMeasure(usage.Volume?.Maximum))
+            .Field("Used volume", usage.Volume?.Used)
+            .Field("Maximum volume", usage.Volume?.Maximum)
             .Field("Volume utilization", FormatPercentage(usage.Volume?.UtilizationPercentage))
-            .Field("Lost volume", FormatMeasure(usage.Volume?.Lost))
+            .Field("Lost volume", usage.Volume?.Lost)
             .Field("Contains items without volume", usage.ContainsItemsWithoutVolume)
             .Field("Calculated at", usage.CalculatedAt?.ToString("u", CultureInfo.InvariantCulture))
             .Write();
     }
-
-    internal static string? FormatMass(Mass? mass)
-        => FormatMeasure(mass?.Value, mass?.Unit);
-
-    internal static string? FormatMeasure(Volume? volume)
-        => FormatMeasure(volume?.Value, volume?.Unit);
-
-    private static string? FormatMeasure(double? value, string? unit)
-        => value is { } number ? $"{number.ToString(CultureInfo.InvariantCulture)} {unit}".Trim() : null;
 
     internal static string? FormatPercentage(double? percentage)
         => percentage is { } value ? $"{value.ToString("0.##", CultureInfo.InvariantCulture)}%" : null;

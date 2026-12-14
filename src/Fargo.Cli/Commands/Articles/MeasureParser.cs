@@ -9,75 +9,19 @@ namespace Fargo.Cli.Commands.Articles;
 internal static class MeasureParser
 {
     /// <summary>
-    /// Splits a token such as <c>2.5kg</c> or <c>10 cm</c> into a number and a unit. Everything
-    /// after the number (trimmed) is the unit; a number without a unit is not valid.
+    /// A measure such as <c>2.5kg</c> or <c>10 cm</c>, sent to the API as text. The API checks the number and the
+    /// unit; this only rejects an empty value, so a missing option does not turn into an empty request field.
     /// </summary>
-    public static bool TryParseMeasure(string? token, out double value, out string unit)
+    /// <exception cref="FormatException">The token is empty.</exception>
+    public static string Measure(string token, string optionName)
     {
-        value = 0;
-        unit = string.Empty;
-
         if (string.IsNullOrWhiteSpace(token))
         {
-            return false;
-        }
-
-        token = token.Trim();
-
-        var index = 0;
-        while (index < token.Length)
-        {
-            var c = token[index];
-            var isNumeric = char.IsDigit(c)
-                || c == '.'
-                || c == '-'
-                || c == '+'
-                || c == ',';
-
-            if (!isNumeric)
-            {
-                break;
-            }
-
-            index++;
-        }
-
-        if (index == 0)
-        {
-            return false;
-        }
-
-        var numberPart = token[..index];
-        var unitPart = token[index..].Trim();
-
-        if (unitPart.Length == 0)
-        {
-            return false;
-        }
-
-        if (!double.TryParse(numberPart, NumberStyles.Float, CultureInfo.InvariantCulture, out value))
-        {
-            return false;
-        }
-
-        unit = unitPart;
-        return true;
-    }
-
-    /// <summary>
-    /// Throws a <see cref="FormatException"/> when the token is malformed, so a bad value aborts
-    /// the command.
-    /// </summary>
-    public static (double Value, string Unit) ParseMeasure(string token, string optionName)
-    {
-        if (!TryParseMeasure(token, out var value, out var unit))
-        {
             throw new FormatException(
-                $"Invalid value for {optionName}: '{token}'. "
-                + "Expected a number followed by a unit, e.g. '2.5kg' or '10 cm'.");
+                $"Invalid value for {optionName}: it is empty. Expected a number followed by a unit, e.g. '2.5 kg' or '10cm'.");
         }
 
-        return (value, unit);
+        return token.Trim();
     }
 
     /// <summary>
