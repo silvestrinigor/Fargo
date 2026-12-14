@@ -16,6 +16,13 @@ public interface IUserRepository
         Guid userGuid, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Only the partitions granted to the user or to its active user groups (and their parent groups), without
+    /// expanding down the partition tree. Empty when the user is inactive.
+    /// </summary>
+    Task<IReadOnlyCollection<Guid>> GetGrantedPartitionAccessGuidsFromUserAsync(
+        Guid userGuid, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Permissions granted directly or through active user groups and their parent groups. Empty
     /// when the user is inactive; inactive groups contribute nothing.
     /// </summary>

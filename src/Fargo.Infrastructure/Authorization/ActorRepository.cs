@@ -36,7 +36,7 @@ public sealed class ActorRepository(
                 ct => LoadAsync(actorType, actorGuid, ct),
                 cancellationToken);
 
-        return new ResolvedActor(actorGuid, actorType, cached.Permissions, cached.PartitionAccessGuids);
+        return new ResolvedActor(actorGuid, actorType, cached.Permissions, cached.PartitionAccessGuids, cached.GrantedPartitionAccessGuids);
     }
 
     private async Task<CachedActorAuthorization> LoadAsync(
@@ -49,7 +49,9 @@ public sealed class ActorRepository(
             var permissions = await userRepository.GetAllActivePermissionsFromUserAsync(actorGuid, cancellationToken);
             var partitionAccesses = await userRepository.GetAllActivePartitionAccessGuidsFromUserAsync(actorGuid, cancellationToken);
 
-            return new CachedActorAuthorization([.. permissions], [.. partitionAccesses]);
+            var grantedAccesses = await userRepository.GetGrantedPartitionAccessGuidsFromUserAsync(actorGuid, cancellationToken);
+
+            return new CachedActorAuthorization([.. permissions], [.. partitionAccesses], [.. grantedAccesses]);
         }
 
         // Service accounts have no groups: their permissions are their own. Accesses are expanded
@@ -58,11 +60,14 @@ public sealed class ActorRepository(
 
         if (service is null)
         {
-            return new CachedActorAuthorization([], []);
+            return new CachedActorAuthorization([], [], []);
         }
 
         var serviceAccesses = await serviceAccountRepository.GetAllActivePartitionAccessGuidsAsync(actorGuid, cancellationToken);
 
-        return new CachedActorAuthorization([.. service.Actor.Permissions], [.. serviceAccesses]);
+        return new CachedActorAuthorization(
+            [.. service.Actor.Permissions],
+            [.. serviceAccesses],
+            [.. service.Actor.PartitionAccesses.Select(a => a.PartitionGuid)]);
     }
 }

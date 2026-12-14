@@ -113,6 +113,13 @@ public sealed class ItemCreateCommandHandler(
                 item.AddPartition(partition);
             }
         }
+        else
+        {
+            foreach (var defaultPartition in await actor.ResolveDefaultPartitionsAsync(partitionRepository, cancellationToken))
+            {
+                item.AddPartition(defaultPartition);
+            }
+        }
 
         itemRepository.Add(item);
 

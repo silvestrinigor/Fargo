@@ -39,6 +39,11 @@ public static class ActorTestFactory
             .Returns(Task.FromResult(
                 partitionAccesses ?? [FargoCoreWellKnowGuids.GlobalPartitionGuid]));
 
+        userRepository
+            .GetGrantedPartitionAccessGuidsFromUserAsync(guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(
+                partitionAccesses ?? [FargoCoreWellKnowGuids.GlobalPartitionGuid]));
+
         return guid;
     }
 
@@ -81,7 +86,9 @@ public static class ActorTestFactory
 
                 var accesses = await serviceAccountRepository.GetAllActivePartitionAccessGuidsAsync(actorGuid, cancellationToken);
 
-                return new ResolvedActor(actorGuid, actorType, service.Actor.Permissions, accesses);
+                return new ResolvedActor(
+                    actorGuid, actorType, service.Actor.Permissions, accesses,
+                    service.Actor.PartitionAccesses.Select(a => a.PartitionGuid));
             }
 
             var user = await userRepository.GetByGuidAsync(actorGuid, cancellationToken);
@@ -94,7 +101,9 @@ public static class ActorTestFactory
             var permissions = await userRepository.GetAllActivePermissionsFromUserAsync(actorGuid, cancellationToken);
             var partitionAccesses = await userRepository.GetAllActivePartitionAccessGuidsFromUserAsync(actorGuid, cancellationToken);
 
-            return new ResolvedActor(actorGuid, actorType, permissions, partitionAccesses);
+            var granted = await userRepository.GetGrantedPartitionAccessGuidsFromUserAsync(actorGuid, cancellationToken);
+
+            return new ResolvedActor(actorGuid, actorType, permissions, partitionAccesses, granted);
         }
     }
 }

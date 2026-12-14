@@ -27,7 +27,8 @@ public sealed record ActorAuthorizationCacheKey(ActorType ActorType, Guid ActorG
 [ImmutableObject(true)]
 public sealed record CachedActorAuthorization(
     IReadOnlyList<ActionType> Permissions,
-    IReadOnlyList<Guid> PartitionAccessGuids);
+    IReadOnlyList<Guid> PartitionAccessGuids,
+    IReadOnlyList<Guid> GrantedPartitionAccessGuids);
 
 /// <summary>
 /// Caches nothing: every call runs the factory.
