@@ -30,6 +30,8 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
         Sort? sort = null,
+        Guid? articleGuid = null,
+        Guid? correlationGuid = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = context.ItemEvents
@@ -42,6 +44,16 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
         if (itemGuid is not null)
         {
             queryFiltered = queryFiltered.Where(e => e.ItemGuid == itemGuid);
+        }
+
+        if (articleGuid is not null)
+        {
+            queryFiltered = queryFiltered.Where(e => e.ArticleGuid == articleGuid);
+        }
+
+        if (correlationGuid is not null)
+        {
+            queryFiltered = queryFiltered.Where(e => e.CorrelationGuid == correlationGuid);
         }
 
         if (eventType is not null)
@@ -67,7 +79,8 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
         var events = await queryFiltered
-            .ApplySort(sort, SortFields, DefaultSort, e => e.Guid)
+            .ApplySort(sort, SortFields, DefaultSort, e => e.StockEffect == StockEffect.Decrease ? 0 : 1)
+            .ThenBy(e => e.Guid)
             .WithPagination(pagination)
             .ToListAsync(cancellationToken);
 

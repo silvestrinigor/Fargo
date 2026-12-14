@@ -19,7 +19,7 @@ namespace Fargo.Application.Commands.SupplyOrders;
 ///
 /// An entity-tracked article materializes one <see cref="Item"/> per received unit, in the order's
 /// receiving container, so the quantity must be a whole number. An event-tracked
-/// article records a single <see cref="ArticleItemEventType.Added"/> event, which may be fractional.
+/// article records a single <see cref="ItemEventType.StockAdded"/> event of the receiving container, which may be fractional.
 /// </remarks>
 public sealed record SupplyOrderReceiveCommand(
     Guid SupplyOrderGuid,
@@ -32,7 +32,6 @@ public sealed class SupplyOrderReceiveCommandHandler(
     IActorRepository actorRepository,
     ISupplyOrderRepository supplyOrderRepository,
     IItemRepository itemRepository,
-    IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -111,9 +110,8 @@ public sealed class SupplyOrderReceiveCommandHandler(
             }
             else
             {
-                var itemEvent = ArticleItemEvent.NewAddedEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow(), actor.Guid);
-
-                articleItemEventRepository.Add(itemEvent);
+                itemEventRepository.Add(
+                    ItemEvent.NewStockAddedEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow(), actor.Guid));
             }
 
             order.RegisterReceipt(receiveLine.ArticleGuid, receiveLine.Quantity);
@@ -145,9 +143,14 @@ public sealed class SupplyOrderReceiveCommandHandler(
             itemRepository.Add(item);
             var now = timeProvider.GetUtcNow();
 
-            articleItemEventRepository.Add(ArticleItemEvent.NewItemCreatedEvent(item, now, actorGuid));
+            var correlationGuid = Guid.NewGuid();
 
-            itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actorGuid));
+            itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actorGuid, correlationGuid));
+
+            if (container is not null)
+            {
+                itemEventRepository.Add(ItemEvent.NewItemStockAddedEvent(item, container.Guid, correlationGuid, now, actorGuid));
+            }
         }
     }
 }

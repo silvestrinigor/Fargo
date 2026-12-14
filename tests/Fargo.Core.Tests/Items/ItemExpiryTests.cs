@@ -75,17 +75,6 @@ public class ItemExpiryTests
     }
 
     [Fact]
-    public void TheCreationEvent_CarriesTheProductionDate_AndOtherEventsDoNot()
-    {
-        var item = Item.CreateItem(Milk(TimeSpan.FromDays(1)), Produced);
-        var actor = Guid.NewGuid();
-
-        Assert.Equal(Produced, ArticleItemEvent.NewItemCreatedEvent(item, Produced.AddDays(30), actor).ProducedAt);
-        Assert.Null(ArticleItemEvent.NewItemCreatedEvent(Item.CreateItem(Milk(null)), Produced, actor).ProducedAt);
-        Assert.Null(ArticleItemEvent.NewItemDeletedEvent(item, Produced, actor).ProducedAt);
-    }
-
-    [Fact]
     public void TheExpiredEvent_HasNoContainers_AndTheSystemActor()
     {
         var item = Item.CreateItem(Milk(TimeSpan.FromDays(1)), Produced);

@@ -79,14 +79,6 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         }
     }
 
-    private async Task<List<ArticleItemEvent>> EventsAsync(Item item, ArticleItemEventType type)
-    {
-        await using var context = postgres.CreateContext();
-
-        return await context.ArticleItemEvents.AsNoTracking()
-            .Where(e => e.ItemGuid == item.Guid && e.ArticleItemEventType == type)
-            .ToListAsync();
-    }
 
     private async Task<List<ItemEvent>> ExpiredEventsAsync(Item item)
     {
@@ -108,7 +100,7 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         var article = Milk(TimeSpan.FromDays(10));
         var produced = new DateTimeOffset(2026, 3, 1, 8, 0, 0, TimeSpan.Zero);
         var item = Item.CreateItem(article, produced);
-        await SaveAsync(article, item, ArticleItemEvent.NewItemCreatedEvent(item, DateTimeOffset.UtcNow, Actor));
+        await SaveAsync(article, item, ItemEvent.NewCreatedEvent(item, DateTimeOffset.UtcNow, Actor));
 
         await using var context = postgres.CreateContext();
         var saved = await context.Items.AsNoTracking().SingleAsync(i => i.Guid == item.Guid);
@@ -116,7 +108,7 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         Assert.Equal(produced, saved.ProducedAt);
         Assert.Equal(produced.AddDays(10), saved.ExpiresAt);
         Assert.Null(saved.ExpiredNotifiedAt);
-        Assert.Equal(produced, (await EventsAsync(item, ArticleItemEventType.Added)).Single().ProducedAt);
+        Assert.True(await context.ItemEvents.AnyAsync(e => e.ItemGuid == item.Guid && e.ItemEventType == ItemEventType.Created));
     }
 
     [Fact]
@@ -247,7 +239,7 @@ public class ItemExpiryPersistenceTests(PostgresFixture postgres) : IClassFixtur
         var now = new DateTimeOffset(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
         var produced = now.AddDays(-4);
         var item = Item.CreateItem(article, produced);
-        await SaveAsync(article, item, ArticleItemEvent.NewItemCreatedEvent(item, now.AddDays(-4), Actor), ItemEvent.NewCreatedEvent(item, now.AddDays(-4), Actor));
+        await SaveAsync(article, item, ItemEvent.NewCreatedEvent(item, now.AddDays(-4), Actor));
 
         await ExpireAsync(now);
 

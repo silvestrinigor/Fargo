@@ -96,9 +96,9 @@ internal sealed class WorldBootstrapper(
             [OperatorRole.Picker] = entityWriteBundle,
             [OperatorRole.BulkHandler] =
                 [FargoCodes.ReadArticle, FargoCodes.ReadItem, FargoCodes.CreateArticle, FargoCodes.EditArticle, FargoCodes.CreateItem,
-                 FargoCodes.EditItem, FargoCodes.MoveItem, FargoCodes.ReadArticleItemEvents],
+                 FargoCodes.EditItem, FargoCodes.MoveItem, FargoCodes.ReadItemEvents],
             [OperatorRole.Auditor] =
-                [FargoCodes.ReadArticle, FargoCodes.ReadItem, FargoCodes.ReadAuditLogs, FargoCodes.ReadArticleItemEvents],
+                [FargoCodes.ReadArticle, FargoCodes.ReadItem, FargoCodes.ReadAuditLogs, FargoCodes.ReadItemEvents],
         };
 
         var groupByRole = new Dictionary<OperatorRole, Guid>();

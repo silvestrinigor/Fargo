@@ -14,7 +14,7 @@ namespace Fargo.WorkflowTest;
 ///    reconstructed from containment history (<c>at</c>).
 ///  â€¢ Item-container inventory (<c>GET /v1/items/{guid}/inventory</c>): the
 ///    per-article contents of a container, computed recursively.
-///  â€¢ The event-based tracking path (<c>POST /v1/article-item-events, GET /v1/article-item-events</c>): the scenario
+///  â€¢ The event-based tracking path (<c>POST /v1/item-events/*, GET /v1/item-events</c>): the scenario
 ///    asserts that recording an item event against an entity-tracked article is
 ///    rejected, and that listing item events honours its filters and permission.
 ///
@@ -33,10 +33,6 @@ internal sealed class InventoryScenario(
     string runTag,
     Check check)
 {
-    // ArticleItemEventType codes (Fargo.Core Items/Events/ArticleItemEventType).
-    private const int EventTypeMoviment = 1;
-    private const int EventTypeCreation = 2;
-
     private readonly FargoApiClient _admin = admin;
     private readonly WorkflowOptions _options = options;
     private readonly string _tag = runTag;
@@ -229,46 +225,56 @@ internal sealed class InventoryScenario(
         // by the server (the domain forbids events on non-event-tracked articles).
         // Accept 400 (the domain invariant surfaces as a bad request) or 403/404.
         await _check.DeniedAsync(
-            "recording a movement event against an entity-tracked article is rejected",
-            () => _admin.V1.ArticleItemEvents.PostAsync(
-                new ArticleItemEventCreateDto
+            "recording a stock move against an entity-tracked article is rejected",
+            () => _admin.V1.ItemEvents.Moved.PostAsync(
+                new StockMoveDto
                 {
                     ArticleGuid = layout.ArticleGuid,
-                    EventType = EventTypeMoviment,
                     Quantity = new Scalar { Double = 5 },
+                    FromItemContainerGuid = layout.Pallet,
                     ToItemContainerGuid = layout.Shelf,
                 },
                 cancellationToken: cancellationToken),
             400, 403, 404);
 
         await _check.DeniedAsync(
-            "recording a creation event against an entity-tracked article is rejected",
-            () => _admin.V1.ArticleItemEvents.PostAsync(
-                new ArticleItemEventCreateDto
+            "recording a stock add against an entity-tracked article is rejected",
+            () => _admin.V1.ItemEvents.Added.PostAsync(
+                new StockIncreaseDto
                 {
                     ArticleGuid = layout.ArticleGuid,
-                    EventType = EventTypeCreation,
                     Quantity = new Scalar { Double = 10 },
                     ItemContainerGuid = layout.Shelf,
                 },
                 cancellationToken: cancellationToken),
             400, 403, 404);
 
-        // Listing item events (ReadArticleItemEvents permission) works for the admin. The
-        // server records an Added event for every entity-tracked item it creates (and a Moved
-        // event for each relocation), so the 6 items of this article have at least 6 events.
-        await _check.AllowedAsync("admin lists item events (ReadArticleItemEvents)", async () =>
+        // Listing item events (ReadItemEvents permission) works for the admin. The
+        // server records its own history event for every entity-tracked item it creates, owned by
+        // the item, so each of the 6 items of this article has its Created event.
+        await _check.AllowedAsync("admin lists item events (ReadItemEvents)", async () =>
         {
-            var page = await _admin.V1.ArticleItemEvents.GetAsync(cfg =>
-            {
-                cfg.QueryParameters.ArticleGuid = layout.ArticleGuid;
-                cfg.QueryParameters.Page = 1;
-                cfg.QueryParameters.Limit = 100;
-            }, cancellationToken);
+            var items = layout.ShelfItems.Concat(layout.ToteItems).Concat(layout.PalletItems).ToList();
+            var withHistory = 0;
 
-            _check.That((page?.Items?.Count ?? 0) >= 6,
-                "the server records stock events for the entity-tracked article's items "
-                + $"(saw {page?.Items?.Count ?? 0}, expected at least 6)");
+            foreach (var item in items)
+            {
+                var page = await _admin.V1.ItemEvents.GetAsync(cfg =>
+                {
+                    cfg.QueryParameters.ItemGuid = item;
+                    cfg.QueryParameters.Page = 1;
+                    cfg.QueryParameters.Limit = 100;
+                }, cancellationToken);
+
+                if ((page?.Items?.Count ?? 0) > 0)
+                {
+                    withHistory++;
+                }
+            }
+
+            _check.That(withHistory == items.Count,
+                "the server records history events for the entity-tracked article's items "
+                + $"(saw {withHistory} of {items.Count} items with events)");
         });
     }
 

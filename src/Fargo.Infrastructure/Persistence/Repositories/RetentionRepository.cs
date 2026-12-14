@@ -1,4 +1,5 @@
 using Fargo.Application.Persistence.Repositories;
+using Fargo.Core.Entities.Articles;
 using Fargo.Core.Events;
 using Microsoft.EntityFrameworkCore;
 
@@ -70,19 +71,24 @@ public sealed class RetentionRepository(FargoDbContext context) : IRetentionRepo
         )
         """;
 
-        if (eventType == EventType.Item)
+        if (eventType == EventType.Container)
         {
+            // Item events, except the stock events of event-tracked articles, which are compacted instead. The stock
+            // events of entity items are history only, so they go with the rest.
             query = $"""
             DELETE FROM events
             WHERE guid IN
             (
                 SELECT event.guid
                 FROM events AS event
-                INNER JOIN article_item_events AS moviment
-                    ON moviment.guid = event.guid
-                WHERE event.event_type = {(int)EventType.Item}
-                  AND moviment.item_guid IS NOT NULL
+                INNER JOIN item_events AS item_event
+                    ON item_event.guid = event.guid
+                LEFT JOIN articles AS stocked_article
+                    ON stocked_article.guid = item_event.article_guid
+                WHERE event.event_type = {(int)EventType.Container}
                   AND event.occurred_at < {cutoff}
+                  AND (item_event.stock_effect IS NULL
+                       OR stocked_article.tracking_mode <> {(int)ArticleTrackingMode.Event})
                 ORDER BY event.occurred_at
                 LIMIT {batchSize}
             )

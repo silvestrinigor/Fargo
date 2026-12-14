@@ -34,10 +34,10 @@ The API is organized around these resource groups (shown at the current `v1`):
 | Identity | `/v1/identity` | Authentication: login, logout, token refresh, password change. |
 | Articles | `/v1/articles` | Product catalog definitions. `POST /v1/articles` creates a default article; `POST /v1/articles/variation`, `/pack`, `/kit` and `/container` create the other article types, each taking only the fields valid for that type. See [Articles and items](../concepts/articles-and-items.md). |
 | Items | `/v1/items` | Physical instances of articles and their locations. `POST /v1/items/assemble` and `POST /v1/items/disassemble` build an entity-tracked kit or pack from its component items and take it apart. See [Assembling kits and packs](../concepts/articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
-| Article item events | `/v1/article-item-events` | Stock changes of articles: moved, added, removed, lost and found. Entity-tracked items get them too. The `Assembled` and `Disassembled` event types build an event-tracked kit or pack and take it apart, writing `Consumed` and `Produced` events. See [Assembling kits and packs](../concepts/articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
+
 | Article events | `/v1/article-events` | History of what happened to articles: created, edited, activated, deactivated, partitions changed. |
 | User, user group, service account and partition events | `/v1/user-events`, `/v1/user-group-events`, `/v1/service-account-events`, `/v1/partition-events` | History of what happened to each of these entities. See [Events](../concepts/events.md). |
-| Item events | `/v1/item-events` | History of an entity-tracked item: created, moved, lost, found, expired, partitions changed, and the capacity bands of a container. See [Events](../concepts/events.md#item-events). |
+| Item events | `/v1/item-events` | History of items (created, moved, lost, found, expired, fixed, partitions changed, the capacity bands of a container) and the stock of event-tracked articles in each container. `POST /v1/item-events/added`, `removed`, `moved`, `lost`, `found`, `assembled` and `disassembled` record that stock. See [Stock events](../concepts/events.md#stock-events). |
 | Partitions | `/v1/partitions` | The hierarchy used to scope and group data. |
 | Users | `/v1/users` | User accounts. |
 | User groups | `/v1/user-groups` | Collections of users that share permissions. |
@@ -159,8 +159,9 @@ Content-Type: application/json
 ```
 
 Creating a service account returns its identifier and client secret in the
-body. `POST /v1/article-item-events` returns `200 OK` with the identifier of the
-recorded event, since an event has no address of its own.
+body. The stock requests under `POST /v1/item-events/` return `200 OK` with the
+identifier of the recorded event, or the correlation guid of a move or an
+assembly, since an event has no address of its own.
 
 ## Response headers
 

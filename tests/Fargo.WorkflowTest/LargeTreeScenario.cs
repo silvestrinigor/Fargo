@@ -47,9 +47,9 @@ internal sealed class LargeTreeScenario(
     private const int TrackingEntity = 1;
     private const int TrackingEvent = 2;
 
-    private const int EventMoviment = 1;
-    private const int EventCreation = 2;
-    private const int EventDeletion = 3;
+    // ItemEventType codes of the stock events (Fargo.Core ItemEventType).
+    private const int EventStockMovedTo = 14;
+    private const int EventStockMovedFrom = 15;
 
     private readonly FargoApiClient _admin = admin;
     private readonly FargoClientBuilder _clientBuilder = clientBuilder;
@@ -79,7 +79,7 @@ internal sealed class LargeTreeScenario(
 
         await CreateArticlesAndItemsAsync(cancellationToken);
 
-        await RecordArticleItemEventsAsync(cancellationToken);
+        await RecordStockEventsAsync(cancellationToken);
 
         await VerifyAccessBoundariesAsync(cancellationToken);
 
@@ -180,8 +180,8 @@ internal sealed class LargeTreeScenario(
             [ActionTypes.ReadArticle, ActionTypes.ReadItem, ActionTypes.CreateArticle, ActionTypes.EditArticle, ActionTypes.CreateItem, ActionTypes.EditItem],
             [ActionTypes.ReadItem, ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.DeleteItem],
             [ActionTypes.ReadArticle, ActionTypes.CreateArticle, ActionTypes.DeleteArticle],
-            [ActionTypes.ReadAuditLogs, ActionTypes.ReadArticleItemEvents],
-            [ActionTypes.ReadItem, ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.ReadArticleItemEvents],
+            [ActionTypes.ReadAuditLogs, ActionTypes.ReadItemEvents],
+            [ActionTypes.ReadItem, ActionTypes.CreateItem, ActionTypes.EditItem, ActionTypes.ReadItemEvents],
         ];
 
         // Scope each group to a leaf-ish partition so access tests have real reach.
@@ -431,7 +431,7 @@ internal sealed class LargeTreeScenario(
     // 5. Item events & moviments
     // -------------------------------------------------------------------------
 
-    private async Task RecordArticleItemEventsAsync(CancellationToken cancellationToken)
+    private async Task RecordStockEventsAsync(CancellationToken cancellationToken)
     {
         Log.Step("Item events/moviments: relocating entity items and recording event-tracked movements");
 
@@ -488,38 +488,66 @@ internal sealed class LargeTreeScenario(
         var cA = await CreateContainerItemAsync(eventArticle.PartitionGuid, "evt-A", cancellationToken);
         var cB = await CreateContainerItemAsync(eventArticle.PartitionGuid, "evt-B", cancellationToken);
 
-        // Creation of 100 in A, transfer 40 A->B, deletion of 10 from B. Event-tracked stock always lives in a container.
-        await PostEventAsync(eventArticle.Guid, new ArticleItemEventCreateDto
-        {
-            EventType = EventCreation,
-            Quantity = new Scalar { Double = 100 },
-            ItemContainerGuid = cA,
-        }, cancellationToken);
-        await PostEventAsync(eventArticle.Guid, new ArticleItemEventCreateDto
-        {
-            EventType = EventMoviment,
-            Quantity = new Scalar { Double = 40 },
-            FromItemContainerGuid = cA,
-            ToItemContainerGuid = cB,
-        }, cancellationToken);
-        await PostEventAsync(eventArticle.Guid, new ArticleItemEventCreateDto
-        {
-            EventType = EventDeletion,
-            Quantity = new Scalar { Double = 10 },
-            ItemContainerGuid = cB,
-        }, cancellationToken);
+        // Add 100 to A, move 40 A->B, remove 10 from B. Event-tracked stock always lives in a container.
+        RequireId(
+            await _admin.V1.ItemEvents.Added.PostAsync(
+                new StockIncreaseDto
+                {
+                    ArticleGuid = eventArticle.Guid,
+                    Quantity = new Scalar { Double = 100 },
+                    ItemContainerGuid = cA,
+                },
+                cancellationToken: cancellationToken),
+            "stock added event");
+
+        // A move returns a correlation guid shared by its two events.
+        var moveCorrelation = RequireId(
+            await _admin.V1.ItemEvents.Moved.PostAsync(
+                new StockMoveDto
+                {
+                    ArticleGuid = eventArticle.Guid,
+                    Quantity = new Scalar { Double = 40 },
+                    FromItemContainerGuid = cA,
+                    ToItemContainerGuid = cB,
+                },
+                cancellationToken: cancellationToken),
+            "stock moved correlation");
+
+        RequireId(
+            await _admin.V1.ItemEvents.Removed.PostAsync(
+                new StockDecreaseDto
+                {
+                    ArticleGuid = eventArticle.Guid,
+                    Quantity = new Scalar { Double = 10 },
+                    ItemContainerGuid = cB,
+                },
+                cancellationToken: cancellationToken),
+            "stock removed event");
 
         var total = await _admin.V1.Articles[eventArticle.Guid].Inventory
             .GetAsync(cancellationToken: cancellationToken);
-        _check.Equal(90d, total?.Active, "event-tracked article total = 90 (100 created âˆ’ 10 deleted)");
+        _check.Equal(90d, total?.Active, "event-tracked article total = 90 (100 added - 10 removed)");
 
-        var events = await _admin.V1.ArticleItemEvents.GetAsync(cfg =>
+        // 1 added + 2 for the move (MovedTo, MovedFrom) + 1 removed = 4.
+        var events = await _admin.V1.ItemEvents.GetAsync(cfg =>
         {
             cfg.QueryParameters.ArticleGuid = eventArticle.Guid;
             cfg.QueryParameters.Page = 1;
             cfg.QueryParameters.Limit = 50;
         }, cancellationToken);
-        _check.Equal(3, events?.Items?.Count ?? 0, "event-tracked article has 3 recorded events");
+        _check.Equal(4, events?.Items?.Count ?? 0, "event-tracked article has 4 recorded stock events (the move is two)");
+
+        var moveEvents = await _admin.V1.ItemEvents.GetAsync(cfg =>
+        {
+            cfg.QueryParameters.CorrelationGuid = moveCorrelation;
+            cfg.QueryParameters.Page = 1;
+            cfg.QueryParameters.Limit = 50;
+        }, cancellationToken);
+        _check.Equal(2, moveEvents?.Items?.Count ?? 0, "the move correlation groups 2 events");
+        _check.Equal(cA, moveEvents?.Items?.FirstOrDefault(e => e.EventType == EventStockMovedTo)?.ItemGuid,
+            "StockMovedTo is owned by the origin container");
+        _check.Equal(cB, moveEvents?.Items?.FirstOrDefault(e => e.EventType == EventStockMovedFrom)?.ItemGuid,
+            "StockMovedFrom is owned by the destination container");
     }
     // -------------------------------------------------------------------------
     // 6. Access & deletion boundaries
@@ -874,10 +902,10 @@ internal sealed class LargeTreeScenario(
             _check.Equal(entryGuid, single?.Guid, "a single audit entry is retrievable by GUID");
         }
 
-        // 9g. Item-event recording leaves an ArticleItemEventCreate audit trail.
-        var itemEventEntries = windowLogs?.Items?
-            .Count(l => l.AuditLogType == AuditLogTypes.ArticleItemEventCreate) ?? 0;
-        Log.Info($"ArticleItemEvent audit entries: {itemEventEntries}");
+        // 9g. Stock recording (add, move, remove) leaves a Stock* audit trail.
+        var stockAuditEntries = windowLogs?.Items?
+            .Count(l => l.AuditLogType is AuditLogTypes.StockAdd or AuditLogTypes.StockMove or AuditLogTypes.StockRemove) ?? 0;
+        Log.Info($"Stock audit entries (add/move/remove): {stockAuditEntries}");
 
         // 9h. Replaying an item creation with the same Idempotency-Key returns the first result.
         var idempotencyPartition = _partitions.First(p => p.Level >= 1 || p.ParentGuid is null).Guid;
@@ -922,14 +950,14 @@ internal sealed class LargeTreeScenario(
             ?? throw new InvalidOperationException($"Failed to create '{baseName}' container item.");
     }
 
-    private async Task PostEventAsync(Guid articleGuid, ArticleItemEventCreateDto dto, CancellationToken cancellationToken)
+    private static Guid RequireId(Guid? id, string what)
     {
-        dto.ArticleGuid = articleGuid;
-        var guid = await _admin.V1.ArticleItemEvents.PostAsync(dto, cancellationToken: cancellationToken);
-        if (guid is null || guid == Guid.Empty)
+        if (id is null || id == Guid.Empty)
         {
-            throw new InvalidOperationException("Item event creation returned no identifier.");
+            throw new InvalidOperationException($"Creating the {what} returned no identifier.");
         }
+
+        return id.Value;
     }
 
     private async Task ClearPasswordChangeRequirementAsync(string nameid, CancellationToken cancellationToken)

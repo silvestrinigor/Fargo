@@ -22,7 +22,6 @@ public sealed class ItemCreateCommandHandler(
     ItemService itemService,
     IActorRepository actorRepository,
     IItemRepository itemRepository,
-    IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
     IArticleRepository articleRepository,
     IPartitionRepository partitionRepository,
@@ -123,9 +122,14 @@ public sealed class ItemCreateCommandHandler(
 
         itemRepository.Add(item);
 
-        articleItemEventRepository.Add(ArticleItemEvent.NewItemCreatedEvent(item, now, actor.Guid));
+        var correlationGuid = Guid.NewGuid();
 
-        itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actor.Guid));
+        itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actor.Guid, correlationGuid));
+
+        if (item.ParentItemContainerGuid is { } containerGuid)
+        {
+            itemEventRepository.Add(ItemEvent.NewItemStockAddedEvent(item, containerGuid, correlationGuid, now, actor.Guid));
+        }
 
         return item.Guid;
     }

@@ -40,6 +40,6 @@ public sealed class ItemsCommand : Command
 
         Add(new ListItemEventsCommand(client));
 
-        Add(new ArticleItemEventCommand(client));
+        Add(new StockEventCommand(client));
     }
 }

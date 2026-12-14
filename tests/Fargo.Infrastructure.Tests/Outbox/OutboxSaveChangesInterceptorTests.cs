@@ -13,6 +13,8 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using System.Text.Json;
 using UnitsNet;
 
+using Fargo.Infrastructure.Tests.Common;
+
 namespace Fargo.Infrastructure.Tests.Outbox;
 
 public class OutboxSaveChangesInterceptorTests
@@ -159,7 +161,7 @@ public class OutboxSaveChangesInterceptorTests
 
             context.Items.Add(item);
 
-            context.ArticleItemEvents.Add(ArticleItemEvent.NewItemCreatedEvent(item, Instant, Actor));
+            context.ItemEvents.Add(ItemEvent.NewCreatedEvent(item, Instant, Actor));
 
             await context.SaveChangesAsync();
         }
@@ -168,8 +170,6 @@ public class OutboxSaveChangesInterceptorTests
         {
             // Only the item is loaded: its article has to be read from the database.
             var loaded = await context.Items.SingleAsync(i => i.Guid == item.Guid);
-            context.ArticleItemEvents.Add(ArticleItemEvent.NewItemDeletedEvent(loaded, Instant, Actor));
-
             context.Items.Remove(loaded);
 
             await context.SaveChangesAsync();
@@ -177,15 +177,67 @@ public class OutboxSaveChangesInterceptorTests
 
         var messages = (await ReadOutboxAsync()).Select(Read).ToList();
         var deleted = Assert.Single(messages, m => m.EventType == IntegrationEventTypes.ItemDeleted);
-        var removed = Assert.Single(messages, m => m.EventType == "article-item.removed");
 
         Assert.Equal("Widget", deleted.Data!["name"]!.GetValue<string>());
-        Assert.Equal("Widget", removed.Data!["name"]!.GetValue<string>());
+        Assert.Equal(widget.Guid, deleted.Data["articleGuid"]!.GetValue<Guid>());
         Assert.All(messages.Where(m => m.Data is not null), m => Assert.Equal("Widget", m.Data!["name"]!.GetValue<string>()));
     }
 
     [Fact]
-    public async Task AnAssemblyStockEvent_ShouldQueueAnArticleItemMessage()
+    public async Task AnEntityItemStockEvent_ShouldQueueAStockAddedMessageAboutTheContainer()
+    {
+        var shelf = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf")));
+        var item = Item.CreateItem(Article.NewArticle(new Name("Widget")));
+        item.PlaceInsideContainer(shelf);
+
+        await using (var context = CreateContext())
+        {
+            context.AddRange(shelf, item);
+
+            context.ItemEvents.Add(ItemEvent.NewItemStockAddedEvent(item, shelf.Guid, Guid.NewGuid(), Instant, Actor));
+
+            await context.SaveChangesAsync();
+        }
+
+        var message = Read(Assert.Single(await ReadOutboxAsync(), m => Read(m).EventType == "item.stock-added"));
+
+        Assert.Equal(IntegrationEntityTypes.Item, message.EntityType);
+        Assert.Equal(shelf.Guid, message.EntityGuid);
+        Assert.Equal(item.ArticleGuid, message.Data!["articleGuid"]!.GetValue<Guid>());
+        Assert.Equal(1d, message.Data["quantity"]!.GetValue<double>());
+        Assert.Equal("Increase", message.Data["stockEffect"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task ADeletedItem_ShouldQueueAnItemDeletedMessageWithItsArticleGuid()
+    {
+        var widget = Article.NewArticle(new Name("Widget"));
+        var item = Item.CreateItem(widget);
+
+        await using (var context = CreateContext())
+        {
+            context.Articles.Add(widget);
+            context.Items.Add(item);
+
+            await context.SaveChangesAsync();
+        }
+
+        await using (var context = CreateContext())
+        {
+            context.Items.Remove(await context.Items.SingleAsync(i => i.Guid == item.Guid));
+
+            await context.SaveChangesAsync();
+        }
+
+        var deleted = Read(Assert.Single(await ReadOutboxAsync(), m => m.EventType == IntegrationEventTypes.ItemDeleted));
+
+        Assert.Equal(IntegrationEntityTypes.Item, deleted.EntityType);
+        Assert.Equal(item.Guid, deleted.EntityGuid);
+        Assert.Equal(widget.Guid, deleted.Data!["articleGuid"]!.GetValue<Guid>());
+    }
+
+    [Fact]
+    public async Task AnAssemblyStockEvent_ShouldQueueAnItemMessageAboutTheContainer()
     {
         var article = Article.NewArticle(new Name("Screw"), ArticleTrackingMode.Event);
         var shelf = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf")));
@@ -194,15 +246,19 @@ public class OutboxSaveChangesInterceptorTests
         {
             context.AddRange(article, shelf);
 
-            context.ArticleItemEvents.Add(ArticleItemEvent.NewConsumedEvent(article, shelf, Scalar.FromAmount(4), Instant, Actor));
+            context.ItemEvents.AddRange(StockEvents.Consumed(article, shelf, Scalar.FromAmount(4), Instant, Actor));
 
             await context.SaveChangesAsync();
         }
 
-        var message = Read(Assert.Single((await ReadOutboxAsync()), m => Read(m).EventType == "article-item.consumed"));
+        var message = Read(Assert.Single((await ReadOutboxAsync()), m => Read(m).EventType == "item.stock-consumed"));
 
-        Assert.Equal(article.Guid, message.EntityGuid);
-        Assert.Equal(4d, message.Data!["quantity"]!.GetValue<double>());
+        Assert.Equal(IntegrationEntityTypes.Item, message.EntityType);
+        Assert.Equal(shelf.Guid, message.EntityGuid);
+        Assert.Equal(article.Guid, message.Data!["articleGuid"]!.GetValue<Guid>());
+        Assert.Equal(4d, message.Data["quantity"]!.GetValue<double>());
+        Assert.Equal("Decrease", message.Data["stockEffect"]!.GetValue<string>());
+        Assert.NotNull(message.Data["correlationGuid"]);
     }
 
     [Fact]
@@ -391,7 +447,7 @@ public class OutboxSaveChangesInterceptorTests
     }
 
     [Fact]
-    public async Task StockEvents_ShouldNameTheArticleAndCarryTheMovement_ButOpeningBalancesNothing()
+    public async Task StockEvents_ShouldBeAboutTheContainerAndCarryTheStock_ButOpeningBalancesNothing()
     {
         var sand = Article.NewArticle(new Name("Sand"), ArticleTrackingMode.Event);
         var bin = Item.CreateItem(Article.NewArticleContainer(new Name("Bin")));
@@ -403,20 +459,24 @@ public class OutboxSaveChangesInterceptorTests
 
             context.Attach(sand);
 
-            context.ArticleItemEvents.Add(ArticleItemEvent.NewAddedEvent(sand, bin, Scalar.FromAmount(12.5), Instant, Actor));
+            context.ItemEvents.AddRange(StockEvents.Added(sand, bin, Scalar.FromAmount(12.5), Instant, Actor));
 
-            context.ArticleItemEvents.Add(ArticleItemEvent.NewOpeningBalanceEvent(sand.Guid, bin.Guid, 3, Instant));
+            context.ItemEvents.Add(ItemEvent.NewStockOpeningBalanceEvent(sand.Guid, bin.Guid, 3, Instant));
 
             await context.SaveChangesAsync();
         }
 
-        var stock = Read((await ReadOutboxAsync()).Single(m => m.EventType == "article-item.added"));
+        var stock = Read((await ReadOutboxAsync()).Single(m => m.EventType == "item.stock-added"));
 
-        Assert.Equal(IntegrationEntityTypes.ArticleItem, stock.EntityType);
-        Assert.Equal(sand.Guid, stock.EntityGuid);
-        Assert.Equal(12.5, stock.Data!["quantity"]!.GetValue<double>());
-        Assert.Equal(bin.Guid, stock.Data["toItemContainerGuid"]!.GetValue<Guid>());
-        Assert.Null(stock.Data["itemGuid"]);
+        // About the container, named after it, and naming no other container or item.
+        Assert.Equal(IntegrationEntityTypes.Item, stock.EntityType);
+        Assert.Equal(bin.Guid, stock.EntityGuid);
+        Assert.Equal("Bin", stock.Data!["name"]!.GetValue<string>());
+        Assert.Equal(sand.Guid, stock.Data["articleGuid"]!.GetValue<Guid>());
+        Assert.Equal(12.5, stock.Data["quantity"]!.GetValue<double>());
+        Assert.Equal("Increase", stock.Data["stockEffect"]!.GetValue<string>());
+        Assert.False(stock.Data.ContainsKey("toItemContainerGuid"));
+        Assert.False(stock.Data.ContainsKey("itemGuid"));
         Assert.Equal(2, (await ReadOutboxAsync()).Count);
     }
 

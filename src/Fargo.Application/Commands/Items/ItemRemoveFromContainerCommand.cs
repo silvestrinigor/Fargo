@@ -15,7 +15,6 @@ public sealed record ItemRemoveFromContainerCommand(Guid ItemGuid) : ICommand;
 public sealed class ItemRemoveFromContainerCommandHandler(
     IActorRepository actorRepository,
     IItemRepository itemRepository,
-    IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -44,13 +43,13 @@ public sealed class ItemRemoveFromContainerCommandHandler(
 
         var now = timeProvider.GetUtcNow();
 
-        // A lost item already left active stock when it was marked lost, so removing it from its container records
-        // only the item history, not a stock movement that would double-count it.
-        if (item.Status != ItemStatus.Lost)
-        {
-            articleItemEventRepository.Add(ArticleItemEvent.NewItemMovedEvent(item, previousParentGuid, now, actor.Guid));
-        }
+        var correlationGuid = Guid.NewGuid();
 
-        itemEventRepository.Add(ItemEvent.NewMovedEvent(item, previousParentGuid, now, actor.Guid));
+        itemEventRepository.Add(ItemEvent.NewMovedEvent(item, previousParentGuid, now, actor.Guid, correlationGuid));
+
+        foreach (var stockEvent in ItemEvent.NewItemStockRelocatedEvents(item, previousParentGuid, null, correlationGuid, now, actor.Guid))
+        {
+            itemEventRepository.Add(stockEvent);
+        }
     }
 }

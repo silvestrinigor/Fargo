@@ -23,7 +23,6 @@ public static class MetadataEndpoints
 
         group.MapCatalog("/article-tracking-modes", "GetArticleTrackingModes", "Gets the article tracking modes", MetadataCatalog.ArticleTrackingModes);
 
-        group.MapCatalog("/article-item-event-types", "GetArticleItemEventTypes", "Gets the item event types", MetadataCatalog.ArticleItemEventTypes);
 
         group.MapCatalog("/supply-order-statuses", "GetSupplyOrderStatuses", "Gets the supply order statuses", MetadataCatalog.SupplyOrderStatuses);
 

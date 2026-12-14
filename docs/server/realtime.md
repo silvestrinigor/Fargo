@@ -105,11 +105,11 @@ Access is kept current in three ways:
 | `created` | A `.created` event. |
 | `deleted` | A `.deleted` event. |
 | `edited` | Any other change: an edit, an activation, a move, a permission or partition change, and so on. |
-| `stock-changed` | An `article-item.*` event: the stock of the article changed. The entity is the article: read its inventory again. |
+| `stock-changed` | An `item.stock-*` event. The entity is the container that holds the stock and `data.articleGuid` the article: read the container's or the article's inventory again. |
 
 `eventType` says what happened, in the form `<entity>.<change>` (the routing key of the integration
 event, see [Integration Events](integration-events.md)): for example `item.moved`,
-`user.permissions-changed`, `partition.parent-changed` or `article-item.removed`. New values can appear:
+`user.permissions-changed`, `partition.parent-changed` or `item.stock-moved-to`. New values can appear:
 treat an unknown one like its `changeType`. `actorGuid` is the user or service account that made the change
 (the system actor when neither did). A capacity change of a container (`container.capacity-changed`) is sent
 as an `item`.
@@ -125,6 +125,7 @@ not known must be ignored.
 | `name` | The name of the entity, as it was when the change was saved (for an item and a container, the name of its article). It is the only way to name a deleted entity. |
 | `changedFields` | The names, never the values, of the fields an edit changed. |
 | `articleGuid`, `itemGuid`, `quantity`, `fromItemContainerGuid`, `toItemContainerGuid`, `producedAt` | Stock and item events, as they apply to the event. |
+| `stockEffect`, `correlationGuid` | A stock event of a container: whether it increased or decreased the container's own stock, and the operation it belongs to. |
 | `previousBand`, `newBand`, `usedMass`, `maxMass` | A capacity change of a container. |
 
 The hub checks what the actor may read through the API. It sends each part of `data` only to a connection
@@ -133,8 +134,8 @@ whose actor holds the permission for it:
 | Entity of the event | `name` needs | the other keys need |
 | --- | --- | --- |
 | `article` | `ReadArticle` | `ReadArticleEvents` |
-| `article-item` | `ReadArticle` | `ReadArticleItemEvents` |
-| `item`, `container` | `ReadArticle` | `ReadItemEvents` |
+
+| `item`, `container` (stock events included) | `ReadArticle` | `ReadItemEvents` |
 | `user` | `ReadUser` | `ReadUserEvents` |
 | `user-group` | `ReadUserGroup` | `ReadUserGroupEvents` |
 | `service-account` | `ReadServiceAccount` | `ReadServiceAccountEvents` |

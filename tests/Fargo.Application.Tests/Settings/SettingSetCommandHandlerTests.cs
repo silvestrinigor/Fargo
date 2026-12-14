@@ -103,7 +103,7 @@ public class SettingSetCommandHandlerTests
     public async Task GeneralEventRetention_ChecksOnlyTheKindsWithoutTheirOwnValue()
     {
         Permitted();
-        var scoped = Setting.New(SettingKey.EventRetention, EventType.Item, TimeSpan.FromDays(365), clock.GetUtcNow(), Guid.NewGuid());
+        var scoped = Setting.New(SettingKey.EventRetention, EventType.Container, TimeSpan.FromDays(365), clock.GetUtcNow(), Guid.NewGuid());
         settingRepository.GetAllAsync(Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyList<Setting>>([scoped]));
 
@@ -111,7 +111,7 @@ public class SettingSetCommandHandlerTests
             new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(Value: NinetyDays)));
 
         await retentionRepository.Received(1).AnyEventBeforeAsync(
-            Arg.Is<IReadOnlyCollection<EventType>>(t => !t.Contains(EventType.Item) && t.Contains(EventType.Article)),
+            Arg.Is<IReadOnlyCollection<EventType>>(t => !t.Contains(EventType.Container) && t.Contains(EventType.Article)),
             Arg.Any<DateTimeOffset>(),
             Arg.Any<CancellationToken>());
     }
@@ -151,7 +151,7 @@ public class SettingSetCommandHandlerTests
         Permitted();
 
         await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SettingSetCommand(
-            SettingKey.AuditLogRetention, new SettingSetDto(EventType.Item, NinetyDays))));
+            SettingKey.AuditLogRetention, new SettingSetDto(EventType.Container, NinetyDays))));
     }
 
     [Fact]

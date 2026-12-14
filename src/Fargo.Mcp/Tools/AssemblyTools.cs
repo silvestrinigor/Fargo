@@ -68,7 +68,7 @@ public static class AssemblyTools
     }
 
     [McpServerTool(Name = "fargo_articles_assemble")]
-    [Description("Assemble whole kits of an event-tracked kit or pack, in one container. The components are consumed and the kit is produced, all inside the container. It records a consumed event for each component and a produced event for the kit, and is rejected when the container holds too little of a component. Event-based stock is not unit-tracked, so quantity can assemble many kits at once. An entity-tracked kit is assembled with fargo_items_assemble instead. Requires the AssembleArticle permission. Returns the GUID of the kit's produced event.")]
+    [Description("Assemble whole kits of an event-tracked kit or pack, in one container. The components are consumed and the kit is produced, all inside the container. It records a StockConsumed event for each component and a StockProduced event for the kit in the container, joined by one correlation, and is rejected when the container holds too little of a component. Event-based stock is not unit-tracked, so quantity can assemble many kits at once. An entity-tracked kit is assembled with fargo_items_assemble instead. Requires the AssembleArticle permission. Returns the correlation GUID; list the events with fargo_item_events_list and correlationGuid.")]
     public static async Task<string> AssembleArticleAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -83,24 +83,24 @@ public static class AssemblyTools
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
-        var body = new ArticleItemEventCreateDto
-        {
-            ArticleGuid = articleGuid,
-            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleItemEventTypes.GetAsync, "Assembled", cancellationToken),
-            Quantity = new Scalar { Double = quantity },
-            ItemContainerGuid = itemContainerGuid,
-            OccurredAt = occurredAt,
-            EnforceMaxMass = enforceMaxMass,
-            EnforceMaxVolume = enforceMaxVolume
-        };
+        var correlation = await client.V1.ItemEvents.Assembled.PostAsync(
+            new StockAssemblyDto
+            {
+                ArticleGuid = articleGuid,
+                ItemContainerGuid = itemContainerGuid,
+                Quantity = new Scalar { Double = quantity },
+                OccurredAt = occurredAt,
+                EnforceMaxMass = enforceMaxMass,
+                EnforceMaxVolume = enforceMaxVolume,
+            },
+            IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()),
+            cancellationToken);
 
-        var guid = await client.V1.ArticleItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
-
-        return $"Assembled {quantity} of kit '{articleGuid}' in container '{itemContainerGuid}'. Produced event '{guid}'.";
+        return $"Assembled {quantity} of kit '{articleGuid}' in container '{itemContainerGuid}'. Correlation '{correlation}'.";
     }
 
     [McpServerTool(Name = "fargo_articles_disassemble")]
-    [Description("Disassemble whole kits of an event-tracked kit or pack, in one container. The kit is consumed and its components are produced, all inside the container. It records a consumed event for the kit and a produced event for each component, and is rejected when the container holds too few kits or a component article is inactive. Event-based stock is not unit-tracked, so quantity can disassemble many kits at once. An entity-tracked kit is disassembled with fargo_items_disassemble instead. Requires the AssembleArticle permission. Returns the GUID of the kit's consumed event.")]
+    [Description("Disassemble whole kits of an event-tracked kit or pack, in one container. The kit is consumed and its components are produced, all inside the container. It records a StockConsumed event for the kit and a StockProduced event for each component in the container, joined by one correlation, and is rejected when the container holds too few kits or a component article is inactive. Event-based stock is not unit-tracked, so quantity can disassemble many kits at once. An entity-tracked kit is disassembled with fargo_items_disassemble instead. Requires the AssembleArticle permission. Returns the correlation GUID; list the events with fargo_item_events_list and correlationGuid.")]
     public static async Task<string> DisassembleArticleAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -115,19 +115,19 @@ public static class AssemblyTools
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
-        var body = new ArticleItemEventCreateDto
-        {
-            ArticleGuid = articleGuid,
-            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleItemEventTypes.GetAsync, "Disassembled", cancellationToken),
-            Quantity = new Scalar { Double = quantity },
-            ItemContainerGuid = itemContainerGuid,
-            OccurredAt = occurredAt,
-            EnforceMaxMass = enforceMaxMass,
-            EnforceMaxVolume = enforceMaxVolume
-        };
+        var correlation = await client.V1.ItemEvents.Disassembled.PostAsync(
+            new StockAssemblyDto
+            {
+                ArticleGuid = articleGuid,
+                ItemContainerGuid = itemContainerGuid,
+                Quantity = new Scalar { Double = quantity },
+                OccurredAt = occurredAt,
+                EnforceMaxMass = enforceMaxMass,
+                EnforceMaxVolume = enforceMaxVolume,
+            },
+            IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()),
+            cancellationToken);
 
-        var guid = await client.V1.ArticleItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
-
-        return $"Disassembled {quantity} of kit '{articleGuid}' in container '{itemContainerGuid}'. Consumed event '{guid}'.";
+        return $"Disassembled {quantity} of kit '{articleGuid}' in container '{itemContainerGuid}'. Correlation '{correlation}'.";
     }
 }

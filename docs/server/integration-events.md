@@ -46,28 +46,31 @@ flowchart LR
 | Change in the save | Event type |
 | --- | --- |
 | A stored event is added | ``<entity>.<type>`` in kebab case, for example ``article.created``, ``article.partitions-changed``, ``user.password-reset``, ``user-group.parent-changed``, ``service-account.secret-rotated``, ``partition.edited``, ``container.capacity-changed``, ``item.partitions-changed`` |
-| An article item event is added | ``article-item.added``, ``article-item.moved``, ``article-item.removed``, ``article-item.lost``, ``article-item.found``, ``article-item.consumed`` or ``article-item.produced``, about the article. Assembling or disassembling a kit writes ``consumed`` and ``produced`` events |
-| An item event is added | ``item.created``, ``item.moved``, ``item.lost``, ``item.found``, ``item.expired``, ``item.consumed``, ``item.restored`` or ``item.partitions-changed``, about the item. ``item.consumed`` is a component entering a kit item, and ``item.restored`` is it coming back when the kit is disassembled |
-| An article, user, service account, user group or partition is deleted | ``<entity>.deleted`` |
+| A stock event is added | ``item.stock-added``, ``item.stock-removed``, ``item.stock-moved-to``, ``item.stock-moved-from``, ``item.stock-lost``, ``item.stock-found``, ``item.stock-consumed`` or ``item.stock-produced``, about the **container**. A move publishes two, one per container. Assembling or disassembling a kit writes ``stock-consumed`` and ``stock-produced`` events. Entity-tracked items record them too, one unit at a time |
+| An item event is added | ``item.created``, ``item.moved``, ``item.lost``, ``item.found``, ``item.expired``, ``item.consumed``, ``item.restored``, ``item.fixed``, ``item.unfixed`` or ``item.partitions-changed``, about the item. ``item.consumed`` is a component entering a kit item, and ``item.restored`` is it coming back when the kit is disassembled |
+| An article, item, user, service account, user group or partition is deleted | ``<entity>.deleted`` |
 
 The event types of each entity are the stored event types, listed in the
 ``*-event-types`` metadata catalogs. One stored event produces one integration
 event, with the same guid, so a consumer can find it in the API history
-(``/v1/article-events``, ``/v1/article-item-events`` and so on).
+(``/v1/article-events``, ``/v1/item-events`` and so on).
 
 - **No stored event, no integration event.** A change that records no stored event
   publishes nothing. Changes made outside the EF Core change tracker (raw SQL,
   ``ExecuteUpdate``, ``ExecuteDelete``) are not seen either.
 - **Deletions** have no stored event, because the events go with the entity, so
-  the save of the deletion produces ``<entity>.deleted``. Deleting an item records
-  a ``Removed`` article item event, which produces ``article-item.removed`` and also
-  ``item.deleted``, for the item and for each item deleted inside it.
-- **Entity-tracked items publish twice.** Creating, moving, losing or finding one
-  records an article item event and an item event, so it produces an
-  ``article-item.*`` event about the article and an ``item.*`` event about the item,
-  each with its own ``eventId``. Subscribe to the one you need: ``article-item.*``
-  for stock, ``item.*`` for the item. The ``article-item.*`` data has the
-  ``itemGuid`` and the ``item.*`` data the ``articleGuid``, to match them.
+  the save of the deletion produces ``<entity>.deleted``. Deleting an item
+  produces ``item.deleted``, with the ``articleGuid``, for the item and for each
+  item deleted inside it, and ``item.stock-removed`` for the container it was in.
+- **Entity-tracked items publish for the item and its containers.** Creating,
+  moving, losing or finding one produces an ``item.*`` event about the item and
+  ``item.stock-*`` events about the containers it left and entered, each with its
+  own ``eventId`` and all with the same ``correlationGuid``.
+- **A stock event names only its container.** Its data has the ``articleGuid``,
+  the ``quantity``, the ``stockEffect`` (``Increase`` or ``Decrease`` of the
+  container's own stock) and the ``correlationGuid`` that joins the events of one
+  operation. It never names another container or an item, so a consumer that may
+  see one container learns nothing about the other.
 - **Opening balances** written by [event retention](operations.md#retention) are
   not published: compaction changes no stock.
 
@@ -75,14 +78,14 @@ event, with the same guid, so a consumer can find it in the API history
 
 Every event is published unless the ``OutboxEvents:DisabledEventTypes`` setting of
 the API lists it. Entries are exact event types (``item.moved``) or every event of
-an entity (``article-item.*``). Article item events can be frequent for
-event-tracked stock, so they are the likely candidates. A disabled event is never written to the outbox,
-so enabling it again does not send the past ones.
+an entity (``partition.*``). Stock events can be frequent for
+event-tracked stock, so they are the likely candidates. A disabled event is never
+written to the outbox, so enabling it again does not send the past ones.
 
 ```json
 {
   "OutboxEvents": {
-    "DisabledEventTypes": ["article-item.*"]
+    "DisabledEventTypes": ["item.stock-added", "item.stock-removed", "item.stock-moved-to", "item.stock-moved-from"]
   }
 }
 ```
@@ -110,21 +113,22 @@ Messages have schema version **4**, the same format for every entity:
 | ``eventType`` | The routing key, see above. |
 | ``occurredAt`` | When the stored event happened, in UTC (an item event can be back-dated), or when the deletion was saved. |
 | ``actorGuid`` | The actor that caused the change: the actor of the stored event, or the caller for a deletion. The system actor (``00000000-0000-0000-0000-000000000005``) when no user or service account did. |
-| ``entityType`` | ``article``, ``article-item``, ``item``, ``user``, ``user-group``, ``service-account``, ``partition`` or ``container``. |
+| ``entityType`` | ``article``, ``item``, ``user``, ``user-group``, ``service-account``, ``partition`` or ``container``. |
 | ``entityGuid`` | The entity that changed. Read its current state through the API; a deleted entity has none. |
 | ``partitionGuids`` | Every partition the entity belonged to **before or after** the change. |
-| ``data`` | Details, or ``null``. An edit has ``changedFields`` (names only, never values). An article item event has ``articleGuid``, ``itemGuid`` (``null`` for event-tracked stock), ``quantity``, ``fromItemContainerGuid`` and ``toItemContainerGuid``, and the addition of an item that was given a production date also has ``producedAt``. An item event has ``articleGuid``; a created, moved, lost or found one also has ``fromItemContainerGuid`` and ``toItemContainerGuid``, and a created one has ``producedAt`` when the item has a production date. A container event has ``previousBand`` and ``newBand`` (the names of the capacity bands, for example ``Half`` and ``High``), and ``usedMass`` and ``maxMass``, each with a ``value`` and a ``unit`` (``kg``, ``g`` and so on). |
+| ``data`` | Details, or ``null``. An edit has ``changedFields`` (names only, never values). An item event has ``articleGuid``; a created, moved, lost or found one also has ``fromItemContainerGuid`` and ``toItemContainerGuid``, and a created one has ``producedAt`` when the item has a production date. An event of an operation that wrote several events has their ``correlationGuid``. A stock event has ``articleGuid`` (the stocked article), ``quantity``, ``stockEffect`` and ``correlationGuid``, and nothing about other containers or items. A container event has ``previousBand`` and ``newBand`` (the names of the capacity bands, for example ``Half`` and ``High``), and ``usedMass`` and ``maxMass``, each with a ``value`` and a ``unit`` (``kg``, ``g`` and so on). |
 
-An article item event names the article: its ``entityType`` is ``article-item`` and
-its ``entityGuid`` is the article. An item event names the item.
+An item event names the item, and a stock event the container that holds the
+stock, with the container's name.
 
 The message identifies what changed, not its new state. ``partitionGuids`` lets a
 consumer decide who may learn about the change without reading the database: an
 actor may see the event only when it can access at least one of these
 partitions. Because it includes the partitions from before the change, the
 actors that just lost access are told too. The partitions are those of the
-entity, except that article item events use the article's partitions (the same
-rule as reading them), a partition's events use the partition itself, and a container's events use the partitions of the container item.
+entity, except that a partition's events use the partition itself, and a
+container's events, its stock events included, use the partitions of the
+container item (the same rule as reading them).
 
 The AMQP message properties carry the envelope: ``message-id`` is the event id,
 ``type`` is the event type, the content type is ``application/json``, the

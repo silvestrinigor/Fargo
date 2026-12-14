@@ -37,7 +37,6 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
 
     public DbSet<Item> Items { get; set; }
 
-    public DbSet<ArticleItemEvent> ArticleItemEvents { get; set; }
 
     public DbSet<ArticleEvent> ArticleEvents { get; set; }
 
@@ -78,7 +77,7 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
     public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; }
 
     public DbSet<InboxMessage> InboxMessages { get; set; }
-    public DbSet<ArticleItemEventCompaction> ArticleItemEventCompactions { get; set; }
+    public DbSet<ArticleStockCompaction> ArticleStockCompactions { get; set; }
     public DbSet<Setting> Settings { get; set; }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -170,7 +169,6 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new AuditLogConfiguration())
         .ApplyConfiguration(new AuthenticationAttemptConfiguration())
         .ApplyConfiguration(new ServiceAccountConfiguration())
-        .ApplyConfiguration(new ArticleItemEventConfiguration())
         .ApplyConfiguration(new ArticleEventConfiguration())
         .ApplyConfiguration(new UserEventConfiguration())
         .ApplyConfiguration(new UserGroupEventConfiguration())
@@ -186,7 +184,7 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new InboxMessageConfiguration())
         .ApplyConfiguration(new ActorPermissionConfiguration())
         .ApplyConfiguration(new UserGroupPermissionConfiguration())
-        .ApplyConfiguration(new ArticleItemEventCompactionConfiguration())
+        .ApplyConfiguration(new ArticleStockCompactionConfiguration())
         .ApplyConfiguration(new SettingConfiguration())
         .ApplyConfiguration(new ItemContainerMetricsConfiguration())
         .ApplyConfiguration(new ItemContainerMetricsMarkConfiguration())

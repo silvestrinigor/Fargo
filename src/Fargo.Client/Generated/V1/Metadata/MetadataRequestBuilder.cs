@@ -3,7 +3,6 @@
 using Fargo.Client.V1.Metadata.ActionTypes;
 using Fargo.Client.V1.Metadata.ActorTypes;
 using Fargo.Client.V1.Metadata.ArticleEventTypes;
-using Fargo.Client.V1.Metadata.ArticleItemEventTypes;
 using Fargo.Client.V1.Metadata.ArticleTrackingModes;
 using Fargo.Client.V1.Metadata.ArticleTypes;
 using Fargo.Client.V1.Metadata.AuditLogTypes;
@@ -50,11 +49,6 @@ namespace Fargo.Client.V1.Metadata
         public global::Fargo.Client.V1.Metadata.ArticleEventTypes.ArticleEventTypesRequestBuilder ArticleEventTypes
         {
             get => new global::Fargo.Client.V1.Metadata.ArticleEventTypes.ArticleEventTypesRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The articleItemEventTypes property</summary>
-        public global::Fargo.Client.V1.Metadata.ArticleItemEventTypes.ArticleItemEventTypesRequestBuilder ArticleItemEventTypes
-        {
-            get => new global::Fargo.Client.V1.Metadata.ArticleItemEventTypes.ArticleItemEventTypesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The articleTrackingModes property</summary>
         public global::Fargo.Client.V1.Metadata.ArticleTrackingModes.ArticleTrackingModesRequestBuilder ArticleTrackingModes

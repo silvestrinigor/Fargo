@@ -35,7 +35,7 @@ public enum AuditLogType
     ItemSetLocation = 203,
     ItemRemoveFromContainer = 204,
     ItemDelete = 205,
-    ArticleItemEventCreate = 206,
+    // 206 was ArticleItemEventCreate, replaced by the Stock commands. Its audit logs are Legacy.
     ItemSetLost = 207,
     ItemSetFixed = 208,
 
@@ -97,4 +97,13 @@ public enum AuditLogType
     SupplyOrderReceive = 907,
     SupplyOrderCancel = 908,
     SupplyOrderClose = 909,
+
+    // Event-tracked stock
+    StockAdd = 1001,
+    StockRemove = 1002,
+    StockMove = 1003,
+    StockMarkLost = 1004,
+    StockMarkFound = 1005,
+    StockAssemble = 1006,
+    StockDisassemble = 1007,
 }

@@ -14,11 +14,12 @@ public static class IntegrationEventNotifications
     /// <remarks>
     /// A <c>.created</c> event is <see cref="EntityChangedNotification.ChangeTypes.Created"/>, a <c>.deleted</c> one is
     /// <see cref="EntityChangedNotification.ChangeTypes.Deleted"/>, and every other change is
-    /// <see cref="EntityChangedNotification.ChangeTypes.Edited"/>. A stock event (<c>article-item.*</c>) names the article,
-    /// and is <see cref="EntityChangedNotification.ChangeTypes.StockChanged"/>. The event type and the actor are passed
-    /// through, so a client can tell a move from a permission change without reading the entity. A container event is
-    /// about an item. The notification holds all of the message's <c>Data</c>; <see cref="IntegrationEventHubNotifier"/>
-    /// removes what each connection may not see.
+    /// <see cref="EntityChangedNotification.ChangeTypes.Edited"/>. A stock event is
+    /// <see cref="EntityChangedNotification.ChangeTypes.StockChanged"/>: <c>item.stock-*</c> names the container, with the
+    /// article in its data. The event type
+    /// and the actor are passed through, so a client can tell a move from a permission change without reading the entity.
+    /// A container event is about an item. The notification holds all of the message's <c>Data</c>;
+    /// <see cref="IntegrationEventHubNotifier"/> removes what each connection may not see.
     /// </remarks>
     public static EntityChangedNotification? ToNotification(IntegrationEventMessage message)
     {
@@ -26,7 +27,7 @@ public static class IntegrationEventNotifications
 
         var entityType = message.EntityType switch
         {
-            IntegrationEntityTypes.Article or IntegrationEntityTypes.ArticleItem => EntityChangedNotification.EntityTypes.Article,
+            IntegrationEntityTypes.Article => EntityChangedNotification.EntityTypes.Article,
             IntegrationEntityTypes.Item or IntegrationEntityTypes.Container => EntityChangedNotification.EntityTypes.Item,
             IntegrationEntityTypes.User => EntityChangedNotification.EntityTypes.User,
             IntegrationEntityTypes.UserGroup => EntityChangedNotification.EntityTypes.UserGroup,
@@ -40,7 +41,7 @@ public static class IntegrationEventNotifications
             return null;
         }
 
-        var isStock = message.EntityType == IntegrationEntityTypes.ArticleItem;
+        var isStock = message.EventType.StartsWith(IntegrationEventTypes.ItemStockPrefix, StringComparison.Ordinal);
 
         var changeType =
             isStock ? EntityChangedNotification.ChangeTypes.StockChanged

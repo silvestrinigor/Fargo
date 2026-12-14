@@ -24,7 +24,7 @@ internal static class NotificationDataPolicy
     /// </summary>
     public static ActionType? NamePermission(string integrationEntityType) => integrationEntityType switch
     {
-        IntegrationEntityTypes.Article or IntegrationEntityTypes.ArticleItem
+        IntegrationEntityTypes.Article
             or IntegrationEntityTypes.Item or IntegrationEntityTypes.Container => ActionType.ReadArticle,
         IntegrationEntityTypes.User => ActionType.ReadUser,
         IntegrationEntityTypes.UserGroup => ActionType.ReadUserGroup,
@@ -39,7 +39,6 @@ internal static class NotificationDataPolicy
     public static ActionType? DetailsPermission(string integrationEntityType) => integrationEntityType switch
     {
         IntegrationEntityTypes.Article => ActionType.ReadArticleEvents,
-        IntegrationEntityTypes.ArticleItem => ActionType.ReadArticleItemEvents,
         IntegrationEntityTypes.Item or IntegrationEntityTypes.Container => ActionType.ReadItemEvents,
         IntegrationEntityTypes.User => ActionType.ReadUserEvents,
         IntegrationEntityTypes.UserGroup => ActionType.ReadUserGroupEvents,

@@ -82,7 +82,6 @@ app.MapArticleEndpoints();
 
 app.MapItemEndpoints();
 
-app.MapArticleItemEventEndpoints();
 
 app.MapArticleEventEndpoints();
 

@@ -24,6 +24,21 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         .SingleOrDefaultAsync(item => item.Guid == itemGuid, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Item>> GetManyByGuidsAsync(
+        IReadOnlyCollection<Guid> itemGuids,
+        CancellationToken cancellationToken = default)
+    {
+        if (itemGuids.Count == 0)
+        {
+            return [];
+        }
+
+        return await context.Items
+            .Include(item => item.Partitions)
+            .Where(item => itemGuids.Contains(item.Guid))
+            .ToListAsync(cancellationToken);
+    }
+
     public Task<int> CountDirectChildrenByArticleAsync(
         Guid itemContainerGuid,
         Guid articleGuid,
@@ -333,16 +348,16 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         Guid itemContainerGuid,
         CancellationToken cancellationToken = default)
     {
-        // The direction of every event decides, not its type: what enters the container counts, what leaves it does
-        // not, so Consumed and Produced need no special case.
+        // Only the stock events owned by the container count: an increase adds, a decrease subtracts, whatever the
+        // type, so consumed and produced stock need no special case.
         FormattableString query = $"""
         SELECT COALESCE(SUM(
-            CASE WHEN moviment.to_item_container_guid = {itemContainerGuid} THEN moviment.quantity ELSE 0 END
-            -
-            CASE WHEN moviment.from_item_container_guid = {itemContainerGuid} THEN moviment.quantity ELSE 0 END
+            CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END
         ), 0)::double precision AS "Value"
-        FROM article_item_events AS moviment
-        WHERE moviment.article_guid = {articleGuid}
+        FROM item_events AS stock
+        WHERE stock.item_guid = {itemContainerGuid}
+          AND stock.article_guid = {articleGuid}
+          AND stock.stock_effect IS NOT NULL
         """;
 
         return await context.Database.SqlQuery<double>(query).SingleAsync(cancellationToken);
@@ -854,16 +869,15 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         // every descendant container in the live item tree. Only container-typed
         // items are recursed into, mirroring the entity-based descendant walk.
         //
-        // For each event-tracked article, the net quantity is the sum of
-        // quantities whose destination container is in the set minus the sum of
-        // quantities whose origin container is in the set. A single transfer
+        // For each event-tracked article, the net quantity is the sum of the stock
+        // events owned by a container in the set: increases minus decreases. A move
         // between two containers that are both in the set nets to zero, which is
         // correct for the aggregate container view. Only non-zero nets are
         // returned.
         //
-        // Every event type counts: a creation has only a destination, a deletion only
-        // an origin, and a movement both. The container set is built from live items,
-        // so the stock inside a container that was deleted is not counted anywhere.
+        // Stock events of entity items are history only and are left out by the
+        // tracking mode. Stock events are deleted with their container, so the stock
+        // inside a deleted container is not counted anywhere.
         var articleFilter = articleGuids is { Count: > 0 }
             ? articleGuids.ToArray()
             : null;
@@ -890,39 +904,23 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
               AND child.status = {(short)ItemStatus.Active}
         )
         SELECT
-            moviment.article_guid AS article_guid,
+            stock.article_guid AS article_guid,
             COALESCE(SUM(
-                CASE
-                    WHEN moviment.to_item_container_guid IN (SELECT guid FROM container_set) THEN moviment.quantity
-                    ELSE 0
-                END
-                -
-                CASE
-                    WHEN moviment.from_item_container_guid IN (SELECT guid FROM container_set) THEN moviment.quantity
-                    ELSE 0
-                END
+                CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END
             ), 0) AS total_count
-        FROM article_item_events AS moviment
+        FROM item_events AS stock
         INNER JOIN events AS event
-            ON event.guid = moviment.guid
-        WHERE moviment.item_guid IS NULL
+            ON event.guid = stock.guid
+        INNER JOIN articles AS article
+            ON article.guid = stock.article_guid
+        WHERE stock.stock_effect IS NOT NULL
+          AND article.tracking_mode = {(int)ArticleTrackingMode.Event}
           AND event.occurred_at <= {upperBound}
-          AND (
-                moviment.to_item_container_guid IN (SELECT guid FROM container_set)
-             OR moviment.from_item_container_guid IN (SELECT guid FROM container_set)
-          )
-          AND ({articleFilter}::uuid[] IS NULL OR moviment.article_guid = ANY({articleFilter}::uuid[]))
-        GROUP BY moviment.article_guid
+          AND stock.item_guid IN (SELECT guid FROM container_set)
+          AND ({articleFilter}::uuid[] IS NULL OR stock.article_guid = ANY({articleFilter}::uuid[]))
+        GROUP BY stock.article_guid
         HAVING COALESCE(SUM(
-            CASE
-                WHEN moviment.to_item_container_guid IN (SELECT guid FROM container_set) THEN moviment.quantity
-                ELSE 0
-            END
-            -
-            CASE
-                WHEN moviment.from_item_container_guid IN (SELECT guid FROM container_set) THEN moviment.quantity
-                ELSE 0
-            END
+            CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END
         ), 0) <> 0;
         """;
 
