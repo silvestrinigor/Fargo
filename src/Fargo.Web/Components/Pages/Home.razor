@@ -1,0 +1,14 @@
+@page "/"
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+<PageTitle>Home - Fargo</PageTitle>
+
+<AuthorizeView>
+    <h1>Welcome@(context.User.Identity?.Name is { Length: > 0 } name ? $", {name}" : string.Empty)</h1>
+</AuthorizeView>
+
+<FluentCard Class="home-card">
+    <p>You are signed in to Fargo.</p>
+    <p>Inventory, items and administration will appear here as features are added.</p>
+</FluentCard>

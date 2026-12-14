@@ -14,6 +14,7 @@
   <Project Path="src/Fargo.RealtimeHub/Fargo.RealtimeHub.csproj" />
   <Project Path="src/Fargo.RestApi/Fargo.RestApi.csproj" />
   <Project Path="src/Fargo.ServiceDefaults/Fargo.ServiceDefaults.csproj" />
+  <Project Path="src/Fargo.Web/Fargo.Web.csproj" />
   <Project Path="tests/Fargo.Application.Tests/Fargo.Application.Tests.csproj" />
   <Project Path="tests/Fargo.Cli.Tests/Fargo.Cli.Tests.csproj" />
   <Project Path="tests/Fargo.Client.Tests/Fargo.Client.Tests.csproj" />

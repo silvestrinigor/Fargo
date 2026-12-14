@@ -1,0 +1,108 @@
+@page "/login"
+@layout EmptyLayout
+@attribute [AllowAnonymous]
+@rendermode InteractiveServer
+@inject FargoLoginService LoginService
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in - Fargo</PageTitle>
+
+<div class="login-card-wrapper">
+    <FluentCard Class="login-card">
+        <div class="login-brand">
+            <FluentIcon Value="@(new FilledIcons.Size32.Box())" Color="Color.Accent" />
+            <h1>Fargo</h1>
+            <p class="login-subtitle">Sign in to continue</p>
+        </div>
+
+        <EditForm Model="_model" OnValidSubmit="SubmitAsync">
+            <DataAnnotationsValidator />
+
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+                <FluentTextField @bind-Value="_model.Username"
+                                 Label="Username"
+                                 Required="true"
+                                 Disabled="_busy"
+                                 Autofocus="true"
+                                 Style="width: 100%;" />
+
+                <FluentTextField @bind-Value="_model.Password"
+                                 Label="Password"
+                                 TextFieldType="TextFieldType.Password"
+                                 Required="true"
+                                 Disabled="_busy"
+                                 Style="width: 100%;" />
+
+                @if (_error is not null)
+                {
+                    <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false">
+                        @_error
+                    </FluentMessageBar>
+                }
+
+                <FluentButton Type="ButtonType.Submit"
+                              Appearance="Appearance.Accent"
+                              Loading="_busy"
+                              Disabled="_busy"
+                              Style="width: 100%;">
+                    Sign in
+                </FluentButton>
+            </FluentStack>
+        </EditForm>
+    </FluentCard>
+</div>
+
+@code {
+    private readonly LoginModel _model = new();
+
+    private bool _busy;
+
+    private string? _error;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? Error { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (string.Equals(Error, "expired", StringComparison.Ordinal))
+        {
+            _error = "Your sign-in session expired. Please sign in again.";
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        _busy = true;
+        _error = null;
+
+        var result = await LoginService.LoginAsync(_model.Username, _model.Password);
+
+        if (!result.Success)
+        {
+            _error = result.Error;
+            _busy = false;
+            return;
+        }
+
+        var target = $"/account/signin?ticket={result.Ticket}";
+
+        if (!string.IsNullOrEmpty(ReturnUrl))
+        {
+            target += $"&returnUrl={Uri.EscapeDataString(ReturnUrl)}";
+        }
+
+        Navigation.NavigateTo(target, forceLoad: true);
+    }
+
+    private sealed class LoginModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Username is required.")]
+        public string Username { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Password is required.")]
+        public string Password { get; set; } = string.Empty;
+    }
+}

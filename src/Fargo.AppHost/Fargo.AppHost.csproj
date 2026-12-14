@@ -14,6 +14,7 @@
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
     <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="17.0.1" />
+    <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.1" />
     <!-- Pin patched version to resolve transitive vulnerability GHSA-qhrr-8q5h-9q3h (CVE-2026-92707). -->
     <PackageReference Include="MessagePack" Version="2.5.307" />
   </ItemGroup>
@@ -26,5 +27,6 @@
     <ProjectReference Include="..\Fargo.OutboxRelay\Fargo.OutboxRelay.csproj" />
     <ProjectReference Include="..\Fargo.RealtimeHub\Fargo.RealtimeHub.csproj" />
     <ProjectReference Include="..\Fargo.Initializer\Fargo.Initializer.csproj" />
+    <ProjectReference Include="..\Fargo.Web\Fargo.Web.csproj" />
   </ItemGroup>
 </Project>

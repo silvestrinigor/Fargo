@@ -1,0 +1,83 @@
+using Fargo.Client.Extensions;
+using Fargo.ServiceDefaults;
+using Fargo.Web.Authentication;
+using Fargo.Web.Components;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.FluentUI.AspNetCore.Components;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.AddFargoServiceDefaults();
+
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+
+builder.Services.AddFluentUIComponents();
+
+// Distributed session storage. Under Aspire the "fargo-redis" resource backs it,
+// so sessions survive a restart and work across instances. Without a Redis
+// connection (a bare `dotnet run`) it falls back to an in-memory cache so the
+// app still starts for local checks.
+if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("fargo-redis")))
+{
+    builder.AddRedisDistributedCache("fargo-redis");
+}
+else
+{
+    builder.Services.AddDistributedMemoryCache();
+}
+
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/login";
+        options.AccessDeniedPath = "/login";
+        options.ExpireTimeSpan = AuthConstants.SessionLifetime;
+        options.SlidingExpiration = true;
+        options.Cookie.Name = "Fargo.Web.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    });
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddCascadingAuthenticationState();
+
+// The typed Fargo API client. The address is resolved by Aspire service
+// discovery; the standard resilience handler is applied by the service defaults.
+builder.Services.AddFargo(new Uri("https+http://fargo-api"));
+
+builder.Services.AddScoped<TokenSessionStore>();
+
+builder.Services.AddScoped<FargoLoginService>();
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseHsts();
+}
+
+app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+
+app.UseHttpsRedirection();
+
+app.UseAuthentication();
+
+app.UseAuthorization();
+
+app.UseAntiforgery();
+
+app.MapStaticAssets();
+
+app.MapAccountEndpoints();
+
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode();
+
+app.MapFargoDefaultEndpoints();
+
+app.Run();
