@@ -194,14 +194,14 @@ public class OutboxSaveChangesInterceptorTests
         {
             context.AddRange(shelf, item);
 
-            context.ItemEvents.Add(ItemEvent.NewItemStockAddedEvent(item, shelf.Guid, Guid.NewGuid(), Instant, Actor));
+            context.StockEvents.Add(StockEvent.NewItemStockAddedEvent(item, shelf.Guid, Guid.NewGuid(), Instant, Actor));
 
             await context.SaveChangesAsync();
         }
 
-        var message = Read(Assert.Single(await ReadOutboxAsync(), m => Read(m).EventType == "item.stock-added"));
+        var message = Read(Assert.Single(await ReadOutboxAsync(), m => Read(m).EventType == "stock.added"));
 
-        Assert.Equal(IntegrationEntityTypes.Item, message.EntityType);
+        Assert.Equal(IntegrationEntityTypes.Stock, message.EntityType);
         Assert.Equal(shelf.Guid, message.EntityGuid);
         Assert.Equal(item.ArticleGuid, message.Data!["articleGuid"]!.GetValue<Guid>());
         Assert.Equal(1d, message.Data["quantity"]!.GetValue<double>());
@@ -246,14 +246,14 @@ public class OutboxSaveChangesInterceptorTests
         {
             context.AddRange(article, shelf);
 
-            context.ItemEvents.AddRange(StockEvents.Consumed(article, shelf, Scalar.FromAmount(4), Instant, Actor));
+            context.StockEvents.AddRange(StockEvents.Consumed(article, shelf, Scalar.FromAmount(4), Instant, Actor));
 
             await context.SaveChangesAsync();
         }
 
-        var message = Read(Assert.Single((await ReadOutboxAsync()), m => Read(m).EventType == "item.stock-consumed"));
+        var message = Read(Assert.Single((await ReadOutboxAsync()), m => Read(m).EventType == "stock.consumed"));
 
-        Assert.Equal(IntegrationEntityTypes.Item, message.EntityType);
+        Assert.Equal(IntegrationEntityTypes.Stock, message.EntityType);
         Assert.Equal(shelf.Guid, message.EntityGuid);
         Assert.Equal(article.Guid, message.Data!["articleGuid"]!.GetValue<Guid>());
         Assert.Equal(4d, message.Data["quantity"]!.GetValue<double>());
@@ -459,17 +459,17 @@ public class OutboxSaveChangesInterceptorTests
 
             context.Attach(sand);
 
-            context.ItemEvents.AddRange(StockEvents.Added(sand, bin, Scalar.FromAmount(12.5), Instant, Actor));
+            context.StockEvents.AddRange(StockEvents.Added(sand, bin, Scalar.FromAmount(12.5), Instant, Actor));
 
-            context.ItemEvents.Add(ItemEvent.NewStockOpeningBalanceEvent(sand.Guid, bin.Guid, 3, Instant));
+            context.StockEvents.Add(StockEvent.NewStockOpeningBalanceEvent(sand.Guid, bin.Guid, 3, Instant));
 
             await context.SaveChangesAsync();
         }
 
-        var stock = Read((await ReadOutboxAsync()).Single(m => m.EventType == "item.stock-added"));
+        var stock = Read((await ReadOutboxAsync()).Single(m => m.EventType == "stock.added"));
 
         // About the container, named after it, and naming no other container or item.
-        Assert.Equal(IntegrationEntityTypes.Item, stock.EntityType);
+        Assert.Equal(IntegrationEntityTypes.Stock, stock.EntityType);
         Assert.Equal(bin.Guid, stock.EntityGuid);
         Assert.Equal("Bin", stock.Data!["name"]!.GetValue<string>());
         Assert.Equal(sand.Guid, stock.Data["articleGuid"]!.GetValue<Guid>());

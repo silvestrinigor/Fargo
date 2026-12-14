@@ -50,6 +50,8 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
 
     public DbSet<ItemEvent> ItemEvents { get; set; }
 
+    public DbSet<StockEvent> StockEvents { get; set; }
+
     public DbSet<User> Users { get; set; }
 
     public DbSet<Actor> Actors { get; set; }
@@ -175,6 +177,7 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new ServiceAccountEventConfiguration())
         .ApplyConfiguration(new PartitionEventConfiguration())
         .ApplyConfiguration(new ItemEventConfiguration())
+        .ApplyConfiguration(new StockEventConfiguration())
         .ApplyConfiguration(new SupplyOrderConfiguration())
         .ApplyConfiguration(new SupplyOrderLineConfiguration())
         .ApplyConfiguration(new SupplyOrderPartitionConfiguration())

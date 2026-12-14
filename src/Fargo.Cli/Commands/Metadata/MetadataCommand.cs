@@ -45,6 +45,8 @@ public sealed class MetadataCommand : Command
 
         Add(Catalog("item-event-types", "List the container event types.", ct => m.ItemEventTypes.GetAsync(cancellationToken: ct)));
 
+        Add(Catalog("stock-event-types", "List the stock event types.", ct => m.StockEventTypes.GetAsync(cancellationToken: ct)));
+
         Add(Catalog("capacity-bands", "List the capacity bands of a container.", ct => m.CapacityBands.GetAsync(cancellationToken: ct)));
 
         Add(Catalog("error-types", "List the error types.", ct => m.ErrorTypes.GetAsync(cancellationToken: ct)));

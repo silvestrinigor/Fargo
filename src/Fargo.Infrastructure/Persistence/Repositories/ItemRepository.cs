@@ -354,10 +354,9 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         SELECT COALESCE(SUM(
             CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END
         ), 0)::double precision AS "Value"
-        FROM item_events AS stock
-        WHERE stock.item_guid = {itemContainerGuid}
+        FROM stock_events AS stock
+        WHERE stock.container_guid = {itemContainerGuid}
           AND stock.article_guid = {articleGuid}
-          AND stock.stock_effect IS NOT NULL
         """;
 
         return await context.Database.SqlQuery<double>(query).SingleAsync(cancellationToken);
@@ -908,15 +907,14 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             COALESCE(SUM(
                 CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END
             ), 0) AS total_count
-        FROM item_events AS stock
+        FROM stock_events AS stock
         INNER JOIN events AS event
             ON event.guid = stock.guid
         INNER JOIN articles AS article
             ON article.guid = stock.article_guid
-        WHERE stock.stock_effect IS NOT NULL
-          AND article.tracking_mode = {(int)ArticleTrackingMode.Event}
+        WHERE article.tracking_mode = {(int)ArticleTrackingMode.Event}
           AND event.occurred_at <= {upperBound}
-          AND stock.item_guid IN (SELECT guid FROM container_set)
+          AND stock.container_guid IN (SELECT guid FROM container_set)
           AND ({articleFilter}::uuid[] IS NULL OR stock.article_guid = ANY({articleFilter}::uuid[]))
         GROUP BY stock.article_guid
         HAVING COALESCE(SUM(

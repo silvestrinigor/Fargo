@@ -15,8 +15,8 @@ attempt.
 | Endpoint | What a repeat would do without a key |
 | --- | --- |
 | `POST /v1/supply-orders/{guid}/receive` | Receive the goods again. Over-receipt is allowed, so the quantity is counted twice. |
-| `POST /v1/item-events/added`, `removed`, `moved`, `lost`, `found` | Record the stock event again. |
-| `POST /v1/item-events/assembled`, `disassembled` | Assemble or disassemble the kits again. |
+| `POST /v1/stock-events/added`, `removed`, `moved`, `lost`, `found` | Record the stock event again. |
+| `POST /v1/stock-events/assembled`, `disassembled` | Assemble or disassemble the kits again. |
 | `POST /v1/items` | Create a second item. |
 | `POST /v1/items/assemble` | Consume the components again and build a second kit item. |
 | `POST /v1/items/disassemble` | Take a kit item apart a second time. |
@@ -76,10 +76,10 @@ protects its own automatic retries. Pass `--idempotency-key` to reuse a key
 across runs:
 
 ```bash
-fargo item event add --article <article-guid> --quantity 10 --container <container-guid> --idempotency-key <guid>
+fargo stock add --article <article-guid> --quantity 10 --container <container-guid> --idempotency-key <guid>
 ```
 
-The MCP tools that create items and item events take an optional
+The MCP tools that create items and stock events take an optional
 `idempotencyKey` and generate one when it is omitted. In code, the
 `Fargo.Client` library offers `IdempotencyKeys.Header(key)`, which you pass
 as the request configuration of the generated client.

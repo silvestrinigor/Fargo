@@ -203,7 +203,7 @@ internal sealed class StockCalculationScenario(
         var bin = await CreateContainerAsync("stock-bin", cancellationToken);
 
         // Add 10 units of stock.
-        await _admin.V1.ItemEvents.Added.PostAsync(
+        await _admin.V1.StockEvents.Added.PostAsync(
             new StockIncreaseDto
             {
                 ArticleGuid = article,
@@ -224,7 +224,7 @@ internal sealed class StockCalculationScenario(
         _check.That(massAdd is > 0, "event: bin used mass is known and positive");
 
         // Remove 4 units; the net drops to 6 and the mass drops with it.
-        await _admin.V1.ItemEvents.Removed.PostAsync(
+        await _admin.V1.StockEvents.Removed.PostAsync(
             new StockDecreaseDto
             {
                 ArticleGuid = article,
@@ -389,7 +389,7 @@ internal sealed class StockCalculationScenario(
 
         foreach (var (article, quantity) in new[] { (screw, 10d), (plate, 5d) })
         {
-            await _admin.V1.ItemEvents.Added.PostAsync(
+            await _admin.V1.StockEvents.Added.PostAsync(
                 new StockIncreaseDto
                 {
                     ArticleGuid = article,
@@ -399,7 +399,7 @@ internal sealed class StockCalculationScenario(
                 cancellationToken: cancellationToken);
         }
 
-        await _admin.V1.ItemEvents.Assembled.PostAsync(
+        await _admin.V1.StockEvents.Assembled.PostAsync(
             new StockAssemblyDto
             {
                 ArticleGuid = kit,
@@ -416,7 +416,7 @@ internal sealed class StockCalculationScenario(
 
         await _check.DeniedAsync(
             "event assembly: assembling with too little stock is rejected",
-            () => _admin.V1.ItemEvents.Assembled.PostAsync(
+            () => _admin.V1.StockEvents.Assembled.PostAsync(
                 new StockAssemblyDto
                 {
                     ArticleGuid = kit,
@@ -426,7 +426,7 @@ internal sealed class StockCalculationScenario(
                 cancellationToken: cancellationToken),
             400);
 
-        await _admin.V1.ItemEvents.Disassembled.PostAsync(
+        await _admin.V1.StockEvents.Disassembled.PostAsync(
             new StockAssemblyDto
             {
                 ArticleGuid = kit,

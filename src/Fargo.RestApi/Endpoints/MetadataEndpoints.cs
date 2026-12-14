@@ -44,6 +44,8 @@ public static class MetadataEndpoints
 
         group.MapCatalog("/item-event-types", "GetItemEventTypes", "Gets the container event types", MetadataCatalog.ItemEventTypes);
 
+        group.MapCatalog("/stock-event-types", "GetStockEventTypes", "Gets the stock event types", MetadataCatalog.StockEventTypes);
+
         group.MapCatalog("/capacity-bands", "GetCapacityBands", "Gets the capacity bands of a container", MetadataCatalog.CapacityBands);
 
         group.MapCatalog("/error-types", "GetErrorTypes", "Gets the error types", MetadataCatalog.ErrorTypes);

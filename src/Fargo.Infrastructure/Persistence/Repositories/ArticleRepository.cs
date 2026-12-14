@@ -471,21 +471,20 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
                 SELECT
                     stock.quantity,
                     CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END AS signed,
-                    stock.item_event_type AS kind,
-                    stock.item_guid IN (SELECT guid FROM excluded_containers) AS excluded
-                FROM item_events AS stock
+                    stock.stock_event_type AS kind,
+                    stock.container_guid IN (SELECT guid FROM excluded_containers) AS excluded
+                FROM stock_events AS stock
                 INNER JOIN events AS event
                     ON event.guid = stock.guid
                 WHERE stock.article_guid = {articleGuid}
-                  AND stock.stock_effect IS NOT NULL
                   AND event.occurred_at <= {upperBound}
             )
             SELECT
                 COALESCE(SUM(CASE WHEN NOT excluded THEN signed ELSE 0 END), 0) AS active,
                 COALESCE(SUM(
-                    CASE WHEN kind = {(short)ItemEventType.StockLost} THEN quantity ELSE 0 END
+                    CASE WHEN kind = {(short)StockEventType.StockLost} THEN quantity ELSE 0 END
                     -
-                    CASE WHEN kind = {(short)ItemEventType.StockFound} THEN quantity ELSE 0 END
+                    CASE WHEN kind = {(short)StockEventType.StockFound} THEN quantity ELSE 0 END
                     +
                     CASE WHEN excluded THEN signed ELSE 0 END
                 ), 0) AS lost
@@ -527,24 +526,23 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             SELECT
                 stock.quantity,
                 CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END AS signed,
-                stock.item_event_type AS kind,
+                stock.stock_event_type AS kind,
                 owner.guid IS NOT NULL AS in_set,
                 COALESCE(owner.in_lost, false) AS in_lost
-            FROM item_events AS stock
+            FROM stock_events AS stock
             INNER JOIN events AS event
                 ON event.guid = stock.guid
             LEFT JOIN (SELECT DISTINCT guid, in_lost FROM container_set) AS owner
-                ON owner.guid = stock.item_guid
+                ON owner.guid = stock.container_guid
             WHERE stock.article_guid = {articleGuid}
-              AND stock.stock_effect IS NOT NULL
               AND event.occurred_at <= {upperBound}
         )
         SELECT
             COALESCE(SUM(CASE WHEN in_set AND NOT in_lost THEN signed ELSE 0 END), 0) AS active,
             COALESCE(SUM(
-                CASE WHEN kind = {(short)ItemEventType.StockLost} AND in_set THEN quantity ELSE 0 END
+                CASE WHEN kind = {(short)StockEventType.StockLost} AND in_set THEN quantity ELSE 0 END
                 -
-                CASE WHEN kind = {(short)ItemEventType.StockFound} AND in_set THEN quantity ELSE 0 END
+                CASE WHEN kind = {(short)StockEventType.StockFound} AND in_set THEN quantity ELSE 0 END
                 +
                 CASE WHEN in_set AND in_lost THEN signed ELSE 0 END
             ), 0) AS lost
@@ -558,3 +556,4 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         return new ArticleInventoryDto(net.FirstOrDefault()?.Active ?? 0, net.FirstOrDefault()?.Lost ?? 0);
     }
 }
+

@@ -22,30 +22,30 @@ public class StockCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IArticleRepository articleRepository = Substitute.For<IArticleRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IStockEventRepository stockEventRepository = Substitute.For<IStockEventRepository>();
     private readonly IItemStockHistoryRepository stockHistory = Substitute.For<IItemStockHistoryRepository>();
     private readonly TestCurrentActor currentActor = new();
     private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 5, 6, 7, 8, 9, TimeSpan.Zero));
 
     private StockAddCommandHandler AddHandler()
         => new(new ItemService(itemRepository), ActorTestFactory.Resolver(userRepository), articleRepository, itemRepository,
-            itemEventRepository, stockHistory, currentActor, clock);
+            stockEventRepository, stockHistory, currentActor, clock);
 
     private StockRemoveCommandHandler RemoveHandler()
-        => new(ActorTestFactory.Resolver(userRepository), articleRepository, itemRepository, itemEventRepository,
+        => new(ActorTestFactory.Resolver(userRepository), articleRepository, itemRepository, stockEventRepository,
             stockHistory, currentActor, clock);
 
     private StockMoveCommandHandler MoveHandler()
         => new(new ItemService(itemRepository), ActorTestFactory.Resolver(userRepository), articleRepository, itemRepository,
-            itemEventRepository, stockHistory, currentActor, clock);
+            stockEventRepository, stockHistory, currentActor, clock);
 
     private StockMarkLostCommandHandler LostHandler()
-        => new(ActorTestFactory.Resolver(userRepository), articleRepository, itemRepository, itemEventRepository,
+        => new(ActorTestFactory.Resolver(userRepository), articleRepository, itemRepository, stockEventRepository,
             stockHistory, currentActor, clock);
 
     private StockMarkFoundCommandHandler FoundHandler()
         => new(new ItemService(itemRepository), ActorTestFactory.Resolver(userRepository), articleRepository, itemRepository,
-            itemEventRepository, stockHistory, currentActor, clock);
+            stockEventRepository, stockHistory, currentActor, clock);
 
     private static Scalar Qty(double amount) => Scalar.FromAmount(amount);
 
@@ -77,12 +77,12 @@ public class StockCommandHandlerTests
 
         var result = await Add(article, container, 120);
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
             e.Guid == result
-            && e.ItemEventType == ItemEventType.StockAdded
-            && e.ItemGuid == container.Guid
+            && e.StockEventType == StockEventType.StockAdded
+            && e.ContainerGuid == container.Guid
             && e.ArticleGuid == article.Guid
-            && e.Quantity!.Value.Amount == 120
+            && e.Quantity.Amount == 120
             && e.StockEffect == StockEffect.Increase));
     }
 
@@ -94,10 +94,10 @@ public class StockCommandHandlerTests
 
         var result = await RemoveHandler().HandleAsync(new StockRemoveCommand(new StockDecreaseDto(article.Guid, container.Guid, Qty(7))));
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
             e.Guid == result
-            && e.ItemEventType == ItemEventType.StockRemoved
-            && e.ItemGuid == container.Guid
+            && e.StockEventType == StockEventType.StockRemoved
+            && e.ContainerGuid == container.Guid
             && e.StockEffect == StockEffect.Decrease));
     }
 
@@ -110,10 +110,10 @@ public class StockCommandHandlerTests
 
         var result = await MoveHandler().HandleAsync(new StockMoveCommand(new StockMoveDto(article.Guid, from.Guid, to.Guid, Qty(50))));
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
-            e.ItemEventType == ItemEventType.StockMovedTo && e.ItemGuid == from.Guid && e.CorrelationGuid == result));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
-            e.ItemEventType == ItemEventType.StockMovedFrom && e.ItemGuid == to.Guid && e.CorrelationGuid == result));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+            e.StockEventType == StockEventType.StockMovedTo && e.ContainerGuid == from.Guid && e.CorrelationGuid == result));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+            e.StockEventType == StockEventType.StockMovedFrom && e.ContainerGuid == to.Guid && e.CorrelationGuid == result));
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public class StockCommandHandlerTests
         await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(
             () => MoveHandler().HandleAsync(new StockMoveCommand(new StockMoveDto(article.Guid, from.Guid, missing, Qty(1)))));
 
-        itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+        stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public class StockCommandHandlerTests
         await Assert.ThrowsAsync<FargoCoreException>(
             () => MoveHandler().HandleAsync(new StockMoveCommand(new StockMoveDto(article.Guid, from.Guid, to.Guid, Qty(25), EnforceMaxMass: true))));
 
-        itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+        stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public class StockCommandHandlerTests
 
         await Assert.ThrowsAsync<FargoApplicationException>(() => Add(article, container, 1));
 
-        itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+        stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
     }
 
     [Fact]
@@ -199,7 +199,7 @@ public class StockCommandHandlerTests
 
         await Add(article, container, 1);
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.OccurredAt == clock.GetUtcNow()));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e.OccurredAt == clock.GetUtcNow()));
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public class StockCommandHandlerTests
 
         await Add(article, container, 1, backdated);
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.OccurredAt == backdated));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e.OccurredAt == backdated));
     }
 
     [Fact]
@@ -222,7 +222,7 @@ public class StockCommandHandlerTests
 
         await Add(article, container, 1);
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ActorGuid == currentActor.Guid));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e.ActorGuid == currentActor.Guid));
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public class StockCommandHandlerTests
 
         await Assert.ThrowsAsync<FargoApplicationException>(() => Add(article, container, 1, horizon.AddTicks(-1)));
 
-        itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+        stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
     }
 
     [Fact]
@@ -259,7 +259,7 @@ public class StockCommandHandlerTests
 
         await Add(article, container, 1, horizon);
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.OccurredAt == horizon));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e.OccurredAt == horizon));
     }
 
     [Fact]
@@ -274,12 +274,12 @@ public class StockCommandHandlerTests
         // 25 units of 2 kg is 50 kg, on top of 60 kg, over 100 kg.
         await Assert.ThrowsAsync<FargoCoreException>(() => Add(article, silo, 25, enforceMaxMass: true));
 
-        itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+        stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
 
         // 20 units is 40 kg, exactly the room left.
         await Add(article, silo, 20, enforceMaxMass: true);
 
-        itemEventRepository.Received(1).Add(Arg.Any<ItemEvent>());
+        stockEventRepository.Received(1).Add(Arg.Any<StockEvent>());
 
         await itemRepository.Received(2).AcquireContainerCapacityLockAsync(silo.Guid, Arg.Any<CancellationToken>());
     }
@@ -307,12 +307,12 @@ public class StockCommandHandlerTests
         // 21 units of 2 m3 is 42 m3, on top of 60 m3, over 100 m3.
         await Assert.ThrowsAsync<FargoCoreException>(() => Add(article, yard, 21, enforceMaxVolume: true));
 
-        itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+        stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
 
         // 20 units is 40 m3, exactly the room left.
         await Add(article, yard, 20, enforceMaxVolume: true);
 
-        itemEventRepository.Received(1).Add(Arg.Any<ItemEvent>());
+        stockEventRepository.Received(1).Add(Arg.Any<StockEvent>());
 
         await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
     }
@@ -333,10 +333,10 @@ public class StockCommandHandlerTests
         await LostHandler().HandleAsync(new StockMarkLostCommand(new StockDecreaseDto(article.Guid, container.Guid, Qty(4))));
         await FoundHandler().HandleAsync(new StockMarkFoundCommand(new StockIncreaseDto(article.Guid, container.Guid, Qty(2))));
 
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
-            e.ItemEventType == ItemEventType.StockLost && e.ItemGuid == container.Guid && e.StockEffect == StockEffect.Decrease));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
-            e.ItemEventType == ItemEventType.StockFound && e.ItemGuid == container.Guid && e.StockEffect == StockEffect.Increase));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+            e.StockEventType == StockEventType.StockLost && e.ContainerGuid == container.Guid && e.StockEffect == StockEffect.Decrease));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+            e.StockEventType == StockEventType.StockFound && e.ContainerGuid == container.Guid && e.StockEffect == StockEffect.Increase));
     }
 
     [Fact]

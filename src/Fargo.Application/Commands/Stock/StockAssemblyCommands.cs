@@ -38,7 +38,7 @@ public sealed class StockAssembleCommandHandler(
     IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     IItemStockHistoryRepository stockHistoryRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -64,12 +64,12 @@ public sealed class StockAssembleCommandHandler(
 
         foreach (var component in components)
         {
-            itemEventRepository.Add(ItemEvent.NewStockConsumedEvent(
+            stockEventRepository.Add(StockEvent.NewStockConsumedEvent(
                 component.Article, container, Scalar.FromAmount(component.Quantity * units), correlationGuid,
                 context.OccurredAt, context.Actor.Guid));
         }
 
-        itemEventRepository.Add(ItemEvent.NewStockProducedEvent(
+        stockEventRepository.Add(StockEvent.NewStockProducedEvent(
             context.Article, container, Scalar.FromAmount(units), correlationGuid, context.OccurredAt, context.Actor.Guid));
 
         await AssemblyHelper.ValidateCapacityAsync(
@@ -91,7 +91,7 @@ public sealed class StockDisassembleCommandHandler(
     IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     IItemStockHistoryRepository stockHistoryRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -113,12 +113,12 @@ public sealed class StockDisassembleCommandHandler(
 
         var correlationGuid = Guid.NewGuid();
 
-        itemEventRepository.Add(ItemEvent.NewStockConsumedEvent(
+        stockEventRepository.Add(StockEvent.NewStockConsumedEvent(
             context.Article, container, Scalar.FromAmount(units), correlationGuid, context.OccurredAt, context.Actor.Guid));
 
         foreach (var component in components)
         {
-            itemEventRepository.Add(ItemEvent.NewStockProducedEvent(
+            stockEventRepository.Add(StockEvent.NewStockProducedEvent(
                 component.Article, container, Scalar.FromAmount(component.Quantity * units), correlationGuid,
                 context.OccurredAt, context.Actor.Guid));
         }

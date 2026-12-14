@@ -47,7 +47,7 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
         context.Items.AddRange(a, b);
 
         // Creation of 100 in A, transfer of 40 to B, deletion of 10 from B.
-        context.ItemEvents.AddRange(StockEvents.All(
+        context.StockEvents.AddRange(StockEvents.All(
             StockEvents.Added(sand, a, Qty(100), Start, Actor),
             StockEvents.Moved(sand, a, b, Qty(40), Start.AddMinutes(1), Actor),
             StockEvents.Removed(sand, b, Qty(10), Start.AddMinutes(2), Actor)));
@@ -97,7 +97,7 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.Equal(60, total.Active);
 
         // The stock events of B went with it; A keeps its own: the addition and the move to B.
-        Assert.False(await context.ItemEvents.AnyAsync(e => e.ItemGuid == b.Guid));
-        Assert.Equal(2, await context.ItemEvents.CountAsync(e => e.ArticleGuid == sand.Guid && e.ItemGuid == a.Guid));
+        Assert.False(await context.StockEvents.AnyAsync(e => e.ContainerGuid == b.Guid));
+        Assert.Equal(2, await context.StockEvents.CountAsync(e => e.ArticleGuid == sand.Guid && e.ContainerGuid == a.Guid));
     }
 }

@@ -11,9 +11,14 @@ public static class IntegrationEntityTypes
 
     /// <summary>
     /// An item, for the events of its own history: created, moved, lost, found, expired, partitions changed, and
-    /// deleted. For a container, also its stock events (<c>item.stock-*</c>).
+    /// deleted.
     /// </summary>
     public const string Item = "item";
+
+    /// <summary>
+    /// The own stock of a container, for its stock events (<c>stock.added</c>, <c>stock.moved-to</c> and so on).
+    /// </summary>
+    public const string Stock = "stock";
 
 
     public const string User = "user";
@@ -57,14 +62,22 @@ public static class IntegrationEventTypes
 
     public const string DeletedSuffix = ".deleted";
 
-    /// <summary>
-    /// The prefix of the stock events of a container: <c>item.stock-added</c>, <c>item.stock-moved-to</c> and so on.
-    /// </summary>
-    public const string ItemStockPrefix = "item.stock-";
-
     public static string For<TEnum>(string entityType, TEnum change)
         where TEnum : struct, Enum
         => $"{entityType}.{ToKebabCase(change.ToString())}";
+
+    /// <summary>
+    /// The routing key of a stock event: the <c>Stock</c> prefix of the type name is dropped, so
+    /// <c>StockEventType.StockMovedTo</c> becomes <c>stock.moved-to</c>.
+    /// </summary>
+    public static string ForStock(Core.Events.StockEventType change)
+    {
+        var name = change.ToString();
+
+        var trimmed = name.StartsWith("Stock", StringComparison.Ordinal) ? name["Stock".Length..] : name;
+
+        return $"{IntegrationEntityTypes.Stock}.{ToKebabCase(trimmed)}";
+    }
 
     public static string Deleted(string entityType) => entityType + DeletedSuffix;
 

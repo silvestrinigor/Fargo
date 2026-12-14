@@ -121,12 +121,12 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         return await context.InboxMessages.AsNoTracking().SingleAsync(m => m.MessageId == messageId);
     }
 
-    private async Task<List<ItemEvent>> StockEventsAsync()
+    private async Task<List<StockEvent>> StockEventsAsync()
     {
         await using var context = postgres.CreateContext();
 
-        return await context.ItemEvents.AsNoTracking()
-            .Where(e => e.ArticleGuid == articleGuid && e.StockEffect != null)
+        return await context.StockEvents.AsNoTracking()
+            .Where(e => e.ArticleGuid == articleGuid)
             .ToListAsync();
     }
 
@@ -143,8 +143,8 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         Assert.Equal(InboxOutcome.Processed, result.Outcome);
 
         var itemEvent = Assert.Single(await StockEventsAsync());
-        Assert.Equal(ItemEventType.StockAdded, itemEvent.ItemEventType);
-        Assert.Equal(boxGuid, itemEvent.ItemGuid);
+        Assert.Equal(StockEventType.StockAdded, itemEvent.StockEventType);
+        Assert.Equal(boxGuid, itemEvent.ContainerGuid);
         Assert.Equal(actorGuid, itemEvent.ActorGuid);
 
         var row = await RowAsync(envelope.MessageId);
@@ -175,8 +175,8 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         Assert.Equal(InboxOutcome.Processed, moved.Outcome);
         Assert.Equal(InboxOutcome.Processed, deleted.Outcome);
         Assert.Equal(
-            new[] { ItemEventType.StockAdded, ItemEventType.StockMovedTo, ItemEventType.StockMovedFrom, ItemEventType.StockRemoved }.Order(),
-            (await StockEventsAsync()).Select(e => e.ItemEventType).Order());
+            new[] { StockEventType.StockAdded, StockEventType.StockMovedTo, StockEventType.StockMovedFrom, StockEventType.StockRemoved }.Order(),
+            (await StockEventsAsync()).Select(e => e.StockEventType).Order());
     }
 
     [Fact]

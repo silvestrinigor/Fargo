@@ -13,13 +13,13 @@ ones with no natural guard against a retry:
 | Command | Endpoint |
 | --- | --- |
 | `SupplyOrderReceiveCommand` | `POST /v1/supply-orders/{guid}/receive` |
-| `StockAddCommand` | `POST /v1/item-events/added` |
-| `StockRemoveCommand` | `POST /v1/item-events/removed` |
-| `StockMoveCommand` | `POST /v1/item-events/moved` |
-| `StockMarkLostCommand` | `POST /v1/item-events/lost` |
-| `StockMarkFoundCommand` | `POST /v1/item-events/found` |
-| `StockAssembleCommand` | `POST /v1/item-events/assembled` |
-| `StockDisassembleCommand` | `POST /v1/item-events/disassembled` |
+| `StockAddCommand` | `POST /v1/stock-events/added` |
+| `StockRemoveCommand` | `POST /v1/stock-events/removed` |
+| `StockMoveCommand` | `POST /v1/stock-events/moved` |
+| `StockMarkLostCommand` | `POST /v1/stock-events/lost` |
+| `StockMarkFoundCommand` | `POST /v1/stock-events/found` |
+| `StockAssembleCommand` | `POST /v1/stock-events/assembled` |
+| `StockDisassembleCommand` | `POST /v1/stock-events/disassembled` |
 | `ItemCreateCommand` | `POST /v1/items` |
 | `ItemAssembleCommand` | `POST /v1/items/assemble` |
 | `ItemDisassembleCommand` | `POST /v1/items/disassemble` |

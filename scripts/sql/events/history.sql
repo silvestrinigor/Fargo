@@ -37,12 +37,12 @@ FROM (
 
     UNION ALL
     SELECT e.occurred_at, 'Stock', t.name,
-           format('quantity %s, %s, container %s, correlation %s', s.quantity, se.name, s.item_guid,
+           format('quantity %s, %s, container %s, correlation %s', s.quantity, se.name, s.container_guid,
                   COALESCE(s.correlation_guid::text, '-')),
            COALESCE(a.nameid, e.actor_guid::text), e.guid
-    FROM item_events s
+    FROM stock_events s
     JOIN events e ON e.guid = s.guid
-    JOIN item_event_types t ON t.id = s.item_event_type
+    JOIN stock_event_types t ON t.id = s.stock_event_type
     JOIN stock_effects se ON se.id = s.stock_effect
     LEFT JOIN actors a ON a.guid = e.actor_guid
     WHERE s.article_guid = (SELECT guid FROM target)

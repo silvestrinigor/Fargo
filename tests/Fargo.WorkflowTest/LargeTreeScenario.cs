@@ -9,28 +9,28 @@ namespace Fargo.WorkflowTest;
 /// A large-scale stress and integration scenario that exercises the whole Fargo
 /// surface at once:
 ///
-///  1. <b>Partition tree</b> â€” builds a deep and wide partition hierarchy under
-///     the global partition (fan-out Ã— depth), recording the parent/child links
+///  1. <b>Partition tree</b> Ã¢â‚¬â€ builds a deep and wide partition hierarchy under
+///     the global partition (fan-out Ãƒâ€” depth), recording the parent/child links
 ///     and verifying a sample of them round-trip.
-///  2. <b>User groups</b> â€” creates many groups, including a nested group
+///  2. <b>User groups</b> Ã¢â‚¬â€ creates many groups, including a nested group
 ///     hierarchy (parent/child groups), each scoped to a partition subtree with
 ///     a distinct permission set.
-///  3. <b>Users</b> â€” creates many users spread across the groups and
+///  3. <b>Users</b> Ã¢â‚¬â€ creates many users spread across the groups and
 ///     partitions, clears their first-login password requirement, and logs in as
 ///     a sample to prove the accounts are usable.
-///  4. <b>Articles &amp; items</b> â€” creates many articles (entity- and
+///  4. <b>Articles &amp; items</b> Ã¢â‚¬â€ creates many articles (entity- and
 ///     event-tracked) stamped into partitions, and many items placed into a
 ///     per-partition container tree.
-///  5. <b>Item events &amp; moviments</b> â€” moves items between containers
+///  5. <b>Item events &amp; moviments</b> Ã¢â‚¬â€ moves items between containers
 ///     (entity tracking) and records movement/creation/deletion events against
 ///     an event-tracked article, then verifies the computed inventory.
-///  6. <b>Access &amp; deletion boundaries</b> â€” logs in as scoped users and
+///  6. <b>Access &amp; deletion boundaries</b> Ã¢â‚¬â€ logs in as scoped users and
 ///     asserts they can act inside their partition/permission envelope and are
 ///     denied outside it, then deletes users/groups and proves the deletes took.
-///  7. <b>Concurrency</b> â€” fires parallel article/item creations, parallel
+///  7. <b>Concurrency</b> Ã¢â‚¬â€ fires parallel article/item creations, parallel
 ///     moves of the same item (last-writer-wins), and parallel group-membership
 ///     mutations, asserting the server stays consistent under contention.
-///  8. <b>Audit log</b> â€” reads the audit log back filtered by actor, entity,
+///  8. <b>Audit log</b> Ã¢â‚¬â€ reads the audit log back filtered by actor, entity,
 ///     entity-type, audit-type and time window, and asserts the created,
 ///     updated and deleted entities left the expected trail.
 ///
@@ -48,8 +48,8 @@ internal sealed class LargeTreeScenario(
     private const int TrackingEvent = 2;
 
     // ItemEventType codes of the stock events (Fargo.Core ItemEventType).
-    private const int EventStockMovedTo = 14;
-    private const int EventStockMovedFrom = 15;
+    private const int EventStockMovedTo = 3;
+    private const int EventStockMovedFrom = 4;
 
     private readonly FargoApiClient _admin = admin;
     private readonly FargoClientBuilder _clientBuilder = clientBuilder;
@@ -99,7 +99,7 @@ internal sealed class LargeTreeScenario(
         var fanout = Math.Max(2, _options.PartitionTreeFanout);
         var depth = Math.Max(2, _options.PartitionTreeDepth);
 
-        Log.Step($"Partition tree: building fan-out {fanout} Ã— depth {depth} under the global partition");
+        Log.Step($"Partition tree: building fan-out {fanout} Ãƒâ€” depth {depth} under the global partition");
 
         // Root of the scenario tree lives directly under the global partition.
         var root = await CreatePartitionAsync("P-root", null, 0, cancellationToken);
@@ -490,7 +490,7 @@ internal sealed class LargeTreeScenario(
 
         // Add 100 to A, move 40 A->B, remove 10 from B. Event-tracked stock always lives in a container.
         RequireId(
-            await _admin.V1.ItemEvents.Added.PostAsync(
+            await _admin.V1.StockEvents.Added.PostAsync(
                 new StockIncreaseDto
                 {
                     ArticleGuid = eventArticle.Guid,
@@ -502,7 +502,7 @@ internal sealed class LargeTreeScenario(
 
         // A move returns a correlation guid shared by its two events.
         var moveCorrelation = RequireId(
-            await _admin.V1.ItemEvents.Moved.PostAsync(
+            await _admin.V1.StockEvents.Moved.PostAsync(
                 new StockMoveDto
                 {
                     ArticleGuid = eventArticle.Guid,
@@ -514,7 +514,7 @@ internal sealed class LargeTreeScenario(
             "stock moved correlation");
 
         RequireId(
-            await _admin.V1.ItemEvents.Removed.PostAsync(
+            await _admin.V1.StockEvents.Removed.PostAsync(
                 new StockDecreaseDto
                 {
                     ArticleGuid = eventArticle.Guid,
@@ -529,7 +529,7 @@ internal sealed class LargeTreeScenario(
         _check.Equal(90d, total?.Active, "event-tracked article total = 90 (100 added - 10 removed)");
 
         // 1 added + 2 for the move (MovedTo, MovedFrom) + 1 removed = 4.
-        var events = await _admin.V1.ItemEvents.GetAsync(cfg =>
+        var events = await _admin.V1.StockEvents.GetAsync(cfg =>
         {
             cfg.QueryParameters.ArticleGuid = eventArticle.Guid;
             cfg.QueryParameters.Page = 1;
@@ -537,16 +537,16 @@ internal sealed class LargeTreeScenario(
         }, cancellationToken);
         _check.Equal(4, events?.Items?.Count ?? 0, "event-tracked article has 4 recorded stock events (the move is two)");
 
-        var moveEvents = await _admin.V1.ItemEvents.GetAsync(cfg =>
+        var moveEvents = await _admin.V1.StockEvents.GetAsync(cfg =>
         {
             cfg.QueryParameters.CorrelationGuid = moveCorrelation;
             cfg.QueryParameters.Page = 1;
             cfg.QueryParameters.Limit = 50;
         }, cancellationToken);
         _check.Equal(2, moveEvents?.Items?.Count ?? 0, "the move correlation groups 2 events");
-        _check.Equal(cA, moveEvents?.Items?.FirstOrDefault(e => e.EventType == EventStockMovedTo)?.ItemGuid,
+        _check.Equal(cA, moveEvents?.Items?.FirstOrDefault(e => e.EventType == EventStockMovedTo)?.ContainerGuid,
             "StockMovedTo is owned by the origin container");
-        _check.Equal(cB, moveEvents?.Items?.FirstOrDefault(e => e.EventType == EventStockMovedFrom)?.ItemGuid,
+        _check.Equal(cB, moveEvents?.Items?.FirstOrDefault(e => e.EventType == EventStockMovedFrom)?.ContainerGuid,
             "StockMovedFrom is owned by the destination container");
     }
     // -------------------------------------------------------------------------
@@ -648,7 +648,7 @@ internal sealed class LargeTreeScenario(
 
         var partition = _partitions.First(p => p.Level >= 1 || p.ParentGuid is null);
 
-        // 7a. Parallel article creation â€” every task must succeed and return a
+        // 7a. Parallel article creation Ã¢â‚¬â€ every task must succeed and return a
         // distinct GUID (no collisions, no lost writes).
         var createdArticleGuids = new ConcurrentBag<Guid>();
         var articleTasks = Enumerable.Range(0, degree).Select(async i =>

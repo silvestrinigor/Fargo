@@ -10,8 +10,7 @@ public interface IItemEventQueryRepository
     /// Oldest first unless <paramref name="sort"/> says otherwise (allowed fields: occurredat, itemeventtype,
     /// itemguid). Null <c>childOfAnyOfThesePartitions</c> applies no partition filter and an empty collection
     /// matches nothing; the events of an item are visible through the partitions of the item.
-    /// <paramref name="periodStart"/> and <paramref name="periodEnd"/> are inclusive. Events at the same instant list a
-    /// stock decrease before an increase, so a move reads origin first.
+    /// <paramref name="periodStart"/> and <paramref name="periodEnd"/> are inclusive.
     /// </summary>
     Task<PagedResult<ItemEventDto>> GetManyInfoAsync(
         Pagination pagination,
@@ -22,7 +21,6 @@ public interface IItemEventQueryRepository
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
         Sort? sort = null,
-        Guid? articleGuid = null,
         Guid? correlationGuid = null,
         CancellationToken cancellationToken = default
     );

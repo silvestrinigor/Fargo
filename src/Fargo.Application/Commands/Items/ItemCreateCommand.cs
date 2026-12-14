@@ -23,6 +23,7 @@ public sealed class ItemCreateCommandHandler(
     IActorRepository actorRepository,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     IArticleRepository articleRepository,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor,
@@ -128,7 +129,7 @@ public sealed class ItemCreateCommandHandler(
 
         if (item.ParentItemContainerGuid is { } containerGuid)
         {
-            itemEventRepository.Add(ItemEvent.NewItemStockAddedEvent(item, containerGuid, correlationGuid, now, actor.Guid));
+            stockEventRepository.Add(StockEvent.NewItemStockAddedEvent(item, containerGuid, correlationGuid, now, actor.Guid));
         }
 
         return item.Guid;

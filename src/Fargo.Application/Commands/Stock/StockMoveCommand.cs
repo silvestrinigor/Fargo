@@ -25,7 +25,7 @@ public sealed class StockMoveCommandHandler(
     IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
-    IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     IItemStockHistoryRepository stockHistoryRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -45,16 +45,16 @@ public sealed class StockMoveCommandHandler(
 
         var to = await AssemblyHelper.ResolveContainerAsync(move.ToItemContainerGuid, itemRepository, context.Actor, cancellationToken);
 
-        var (origin, destination) = ItemEvent.NewStockMovedEvents(
+        var (origin, destination) = StockEvent.NewStockMovedEvents(
             context.Article, from, to, move.Quantity, context.OccurredAt, context.Actor.Guid);
 
         await StockCommandHelper.ValidateCapacityAsync(
             itemService, itemRepository, to, context.Article, move.Quantity,
             move.EnforceMaxMass, move.EnforceMaxVolume, cancellationToken);
 
-        itemEventRepository.Add(origin);
+        stockEventRepository.Add(origin);
 
-        itemEventRepository.Add(destination);
+        stockEventRepository.Add(destination);
 
         return origin.CorrelationGuid!.Value;
     }

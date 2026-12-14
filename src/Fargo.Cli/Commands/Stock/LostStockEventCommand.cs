@@ -3,7 +3,7 @@ using Fargo.Client;
 using Fargo.Client.Models;
 using System.CommandLine;
 
-namespace Fargo.Cli.Commands.Items;
+namespace Fargo.Cli.Commands.Stock;
 
 public sealed class LostStockEventCommand : Command
 {
@@ -11,12 +11,12 @@ public sealed class LostStockEventCommand : Command
         : base("lost", """
             Mark stock of an event-tracked article lost in a container (a StockLost event
             of the container). Like a removal it leaves the container's stock, and unlike
-            a removal it can come back with 'fargo item event found'.
+            a removal it can come back with 'fargo stock found'.
 
             Requires the "mark item lost" permission. Prints the recorded event's GUID.
 
             Example:
-              fargo item event lost --article 11111111-1111-1111-1111-111111111111 --quantity 100 --container 22222222-2222-2222-2222-222222222222
+              fargo stock lost --article 11111111-1111-1111-1111-111111111111 --quantity 100 --container 22222222-2222-2222-2222-222222222222
             """)
     {
         var options = new StockEventOptions(
@@ -41,7 +41,7 @@ public sealed class LostStockEventCommand : Command
             var quantity = parseResult.GetValue(options.Quantity);
             var container = parseResult.GetValue(containerOption);
 
-            var guid = await client.V1.ItemEvents.Lost.PostAsync(
+            var guid = await client.V1.StockEvents.Lost.PostAsync(
                 new StockDecreaseDto
                 {
                     ArticleGuid = article,

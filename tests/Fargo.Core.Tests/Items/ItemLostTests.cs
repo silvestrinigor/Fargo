@@ -139,13 +139,13 @@ public class ItemLostTests
         var sand = Article.NewArticle(new Name("Sand"), ArticleTrackingMode.Event);
         var box = Box();
 
-        var lost = ItemEvent.NewStockLostEvent(sand, box, Scalar.FromAmount(3), Instant, Who);
-        var found = ItemEvent.NewStockFoundEvent(sand, box, Scalar.FromAmount(2), Instant, Who);
+        var lost = StockEvent.NewStockLostEvent(sand, box, Scalar.FromAmount(3), Instant, Who);
+        var found = StockEvent.NewStockFoundEvent(sand, box, Scalar.FromAmount(2), Instant, Who);
 
-        Assert.Equal(box.Guid, lost.ItemGuid);
+        Assert.Equal(box.Guid, lost.ContainerGuid);
         Assert.Equal(StockEffect.Decrease, lost.StockEffect);
-        Assert.Equal(box.Guid, found.ItemGuid);
+        Assert.Equal(box.Guid, found.ContainerGuid);
         Assert.Equal(StockEffect.Increase, found.StockEffect);
-        Assert.Equal(EventType.Container, lost.EventType);
+        Assert.Equal(EventType.Stock, lost.EventType);
     }
 }

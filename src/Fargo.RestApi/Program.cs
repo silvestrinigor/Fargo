@@ -94,6 +94,7 @@ app.MapServiceAccountEventEndpoints();
 app.MapPartitionEventEndpoints();
 
 app.MapItemEventEndpoints();
+app.MapStockEventEndpoints();
 
 app.MapSettingEndpoints();
 

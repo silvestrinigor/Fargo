@@ -15,7 +15,7 @@ public static class IntegrationEventNotifications
     /// A <c>.created</c> event is <see cref="EntityChangedNotification.ChangeTypes.Created"/>, a <c>.deleted</c> one is
     /// <see cref="EntityChangedNotification.ChangeTypes.Deleted"/>, and every other change is
     /// <see cref="EntityChangedNotification.ChangeTypes.Edited"/>. A stock event is
-    /// <see cref="EntityChangedNotification.ChangeTypes.StockChanged"/>: <c>item.stock-*</c> names the container, with the
+    /// <see cref="EntityChangedNotification.ChangeTypes.StockChanged"/>: <c>stock.*</c> names the container, with the
     /// article in its data. The event type
     /// and the actor are passed through, so a client can tell a move from a permission change without reading the entity.
     /// A container event is about an item. The notification holds all of the message's <c>Data</c>;
@@ -28,7 +28,7 @@ public static class IntegrationEventNotifications
         var entityType = message.EntityType switch
         {
             IntegrationEntityTypes.Article => EntityChangedNotification.EntityTypes.Article,
-            IntegrationEntityTypes.Item or IntegrationEntityTypes.Container => EntityChangedNotification.EntityTypes.Item,
+            IntegrationEntityTypes.Item or IntegrationEntityTypes.Container or IntegrationEntityTypes.Stock => EntityChangedNotification.EntityTypes.Item,
             IntegrationEntityTypes.User => EntityChangedNotification.EntityTypes.User,
             IntegrationEntityTypes.UserGroup => EntityChangedNotification.EntityTypes.UserGroup,
             IntegrationEntityTypes.ServiceAccount => EntityChangedNotification.EntityTypes.ServiceAccount,
@@ -41,7 +41,7 @@ public static class IntegrationEventNotifications
             return null;
         }
 
-        var isStock = message.EventType.StartsWith(IntegrationEventTypes.ItemStockPrefix, StringComparison.Ordinal);
+        var isStock = message.EntityType == IntegrationEntityTypes.Stock;
 
         var changeType =
             isStock ? EntityChangedNotification.ChangeTypes.StockChanged

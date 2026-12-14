@@ -35,10 +35,17 @@ public class StockEventPersistenceTests(PostgresFixture postgres) : IClassFixtur
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private static async Task<List<ItemEvent>> EventsOfAsync(FargoDbContext context, Guid ownerGuid)
+    private static async Task<List<ItemEvent>> ItemEventsOfAsync(FargoDbContext context, Guid itemGuid)
         => await context.ItemEvents
             .AsNoTracking()
-            .Where(e => e.ItemGuid == ownerGuid)
+            .Where(e => e.ItemGuid == itemGuid)
+            .OrderBy(e => e.OccurredAt)
+            .ToListAsync();
+
+    private static async Task<List<StockEvent>> StockEventsOfAsync(FargoDbContext context, Guid containerGuid)
+        => await context.StockEvents
+            .AsNoTracking()
+            .Where(e => e.ContainerGuid == containerGuid)
             .OrderBy(e => e.OccurredAt)
             .ToListAsync();
 
@@ -64,9 +71,8 @@ public class StockEventPersistenceTests(PostgresFixture postgres) : IClassFixtur
 
         context.Items.AddRange(first, second, item);
 
-        context.ItemEvents.AddRange(
-            ItemEvent.NewCreatedEvent(item, Instant, Actor),
-            ItemEvent.NewItemStockAddedEvent(item, first.Guid, Guid.NewGuid(), Instant, Actor));
+        context.ItemEvents.Add(ItemEvent.NewCreatedEvent(item, Instant, Actor));
+        context.StockEvents.Add(StockEvent.NewItemStockAddedEvent(item, first.Guid, Guid.NewGuid(), Instant, Actor));
 
         await context.SaveChangesAsync();
 
@@ -74,29 +80,27 @@ public class StockEventPersistenceTests(PostgresFixture postgres) : IClassFixtur
         item.PlaceInsideContainer(second);
 
         var correlationGuid = Guid.NewGuid();
-        var (origin, destination) = ItemEvent.NewItemStockMovedEvents(item, first.Guid, second.Guid, correlationGuid, Instant.AddMinutes(1), Actor);
+        var (origin, destination) = StockEvent.NewItemStockMovedEvents(item, first.Guid, second.Guid, correlationGuid, Instant.AddMinutes(1), Actor);
 
-        context.ItemEvents.AddRange(
-            ItemEvent.NewMovedEvent(item, previousParentGuid, Instant.AddMinutes(1), Actor, correlationGuid),
-            origin,
-            destination);
+        context.ItemEvents.Add(ItemEvent.NewMovedEvent(item, previousParentGuid, Instant.AddMinutes(1), Actor, correlationGuid));
+        context.StockEvents.AddRange(origin, destination);
 
         await context.SaveChangesAsync();
 
-        var itemEvents = await EventsOfAsync(context, item.Guid);
+        var itemEvents = await ItemEventsOfAsync(context, item.Guid);
 
         Assert.Equal([ItemEventType.Created, ItemEventType.Moved], itemEvents.Select(e => e.ItemEventType));
         Assert.Equal(first.Guid, itemEvents[1].FromItemContainerGuid);
         Assert.Equal(second.Guid, itemEvents[1].ToItemContainerGuid);
 
-        var firstEvents = await EventsOfAsync(context, first.Guid);
+        var firstEvents = await StockEventsOfAsync(context, first.Guid);
 
-        Assert.Equal([ItemEventType.StockAdded, ItemEventType.StockMovedTo], firstEvents.Select(e => e.ItemEventType));
+        Assert.Equal([StockEventType.StockAdded, StockEventType.StockMovedTo], firstEvents.Select(e => e.StockEventType));
         Assert.All(firstEvents, e => Assert.Equal(widget.Guid, e.ArticleGuid));
 
-        var secondEvent = Assert.Single(await EventsOfAsync(context, second.Guid));
+        var secondEvent = Assert.Single(await StockEventsOfAsync(context, second.Guid));
 
-        Assert.Equal(ItemEventType.StockMovedFrom, secondEvent.ItemEventType);
+        Assert.Equal(StockEventType.StockMovedFrom, secondEvent.StockEventType);
         Assert.Equal(StockEffect.Increase, secondEvent.StockEffect);
         Assert.Equal(correlationGuid, secondEvent.CorrelationGuid);
     }
@@ -114,10 +118,10 @@ public class StockEventPersistenceTests(PostgresFixture postgres) : IClassFixtur
         context.Articles.Add(sand);
         context.Items.AddRange(kept, doomed, item);
 
-        var sandEvent = ItemEvent.NewStockAddedEvent(sand, doomed, UnitsNet.Scalar.FromAmount(10), Instant, Actor);
-        var itemStockEvent = ItemEvent.NewItemStockAddedEvent(item, doomed.Guid, Guid.NewGuid(), Instant, Actor);
-        var keptEvent = ItemEvent.NewStockAddedEvent(sand, kept, UnitsNet.Scalar.FromAmount(3), Instant, Actor);
-        context.ItemEvents.AddRange(sandEvent, itemStockEvent, keptEvent);
+        var sandEvent = StockEvent.NewStockAddedEvent(sand, doomed, UnitsNet.Scalar.FromAmount(10), Instant, Actor);
+        var itemStockEvent = StockEvent.NewItemStockAddedEvent(item, doomed.Guid, Guid.NewGuid(), Instant, Actor);
+        var keptEvent = StockEvent.NewStockAddedEvent(sand, kept, UnitsNet.Scalar.FromAmount(3), Instant, Actor);
+        context.StockEvents.AddRange(sandEvent, itemStockEvent, keptEvent);
 
         await context.SaveChangesAsync();
 
@@ -127,8 +131,8 @@ public class StockEventPersistenceTests(PostgresFixture postgres) : IClassFixtur
 
         await context.SaveChangesAsync();
 
-        Assert.False(await context.ItemEvents.AnyAsync(e => e.Guid == sandEvent.Guid || e.Guid == itemStockEvent.Guid));
-        Assert.True(await context.ItemEvents.AnyAsync(e => e.Guid == keptEvent.Guid));
+        Assert.False(await context.StockEvents.AnyAsync(e => e.Guid == sandEvent.Guid || e.Guid == itemStockEvent.Guid));
+        Assert.True(await context.StockEvents.AnyAsync(e => e.Guid == keptEvent.Guid));
 
         var baseRows = await context.Database
             .SqlQuery<int>($"SELECT count(*)::integer AS \"Value\" FROM events WHERE guid = {sandEvent.Guid} OR guid = {itemStockEvent.Guid}")
@@ -177,9 +181,9 @@ public class StockEventPersistenceTests(PostgresFixture postgres) : IClassFixtur
         context.Articles.AddRange(sand, gravel);
 
         context.Items.Add(silo);
-        var sandEvent = ItemEvent.NewStockAddedEvent(sand, silo, UnitsNet.Scalar.FromAmount(10), Instant, Actor);
-        var gravelEvent = ItemEvent.NewStockAddedEvent(gravel, silo, UnitsNet.Scalar.FromAmount(5), Instant, Actor);
-        context.ItemEvents.AddRange(sandEvent, gravelEvent);
+        var sandEvent = StockEvent.NewStockAddedEvent(sand, silo, UnitsNet.Scalar.FromAmount(10), Instant, Actor);
+        var gravelEvent = StockEvent.NewStockAddedEvent(gravel, silo, UnitsNet.Scalar.FromAmount(5), Instant, Actor);
+        context.StockEvents.AddRange(sandEvent, gravelEvent);
 
         await context.SaveChangesAsync();
 
@@ -191,8 +195,8 @@ public class StockEventPersistenceTests(PostgresFixture postgres) : IClassFixtur
 
         await context.SaveChangesAsync();
 
-        Assert.False(await context.ItemEvents.AnyAsync(e => e.Guid == sandEvent.Guid));
-        Assert.True(await context.ItemEvents.AnyAsync(e => e.Guid == gravelEvent.Guid));
+        Assert.False(await context.StockEvents.AnyAsync(e => e.Guid == sandEvent.Guid));
+        Assert.True(await context.StockEvents.AnyAsync(e => e.Guid == gravelEvent.Guid));
 
         // The base table row goes with it; nothing is left behind without event data.
         var baseRows = await context.Database
@@ -210,12 +214,12 @@ public class StockEventPersistenceTests(PostgresFixture postgres) : IClassFixtur
         context.Articles.Add(sand);
 
         context.Items.Add(silo);
-        var itemEvent = ItemEvent.NewStockAddedEvent(sand, silo, UnitsNet.Scalar.FromAmount(1), Instant, Actor);
-        context.ItemEvents.Add(itemEvent);
+        var stockEvent = StockEvent.NewStockAddedEvent(sand, silo, UnitsNet.Scalar.FromAmount(1), Instant, Actor);
+        context.StockEvents.Add(stockEvent);
 
         await context.SaveChangesAsync();
 
-        var stored = await context.ItemEvents.AsNoTracking().SingleAsync(e => e.Guid == itemEvent.Guid);
+        var stored = await context.StockEvents.AsNoTracking().SingleAsync(e => e.Guid == stockEvent.Guid);
 
         Assert.Equal(Actor, stored.ActorGuid);
     }

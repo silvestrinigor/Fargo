@@ -273,6 +273,7 @@ public enum EventType
     ServiceAccount = 4,
     Partition = 5,
     Container = 6,
+    Stock = 7,
 }
 
 /// <summary>
@@ -291,15 +292,22 @@ public enum ItemEventType
     Restored = 9,
     Fixed = 10,
     Unfixed = 11,
-    StockAdded = 12,
-    StockRemoved = 13,
-    StockMovedTo = 14,
-    StockMovedFrom = 15,
-    StockLost = 16,
-    StockFound = 17,
-    StockConsumed = 18,
-    StockProduced = 19,
-    StockOpeningBalance = 20,
+}
+
+/// <summary>
+/// Mirrors the server's StockEventType enum.
+/// </summary>
+public enum StockEventType
+{
+    StockAdded = 1,
+    StockRemoved = 2,
+    StockMovedTo = 3,
+    StockMovedFrom = 4,
+    StockLost = 5,
+    StockFound = 6,
+    StockConsumed = 7,
+    StockProduced = 8,
+    StockOpeningBalance = 9,
 }
 
 /// <summary>

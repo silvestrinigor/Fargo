@@ -28,6 +28,7 @@ public sealed class ItemSetLocationCommandHandler(
     IActorRepository actorRepository,
     IItemRepository itemRepository,
     IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemSetLocationCommand>
@@ -108,9 +109,9 @@ public sealed class ItemSetLocationCommandHandler(
 
         itemEventRepository.Add(ItemEvent.NewMovedEvent(item, previousParentGuid, now, actor.Guid, correlationGuid));
 
-        foreach (var stockEvent in ItemEvent.NewItemStockRelocatedEvents(item, previousParentGuid, item.ParentItemContainerGuid, correlationGuid, now, actor.Guid))
+        foreach (var stockEvent in StockEvent.NewItemStockRelocatedEvents(item, previousParentGuid, item.ParentItemContainerGuid, correlationGuid, now, actor.Guid))
         {
-            itemEventRepository.Add(stockEvent);
+            stockEventRepository.Add(stockEvent);
         }
     }
 }
