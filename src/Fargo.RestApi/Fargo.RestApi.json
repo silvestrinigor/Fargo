@@ -9845,7 +9845,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfSupplyOrderDto"
+                  "$ref": "#/components/schemas/PagedResultOfSupplyOrderSummaryDto"
                 }
               }
             }
@@ -13343,7 +13343,7 @@
           }
         }
       },
-      "PagedResultOfSupplyOrderDto": {
+      "PagedResultOfSupplyOrderSummaryDto": {
         "required": [
           "items",
           "totalCount",
@@ -13355,7 +13355,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SupplyOrderDto"
+              "$ref": "#/components/schemas/SupplyOrderSummaryDto"
             }
           },
           "totalCount": {
@@ -14536,6 +14536,52 @@
       "SupplyOrderStatus": {
         "type": "integer",
         "description": "Lifecycle of a SupplyOrder: Draft, then Placed, then PartiallyReceived or Received,\r\nthen Closed. An order can be Cancelled until it is received or closed."
+      },
+      "SupplyOrderSummaryDto": {
+        "required": [
+          "guid",
+          "reference",
+          "description",
+          "status",
+          "createdAt",
+          "placedAt",
+          "receivingContainerGuid"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SupplyOrderStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "placedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "receivingContainerGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "description": "What a supply order list returns: the order's own columns, without its partitions and lines.\r\nSupplyOrderDto, from the get-by-guid query, has the rest."
       },
       "Token": {
         "maxLength": 4096,
