@@ -1,4 +1,5 @@
 using Fargo.Core.Audits;
+using Fargo.Core.Units;
 using System.Collections;
 using System.Reflection;
 
@@ -96,6 +97,17 @@ public static class CommandAuditMetadataSerializer
 
             case TimeSpan ts:
                 return new AuditValue.Number(ts.Ticks);
+
+            // Written as { value, unit } like the API does. Reflecting over a UnitsNet quantity would read all of its
+            // unit conversions and its metadata graph, which made a create with a mass take seconds.
+            case UnitsNet.Mass mass:
+                return Measurement(mass.Value, MeasurementUnits.Of(mass.Unit).Abbreviation);
+
+            case UnitsNet.Length length:
+                return Measurement(length.Value, MeasurementUnits.Of(length.Unit).Abbreviation);
+
+            case UnitsNet.Volume volume:
+                return Measurement(volume.Value, MeasurementUnits.Of(volume.Unit).Abbreviation);
         }
 
         var type = value.GetType();
@@ -142,6 +154,13 @@ public static class CommandAuditMetadataSerializer
 
         return new AuditValue.String(value.ToString() ?? string.Empty);
     }
+
+    private static AuditValue Measurement(double value, string unit)
+        => new AuditValue.Object(new Dictionary<string, AuditValue>
+        {
+            ["value"] = new AuditValue.Number(Convert.ToDecimal(value)),
+            ["unit"] = new AuditValue.String(unit),
+        });
 
     private static bool IsSensitive(string name)
     {
