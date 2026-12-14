@@ -81,7 +81,7 @@ public interface IArticleQueryRepository
     /// Results are ordered by <paramref name="sort"/>, or by name then guid when it is null.
     /// </summary>
     /// <param name="search">Case-insensitive text matched against name or description.</param>
-    Task<PagedResult<ArticleDto>> GetManyInfoOrderedByGuidAsync(
+    Task<PagedResult<ArticleSummaryDto>> GetManyInfoOrderedByGuidAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,

@@ -21,6 +21,6 @@ public static class SupplyOrderServiceCollectionExtensions
         .AddFargoCommandHandler<SupplyOrderCancelCommand, SupplyOrderCancelCommandHandler>()
         .AddFargoCommandHandler<SupplyOrderCloseCommand, SupplyOrderCloseCommandHandler>()
         .AddFargoQueryHandler<SupplyOrderSingleQuery, SupplyOrderDto?, SupplyOrderSingleQueryHandler>()
-        .AddFargoQueryHandler<SupplyOrdersQuery, PagedResult<SupplyOrderDto>, SupplyOrdersQueryHandler>();
+        .AddFargoQueryHandler<SupplyOrdersQuery, PagedResult<SupplyOrderSummaryDto>, SupplyOrdersQueryHandler>();
     }
 }

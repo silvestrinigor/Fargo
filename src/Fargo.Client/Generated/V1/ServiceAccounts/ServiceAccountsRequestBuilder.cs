@@ -62,7 +62,7 @@ namespace Fargo.Client.V1.ServiceAccounts
         /// <summary>
         /// Retrieves a paginated list of service accounts, including the total number of matching entries.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfServiceAccountDto"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfServiceAccountSummaryDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
@@ -72,11 +72,11 @@ namespace Fargo.Client.V1.ServiceAccounts
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Fargo.Client.Models.PagedResultOfServiceAccountDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.ServiceAccounts.ServiceAccountsRequestBuilder.ServiceAccountsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfServiceAccountSummaryDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.ServiceAccounts.ServiceAccountsRequestBuilder.ServiceAccountsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Fargo.Client.Models.PagedResultOfServiceAccountDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.ServiceAccounts.ServiceAccountsRequestBuilder.ServiceAccountsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfServiceAccountSummaryDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.ServiceAccounts.ServiceAccountsRequestBuilder.ServiceAccountsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -88,7 +88,7 @@ namespace Fargo.Client.V1.ServiceAccounts
                 { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfServiceAccountDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfServiceAccountDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfServiceAccountSummaryDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfServiceAccountSummaryDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Creates a service account and returns its generated client secret EXACTLY ONCE. Store the secret securely; it cannot be retrieved later (only rotated). Granting permissions requires ChangeServiceAccountPermissions, and adding partitions or partition access requires ChangeServiceAccountPartitions.

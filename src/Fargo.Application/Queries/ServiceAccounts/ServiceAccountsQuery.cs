@@ -10,15 +10,15 @@ namespace Fargo.Application.Queries.ServiceAccounts;
 
 public sealed record ServiceAccountsQuery(
     Pagination WithPagination
-) : IQuery<PagedResult<ServiceAccountDto>>;
+) : IQuery<PagedResult<ServiceAccountSummaryDto>>;
 
 public sealed class ServiceAccountsQueryHandler(
     IActorRepository actorRepository,
     IServiceAccountQueryRepository serviceAccountQueryRepository,
     ICurrentActor currentActor
-) : IQueryHandler<ServiceAccountsQuery, PagedResult<ServiceAccountDto>>
+) : IQueryHandler<ServiceAccountsQuery, PagedResult<ServiceAccountSummaryDto>>
 {
-    public async Task<PagedResult<ServiceAccountDto>> HandleAsync(ServiceAccountsQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<ServiceAccountSummaryDto>> HandleAsync(ServiceAccountsQuery query, CancellationToken cancellationToken = default)
     {
         var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 

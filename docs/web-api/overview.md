@@ -68,6 +68,23 @@ List endpoints accept `page` and `limit` query parameters:
 - `page` — 1-based page number.
 - `limit` — maximum number of items per page.
 
+## List and detail responses
+
+A list endpoint returns a summary of each item: the columns of the resource itself, read from one table. The full
+resource, with its collections and related parts, comes from the get-by-guid endpoint (and, for articles, the
+get-by-external-id endpoint).
+
+| Resource | In the list | Only in the get-by-guid response |
+| --- | --- | --- |
+| Articles | guid, name, description, external id, article type, tracking mode, active flag, color, unit value score | shelf life, mass, dimension, variation, pack, kit components, container, partitions |
+| Items | guid, article, parent container, fixed flag, status, produced at, expires at | partitions, whether the item is inside a lost container |
+| Users | guid, nameid, first and last name, description, active flag, admin flag | authentication settings, permissions, partitions, partition accesses, user groups |
+| User groups | guid, nameid, description, active flag, administrators flag, parent group | permissions, partitions, partition accesses |
+| Service accounts | guid, client id, description, active flag | permissions, partitions, partition accesses |
+| Supply orders | guid, reference, description, status, created at, placed at, receiving container | partitions, lines |
+| Partitions | the full resource (it has no collections) | none |
+
+The sort and search parameters work on the same fields as before.
 ## Sorting and search
 
 List endpoints accept two optional query parameters:

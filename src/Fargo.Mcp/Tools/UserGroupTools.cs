@@ -127,7 +127,7 @@ public static class UserGroupTools
             Description = description
         };
 
-        await client.V1.UserGroups[userGroupGuid].PutAsync(body, cancellationToken: cancellationToken);
+        await client.V1.UserGroups[userGroupGuid].PatchAsync(body, cancellationToken: cancellationToken);
 
         return $"User group '{userGroupGuid}' updated.";
     }

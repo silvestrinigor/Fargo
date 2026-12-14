@@ -148,7 +148,7 @@ public static class UserTools
             Description = description
         };
 
-        await client.V1.Users[userGuid].PutAsync(body, cancellationToken: cancellationToken);
+        await client.V1.Users[userGuid].PatchAsync(body, cancellationToken: cancellationToken);
 
         return $"User '{userGuid}' updated.";
     }

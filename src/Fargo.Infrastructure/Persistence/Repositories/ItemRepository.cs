@@ -486,7 +486,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             ["expiresat"] = i => i.ExpiresAt,
         };
 
-    public async Task<PagedResult<ItemDto>> GetManyInfoOrderedByGuidAsync(
+    public async Task<PagedResult<ItemSummaryDto>> GetManyInfoOrderedByGuidAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
@@ -529,22 +529,10 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         var items = await queryFiltered
             .ApplySort(sort, ItemSortFields, DefaultSort, i => i.Guid)
             .WithPagination(pagination)
-            .Select(ItemDtoMappings.Projection)
+            .Select(ItemSummaryDtoMappings.Projection)
             .ToListAsync(cancellationToken);
 
-        // The default listing already excluded items inside a lost container, so only an explicit status filter can
-        // surface them; flag those on the returned page.
-        if (status is not null)
-        {
-            var insideLost = await GuidsInsideLostContainerAsync([.. items.Select(i => i.Guid)], cancellationToken);
-
-            if (insideLost.Count > 0)
-            {
-                items = [.. items.Select(i => insideLost.Contains(i.Guid) ? i with { InsideLostContainer = true } : i)];
-            }
-        }
-
-        return new PagedResult<ItemDto>(
+        return new PagedResult<ItemSummaryDto>(
             items,
             totalCount,
             pagination.Page.Value,

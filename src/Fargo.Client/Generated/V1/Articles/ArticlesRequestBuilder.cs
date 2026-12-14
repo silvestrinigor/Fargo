@@ -92,7 +92,7 @@ namespace Fargo.Client.V1.Articles
         /// <summary>
         /// Retrieves a paginated list of articles, including the total number of matching entries.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfArticleDto"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfArticleSummaryDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
@@ -102,11 +102,11 @@ namespace Fargo.Client.V1.Articles
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Fargo.Client.Models.PagedResultOfArticleDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Articles.ArticlesRequestBuilder.ArticlesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfArticleSummaryDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Articles.ArticlesRequestBuilder.ArticlesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Fargo.Client.Models.PagedResultOfArticleDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Articles.ArticlesRequestBuilder.ArticlesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfArticleSummaryDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Articles.ArticlesRequestBuilder.ArticlesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -118,7 +118,7 @@ namespace Fargo.Client.V1.Articles
                 { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfArticleDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfArticleDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfArticleSummaryDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfArticleSummaryDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Creates a plain (default) article with optional partitions and external id. Variations, packs, kits and containers have their own endpoints under /articles. Returns the generated identifier.

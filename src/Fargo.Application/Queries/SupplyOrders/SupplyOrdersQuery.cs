@@ -18,15 +18,15 @@ public sealed record SupplyOrdersQuery(
     IReadOnlyCollection<Guid>? ChildOfAnyOfThesePartitions = null,
     Sort? Sort = null,
     string? Search = null
-) : IQuery<PagedResult<SupplyOrderDto>>;
+) : IQuery<PagedResult<SupplyOrderSummaryDto>>;
 
 public sealed class SupplyOrdersQueryHandler(
     IActorRepository actorRepository,
     ISupplyOrderQueryRepository supplyOrderRepository,
     ICurrentActor currentActor
-) : IQueryHandler<SupplyOrdersQuery, PagedResult<SupplyOrderDto>>
+) : IQueryHandler<SupplyOrdersQuery, PagedResult<SupplyOrderSummaryDto>>
 {
-    public async Task<PagedResult<SupplyOrderDto>> HandleAsync(
+    public async Task<PagedResult<SupplyOrderSummaryDto>> HandleAsync(
         SupplyOrdersQuery query, CancellationToken cancellationToken = default)
     {
         var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);

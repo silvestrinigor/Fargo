@@ -61,7 +61,7 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
             ["isactive"] = u => u.Actor.IsActive,
         };
 
-    public async Task<PagedResult<UserDto>> GetManyInfoAsync(
+    public async Task<PagedResult<UserSummaryDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
@@ -80,11 +80,10 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
         var result = await queryFiltered
             .ApplySort(sort, UserSortFields, DefaultSort, u => u.ActorGuid)
             .WithPagination(pagination)
-            .AsSplitQuery()
-            .Select(UserDtoMappings.Projection)
+            .Select(UserSummaryDtoMappings.Projection)
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<UserDto>(
+        return new PagedResult<UserSummaryDto>(
             result,
             totalCount,
             pagination.Page.Value,
@@ -120,6 +119,55 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
             partitionGuids,
             user => user.Actor.Partitions,
             partition => partition.PartitionGuid);
+
+    public async Task<IReadOnlyCollection<Guid>> GetGrantedPartitionAccessGuidsFromUserAsync(
+        Guid userGuid,
+        CancellationToken cancellationToken = default)
+    {
+        FormattableString query = $"""
+        WITH RECURSIVE user_group_hierarchy AS
+        (
+            SELECT
+                ug.guid,
+                ug.parent_user_group_guid
+            FROM user_groups ug
+            INNER JOIN user_user_groups uug
+                ON uug.user_group_guid = ug.guid
+            INNER JOIN actors a
+                ON a.guid = uug.user_guid
+            WHERE a.guid = {userGuid}
+            AND a.is_active = true
+            AND ug.is_active = true
+
+            UNION ALL
+
+            SELECT
+                parent.guid,
+                parent.parent_user_group_guid
+            FROM user_groups parent
+            INNER JOIN user_group_hierarchy child
+                ON child.parent_user_group_guid = parent.guid
+            WHERE parent.is_active = true
+        )
+        SELECT apa.partition_guid
+        FROM actor_partition_accesses apa
+        INNER JOIN actors a
+            ON a.guid = apa.actor_guid
+        WHERE apa.actor_guid = {userGuid}
+        AND a.is_active = true
+
+        UNION
+
+        SELECT ugpa.partition_guid
+        FROM user_group_partition_accesses ugpa
+        INNER JOIN user_group_hierarchy ugh
+            ON ugh.guid = ugpa.user_group_guid;
+        """;
+
+        return await context.Database
+            .SqlQuery<Guid>(query)
+            .ToListAsync(cancellationToken);
+    }
 
     public async Task<IReadOnlyCollection<Guid>> GetAllActivePartitionAccessGuidsFromUserAsync(
         Guid userGuid,

@@ -56,6 +56,74 @@ public class ArticleCreateCommandHandlerTests
     private static ArticleCreateCommand DefaultCommand()
         => new(new ArticleCreateDto(new Name("Widget")));
 
+    // Default partitions
+
+    private Partition KnownPartition()
+    {
+        var partition = Partition.CreatePartition(new Name("Y"), Partition.CreateGlobalPartition(new Name("Global")));
+
+        partitionRepository.GetByGuidAsync(partition.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Partition?>(partition));
+
+        return partition;
+    }
+
+    [Fact]
+    public async Task Default_WhenNoPartitionsGiven_ShouldAddArticleToGrantedPartitionAndGlobal()
+    {
+        var partition = KnownPartition();
+
+        ActorTestFactory.ConfigureUserActor(
+            userRepository, currentActor.Guid, [ActionType.CreateArticle],
+            partitionAccesses: [FargoCoreWellKnowGuids.GlobalPartitionGuid, partition.Guid]);
+
+        await DefaultHandler().HandleAsync(DefaultCommand());
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a =>
+            a!.PartitionGuids.Count == 2
+            && a.PartitionGuids.Contains(partition.Guid)
+            && a.PartitionGuids.Contains(FargoCoreWellKnowGuids.GlobalPartitionGuid)));
+    }
+
+    [Fact]
+    public async Task Default_WhenNoPartitionsGivenAndOnlyGlobalGranted_ShouldAddArticleToGlobalOnly()
+    {
+        Allow();
+
+        await DefaultHandler().HandleAsync(DefaultCommand());
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a =>
+            a!.PartitionGuids.Count == 1 && a.PartitionGuids.Contains(FargoCoreWellKnowGuids.GlobalPartitionGuid)));
+    }
+
+    [Fact]
+    public async Task Default_WhenNoPartitionsGivenAndNoneGranted_ShouldThrowAndNotAdd()
+    {
+        ActorTestFactory.ConfigureUserActor(
+            userRepository, currentActor.Guid, [ActionType.CreateArticle], partitionAccesses: []);
+
+        await Assert.ThrowsAsync<ActorWithoutPartitionAccessFargoApplicationException>(
+            () => DefaultHandler().HandleAsync(DefaultCommand()));
+
+        articleRepository.DidNotReceive().Add(Arg.Any<Article>());
+    }
+
+    [Fact]
+    public async Task Default_WhenPartitionsGiven_ShouldNotUseGrantedPartitions()
+    {
+        var granted = KnownPartition();
+        var requested = KnownPartition();
+
+        ActorTestFactory.ConfigureUserActor(
+            userRepository, currentActor.Guid, [ActionType.CreateArticle],
+            partitionAccesses: [FargoCoreWellKnowGuids.GlobalPartitionGuid, granted.Guid, requested.Guid]);
+
+        await DefaultHandler().HandleAsync(new ArticleCreateCommand(
+            new ArticleCreateDto(new Name("Widget"), PartitionsToAdd: [requested.Guid])));
+
+        articleRepository.Received(1).Add(Arg.Is<Article>(a => a!.PartitionGuids.Contains(requested.Guid) && !a.PartitionGuids.Contains(granted.Guid)));
+    }
+
     // Default
 
     [Fact]

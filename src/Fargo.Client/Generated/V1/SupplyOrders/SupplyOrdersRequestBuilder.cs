@@ -62,7 +62,7 @@ namespace Fargo.Client.V1.SupplyOrders
         /// <summary>
         /// Retrieves a paginated list of supply orders, optionally filtered by status and a case-insensitive search over the reference and description.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfSupplyOrderDto"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfSupplyOrderSummaryDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
@@ -72,11 +72,11 @@ namespace Fargo.Client.V1.SupplyOrders
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Fargo.Client.Models.PagedResultOfSupplyOrderDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.SupplyOrders.SupplyOrdersRequestBuilder.SupplyOrdersRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfSupplyOrderSummaryDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.SupplyOrders.SupplyOrdersRequestBuilder.SupplyOrdersRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Fargo.Client.Models.PagedResultOfSupplyOrderDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.SupplyOrders.SupplyOrdersRequestBuilder.SupplyOrdersRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfSupplyOrderSummaryDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.SupplyOrders.SupplyOrdersRequestBuilder.SupplyOrdersRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -88,7 +88,7 @@ namespace Fargo.Client.V1.SupplyOrders
                 { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfSupplyOrderDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfSupplyOrderDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfSupplyOrderSummaryDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfSupplyOrderSummaryDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Creates a new draft supply order with optional lines, receiving container, and partitions. The order needs a receiving container before it can be placed. Returns the generated identifier.

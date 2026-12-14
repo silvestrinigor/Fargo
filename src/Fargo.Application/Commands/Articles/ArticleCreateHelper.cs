@@ -56,6 +56,13 @@ internal static class ArticleCreateHelper
                 article.AddPartition(partition);
             }
         }
+        else
+        {
+            foreach (var partition in await actor.ResolveDefaultPartitionsAsync(partitionRepository, cancellationToken))
+            {
+                article.AddPartition(partition);
+            }
+        }
 
         articleRepository.Add(article);
 

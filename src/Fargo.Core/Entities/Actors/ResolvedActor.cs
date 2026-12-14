@@ -22,16 +22,26 @@ public sealed class ResolvedActor
 
     private readonly ISet<Guid> partitionAccessGuids;
 
+    /// <summary>
+    /// Only the partitions granted to the actor itself (for a user, also through its user groups), without the ones
+    /// reached down the partition tree. A new entity defaults to these partitions.
+    /// </summary>
+    public IReadOnlySet<Guid> GrantedPartitionAccessGuids => grantedPartitionAccessGuids.AsReadOnly();
+
+    private readonly ISet<Guid> grantedPartitionAccessGuids;
+
     public ResolvedActor(
         Guid actorGuid,
         ActorType actorType,
         IEnumerable<ActionType> permissions,
-        IEnumerable<Guid> partitionAccess)
+        IEnumerable<Guid> partitionAccess,
+        IEnumerable<Guid>? grantedPartitionAccess = null)
     {
         Guid = actorGuid;
         ActorType = actorType;
         this.permissions = permissions.ToHashSet();
         partitionAccessGuids = partitionAccess.ToHashSet();
+        grantedPartitionAccessGuids = (grantedPartitionAccess ?? []).ToHashSet();
     }
 
     public bool HasPermission(ActionType action)

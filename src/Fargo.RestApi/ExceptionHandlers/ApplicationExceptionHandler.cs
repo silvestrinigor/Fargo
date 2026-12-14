@@ -66,6 +66,20 @@ public sealed class ApplicationExceptionHandler(IProblemDetailsService problemDe
                 problem.Extensions[ProblemDetailsExtensionNames.EntityType] = ex.EntityType;
                 break;
 
+            case ActorWithoutPartitionAccessFargoApplicationException ex:
+
+                problem = new ProblemDetails
+                {
+                    Status = StatusCodes.Status403Forbidden,
+                    Title = "No partition access.",
+                    Detail = ex.Message,
+                };
+
+                problem.Extensions[ProblemDetailsExtensionNames.ActorGuid] = ex.ActorGuid;
+                problem.Extensions[ProblemDetailsExtensionNames.ActorType] = ex.ActorType;
+
+                break;
+
             case ActorNotFoundFargoApplicationException ex:
 
                 problem = new ProblemDetails

@@ -67,7 +67,7 @@ public sealed class UpdateUserCommand : Command
                 dto.LastName = lastName;
             }
 
-            await client.V1.Users[guid].PutAsync(dto, cancellationToken: cancellationToken);
+            await client.V1.Users[guid].PatchAsync(dto, cancellationToken: cancellationToken);
 
             StatusWriter.Success("User updated.", ("GUID", guid.ToString()));
 

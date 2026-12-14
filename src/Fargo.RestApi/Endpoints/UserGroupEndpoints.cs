@@ -26,7 +26,7 @@ public static class UserGroupEndpoints
             .WithName("GetUserGroups")
             .WithSummary("Gets multiple user groups")
             .WithDescription("Retrieves a paginated list of user groups, including the total number of matching entries.")
-            .Produces<PagedResult<UserGroupDto>>(StatusCodes.Status200OK);
+            .Produces<PagedResult<UserGroupSummaryDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", CreateUserGroup)
             .WithName("CreateUserGroup")
@@ -34,10 +34,10 @@ public static class UserGroupEndpoints
             .WithDescription("Creates a new user group with optional partitions and permissions. Returns the generated identifier. Granting permissions requires ChangeUserGroupPermissions, adding partitions or partition access requires ChangeUserGroupPartitions, and setting a parent requires ChangeUserGroupParent.")
             .Produces<Guid>(StatusCodes.Status201Created);
 
-        group.MapPut("/{userGroupGuid:guid}", UpdateUserGroup)
+        group.MapPatch("/{userGroupGuid:guid}", UpdateUserGroup)
             .WithName("UpdateUserGroup")
-            .WithSummary("Replaces an existing user group")
-            .WithDescription("Updates the name and description of a user group. Use the is-active, permissions, partitions and parent endpoints for the rest.")
+            .WithSummary("Updates part of an existing user group")
+            .WithDescription("Updates only the name and description included in the request body; the fields left out keep their value. Use the is-active, permissions, partitions and parent endpoints for the rest.")
             .Produces(StatusCodes.Status204NoContent);
 
         group.MapPut("/{userGroupGuid:guid}/is-active", SetActive)
@@ -95,13 +95,13 @@ public static class UserGroupEndpoints
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    private static async Task<Ok<PagedResult<UserGroupDto>>> GetManyUserGroup(
+    private static async Task<Ok<PagedResult<UserGroupSummaryDto>>> GetManyUserGroup(
         int? page,
         int? limit,
         Guid[]? childOfAnyOfThesePartitions,
         Sort? sort,
         string? search,
-        IQueryHandler<UserGroupsQuery, PagedResult<UserGroupDto>> handler,
+        IQueryHandler<UserGroupsQuery, PagedResult<UserGroupSummaryDto>> handler,
         CancellationToken cancellationToken)
     {
         var withPagination = new Pagination(

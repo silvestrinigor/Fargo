@@ -49,7 +49,7 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
             ["placedat"] = o => o.PlacedAt,
         };
 
-    public async Task<PagedResult<SupplyOrderDto>> GetManyInfoAsync(
+    public async Task<PagedResult<SupplyOrderSummaryDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         SupplyOrderStatus? status = null,
@@ -71,11 +71,10 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
         var orders = await queryFiltered
             .ApplySort(sort, SupplyOrderSortFields, DefaultSort, o => o.Guid)
             .WithPagination(pagination)
-            .AsSplitQuery()
-            .Select(SupplyOrderDtoMappings.Projection)
+            .Select(SupplyOrderSummaryDtoMappings.Projection)
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<SupplyOrderDto>(
+        return new PagedResult<SupplyOrderSummaryDto>(
             orders,
             totalCount,
             pagination.Page.Value,

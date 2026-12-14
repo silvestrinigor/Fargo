@@ -41,7 +41,7 @@ public sealed class UpdateServiceAccountCommand : Command
                 Description = parseResult.GetValue(descriptionOption)
             };
 
-            await client.V1.ServiceAccounts[guid].PutAsync(dto, cancellationToken: cancellationToken);
+            await client.V1.ServiceAccounts[guid].PatchAsync(dto, cancellationToken: cancellationToken);
 
             StatusWriter.Success("Service account updated.", ("GUID", guid.ToString()));
 

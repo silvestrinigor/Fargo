@@ -26,7 +26,7 @@ public static class UserEndpoints
             .WithName("GetUsers")
             .WithSummary("Gets multiple users")
             .WithDescription("Retrieves a paginated list of users, including the total number of matching entries.")
-            .Produces<PagedResult<UserDto>>(StatusCodes.Status200OK);
+            .Produces<PagedResult<UserSummaryDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", CreateUser)
             .WithName("CreateUser")
@@ -34,10 +34,10 @@ public static class UserEndpoints
             .WithDescription("Creates a new user with optional partitions, user groups, and permissions. Returns the generated identifier. Granting permissions requires ChangeUserPermissions, adding partitions or partition access requires ChangeUserPartitions, and adding user groups requires ChangeUserGroupMembers.")
             .Produces<Guid>(StatusCodes.Status201Created);
 
-        group.MapPut("/{userGuid:guid}", UpdateUser)
+        group.MapPatch("/{userGuid:guid}", UpdateUser)
             .WithName("UpdateUser")
-            .WithSummary("Replaces an existing user")
-            .WithDescription("Updates the username, names and description of a user. Use the is-active, permissions, user-groups, partitions, password and password-expiration endpoints for the rest.")
+            .WithSummary("Updates part of an existing user")
+            .WithDescription("Updates only the username, names and description included in the request body; the fields left out keep their value. Use the is-active, permissions, user-groups, partitions, password and password-expiration endpoints for the rest.")
             .Produces(StatusCodes.Status204NoContent);
 
         group.MapPut("/{userGuid:guid}/is-active", SetActive)
@@ -109,13 +109,13 @@ public static class UserEndpoints
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    private static async Task<Ok<PagedResult<UserDto>>> GetManyUser(
+    private static async Task<Ok<PagedResult<UserSummaryDto>>> GetManyUser(
         int? page,
         int? limit,
         Guid[]? childOfAnyOfThesePartitions,
         Sort? sort,
         string? search,
-        IQueryHandler<UsersQuery, PagedResult<UserDto>> handler,
+        IQueryHandler<UsersQuery, PagedResult<UserSummaryDto>> handler,
         CancellationToken cancellationToken
     )
     {

@@ -28,7 +28,7 @@ public static class SupplyOrderEndpoints
             .WithName("GetSupplyOrders")
             .WithSummary("Gets multiple supply orders")
             .WithDescription("Retrieves a paginated list of supply orders, optionally filtered by status and a case-insensitive search over the reference and description.")
-            .Produces<PagedResult<SupplyOrderDto>>(StatusCodes.Status200OK);
+            .Produces<PagedResult<SupplyOrderSummaryDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", CreateSupplyOrder)
             .WithName("CreateSupplyOrder")
@@ -99,12 +99,12 @@ public static class SupplyOrderEndpoints
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    private static async Task<Ok<PagedResult<SupplyOrderDto>>> GetManySupplyOrders(
+    private static async Task<Ok<PagedResult<SupplyOrderSummaryDto>>> GetManySupplyOrders(
         Page? page,
         Limit? limit,
         SupplyOrderStatus? status,
         string? search,
-        IQueryHandler<SupplyOrdersQuery, PagedResult<SupplyOrderDto>> handler,
+        IQueryHandler<SupplyOrdersQuery, PagedResult<SupplyOrderSummaryDto>> handler,
         CancellationToken cancellationToken)
     {
         var pagination = new Pagination(page ?? Page.FirstPage, limit ?? Limit.MaxLimit);

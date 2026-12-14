@@ -123,7 +123,7 @@ public sealed class ListItemsCommand : Command
 
                     return result is null
                         ? null
-                        : new PageData<ItemDto>(
+                        : new PageData<ItemSummaryDto>(
                             result.Items ?? [],
                             result.TotalCount ?? 0,
                             result.Page ?? p,
@@ -139,9 +139,9 @@ public sealed class ListItemsCommand : Command
         });
     }
 
-    private static void Render(IReadOnlyList<ItemDto> items)
+    private static void Render(IReadOnlyList<ItemSummaryDto> items)
     {
-        new TableWriter<ItemDto>()
+        new TableWriter<ItemSummaryDto>()
             .Column("GUID", i => i.Guid?.ToString())
             .Column("ARTICLE", i => i.ArticleGuid?.ToString())
             .Column("CONTAINER", i => i.ParentContainerGuid?.ToString())

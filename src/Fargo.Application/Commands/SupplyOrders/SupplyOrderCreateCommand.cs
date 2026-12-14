@@ -76,6 +76,13 @@ public sealed class SupplyOrderCreateCommandHandler(
                 order.AddPartition(partition);
             }
         }
+        else
+        {
+            foreach (var defaultPartition in await actor.ResolveDefaultPartitionsAsync(partitionRepository, cancellationToken))
+            {
+                order.AddPartition(defaultPartition);
+            }
+        }
 
         supplyOrderRepository.Add(order);
 
