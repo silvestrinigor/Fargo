@@ -1,6 +1,7 @@
 using Fargo.Application.IntegrationEvents;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Events;
@@ -43,16 +44,15 @@ internal sealed record DetectedEvent(
 /// <remarks>
 /// <list type="bullet">
 ///   <item><description>
-///     Every added stored event (article, article item, item, user, user group, service account and partition events)
-///     produces one event of the same type. Article item events are <c>article-item.*</c>, about the article, and item
-///     events are <c>item.*</c>, about the item. A stock event is an item event about its container, so a stock move
-///     publishes one message per container. Opening balances are skipped: compaction changes no stock.
+///     Every added stored event (article, item, user, user group, service account and partition events) produces one
+///     event of the same type. Item events are <c>item.*</c>, about the item. A stock event is an item event about its
+///     container, so a stock move publishes one message per container. Opening balances are skipped: compaction
+///     changes no stock.
 ///   </description></item>
 ///   <item><description>
-///     A deleted article, user, service account, user group or partition produces <c>&lt;entity&gt;.deleted</c>. Its
-///     events go with it, so there is no stored event to mirror. A deleted item has no item event either: the stock
-///     removal the handler records for it produces <c>item.deleted</c> as well as <c>article-item.removed</c>, which
-///     also covers the items deleted inside a deleted container.
+///     A deleted article, item, user, service account, user group or partition produces <c>&lt;entity&gt;.deleted</c>.
+///     Its events go with it, so there is no stored event to mirror. The item handlers delete the items inside a
+///     deleted container through the change tracker, so each of them produces its own <c>item.deleted</c>.
 ///   </description></item>
 /// </list>
 /// Changes made outside the change tracker (raw SQL, <c>ExecuteUpdate</c>/<c>ExecuteDelete</c>, database cascades of
@@ -88,14 +88,6 @@ internal static class IntegrationEventDetector
 
     private static IEnumerable<DetectedEvent> FromStoredEvent(object entity)
     {
-        if (entity is ArticleItemEvent { ArticleItemEventType: ArticleItemEventType.Removed, ItemGuid: { } removedItemGuid } removal)
-        {
-            yield return new DetectedEvent(
-                Guid.Empty, IntegrationEventTypes.ItemDeleted, IntegrationEntityTypes.Item, removedItemGuid,
-                PartitionOwnerKind.Item, removedItemGuid, removal.ActorGuid, removal.OccurredAt,
-                new JsonObject { ["articleGuid"] = removal.ArticleGuid });
-        }
-
         if (FromStoredEventOfItsType(entity) is { } stored)
         {
             yield return stored;
@@ -109,13 +101,6 @@ internal static class IntegrationEventDetector
             IntegrationEntityTypes.Article, e.ArticleGuid, PartitionOwnerKind.Article, e.ArticleGuid,
             ChangedFields(e.ChangedFields)),
 
-        ArticleItemEvent { ArticleItemEventType: ArticleItemEventType.OpeningBalance } => null,
-
-        ArticleItemEvent e => Stored(
-            e, IntegrationEventTypes.For(IntegrationEntityTypes.ArticleItem, e.ArticleItemEventType),
-            IntegrationEntityTypes.ArticleItem, e.ArticleGuid,
-            PartitionOwnerKind.Article, e.ArticleGuid,
-            StockData(e)),
 
         UserEvent e => Stored(
             e, IntegrationEventTypes.For(IntegrationEntityTypes.User, e.UserEventType),
@@ -165,6 +150,7 @@ internal static class IntegrationEventDetector
         Actor { ActorType: ActorType.Service } actor => Deleted(IntegrationEntityTypes.ServiceAccount, actor.Guid, PartitionOwnerKind.Actor),
         UserGroup userGroup => Deleted(IntegrationEntityTypes.UserGroup, userGroup.Guid, PartitionOwnerKind.UserGroup),
         Partition partition => Deleted(IntegrationEntityTypes.Partition, partition.Guid, PartitionOwnerKind.Partition),
+        Item item => Deleted(IntegrationEntityTypes.Item, item.Guid, PartitionOwnerKind.Item, new JsonObject { ["articleGuid"] = item.ArticleGuid }),
         _ => null,
     };
 
@@ -187,28 +173,8 @@ internal static class IntegrationEventDetector
             storedEvent.OccurredAt,
             data);
 
-    private static DetectedEvent Deleted(string entityType, Guid guid, PartitionOwnerKind ownerKind)
-        => new(Guid.Empty, IntegrationEventTypes.Deleted(entityType), entityType, guid, ownerKind, guid, null, null, null);
-
-    private static JsonObject StockData(ArticleItemEvent e)
-    {
-        var data = new JsonObject
-        {
-            ["articleGuid"] = e.ArticleGuid,
-            ["itemGuid"] = e.ItemGuid,
-            ["quantity"] = e.Quantity.Value,
-            ["fromItemContainerGuid"] = e.FromItemContainerGuid,
-            ["toItemContainerGuid"] = e.ToItemContainerGuid,
-        };
-
-        // Only the creation of an item that has a production date carries it.
-        if (e.ProducedAt is { } producedAt)
-        {
-            data["producedAt"] = producedAt;
-        }
-
-        return data;
-    }
+    private static DetectedEvent Deleted(string entityType, Guid guid, PartitionOwnerKind ownerKind, JsonObject? data = null)
+        => new(Guid.Empty, IntegrationEventTypes.Deleted(entityType), entityType, guid, ownerKind, guid, null, null, data);
 
     // The article is known only when the item is loaded, which it is for every event a handler records. A stock event
     // names its stocked article instead, and nothing about other containers or items.

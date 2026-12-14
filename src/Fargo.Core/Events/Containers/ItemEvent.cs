@@ -461,6 +461,35 @@ public class ItemEvent : Event
     }
 
     /// <summary>
+    /// The container events of an entity item that changed container: a move between two containers, an addition
+    /// when it was loose, a removal when it is loose now, and nothing when it had and has none.
+    /// </summary>
+    public static IReadOnlyList<ItemEvent> NewItemStockRelocatedEvents(
+        Item item,
+        Guid? fromContainerGuid,
+        Guid? toContainerGuid,
+        Guid correlationGuid,
+        DateTimeOffset occurredAt,
+        Guid actorGuid)
+    {
+        if (fromContainerGuid == toContainerGuid)
+        {
+            return [];
+        }
+
+        if (fromContainerGuid is { } from && toContainerGuid is { } to)
+        {
+            var (origin, destination) = NewItemStockMovedEvents(item, from, to, correlationGuid, occurredAt, actorGuid);
+
+            return [origin, destination];
+        }
+
+        return toContainerGuid is { } added
+            ? [NewItemStockAddedEvent(item, added, correlationGuid, occurredAt, actorGuid)]
+            : [NewItemStockRemovedEvent(item, fromContainerGuid!.Value, correlationGuid, occurredAt, actorGuid)];
+    }
+
+    /// <summary>
     /// Records the net stock of <paramref name="articleGuid"/> in <paramref name="containerGuid"/> that replaced its
     /// older stock events when event retention compacted them. A positive net enters the container. A negative net,
     /// which means the stock was already inconsistent, leaves it, so the sum of the events stays exact.

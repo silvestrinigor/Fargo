@@ -21,8 +21,7 @@ public class ItemCreateCommandHandlerTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
-    private readonly IItemEventRepository itemHistoryRepository = Substitute.For<IItemEventRepository>();
+    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
     private readonly IArticleRepository articleRepository = Substitute.For<IArticleRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
@@ -34,11 +33,27 @@ public class ItemCreateCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
-            itemHistoryRepository,
             articleRepository,
             partitionRepository,
             currentActor,
             TimeProvider.System);
+
+    private void AssertCreatedInside(Item container, Article article)
+    {
+        var events = itemEventRepository.AddedEvents();
+
+        Assert.Equal(2, events.Count);
+
+        var created = Assert.Single(events, e => e.ItemEventType == ItemEventType.Created);
+        var stockAdded = Assert.Single(events, e => e.ItemEventType == ItemEventType.StockAdded);
+
+        Assert.Equal(container.Guid, created.ToItemContainerGuid);
+        Assert.Equal(container.Guid, stockAdded.ItemGuid);
+        Assert.Equal(article.Guid, stockAdded.ArticleGuid);
+        Assert.Equal(StockEffect.Increase, stockAdded.StockEffect);
+        Assert.NotNull(created.CorrelationGuid);
+        Assert.Equal(created.CorrelationGuid, stockAdded.CorrelationGuid);
+    }
 
     [Fact]
     public async Task HandleAsync_WhenValid_ShouldAddItemAndAuditAndSave()
@@ -52,10 +67,11 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateCommand(new ItemCreateDto(article.Guid)));
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.Guid == result && i.ArticleGuid == article.Guid));
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
-            e => e!.ItemGuid == result
-                 && e.ArticleItemEventType == ArticleItemEventType.Added
-                 && e.ToItemContainerGuid == null));
+        var events = itemEventRepository.AddedEvents();
+        var created = Assert.Single(events);
+        Assert.Equal(ItemEventType.Created, created.ItemEventType);
+        Assert.Equal(result, created.ItemGuid);
+        Assert.Null(created.ToItemContainerGuid);
     }
 
     [Fact]
@@ -75,10 +91,7 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateCommand(new ItemCreateDto(article.Guid, ParentItemContainerGuid: parentContainer.Guid)));
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.ParentItemContainerGuid == parentContainer.Guid));
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
-            e => e!.ArticleItemEventType == ArticleItemEventType.Added
-                 && e.ToItemContainerGuid == parentContainer.Guid
-                 && e.ToItemContainerGuid != null));
+        AssertCreatedInside(parentContainer, article);
     }
 
     [Fact]
@@ -242,10 +255,7 @@ public class ItemCreateCommandHandlerTests
             new ItemCreateCommand(new ItemCreateDto(article.Guid, ParentItemContainerGuid: parentContainer.Guid)));
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.ParentItemContainerGuid == parentContainer.Guid));
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
-            e => e!.ArticleItemEventType == ArticleItemEventType.Added
-                 && e.ToItemContainerGuid == parentContainer.Guid
-                 && e.ToItemContainerGuid != null));
+        AssertCreatedInside(parentContainer, article);
     }
 
     private (Article Article, Item Container) MassSetup(double articleKg, double maxKg, double holdsKg)
@@ -337,7 +347,7 @@ public class ItemCreateCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WithAProductionDate_ShouldKeepItOnTheItemAndItsCreationEvent()
+    public async Task HandleAsync_WithAProductionDate_ShouldKeepItOnTheItem()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateItem]);
         var article = Article.NewArticle(new Name("Milk"));
@@ -348,8 +358,7 @@ public class ItemCreateCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid, ProducedAt: producedAt)));
 
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == producedAt && i.ExpiresAt == producedAt.AddDays(7)));
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ArticleItemEventType == ArticleItemEventType.Added && e.ProducedAt == producedAt));
+        Assert.Contains(itemEventRepository.AddedEvents(), e => e.ItemEventType == ItemEventType.Created);
     }
 
     [Fact]
@@ -398,8 +407,6 @@ public class ItemCreateCommandHandlerTests
         itemRepository.Received(1).Add(Arg.Is<Item>(i =>
             i.ProducedAt >= before && i.ProducedAt <= after && i.ExpiresAt == i.ProducedAt!.Value.AddDays(7)));
 
-        // The production date and the creation event share the same instant.
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e.ProducedAt != null && e.ProducedAt == e.OccurredAt));
     }
 
     [Fact]

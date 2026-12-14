@@ -17,7 +17,7 @@ public class ItemDeleteCommandHandlerTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
+    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     private ItemDeleteCommandHandler CreateHandler()
@@ -31,44 +31,86 @@ public class ItemDeleteCommandHandlerTests
     private static Item NewItem()
         => Item.CreateItem(Article.NewArticle(new Name("Widget")));
 
+    private void Existing(Item item)
+        => itemRepository.GetByGuidAsync(item.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Item?>(item));
+
     [Fact]
-    public async Task HandleAsync_WhenValid_ShouldRemoveItemAndRecordItsDeletion()
+    public async Task HandleAsync_WhenItemIsLoose_ShouldRemoveItAndRecordNoStockEvent()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.DeleteItem]);
         var item = NewItem();
-        itemRepository.GetByGuidAsync(item.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Item?>(item));
+        Existing(item);
 
         await CreateHandler().HandleAsync(new ItemDeleteCommand(item.Guid));
 
         itemRepository.Received(1).Remove(item);
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
-            e => e!.ItemGuid == item.Guid
-                 && e.ArticleItemEventType == ArticleItemEventType.Removed
-                 && e.ToItemContainerGuid == null));
+        Assert.Empty(itemEventRepository.AddedEvents());
     }
 
     [Fact]
-    public async Task HandleAsync_WhenItemIsAContainer_ShouldRecordADeletionForEachContainedItem()
+    public async Task HandleAsync_WhenItemHasAParent_ShouldRecordStockRemovedOfTheParent()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.DeleteItem]);
+        var box = Item.CreateItem(Article.NewArticleContainer(new Name("Box")));
+        var item = NewItem();
+        item.PlaceInsideContainer(box);
+        Existing(item);
+
+        await CreateHandler().HandleAsync(new ItemDeleteCommand(item.Guid));
+
+        itemRepository.Received(1).Remove(item);
+        var removed = Assert.Single(itemEventRepository.AddedEvents());
+        Assert.Equal(ItemEventType.StockRemoved, removed.ItemEventType);
+        Assert.Equal(box.Guid, removed.ItemGuid);
+        Assert.Equal(item.ArticleGuid, removed.ArticleGuid);
+        Assert.Equal(StockEffect.Decrease, removed.StockEffect);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenItemIsLostInAParent_ShouldStillRecordStockRemovedOfTheParent()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.DeleteItem]);
+        var box = Item.CreateItem(Article.NewArticleContainer(new Name("Box")));
+        var item = NewItem();
+        item.PlaceInsideContainer(box);
+        item.MarkLost();
+        Existing(item);
+
+        await CreateHandler().HandleAsync(new ItemDeleteCommand(item.Guid));
+
+        var removed = Assert.Single(itemEventRepository.AddedEvents());
+        Assert.Equal(ItemEventType.StockRemoved, removed.ItemEventType);
+        Assert.Equal(box.Guid, removed.ItemGuid);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenItemIsAContainer_ShouldRemoveEachContainedItem_AndRecordTheStockRemovalOfItsOwnParent()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.DeleteItem]);
+        var shelf = Item.CreateItem(Article.NewArticleContainer(new Name("Shelf")));
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Box")));
-        itemRepository.GetByGuidAsync(container.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Item?>(container));
-        var inner = new ContainedItem(Guid.NewGuid(), Guid.NewGuid(), container.Guid, ItemStatus.Active);
+        container.PlaceInsideContainer(shelf);
+        Existing(container);
+        var inner = NewItem();
+        inner.PlaceInsideContainer(container);
+        var contained = new ContainedItem(inner.Guid, inner.ArticleGuid, container.Guid, ItemStatus.Active);
         itemRepository.GetContainedItemsAsync(container.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyCollection<ContainedItem>>([inner]));
+            .Returns(Task.FromResult<IReadOnlyCollection<ContainedItem>>([contained]));
+        itemRepository.GetManyByGuidsAsync(
+                Arg.Is<IReadOnlyCollection<Guid>>(g => g.Single() == inner.Guid), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<Item>>([inner]));
 
         await CreateHandler().HandleAsync(new ItemDeleteCommand(container.Guid));
 
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
-            e => e!.ItemGuid == inner.ItemGuid
-                 && e.ArticleGuid == inner.ArticleGuid
-                 && e.ArticleItemEventType == ArticleItemEventType.Removed
-                 && e.FromItemContainerGuid == container.Guid));
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e => e!.ItemGuid == container.Guid));
-    }
+        itemRepository.Received(1).Remove(inner);
+        itemRepository.Received(1).Remove(container);
 
+        var removed = Assert.Single(itemEventRepository.AddedEvents());
+        Assert.Equal(ItemEventType.StockRemoved, removed.ItemEventType);
+        Assert.Equal(shelf.Guid, removed.ItemGuid);
+        Assert.Equal(container.ArticleGuid, removed.ArticleGuid);
+    }
     [Fact]
     public async Task HandleAsync_WhenItemIsConsumed_ShouldThrowAndDeleteNothing()
     {
@@ -85,7 +127,7 @@ public class ItemDeleteCommandHandlerTests
             () => CreateHandler().HandleAsync(new ItemDeleteCommand(component.Guid)));
 
         itemRepository.DidNotReceive().Remove(Arg.Any<Item>());
-        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
     }
 
     [Fact]

@@ -5,6 +5,11 @@ public interface IItemRepository
     Task<Item?> GetByGuidAsync(Guid itemGuid, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// The items with these guids, tracked, with their partitions. Missing guids give no item.
+    /// </summary>
+    Task<IReadOnlyList<Item>> GetManyByGuidsAsync(IReadOnlyCollection<Guid> itemGuids, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets the identifiers of the container items nested at any depth inside a container.
     /// </summary>
     /// <remarks>

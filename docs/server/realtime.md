@@ -105,7 +105,7 @@ Access is kept current in three ways:
 | `created` | A `.created` event. |
 | `deleted` | A `.deleted` event. |
 | `edited` | Any other change: an edit, an activation, a move, a permission or partition change, and so on. |
-| `stock-changed` | A stock event. For `item.stock-*` the entity is the container that holds the stock and `data.articleGuid` the article: read the container's or the article's inventory again. For `article-item.*`, written for entity-tracked items, the entity is the article. |
+| `stock-changed` | An `item.stock-*` event. The entity is the container that holds the stock and `data.articleGuid` the article: read the container's or the article's inventory again. |
 
 `eventType` says what happened, in the form `<entity>.<change>` (the routing key of the integration
 event, see [Integration Events](integration-events.md)): for example `item.moved`,
@@ -134,7 +134,7 @@ whose actor holds the permission for it:
 | Entity of the event | `name` needs | the other keys need |
 | --- | --- | --- |
 | `article` | `ReadArticle` | `ReadArticleEvents` |
-| `article-item` | `ReadArticle` | `ReadArticleItemEvents` |
+
 | `item`, `container` (stock events included) | `ReadArticle` | `ReadItemEvents` |
 | `user` | `ReadUser` | `ReadUserEvents` |
 | `user-group` | `ReadUserGroup` | `ReadUserGroupEvents` |

@@ -25,7 +25,7 @@ public enum ActionType
     DeletePartition = 16,
     EditPartition = 17,
     ReadAuditLogs = 18,
-    ReadArticleItemEvents = 19,
+    // 19 was ReadArticleItemEvents: stock events are item events, read with ReadItemEvents.
     CreateServiceAccount = 20,
     DeleteServiceAccount = 21,
 

@@ -200,7 +200,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         });
         Assert.False(await context.ItemEvents.AnyAsync(e => e.ArticleGuid == stock.ArticleGuid && e.OccurredAt < cutoff));
 
-        var compaction = await context.ArticleItemEventCompactions.AsNoTracking().SingleAsync(c => c.ArticleGuid == stock.ArticleGuid);
+        var compaction = await context.ArticleStockCompactions.AsNoTracking().SingleAsync(c => c.ArticleGuid == stock.ArticleGuid);
         Assert.Equal(cutoff, compaction.CompactedThrough);
         Assert.Equal(replaced, compaction.CompactedEventCount);
     }
@@ -251,7 +251,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         Assert.Equal(before, await InventoryAsync(stock, null));
 
         await using var context = postgres.CreateContext();
-        var compaction = await context.ArticleItemEventCompactions.AsNoTracking().SingleAsync(c => c.ArticleGuid == stock.ArticleGuid);
+        var compaction = await context.ArticleStockCompactions.AsNoTracking().SingleAsync(c => c.ArticleGuid == stock.ArticleGuid);
         Assert.Equal(firstReplaced + secondReplaced, compaction.CompactedEventCount);
         Assert.False(await context.ItemEvents.AnyAsync(e => e.ArticleGuid == stock.ArticleGuid && e.OccurredAt < Start.AddMinutes(30)));
     }
@@ -269,7 +269,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         Assert.Equal(before, await InventoryAsync(stock, null));
 
         await using var context = postgres.CreateContext();
-        Assert.Equal(1, await context.ArticleItemEventCompactions.CountAsync(c => c.ArticleGuid == stock.ArticleGuid));
+        Assert.Equal(1, await context.ArticleStockCompactions.CountAsync(c => c.ArticleGuid == stock.ArticleGuid));
         Assert.Equal(
             results.Single(r => !r.Skipped).OpeningBalanceCount,
             await context.ItemEvents.CountAsync(e => e.ArticleGuid == stock.ArticleGuid && e.ItemEventType == ItemEventType.StockOpeningBalance));
@@ -298,7 +298,7 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         await Task.Delay(500);
         Assert.False(writer.IsCompleted);
 
-        compactor.ArticleItemEventCompactions.Add(ArticleItemEventCompaction.New(stock.ArticleGuid, cutoff, 0, Retention, cutoff));
+        compactor.ArticleStockCompactions.Add(ArticleStockCompaction.New(stock.ArticleGuid, cutoff, 0, Retention, cutoff));
 
         await compactor.SaveChangesAsync();
 
@@ -324,33 +324,6 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
         });
 
         Assert.Same(second, await Task.WhenAny(second, Task.Delay(TimeSpan.FromSeconds(5))));
-    }
-
-    [Fact]
-    public async Task PlainItemRetention_DeletesOnlyTheEventsOfEntityTrackedItems()
-    {
-        var stock = await SeedRandomAsync(19, 5);
-        Guid itemEventGuid;
-        await using (var context = postgres.CreateContext())
-        {
-            var item = Item.CreateItem(Article.NewArticle(new Name($"Tool {Guid.NewGuid()}")));
-            var itemEvent = ArticleItemEvent.NewItemCreatedEvent(item, Start, Actor);
-            context.Items.Add(item);
-
-            context.ArticleItemEvents.Add(itemEvent);
-
-            await context.SaveChangesAsync();
-            itemEventGuid = itemEvent.Guid;
-        }
-
-        var stockEvents = await CountStockEventsAsync(stock.ArticleGuid);
-
-        await using var check = postgres.CreateContext();
-        var deleted = await new RetentionRepository(check).DeleteEventsBeforeAsync(EventType.Item, Start.AddDays(1), 1000);
-
-        Assert.True(deleted >= 1);
-        Assert.False(await check.Events.AnyAsync(e => e.Guid == itemEventGuid));
-        Assert.Equal(stockEvents, await CountStockEventsAsync(stock.ArticleGuid));
     }
 
     [Fact]

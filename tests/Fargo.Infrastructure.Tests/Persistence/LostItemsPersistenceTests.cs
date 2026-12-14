@@ -84,9 +84,14 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
 
         loaded.MarkLost();
         var now = DateTimeOffset.UtcNow;
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemLostEvent(loaded, now, Actor));
+        var correlationGuid = Guid.NewGuid();
 
-        context.ItemEvents.Add(ItemEvent.NewLostEvent(loaded, now, Actor));
+        context.ItemEvents.Add(ItemEvent.NewLostEvent(loaded, now, Actor, correlationGuid));
+
+        if (loaded.ParentItemContainerGuid is { } parentGuid)
+        {
+            context.ItemEvents.Add(ItemEvent.NewItemStockLostEvent(loaded, parentGuid, correlationGuid, now, Actor));
+        }
 
         await context.SaveChangesAsync();
     }
@@ -99,9 +104,14 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
 
         loaded.MarkFound();
         var now = DateTimeOffset.UtcNow;
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemFoundEvent(loaded, now, Actor));
+        var correlationGuid = Guid.NewGuid();
 
-        context.ItemEvents.Add(ItemEvent.NewFoundEvent(loaded, now, Actor));
+        context.ItemEvents.Add(ItemEvent.NewFoundEvent(loaded, now, Actor, correlationGuid));
+
+        if (loaded.ParentItemContainerGuid is { } parentGuid)
+        {
+            context.ItemEvents.Add(ItemEvent.NewItemStockFoundEvent(loaded, parentGuid, correlationGuid, now, Actor));
+        }
 
         await context.SaveChangesAsync();
     }
@@ -153,9 +163,12 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         Assert.Equal(ItemStatus.Lost, saved.Status);
         Assert.Equal(box.Guid, saved.ParentItemContainerGuid);
 
-        var lost = await context.ArticleItemEvents.AsNoTracking().SingleAsync(e => e.ItemGuid == tool.Guid && e.ArticleItemEventType == ArticleItemEventType.Lost);
-        Assert.Equal(box.Guid, lost.FromItemContainerGuid);
-        Assert.Null(lost.ToItemContainerGuid);
+        Assert.Single(await context.ItemEvents.AsNoTracking().Where(e => e.ItemGuid == tool.Guid && e.ItemEventType == ItemEventType.Lost).ToListAsync());
+
+        // The container records the loss as history: it never counts as stock.
+        var stockLost = await context.ItemEvents.AsNoTracking().SingleAsync(e => e.ItemGuid == box.Guid && e.ItemEventType == ItemEventType.StockLost);
+        Assert.Equal(tool.ArticleGuid, stockLost.ArticleGuid);
+        Assert.Equal(StockEffect.Decrease, stockLost.StockEffect);
     }
 
     [Fact]

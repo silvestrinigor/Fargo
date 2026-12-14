@@ -43,10 +43,6 @@ Commands:
   
                                Examples:
                                  fargo metadata article-tracking-modes
-  article-item-event-types     List the item event types.
-  
-                               Examples:
-                                 fargo metadata article-item-event-types
   supply-order-statuses        List the supply order statuses.
   
                                Examples:
@@ -235,27 +231,6 @@ Description:
 
 Usage:
   fargo metadata article-event-types [options]
-
-Options:
-  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help             Show help and usage information
-  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
-  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
-```
-
-## `fargo metadata article-item-event-types`
-
-```text
-Description:
-  List the item event types.
-  
-  Examples:
-    fargo metadata article-item-event-types
-
-Usage:
-  fargo metadata article-item-event-types [options]
 
 Options:
   --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.

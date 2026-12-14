@@ -22,7 +22,6 @@ public sealed record ItemSetLostCommand(
 public sealed class ItemSetLostCommandHandler(
     IActorRepository actorRepository,
     IItemRepository itemRepository,
-    IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -53,9 +52,14 @@ public sealed class ItemSetLostCommandHandler(
 
             var lostAt = timeProvider.GetUtcNow();
 
-            articleItemEventRepository.Add(ArticleItemEvent.NewItemLostEvent(item, lostAt, actor.Guid));
+            var lostCorrelation = Guid.NewGuid();
 
-            itemEventRepository.Add(ItemEvent.NewLostEvent(item, lostAt, actor.Guid));
+            itemEventRepository.Add(ItemEvent.NewLostEvent(item, lostAt, actor.Guid, lostCorrelation));
+
+            if (item.ParentItemContainerGuid is { } lostIn)
+            {
+                itemEventRepository.Add(ItemEvent.NewItemStockLostEvent(item, lostIn, lostCorrelation, lostAt, actor.Guid));
+            }
 
             return;
         }
@@ -69,8 +73,13 @@ public sealed class ItemSetLostCommandHandler(
 
         var foundAt = timeProvider.GetUtcNow();
 
-        articleItemEventRepository.Add(ArticleItemEvent.NewItemFoundEvent(item, foundAt, actor.Guid));
+        var foundCorrelation = Guid.NewGuid();
 
-        itemEventRepository.Add(ItemEvent.NewFoundEvent(item, foundAt, actor.Guid));
+        itemEventRepository.Add(ItemEvent.NewFoundEvent(item, foundAt, actor.Guid, foundCorrelation));
+
+        if (item.ParentItemContainerGuid is { } foundIn)
+        {
+            itemEventRepository.Add(ItemEvent.NewItemStockFoundEvent(item, foundIn, foundCorrelation, foundAt, actor.Guid));
+        }
     }
 }

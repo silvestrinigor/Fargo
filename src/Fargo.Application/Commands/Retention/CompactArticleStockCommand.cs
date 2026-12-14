@@ -57,7 +57,7 @@ public sealed class CompactArticleStockCommandHandler(
 
         if (compaction is null)
         {
-            stockHistoryRepository.AddCompaction(ArticleItemEventCompaction.New(
+            stockHistoryRepository.AddCompaction(ArticleStockCompaction.New(
                 command.ArticleGuid,
                 command.Cutoff,
                 compacted.CompactedEventCount,

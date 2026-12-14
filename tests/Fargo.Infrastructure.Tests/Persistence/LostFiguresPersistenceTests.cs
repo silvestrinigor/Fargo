@@ -115,7 +115,7 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
         await context.SaveChangesAsync();
     }
 
-    private async Task AddEventAsync(Article article, Item container, ArticleItemEventType type, double quantity)
+    private async Task AddEventAsync(Article article, Item container, ItemEventType type, double quantity)
     {
         await using var context = postgres.CreateContext();
 
@@ -124,9 +124,9 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
 
         context.ItemEvents.AddRange(type switch
         {
-            ArticleItemEventType.Added => StockEvents.Added(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
-            ArticleItemEventType.Lost => StockEvents.Lost(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
-            ArticleItemEventType.Found => StockEvents.Found(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
+            ItemEventType.StockAdded => StockEvents.Added(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
+            ItemEventType.StockLost => StockEvents.Lost(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
+            ItemEventType.StockFound => StockEvents.Found(loadedArticle, loadedBox, Scalar.FromAmount(quantity), Instant, Actor),
             _ => throw new ArgumentOutOfRangeException(nameof(type)),
         });
 
@@ -260,15 +260,15 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
 
         await NestAsync(shelf, inner);
 
-        await AddEventAsync(sand, shelf, ArticleItemEventType.Added, 10);
+        await AddEventAsync(sand, shelf, ItemEventType.StockAdded, 10);
 
-        await AddEventAsync(sand, shelf, ArticleItemEventType.Lost, 3);
+        await AddEventAsync(sand, shelf, ItemEventType.StockLost, 3);
 
-        await AddEventAsync(sand, shelf, ArticleItemEventType.Found, 1);
+        await AddEventAsync(sand, shelf, ItemEventType.StockFound, 1);
 
         Assert.Equal((8d, 2d), await InventoryAsync(sand, shelf.Guid));
 
-        await AddEventAsync(sand, inner, ArticleItemEventType.Added, 5);
+        await AddEventAsync(sand, inner, ItemEventType.StockAdded, 5);
 
         await SetLostAsync(inner, true);
 
@@ -296,11 +296,11 @@ public class LostFiguresPersistenceTests(PostgresFixture postgres) : IClassFixtu
 
         await PlaceAsync(inner, widget, 2);
 
-        await AddEventAsync(sand, shelf, ArticleItemEventType.Added, 10);
+        await AddEventAsync(sand, shelf, ItemEventType.StockAdded, 10);
 
         await LoseOneAsync(widget, shelf);
 
-        await AddEventAsync(sand, shelf, ArticleItemEventType.Lost, 4);
+        await AddEventAsync(sand, shelf, ItemEventType.StockLost, 4);
 
         // Direct to the shelf: 2 active widgets (4 kg) and 6 sand (6 kg); 1 lost widget (2 kg) and 4 lost sand (4 kg).
         // Inside the inner box: 2 widgets, 4 kg.

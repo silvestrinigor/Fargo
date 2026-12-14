@@ -300,4 +300,61 @@ public class ItemStockEventTests
     {
         Assert.Null(ItemEvent.NewCreatedEvent(EntityItem(), Instant, Actor).CorrelationGuid);
     }
-}
+
+    [Fact]
+    public void Relocated_BetweenContainers_IsOneMovedToAndOneMovedFrom()
+    {
+        var item = EntityItem();
+        var from = Guid.NewGuid();
+        var to = Guid.NewGuid();
+        var correlation = Guid.NewGuid();
+
+        var events = ItemEvent.NewItemStockRelocatedEvents(item, from, to, correlation, Instant, Actor);
+
+        Assert.Equal(2, events.Count);
+        Assert.Equal(ItemEventType.StockMovedTo, events[0].ItemEventType);
+        Assert.Equal(from, events[0].ItemGuid);
+        Assert.Equal(StockEffect.Decrease, events[0].StockEffect);
+        Assert.Equal(ItemEventType.StockMovedFrom, events[1].ItemEventType);
+        Assert.Equal(to, events[1].ItemGuid);
+        Assert.Equal(StockEffect.Increase, events[1].StockEffect);
+        Assert.All(events, e => Assert.Equal(correlation, e.CorrelationGuid));
+        Assert.All(events, e => Assert.Equal(item.ArticleGuid, e.ArticleGuid));
+    }
+
+    [Fact]
+    public void Relocated_FromLoose_IsOneStockAddedInTheDestination()
+    {
+        var to = Guid.NewGuid();
+        var correlation = Guid.NewGuid();
+
+        var events = ItemEvent.NewItemStockRelocatedEvents(EntityItem(), null, to, correlation, Instant, Actor);
+
+        var added = Assert.Single(events);
+        Assert.Equal(ItemEventType.StockAdded, added.ItemEventType);
+        Assert.Equal(to, added.ItemGuid);
+        Assert.Equal(correlation, added.CorrelationGuid);
+    }
+
+    [Fact]
+    public void Relocated_ToLoose_IsOneStockRemovedFromTheOrigin()
+    {
+        var from = Guid.NewGuid();
+        var correlation = Guid.NewGuid();
+
+        var events = ItemEvent.NewItemStockRelocatedEvents(EntityItem(), from, null, correlation, Instant, Actor);
+
+        var removed = Assert.Single(events);
+        Assert.Equal(ItemEventType.StockRemoved, removed.ItemEventType);
+        Assert.Equal(from, removed.ItemGuid);
+        Assert.Equal(correlation, removed.CorrelationGuid);
+    }
+
+    [Fact]
+    public void Relocated_WithinTheSameContainerOrLoose_IsNoEvents()
+    {
+        var container = Guid.NewGuid();
+
+        Assert.Empty(ItemEvent.NewItemStockRelocatedEvents(EntityItem(), container, container, Guid.NewGuid(), Instant, Actor));
+        Assert.Empty(ItemEvent.NewItemStockRelocatedEvents(EntityItem(), null, null, Guid.NewGuid(), Instant, Actor));
+    }}

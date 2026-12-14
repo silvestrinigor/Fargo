@@ -32,7 +32,6 @@ public sealed class SupplyOrderReceiveCommandHandler(
     IActorRepository actorRepository,
     ISupplyOrderRepository supplyOrderRepository,
     IItemRepository itemRepository,
-    IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -144,9 +143,14 @@ public sealed class SupplyOrderReceiveCommandHandler(
             itemRepository.Add(item);
             var now = timeProvider.GetUtcNow();
 
-            articleItemEventRepository.Add(ArticleItemEvent.NewItemCreatedEvent(item, now, actorGuid));
+            var correlationGuid = Guid.NewGuid();
 
-            itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actorGuid));
+            itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actorGuid, correlationGuid));
+
+            if (container is not null)
+            {
+                itemEventRepository.Add(ItemEvent.NewItemStockAddedEvent(item, container.Guid, correlationGuid, now, actorGuid));
+            }
         }
     }
 }

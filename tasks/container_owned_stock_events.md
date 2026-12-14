@@ -108,11 +108,14 @@ are one unit of the item's article and do not name the item.
    an increase at the same instant.
 5. **Outbox.** Done: stock events publish as `item.stock-*` about the container, with its partitions and name, and no
    other container or item. Opening balances publish nothing.
-6. **Write path, entity items.** Switch `ItemCreate`, `ItemDelete`, `ItemSetLocation`, `ItemRemoveFromContainer`,
-   `ItemSetLost`, `ItemAssemble`, `ItemDisassemble` and `SupplyOrderReceive` from `ArticleItemEvent` to the container
-   stock events, with one correlation per operation. Replace the `item.deleted` trigger, which comes from the removed
-   stock event of an entity item. Event-tracked receipt in `SupplyOrderReceive` moves to `ItemEvent` too.
-7. **Surfaces.** Regenerate the Kiota client, then move the CLI and MCP stock commands to `/item-events/*` (they still
-   call `/article-item-events`, which is gone). Simulation worker, WorkflowTest, docs.
-8. **Drop.** Remove `article_item_events`, `ArticleItemEvent`, `ArticleItemEventType`, the `article-item` integration
-   type and the `ReadArticleItemEvents` permission. Rename `ArticleItemEventCompaction` if it stays.
+6. **Write path, entity items.** Done: `ItemCreate`, `ItemDelete`, `ItemSetLocation`, `ItemRemoveFromContainer`,
+   `ItemSetLost`, `ItemAssemble`, `ItemDisassemble` and `SupplyOrderReceive` record the container stock events, with
+   one correlation shared with the item's own event. `item.deleted` comes from the deleted `Item` entity; the delete
+   handler removes the contained items through the change tracker so each is published.
+7. **Surfaces.** Done: Kiota client, CLI (`fargo item event add|remove|move|lost|found|assemble|disassemble`), MCP,
+   simulation worker, WorkflowTest, docs. Inbox message types are `StockAdded`, `StockMoved`, `StockRemoved`,
+   `StockLost` and `StockFound`.
+8. **Drop.** Done: migration `DropArticleItemEvents` removes `article_item_events` and `article_item_event_types`,
+   event type 0 with its retention settings, and the `ReadArticleItemEvents` permission (19) with its grants. The
+   compaction record is `ArticleStockCompaction`, table `article_stock_compactions`, renamed in place so the stock
+   history horizons stay. The `article-item` integration type and the `article-item-event-types` catalog are gone.

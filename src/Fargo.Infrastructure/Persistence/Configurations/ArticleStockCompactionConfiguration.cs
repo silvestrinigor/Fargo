@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Fargo.Infrastructure.Persistence.Configurations;
 
-public sealed class ArticleItemEventCompactionConfiguration : IEntityTypeConfiguration<ArticleItemEventCompaction>
+public sealed class ArticleStockCompactionConfiguration : IEntityTypeConfiguration<ArticleStockCompaction>
 {
-    public void Configure(EntityTypeBuilder<ArticleItemEventCompaction> builder)
+    public void Configure(EntityTypeBuilder<ArticleStockCompaction> builder)
     {
-        builder.ToTable("article_item_event_compactions");
+        builder.ToTable("article_stock_compactions");
 
         builder.HasKey(x => x.Guid);
 

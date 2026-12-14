@@ -23,7 +23,6 @@ public class KitAssemblyCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IArticleRepository articleRepository = Substitute.For<IArticleRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IArticleItemEventRepository articleItemEventRepository = Substitute.For<IArticleItemEventRepository>();
     private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
     private readonly IItemStockHistoryRepository stockHistoryRepository = Substitute.For<IItemStockHistoryRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
@@ -44,7 +43,6 @@ public class KitAssemblyCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
             itemRepository,
-            articleItemEventRepository,
             itemEventRepository,
             partitionRepository,
             currentActor,
@@ -56,7 +54,6 @@ public class KitAssemblyCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
             itemRepository,
-            articleItemEventRepository,
             itemEventRepository,
             currentActor,
             TimeProvider.System);
@@ -133,10 +130,26 @@ public class KitAssemblyCommandHandlerTests
             Assert.Equal(ItemStatus.Consumed, item.Status);
             Assert.Equal(kitItem.Guid, item.ParentItemContainerGuid);
         });
-        articleItemEventRepository.Received(3).Add(Arg.Is<ArticleItemEvent>(e => e.ArticleItemEventType == ArticleItemEventType.Consumed));
 
-        articleItemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ArticleGuid == kit.Guid && e.ArticleItemEventType == ArticleItemEventType.Produced));
+        var events = itemEventRepository.AddedEvents();
+
+        var created = Assert.Single(events, e => e.ItemEventType == ItemEventType.Created);
+        Assert.Equal(kitItem.Guid, created.ItemGuid);
+
+        var produced = Assert.Single(events, e => e.ItemEventType == ItemEventType.StockProduced);
+        Assert.Equal(container.Guid, produced.ItemGuid);
+        Assert.Equal(kit.Guid, produced.ArticleGuid);
+
+        Assert.Equal(3, events.Count(e => e.ItemEventType == ItemEventType.Consumed));
+        Assert.All(components, c => Assert.Contains(events, e => e.ItemEventType == ItemEventType.Consumed && e.ItemGuid == c.Guid));
+
+        var stockConsumed = events.Where(e => e.ItemEventType == ItemEventType.StockConsumed).ToList();
+        Assert.Equal(3, stockConsumed.Count);
+        Assert.All(stockConsumed, e => Assert.Equal(container.Guid, e.ItemGuid));
+
+        Assert.Equal(8, events.Count);
+        Assert.NotNull(created.CorrelationGuid);
+        Assert.All(events, e => Assert.Equal(created.CorrelationGuid, e.CorrelationGuid));
     }
 
     [Fact]
@@ -232,6 +245,17 @@ public class KitAssemblyCommandHandlerTests
         itemRepository.Received(1).Remove(kitItem);
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+
+        var events = itemEventRepository.AddedEvents();
+
+        var kitConsumed = Assert.Single(events, e => e.ItemEventType == ItemEventType.StockConsumed);
+        Assert.Equal(container.Guid, kitConsumed.ItemGuid);
+        Assert.Equal(kit.Guid, kitConsumed.ArticleGuid);
+        Assert.Equal(3, events.Count(e => e.ItemEventType == ItemEventType.Restored));
+        Assert.Equal(3, events.Count(e => e.ItemEventType == ItemEventType.StockProduced && e.ItemGuid == container.Guid));
+        Assert.Equal(7, events.Count);
+        Assert.NotNull(kitConsumed.CorrelationGuid);
+        Assert.All(events, e => Assert.Equal(kitConsumed.CorrelationGuid, e.CorrelationGuid));
     }
 
     [Fact]
@@ -252,6 +276,14 @@ public class KitAssemblyCommandHandlerTests
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ArticleGuid == plate.Guid && i.ParentItemContainerGuid == container.Guid));
 
         itemRepository.Received(1).Remove(kitItem);
+
+        var events = itemEventRepository.AddedEvents();
+
+        Assert.Single(events, e => e.ItemEventType == ItemEventType.StockConsumed && e.ItemGuid == container.Guid);
+        Assert.Equal(3, events.Count(e => e.ItemEventType == ItemEventType.Created));
+        Assert.Equal(3, events.Count(e => e.ItemEventType == ItemEventType.StockProduced && e.ItemGuid == container.Guid));
+        Assert.All(events, e => Assert.Equal(events[0].CorrelationGuid, e.CorrelationGuid));
+        Assert.NotNull(events[0].CorrelationGuid);
     }
 
     [Fact]

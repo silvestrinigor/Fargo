@@ -11,10 +11,15 @@ public sealed record ItemDeleteCommand(
     Guid ItemGuid
 ) : ICommand;
 
+/// <remarks>
+/// The item's events go with it. Its container keeps a <see cref="ItemEventType.StockRemoved"/> event, which is the only
+/// record of the deletion. Deleting a container deletes every item inside it, and their containers with them, so those
+/// items leave no stock event.
+/// </remarks>
 public sealed class ItemDeleteCommandHandler(
     IActorRepository actorRepository,
     IItemRepository itemRepository,
-    IArticleItemEventRepository articleItemEventRepository,
+    IItemEventRepository itemEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<ItemDeleteCommand>
@@ -35,22 +40,19 @@ public sealed class ItemDeleteCommandHandler(
 
         item.ValidateCanBeDeleted();
 
-        var now = timeProvider.GetUtcNow();
-
-        // Deleting a container deletes the items inside it in the database, so each one needs its own event. Consumed
-        // components are not stock, so they get none.
+        // The items inside a container are deleted with it. They are loaded and removed one by one, rather than left to
+        // the database, so the deletion of each is published.
         var containedItems = await itemRepository.GetContainedItemsAsync(item.Guid, cancellationToken);
 
-        foreach (var containedItem in containedItems)
+        foreach (var containedItem in await itemRepository.GetManyByGuidsAsync([.. containedItems.Select(c => c.ItemGuid)], cancellationToken))
         {
-            articleItemEventRepository.Add(ArticleItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, containedItem.ParentItemGuid, now, actor.Guid));
+            itemRepository.Remove(containedItem);
         }
 
-        // A lost item already left active stock when it was marked lost, so deleting it records no stock removal that
-        // would double-count it.
-        if (item.Status != ItemStatus.Lost)
+        if (item.ParentItemContainerGuid is { } parentGuid)
         {
-            articleItemEventRepository.Add(ArticleItemEvent.NewItemDeletedEvent(item, now, actor.Guid));
+            itemEventRepository.Add(ItemEvent.NewItemStockRemovedEvent(
+                item, parentGuid, Guid.NewGuid(), timeProvider.GetUtcNow(), actor.Guid));
         }
 
         itemRepository.Remove(item);

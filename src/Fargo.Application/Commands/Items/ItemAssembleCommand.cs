@@ -27,7 +27,6 @@ public sealed class ItemAssembleCommandHandler(
     IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
-    IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor,
@@ -96,17 +95,20 @@ public sealed class ItemAssembleCommandHandler(
 
         itemRepository.Add(kitItem);
 
-        articleItemEventRepository.Add(ArticleItemEvent.NewItemProducedEvent(kitItem, now, actor.Guid));
+        // Every event of the assembly, of the items and of the container, shares one correlation.
+        var correlationGuid = Guid.NewGuid();
 
-        itemEventRepository.Add(ItemEvent.NewCreatedEvent(kitItem, now, actor.Guid));
+        itemEventRepository.Add(ItemEvent.NewCreatedEvent(kitItem, now, actor.Guid, correlationGuid));
+
+        itemEventRepository.Add(ItemEvent.NewItemStockProducedEvent(kitItem, container.Guid, correlationGuid, now, actor.Guid));
 
         foreach (var item in picks)
         {
             item.Consume(kitItem);
 
-            articleItemEventRepository.Add(ArticleItemEvent.NewItemConsumedEvent(item, container.Guid, now, actor.Guid));
+            itemEventRepository.Add(ItemEvent.NewConsumedEvent(item, container.Guid, now, actor.Guid, correlationGuid));
 
-            itemEventRepository.Add(ItemEvent.NewConsumedEvent(item, container.Guid, now, actor.Guid));
+            itemEventRepository.Add(ItemEvent.NewItemStockConsumedEvent(item, container.Guid, correlationGuid, now, actor.Guid));
         }
 
         return kitItem.Guid;

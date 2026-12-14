@@ -12,10 +12,10 @@ using Microsoft.EntityFrameworkCore;
 namespace Fargo.Infrastructure.Tests.Persistence;
 
 /// <summary>
-/// Item events are saved together with the item change, so the foreign keys and the cascading delete
+/// Item events and stock events are saved together with the item change, so the foreign keys and the cascading delete
 /// are checked against PostgreSQL.
 /// </summary>
-public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
+public class StockEventPersistenceTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private static readonly DateTimeOffset Instant = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
@@ -35,10 +35,10 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private static async Task<List<ArticleItemEvent>> EventsOfAsync(FargoDbContext context, Guid itemGuid)
-        => await context.ArticleItemEvents
+    private static async Task<List<ItemEvent>> EventsOfAsync(FargoDbContext context, Guid ownerGuid)
+        => await context.ItemEvents
             .AsNoTracking()
-            .Where(e => e.ItemGuid == itemGuid)
+            .Where(e => e.ItemGuid == ownerGuid)
             .OrderBy(e => e.OccurredAt)
             .ToListAsync();
 
@@ -53,7 +53,7 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
     }
 
     [Fact]
-    public async Task SaveChanges_ShouldKeepTheEventsOfAnItemThroughCreationMovesAndDeletion()
+    public async Task SaveChanges_ShouldRecordTheItemEventsAndTheContainerStockEventsOfAnEntityItem()
     {
         await using var context = postgres.CreateContext();
         var (widget, box) = NewArticles(context);
@@ -64,90 +64,77 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
 
         context.Items.AddRange(first, second, item);
 
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemCreatedEvent(item, Instant, Actor));
+        context.ItemEvents.AddRange(
+            ItemEvent.NewCreatedEvent(item, Instant, Actor),
+            ItemEvent.NewItemStockAddedEvent(item, first.Guid, Guid.NewGuid(), Instant, Actor));
 
         await context.SaveChangesAsync();
 
         var previousParentGuid = item.ParentItemContainerGuid;
         item.PlaceInsideContainer(second);
 
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemMovedEvent(item, previousParentGuid, Instant, Actor));
+        var correlationGuid = Guid.NewGuid();
+        var (origin, destination) = ItemEvent.NewItemStockMovedEvents(item, first.Guid, second.Guid, correlationGuid, Instant.AddMinutes(1), Actor);
+
+        context.ItemEvents.AddRange(
+            ItemEvent.NewMovedEvent(item, previousParentGuid, Instant.AddMinutes(1), Actor, correlationGuid),
+            origin,
+            destination);
 
         await context.SaveChangesAsync();
 
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemDeletedEvent(item, Instant, Actor));
+        var itemEvents = await EventsOfAsync(context, item.Guid);
 
-        context.Items.Remove(item);
+        Assert.Equal([ItemEventType.Created, ItemEventType.Moved], itemEvents.Select(e => e.ItemEventType));
+        Assert.Equal(first.Guid, itemEvents[1].FromItemContainerGuid);
+        Assert.Equal(second.Guid, itemEvents[1].ToItemContainerGuid);
 
-        await context.SaveChangesAsync();
+        var firstEvents = await EventsOfAsync(context, first.Guid);
 
-        Assert.False(await context.Items.AnyAsync(i => i.Guid == item.Guid));
+        Assert.Equal([ItemEventType.StockAdded, ItemEventType.StockMovedTo], firstEvents.Select(e => e.ItemEventType));
+        Assert.All(firstEvents, e => Assert.Equal(widget.Guid, e.ArticleGuid));
 
-        var events = await EventsOfAsync(context, item.Guid);
+        var secondEvent = Assert.Single(await EventsOfAsync(context, second.Guid));
 
-        Assert.Equal(
-            [ArticleItemEventType.Added, ArticleItemEventType.Moved, ArticleItemEventType.Removed],
-            events.Select(e => e.ArticleItemEventType));
-        Assert.Equal(first.Guid, events[0].ToItemContainerGuid);
-        Assert.Equal(first.Guid, events[1].FromItemContainerGuid);
-        Assert.Equal(second.Guid, events[1].ToItemContainerGuid);
-        Assert.Equal(second.Guid, events[2].FromItemContainerGuid);
-        Assert.All(events, e => Assert.Equal(widget.Guid, e.ArticleGuid));
+        Assert.Equal(ItemEventType.StockMovedFrom, secondEvent.ItemEventType);
+        Assert.Equal(StockEffect.Increase, secondEvent.StockEffect);
+        Assert.Equal(correlationGuid, secondEvent.CorrelationGuid);
     }
 
     [Fact]
-    public async Task SaveChanges_WhenAContainerIsDeletedWithItsItems_ShouldKeepTheirDeletionEvents()
+    public async Task DeletingAContainer_ShouldDeleteItsStockEvents()
     {
         await using var context = postgres.CreateContext();
         var (widget, box) = NewArticles(context);
-        var outer = Item.CreateItem(box);
-        var inner = Item.CreateItem(box);
-        inner.PlaceInsideContainer(outer);
+        var sand = Article.NewArticle(new Name($"Sand {Guid.NewGuid()}"), ArticleTrackingMode.Event);
+        var kept = Item.CreateItem(box);
+        var doomed = Item.CreateItem(box);
         var item = Item.CreateItem(widget);
-        item.PlaceInsideContainer(inner);
+        item.PlaceInsideContainer(doomed);
+        context.Articles.Add(sand);
+        context.Items.AddRange(kept, doomed, item);
 
-        context.Items.AddRange(outer, inner, item);
+        var sandEvent = ItemEvent.NewStockAddedEvent(sand, doomed, UnitsNet.Scalar.FromAmount(10), Instant, Actor);
+        var itemStockEvent = ItemEvent.NewItemStockAddedEvent(item, doomed.Guid, Guid.NewGuid(), Instant, Actor);
+        var keptEvent = ItemEvent.NewStockAddedEvent(sand, kept, UnitsNet.Scalar.FromAmount(3), Instant, Actor);
+        context.ItemEvents.AddRange(sandEvent, itemStockEvent, keptEvent);
 
         await context.SaveChangesAsync();
 
-        var repository = new ItemRepository(context);
-        var contained = await repository.GetContainedItemsAsync(outer.Guid);
-
-        Assert.Equivalent(
-            new[] { new ContainedItem(inner.Guid, box.Guid, outer.Guid, ItemStatus.Active), new ContainedItem(item.Guid, widget.Guid, inner.Guid, ItemStatus.Active) },
-            contained);
-
-        // Only the root is tracked: the items inside it go away through the database cascade.
         context.ChangeTracker.Clear();
-        var trackedOuter = await repository.GetByGuidAsync(outer.Guid);
 
-        foreach (var containedItem in contained)
-        {
-            context.ArticleItemEvents.Add(ArticleItemEvent.NewContainedItemDeletedEvent(containedItem.ItemGuid, containedItem.ArticleGuid, containedItem.ParentItemGuid, Instant, Actor));
-        }
-
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemDeletedEvent(trackedOuter!, Instant, Actor));
-
-        context.Items.Remove(trackedOuter!);
+        context.Items.Remove(await context.Items.SingleAsync(i => i.Guid == doomed.Guid));
 
         await context.SaveChangesAsync();
 
-        Assert.False(await context.Items.AnyAsync(i => i.Guid == item.Guid));
+        Assert.False(await context.ItemEvents.AnyAsync(e => e.Guid == sandEvent.Guid || e.Guid == itemStockEvent.Guid));
+        Assert.True(await context.ItemEvents.AnyAsync(e => e.Guid == keptEvent.Guid));
 
-        foreach (var deleted in new[] { outer, inner, item })
-        {
-            var deletion = Assert.Single(await EventsOfAsync(context, deleted.Guid));
-
-            Assert.Equal(ArticleItemEventType.Removed, deletion.ArticleItemEventType);
-            Assert.Null(deletion.ToItemContainerGuid);
-        }
-
-        // Each deletion names the parent the item had. The deleted container had none.
-        Assert.Null((await EventsOfAsync(context, outer.Guid)).Single().FromItemContainerGuid);
-        Assert.Equal(outer.Guid, (await EventsOfAsync(context, inner.Guid)).Single().FromItemContainerGuid);
-        Assert.Equal(inner.Guid, (await EventsOfAsync(context, item.Guid)).Single().FromItemContainerGuid);
+        var baseRows = await context.Database
+            .SqlQuery<int>($"SELECT count(*)::integer AS \"Value\" FROM events WHERE guid = {sandEvent.Guid} OR guid = {itemStockEvent.Guid}")
+            .SingleAsync();
+        Assert.Equal(0, baseRows);
     }
-
     [Fact]
     public async Task GetItemMoviments_ShouldListTheCreationInsideAContainerAndEveryMovement()
     {
@@ -212,25 +199,6 @@ public class ArticleItemEventPersistenceTests(PostgresFixture postgres) : IClass
             .SqlQuery<int>($"SELECT count(*)::integer AS \"Value\" FROM events WHERE guid = {sandEvent.Guid}")
             .SingleAsync();
         Assert.Equal(0, baseRows);
-    }
-
-    [Fact]
-    public async Task TheEventsOfADeletedItem_ShouldStayWhenOnlyTheItemIsDeleted()
-    {
-        await using var context = postgres.CreateContext();
-        var widget = Article.NewArticle(new Name($"Widget {Guid.NewGuid()}"));
-        var item = Item.CreateItem(widget);
-        context.Items.Add(item);
-
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemCreatedEvent(item, Instant, Actor));
-
-        await context.SaveChangesAsync();
-
-        context.Items.Remove(item);
-
-        await context.SaveChangesAsync();
-
-        Assert.Equal(1, await context.ArticleItemEvents.CountAsync(e => e.ItemGuid == item.Guid));
     }
 
     [Fact]

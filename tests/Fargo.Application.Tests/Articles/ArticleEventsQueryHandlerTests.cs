@@ -23,7 +23,7 @@ public class ArticleEventsQueryHandlerTests
     [Fact]
     public async Task HandleAsync_WhenPermissionMissing_ShouldThrowAndNotQuery()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, permissions: [ActionType.ReadArticleItemEvents]);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, permissions: [ActionType.ReadItemEvents]);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new ArticleEventsQuery(new Pagination())));

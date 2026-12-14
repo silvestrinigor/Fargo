@@ -24,22 +24,22 @@ public static class InboxServiceCollectionExtensions
 
             services
             .AddInboxMessage<InboxStockEventPayload>(
-                InboxMessageTypes.ArticleItemEventCreated,
+                InboxMessageTypes.StockAdded,
                 sp => new StockIncreaseInboxHandler<StockAddCommand>(
                     sp.GetRequiredService<ICommandHandler<StockAddCommand, Guid>>(), (dto, key) => new StockAddCommand(dto, key)))
             .AddInboxMessage<InboxStockEventPayload>(
-                InboxMessageTypes.ArticleItemEventMoved,
+                InboxMessageTypes.StockMoved,
                 sp => new StockMoveInboxHandler(sp.GetRequiredService<ICommandHandler<StockMoveCommand, Guid>>()))
             .AddInboxMessage<InboxStockEventPayload>(
-                InboxMessageTypes.ArticleItemEventDeleted,
+                InboxMessageTypes.StockRemoved,
                 sp => new StockDecreaseInboxHandler<StockRemoveCommand>(
                     sp.GetRequiredService<ICommandHandler<StockRemoveCommand, Guid>>(), (dto, key) => new StockRemoveCommand(dto, key)))
             .AddInboxMessage<InboxStockEventPayload>(
-                InboxMessageTypes.ArticleItemEventLost,
+                InboxMessageTypes.StockLost,
                 sp => new StockDecreaseInboxHandler<StockMarkLostCommand>(
                     sp.GetRequiredService<ICommandHandler<StockMarkLostCommand, Guid>>(), (dto, key) => new StockMarkLostCommand(dto, key)))
             .AddInboxMessage<InboxStockEventPayload>(
-                InboxMessageTypes.ArticleItemEventFound,
+                InboxMessageTypes.StockFound,
                 sp => new StockIncreaseInboxHandler<StockMarkFoundCommand>(
                     sp.GetRequiredService<ICommandHandler<StockMarkFoundCommand, Guid>>(), (dto, key) => new StockMarkFoundCommand(dto, key)))
             .AddInboxMessage<InboxItemLostPayload>(

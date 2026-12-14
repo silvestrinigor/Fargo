@@ -14,7 +14,7 @@ namespace Fargo.WorkflowTest;
 ///    reconstructed from containment history (<c>at</c>).
 ///  â€¢ Item-container inventory (<c>GET /v1/items/{guid}/inventory</c>): the
 ///    per-article contents of a container, computed recursively.
-///  â€¢ The event-based tracking path (<c>POST /v1/article-item-events, GET /v1/article-item-events</c>): the scenario
+///  â€¢ The event-based tracking path (<c>POST /v1/item-events/*, GET /v1/item-events</c>): the scenario
 ///    asserts that recording an item event against an entity-tracked article is
 ///    rejected, and that listing item events honours its filters and permission.
 ///

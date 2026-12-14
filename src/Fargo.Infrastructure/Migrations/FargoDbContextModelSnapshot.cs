@@ -777,7 +777,7 @@ namespace Fargo.Infrastructure.Migrations
                     b.ToTable("user_group_permissions", (string)null);
                 });
 
-            modelBuilder.Entity("Fargo.Core.Events.ArticleItemEventCompaction", b =>
+            modelBuilder.Entity("Fargo.Core.Events.ArticleStockCompaction", b =>
                 {
                     b.Property<Guid>("Guid")
                         .ValueGeneratedOnAdd()
@@ -805,13 +805,13 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnName("retention_period");
 
                     b.HasKey("Guid")
-                        .HasName("pk_article_item_event_compactions");
+                        .HasName("pk_article_stock_compactions");
 
                     b.HasIndex("ArticleGuid")
                         .IsUnique()
-                        .HasDatabaseName("ix_article_item_event_compactions_article_guid");
+                        .HasDatabaseName("ix_article_stock_compactions_article_guid");
 
-                    b.ToTable("article_item_event_compactions", (string)null);
+                    b.ToTable("article_stock_compactions", (string)null);
                 });
 
             modelBuilder.Entity("Fargo.Core.Events.Event", b =>
@@ -1674,11 +1674,6 @@ namespace Fargo.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 19,
-                            Name = "ReadArticleItemEvents"
-                        },
-                        new
-                        {
                             Id = 20,
                             Name = "CreateServiceAccount"
                         },
@@ -2207,80 +2202,6 @@ namespace Fargo.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.ArticleItemEventType>", b =>
-                {
-                    b.Property<short>("Id")
-                        .HasColumnType("smallint")
-                        .HasColumnName("id");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("name");
-
-                    b.HasKey("Id")
-                        .HasName("pk_article_item_event_types");
-
-                    b.HasIndex("Name")
-                        .IsUnique()
-                        .HasDatabaseName("ix_article_item_event_types_name");
-
-                    b.ToTable("article_item_event_types", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = (short)1,
-                            Name = "Moved"
-                        },
-                        new
-                        {
-                            Id = (short)2,
-                            Name = "Added"
-                        },
-                        new
-                        {
-                            Id = (short)3,
-                            Name = "Removed"
-                        },
-                        new
-                        {
-                            Id = (short)4,
-                            Name = "OpeningBalance"
-                        },
-                        new
-                        {
-                            Id = (short)5,
-                            Name = "Lost"
-                        },
-                        new
-                        {
-                            Id = (short)6,
-                            Name = "Found"
-                        },
-                        new
-                        {
-                            Id = (short)8,
-                            Name = "Consumed"
-                        },
-                        new
-                        {
-                            Id = (short)9,
-                            Name = "Produced"
-                        },
-                        new
-                        {
-                            Id = (short)10,
-                            Name = "Assembled"
-                        },
-                        new
-                        {
-                            Id = (short)11,
-                            Name = "Disassembled"
-                        });
-                });
-
             modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.CapacityBand>", b =>
                 {
                     b.Property<short>("Id")
@@ -2357,11 +2278,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.ToTable("event_types", (string)null);
 
                     b.HasData(
-                        new
-                        {
-                            Id = 0,
-                            Name = "Item"
-                        },
                         new
                         {
                             Id = 1,
@@ -3293,56 +3209,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.ToTable("article_events", (string)null);
                 });
 
-            modelBuilder.Entity("Fargo.Core.Events.ArticleItemEvent", b =>
-                {
-                    b.HasBaseType("Fargo.Core.Events.Event");
-
-                    b.Property<Guid>("ArticleGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("article_guid");
-
-                    b.Property<short>("ArticleItemEventType")
-                        .HasColumnType("smallint")
-                        .HasColumnName("article_item_event_type");
-
-                    b.Property<Guid?>("FromItemContainerGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("from_item_container_guid");
-
-                    b.Property<Guid?>("ItemGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("item_guid");
-
-                    b.Property<DateTimeOffset?>("ProducedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("produced_at");
-
-                    b.Property<double>("Quantity")
-                        .HasColumnType("double precision")
-                        .HasColumnName("quantity");
-
-                    b.Property<Guid?>("ToItemContainerGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("to_item_container_guid");
-
-                    b.HasIndex("ArticleGuid")
-                        .HasDatabaseName("ix_article_item_events_article_guid");
-
-                    b.HasIndex("ArticleItemEventType")
-                        .HasDatabaseName("ix_article_item_events_article_item_event_type");
-
-                    b.HasIndex("FromItemContainerGuid")
-                        .HasDatabaseName("ix_article_item_events_from_item_container_guid");
-
-                    b.HasIndex("ItemGuid")
-                        .HasDatabaseName("ix_article_item_events_item_guid");
-
-                    b.HasIndex("ToItemContainerGuid")
-                        .HasDatabaseName("ix_article_item_events_to_item_container_guid");
-
-                    b.ToTable("article_item_events", (string)null);
-                });
-
             modelBuilder.Entity("Fargo.Core.Events.ItemEvent", b =>
                 {
                     b.HasBaseType("Fargo.Core.Events.Event");
@@ -4017,14 +3883,14 @@ namespace Fargo.Infrastructure.Migrations
                     b.Navigation("UserGroup");
                 });
 
-            modelBuilder.Entity("Fargo.Core.Events.ArticleItemEventCompaction", b =>
+            modelBuilder.Entity("Fargo.Core.Events.ArticleStockCompaction", b =>
                 {
                     b.HasOne("Fargo.Core.Entities.Articles.Article", "Article")
                         .WithMany()
                         .HasForeignKey("ArticleGuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_article_item_event_compactions_articles_article_guid");
+                        .HasConstraintName("fk_article_stock_compactions_articles_article_guid");
 
                     b.Navigation("Article");
                 });
@@ -4266,32 +4132,6 @@ namespace Fargo.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_article_events_events_guid");
-
-                    b.Navigation("Article");
-                });
-
-            modelBuilder.Entity("Fargo.Core.Events.ArticleItemEvent", b =>
-                {
-                    b.HasOne("Fargo.Core.Entities.Articles.Article", "Article")
-                        .WithMany()
-                        .HasForeignKey("ArticleGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_article_item_events_articles_article_guid");
-
-                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Events.ArticleItemEventType>", null)
-                        .WithMany()
-                        .HasForeignKey("ArticleItemEventType")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_article_item_events_article_item_event_types_article_item_e");
-
-                    b.HasOne("Fargo.Core.Events.Event", null)
-                        .WithOne()
-                        .HasForeignKey("Fargo.Core.Events.ArticleItemEvent", "Guid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_article_item_events_events_guid");
 
                     b.Navigation("Article");
                 });

@@ -30,7 +30,7 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
     }
 
     public Task<DateTimeOffset?> GetHorizonAsync(Guid articleGuid, CancellationToken cancellationToken = default)
-        => context.ArticleItemEventCompactions
+        => context.ArticleStockCompactions
             .AsNoTracking()
             .Where(c => c.ArticleGuid == articleGuid)
             .Select(c => (DateTimeOffset?)c.CompactedThrough)
@@ -40,7 +40,7 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
         IReadOnlyCollection<Guid>? articleGuids,
         CancellationToken cancellationToken = default)
     {
-        var query = context.ArticleItemEventCompactions.AsNoTracking();
+        var query = context.ArticleStockCompactions.AsNoTracking();
 
         if (articleGuids is { Count: > 0 })
         {
@@ -123,10 +123,10 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
                 .OrderBy(n => n.ContainerGuid)]);
     }
 
-    public Task<ArticleItemEventCompaction?> GetCompactionAsync(Guid articleGuid, CancellationToken cancellationToken = default)
-        => context.ArticleItemEventCompactions.SingleOrDefaultAsync(c => c.ArticleGuid == articleGuid, cancellationToken);
+    public Task<ArticleStockCompaction?> GetCompactionAsync(Guid articleGuid, CancellationToken cancellationToken = default)
+        => context.ArticleStockCompactions.SingleOrDefaultAsync(c => c.ArticleGuid == articleGuid, cancellationToken);
 
-    public void AddCompaction(ArticleItemEventCompaction compaction) => context.ArticleItemEventCompactions.Add(compaction);
+    public void AddCompaction(ArticleStockCompaction compaction) => context.ArticleStockCompactions.Add(compaction);
 
     internal sealed record CompactedStockRow(Guid? ContainerGuid, double Net, long CompactedEventCount);
 }

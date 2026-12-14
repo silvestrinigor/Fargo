@@ -26,8 +26,6 @@ internal static class ActionTypes
     public const int DeletePartition = 16;
     public const int EditPartition = 17;
     public const int ReadAuditLogs = 18;
-    // Legacy: stock events are read with ReadItemEvents (59); nothing here relies on this one.
-    public const int ReadArticleItemEvents = 19;
     public const int CreateServiceAccount = 20;
     public const int DeleteServiceAccount = 21;
     public const int EditServiceAccount = 22;
@@ -90,7 +88,6 @@ internal static class ActionTypes
         DeletePartition => "DeletePartition",
         EditPartition => "EditPartition",
         ReadAuditLogs => "ReadAuditLogs",
-        ReadArticleItemEvents => "ReadArticleItemEvents",
         CreateServiceAccount => "CreateServiceAccount",
         DeleteServiceAccount => "DeleteServiceAccount",
         EditServiceAccount => "EditServiceAccount",

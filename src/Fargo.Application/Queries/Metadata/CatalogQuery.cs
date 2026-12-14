@@ -23,7 +23,7 @@ public enum MetadataCatalog
     ActorTypes = 4,
     ArticleTypes = 5,
     ArticleTrackingModes = 6,
-    ArticleItemEventTypes = 8,
+    // 8 was the article item event types.
     SupplyOrderStatuses = 9,
     ErrorTypes = 10,
     AuditSourceTypes = 11,
@@ -55,7 +55,6 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.ActorTypes] = Describe<ActorType>(),
             [MetadataCatalog.ArticleTypes] = Describe<ArticleType>(),
             [MetadataCatalog.ArticleTrackingModes] = Describe<ArticleTrackingMode>(),
-            [MetadataCatalog.ArticleItemEventTypes] = Describe<ArticleItemEventType>(),
             [MetadataCatalog.SupplyOrderStatuses] = Describe<SupplyOrderStatus>(),
             [MetadataCatalog.ErrorTypes] = Describe<FargoErrorType>(),
             [MetadataCatalog.AuditSourceTypes] = Describe<AuditSourceType>(),

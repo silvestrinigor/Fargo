@@ -95,25 +95,6 @@ public sealed class RetentionRepository(FargoDbContext context) : IRetentionRepo
             """;
         }
 
-        if (eventType == EventType.Item)
-        {
-            query = $"""
-            DELETE FROM events
-            WHERE guid IN
-            (
-                SELECT event.guid
-                FROM events AS event
-                INNER JOIN article_item_events AS moviment
-                    ON moviment.guid = event.guid
-                WHERE event.event_type = {(int)EventType.Item}
-                  AND moviment.item_guid IS NOT NULL
-                  AND event.occurred_at < {cutoff}
-                ORDER BY event.occurred_at
-                LIMIT {batchSize}
-            )
-            """;
-        }
-
         return context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
     }
 

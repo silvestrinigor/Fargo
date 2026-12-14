@@ -24,6 +24,21 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         .SingleOrDefaultAsync(item => item.Guid == itemGuid, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Item>> GetManyByGuidsAsync(
+        IReadOnlyCollection<Guid> itemGuids,
+        CancellationToken cancellationToken = default)
+    {
+        if (itemGuids.Count == 0)
+        {
+            return [];
+        }
+
+        return await context.Items
+            .Include(item => item.Partitions)
+            .Where(item => itemGuids.Contains(item.Guid))
+            .ToListAsync(cancellationToken);
+    }
+
     public Task<int> CountDirectChildrenByArticleAsync(
         Guid itemContainerGuid,
         Guid articleGuid,

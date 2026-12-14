@@ -3,7 +3,7 @@ using Fargo.Core.Events;
 
 namespace Fargo.Core.Tests.Items.Events;
 
-public class ArticleItemEventCompactionTests
+public class ArticleStockCompactionTests
 {
     private static readonly DateTimeOffset First = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
@@ -12,7 +12,7 @@ public class ArticleItemEventCompactionTests
     [Fact]
     public void New_RecordsTheRun()
     {
-        var compaction = ArticleItemEventCompaction.New(ArticleGuid, First, 10, TimeSpan.FromDays(90), First.AddDays(90));
+        var compaction = ArticleStockCompaction.New(ArticleGuid, First, 10, TimeSpan.FromDays(90), First.AddDays(90));
 
         Assert.Equal(ArticleGuid, compaction.ArticleGuid);
         Assert.Equal(First, compaction.CompactedThrough);
@@ -24,7 +24,7 @@ public class ArticleItemEventCompactionTests
     [Fact]
     public void Record_MovesTheHorizonForwardAndAddsTheCount()
     {
-        var compaction = ArticleItemEventCompaction.New(ArticleGuid, First, 10, TimeSpan.FromDays(90), First);
+        var compaction = ArticleStockCompaction.New(ArticleGuid, First, 10, TimeSpan.FromDays(90), First);
 
         compaction.Record(First.AddHours(1), 3, TimeSpan.FromDays(30), First.AddHours(2));
 
@@ -36,7 +36,7 @@ public class ArticleItemEventCompactionTests
     [Fact]
     public void Record_CannotMoveTheHorizonBack()
     {
-        var compaction = ArticleItemEventCompaction.New(ArticleGuid, First, 10, TimeSpan.FromDays(90), First);
+        var compaction = ArticleStockCompaction.New(ArticleGuid, First, 10, TimeSpan.FromDays(90), First);
 
         Assert.Throws<FargoCoreException>(
             () => compaction.Record(First.AddSeconds(-1), 1, TimeSpan.FromDays(90), First));
@@ -45,7 +45,7 @@ public class ArticleItemEventCompactionTests
     [Fact]
     public void Record_RejectsANegativeCount()
     {
-        var compaction = ArticleItemEventCompaction.New(ArticleGuid, First, 0, TimeSpan.FromDays(90), First);
+        var compaction = ArticleStockCompaction.New(ArticleGuid, First, 0, TimeSpan.FromDays(90), First);
 
         Assert.Throws<FargoCoreException>(
             () => compaction.Record(First, -1, TimeSpan.FromDays(90), First));

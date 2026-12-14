@@ -4,7 +4,7 @@ using Fargo.Core.Entities.Articles;
 namespace Fargo.Core.Events;
 
 /// <summary>
-/// Why an article has <see cref="ArticleItemEventType.OpeningBalance"/> events: event retention replaced the stock events of
+/// Why an article has <see cref="ItemEventType.StockOpeningBalance"/> events: event retention replaced the stock events of
 /// the article older than <see cref="CompactedThrough"/> with one opening balance per container.
 /// </summary>
 /// <remarks>
@@ -18,7 +18,7 @@ namespace Fargo.Core.Events;
 /// longer be computed, and no event may be recorded before it.
 /// </para>
 /// </remarks>
-public sealed class ArticleItemEventCompaction
+public sealed class ArticleStockCompaction
 {
     public Guid Guid { get; private init; } = Guid.NewGuid();
 
@@ -48,10 +48,10 @@ public sealed class ArticleItemEventCompaction
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     // Required by EF Core.
-    private ArticleItemEventCompaction() { }
+    private ArticleStockCompaction() { }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
 
-    private ArticleItemEventCompaction(Guid articleGuid)
+    private ArticleStockCompaction(Guid articleGuid)
     {
         ArticleGuid = articleGuid;
     }
@@ -60,14 +60,14 @@ public sealed class ArticleItemEventCompaction
     /// The first compaction of an article.
     /// </summary>
     /// <exception cref="FargoCoreException">See <see cref="Record"/>.</exception>
-    public static ArticleItemEventCompaction New(
+    public static ArticleStockCompaction New(
         Guid articleGuid,
         DateTimeOffset compactedThrough,
         long compactedEventCount,
         TimeSpan retentionPeriod,
         DateTimeOffset performedAt)
     {
-        var compaction = new ArticleItemEventCompaction(articleGuid);
+        var compaction = new ArticleStockCompaction(articleGuid);
 
         compaction.Record(compactedThrough, compactedEventCount, retentionPeriod, performedAt);
 

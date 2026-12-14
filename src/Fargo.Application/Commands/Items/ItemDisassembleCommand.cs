@@ -27,7 +27,6 @@ public sealed class ItemDisassembleCommandHandler(
     IActorRepository actorRepository,
     IArticleRepository articleRepository,
     IItemRepository itemRepository,
-    IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
@@ -89,8 +88,11 @@ public sealed class ItemDisassembleCommandHandler(
             disassemble.EnforceMaxVolume,
             cancellationToken);
 
-        // The kit item leaves the container; its components, restored or new, enter it.
-        articleItemEventRepository.Add(ArticleItemEvent.NewItemConsumedEvent(kitItem, container.Guid, now, actor.Guid));
+        // The kit item leaves the container; its components, restored or new, enter it. Every event of the
+        // disassembly shares one correlation.
+        var correlationGuid = Guid.NewGuid();
+
+        itemEventRepository.Add(ItemEvent.NewItemStockConsumedEvent(kitItem, container.Guid, correlationGuid, now, actor.Guid));
 
         var componentGuids = new List<Guid>();
 
@@ -102,9 +104,9 @@ public sealed class ItemDisassembleCommandHandler(
 
                 item.Restore(container);
 
-                articleItemEventRepository.Add(ArticleItemEvent.NewItemProducedEvent(item, now, actor.Guid));
+                itemEventRepository.Add(ItemEvent.NewRestoredEvent(item, now, actor.Guid, correlationGuid));
 
-                itemEventRepository.Add(ItemEvent.NewRestoredEvent(item, now, actor.Guid));
+                itemEventRepository.Add(ItemEvent.NewItemStockProducedEvent(item, container.Guid, correlationGuid, now, actor.Guid));
 
                 componentGuids.Add(item.Guid);
             }
@@ -123,9 +125,9 @@ public sealed class ItemDisassembleCommandHandler(
 
                     itemRepository.Add(item);
 
-                    articleItemEventRepository.Add(ArticleItemEvent.NewItemProducedEvent(item, now, actor.Guid));
+                    itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actor.Guid, correlationGuid));
 
-                    itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actor.Guid));
+                    itemEventRepository.Add(ItemEvent.NewItemStockProducedEvent(item, container.Guid, correlationGuid, now, actor.Guid));
 
                     componentGuids.Add(item.Guid);
                 }

@@ -24,7 +24,6 @@ public sealed class MetadataCommand : Command
 
         Add(Catalog("article-tracking-modes", "List the article tracking modes.", ct => m.ArticleTrackingModes.GetAsync(cancellationToken: ct)));
 
-        Add(Catalog("article-item-event-types", "List the item event types.", ct => m.ArticleItemEventTypes.GetAsync(cancellationToken: ct)));
 
         Add(Catalog("supply-order-statuses", "List the supply order statuses.", ct => m.SupplyOrderStatuses.GetAsync(cancellationToken: ct)));
 

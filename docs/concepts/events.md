@@ -125,6 +125,15 @@ increase, so a move reads origin first.
 A stock event belongs to its container and is deleted with it, together with the
 stock inside it. The other half of a move, in the other container, stays.
 
+**Entity-tracked items** record stock events of their containers too, as one unit
+of their article. Creating an item in a container is a StockAdded of the
+container, moving it a StockMovedTo and a StockMovedFrom, taking it out a
+StockRemoved, and so on for lost, found, assembled and disassembled items. They
+share the `correlationGuid` of the item's own event, so the container's history
+shows what entered and left it without naming the item. They are history only:
+the stock of an entity-tracked article is its items, not these events. When an
+item is deleted, the StockRemoved of its container is the record that stays.
+
 ## Item events
 
 An **item event** is something that happened to an item. It belongs to the item
@@ -203,13 +212,13 @@ with it.
 ## Retention
 
 Events are kept forever unless the `EventRetention` setting is set. It can have a
-general value and one value per kind of event (`item`, `article`, `user`,
-`user-group`, `service-account`, `partition`, `container`); the kind's own value
-wins. `container` is the item events, stock events included. `item` is the
-internal stock history of entity-tracked items, which the API does not list. With
-a value, the maintenance service removes older events about once an hour.
+general value and one value per kind of event (`article`, `user`, `user-group`,
+`service-account`, `partition`, `container`); the kind's own value wins.
+`container` is the item events, stock events included. With a value, the
+maintenance service removes older events about once an hour.
 
-Most events are simply deleted. The stock of an event-tracked article is the sum
+Most events are simply deleted, the stock events of entity-tracked items
+included. The stock of an event-tracked article is the sum
 of its stock events, though, so deleting them would change the stock. Instead,
 retention **compacts** them: for each container it replaces the stock events
 before the cutoff with one **opening balance** that holds their net quantity, so

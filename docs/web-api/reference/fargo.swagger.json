@@ -6171,61 +6171,6 @@
         }
       }
     },
-    "/v1/metadata/article-item-event-types": {
-      "get": {
-        "tags": [
-          "Metadata"
-        ],
-        "summary": "Gets the item event types",
-        "description": "Gets the item event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
-        "operationId": "GetArticleItemEventTypes",
-        "produces": [
-          "application/problem+json",
-          "application/json"
-        ],
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "$ref": "#/definitions/ProblemDetails"
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "$ref": "#/definitions/ProblemDetails"
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "$ref": "#/definitions/ProblemDetails"
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "schema": {
-              "$ref": "#/definitions/ProblemDetails"
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "$ref": "#/definitions/ProblemDetails"
-            }
-          },
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/CatalogEntryDto"
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/metadata/supply-order-statuses": {
       "get": {
         "tags": [
@@ -9562,6 +9507,17 @@
         }
       }
     },
+    "IdentityLogOutDto": {
+      "type": "object",
+      "required": [
+        "refreshToken"
+      ],
+      "properties": {
+        "refreshToken": {
+          "$ref": "#/definitions/Token"
+        }
+      }
+    },
     "IdentityLoginDto": {
       "type": "object",
       "required": [
@@ -9574,17 +9530,6 @@
         },
         "password": {
           "type": "string"
-        }
-      }
-    },
-    "IdentityLogOutDto": {
-      "type": "object",
-      "required": [
-        "refreshToken"
-      ],
-      "properties": {
-        "refreshToken": {
-          "$ref": "#/definitions/Token"
         }
       }
     },
@@ -10986,6 +10931,20 @@
         }
       }
     },
+    "PartitionUpdateDto": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
     "PartitionsChangeDto": {
       "type": "object",
       "description": "Request body of the dedicated partition endpoints. Membership is the partitions the target\r\nbelongs to; access is the partitions it may reach. At least one list must be given, and no\r\npartition may be in both the add and the remove list of the same kind.",
@@ -11021,20 +10980,6 @@
             "format": "uuid"
           },
           "x-nullable": true
-        }
-      }
-    },
-    "PartitionUpdateDto": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "maxLength": 100,
-          "minLength": 1
-        },
-        "description": {
-          "type": "string",
-          "maxLength": 500
         }
       }
     },
@@ -11122,27 +11067,6 @@
         }
       ]
     },
-    "ServiceAccountCreatedDto": {
-      "type": "object",
-      "description": "Result of creating a service account or rotating its secret. The plaintext\r\nstring ServiceAccountCreatedDto.ClientSecret is returned exactly once and cannot be retrieved again.",
-      "required": [
-        "guid",
-        "clientId",
-        "clientSecret"
-      ],
-      "properties": {
-        "guid": {
-          "type": "string",
-          "format": "uuid"
-        },
-        "clientId": {
-          "type": "string"
-        },
-        "clientSecret": {
-          "type": "string"
-        }
-      }
-    },
     "ServiceAccountCreateDto": {
       "type": "object",
       "required": [
@@ -11184,6 +11108,27 @@
             "format": "uuid"
           },
           "x-nullable": true
+        }
+      }
+    },
+    "ServiceAccountCreatedDto": {
+      "type": "object",
+      "description": "Result of creating a service account or rotating its secret. The plaintext\r\nstring ServiceAccountCreatedDto.ClientSecret is returned exactly once and cannot be retrieved again.",
+      "required": [
+        "guid",
+        "clientId",
+        "clientSecret"
+      ],
+      "properties": {
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "clientId": {
+          "type": "string"
+        },
+        "clientSecret": {
+          "type": "string"
         }
       }
     },
@@ -12202,28 +12147,6 @@
     "UserGroupEventType": {
       "type": "integer"
     },
-    "UserGroupsChangeDto": {
-      "type": "object",
-      "description": "Request body of the dedicated user-group membership endpoint. At least one group must be given,\r\nand none may be in both lists.",
-      "properties": {
-        "userGroupsToAdd": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "x-nullable": true
-        },
-        "userGroupsToRemove": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "x-nullable": true
-        }
-      }
-    },
     "UserGroupSummaryDto": {
       "type": "object",
       "description": "What a user group list returns: the group's own columns, without the permissions, partitions and partition accesses.\r\nUserGroupDto, from the get-by-guid query, has the rest.",
@@ -12271,6 +12194,28 @@
         "description": {
           "type": "string",
           "maxLength": 500
+        }
+      }
+    },
+    "UserGroupsChangeDto": {
+      "type": "object",
+      "description": "Request body of the dedicated user-group membership endpoint. At least one group must be given,\r\nand none may be in both lists.",
+      "properties": {
+        "userGroupsToAdd": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "x-nullable": true
+        },
+        "userGroupsToRemove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "x-nullable": true
         }
       }
     },

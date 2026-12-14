@@ -1,5 +1,5 @@
 -- Everything recorded about one entity, oldest first: item, article, user, user group, service account or
--- partition events, and stock movements that mention the item, article or container. Give any GUID; use
+-- partition events, the stock events of a container, and the stock events of an article in every container. Give any GUID; use
 -- database/find-guid.sql first if you do not know what it is.
 --
 -- Variables (in psql: \set name value; from the shell: psql -v name=value):
@@ -37,18 +37,15 @@ FROM (
 
     UNION ALL
     SELECT e.occurred_at, 'Stock', t.name,
-           format('quantity %s, item %s, from %s to %s', x.quantity, COALESCE(x.item_guid::text, '-'),
-                  COALESCE(x.from_item_container_guid::text, '-'), COALESCE(x.to_item_container_guid::text, '-')),
+           format('quantity %s, %s, container %s, correlation %s', s.quantity, se.name, s.item_guid,
+                  COALESCE(s.correlation_guid::text, '-')),
            COALESCE(a.nameid, e.actor_guid::text), e.guid
-    FROM article_item_events x
-    JOIN events e ON e.guid = x.guid
-    JOIN article_item_event_types t ON t.id = x.article_item_event_type
+    FROM item_events s
+    JOIN events e ON e.guid = s.guid
+    JOIN item_event_types t ON t.id = s.item_event_type
+    JOIN stock_effects se ON se.id = s.stock_effect
     LEFT JOIN actors a ON a.guid = e.actor_guid
-    WHERE x.article_guid = (SELECT guid FROM target)
-       OR x.item_guid = (SELECT guid FROM target)
-       OR x.from_item_container_guid = (SELECT guid FROM target)
-       OR x.to_item_container_guid = (SELECT guid FROM target)
-
+    WHERE s.article_guid = (SELECT guid FROM target)
     UNION ALL
     SELECT e.occurred_at, 'User', t.name, array_to_string(ue.changed_fields, ', '),
            COALESCE(a.nameid, e.actor_guid::text), e.guid

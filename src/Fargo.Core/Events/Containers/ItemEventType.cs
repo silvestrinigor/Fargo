@@ -2,8 +2,8 @@
 
 /// <remarks>
 /// Stored in the database and in the <c>item_event_types</c> reference table, so the values are append-only.
-/// There is no deletion event: the events of the item are deleted with it. The stock side of the same changes is in
-/// <see cref="ArticleItemEventType"/>, which keeps the deletion.
+/// There is no deletion event: the events of the item are deleted with it; the stock event of its container keeps the
+/// deletion.
 /// </remarks>
 public enum ItemEventType : short
 {

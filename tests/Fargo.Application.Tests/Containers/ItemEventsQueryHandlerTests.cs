@@ -23,7 +23,7 @@ public class ItemEventsQueryHandlerTests
     [Fact]
     public async Task WithoutReadItemEvents_ShouldThrowAndNotQuery()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, permissions: [ActionType.ReadArticleItemEvents]);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, permissions: [ActionType.ReadArticleEvents]);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => Handler().HandleAsync(new ItemEventsQuery(new Pagination())));

@@ -355,7 +355,9 @@ that sits inside a lost container is hidden from the default item list and
 carries `insideLostContainer` in its item response, so stock put there by mistake
 can be spotted (`GET /v1/items?status=1` lists active items without the hiding).
 
-Each change records an item event, published as `item.lost` and `item.found`.
+Each change records an item event, published as `item.lost` and `item.found`,
+and a `StockLost` or `StockFound` [stock event](events.md#stock-events) of its
+container.
 The lost items are listed with `GET /v1/items?status=2`;
 the container each was lost in is read from its `Lost` event, which keeps the
 container at the time.

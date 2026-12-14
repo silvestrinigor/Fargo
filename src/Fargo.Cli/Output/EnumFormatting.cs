@@ -183,7 +183,6 @@ public enum EntityType
     UserGroup = 3,
     Partition = 4,
     AuditLog = 5,
-    ArticleItemEvent = 6,
 }
 
 /// <summary>
@@ -209,7 +208,6 @@ public enum ActionType
     DeletePartition = 16,
     EditPartition = 17,
     ReadAuditLogs = 18,
-    ReadArticleItemEvents = 19,
     CreateServiceAccount = 20,
     DeleteServiceAccount = 21,
     EditServiceAccount = 22,
@@ -255,23 +253,6 @@ public enum ActionType
 }
 
 /// <summary>
-/// Mirrors the server's ArticleItemEventType enum.
-/// </summary>
-public enum ArticleItemEventType
-{
-    Moved = 1,
-    Added = 2,
-    Removed = 3,
-    OpeningBalance = 4,
-    Lost = 5,
-    Found = 6,
-    Consumed = 8,
-    Produced = 9,
-    Assembled = 10,
-    Disassembled = 11,
-}
-
-/// <summary>
 /// Mirrors the server's ItemStatus enum.
 /// </summary>
 public enum ItemStatus
@@ -286,12 +267,12 @@ public enum ItemStatus
 /// </summary>
 public enum EventType
 {
-    Item = 0,
     Article = 1,
     User = 2,
     UserGroup = 3,
     ServiceAccount = 4,
     Partition = 5,
+    Container = 6,
 }
 
 /// <summary>

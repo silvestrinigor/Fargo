@@ -37,7 +37,7 @@ public class SettingTests
     public void AuditLogRetention_TakesNoScope()
     {
         Assert.Throws<FargoCoreException>(
-            () => Setting.New(SettingKey.AuditLogRetention, EventType.Item, TimeSpan.FromDays(30), Now, Actor));
+            () => Setting.New(SettingKey.AuditLogRetention, EventType.Container, TimeSpan.FromDays(30), Now, Actor));
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class SettingTests
         Setting[] settings = [Retention(null, 90), Retention(EventType.Article, 30)];
 
         Assert.Equal(TimeSpan.FromDays(30), Setting.EffectiveEventRetention(settings, EventType.Article));
-        Assert.Equal(TimeSpan.FromDays(90), Setting.EffectiveEventRetention(settings, EventType.Item));
+        Assert.Equal(TimeSpan.FromDays(90), Setting.EffectiveEventRetention(settings, EventType.Container));
     }
 
     [Fact]
