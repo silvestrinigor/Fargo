@@ -17,14 +17,14 @@ public class ItemUsageSummaryTests
             ContainerGuid = container,
             Mass = new ItemContainerMassUsageDto
             {
-                Used = new Mass { Value = 1.25, Unit = "kg" },
-                Maximum = new Mass { Value = 2, Unit = "kg" },
+                Used = "1.25 kg",
+                Maximum = "2 kg",
                 UtilizationPercentage = 62.5,
             },
             Volume = new ItemContainerVolumeUsageDto
             {
-                Used = new Volume { Value = 3, Unit = "m3" },
-                Maximum = new Volume { Value = 4, Unit = "m3" },
+                Used = "3 m3",
+                Maximum = "4 m3",
                 UtilizationPercentage = 75,
             },
             ContainsItemsWithoutMass = true,
@@ -33,12 +33,12 @@ public class ItemUsageSummaryTests
         }.ToSummary();
 
         Assert.Equal(container, summary.ContainerGuid);
-        Assert.Equal(new MassSummary(1.25, "kg"), summary.Mass!.Used);
-        Assert.Equal(new MassSummary(2, "kg"), summary.Mass.Maximum);
+        Assert.Equal("1.25 kg", summary.Mass!.Used);
+        Assert.Equal("2 kg", summary.Mass.Maximum);
         Assert.Equal(62.5, summary.Mass.UtilizationPercentage);
         Assert.True(summary.ContainsItemsWithoutMass);
-        Assert.Equal(new VolumeSummary(3, "m3"), summary.Volume!.Used);
-        Assert.Equal(new VolumeSummary(4, "m3"), summary.Volume.Maximum);
+        Assert.Equal("3 m3", summary.Volume!.Used);
+        Assert.Equal("4 m3", summary.Volume.Maximum);
         Assert.Equal(75, summary.Volume.UtilizationPercentage);
         Assert.True(summary.ContainsItemsWithoutVolume);
         Assert.Equal(CalculatedAt, summary.CalculatedAt);
@@ -56,16 +56,16 @@ public class ItemUsageSummaryTests
             EventType = 1,
             PreviousBand = 1,
             NewBand = 2,
-            UsedMass = new Mass { Value = 8.5, Unit = "kg" },
-            MaxMass = new Mass { Value = 10, Unit = "kg" },
+            UsedMass = "8.5 kg",
+            MaxMass = "10 kg",
             OccurredAt = CalculatedAt,
         }.ToSummary();
 
         Assert.Equal(container, summary.ItemGuid);
         Assert.Equal(1, summary.PreviousBand);
         Assert.Equal(2, summary.NewBand);
-        Assert.Equal(new MassSummary(8.5, "kg"), summary.UsedMass);
-        Assert.Equal(new MassSummary(10, "kg"), summary.MaxMass);
+        Assert.Equal("8.5 kg", summary.UsedMass);
+        Assert.Equal("10 kg", summary.MaxMass);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public class ItemUsageSummaryTests
         var summary = new ItemContainerUsageDto
         {
             ContainerGuid = Guid.NewGuid(),
-            Mass = new ItemContainerMassUsageDto { Used = new Mass { Value = 3, Unit = "kg" } },
+            Mass = new ItemContainerMassUsageDto { Used = "3 kg" },
             ContainsItemsWithoutMass = false,
         }.ToSummary();
 

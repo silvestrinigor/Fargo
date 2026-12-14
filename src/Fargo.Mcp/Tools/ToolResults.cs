@@ -193,10 +193,10 @@ public static class ToolResults
     public static ArticleInventorySummary ToSummary(this ArticleInventoryDto dto) => new(
         dto.Active,
         dto.Lost,
-        dto.ActiveMass is null ? null : new MassSummary(dto.ActiveMass.Value, dto.ActiveMass.Unit),
-        dto.LostMass is null ? null : new MassSummary(dto.LostMass.Value, dto.LostMass.Unit),
-        dto.ActiveVolume is null ? null : new VolumeSummary(dto.ActiveVolume.Value, dto.ActiveVolume.Unit),
-        dto.LostVolume is null ? null : new VolumeSummary(dto.LostVolume.Value, dto.LostVolume.Unit));
+        dto.ActiveMass,
+        dto.LostMass,
+        dto.ActiveVolume,
+        dto.LostVolume);
 
     public static ItemContainerInventorySummary ToSummary(this ItemContainerInventoryDto dto) => new(
         dto.ArticleGuid,
@@ -212,34 +212,28 @@ public static class ToolResults
         dto.ToItemContainerGuid,
         dto.PreviousBand,
         dto.NewBand,
-        dto.UsedMass.ToSummary(),
-        dto.MaxMass.ToSummary());
+        dto.UsedMass,
+        dto.MaxMass);
 
     public static ItemContainerUsageSummary ToSummary(this ItemContainerUsageDto dto) => new(
         dto.ContainerGuid,
         dto.Mass is null
             ? null
             : new ContainerMassUsageSummary(
-                dto.Mass.Used.ToSummary(),
-                dto.Mass.Maximum.ToSummary(),
+                dto.Mass.Used,
+                dto.Mass.Maximum,
                 dto.Mass.UtilizationPercentage,
-                dto.Mass.Lost.ToSummary()),
+                dto.Mass.Lost),
         dto.Volume is null
             ? null
             : new ContainerVolumeUsageSummary(
-                dto.Volume.Used.ToSummary(),
-                dto.Volume.Maximum.ToSummary(),
+                dto.Volume.Used,
+                dto.Volume.Maximum,
                 dto.Volume.UtilizationPercentage,
-                dto.Volume.Lost.ToSummary()),
+                dto.Volume.Lost),
         dto.ContainsItemsWithoutMass,
         dto.ContainsItemsWithoutVolume,
         dto.CalculatedAt);
-
-    internal static MassSummary? ToSummary(this Mass? mass)
-        => mass is null ? null : new MassSummary(mass.Value, mass.Unit);
-
-    internal static VolumeSummary? ToSummary(this Volume? volume)
-        => volume is null ? null : new VolumeSummary(volume.Value, volume.Unit);
 
     public static ItemMovimentSummary ToSummary(this ItemMovimentDto dto) => new(
         dto.MovedToItemContainerGuid,
@@ -383,10 +377,10 @@ public sealed record AuditLogSummary(
 public sealed record ArticleInventorySummary(
     double? Active,
     double? Lost,
-    MassSummary? ActiveMass,
-    MassSummary? LostMass,
-    VolumeSummary? ActiveVolume,
-    VolumeSummary? LostVolume);
+    string? ActiveMass,
+    string? LostMass,
+    string? ActiveVolume,
+    string? LostVolume);
 
 public sealed record ItemContainerInventorySummary(
     Guid? ArticleGuid,
@@ -406,8 +400,8 @@ public sealed record ItemEventSummary(
     Guid? ToItemContainerGuid,
     int? PreviousBand,
     int? NewBand,
-    MassSummary? UsedMass,
-    MassSummary? MaxMass);
+    string? UsedMass,
+    string? MaxMass);
 
 /// <param name="Volume">
 /// The volume used by what is directly inside the container, against its maximum volume.
@@ -430,26 +424,18 @@ public sealed record ItemContainerUsageSummary(
 /// <param name="Maximum">Null when the container has no maximum mass.</param>
 /// <param name="UtilizationPercentage">Above 100 when over the maximum. Null without a maximum.</param>
 public sealed record ContainerMassUsageSummary(
-    MassSummary? Used,
-    MassSummary? Maximum,
+    string? Used,
+    string? Maximum,
     double? UtilizationPercentage,
-    MassSummary? Lost = null);
+    string? Lost = null);
 
 /// <param name="Maximum">Null when the container has no maximum volume.</param>
 /// <param name="UtilizationPercentage">Above 100 when over the maximum. Null without a maximum.</param>
 public sealed record ContainerVolumeUsageSummary(
-    VolumeSummary? Used,
-    VolumeSummary? Maximum,
+    string? Used,
+    string? Maximum,
     double? UtilizationPercentage,
-    VolumeSummary? Lost = null);
-
-public sealed record MassSummary(
-    double? Value,
-    string? Unit);
-
-public sealed record VolumeSummary(
-    double? Value,
-    string? Unit);
+    string? Lost = null);
 
 public sealed record ItemMovimentSummary(
     Guid? MovedToItemContainerGuid,

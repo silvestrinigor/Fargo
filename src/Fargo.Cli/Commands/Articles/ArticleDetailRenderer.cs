@@ -25,9 +25,9 @@ internal static class ArticleDetailRenderer
             .Field("External id", article.ExternalId)
             .Field("Color", article.Color)
             .Field("Dimension", FormatDimension(article.Dimension))
-            .Field("Mass", FormatMeasure(article.Mass?.Unit, article.Mass?.Value))
-            .Field("Container max mass", FormatMeasure(article.Container?.MaxMass?.Unit, article.Container?.MaxMass?.Value))
-            .Field("Container max volume", FormatMeasure(article.Container?.MaxVolume?.Unit, article.Container?.MaxVolume?.Value))
+            .Field("Mass", FormatMeasure(article.Mass))
+            .Field("Container max mass", FormatMeasure(article.Container?.MaxMass))
+            .Field("Container max volume", FormatMeasure(article.Container?.MaxVolume))
             .Field("Container allowed articles", FormatAllowedArticles(article.Container?.AllowedArticles))
             .Field("Pack source article", article.Pack?.FromArticleGuid)
             .Field("Pack quantity", FormatScalar(article.Pack?.Quantity))
@@ -49,19 +49,8 @@ internal static class ArticleDetailRenderer
         return values.Length == 0 ? null : string.Join(", ", values);
     }
 
-    private static string? FormatMeasure(string? unit, double? value)
-    {
-        if (value is null && string.IsNullOrEmpty(unit))
-        {
-            return null;
-        }
-
-        var number = value?.ToString(CultureInfo.InvariantCulture);
-
-        return string.IsNullOrEmpty(unit)
-            ? number
-            : $"{number} {unit}".Trim();
-    }
+    private static string? FormatMeasure(string? measure)
+        => string.IsNullOrWhiteSpace(measure) ? null : measure;
 
     private static string? FormatScalar(Scalar? scalar)
     {
@@ -85,9 +74,9 @@ internal static class ArticleDetailRenderer
             return null;
         }
 
-        var x = FormatMeasure(dimension.LengthX?.Unit, dimension.LengthX?.Value);
-        var y = FormatMeasure(dimension.LengthY?.Unit, dimension.LengthY?.Value);
-        var z = FormatMeasure(dimension.LengthZ?.Unit, dimension.LengthZ?.Value);
+        var x = FormatMeasure(dimension.LengthX);
+        var y = FormatMeasure(dimension.LengthY);
+        var z = FormatMeasure(dimension.LengthZ);
 
         if (x is null && y is null && z is null)
         {

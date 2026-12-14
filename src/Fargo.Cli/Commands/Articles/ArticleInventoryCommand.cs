@@ -97,16 +97,14 @@ public sealed class ArticleInventoryCommand : Command
             detail
                 .Field("Active", result.Active)
                 .Field("Lost", result.Lost)
-                .Field("Active mass", Measure(result.ActiveMass?.Value, result.ActiveMass?.Unit))
-                .Field("Lost mass", Measure(result.LostMass?.Value, result.LostMass?.Unit))
-                .Field("Active volume", Measure(result.ActiveVolume?.Value, result.ActiveVolume?.Unit))
-                .Field("Lost volume", Measure(result.LostVolume?.Value, result.LostVolume?.Unit))
+                .Field("Active mass", result.ActiveMass)
+                .Field("Lost mass", result.LostMass)
+                .Field("Active volume", result.ActiveVolume)
+                .Field("Lost volume", result.LostVolume)
                 .Write();
 
             return 0;
         });
     }
 
-    private static string? Measure(double? value, string? unit)
-        => value is { } number ? $"{number.ToString(System.Globalization.CultureInfo.InvariantCulture)} {unit}".Trim() : null;
 }

@@ -148,8 +148,7 @@ internal sealed class ArticleUpdateOptions
         var mass = parseResult.GetValue(Mass);
         if (mass is not null)
         {
-            var (value, unit) = MeasureParser.ParseMeasure(mass, "--mass");
-            dto.Mass = new ArticleUpdateDto_mass { Value = value, Unit = unit };
+            dto.Mass = MeasureParser.Measure(mass, "--mass");
         }
 
         var dimension = BuildDimension(parseResult);
@@ -196,20 +195,17 @@ internal sealed class ArticleUpdateOptions
 
         if (lengthX is not null)
         {
-            var (value, unit) = MeasureParser.ParseMeasure(lengthX, "--length-x");
-            dimension.LengthX = new ArticleDimensionUpdateDto_lengthX { Value = value, Unit = unit };
+            dimension.LengthX = MeasureParser.Measure(lengthX, "--length-x");
         }
 
         if (lengthY is not null)
         {
-            var (value, unit) = MeasureParser.ParseMeasure(lengthY, "--length-y");
-            dimension.LengthY = new ArticleDimensionUpdateDto_lengthY { Value = value, Unit = unit };
+            dimension.LengthY = MeasureParser.Measure(lengthY, "--length-y");
         }
 
         if (lengthZ is not null)
         {
-            var (value, unit) = MeasureParser.ParseMeasure(lengthZ, "--length-z");
-            dimension.LengthZ = new ArticleDimensionUpdateDto_lengthZ { Value = value, Unit = unit };
+            dimension.LengthZ = MeasureParser.Measure(lengthZ, "--length-z");
         }
 
         return dimension;

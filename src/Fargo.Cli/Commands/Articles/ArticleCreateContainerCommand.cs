@@ -82,8 +82,7 @@ public sealed class ArticleCreateContainerCommand : Command
             {
                 if (values.Mass is not null)
                 {
-                    var (value, unit) = MeasureParser.ParseMeasure(values.Mass, "--mass");
-                    dto.Mass = new ArticleCreateContainerDto_mass { Value = value, Unit = unit };
+                    dto.Mass = MeasureParser.Measure(values.Mass, "--mass");
                 }
 
                 var dimension = ArticleCommonCreateOptions.BuildDimension(values.LengthX, values.LengthY, values.LengthZ);
@@ -99,14 +98,12 @@ public sealed class ArticleCreateContainerCommand : Command
 
                 if (maxMass is not null)
                 {
-                    var (value, unit) = MeasureParser.ParseMeasure(maxMass, "--max-mass");
-                    dto.MaxMass = new ArticleCreateContainerDto_maxMass { Value = value, Unit = unit };
+                    dto.MaxMass = MeasureParser.Measure(maxMass, "--max-mass");
                 }
 
                 if (maxVolume is not null)
                 {
-                    var (value, unit) = MeasureParser.ParseMeasure(maxVolume, "--max-volume");
-                    dto.MaxVolume = new ArticleCreateContainerDto_maxVolume { Value = value, Unit = unit };
+                    dto.MaxVolume = MeasureParser.Measure(maxVolume, "--max-volume");
                 }
 
                 if (allowedArticles is { Length: > 0 })

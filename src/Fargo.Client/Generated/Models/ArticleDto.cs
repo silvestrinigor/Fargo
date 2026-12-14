@@ -68,13 +68,13 @@ namespace Fargo.Client.Models
 #else
         public List<global::Fargo.Client.Models.ArticleKitComponentDto> KitComponents { get; set; }
 #endif
-        /// <summary>The mass property</summary>
+        /// <summary>A number and a unit, written as text, for example &quot;2.5 kg&quot;. Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.Mass? Mass { get; set; }
+        public string? Mass { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.Mass Mass { get; set; }
+        public string Mass { get; set; }
 #endif
         /// <summary>A name that is not blank and has between int Name.MinLength and int Name.MaxLength characters.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -154,7 +154,7 @@ namespace Fargo.Client.Models
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "isActive", n => { IsActive = n.GetBoolValue(); } },
                 { "kitComponents", n => { KitComponents = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.ArticleKitComponentDto>(global::Fargo.Client.Models.ArticleKitComponentDto.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "mass", n => { Mass = n.GetObjectValue<global::Fargo.Client.Models.Mass>(global::Fargo.Client.Models.Mass.CreateFromDiscriminatorValue); } },
+                { "mass", n => { Mass = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "pack", n => { Pack = n.GetObjectValue<global::Fargo.Client.Models.ArticlePackDto>(global::Fargo.Client.Models.ArticlePackDto.CreateFromDiscriminatorValue); } },
                 { "partitions", n => { Partitions = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
@@ -180,7 +180,7 @@ namespace Fargo.Client.Models
             writer.WriteGuidValue("guid", Guid);
             writer.WriteBoolValue("isActive", IsActive);
             writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.ArticleKitComponentDto>("kitComponents", KitComponents);
-            writer.WriteObjectValue<global::Fargo.Client.Models.Mass>("mass", Mass);
+            writer.WriteStringValue("mass", Mass);
             writer.WriteStringValue("name", Name);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticlePackDto>("pack", Pack);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitions", Partitions);

@@ -138,12 +138,12 @@ internal sealed class StockCalculationScenario(
             new ArticleCreateDto
             {
                 Name = N("stock-entity"),
-                Mass = new ArticleCreateDto_mass { Value = 2, Unit = "kg" },
+                Mass = "2 kg",
                 Dimension = new ArticleDimensionDto
                 {
-                    LengthX = new ArticleDimensionDto_lengthX { Value = 0.1, Unit = "m" },
-                    LengthY = new ArticleDimensionDto_lengthY { Value = 0.1, Unit = "m" },
-                    LengthZ = new ArticleDimensionDto_lengthZ { Value = 0.1, Unit = "m" },
+                    LengthX = "0.1 m",
+                    LengthY = "0.1 m",
+                    LengthZ = "0.1 m",
                 },
             },
             cancellationToken: cancellationToken)
@@ -169,8 +169,8 @@ internal sealed class StockCalculationScenario(
         _check.Equal(3d, afterThree?.Active, "entity: shelf holds 3 units");
 
         var usageThree = await _admin.V1.Items[shelf].Usage.GetAsync(cancellationToken: cancellationToken);
-        var massThree = usageThree?.Mass?.Used?.Value;
-        var volumeThree = usageThree?.Volume?.Used?.Value;
+        var massThree = MeasureText.Amount(usageThree?.Mass?.Used);
+        var volumeThree = MeasureText.Amount(usageThree?.Volume?.Used);
         _check.That(massThree is > 0, "entity: shelf used mass is known and positive");
 
         _check.That(volumeThree is > 0, "entity: shelf used volume is known and positive");
@@ -186,9 +186,9 @@ internal sealed class StockCalculationScenario(
         _check.Equal(2d, afterTwo?.Active, "entity: shelf holds 2 units after removing one");
 
         var usageTwo = await _admin.V1.Items[shelf].Usage.GetAsync(cancellationToken: cancellationToken);
-        _check.That(usageTwo?.Mass?.Used?.Value < massThree, "entity: used mass dropped after removing a unit");
+        _check.That(MeasureText.Amount(usageTwo?.Mass?.Used) < massThree, "entity: used mass dropped after removing a unit");
 
-        _check.That(usageTwo?.Volume?.Used?.Value < volumeThree, "entity: used volume dropped after removing a unit");
+        _check.That(MeasureText.Amount(usageTwo?.Volume?.Used) < volumeThree, "entity: used volume dropped after removing a unit");
     }
 
     private async Task VerifyEventTrackedStockAndMassAsync(CancellationToken cancellationToken)
@@ -201,7 +201,7 @@ internal sealed class StockCalculationScenario(
             {
                 Name = N("stock-event"),
                 TrackingMode = TrackingEvent,
-                Mass = new ArticleCreateDto_mass { Value = 1, Unit = "kg" },
+                Mass = "1 kg",
             },
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException("Failed to create event-tracked article.");
@@ -227,7 +227,7 @@ internal sealed class StockCalculationScenario(
         _check.Equal(10d, afterAdd?.Active, "event: bin holds a net 10 units");
 
         var usageAdd = await _admin.V1.Items[bin].Usage.GetAsync(cancellationToken: cancellationToken);
-        var massAdd = usageAdd?.Mass?.Used?.Value;
+        var massAdd = MeasureText.Amount(usageAdd?.Mass?.Used);
         _check.That(massAdd is > 0, "event: bin used mass is known and positive");
 
         // Remove 4 units; the net drops to 6 and the mass drops with it.
@@ -249,7 +249,7 @@ internal sealed class StockCalculationScenario(
         _check.Equal(6d, afterRemove?.Active, "event: bin holds a net 6 units after removing 4");
 
         var usageRemove = await _admin.V1.Items[bin].Usage.GetAsync(cancellationToken: cancellationToken);
-        _check.That(usageRemove?.Mass?.Used?.Value < massAdd, "event: used mass dropped after removing stock");
+        _check.That(MeasureText.Amount(usageRemove?.Mass?.Used) < massAdd, "event: used mass dropped after removing stock");
     }
 
     private async Task VerifyDerivedArticleTrackingModeAsync(CancellationToken cancellationToken)
