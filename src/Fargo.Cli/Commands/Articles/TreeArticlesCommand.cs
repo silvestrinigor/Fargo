@@ -11,7 +11,8 @@ namespace Fargo.Cli.Commands.Articles;
 /// <remarks>
 /// A variation nests under <see cref="ArticleVariationDto.FromArticleGuid"/> and a pack under
 /// <see cref="ArticlePackDto.FromArticleGuid"/>. Every other article, kits included, is a root,
-/// as is a variation or pack whose source article is not visible.
+/// as is a variation or pack whose source article is not visible. The list does not carry the source article, so the
+/// command reads it from the detail of each variation and pack.
 /// </remarks>
 public sealed class TreeArticlesCommand : Command
 {
@@ -39,7 +40,7 @@ public sealed class TreeArticlesCommand : Command
         {
             var articles = (await client.V1.Articles.GetAsync(cancellationToken: cancellationToken))?.Items ?? [];
 
-            var articlesByGuid = new Dictionary<Guid, ArticleDto>();
+            var articlesByGuid = new Dictionary<Guid, ArticleSummaryDto>();
 
             foreach (var article in articles)
             {
@@ -49,12 +50,16 @@ public sealed class TreeArticlesCommand : Command
                 }
             }
 
-            var childrenByParent = new Dictionary<Guid, List<ArticleDto>>();
-            var rootArticles = new List<ArticleDto>();
+            var parentGuids = await ReadParentGuidsAsync(client, articles, cancellationToken);
+
+            var childrenByParent = new Dictionary<Guid, List<ArticleSummaryDto>>();
+            var rootArticles = new List<ArticleSummaryDto>();
 
             foreach (var article in articles)
             {
-                var parentGuid = GetParentArticleGuid(article);
+                var parentGuid = article.Guid is { } articleGuid && parentGuids.TryGetValue(articleGuid, out var source)
+                    ? source
+                    : null;
 
                 // Nest only when the source article is visible; otherwise the
                 // article is shown at the root level.
@@ -92,19 +97,39 @@ public sealed class TreeArticlesCommand : Command
         });
     }
 
-    private static Guid? GetParentArticleGuid(ArticleDto article)
+    /// <summary>
+    /// The source article of each variation and pack, read from its detail; other articles have none.
+    /// </summary>
+    private static async Task<IReadOnlyDictionary<Guid, Guid?>> ReadParentGuidsAsync(
+        FargoApiClient client,
+        IEnumerable<ArticleSummaryDto> articles,
+        CancellationToken cancellationToken)
     {
-        return article.ArticleType switch
-        {
-            ArticleTypeVariation => article.Variation?.FromArticleGuid,
-            ArticleTypePack => article.Pack?.FromArticleGuid,
-            _ => null,
-        };
+        var derived = articles
+            .Where(a => a.Guid is not null && a.ArticleType is ArticleTypeVariation or ArticleTypePack)
+            .ToList();
+
+        var parents = new System.Collections.Concurrent.ConcurrentDictionary<Guid, Guid?>();
+
+        await Parallel.ForEachAsync(
+            derived,
+            new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = cancellationToken },
+            async (article, token) =>
+            {
+                var guid = article.Guid!.Value;
+                var detail = await client.V1.Articles[guid].GetAsync(cancellationToken: token);
+
+                parents[guid] = article.ArticleType == ArticleTypeVariation
+                    ? detail?.Variation?.FromArticleGuid
+                    : detail?.Pack?.FromArticleGuid;
+            });
+
+        return parents;
     }
 
     private static TreeNode BuildArticleNode(
-        ArticleDto article,
-        IReadOnlyDictionary<Guid, List<ArticleDto>> childrenByParent,
+        ArticleSummaryDto article,
+        IReadOnlyDictionary<Guid, List<ArticleSummaryDto>> childrenByParent,
         HashSet<Guid> visited)
     {
         var node = new TreeNode(ArticleLabel(article));
@@ -126,7 +151,7 @@ public sealed class TreeArticlesCommand : Command
         return node;
     }
 
-    private static string ArticleLabel(ArticleDto article)
+    private static string ArticleLabel(ArticleSummaryDto article)
     {
         var name = article.Name ?? article.Guid?.ToString() ?? "(unknown)";
         var label = $"[article] {name}";

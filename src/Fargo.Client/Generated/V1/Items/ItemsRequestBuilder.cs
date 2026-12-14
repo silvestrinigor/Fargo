@@ -74,7 +74,7 @@ namespace Fargo.Client.V1.Items
         /// <summary>
         /// Retrieves a paginated list of items, including the total number of matching entries. Filter by status to list the lost items (a lost item is in no container; its lostFromContainerGuid says where it was). Filter by expiresBefore (an instant, inclusive) to list the items that expire at or before it: use the current time for the items that already expired, or a later one for those that expire soon. An item expires at its producedAt plus the shelf life of its article; an item without a production date, or whose article has no shelf life, never expires and never matches. Sort by expiresat to list the items that expire first.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfItemDto"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfItemSummaryDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
@@ -84,11 +84,11 @@ namespace Fargo.Client.V1.Items
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Fargo.Client.Models.PagedResultOfItemDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Items.ItemsRequestBuilder.ItemsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfItemSummaryDto?> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Items.ItemsRequestBuilder.ItemsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Fargo.Client.Models.PagedResultOfItemDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Items.ItemsRequestBuilder.ItemsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Fargo.Client.Models.PagedResultOfItemSummaryDto> GetAsync(Action<RequestConfiguration<global::Fargo.Client.V1.Items.ItemsRequestBuilder.ItemsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -100,7 +100,7 @@ namespace Fargo.Client.V1.Items
                 { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfItemDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfItemDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfItemSummaryDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfItemSummaryDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Creates a new item with optional partitions and an optional production date (producedAt, never in the future), which is when the unit was produced and not when it is created here: the shelf life of its article counts from it, and without it the item does not expire. It cannot be changed afterwards. Set producedNow to true instead when the unit was produced when the item is created: the production date is then the instant of the creation (the same as the time of its creation event); it cannot be combined with producedAt. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container&apos;s maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article&apos;s mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).

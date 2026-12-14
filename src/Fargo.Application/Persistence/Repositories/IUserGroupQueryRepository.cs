@@ -10,7 +10,7 @@ public interface IUserGroupQueryRepository
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         CancellationToken cancellationToken = default);
 
-    Task<PagedResult<UserGroupDto>> GetManyInfoAsync(
+    Task<PagedResult<UserGroupSummaryDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,

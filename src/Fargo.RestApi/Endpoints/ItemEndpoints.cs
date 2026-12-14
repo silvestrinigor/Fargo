@@ -56,7 +56,7 @@ public static class ItemEndpoints
             .WithName("GetItems")
             .WithSummary("Gets multiple items")
             .WithDescription("Retrieves a paginated list of items, including the total number of matching entries. Filter by status to list the lost items (a lost item is in no container; its lostFromContainerGuid says where it was). Filter by expiresBefore (an instant, inclusive) to list the items that expire at or before it: use the current time for the items that already expired, or a later one for those that expire soon. An item expires at its producedAt plus the shelf life of its article; an item without a production date, or whose article has no shelf life, never expires and never matches. Sort by expiresat to list the items that expire first.")
-            .Produces<PagedResult<ItemDto>>(StatusCodes.Status200OK);
+            .Produces<PagedResult<ItemSummaryDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", CreateItem)
             .WithName("CreateItem")
@@ -184,7 +184,7 @@ public static class ItemEndpoints
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    private static async Task<Ok<PagedResult<ItemDto>>> GetManyItem(
+    private static async Task<Ok<PagedResult<ItemSummaryDto>>> GetManyItem(
         int? page,
         int? limit,
         Guid[]? childOfAnyOfThesePartitions,
@@ -192,7 +192,7 @@ public static class ItemEndpoints
         string? search,
         ItemStatus? status,
         DateTimeOffset? expiresBefore,
-        IQueryHandler<ItemsQuery, PagedResult<ItemDto>> handler,
+        IQueryHandler<ItemsQuery, PagedResult<ItemSummaryDto>> handler,
         CancellationToken cancellationToken
     )
     {

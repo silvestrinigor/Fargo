@@ -33,15 +33,16 @@ public sealed class TreeUserGroupsCommand : Command
             var groups = (await client.V1.UserGroups.GetAsync(cancellationToken: cancellationToken))?.Items ?? [];
             var users = (await client.V1.Users.GetAsync(cancellationToken: cancellationToken))?.Items ?? [];
 
-            var usersByGroup = new Dictionary<Guid, List<UserDto>>();
-            var ungrouped = new List<UserDto>();
+            var membershipsByUser = await ReadMembershipsAsync(client, users, cancellationToken);
+
+            var usersByGroup = new Dictionary<Guid, List<UserSummaryDto>>();
+            var ungrouped = new List<UserSummaryDto>();
 
             foreach (var user in users)
             {
-                var memberships = user.UserGroups?
-                    .Where(g => g.HasValue)
-                    .Select(g => g!.Value)
-                    .ToList() ?? [];
+                var memberships = user.Guid is { } userGuid && membershipsByUser.TryGetValue(userGuid, out var found)
+                    ? found
+                    : [];
 
                 if (memberships.Count == 0)
                 {
@@ -60,9 +61,9 @@ public sealed class TreeUserGroupsCommand : Command
                 }
             }
 
-            var groupsByGuid = new Dictionary<Guid, UserGroupDto>();
-            var childrenByParent = new Dictionary<Guid, List<UserGroupDto>>();
-            var rootGroups = new List<UserGroupDto>();
+            var groupsByGuid = new Dictionary<Guid, UserGroupSummaryDto>();
+            var childrenByParent = new Dictionary<Guid, List<UserGroupSummaryDto>>();
+            var rootGroups = new List<UserGroupSummaryDto>();
 
             foreach (var group in groups)
             {
@@ -118,9 +119,9 @@ public sealed class TreeUserGroupsCommand : Command
     }
 
     private static TreeNode BuildGroupNode(
-        UserGroupDto group,
-        IReadOnlyDictionary<Guid, List<UserGroupDto>> childrenByParent,
-        IReadOnlyDictionary<Guid, List<UserDto>> usersByGroup,
+        UserGroupSummaryDto group,
+        IReadOnlyDictionary<Guid, List<UserGroupSummaryDto>> childrenByParent,
+        IReadOnlyDictionary<Guid, List<UserSummaryDto>> usersByGroup,
         HashSet<Guid> visited)
     {
         var node = new TreeNode(GroupLabel(group));
@@ -150,7 +151,7 @@ public sealed class TreeUserGroupsCommand : Command
         return node;
     }
 
-    private static string GroupLabel(UserGroupDto group)
+    private static string GroupLabel(UserGroupSummaryDto group)
     {
         var name = group.Nameid ?? group.Guid?.ToString() ?? "(unknown)";
         var label = $"[group] {name}";
@@ -168,7 +169,34 @@ public sealed class TreeUserGroupsCommand : Command
         return label;
     }
 
-    private static string UserLabel(UserDto user)
+    /// <summary>
+    /// The groups each user belongs to, read from the user's detail: the user list does not carry them.
+    /// </summary>
+    private static async Task<IReadOnlyDictionary<Guid, List<Guid>>> ReadMembershipsAsync(
+        FargoApiClient client,
+        IEnumerable<UserSummaryDto> users,
+        CancellationToken cancellationToken)
+    {
+        var memberships = new System.Collections.Concurrent.ConcurrentDictionary<Guid, List<Guid>>();
+
+        await Parallel.ForEachAsync(
+            users.Where(u => u.Guid is not null),
+            new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = cancellationToken },
+            async (user, token) =>
+            {
+                var guid = user.Guid!.Value;
+                var detail = await client.V1.Users[guid].GetAsync(cancellationToken: token);
+
+                memberships[guid] = detail?.UserGroups?
+                    .Where(g => g.HasValue)
+                    .Select(g => g!.Value)
+                    .ToList() ?? [];
+            });
+
+        return memberships;
+    }
+
+    private static string UserLabel(UserSummaryDto user)
     {
         var name = user.Nameid ?? user.Guid?.ToString() ?? "(unknown)";
         var label = $"[user]  {name}";

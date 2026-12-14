@@ -13,15 +13,15 @@ public sealed record UserGroupsQuery(
     IReadOnlyCollection<Guid>? ChildOfAnyOfThesePartitions = null,
     Sort? Sort = null,
     string? Search = null
-) : IQuery<PagedResult<UserGroupDto>>;
+) : IQuery<PagedResult<UserGroupSummaryDto>>;
 
 public sealed class UserGroupsQueryHandler(
     IActorRepository actorRepository,
     IUserGroupQueryRepository userGroupRepository,
     ICurrentActor currentActor
-) : IQueryHandler<UserGroupsQuery, PagedResult<UserGroupDto>>
+) : IQueryHandler<UserGroupsQuery, PagedResult<UserGroupSummaryDto>>
 {
-    public async Task<PagedResult<UserGroupDto>> HandleAsync(
+    public async Task<PagedResult<UserGroupSummaryDto>> HandleAsync(
         UserGroupsQuery query,
         CancellationToken cancellationToken = default)
     {

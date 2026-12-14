@@ -22,6 +22,20 @@ public static class ToolResults
         dto.ExternalId,
         dto.Partitions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray());
 
+    /// <summary>
+    /// From the article list, which carries no partitions.
+    /// </summary>
+    public static ArticleSummary ToSummary(this ArticleSummaryDto dto) => new(
+        dto.Guid,
+        dto.Name,
+        dto.Description,
+        dto.ArticleType,
+        dto.TrackingMode,
+        dto.IsActive,
+        dto.UnitValueScore,
+        dto.ExternalId,
+        null);
+
     public static ArticleEventSummary ToSummary(this ArticleEventDto dto) => new(
         dto.Guid,
         dto.ArticleGuid,
@@ -80,13 +94,40 @@ public static class ToolResults
         dto.ExpiresAt,
         dto.InsideLostContainer == true ? true : null);
 
+    /// <summary>
+    /// From the item list, which carries no partitions or lost-container flag.
+    /// </summary>
+    public static ItemSummary ToSummary(this ItemSummaryDto dto) => new(
+        dto.Guid,
+        dto.ArticleGuid,
+        dto.ParentContainerGuid,
+        dto.IsFixed,
+        null,
+        dto.Status,
+        dto.ProducedAt,
+        dto.ExpiresAt);
+
     public static UserSummary ToSummary(this UserDto dto) => new(
         dto.Guid,
         dto.Nameid,
         dto.IsActive,
         dto.IsAdmin);
 
+    public static UserSummary ToSummary(this UserSummaryDto dto) => new(
+        dto.Guid,
+        dto.Nameid,
+        dto.IsActive,
+        dto.IsAdmin);
+
     public static UserGroupSummary ToSummary(this UserGroupDto dto) => new(
+        dto.Guid,
+        dto.Nameid,
+        dto.Description,
+        dto.IsActive,
+        dto.IsAdminUserGroup,
+        dto.ParentUserGroup);
+
+    public static UserGroupSummary ToSummary(this UserGroupSummaryDto dto) => new(
         dto.Guid,
         dto.Nameid,
         dto.Description,
@@ -101,6 +142,17 @@ public static class ToolResults
         dto.IsActive,
         dto.Permissions?.Where(p => p.HasValue).Select(p => p!.Value).ToArray(),
         dto.PartitionAccessGuids?.Where(g => g.HasValue).Select(g => g!.Value).ToArray());
+
+    /// <summary>
+    /// From the service account list, which carries no permissions or partition accesses.
+    /// </summary>
+    public static ServiceAccountSummary ToSummary(this ServiceAccountSummaryDto dto) => new(
+        dto.Guid,
+        dto.ClientId,
+        dto.Description,
+        dto.IsActive,
+        null,
+        null);
 
     public static ServiceAccountCreatedSummary ToCreatedSummary(this ServiceAccountCreatedDto dto) => new(
         dto.Guid,

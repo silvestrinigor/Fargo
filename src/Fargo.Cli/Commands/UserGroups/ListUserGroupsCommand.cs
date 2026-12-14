@@ -97,7 +97,7 @@ public sealed class ListUserGroupsCommand : Command
 
                     return result is null
                         ? null
-                        : new PageData<UserGroupDto>(
+                        : new PageData<UserGroupSummaryDto>(
                             result.Items ?? [],
                             result.TotalCount ?? 0,
                             result.Page ?? p,
@@ -113,9 +113,9 @@ public sealed class ListUserGroupsCommand : Command
         });
     }
 
-    private static void Render(IReadOnlyList<UserGroupDto> items)
+    private static void Render(IReadOnlyList<UserGroupSummaryDto> items)
     {
-        new TableWriter<UserGroupDto>()
+        new TableWriter<UserGroupSummaryDto>()
             .Column("GUID", g => g.Guid?.ToString())
             .Column("NAME", g => g.Nameid)
             .Column("ACTIVE", g => g.IsActive?.ToString())

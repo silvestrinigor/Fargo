@@ -581,7 +581,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfArticleDto"
+                  "$ref": "#/components/schemas/PagedResultOfArticleSummaryDto"
                 }
               }
             }
@@ -2066,7 +2066,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfItemDto"
+                  "$ref": "#/components/schemas/PagedResultOfItemSummaryDto"
                 }
               }
             }
@@ -4341,7 +4341,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfUserDto"
+                  "$ref": "#/components/schemas/PagedResultOfUserSummaryDto"
                 }
               }
             }
@@ -5456,7 +5456,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfUserGroupDto"
+                  "$ref": "#/components/schemas/PagedResultOfUserGroupSummaryDto"
                 }
               }
             }
@@ -9184,7 +9184,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfServiceAccountDto"
+                  "$ref": "#/components/schemas/PagedResultOfServiceAccountSummaryDto"
                 }
               }
             }
@@ -9845,7 +9845,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfSupplyOrderDto"
+                  "$ref": "#/components/schemas/PagedResultOfSupplyOrderSummaryDto"
                 }
               }
             }
@@ -11798,6 +11798,64 @@
           }
         }
       },
+      "ArticleSummaryDto": {
+        "required": [
+          "guid",
+          "name",
+          "description",
+          "externalId",
+          "articleType",
+          "trackingMode",
+          "isActive",
+          "color",
+          "unitValueScore"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "externalId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "articleType": {
+            "$ref": "#/components/schemas/ArticleType"
+          },
+          "trackingMode": {
+            "$ref": "#/components/schemas/ArticleTrackingMode"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitValueScore": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "From 1 to 10, an abstract relative value of one unit. `null` when not valued."
+          }
+        },
+        "description": "What an article list returns: the columns of the article itself, without the dimension, mass, shelf life, partitions\r\nand the variation, pack, kit and container parts. ArticleDto, from the get-by-guid and\r\nget-by-external-id queries, has the rest."
+      },
       "ArticleTrackingMode": {
         "type": "integer",
         "description": "How the stock of an Article is tracked; chosen per article and fixed for its\r\nlifetime."
@@ -12554,6 +12612,59 @@
         "type": "integer",
         "default": 1
       },
+      "ItemSummaryDto": {
+        "required": [
+          "guid",
+          "articleGuid",
+          "parentContainerGuid",
+          "isFixed",
+          "status",
+          "producedAt",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "articleGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentContainerGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "isFixed": {
+            "type": "boolean"
+          },
+          "status": {
+            "description": "A lost item keeps its container and position but does not count as stock.",
+            "$ref": "#/components/schemas/ItemStatus"
+          },
+          "producedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the unit was produced, if it was given when the item was created.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "`null` when the item does not expire: it has no production date or its article has no shelf life.",
+            "format": "date-time"
+          }
+        },
+        "description": "What an item list returns: the item's own columns, without its partitions and the lost-container flag.\r\nItemDto, from the get-by-guid query, has the rest."
+      },
       "LastName": {
         "maxLength": 100,
         "minLength": 1,
@@ -12604,74 +12715,6 @@
         "pattern": "^[a-z0-9][a-z0-9._-]*[a-z0-9]$",
         "type": "string",
         "description": "A case-insensitive identifier of 3 to 100 characters, stored in lower case. It may contain only\r\nletters, digits, '.', '_' and '-', must start and end with a letter or digit, and cannot\r\ncontain consecutive special characters."
-      },
-      "PagedResultOfArticleDto": {
-        "required": [
-          "items",
-          "totalCount",
-          "page",
-          "limit"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ArticleDto"
-            }
-          },
-          "totalCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Matches across all pages, ignoring pagination.",
-            "format": "int32"
-          },
-          "page": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "1-based.",
-            "format": "int32"
-          },
-          "limit": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "sort": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The order applied to the items, which is the default order when the request sent none.",
-                "$ref": "#/components/schemas/Sort"
-              }
-            ]
-          },
-          "totalPages": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          }
-        }
       },
       "PagedResultOfArticleEventDto": {
         "required": [
@@ -12809,6 +12852,74 @@
           }
         }
       },
+      "PagedResultOfArticleSummaryDto": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArticleSummaryDto"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Matches across all pages, ignoring pagination.",
+            "format": "int32"
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "1-based.",
+            "format": "int32"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          }
+        }
+      },
       "PagedResultOfAuditLogDto": {
         "required": [
           "items",
@@ -12877,7 +12988,7 @@
           }
         }
       },
-      "PagedResultOfItemDto": {
+      "PagedResultOfItemEventDto": {
         "required": [
           "items",
           "totalCount",
@@ -12889,7 +13000,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ItemDto"
+              "$ref": "#/components/schemas/ItemEventDto"
             }
           },
           "totalCount": {
@@ -12945,7 +13056,7 @@
           }
         }
       },
-      "PagedResultOfItemEventDto": {
+      "PagedResultOfItemSummaryDto": {
         "required": [
           "items",
           "totalCount",
@@ -12957,7 +13068,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ItemEventDto"
+              "$ref": "#/components/schemas/ItemSummaryDto"
             }
           },
           "totalCount": {
@@ -13149,74 +13260,6 @@
           }
         }
       },
-      "PagedResultOfServiceAccountDto": {
-        "required": [
-          "items",
-          "totalCount",
-          "page",
-          "limit"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ServiceAccountDto"
-            }
-          },
-          "totalCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Matches across all pages, ignoring pagination.",
-            "format": "int32"
-          },
-          "page": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "1-based.",
-            "format": "int32"
-          },
-          "limit": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "sort": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The order applied to the items, which is the default order when the request sent none.",
-                "$ref": "#/components/schemas/Sort"
-              }
-            ]
-          },
-          "totalPages": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          }
-        }
-      },
       "PagedResultOfServiceAccountEventDto": {
         "required": [
           "items",
@@ -13285,7 +13328,7 @@
           }
         }
       },
-      "PagedResultOfSupplyOrderDto": {
+      "PagedResultOfServiceAccountSummaryDto": {
         "required": [
           "items",
           "totalCount",
@@ -13297,7 +13340,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SupplyOrderDto"
+              "$ref": "#/components/schemas/ServiceAccountSummaryDto"
             }
           },
           "totalCount": {
@@ -13353,7 +13396,7 @@
           }
         }
       },
-      "PagedResultOfUserDto": {
+      "PagedResultOfSupplyOrderSummaryDto": {
         "required": [
           "items",
           "totalCount",
@@ -13365,7 +13408,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/UserDto"
+              "$ref": "#/components/schemas/SupplyOrderSummaryDto"
             }
           },
           "totalCount": {
@@ -13489,7 +13532,7 @@
           }
         }
       },
-      "PagedResultOfUserGroupDto": {
+      "PagedResultOfUserGroupEventDto": {
         "required": [
           "items",
           "totalCount",
@@ -13501,7 +13544,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/UserGroupDto"
+              "$ref": "#/components/schemas/UserGroupEventDto"
             }
           },
           "totalCount": {
@@ -13557,7 +13600,7 @@
           }
         }
       },
-      "PagedResultOfUserGroupEventDto": {
+      "PagedResultOfUserGroupSummaryDto": {
         "required": [
           "items",
           "totalCount",
@@ -13569,7 +13612,75 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/UserGroupEventDto"
+              "$ref": "#/components/schemas/UserGroupSummaryDto"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Matches across all pages, ignoring pagination.",
+            "format": "int32"
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "1-based.",
+            "format": "int32"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PagedResultOfUserSummaryDto": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserSummaryDto"
             }
           },
           "totalCount": {
@@ -14102,6 +14213,31 @@
       "ServiceAccountEventType": {
         "type": "integer"
       },
+      "ServiceAccountSummaryDto": {
+        "required": [
+          "guid",
+          "clientId",
+          "description",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "description": "What a service account list returns: the account's own columns, without the permissions, partitions and partition\r\naccesses. ServiceAccountDto, from the get-by-guid query, has the rest. Never exposes the secret."
+      },
       "ServiceAccountUpdateDto": {
         "type": "object",
         "properties": {
@@ -14453,6 +14589,52 @@
       "SupplyOrderStatus": {
         "type": "integer",
         "description": "Lifecycle of a SupplyOrder: Draft, then Placed, then PartiallyReceived or Received,\r\nthen Closed. An order can be Cancelled until it is received or closed."
+      },
+      "SupplyOrderSummaryDto": {
+        "required": [
+          "guid",
+          "reference",
+          "description",
+          "status",
+          "createdAt",
+          "placedAt",
+          "receivingContainerGuid"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SupplyOrderStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "placedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "receivingContainerGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "description": "What a supply order list returns: the order's own columns, without its partitions and lines.\r\nSupplyOrderDto, from the get-by-guid query, has the rest."
       },
       "Token": {
         "maxLength": 4096,
@@ -14891,6 +15073,43 @@
         },
         "description": "Request body of the dedicated user-group membership endpoint. At least one group must be given,\r\nand none may be in both lists."
       },
+      "UserGroupSummaryDto": {
+        "required": [
+          "guid",
+          "nameid",
+          "description",
+          "isActive",
+          "isAdminUserGroup",
+          "parentUserGroup"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameid": {
+            "$ref": "#/components/schemas/Nameid"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isAdminUserGroup": {
+            "type": "boolean"
+          },
+          "parentUserGroup": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "description": "What a user group list returns: the group's own columns, without the permissions, partitions and partition accesses.\r\nUserGroupDto, from the get-by-guid query, has the rest."
+      },
       "UserGroupUpdateDto": {
         "type": "object",
         "properties": {
@@ -14905,6 +15124,53 @@
             "type": "string"
           }
         }
+      },
+      "UserSummaryDto": {
+        "required": [
+          "guid",
+          "nameid",
+          "firstName",
+          "lastName",
+          "description",
+          "isActive",
+          "isAdmin"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameid": {
+            "$ref": "#/components/schemas/Nameid"
+          },
+          "firstName": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isAdmin": {
+            "type": "boolean"
+          }
+        },
+        "description": "What a user list returns: the user's own columns, without the authentication settings, permissions, partitions,\r\npartition accesses and user groups. UserDto, from the get-by-guid query, has the rest."
       },
       "UserUpdateDto": {
         "type": "object",

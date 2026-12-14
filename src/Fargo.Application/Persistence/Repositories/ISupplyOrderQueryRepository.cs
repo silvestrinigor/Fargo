@@ -14,7 +14,7 @@ public interface ISupplyOrderQueryRepository
     /// <summary>
     /// <paramref name="search"/> is a case-insensitive match over the reference and description.
     /// </summary>
-    Task<PagedResult<SupplyOrderDto>> GetManyInfoAsync(
+    Task<PagedResult<SupplyOrderSummaryDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         SupplyOrderStatus? status = null,

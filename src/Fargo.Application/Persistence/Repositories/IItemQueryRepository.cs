@@ -40,7 +40,7 @@ public interface IItemQueryRepository
         CancellationToken cancellationToken = default
     );
 
-    Task<PagedResult<ItemDto>> GetManyInfoOrderedByGuidAsync(
+    Task<PagedResult<ItemSummaryDto>> GetManyInfoOrderedByGuidAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,

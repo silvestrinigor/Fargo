@@ -109,7 +109,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             ["trackingmode"] = a => a.TrackingMode,
         };
 
-    public async Task<PagedResult<ArticleDto>> GetManyInfoOrderedByGuidAsync(
+    public async Task<PagedResult<ArticleSummaryDto>> GetManyInfoOrderedByGuidAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
@@ -127,11 +127,10 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         var articles = await articleQueryFiltered
             .ApplySort(sort, ArticleSortFields, DefaultSort, a => a.Guid)
             .WithPagination(pagination)
-            .AsSplitQuery()
-            .Select(ArticleDtoMapping.Projection)
+            .Select(ArticleSummaryDtoMapping.Projection)
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<ArticleDto>(
+        return new PagedResult<ArticleSummaryDto>(
             articles,
             totalCount,
             pagination.Page.Value,

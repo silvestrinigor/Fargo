@@ -13,15 +13,15 @@ public sealed record UsersQuery(
     IReadOnlyCollection<Guid>? ChildOfAnyOfThesePartitions = null,
     Sort? Sort = null,
     string? Search = null
-) : IQuery<PagedResult<UserDto>>;
+) : IQuery<PagedResult<UserSummaryDto>>;
 
 public sealed class UsersQueryHandler(
     IActorRepository actorRepository,
     IUserQueryRepository userRepository,
     ICurrentActor currentActor
-) : IQueryHandler<UsersQuery, PagedResult<UserDto>>
+) : IQueryHandler<UsersQuery, PagedResult<UserSummaryDto>>
 {
-    public async Task<PagedResult<UserDto>> HandleAsync(
+    public async Task<PagedResult<UserSummaryDto>> HandleAsync(
         UsersQuery query, CancellationToken cancellationToken = default)
     {
         var actor = await actorRepository.GetResolvedActorAsync(currentActor.Guid, currentActor.ActorType, cancellationToken);

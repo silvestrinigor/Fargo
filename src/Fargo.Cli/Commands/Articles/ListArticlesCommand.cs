@@ -97,7 +97,7 @@ public sealed class ListArticlesCommand : Command
 
                     return result is null
                         ? null
-                        : new PageData<ArticleDto>(
+                        : new PageData<ArticleSummaryDto>(
                             result.Items ?? [],
                             result.TotalCount ?? 0,
                             result.Page ?? p,
@@ -113,9 +113,9 @@ public sealed class ListArticlesCommand : Command
         });
     }
 
-    private static void Render(IReadOnlyList<ArticleDto> items)
+    private static void Render(IReadOnlyList<ArticleSummaryDto> items)
     {
-        new TableWriter<ArticleDto>()
+        new TableWriter<ArticleSummaryDto>()
             .Column("GUID", a => a.Guid?.ToString())
             .Column("NAME", a => a.Name)
             .Column("TYPE", a => EnumFormatting.Format<ArticleType>(a.ArticleType))

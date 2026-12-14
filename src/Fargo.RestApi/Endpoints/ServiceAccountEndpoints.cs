@@ -30,7 +30,7 @@ public static class ServiceAccountEndpoints
             .WithName("GetServiceAccounts")
             .WithSummary("Gets multiple service accounts")
             .WithDescription("Retrieves a paginated list of service accounts, including the total number of matching entries.")
-            .Produces<PagedResult<ServiceAccountDto>>(StatusCodes.Status200OK);
+            .Produces<PagedResult<ServiceAccountSummaryDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", Create)
             .WithName("CreateServiceAccount")
@@ -89,10 +89,10 @@ public static class ServiceAccountEndpoints
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
-    private static async Task<Ok<PagedResult<ServiceAccountDto>>> GetMany(
+    private static async Task<Ok<PagedResult<ServiceAccountSummaryDto>>> GetMany(
         int? page,
         int? limit,
-        IQueryHandler<ServiceAccountsQuery, PagedResult<ServiceAccountDto>> handler,
+        IQueryHandler<ServiceAccountsQuery, PagedResult<ServiceAccountSummaryDto>> handler,
         CancellationToken cancellationToken)
     {
         var withPagination = new Pagination(

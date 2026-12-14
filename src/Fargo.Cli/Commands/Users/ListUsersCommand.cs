@@ -96,7 +96,7 @@ public sealed class ListUsersCommand : Command
 
                     return result is null
                         ? null
-                        : new PageData<UserDto>(
+                        : new PageData<UserSummaryDto>(
                             result.Items ?? [],
                             result.TotalCount ?? 0,
                             result.Page ?? p,
@@ -112,9 +112,9 @@ public sealed class ListUsersCommand : Command
         });
     }
 
-    private static void Render(IReadOnlyList<UserDto> items)
+    private static void Render(IReadOnlyList<UserSummaryDto> items)
     {
-        new TableWriter<UserDto>()
+        new TableWriter<UserSummaryDto>()
             .Column("GUID", u => u.Guid?.ToString())
             .Column("USERNAME", u => u.Nameid)
             .Column("NAME", u => $"{u.FirstName} {u.LastName}".Trim())
