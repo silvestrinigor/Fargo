@@ -74,11 +74,7 @@ html body .nav-rail {
     background-color: var(--fargo-surface);
 }
 
-html body .app-footer {
-    background: var(--fargo-header-bg) !important;
-    color: var(--fargo-text-muted);
-    border-top: 1px solid var(--fargo-border);
-}
+
 h1:focus {
     outline: none;
 }
@@ -128,7 +124,7 @@ html, body {
     font-family: var(--body-font, "Segoe UI", sans-serif);
 }
 
-/* The page edges are 16px everywhere: the header, the content and the footer line up with each other. */
+/* The page edges are 16px everywhere: the header and the content line up with each other. */
 .app-header {
     padding-inline: 16px;
 }
@@ -193,16 +189,7 @@ html body .app-header.header .header-gutters {
     --card-height: auto;
 }
 
-.app-footer {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 32px;
-    padding-inline: 16px;
-    font-size: 12px;
-}
+
 
 .home-card {
     max-width: 640px;
