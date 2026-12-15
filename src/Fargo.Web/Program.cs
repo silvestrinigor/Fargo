@@ -65,6 +65,8 @@ builder.Services.AddScoped<UserAccessService>();
 
 builder.Services.AddScoped<NameResolver>();
 
+builder.Services.AddScoped<CreatedEntities>();
+
 builder.Services.AddScoped<ArticleService>();
 
 builder.Services.AddScoped<FargoLoginService>();

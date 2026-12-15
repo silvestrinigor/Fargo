@@ -9,6 +9,7 @@
 @inject UserAccessService Access
 @inject NavigationManager Navigation
 @inject IDialogService Dialogs
+@inject CreatedEntities Created
 
 <PageTitle>Articles - Fargo</PageTitle>
 
@@ -94,6 +95,9 @@ else
     private string? _notice;
     private bool _changingActive;
 
+    // Shown once the page has moved to the article it is about, for example after a create.
+    private string? _pendingNotice;
+
     // The topic stays selected when moving between articles and between view and edit.
     private string _viewTab = ArticleTabs.General;
     private string _editTab = ArticleTabs.General;
@@ -141,6 +145,8 @@ else
 
         _checked = true;
 
+        Created.Created += OnEntityCreatedAsync;
+
         if (_canRead)
         {
             // Not awaited: the details of an opened article load at the same time instead of after the list.
@@ -150,11 +156,17 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        if (RendererInfo.IsInteractive && _canRead && ArticleGuid != _shownGuid)
+        if (!RendererInfo.IsInteractive || !_canRead)
+        {
+            return;
+        }
+
+        if (ArticleGuid != _shownGuid)
         {
             // Leaving an article ends its edit; ConfirmLeaveAsync already asked about unsaved changes.
             CloseEdit();
-            _notice = null;
+            _notice = _pendingNotice;
+            _pendingNotice = null;
 
             await LoadDetailsAsync();
         }
@@ -656,8 +668,23 @@ else
         return false;
     }
 
+    // A create in the dialog: show the new article in the list, and confirm it once the page has moved to it.
+    private Task OnEntityCreatedAsync(string kind, Guid guid)
+    {
+        if (kind != CreatedKinds.Article)
+        {
+            return Task.CompletedTask;
+        }
+
+        _pendingNotice = "Article created.";
+
+        return InvokeAsync(() => LoadListInBackgroundAsync());
+    }
+
     public void Dispose()
     {
+        Created.Created -= OnEntityCreatedAsync;
+
         _listCts?.Cancel();
         _listCts?.Dispose();
         _detailsCts?.Cancel();

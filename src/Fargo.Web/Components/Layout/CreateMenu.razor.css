@@ -1,0 +1,12 @@
+/* margin-top: auto keeps it at the bottom of the rail, whatever the menu above holds. */
+.create-menu {
+    margin-top: auto;
+    padding: 12px;
+    border-top: 1px solid var(--fargo-border);
+}
+
+.create-menu-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}

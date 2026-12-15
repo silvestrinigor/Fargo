@@ -154,12 +154,31 @@ html body .app-header.header .header-gutters {
     min-height: 0;
 }
 
+/* The rail takes the full height below the header, so the "New" button sits at the bottom left of the
+   screen. align-self is needed: FluentStack writes its own align-items inline, which keeps the rail as short as its
+   menu. */
 .nav-rail {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
     border-inline-end: 1px solid var(--neutral-stroke-divider-rest);
 }
 
+/* When the navigation menu is collapsed, the "New" button shows only its icon. The menu marks itself collapsed in
+   the page, so this follows it directly, also when it collapses on its own on a narrow screen. */
+.nav-rail:has(.collapsed) .create-menu-label {
+    display: none;
+}
+
+.nav-rail:has(.collapsed) .create-menu {
+    padding-inline: 4px;
+}
+
 /* One spacing step (16px) around and between content blocks. The content fills the body height, so a page can
-   size its own panes to it instead of guessing the header and footer heights. */
+   size its own panes to it instead of guessing the header height. */
 .app-content .content {
     display: flex;
     flex-direction: column;

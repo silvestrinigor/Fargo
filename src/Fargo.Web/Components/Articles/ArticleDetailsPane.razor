@@ -60,6 +60,7 @@
                                 <dt>External id</dt><dd>@Show(Details.ExternalId)</dd>
                                 <dt>Type</dt><dd>@Details.TypeLabel</dd>
                                 <dt>Tracking</dt><dd>@Details.TrackingLabel</dd>
+                                <dt>Color</dt><dd><ColorValue Value="@Details.Color" /></dd>
                                 <dt>Unit value score</dt><dd>@(Details.UnitValueScore?.ToString() ?? "-")</dd>
                                 <dt>Identifier</dt><dd class="mono">@Identifiers.Display(Details.Guid)</dd>
                             </dl>

@@ -1,0 +1,109 @@
+@* The "New" button at the bottom of the navigation rail. It opens the create dialog with the entities the user can create. *@
+@inject UserAccessService Access
+@inject NavigationManager Navigation
+@inject IDialogService Dialogs
+
+@if (_options.Count > 0)
+{
+    <div class="create-menu">
+        <FluentButton Appearance="Appearance.Accent" OnClick="OpenAsync" Disabled="_opening"
+                      Title="Create a new entity" aria-label="New" aria-haspopup="dialog" Style="width: 100%;">
+            <span class="create-menu-content">
+                <FluentIcon Value="@(new RegularIcons.Size20.AddCircle())" Color="Color.Custom" CustomColor="currentColor" />
+                <span class="create-menu-label">New</span>
+            </span>
+        </FluentButton>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<CreateOption> _options = [];
+    private bool _opening;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _options = CreateOptions.For(await Access.GetAsync());
+        }
+        catch (Exception)
+        {
+            // Without a session or an answer from the API, offer nothing: the API enforces access anyway.
+            _options = [];
+        }
+    }
+
+    private async Task OpenAsync()
+    {
+        _opening = true;
+
+        IDialogReference? dialog = null;
+        string? openAfter = null;
+
+        var session = new CreateSession();
+
+        session.Created = async route =>
+        {
+            openAfter = route;
+            session.HasInput = false;
+
+            if (dialog is not null)
+            {
+                await dialog.CloseAsync();
+            }
+        };
+
+        session.Cancel = async () =>
+        {
+            if (dialog is not null)
+            {
+                await dialog.CloseAsync();
+            }
+        };
+
+        var parameters = new DialogParameters
+        {
+            Title = "Create",
+            Width = "min(760px, 95vw)",
+            // Kept in step with the scroll bound of the create forms (ArticleCreateForm.razor.css).
+            Height = "min(720px, 90vh)",
+            PrimaryAction = null,
+            SecondaryAction = null,
+            PreventDismissOnOverlayClick = true,
+            TrapFocus = true,
+            // The body is a grid row of the dialog: min-height 0 keeps it inside the dialog, and the content scrolls
+            // inside its own areas instead of the whole body.
+            DialogBodyStyle = "min-height: 0; overflow: hidden; display: flex; flex-direction: column;",
+            // Closing with the X or Esc asks first when the form has input.
+            ValidateDialogAsync = async () => !session.HasInput || await ConfirmDiscardAsync()
+        };
+
+        try
+        {
+            dialog = await Dialogs.ShowDialogAsync<CreateEntityDialog>(
+                new CreateEntityDialogData(_options, session, ConfirmDiscardAsync), parameters);
+
+            await dialog.Result;
+        }
+        finally
+        {
+            _opening = false;
+        }
+
+        if (openAfter is not null)
+        {
+            Navigation.NavigateTo(openAfter);
+        }
+    }
+
+    private async Task<bool> ConfirmDiscardAsync()
+    {
+        var confirm = await Dialogs.ShowConfirmationAsync(
+            "What you entered is not saved.",
+            "Discard",
+            "Keep editing",
+            "Discard the new entity?");
+
+        return !(await confirm.Result).Cancelled;
+    }
+}

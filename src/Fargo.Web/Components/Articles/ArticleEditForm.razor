@@ -63,70 +63,12 @@
             <div class="tab-content">
                 <section>
                     <SectionHeader Title="Partitions" Help="ArticleHelp.PartitionsEdit" />
-                    @if (!CanChangePartitions)
-                    {
-                        <p class="hint">You do not have permission to change the partitions of an article.</p>
-                    }
-
-                    @if (Model.Partitions.Count == 0)
-                    {
-                        <p class="hint">Not restricted to any partition.</p>
-                    }
-                    else
-                    {
-                        <ul class="chips" aria-label="Partitions of the article">
-                            @foreach (var partition in Model.Partitions)
-                            {
-                                <li class="chip">
-                                    <PartitionName Guid="partition.Guid" Name="@partition.Name" />
-                                    @if (CanChangePartitions)
-                                    {
-                                        <FluentButton Appearance="Appearance.Stealth" Disabled="Saving"
-                                                      Title="@($"Remove {partition.Name ?? Identifiers.Display(partition.Guid)}")"
-                                                      aria-label="@($"Remove {partition.Name ?? Identifiers.Display(partition.Guid)}")"
-                                                      OnClick="() => Remove(partition)">
-                                            <FluentIcon Value="@(new RegularIcons.Size16.Dismiss())" Color="Color.Custom" CustomColor="currentColor" />
-                                        </FluentButton>
-                                    }
-                                </li>
-                            }
-                        </ul>
-                    }
-
-                    @if (CanChangePartitions && CanSearchPartitions)
-                    {
-                        <div class="partition-search">
-                            <FluentSearch Value="@_partitionSearch" ValueChanged="SearchPartitionsAsync" Immediate="true"
-                                          ImmediateDelay="300" Placeholder="Search partitions to add" Disabled="Saving"
-                                          Style="width: 100%;" />
-                            @if (_searching)
-                            {
-                                <FluentProgressRing Width="20px" />
-                            }
-                            else if (_partitionResults.Count > 0)
-                            {
-                                <ul class="results" aria-label="Partitions to add">
-                                    @foreach (var result in _partitionResults)
-                                    {
-                                        <li>
-                                            <button type="button" class="result-row" disabled="@Saving" @onclick="() => Add(result)">
-                                                <PartitionName Guid="result.Guid" Name="@result.Name" />
-                                                <span class="result-add">Add</span>
-                                            </button>
-                                        </li>
-                                    }
-                                </ul>
-                            }
-                            else if (_searched)
-                            {
-                                <p class="hint">No partition to add matches the search.</p>
-                            }
-                        </div>
-                    }
-                    else if (CanChangePartitions)
-                    {
-                        <p class="hint">Adding a partition needs the permission to read partitions.</p>
-                    }
+                    <PartitionPicker Partitions="Model.Partitions"
+                                     CanChange="CanChangePartitions"
+                                     CanSearch="CanSearchPartitions"
+                                     Search="PartitionSearch"
+                                     Disabled="Saving"
+                                     OnChanged="StateHasChanged" />
                 </section>
             </div>
         </FluentTab>
@@ -190,11 +132,6 @@
     private IReadOnlyDictionary<string, IReadOnlyList<string>>? _appliedServerErrors;
     private List<string> _unmatchedServerErrors = [];
 
-    private string? _partitionSearch;
-    private IReadOnlyList<NamedReference> _partitionResults = [];
-    private bool _searching;
-    private bool _searched;
-    private CancellationTokenSource? _searchCts;
 
     [Parameter, EditorRequired] public ArticleDetails Details { get; set; } = default!;
 
@@ -265,43 +202,12 @@
 
     private void ApplyServerErrors()
     {
-        _serverMessages.Clear();
-
-        var unmatched = new List<string>();
-
-        foreach (var (key, messages) in ServerErrors ?? new Dictionary<string, IReadOnlyList<string>>())
-        {
-            if (FieldFor(key) is { } field)
-            {
-                _serverMessages.Add(field, messages);
-            }
-            else
-            {
-                unmatched.AddRange(messages);
-            }
-        }
-
-        _unmatchedServerErrors = unmatched;
-
-        _editContext.NotifyValidationStateChanged();
+        _unmatchedServerErrors = ServerValidation.Apply(
+            _editContext, _serverMessages, Model, ServerErrors,
+            new Dictionary<string, string> { ["ShelfLife"] = nameof(ArticleEditModel.ShelfLifeDays) });
 
         _ = ShowFirstTabWithErrors();
     }
-
-    // The API names fields like "Name", "Dimension.LengthX" or "$.mass". The last segment names the form field.
-    private FieldIdentifier? FieldFor(string key)
-    {
-        var name = key.Split('.', '[').Last(s => s.Length > 0 && s != "$");
-
-        var property = typeof(ArticleEditModel).GetProperties()
-            .FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase))
-            ?? (string.Equals(name, "ShelfLife", StringComparison.OrdinalIgnoreCase)
-                ? typeof(ArticleEditModel).GetProperty(nameof(ArticleEditModel.ShelfLifeDays))
-                : null);
-
-        return property is null ? null : new FieldIdentifier(Model, property.Name);
-    }
-
     // The fields each topic holds, to mark a topic with errors and open it when a save is refused.
     private static readonly Dictionary<string, string[]> TabFields = new()
     {
@@ -343,67 +249,6 @@
     private void ClearServerMessage(object? sender, FieldChangedEventArgs e)
         => _serverMessages.Clear(e.FieldIdentifier);
 
-    private void Remove(NamedReference partition)
-    {
-        Model.Partitions.RemoveAll(p => p.Guid == partition.Guid);
-        _partitionResults = [];
-        _searched = false;
-    }
-
-    private void Add(NamedReference partition)
-    {
-        if (Model.Partitions.All(p => p.Guid != partition.Guid))
-        {
-            Model.Partitions.Add(partition);
-        }
-
-        _partitionResults = _partitionResults.Where(p => p.Guid != partition.Guid).ToList();
-    }
-
-    private async Task SearchPartitionsAsync(string? text)
-    {
-        _partitionSearch = text;
-
-        _searchCts?.Cancel();
-
-        if (PartitionSearch is null || string.IsNullOrWhiteSpace(text))
-        {
-            _partitionResults = [];
-            _searched = false;
-
-            return;
-        }
-
-        var cts = _searchCts = new CancellationTokenSource();
-
-        _searching = true;
-
-        try
-        {
-            var results = await PartitionSearch(text, cts.Token);
-
-            if (cts.IsCancellationRequested)
-            {
-                return;
-            }
-
-            var chosen = Model.Partitions.Select(p => p.Guid).ToHashSet();
-
-            _partitionResults = results.Where(r => !chosen.Contains(r.Guid)).ToList();
-            _searched = true;
-        }
-        catch (OperationCanceledException) when (cts.IsCancellationRequested)
-        {
-        }
-        finally
-        {
-            if (ReferenceEquals(_searchCts, cts))
-            {
-                _searching = false;
-            }
-        }
-    }
-
     public void Dispose()
     {
         if (_editContext is not null)
@@ -411,7 +256,6 @@
             _editContext.OnFieldChanged -= ClearServerMessage;
         }
 
-        _searchCts?.Cancel();
-        _searchCts?.Dispose();
     }
+
 }

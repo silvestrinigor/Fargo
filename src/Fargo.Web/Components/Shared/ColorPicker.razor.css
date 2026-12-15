@@ -1,0 +1,32 @@
+.color-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.label {
+    font-size: 14px;
+    color: var(--fargo-text);
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* The browser's color input, shown as a swatch that opens the color selector. */
+.native {
+    width: 32px;
+    height: 32px;
+    padding: 2px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius, 4px);
+    background: var(--fargo-surface);
+    cursor: pointer;
+}
+
+.native:disabled {
+    cursor: default;
+    opacity: 0.5;
+}

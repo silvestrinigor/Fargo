@@ -1,0 +1,18 @@
+.color-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.swatch {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--fargo-border);
+    border-radius: 3px;
+}
+
+.code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+}

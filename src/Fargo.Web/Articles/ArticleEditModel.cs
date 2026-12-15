@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Fargo.Client.Models;
+using Fargo.Web.Common;
 
 namespace Fargo.Web.Articles;
 

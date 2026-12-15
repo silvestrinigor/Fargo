@@ -1,3 +1,5 @@
+using Fargo.Web.Common;
+
 namespace Fargo.Web.Articles;
 
 /// <summary>
@@ -10,12 +12,6 @@ public sealed record ArticleListItem(Guid Guid, string Name, string? Description
 /// One page of the article list, in the order the API returned it.
 /// </summary>
 public sealed record ArticleListPage(IReadOnlyList<ArticleListItem> Items, int TotalCount, bool HasNextPage);
-
-/// <summary>
-/// An entity shown by name.
-/// </summary>
-/// <param name="Name"><see langword="null"/> while the name is still being read.</param>
-public sealed record NamedReference(Guid Guid, string? Name);
 
 /// <summary>
 /// Another article that an article refers to, with the quantity when the relation has one.
@@ -34,6 +30,7 @@ public sealed record ArticleDetails(
     string? Description,
     string? ExternalId,
     bool IsActive,
+    string? Color,
     int? Type,
     string TypeLabel,
     string TrackingLabel,

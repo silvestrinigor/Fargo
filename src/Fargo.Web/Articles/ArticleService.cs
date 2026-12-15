@@ -84,6 +84,7 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
             dto.Description,
             dto.ExternalId,
             dto.IsActive ?? true,
+            dto.Color,
             dto.ArticleType,
             ArticleLabels.Type(dto.ArticleType),
             ArticleLabels.Tracking(dto.TrackingMode),
@@ -189,6 +190,20 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
         nameResolver.ForgetArticle(articleGuid);
 
         return new ArticleSaveResult(saved, null, null);
+    }
+
+    /// <summary>
+    /// Creates a default article. One request.
+    /// </summary>
+    /// <returns>The identifier of the new article.</returns>
+    /// <exception cref="FargoApiException">The API refused the article.</exception>
+    public async Task<Guid> CreateAsync(ArticleCreateModel model, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var guid = await client.V1.Articles.PostAsync(ArticleCreateRequestBuilder.Build(model), cancellationToken: cancellationToken);
+
+        return guid ?? throw new InvalidOperationException("The API created the article but returned no identifier.");
     }
 
     /// <summary>

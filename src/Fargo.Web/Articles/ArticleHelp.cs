@@ -25,6 +25,32 @@ public static class ArticleHelp
         "The unit value score, from 1 to 10, is the relative value of one unit. It is abstract: money or any criterion you choose, not a priority."
     ]);
 
+    public static readonly HelpTopic Create = new("Creating an article",
+    [
+        "This creates a default article: a plain product definition. Only the name is required. The tracking mode and the color are chosen here because they cannot be changed later.",
+        "Description, mass, dimensions, shelf life and the unit value score are added afterwards: open the article and select Edit.",
+        "Variations, packs, kits and containers will be created from here later."
+    ]);
+
+    public static readonly HelpTopic Tracking = new("Tracking",
+    [
+        "Entity: every physical unit is its own item, with its own location and movement history. Use it for goods you control one by one, such as serialized or valuable goods.",
+        "Event: no items are kept; stock is recorded as quantities moving in and out of containers. Use it for bulk or fungible goods, such as screws or sand, or volumes too high to track one by one.",
+        "The tracking mode cannot be changed after the article is created."
+    ]);
+
+    public static readonly HelpTopic Color = new("Color",
+    [
+        "The color of the product itself, as # and six hexadecimal digits. Pick it in the color selector or type the code.",
+        "It is article data, for example to tell variants apart; it does not change how the article works. It can be set only when the article is created."
+    ]);
+
+    public static readonly HelpTopic PartitionsCreate = new("Partitions of a new article",
+    [
+        "The partitions decide who can see and use the article. You can only choose partitions you have access to.",
+        "Leave the list empty to let Fargo choose: the article goes into the partitions granted to you directly (for a user, also through your groups), not the ones you reach below them."
+    ]);
+
     public static readonly HelpTopic Composition = new("Composition",
     [
         "A pack holds a fixed quantity of another article, for example a box of 100 bolts. A kit is made of several articles in given quantities. A variation derives from another article, such as another finish of the same product.",

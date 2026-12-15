@@ -29,7 +29,7 @@ Rule: **no chromatic color**. Only neutral grays, from near-black to near-white.
 
 ### Layering (dark theme, the default)
 
-From back to front: content `#1F1F1F` < nav/cards `#2A2A2A` < raised cards `#333333`. The header and footer sit at `#131313`, darker than the content, with a 1px border. Keep at least ~8 lightness steps between neighboring layers so the structure reads without color.
+From back to front: content `#1F1F1F` < nav/cards `#2A2A2A` < raised cards `#333333`. The header sits at `#131313`, darker than the content, with a 1px border. The app has no footer: the content and the navigation rail run to the bottom of the screen. Keep at least ~8 lightness steps between neighboring layers so the structure reads without color.
 
 ### Palette (tokens)
 
@@ -38,7 +38,7 @@ From back to front: content `#1F1F1F` < nav/cards `#2A2A2A` < raised cards `#333
 | `--fargo-bg` | `#1F1F1F` | `#F2F2F2` | content background |
 | `--fargo-surface` | `#2A2A2A` | `#FAFAFA` | nav, panels, cards |
 | `--fargo-surface-raised` | `#333333` | `#FFFFFF` | `FluentCard`, popovers |
-| `--fargo-header-bg` | `#131313` | `#DADADA` | header and footer |
+| `--fargo-header-bg` | `#131313` | `#DADADA` | header |
 | `--fargo-border` | `#4A4A4A` | `#CFCFCF` | borders and dividers |
 | `--fargo-text` | `#EDEDED` | `#1A1A1A` | primary text |
 | `--fargo-text-muted` | `#A8A8A8` | `#5C5C5C` | secondary text |
@@ -66,7 +66,7 @@ Never convey state by color alone or by icon alone; always include text.
    public const string AccentColor = "#000000";
    ```
    Update the `<summary>` ("Accent color of the UI: pure black, the monochrome theme."). Remove every reference to the violet `#512BD4`.
-2. The Fluent header paints itself with the accent fill, which is a light gray here, so override it explicitly: `html body .app-header { background: var(--fargo-header-bg) !important; }`. Do the same for the footer (`.app-footer`) and give the nav rail `--fargo-surface`. The header and footer share one near-black gray, darker than the content. Header text (`.app-title`, `.app-user`) uses `--fargo-text-strong` with full opacity. Never set `opacity` on the header or footer: it also fades the background and border. Do the same override for any other Fluent component that picks up the accent as a background.
+2. The Fluent header paints itself with the accent fill, which is a light gray here, so override it explicitly: `html body .app-header { background: var(--fargo-header-bg) !important; }`. Give the nav rail `--fargo-surface`. The header is a near-black gray, darker than the content. Header text (`.app-title`, `.app-user`) uses `--fargo-text-strong` with full opacity. Never set `opacity` on the header: it also fades the background and border. Do the same override for any other Fluent component that picks up the accent as a background.
 3. `Mode`: `Dark` or `Light` (and `System` if there is a switcher). Keep `StorageName="fargo-theme"`.
 4. In `wwwroot/app.css`, define the `--fargo-*` tokens per theme and map them onto the Fluent tokens so components inherit the grays (`--accent-fill-*` to `--fargo-inverse-bg*`, `--neutral-layer-*` to the surfaces, `--neutral-stroke-*` to `--fargo-border`):
    The current implementation is the top block of `wwwroot/app.css`; copy its token names and values, do not invent new ones.
@@ -89,7 +89,7 @@ Never convey state by color alone or by icon alone; always include text.
 
 | Need | Component |
 |---|---|
-| Layout / shell | `FluentLayout`, `FluentHeader`, `FluentBodyContent`, `FluentFooter`, `FluentStack`, `FluentGrid` |
+| Layout / shell | `FluentLayout`, `FluentHeader`, `FluentBodyContent`, `FluentStack`, `FluentGrid` |
 | Navigation | `FluentNavMenu`, `FluentNavLink`, `FluentNavGroup`, `FluentBreadcrumb` |
 | Primary action | `FluentButton Appearance="Appearance.Accent"` (renders black/white through the theme) |
 | Secondary action | `Appearance.Outline`; tertiary `Appearance.Stealth` |
@@ -138,6 +138,18 @@ UI text in English, like the rest of the app. Code, names and comments in Englis
 
 - Important parts of a page (each section, each list) have an information button that explains the concept behind it: `<SectionHeader Title="..." Help="..." />` for a section, or `<InfoButton Topic="..." />` next to any other title. It opens a `FluentPopover` with a few short paragraphs.
 - The texts live in one static class per feature (`Articles/ArticleHelp`) as `HelpTopic` values, shared by the view and the edit form. Keep them in line with `docs/concepts`, in plain language, a few sentences each, and explain what the user can do there (an edit topic can have its own text, such as `PartitionsEdit`).
+
+## Creating entities
+
+- The "New" button at the bottom left of the navigation rail (`Layout/CreateMenu`) opens one large create dialog (`Layout/CreateEntityDialog`, via `IDialogService.ShowDialogAsync`). The flow is two steps: choose the entity (option tiles, shown even when there is only one), then its form, rendered with `DynamicComponent`, with a Back button to the first step. After the create the dialog closes and opens the new entity's page.
+- The options come from `Common/CreateOptions`: label, description, icon, required permission and the form component. The button is hidden when the user may create nothing. Adding an entity is adding an entry and its form component; the button and the dialog do not change.
+- A form component takes a `CreateSession` parameter named `Session`: it keeps `Session.HasInput` up to date, calls `Session.Created(route)` after a create (the dialog closes and the opener navigates there) and `Session.Cancel()` to close. The dialog asks before closing with input, also for the X and Esc (`ValidateDialogAsync`).
+- **Create with the essentials only.** The create form asks for what identifies the entity and what cannot be changed later (articles: name, external id, tracking mode, color, optional partitions), in one scrolling form without topics. Everything else is set afterwards with Edit; say so in a hint.
+- The fields scroll inside a bounded area (`max-height` derived from the dialog height in `CreateMenu`), so the actions never leave the dialog.
+- After a create, the form calls `CreatedEntities.NotifyAsync(kind, guid)`, so an open page of that entity refreshes its list and confirms "... created." once it shows the new entity.- Dialog layout: the dialog body is a grid row, so give it `min-height: 0; overflow: hidden; display: flex; flex-direction: column` (`DialogBodyStyle`) and let the content fill it with `flex: 1; min-height: 0`. Only the fields area scrolls; the actions bar stays at the bottom outside it, not sticky.
+- Create endpoints take no idempotency key: disable the Create button while the request runs.
+- Reuse the shared pieces: `Shared/PartitionPicker` for partitions, `Common/ServerValidation.Apply` for API field errors, `Shared/ColorPicker` and `Shared/ColorValue` for colors.
+- **Colors of an entity are the one exception to grayscale.** A color is entity data, so it shows as a small swatch with its `#RRGGBB` code, and it is picked with the browser color selector (`<input type="color">`) or typed. The UI around it stays grayscale.
 
 ## Editing an entity
 
