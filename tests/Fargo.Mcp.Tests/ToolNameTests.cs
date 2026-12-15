@@ -27,11 +27,14 @@ public class ToolNameTests
         Assert.Superset(
             new HashSet<string>
             {
-                "fargo_item_events_add",
-                "fargo_item_events_remove",
-                "fargo_item_events_move",
-                "fargo_item_events_lost",
-                "fargo_item_events_found",
+                "fargo_stock_events_add",
+                "fargo_stock_events_remove",
+                "fargo_stock_events_move",
+                "fargo_stock_events_lost",
+                "fargo_stock_events_found",
+                "fargo_stock_events_assemble",
+                "fargo_stock_events_disassemble",
+                "fargo_stock_events_list",
                 "fargo_item_events_list",
             },
             ToolNames().ToHashSet());
