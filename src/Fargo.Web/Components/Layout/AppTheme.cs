@@ -6,7 +6,7 @@ namespace Fargo.Web.Components.Layout;
 public static class AppTheme
 {
     /// <summary>
-    /// Accent color of the UI: the .NET / Aspire violet.
+    /// Accent color of the UI: pure black, the monochrome theme.
     /// </summary>
-    public const string AccentColor = "#512BD4";
+    public const string AccentColor = "#000000";
 }

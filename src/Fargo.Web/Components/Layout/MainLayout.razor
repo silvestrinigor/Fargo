@@ -5,17 +5,17 @@
 <FluentLayout>
     <FluentHeader Class="app-header">
         <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12">
-            <FluentIcon Value="@(new FilledIcons.Size24.Box())" Color="Color.Fill" />
+            <FluentIcon Value="@(new FilledIcons.Size24.Box())" Color="Color.Neutral" />
             <span class="app-title">Fargo</span>
         </FluentStack>
         <FluentSpacer />
         <AuthorizeView>
             <Authorized>
                 <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12" Width="auto">
-                    <FluentIcon Value="@(new RegularIcons.Size20.Person())" Color="Color.Fill" />
+                    <FluentIcon Value="@(new RegularIcons.Size20.Person())" Color="Color.Neutral" />
                     <span class="app-user">@context.User.Identity?.Name</span>
                     <FluentAnchor Href="/account/signout" Appearance="Appearance.Stealth" Title="Sign out" data-enhance-nav="false">
-                        <FluentIcon Value="@(new RegularIcons.Size20.SignOut())" Color="Color.Fill" Slot="start" />
+                        <FluentIcon Value="@(new RegularIcons.Size20.SignOut())" Color="Color.Neutral" Slot="start" />
                         Sign out
                     </FluentAnchor>
                 </FluentStack>
