@@ -1,19 +1,20 @@
 @* The create dialog, in two steps: choose what to create, then fill in its form. *@
 @implements IDialogContentComponent<CreateEntityDialogData>
+@inject IStringLocalizer<LayoutText> T
 
 <div class="create-dialog">
     @if (_selected is null)
     {
         <div class="step">
-            <p class="step-title">What do you want to create?</p>
+            <p class="step-title">@T["Create_WhatToCreate"]</p>
             <div class="options" role="list">
                 @foreach (var option in Content.Options)
                 {
                     <button type="button" role="listitem" class="option" @onclick="() => Select(option)">
                         <FluentIcon Value="@option.Icon()" Color="Color.Custom" CustomColor="currentColor" />
                         <span class="option-text">
-                            <span class="option-label">@option.Label</span>
-                            <span class="option-description">@option.Description</span>
+                            <span class="option-label">@T[option.LabelKey]</span>
+                            <span class="option-description">@T[option.DescriptionKey]</span>
                         </span>
                         <FluentIcon Class="option-go" Value="@(new RegularIcons.Size16.ChevronRight())" Color="Color.Custom" CustomColor="currentColor" />
                     </button>
@@ -24,11 +25,11 @@
     else
     {
         <div class="step-bar">
-            <FluentButton Appearance="Appearance.Stealth" OnClick="BackAsync" Title="Choose another entity">
+            <FluentButton Appearance="Appearance.Stealth" OnClick="BackAsync" Title="@T["Create_ChooseAnother"]">
                 <FluentIcon Value="@(new RegularIcons.Size16.ArrowLeft())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
-                Back
+                @T["Create_AllEntities"]
             </FluentButton>
-            <span class="step-crumb">Create / @_selected.Label</span>
+            <span class="step-crumb">@T["Create_Crumb", T[_selected.LabelKey]]</span>
         </div>
 
         <div class="form-host">

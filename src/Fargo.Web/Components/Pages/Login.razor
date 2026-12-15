@@ -3,15 +3,16 @@
 @attribute [AllowAnonymous]
 @inject FargoLoginService LoginService
 @inject NavigationManager Navigation
+@inject IStringLocalizer<PageText> T
 
-<PageTitle>Sign in - Fargo</PageTitle>
+<PageTitle>@T["Login_PageTitle"]</PageTitle>
 
 <div class="login-card-wrapper">
     <FluentCard Class="login-card">
         <div class="login-brand">
             <FluentIcon Value="@(new FilledIcons.Size32.Box())" Color="Color.Neutral" />
             <h1>Fargo</h1>
-            <p class="login-subtitle">Sign in to continue</p>
+            <p class="login-subtitle">@T["Login_Subtitle"]</p>
         </div>
 
         <EditForm Model="_model" OnValidSubmit="SubmitAsync">
@@ -19,14 +20,14 @@
 
             <FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
                 <FluentTextField @bind-Value="_model.Username"
-                                 Label="Username"
+                                 Label="@T["Login_Username"]"
                                  Required="true"
                                  Disabled="_busy"
                                  Autofocus="true"
                                  Style="width: 100%;" />
 
                 <FluentTextField @bind-Value="_model.Password"
-                                 Label="Password"
+                                 Label="@T["Login_Password"]"
                                  TextFieldType="TextFieldType.Password"
                                  Required="true"
                                  Disabled="_busy"
@@ -44,7 +45,7 @@
                               Loading="_busy"
                               Disabled="_busy"
                               Style="width: 100%;">
-                    Sign in
+                    @T["Login_SignIn"]
                 </FluentButton>
             </FluentStack>
         </EditForm>
@@ -68,7 +69,7 @@
     {
         if (string.Equals(Error, "expired", StringComparison.Ordinal))
         {
-            _error = "Your sign-in session expired. Please sign in again.";
+            _error = T["Login_Expired"];
         }
     }
 
@@ -98,10 +99,10 @@
 
     private sealed class LoginModel
     {
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Username is required.")]
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.UsernameRequired))]
         public string Username { get; set; } = string.Empty;
 
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Password is required.")]
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.PasswordRequired))]
         public string Password { get; set; } = string.Empty;
     }
 }

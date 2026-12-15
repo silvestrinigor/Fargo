@@ -1,7 +1,8 @@
+@inject IStringLocalizer<CommonText> T
 @* A color of an entity: a small swatch and its code. The swatch is entity data, the one place a chromatic color appears. *@
 @if (string.IsNullOrWhiteSpace(Value))
 {
-    <span>-</span>
+    <span>@T["Value_None"]</span>
 }
 else
 {

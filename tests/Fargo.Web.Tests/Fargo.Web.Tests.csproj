@@ -25,10 +25,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The resource files, read as XML by ResourceTests. -->
+    <None Include="..\..\src\Fargo.Web\Resources\*.resx" LinkBase="Resources" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Fargo.Web\Fargo.Web.csproj" />
+    <!-- For the catalog of API error codes, which every web message is checked against. -->
+    <ProjectReference Include="..\..\src\Fargo.Core\Fargo.Core.csproj" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject NavigationManager Navigation
+@inject IStringLocalizer<LayoutText> T
 
 <FluentDesignTheme Mode="DesignThemeModes.Dark" CustomColor="@AppTheme.AccentColor" StorageName="fargo-theme" />
 
@@ -13,11 +14,13 @@
         <AuthorizeView>
             <Authorized>
                 <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12" Width="auto">
-                    <FluentIcon Value="@(new RegularIcons.Size20.Person())" Color="Color.Neutral" />
-                    <span class="app-user">@context.User.Identity?.Name</span>
-                    <FluentButton Appearance="Appearance.Stealth" Title="Sign out" OnClick="SignOut">
+                    <a class="app-account" href="/account/settings" title="@T["Header_AccountSettings"]" aria-label="@T["Header_AccountSettings"]">
+                        <FluentIcon Value="@(new RegularIcons.Size20.Person())" Color="Color.Neutral" />
+                        <span class="app-user">@context.User.Identity?.Name</span>
+                    </a>
+                    <FluentButton Appearance="Appearance.Stealth" Title="@T["Header_SignOut"]" OnClick="SignOut">
                         <FluentIcon Value="@(new RegularIcons.Size20.SignOut())" Color="Color.Neutral" Slot="start" />
-                        Sign out
+                        @T["Header_SignOut"]
                     </FluentButton>
                 </FluentStack>
             </Authorized>

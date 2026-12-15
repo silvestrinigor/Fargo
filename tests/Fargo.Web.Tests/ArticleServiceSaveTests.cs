@@ -135,6 +135,7 @@ public class ArticleServiceSaveTests
         services.AddSingleton<UserFargoClients>();
         services.AddSingleton<AuthenticationStateProvider, SignedIn>();
         services.AddSingleton<CurrentUserApi>();
+        services.AddSingleton<UserAccessService>();
         services.AddSingleton<NameResolver>();
         services.AddSingleton<ArticleService>();
 

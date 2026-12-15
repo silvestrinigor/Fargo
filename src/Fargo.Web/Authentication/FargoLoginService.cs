@@ -1,3 +1,5 @@
+using Fargo.Web.Resources;
+using Microsoft.Extensions.Localization;
 using Fargo.Client;
 using Fargo.Client.Authentication;
 using Fargo.Client.ErrorHandling;
@@ -9,7 +11,7 @@ namespace Fargo.Web.Authentication;
 /// Validates credentials against the Fargo API and parks the issued tokens under
 /// a one-time ticket the sign-in endpoint redeems to write the auth cookie.
 /// </summary>
-public sealed class FargoLoginService(FargoApiClient client, TokenSessionStore sessions)
+public sealed class FargoLoginService(FargoApiClient client, TokenSessionStore sessions, IStringLocalizer<PageText> text)
 {
     public async Task<LoginResult> LoginAsync(string username, string password, CancellationToken cancellationToken = default)
     {
@@ -23,28 +25,26 @@ public sealed class FargoLoginService(FargoApiClient client, TokenSessionStore s
         }
         catch (UnauthorizedApiException)
         {
-            return LoginResult.Failed("Incorrect username or password.");
+            return LoginResult.Failed(text["Login_Incorrect"]);
         }
         catch (TooManyRequestsApiException ex)
         {
-            var wait = ex.RetryAfter is { } retry
-                ? $" Try again in {Math.Ceiling(retry.TotalSeconds)} seconds."
-                : string.Empty;
-
-            return LoginResult.Failed($"Too many sign-in attempts.{wait}");
+            return LoginResult.Failed(ex.RetryAfter is { } retry
+                ? text["Login_TooManyWait", Math.Ceiling(retry.TotalSeconds)]
+                : text["Login_TooMany"]);
         }
         catch (FargoApiException)
         {
-            return LoginResult.Failed("Sign-in failed. Please try again.");
+            return LoginResult.Failed(text["Login_Failed"]);
         }
         catch (HttpRequestException)
         {
-            return LoginResult.Failed("The Fargo server is unavailable. Please try again.");
+            return LoginResult.Failed(text["Login_Unavailable"]);
         }
 
         if (result is not { AccessToken: { Length: > 0 } accessToken, RefreshToken: { Length: > 0 } refreshToken, ExpiresAt: { } expiresAt })
         {
-            return LoginResult.Failed("Sign-in failed. Please try again.");
+            return LoginResult.Failed(text["Login_Failed"]);
         }
 
         var ticket = Guid.NewGuid().ToString("N");

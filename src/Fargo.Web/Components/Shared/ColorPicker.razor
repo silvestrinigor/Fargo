@@ -1,12 +1,13 @@
 @* Picks a color with the browser's color selector or as a typed #RRGGBB code, and can clear it. *@
+@inject IStringLocalizer<CommonText> T
 <div class="color-picker">
-    <span class="label" id="@_labelId">@Label</span>
+    <span class="label" id="@_labelId">@(Label ?? T["Color_Label"])</span>
     <div class="row">
         <input type="color"
                class="native"
                value="@(IsValid(Value) ? Value!.ToLowerInvariant() : "#808080")"
                aria-labelledby="@_labelId"
-               title="Open the color selector"
+               title="@T["Color_OpenSelector"]"
                disabled="@Disabled"
                @onchange="OnPickedAsync" />
         <FluentTextField Value="@Value" ValueChanged="OnTypedAsync" Immediate="true" Placeholder="#RRGGBB"
@@ -14,7 +15,7 @@
         @if (!string.IsNullOrWhiteSpace(Value))
         {
             <FluentButton Appearance="Appearance.Stealth" Disabled="Disabled" OnClick="ClearAsync"
-                          Title="No color" aria-label="No color">
+                          Title="@T["Color_None"]" aria-label="@T["Color_None"]">
                 <FluentIcon Value="@(new RegularIcons.Size16.Dismiss())" Color="Color.Custom" CustomColor="currentColor" />
             </FluentButton>
         }
@@ -24,7 +25,8 @@
 @code {
     private readonly string _labelId = $"color-{Guid.NewGuid():N}";
 
-    [Parameter] public string Label { get; set; } = "Color";
+    /// <summary>The label; "Color" in the current language when not given.</summary>
+    [Parameter] public string? Label { get; set; }
 
     /// <summary>A color as <c>#RRGGBB</c>, or <see langword="null"/> for none.</summary>
     [Parameter] public string? Value { get; set; }

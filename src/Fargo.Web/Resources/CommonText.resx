@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Action_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Value_None" xml:space="preserve"><value>-</value></data>
+  <data name="InfoButton_About" xml:space="preserve"><value>About {0}</value></data>
+  <data name="Color_Label" xml:space="preserve"><value>Color</value></data>
+  <data name="Color_OpenSelector" xml:space="preserve"><value>Open the color selector</value></data>
+  <data name="Color_None" xml:space="preserve"><value>No color</value></data>
+  <data name="Action_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Action_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Action_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Action_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Action_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Validation_Invalid" xml:space="preserve"><value>Invalid value.</value></data>
+</root>

@@ -14,53 +14,77 @@ namespace Fargo.Web.Tests;
 public class NameResolverTests
 {
     private static readonly Guid Known = Guid.NewGuid();
-    private static readonly Guid Forbidden = Guid.NewGuid();
+    private static readonly Guid Hidden = Guid.NewGuid();
+    private static readonly Guid Broken = Guid.NewGuid();
+    private static readonly Guid OutsideAccess = Guid.NewGuid();
 
     [Fact]
-    public async Task ShouldReturnTheNamesItCanReadAndLeaveOutTheOthers()
+    public async Task Partitions_ShouldTellAvailableRestrictedAndUnavailableApart()
     {
-        var handler = new PartitionHandler();
+        var handler = new ApiHandler();
+        await using var provider = await BuildAsync(handler, readPartitions: true);
 
-        await using var provider = await BuildAsync(handler);
+        var names = await provider.GetRequiredService<NameResolver>().PartitionsAsync([Known, Hidden, Broken, OutsideAccess]);
 
-        var names = await provider.GetRequiredService<NameResolver>().PartitionsAsync([Known, Forbidden]);
-
-        Assert.Equal("Warehouse A", names[Known]);
-        Assert.False(names.ContainsKey(Forbidden));
+        Assert.Equal(ResolvedName.Available("Warehouse A"), names[Known]);
+        Assert.Equal(ReferenceState.Restricted, names[Hidden].State);
+        Assert.Equal(ReferenceState.Unavailable, names[Broken].State);
+        Assert.Equal(ReferenceState.Restricted, names[OutsideAccess].State);
     }
 
     [Fact]
-    public async Task ShouldReadEachNameOnlyOncePerScope()
+    public async Task APartitionOutsideTheUsersAccess_ShouldBeRestrictedWithoutARequest()
     {
-        var handler = new PartitionHandler();
+        var handler = new ApiHandler();
+        await using var provider = await BuildAsync(handler, readPartitions: true);
 
-        await using var provider = await BuildAsync(handler);
+        await provider.GetRequiredService<NameResolver>().PartitionsAsync([OutsideAccess]);
 
+        Assert.Equal(0, handler.Calls(OutsideAccess));
+    }
+
+    [Fact]
+    public async Task WithoutReadPartition_EveryPartitionShouldBeHiddenWithoutARequest()
+    {
+        var handler = new ApiHandler();
+        await using var provider = await BuildAsync(handler, readPartitions: false);
+
+        var names = await provider.GetRequiredService<NameResolver>().PartitionsAsync([Known, Hidden]);
+
+        Assert.All(names.Values, n => Assert.Equal(ReferenceState.NoPermission, n.State));
+        Assert.Equal(0, handler.Calls(Known));
+    }
+
+    [Fact]
+    public async Task AvailableAndRestrictedOutcomes_ShouldBeCachedButFailuresNot()
+    {
+        var handler = new ApiHandler();
+        await using var provider = await BuildAsync(handler, readPartitions: true);
         var resolver = provider.GetRequiredService<NameResolver>();
 
-        await resolver.PartitionsAsync([Known]);
-        await resolver.PartitionsAsync([Known, Known]);
+        await resolver.PartitionsAsync([Known, Hidden, Broken]);
+        await resolver.PartitionsAsync([Known, Hidden, Broken]);
 
         Assert.Equal(1, handler.Calls(Known));
+        Assert.Equal(1, handler.Calls(Hidden));
+        Assert.Equal(2, handler.Calls(Broken));
     }
 
     [Fact]
-    public async Task ShouldNotCacheAFailure()
+    public async Task AnArticleTheUserCannotSee_ShouldBeRestricted()
     {
-        var handler = new PartitionHandler();
+        var handler = new ApiHandler();
+        await using var provider = await BuildAsync(handler, readPartitions: true);
 
-        await using var provider = await BuildAsync(handler);
+        var names = await provider.GetRequiredService<NameResolver>().ArticlesAsync([Hidden]);
 
-        var resolver = provider.GetRequiredService<NameResolver>();
-
-        await resolver.PartitionsAsync([Forbidden]);
-        await resolver.PartitionsAsync([Forbidden]);
-
-        Assert.Equal(2, handler.Calls(Forbidden));
+        Assert.Equal(ReferenceState.Restricted, names[Hidden].State);
     }
 
-    private static async Task<ServiceProvider> BuildAsync(PartitionHandler handler)
+    private static async Task<ServiceProvider> BuildAsync(ApiHandler handler, bool readPartitions)
     {
+        handler.ReadPartitions = readPartitions;
+
         var services = new ServiceCollection();
 
         services.AddLogging();
@@ -72,6 +96,7 @@ public class NameResolverTests
         services.AddSingleton<UserFargoClients>();
         services.AddSingleton<AuthenticationStateProvider, SignedIn>();
         services.AddSingleton<CurrentUserApi>();
+        services.AddSingleton<UserAccessService>();
         services.AddSingleton<NameResolver>();
 
         var provider = services.BuildServiceProvider();
@@ -91,11 +116,20 @@ public class NameResolverTests
                 new ClaimsIdentity([new Claim(AuthConstants.SessionIdClaim, SessionId)], "test"))));
     }
 
-    private sealed class PartitionHandler : HttpMessageHandler
+    // Known can be read, Hidden is out of reach (404), Broken fails (500). OutsideAccess is not in the user's access.
+    private sealed class ApiHandler : HttpMessageHandler
     {
         private readonly List<string> paths = [];
 
-        public int Calls(Guid guid) => paths.Count(p => p.EndsWith(guid.ToString(), StringComparison.OrdinalIgnoreCase));
+        public bool ReadPartitions { get; set; }
+
+        public int Calls(Guid guid)
+        {
+            lock (paths)
+            {
+                return paths.Count(p => p.EndsWith(guid.ToString(), StringComparison.OrdinalIgnoreCase));
+            }
+        }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
@@ -106,18 +140,28 @@ public class NameResolverTests
                 paths.Add(path);
             }
 
-            if (path.EndsWith(Known.ToString(), StringComparison.OrdinalIgnoreCase))
+            if (path.EndsWith("/identity/access", StringComparison.OrdinalIgnoreCase))
             {
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new StringContent($$"""{"guid":"{{Known}}","name":"Warehouse A"}""", Encoding.UTF8, "application/json")
-                });
+                var permissions = ReadPartitions ? $"[{FargoPermissions.ReadPartition}]" : "[]";
+
+                return Json(HttpStatusCode.OK,
+                    $$"""{"permissions":{{permissions}},"partitions":["{{Known}}","{{Hidden}}","{{Broken}}"]}""");
             }
 
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden)
+            if (path.EndsWith(Known.ToString(), StringComparison.OrdinalIgnoreCase))
             {
-                Content = new StringContent("""{"title":"Forbidden","status":403}""", Encoding.UTF8, "application/problem+json")
-            });
+                return Json(HttpStatusCode.OK, $$"""{"guid":"{{Known}}","name":"Warehouse A"}""");
+            }
+
+            if (path.EndsWith(Broken.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                return Json(HttpStatusCode.InternalServerError, """{"title":"Boom","status":500}""", "application/problem+json");
+            }
+
+            return Json(HttpStatusCode.NotFound, """{"title":"Not found","status":404}""", "application/problem+json");
         }
+
+        private static Task<HttpResponseMessage> Json(HttpStatusCode status, string body, string type = "application/json")
+            => Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, type) });
     }
 }

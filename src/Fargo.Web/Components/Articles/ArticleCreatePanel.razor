@@ -5,6 +5,8 @@
 @inject UserAccessService Access
 @inject CreatedEntities Created
 @inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<ArticleText> T
 
 @if (_access is null)
 {
@@ -86,20 +88,15 @@ else
         }
         catch (FargoApiException ex)
         {
-            _error = ex switch
-            {
-                ForbiddenApiException => "The article was not created: you do not have permission to create articles, or access to no partition to put it in.",
-                TooManyRequestsApiException => "Too many requests. Wait a moment and try again.",
-                _ => $"The article was not created: {(ex.Problem?.Detail ?? ex.Problem?.Title ?? "the server rejected the values").TrimEnd('.')}."
-            };
-            _serverErrors = ex.Problem?.GetValidationErrors();
+            _error = T["Create_Failed", Errors.Message(ex)];
+            _serverErrors = Errors.FieldErrors(ex);
             _saving = false;
 
             return;
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException ex)
         {
-            _error = "The Fargo server could not be reached. Please try again.";
+            _error = T["Create_Failed", Errors.Message(ex)];
             _saving = false;
 
             return;

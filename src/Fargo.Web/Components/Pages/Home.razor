@@ -1,13 +1,14 @@
 @page "/"
 @attribute [Authorize]
+@inject IStringLocalizer<PageText> T
 
-<PageTitle>Home - Fargo</PageTitle>
+<PageTitle>@T["Home_PageTitle"]</PageTitle>
 
 <AuthorizeView>
-    <h1>Welcome@(context.User.Identity?.Name is { Length: > 0 } name ? $", {name}" : string.Empty)</h1>
+    <h1>@(context.User.Identity?.Name is { Length: > 0 } name ? T["Home_WelcomeName", name] : T["Home_Welcome"])</h1>
 </AuthorizeView>
 
 <FluentCard Class="home-card">
-    <p>You are signed in to Fargo.</p>
-    <p>Inventory, items and administration will appear here as features are added.</p>
+    <p>@T["Home_SignedIn"]</p>
+    <p>@T["Home_ComingSoon"]</p>
 </FluentCard>

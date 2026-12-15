@@ -2,15 +2,16 @@
 @inject UserAccessService Access
 @inject NavigationManager Navigation
 @inject IDialogService Dialogs
+@inject IStringLocalizer<LayoutText> T
 
 @if (_options.Count > 0)
 {
     <div class="create-menu">
         <FluentButton Appearance="Appearance.Accent" OnClick="OpenAsync" Disabled="_opening"
-                      Title="Create a new entity" aria-label="New" aria-haspopup="dialog" Style="width: 100%;">
+                      Title="@T["New_Title"]" aria-label="@T["New_Label"]" aria-haspopup="dialog" Style="width: 100%;">
             <span class="create-menu-content">
                 <FluentIcon Value="@(new RegularIcons.Size20.AddCircle())" Color="Color.Custom" CustomColor="currentColor" />
-                <span class="create-menu-label">New</span>
+                <span class="create-menu-label">@T["New_Label"]</span>
             </span>
         </FluentButton>
     </div>
@@ -63,7 +64,7 @@
 
         var parameters = new DialogParameters
         {
-            Title = "Create",
+            Title = T["Create_DialogTitle"],
             Width = "min(760px, 95vw)",
             // Kept in step with the scroll bound of the create forms (ArticleCreateForm.razor.css).
             Height = "min(720px, 90vh)",
@@ -99,10 +100,10 @@
     private async Task<bool> ConfirmDiscardAsync()
     {
         var confirm = await Dialogs.ShowConfirmationAsync(
-            "What you entered is not saved.",
-            "Discard",
-            "Keep editing",
-            "Discard the new entity?");
+            T["Create_DiscardMessage"],
+            T["Create_DiscardConfirm"],
+            T["Create_DiscardKeep"],
+            T["Create_DiscardTitle"]);
 
         return !(await confirm.Result).Cancelled;
     }

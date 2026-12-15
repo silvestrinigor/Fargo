@@ -13,8 +13,10 @@ the color shown in the article view, and the shared `PartitionPicker` and
 `ServerValidation` now used by the edit form too. Verified against the running
 API: creating an article with every field and a rejected mass (400).
 
-Not done yet: Variation, Pack, Kit and Container, and the article picker they
-need (sections below).
+Update: all five types are created from the same article form (type chosen at the
+top), with `ArticlePicker` for sources, components and allowed articles. The color
+is no longer asked at creation; it is set by editing. Verified against the
+running API for every type.
 ## Goal
 
 A button at the bottom left of the navigation rail opens a menu of the

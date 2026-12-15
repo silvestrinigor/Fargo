@@ -1,4 +1,6 @@
 @using Fargo.Web.Articles
+@inject IStringLocalizer<ArticleText> T
+@inject IStringLocalizer<CommonText> C
 @implements IDisposable
 
 <div class="edit-form">
@@ -7,7 +9,7 @@
 
     <header class="edit-header">
         <ArticleTypeIcon Type="Details.Type" />
-        <h1>Edit @Details.Name</h1>
+        <h1>@T["Edit_Title", Details.Name]</h1>
     </header>
 
     @if (FormErrors.Any())
@@ -21,89 +23,97 @@
     }
 
     <FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged" Class="article-tabs">
-        <FluentTab Id="@ArticleTabs.General" Label="@TabLabel(ArticleTabs.General, "General")" Disabled="@Locked(ArticleTabs.General)">
+        <FluentTab Id="@ArticleTabs.General" Label="@TabLabel(ArticleTabs.General, T["Tab_General"])" Disabled="@Locked(ArticleTabs.General)">
             <div class="tab-content">
                 <section>
-                    <SectionHeader Title="Identification" Help="ArticleHelp.General" />
+                    <SectionHeader Title="@T["Section_Identification"]" Help="ArticleHelp.General" />
                     <div class="fields">
                         <div class="field wide">
-                            <FluentTextField @bind-Value="Model.Name" Label="Name" Required="true" Immediate="true"
+                            <FluentTextField @bind-Value="Model.Name" Label="@T["Field_Name"]" Required="true" Immediate="true"
                                              Disabled="@(!CanEditFields || Saving)" Autofocus="@CanEditFields" Maxlength="100" />
                             <ValidationMessage For="() => Model.Name" />
                         </div>
                         <div class="field wide">
-                            <FluentTextArea @bind-Value="Model.Description" Label="Description" Immediate="true" Rows="3"
+                            <FluentTextArea @bind-Value="Model.Description" Label="@T["Field_Description"]" Immediate="true" Rows="3"
                                             Disabled="@(!CanEditFields || Saving)" Maxlength="500" Resize="TextAreaResize.Vertical" />
                             <ValidationMessage For="() => Model.Description" />
                         </div>
                         <div class="field">
-                            <FluentTextField @bind-Value="Model.ExternalId" Label="External id" Immediate="true"
+                            <FluentTextField @bind-Value="Model.ExternalId" Label="@T["Field_ExternalId"]" Immediate="true"
                                              Disabled="@(!CanEditFields || Saving)" Maxlength="128" />
                             <ValidationMessage For="() => Model.ExternalId" />
                         </div>
                         <div class="field">
-                            <FluentNumberField TValue="int?" @bind-Value="Model.UnitValueScore" Label="Unit value score (1-10)"
+                            <FluentNumberField TValue="int?" @bind-Value="Model.UnitValueScore" Label="@T["Field_UnitValueScoreRange"]"
                                                Immediate="true" Min="1" Max="10" Disabled="@(!CanEditFields || Saving)" />
                             <ValidationMessage For="() => Model.UnitValueScore" />
                         </div>
                         <div class="field">
-                            <span class="readonly-label">Type</span>
-                            <span>@Details.TypeLabel</span>
+                            <div class="with-help">
+                                <ColorPicker @bind-Value="Model.Color" Disabled="@(!CanEditFields || Saving)" />
+                                <InfoButton Topic="ArticleHelp.Color" />
+                            </div>
+                            <ValidationMessage For="() => Model.Color" />
                         </div>
                         <div class="field">
-                            <span class="readonly-label">Tracking</span>
-                            <span>@Details.TrackingLabel</span>
+                            <span class="readonly-label">@T["Field_Type"]</span>
+                            <span>@ArticleLabels.Type(T, Details.Type)</span>
+                        </div>
+                        <div class="field">
+                            <span class="readonly-label">@T["Field_Tracking"]</span>
+                            <span>@ArticleLabels.Tracking(T, Details.TrackingMode)</span>
                         </div>
                     </div>
-                    <p class="hint">Type, tracking, color and composition cannot be changed after the article is created.</p>
+                    <p class="hint">@T["Edit_FixedFields"]</p>
                 </section>
             </div>
         </FluentTab>
-        <FluentTab Id="@ArticleTabs.Partitions" Label="@TabLabel(ArticleTabs.Partitions, "Partitions")" Disabled="@Locked(ArticleTabs.Partitions)">
+        <FluentTab Id="@ArticleTabs.Partitions" Label="@TabLabel(ArticleTabs.Partitions, T["Tab_Partitions"])" Disabled="@Locked(ArticleTabs.Partitions)">
             <div class="tab-content">
                 <section>
-                    <SectionHeader Title="Partitions" Help="ArticleHelp.PartitionsEdit" />
+                    <SectionHeader Title="@T["Tab_Partitions"]" Help="ArticleHelp.PartitionsEdit" />
                     <PartitionPicker Partitions="Model.Partitions"
                                      CanChange="CanChangePartitions"
                                      CanSearch="CanSearchPartitions"
                                      Search="PartitionSearch"
+                                     Accessible="AccessiblePartitions"
                                      Disabled="Saving"
                                      OnChanged="StateHasChanged" />
                 </section>
             </div>
         </FluentTab>
-        <FluentTab Id="@ArticleTabs.Physical" Label="@TabLabel(ArticleTabs.Physical, "Physical")" Disabled="@Locked(ArticleTabs.Physical)">
+        <FluentTab Id="@ArticleTabs.Physical" Label="@TabLabel(ArticleTabs.Physical, T["Tab_Physical"])" Disabled="@Locked(ArticleTabs.Physical)">
             <div class="tab-content">
                 <section>
-                    <SectionHeader Title="Physical" Help="ArticleHelp.Physical" />
+                    <SectionHeader Title="@T["Tab_Physical"]" Help="ArticleHelp.Physical" />
                     <div class="fields">
                         <div class="field">
-                            <FluentTextField @bind-Value="Model.Mass" Label="Mass" Placeholder="2.5 kg" Immediate="true"
+                            <FluentTextField @bind-Value="Model.Mass" Label="@T["Field_Mass"]" Placeholder="2.5 kg" Immediate="true"
                                              Disabled="@(!CanEditFields || Saving)" />
                             <ValidationMessage For="() => Model.Mass" />
                         </div>
                         <div class="field">
-                            <FluentNumberField TValue="int?" @bind-Value="Model.ShelfLifeDays" Label="Shelf life (days)"
+                            <FluentNumberField TValue="int?" @bind-Value="Model.ShelfLifeDays" Label="@T["Field_ShelfLifeDays"]"
                                                Immediate="true" Min="1" Max="36500" Disabled="@(!CanEditFields || Saving)" />
                             <ValidationMessage For="() => Model.ShelfLifeDays" />
                         </div>
                         <div class="field">
-                            <FluentTextField @bind-Value="Model.LengthX" Label="Length X" Placeholder="10 cm" Immediate="true"
+                            <FluentTextField @bind-Value="Model.LengthX" Label="@T["Field_LengthX"]" Placeholder="10 cm" Immediate="true"
                                              Disabled="@(!CanEditFields || Saving)" />
                             <ValidationMessage For="() => Model.LengthX" />
                         </div>
                         <div class="field">
-                            <FluentTextField @bind-Value="Model.LengthY" Label="Length Y" Placeholder="10 cm" Immediate="true"
+                            <FluentTextField @bind-Value="Model.LengthY" Label="@T["Field_LengthY"]" Placeholder="10 cm" Immediate="true"
                                              Disabled="@(!CanEditFields || Saving)" />
                             <ValidationMessage For="() => Model.LengthY" />
                         </div>
                         <div class="field">
-                            <FluentTextField @bind-Value="Model.LengthZ" Label="Length Z" Placeholder="10 cm" Immediate="true"
+                            <FluentTextField @bind-Value="Model.LengthZ" Label="@T["Field_LengthZ"]" Placeholder="10 cm" Immediate="true"
                                              Disabled="@(!CanEditFields || Saving)" />
                             <ValidationMessage For="() => Model.LengthZ" />
                         </div>
                     </div>
-                    <p class="hint">Mass units: @Measures.MassUnits. Length units: @Measures.LengthUnits. Leave a field empty to clear it.</p>
+                    <p class="hint">@T["Edit_PhysicalHint", Measures.MassUnits, Measures.LengthUnits]</p>
                 </section>
             </div>
         </FluentTab>
@@ -111,15 +121,15 @@
 
     @if (HasChanges)
     {
-        <p class="hint">Save or cancel the changes in this topic before opening another one.</p>
+        <p class="hint">@T["Edit_OneTopic"]</p>
     }
     <div class="actions">
         <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent"
                       Loading="Saving" Disabled="@(Saving || !HasChanges)">
-            Save
+            @C["Action_Save"]
         </FluentButton>
         <FluentButton Appearance="Appearance.Outline" Disabled="Saving" OnClick="OnCancel">
-            Cancel
+            @C["Action_Cancel"]
         </FluentButton>
     </div>
 </EditForm>
@@ -145,6 +155,9 @@
     [Parameter] public bool CanChangePartitions { get; set; }
 
     [Parameter] public bool CanSearchPartitions { get; set; }
+
+    /// <summary>The partitions the user can access; the others cannot be removed.</summary>
+    [Parameter] public IReadOnlySet<Guid>? AccessiblePartitions { get; set; }
 
     /// <summary>Searches partitions the user may add. Already chosen partitions are filtered out here.</summary>
     [Parameter] public Func<string?, CancellationToken, Task<IReadOnlyList<NamedReference>>>? PartitionSearch { get; set; }
@@ -214,7 +227,8 @@
         [ArticleTabs.General] =
         [
             nameof(ArticleEditModel.Name), nameof(ArticleEditModel.Description),
-            nameof(ArticleEditModel.ExternalId), nameof(ArticleEditModel.UnitValueScore)
+            nameof(ArticleEditModel.ExternalId), nameof(ArticleEditModel.UnitValueScore),
+            nameof(ArticleEditModel.Color)
         ],
         [ArticleTabs.Partitions] = [nameof(ArticleEditModel.Partitions)],
         [ArticleTabs.Physical] =
@@ -229,7 +243,7 @@
 
     // A topic with errors says so in its label, since its fields may be out of sight.
     private string TabLabel(string tab, string label)
-        => TabHasErrors(tab) ? $"{label} (errors)" : label;
+        => TabHasErrors(tab) ? T["Tab_WithErrors", label] : label;
 
     private async Task ShowFirstTabWithErrors()
     {

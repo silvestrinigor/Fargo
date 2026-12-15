@@ -32,7 +32,8 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
                 a.Name ?? string.Empty,
                 a.Description,
                 a.IsActive ?? true,
-                a.ArticleType))
+                a.ArticleType,
+                a.TrackingMode))
             .ToList();
 
         return new ArticleListPage(items, result?.TotalCount ?? items.Count, result?.HasNextPage ?? false);
@@ -86,8 +87,7 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
             dto.IsActive ?? true,
             dto.Color,
             dto.ArticleType,
-            ArticleLabels.Type(dto.ArticleType),
-            ArticleLabels.Tracking(dto.TrackingMode),
+            dto.TrackingMode,
             dto.Mass,
             dto.ShelfLife,
             FormatDimension(dto.Dimension),
@@ -123,7 +123,9 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
         var partitionNames = await partitionNamesTask;
 
         ArticleReference Named(ArticleReference reference)
-            => reference with { Name = names.GetValueOrDefault(reference.Guid) ?? Identifiers.Display(reference.Guid) };
+            => names.GetValueOrDefault(reference.Guid) is { } name
+                ? reference with { Name = name.Name, State = name.State }
+                : reference with { State = ReferenceState.Unavailable };
 
         return details with
         {
@@ -131,7 +133,9 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
             VariationOf = details.VariationOf is null ? null : Named(details.VariationOf),
             KitComponents = details.KitComponents.Select(Named).ToList(),
             Partitions = details.Partitions
-                .Select(p => p with { Name = partitionNames.GetValueOrDefault(p.Guid) ?? Identifiers.Display(p.Guid) })
+                .Select(p => partitionNames.GetValueOrDefault(p.Guid) is { } name
+                    ? p with { Name = name.Name, State = name.State }
+                    : p with { State = ReferenceState.Unavailable })
                 .ToList(),
             Container = details.Container is null
                 ? null
@@ -193,7 +197,7 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
     }
 
     /// <summary>
-    /// Creates a default article. One request.
+    /// Creates an article of the type chosen in <paramref name="model"/>. One request.
     /// </summary>
     /// <returns>The identifier of the new article.</returns>
     /// <exception cref="FargoApiException">The API refused the article.</exception>
@@ -201,7 +205,19 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
     {
         var client = await api.GetClientAsync();
 
-        var guid = await client.V1.Articles.PostAsync(ArticleCreateRequestBuilder.Build(model), cancellationToken: cancellationToken);
+        var request = ArticleCreateRequestBuilder.Build(model);
+        var articles = client.V1.Articles;
+
+        // Each type has its own endpoint, which takes only the fields that apply to it.
+        var guid = request.Body switch
+        {
+            ArticleCreateVariationDto variation => await articles.Variation.PostAsync(variation, cancellationToken: cancellationToken),
+            ArticleCreatePackDto pack => await articles.Pack.PostAsync(pack, cancellationToken: cancellationToken),
+            ArticleCreateKitDto kit => await articles.Kit.PostAsync(kit, cancellationToken: cancellationToken),
+            ArticleCreateContainerDto container => await articles.Container.PostAsync(container, cancellationToken: cancellationToken),
+            ArticleCreateDto article => await articles.PostAsync(article, cancellationToken: cancellationToken),
+            _ => throw new InvalidOperationException($"Unknown article type {request.Type}.")
+        };
 
         return guid ?? throw new InvalidOperationException("The API created the article but returned no identifier.");
     }
@@ -236,7 +252,9 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
 
         return (result?.Items ?? [])
             .Where(p => p.Guid.HasValue)
-            .Select(p => new NamedReference(p.Guid!.Value, p.Name ?? p.Guid!.Value.ToString()))
+            .Select(p => p.Name is { } name
+                ? new NamedReference(p.Guid!.Value, name)
+                : new NamedReference(p.Guid!.Value, null, ReferenceState.Unavailable))
             .ToList();
     }
 

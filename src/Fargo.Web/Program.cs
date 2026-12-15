@@ -1,5 +1,8 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Fargo.Web.Localization;
 using Fargo.Client.Extensions;
 using Fargo.ServiceDefaults;
+using Fargo.Web.Account;
 using Fargo.Web.Articles;
 using Fargo.Web.Authentication;
 using Fargo.Web.Common;
@@ -15,6 +18,33 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddFluentUIComponents();
+
+// Localization: the UI text lives in Resources/*.resx. English is the only shipped language; Development also offers
+// a pseudo-language that exposes text not moved to resources (see Localization/Cultures).
+builder.Services.AddLocalization();
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<Microsoft.Extensions.Localization.ResourceManagerStringLocalizerFactory>();
+    builder.Services.Replace(ServiceDescriptor.Singleton<Microsoft.Extensions.Localization.IStringLocalizerFactory>(sp =>
+        new PseudoStringLocalizerFactory(sp.GetRequiredService<Microsoft.Extensions.Localization.ResourceManagerStringLocalizerFactory>())));
+}
+
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var cultures = Cultures.Supported(builder.Environment.IsDevelopment());
+
+    options.SetDefaultCulture(Cultures.Default)
+        .AddSupportedCultures([.. cultures])
+        .AddSupportedUICultures([.. cultures]);
+
+    // The culture cookie first (the language picker), then the browser, then English.
+    options.RequestCultureProviders =
+    [
+        new Microsoft.AspNetCore.Localization.CookieRequestCultureProvider(),
+        new Microsoft.AspNetCore.Localization.AcceptLanguageHeaderRequestCultureProvider()
+    ];
+});
 
 // Distributed session storage. Under Aspire the "fargo-redis" resource backs it,
 // so sessions survive a restart and work across instances. Without a Redis
@@ -67,7 +97,11 @@ builder.Services.AddScoped<NameResolver>();
 
 builder.Services.AddScoped<CreatedEntities>();
 
+builder.Services.AddScoped<ApiErrors>();
+
 builder.Services.AddScoped<ArticleService>();
+
+builder.Services.AddScoped<AccountService>();
 
 builder.Services.AddScoped<FargoLoginService>();
 
@@ -83,6 +117,8 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 
 app.UseHttpsRedirection();
 
+app.UseRequestLocalization();
+
 app.UseAuthentication();
 
 app.UseAuthorization();
@@ -92,6 +128,8 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 
 app.MapAccountEndpoints();
+
+app.MapCultureEndpoints();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

@@ -20,11 +20,15 @@ public class ArticleCreateTests
     private static readonly Guid PartitionA = Guid.NewGuid();
     private static readonly Guid Created = Guid.NewGuid();
 
-    [Fact]
-    public void Build_ShouldLeaveOutEmptyOptionalFields()
-    {
-        var dto = ArticleCreateRequestBuilder.Build(new ArticleCreateModel { Name = "  Bolt ", ExternalId = " " });
+    private static readonly ArticlePick EntityArticle = new(Guid.NewGuid(), "Bolt", 1, ArticleCreateModel.EntityTracking);
+    private static readonly ArticlePick EventArticle = new(Guid.NewGuid(), "Sand", 1, ArticleCreateModel.EventTracking);
 
+    [Fact]
+    public void Build_Default_ShouldLeaveOutEmptyOptionalFields()
+    {
+        var request = ArticleCreateRequestBuilder.Build(new ArticleCreateModel { Name = "  Bolt ", ExternalId = " " });
+
+        var dto = Assert.IsType<Fargo.Client.Models.ArticleCreateDto>(request.Body);
         Assert.Equal("Bolt", dto.Name);
         Assert.Null(dto.ExternalId);
         Assert.Null(dto.Color);
@@ -33,44 +37,123 @@ public class ArticleCreateTests
     }
 
     [Fact]
-    public void Build_ShouldSendOnlyTheCreationFields()
+    public void Build_Default_ShouldSendOnlyTheCreationFields()
     {
-        var dto = ArticleCreateRequestBuilder.Build(new ArticleCreateModel
+        var request = ArticleCreateRequestBuilder.Build(new ArticleCreateModel
         {
             Name = "Sand",
             ExternalId = "7890",
-            Color = "#a1b2c3",
             TrackingMode = ArticleCreateModel.EventTracking,
             Partitions = [new NamedReference(PartitionA, "A")]
         });
 
+        var dto = Assert.IsType<Fargo.Client.Models.ArticleCreateDto>(request.Body);
         Assert.Equal("7890", dto.ExternalId);
-        Assert.Equal("#A1B2C3", dto.Color);
         Assert.Equal(ArticleCreateModel.EventTracking, dto.TrackingMode);
         Assert.Equal([PartitionA], dto.PartitionsToAdd!.Select(p => p!.Value));
 
         // Set afterwards by editing the article.
+        Assert.Null(dto.Color);
         Assert.Null(dto.Description);
         Assert.Null(dto.Mass);
-        Assert.Null(dto.Dimension);
-        Assert.Null(dto.ShelfLife);
-        Assert.Null(dto.UnitValueScore);
+    }
+
+    [Fact]
+    public void Build_Variation_ShouldSendItsSource()
+    {
+        var dto = Assert.IsType<Fargo.Client.Models.ArticleCreateVariationDto>(ArticleCreateRequestBuilder.Build(
+            new ArticleCreateModel { Type = ArticleCreateModel.VariationType, Name = "Bolt A2", Source = EntityArticle }).Body);
+
+        Assert.Equal(EntityArticle.Guid, dto.FromArticleGuid);
+    }
+
+    [Fact]
+    public void Build_Pack_ShouldSendItsSourceAndQuantity()
+    {
+        var dto = Assert.IsType<Fargo.Client.Models.ArticleCreatePackDto>(ArticleCreateRequestBuilder.Build(
+            new ArticleCreateModel { Type = ArticleCreateModel.PackType, Name = "Box", Source = EntityArticle, PackQuantity = 100 }).Body);
+
+        Assert.Equal(EntityArticle.Guid, dto.FromArticleGuid);
+        Assert.Equal(100, dto.Quantity!.Double);
+    }
+
+    [Fact]
+    public void Build_Kit_ShouldSendEveryComponentWithItsQuantity()
+    {
+        var model = new ArticleCreateModel { Type = ArticleCreateModel.KitType, Name = "Kit" };
+        model.KitComponents.Add(new KitLine(EntityArticle) { Quantity = 2 });
+
+        var dto = Assert.IsType<Fargo.Client.Models.ArticleCreateKitDto>(ArticleCreateRequestBuilder.Build(model).Body);
+
+        var component = Assert.Single(dto.KitComponents!);
+        Assert.Equal(EntityArticle.Guid, component.ArticleGuid);
+        Assert.Equal(2, component.Quantity!.Double);
+    }
+
+    [Fact]
+    public void Build_Container_ShouldSendItsLimitsAndAllowedArticles()
+    {
+        var model = new ArticleCreateModel { Type = ArticleCreateModel.ContainerType, Name = "Bin", MaxMass = "25 kg", MaxVolume = " " };
+        model.AllowedArticles.Add(new AllowedLine(EntityArticle) { MaxQuantity = 10 });
+        model.AllowedArticles.Add(new AllowedLine(EventArticle));
+
+        var dto = Assert.IsType<Fargo.Client.Models.ArticleCreateContainerDto>(ArticleCreateRequestBuilder.Build(model).Body);
+
+        Assert.Equal("25 kg", dto.MaxMass);
+        Assert.Null(dto.MaxVolume);
+        Assert.Equal(10, dto.AllowedArticles![0].MaxQuantity!.Double);
+        Assert.Null(dto.AllowedArticles[1].MaxQuantity);
     }
 
     [Theory]
-    [InlineData("#1A2B3C", true)]
-    [InlineData("#abcdef", true)]
-    [InlineData("1A2B3C", false)]
-    [InlineData("#12345", false)]
-    [InlineData("#GGGGGG", false)]
-    public void Color_ShouldBeHashAndSixHexDigits(string color, bool valid)
+    [InlineData(ArticleCreateModel.VariationType)]
+    [InlineData(ArticleCreateModel.PackType)]
+    public void ASourceType_WithoutASource_ShouldBeInvalid(int type)
+        => Assert.Contains(Errors(new ArticleCreateModel { Type = type, Name = "X", PackQuantity = 1 }), e => e.MemberNames.Contains("Source"));
+
+    [Fact]
+    public void APack_ShouldNeedAQuantityAboveZero()
+        => Assert.Contains(Errors(new ArticleCreateModel { Type = ArticleCreateModel.PackType, Name = "X", Source = EntityArticle, PackQuantity = 0 }),
+            e => e.MemberNames.Contains("PackQuantity"));
+
+    [Fact]
+    public void AKit_ShouldNeedComponentsTrackedTheSameWay()
     {
-        var model = new ArticleCreateModel { Name = "Bolt", Color = color };
+        var empty = new ArticleCreateModel { Type = ArticleCreateModel.KitType, Name = "Kit" };
+        var mixed = new ArticleCreateModel { Type = ArticleCreateModel.KitType, Name = "Kit" };
+        mixed.KitComponents.Add(new KitLine(EntityArticle));
+        mixed.KitComponents.Add(new KitLine(EventArticle));
 
+        Assert.Contains(Errors(empty), e => e.MemberNames.Contains("KitComponents"));
+        Assert.Contains(Errors(mixed), e => e.ErrorMessage!.Contains("tracked the same way"));
+    }
+
+    [Fact]
+    public void AContainer_ShouldAllowAMaxQuantityOnlyForEntityTrackedArticles()
+    {
+        var model = new ArticleCreateModel { Type = ArticleCreateModel.ContainerType, Name = "Bin" };
+        model.AllowedArticles.Add(new AllowedLine(EventArticle) { MaxQuantity = 5 });
+
+        Assert.Contains(Errors(model), e => e.MemberNames.Contains("AllowedArticles"));
+    }
+
+    [Fact]
+    public void AValidModel_OfEveryType_ShouldHaveNoErrors()
+    {
+        var kit = new ArticleCreateModel { Type = ArticleCreateModel.KitType, Name = "Kit" };
+        kit.KitComponents.Add(new KitLine(EntityArticle));
+
+        Assert.Empty(Errors(new ArticleCreateModel { Name = "Bolt" }));
+        Assert.Empty(Errors(new ArticleCreateModel { Type = ArticleCreateModel.PackType, Name = "Box", Source = EntityArticle, PackQuantity = 6 }));
+        Assert.Empty(Errors(kit));
+        Assert.Empty(Errors(new ArticleCreateModel { Type = ArticleCreateModel.ContainerType, Name = "Bin", MaxVolume = "1.5 m3" }));
+    }
+
+    private static List<ValidationResult> Errors(ArticleCreateModel model)
+    {
         var results = new List<ValidationResult>();
-        var ok = Validator.TryValidateObject(model, new ValidationContext(model), results, validateAllProperties: true);
-
-        Assert.Equal(valid, ok);
+        Validator.TryValidateObject(model, new ValidationContext(model), results, validateAllProperties: true);
+        return results;
     }
 
     [Fact]
@@ -79,6 +162,7 @@ public class ArticleCreateTests
         Assert.False(new ArticleCreateModel().HasInput);
         Assert.True(new ArticleCreateModel { Name = "B" }.HasInput);
         Assert.True(new ArticleCreateModel { TrackingMode = ArticleCreateModel.EventTracking }.HasInput);
+        Assert.True(new ArticleCreateModel { Type = ArticleCreateModel.KitType }.HasInput);
     }
 
     [Fact]
@@ -131,6 +215,7 @@ public class ArticleCreateTests
         services.AddSingleton<UserFargoClients>();
         services.AddSingleton<AuthenticationStateProvider, SignedIn>();
         services.AddSingleton<CurrentUserApi>();
+        services.AddSingleton<UserAccessService>();
         services.AddSingleton<NameResolver>();
         services.AddSingleton<ArticleService>();
 

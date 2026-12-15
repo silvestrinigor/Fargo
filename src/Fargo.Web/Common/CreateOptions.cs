@@ -8,12 +8,14 @@ namespace Fargo.Web.Common;
 /// <summary>
 /// One entity the create dialog offers.
 /// </summary>
+/// <param name="LabelKey">The resource key of the name in <c>LayoutText.resx</c>.</param>
+/// <param name="DescriptionKey">The resource key of the one-line description in <c>LayoutText.resx</c>.</param>
 /// <param name="Permission">The <c>ActionType</c> number the entity needs.</param>
 /// <param name="Form">
 /// The component that creates the entity inside the dialog. It takes a <see cref="CreateSession"/> parameter named
 /// <c>Session</c> and reports through it.
 /// </param>
-public sealed record CreateOption(string Label, string Description, Func<Icon> Icon, int Permission, Type Form);
+public sealed record CreateOption(string LabelKey, string DescriptionKey, Func<Icon> Icon, int Permission, Type Form);
 
 /// <summary>
 /// The entities the create dialog offers. Adding an entity is adding an entry here and its form component.
@@ -23,8 +25,8 @@ public static class CreateOptions
     public static readonly IReadOnlyList<CreateOption> All =
     [
         new(
-            "Article",
-            "A product definition: what every unit of a product has in common.",
+            "Create_Option_Article",
+            "Create_Option_Article_Description",
             () => new RegularIcons.Size24.Box(),
             FargoPermissions.CreateArticle,
             typeof(ArticleCreatePanel))

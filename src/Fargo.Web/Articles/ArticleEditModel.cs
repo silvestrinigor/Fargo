@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Fargo.Client.Models;
 using Fargo.Web.Common;
+using Fargo.Web.Resources;
 
 namespace Fargo.Web.Articles;
 
@@ -12,14 +13,14 @@ namespace Fargo.Web.Articles;
 /// </remarks>
 public sealed class ArticleEditModel
 {
-    [Required(ErrorMessage = "Name is required.")]
-    [StringLength(100, ErrorMessage = "Name can have at most 100 characters.")]
+    [Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.NameRequired))]
+    [StringLength(100, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.NameTooLong))]
     public string Name { get; set; } = string.Empty;
 
-    [StringLength(500, ErrorMessage = "Description can have at most 500 characters.")]
+    [StringLength(500, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.DescriptionTooLong))]
     public string? Description { get; set; }
 
-    [StringLength(128, ErrorMessage = "External id can have at most 128 characters.")]
+    [StringLength(128, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.ExternalIdTooLong))]
     public string? ExternalId { get; set; }
 
     [Measure(MeasureKind.Mass)]
@@ -34,11 +35,14 @@ public sealed class ArticleEditModel
     [Measure(MeasureKind.Length)]
     public string? LengthZ { get; set; }
 
-    [Range(1, 36500, ErrorMessage = "Shelf life is between 1 and 36500 days.")]
+    [Range(1, 36500, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.ShelfLifeRange))]
     public int? ShelfLifeDays { get; set; }
 
-    [Range(1, 10, ErrorMessage = "Unit value score is between 1 and 10.")]
+    [Range(1, 10, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.UnitValueScoreRange))]
     public int? UnitValueScore { get; set; }
+
+    [RegularExpression("^#[0-9a-fA-F]{6}$", ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.ColorFormat))]
+    public string? Color { get; set; }
 
     public List<NamedReference> Partitions { get; set; } = [];
 
@@ -53,6 +57,7 @@ public sealed class ArticleEditModel
         LengthZ = details.Lengths.Z,
         ShelfLifeDays = Measures.ShelfLifeDays(details.ShelfLife),
         UnitValueScore = details.UnitValueScore,
+        Color = details.Color,
         Partitions = [.. details.Partitions]
     };
 
@@ -85,6 +90,7 @@ public sealed class ArticleEditModel
                 result.Description = edited.Description;
                 result.ExternalId = edited.ExternalId;
                 result.UnitValueScore = edited.UnitValueScore;
+                result.Color = edited.Color;
                 break;
             case ArticleTabs.Physical:
                 result.Mass = edited.Mass;
@@ -112,6 +118,7 @@ public sealed class ArticleEditModel
         LengthZ = LengthZ,
         ShelfLifeDays = ShelfLifeDays,
         UnitValueScore = UnitValueScore,
+        Color = Color,
         Partitions = [.. Partitions]
     };
 }
@@ -268,6 +275,21 @@ public static class ArticleChangesBuilder
             else
             {
                 fields.RemoveUnitValueScore = true;
+            }
+
+            any = true;
+        }
+
+        // Colors are compared without case: "#1a2b3c" and "#1A2B3C" are the same color.
+        if (!string.Equals(Normalize(original.Color), Normalize(edited.Color), StringComparison.OrdinalIgnoreCase))
+        {
+            if (Normalize(edited.Color) is { } color)
+            {
+                fields.Color = color.ToUpperInvariant();
+            }
+            else
+            {
+                fields.RemoveColor = true;
             }
 
             any = true;

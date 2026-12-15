@@ -1,19 +1,22 @@
 @using Fargo.Web.Articles
+@inject IStringLocalizer<ArticleText> T
+@inject IStringLocalizer<CommonText> C
+@inject IStringLocalizer<ReferenceText> R
 
 <div class="details-pane">
     @switch (State)
     {
         case DetailsState.Empty:
-            <StatusMessage>@(NoArticles ? "There are no articles to show." : "Select an article to see its details.")</StatusMessage>
+            <StatusMessage>@(NoArticles ? T["Details_NoArticles"] : T["Details_SelectOne"])</StatusMessage>
             break;
         case DetailsState.Loading:
             <div class="details-center"><FluentProgressRing /></div>
             break;
         case DetailsState.NotFound:
-            <StatusMessage Kind="StatusMessage.StatusKind.Warning">Article not found.</StatusMessage>
+            <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Details_NotAvailable"]</StatusMessage>
             break;
         case DetailsState.Forbidden:
-            <StatusMessage Kind="StatusMessage.StatusKind.Warning">You do not have access to this article.</StatusMessage>
+            <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Details_NoAccess"]</StatusMessage>
             break;
         case DetailsState.Error:
             <StatusMessage Kind="StatusMessage.StatusKind.Error">@Error</StatusMessage>
@@ -22,21 +25,21 @@
             <header class="details-header">
                 <ArticleTypeIcon Type="Details.Type" />
                 <h1>@Details.Name</h1>
-                <span class="details-badge">@(Details.IsActive ? "Active" : "Inactive")</span>
+                <span class="details-badge">@(Details.IsActive ? T["Article_Active"] : T["Article_Inactive"])</span>
                 @if (CanActivate)
                 {
                     <FluentButton Class="details-action" Appearance="Appearance.Outline"
                                   Loading="ChangingActive" Disabled="ChangingActive" OnClick="OnToggleActive">
                         <FluentIcon Value="@(Details.IsActive ? (Icon)new RegularIcons.Size16.Prohibited() : new RegularIcons.Size16.CheckmarkCircle())"
                                     Color="Color.Custom" CustomColor="currentColor" Slot="start" />
-                        @(Details.IsActive ? "Deactivate" : "Activate")
+                        @(Details.IsActive ? T["Details_Deactivate"] : T["Details_Activate"])
                     </FluentButton>
                 }
                 @if (CanEdit)
                 {
                     <FluentButton Class="details-edit" Appearance="Appearance.Outline" OnClick="OnEdit">
                         <FluentIcon Value="@(new RegularIcons.Size16.Edit())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
-                        Edit
+                        @C["Action_Edit"]
                     </FluentButton>
                 }
             </header>
@@ -47,7 +50,7 @@
             }
 
             <FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged" Class="article-tabs">
-                <FluentTab Id="@ArticleTabs.General" Label="General">
+                <FluentTab Id="@ArticleTabs.General" Label="@T["Tab_General"]">
                     <div class="tab-content">
                         @if (!string.IsNullOrWhiteSpace(Details.Description))
                         {
@@ -55,60 +58,68 @@
                         }
 
                         <section>
-                            <SectionHeader Title="Identification" Help="ArticleHelp.General" />
+                            <SectionHeader Title="@T["Section_Identification"]" Help="ArticleHelp.General" />
                             <dl>
-                                <dt>External id</dt><dd>@Show(Details.ExternalId)</dd>
-                                <dt>Type</dt><dd>@Details.TypeLabel</dd>
-                                <dt>Tracking</dt><dd>@Details.TrackingLabel</dd>
-                                <dt>Color</dt><dd><ColorValue Value="@Details.Color" /></dd>
-                                <dt>Unit value score</dt><dd>@(Details.UnitValueScore?.ToString() ?? "-")</dd>
-                                <dt>Identifier</dt><dd class="mono">@Identifiers.Display(Details.Guid)</dd>
+                                <dt>@T["Field_ExternalId"]</dt><dd>@Show(Details.ExternalId)</dd>
+                                <dt>@T["Field_Type"]</dt><dd>@ArticleLabels.Type(T, Details.Type)</dd>
+                                <dt>@T["Field_Tracking"]</dt><dd>@ArticleLabels.Tracking(T, Details.TrackingMode)</dd>
+                                <dt>@T["Field_Color"]</dt><dd><ColorValue Value="@Details.Color" /></dd>
+                                <dt>@T["Field_UnitValueScore"]</dt><dd>@(Details.UnitValueScore?.ToString() ?? C["Value_None"])</dd>
+                                <dt>@T["Field_Identifier"]</dt><dd class="mono">@Identifiers.Display(Details.Guid)</dd>
                             </dl>
                         </section>
 
                         @if (Details.PackOf is not null || Details.VariationOf is not null || Details.KitComponents.Count > 0 || Details.Container is not null)
                         {
                             <section>
-                                <SectionHeader Title="Composition" Help="ArticleHelp.Composition" />
+                                <SectionHeader Title="@T["Section_Composition"]" Help="ArticleHelp.Composition" />
                                 <dl>
                                     @if (Details.PackOf is { } pack)
                                     {
-                                        <dt>Pack of</dt><dd><a href="/articles/@pack.Guid">@NameOf(pack)</a> @Quantity(pack)</dd>
+                                        <dt>@T["Field_PackOf"]</dt><dd>@Reference(pack) @Quantity(pack)</dd>
                                     }
                                     @if (Details.VariationOf is { } variation)
                                     {
-                                        <dt>Variation of</dt><dd><a href="/articles/@variation.Guid">@NameOf(variation)</a></dd>
+                                        <dt>@T["Field_VariationOf"]</dt><dd>@Reference(variation)</dd>
                                     }
                                     @if (Details.KitComponents.Count > 0)
                                     {
-                                        <dt>Kit components</dt>
+                                        <dt>@T["Field_KitComponents"]</dt>
                                         <dd>
                                             <ul>
                                                 @foreach (var component in Details.KitComponents)
                                                 {
-                                                    <li><a href="/articles/@component.Guid">@NameOf(component)</a> @Quantity(component)</li>
+                                                    <li>@Reference(component) @Quantity(component)</li>
                                                 }
                                             </ul>
+                                            @if (ReferenceHelp.RestrictedSummary(R, Details.KitComponents.Select(c => c.State).ToList(), "Summary_Components") is { } kitSummary)
+                                            {
+                                                <p class="muted summary">@kitSummary</p>
+                                            }
                                         </dd>
                                     }
                                     @if (Details.Container is { } container)
                                     {
-                                        <dt>Max mass</dt><dd>@Show(container.MaxMass)</dd>
-                                        <dt>Max volume</dt><dd>@Show(container.MaxVolume)</dd>
-                                        <dt>Allowed articles</dt>
+                                        <dt>@T["Field_MaxMass"]</dt><dd>@Show(container.MaxMass)</dd>
+                                        <dt>@T["Field_MaxVolume"]</dt><dd>@Show(container.MaxVolume)</dd>
+                                        <dt>@T["Field_AllowedArticles"]</dt>
                                         <dd>
                                             @if (container.AllowedArticles.Count == 0)
                                             {
-                                                <span>Any</span>
+                                                <span>@T["Details_AnyArticle"]</span>
                                             }
                                             else
                                             {
                                                 <ul>
                                                     @foreach (var allowed in container.AllowedArticles)
                                                     {
-                                                        <li><a href="/articles/@allowed.Guid">@NameOf(allowed)</a> @(allowed.Quantity is null ? null : $"(max {allowed.Quantity})")</li>
+                                                        <li>@Reference(allowed) @(allowed.Quantity is null ? null : T["Details_MaxQuantity", allowed.Quantity].Value)</li>
                                                     }
                                                 </ul>
+                                                @if (ReferenceHelp.RestrictedSummary(R, container.AllowedArticles.Select(a => a.State).ToList(), "Summary_AllowedArticles") is { } allowedSummary)
+                                                {
+                                                    <p class="muted summary">@allowedSummary</p>
+                                                }
                                             }
                                         </dd>
                                     }
@@ -117,45 +128,49 @@
                         }
                     </div>
                 </FluentTab>
-                <FluentTab Id="@ArticleTabs.Partitions" Label="Partitions">
+                <FluentTab Id="@ArticleTabs.Partitions" Label="@T["Tab_Partitions"]">
                     <div class="tab-content">
                         <section>
-                            <SectionHeader Title="Partitions" Help="ArticleHelp.Partitions" />
+                            <SectionHeader Title="@T["Tab_Partitions"]" Help="ArticleHelp.Partitions" />
                             @if (Details.Partitions.Count == 0)
                             {
-                                <p class="muted">Not restricted to any partition.</p>
+                                <p class="muted">@R["Partitions_NotRestricted"]</p>
                             }
                             else
                             {
                                 <ul class="partition-list">
                                     @foreach (var partition in Details.Partitions)
                                     {
-                                        <li><PartitionName Guid="partition.Guid" Name="@partition.Name" /></li>
+                                        <li><PartitionName Guid="partition.Guid" Name="@partition.Name" State="partition.State" /></li>
                                     }
                                 </ul>
+                                @if (ReferenceHelp.RestrictedSummary(R, Details.Partitions.Select(p => p.State).ToList(), "Summary_Partitions") is { } partitionSummary)
+                                {
+                                    <p class="muted summary">@partitionSummary</p>
+                                }
                             }
                         </section>
                     </div>
                 </FluentTab>
-                <FluentTab Id="@ArticleTabs.Physical" Label="Physical">
+                <FluentTab Id="@ArticleTabs.Physical" Label="@T["Tab_Physical"]">
                     <div class="tab-content">
                         <section>
-                            <SectionHeader Title="Physical" Help="ArticleHelp.Physical" />
+                            <SectionHeader Title="@T["Tab_Physical"]" Help="ArticleHelp.Physical" />
                             <dl>
-                                <dt>Mass</dt><dd>@Show(Details.Mass)</dd>
-                                <dt>Dimension</dt><dd>@Show(Details.Dimension)</dd>
-                                <dt>Shelf life</dt><dd>@ShelfLife(Details.ShelfLife)</dd>
+                                <dt>@T["Field_Mass"]</dt><dd>@Show(Details.Mass)</dd>
+                                <dt>@T["Field_Dimension"]</dt><dd>@Show(Details.Dimension)</dd>
+                                <dt>@T["Field_ShelfLife"]</dt><dd>@ShelfLife(Details.ShelfLife)</dd>
                             </dl>
                         </section>
                     </div>
                 </FluentTab>
-                <FluentTab Id="@ArticleTabs.Stock" Label="Stock">
+                <FluentTab Id="@ArticleTabs.Stock" Label="@T["Tab_Stock"]">
                     <div class="tab-content">
                         <section>
-                            <SectionHeader Title="Stock" Help="ArticleHelp.Stock" />
+                            <SectionHeader Title="@T["Tab_Stock"]" Help="ArticleHelp.Stock" />
                             @if (StockLoading)
                             {
-                                <div class="stock-loading"><FluentProgressRing Width="20px" /> <span class="muted">Loading stock...</span></div>
+                                <div class="stock-loading"><FluentProgressRing Width="20px" /> <span class="muted">@T["Stock_Loading"]</span></div>
                             }
                             else if (StockError is not null)
                             {
@@ -163,17 +178,17 @@
                             }
                             else if (Stock is null)
                             {
-                                <StatusMessage>No stock information.</StatusMessage>
+                                <StatusMessage>@T["Stock_None"]</StatusMessage>
                             }
                             else
                             {
                                 <dl>
-                                    <dt>Active</dt><dd>@(Stock.Active?.ToString() ?? "-")</dd>
-                                    <dt>Active mass</dt><dd>@Show(Stock.ActiveMass)</dd>
-                                    <dt>Active volume</dt><dd>@Show(Stock.ActiveVolume)</dd>
-                                    <dt>Lost</dt><dd>@(Stock.Lost?.ToString() ?? "-")</dd>
-                                    <dt>Lost mass</dt><dd>@Show(Stock.LostMass)</dd>
-                                    <dt>Lost volume</dt><dd>@Show(Stock.LostVolume)</dd>
+                                    <dt>@T["Stock_Active"]</dt><dd>@(Stock.Active?.ToString() ?? C["Value_None"])</dd>
+                                    <dt>@T["Stock_ActiveMass"]</dt><dd>@Show(Stock.ActiveMass)</dd>
+                                    <dt>@T["Stock_ActiveVolume"]</dt><dd>@Show(Stock.ActiveVolume)</dd>
+                                    <dt>@T["Stock_Lost"]</dt><dd>@(Stock.Lost?.ToString() ?? C["Value_None"])</dd>
+                                    <dt>@T["Stock_LostMass"]</dt><dd>@Show(Stock.LostMass)</dd>
+                                    <dt>@T["Stock_LostVolume"]</dt><dd>@Show(Stock.LostVolume)</dd>
                                 </dl>
                             }
                         </section>
@@ -215,8 +230,8 @@
     /// <summary>A short confirmation shown under the title, such as "Article saved."</summary>
     [Parameter] public string? Notice { get; set; }
 
-    private static string ShelfLife(string? value)
-        => Measures.ShelfLifeDays(value) is { } days ? $"{days} {(days == 1 ? "day" : "days")}" : Show(value);
+    private string ShelfLife(string? value)
+        => Measures.ShelfLifeDays(value) is { } days ? T.Plural(days, "Details_Days") : Show(value);
 
     [Parameter] public string? Error { get; set; }
 
@@ -225,10 +240,13 @@
     /// </summary>
     [Parameter] public bool NoArticles { get; set; }
 
-    private static string NameOf(ArticleReference reference) => reference.Name ?? "Loading...";
+    // An article reference links to its page only when the user can see it.
+    private static RenderFragment Reference(ArticleReference reference) =>
+        @<EntityReference Kind="EntityKind.Article" Name="@reference.Name" State="reference.State"
+                          Href="@($"/articles/{reference.Guid}")" />;
 
-    private static string Show(string? value) => string.IsNullOrWhiteSpace(value) ? "-" : value;
+    private string Show(string? value) => string.IsNullOrWhiteSpace(value) ? C["Value_None"] : value;
 
-    private static string? Quantity(ArticleReference reference)
-        => reference.Quantity is null ? null : $"× {reference.Quantity}";
+    private string? Quantity(ArticleReference reference)
+        => reference.Quantity is null ? null : T["Details_Times", reference.Quantity].Value;
 }

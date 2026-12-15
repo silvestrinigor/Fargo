@@ -1,18 +1,19 @@
 @inject UserAccessService Access
+@inject IStringLocalizer<LayoutText> T
 
 <div class="nav-rail">
-    <FluentNavMenu Width="240" Collapsible="true" Title="Navigation">
+    <FluentNavMenu Width="240" Collapsible="true" Title="@T["Nav_Title"]">
         <FluentNavLink Href="/"
                        Match="NavLinkMatch.All"
                        Icon="@(new RegularIcons.Size20.Home())">
-            Home
+            @T["Nav_Home"]
         </FluentNavLink>
         @if (_canReadArticles)
         {
             <FluentNavLink Href="/articles"
                            Match="NavLinkMatch.Prefix"
                            Icon="@(new RegularIcons.Size20.Box())">
-                Articles
+                @T["Nav_Articles"]
             </FluentNavLink>
         }
     </FluentNavMenu>

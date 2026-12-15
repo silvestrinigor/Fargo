@@ -120,3 +120,7 @@ a {
     gap: 16px;
     padding-top: 16px;
 }
+.summary {
+    margin: 6px 0 0;
+    font-size: 12px;
+}

@@ -1,4 +1,5 @@
 using Fargo.Web.Articles;
+using Fargo.Web.Resources;
 
 namespace Fargo.Web.Tests;
 
@@ -13,7 +14,7 @@ public class ArticleLabelsTests
     [InlineData(99, "Unknown")]
     [InlineData(null, "Unknown")]
     public void Type_ShouldMapEveryKnownValueAndNotThrowOnUnknownOnes(int? value, string expected)
-        => Assert.Equal(expected, ArticleLabels.Type(value));
+        => Assert.Equal(expected, ArticleLabels.Type(Localizers.For<ArticleText>(), value));
 
     [Theory]
     [InlineData(1, "Entity")]
@@ -21,5 +22,5 @@ public class ArticleLabelsTests
     [InlineData(0, "Unknown")]
     [InlineData(null, "Unknown")]
     public void Tracking_ShouldMapEveryKnownValueAndNotThrowOnUnknownOnes(int? value, string expected)
-        => Assert.Equal(expected, ArticleLabels.Tracking(value));
+        => Assert.Equal(expected, ArticleLabels.Tracking(Localizers.For<ArticleText>(), value));
 }

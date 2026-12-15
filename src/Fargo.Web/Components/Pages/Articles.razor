@@ -10,8 +10,11 @@
 @inject NavigationManager Navigation
 @inject IDialogService Dialogs
 @inject CreatedEntities Created
+@inject ApiErrors Errors
+@inject IStringLocalizer<ArticleText> T
+@inject IStringLocalizer<CommonText> C
 
-<PageTitle>Articles - Fargo</PageTitle>
+<PageTitle>@T["Page_Title"]</PageTitle>
 
 @if (!_checked)
 {
@@ -19,12 +22,12 @@
 }
 else if (!_canRead)
 {
-    <StatusMessage Kind="StatusMessage.StatusKind.Warning">You do not have permission to read articles.</StatusMessage>
+    <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Page_NoPermission"]</StatusMessage>
 }
 else
 {
     <div class="articles-layout">
-        <aside class="articles-list" aria-label="Article list">
+        <aside class="articles-list" aria-label="@T["Page_ListLabel"]">
             <ArticleListPane Items="_items"
                              Search="@_search"
                              SearchChanged="SearchChangedAsync"
@@ -38,7 +41,7 @@ else
                              OnLoadMore="LoadMoreAsync" />
         </aside>
 
-        <section class="articles-details" aria-label="Article details">
+        <section class="articles-details" aria-label="@T["Page_DetailsLabel"]">
             @if (_editModel is not null && _editOriginal is not null && _details is not null)
             {
                 <ArticleEditForm Details="_details"
@@ -47,6 +50,7 @@ else
                                  CanEditFields="_access.CanEditArticles"
                                  CanChangePartitions="_access.CanChangeArticlePartitions"
                                  CanSearchPartitions="_access.CanReadPartitions"
+                                 AccessiblePartitions="_access.Partitions"
                                  PartitionSearch="SearchPartitionsAsync"
                                  @bind-ActiveTab="_editTab"
                                  Saving="_saving"
@@ -228,10 +232,10 @@ else
     private async Task<bool> ConfirmDiscardAsync()
     {
         var dialog = await Dialogs.ShowConfirmationAsync(
-            "Your changes to this article are not saved.",
-            "Discard changes",
-            "Keep editing",
-            "Discard changes?");
+            T["Discard_Message"],
+            T["Discard_Confirm"],
+            T["Discard_Keep"],
+            T["Discard_Title"]);
 
         var result = await dialog.Result;
 
@@ -301,7 +305,7 @@ else
         if (result.Success)
         {
             CloseEdit();
-            _notice = "Article saved.";
+            _notice = T["Notice_Saved"];
 
             await LoadDetailsAsync();
 
@@ -311,7 +315,7 @@ else
         // What was saved is now the starting point, so a retry sends only what is still missing.
         _editOriginal = ArticleEditModel.WithSaved(_editOriginal, edited, result.Saved);
         _editError = SaveFailureMessage(result);
-        _editServerErrors = (result.Error as FargoApiException)?.Problem?.GetValidationErrors();
+        _editServerErrors = result.Error is null ? null : Errors.FieldErrors(result.Error);
         _saving = false;
     }
 
@@ -334,31 +338,20 @@ else
         _items[index] = row;
     }
 
-    private static string SaveFailureMessage(ArticleSaveResult result)
+    private string SaveFailureMessage(ArticleSaveResult result)
     {
-        var reason = result.Error switch
-        {
-            ForbiddenApiException => "you do not have permission, or no access to one of the partitions",
-            NotFoundApiException => "the article or a partition no longer exists",
-            TooManyRequestsApiException => "too many requests, wait a moment and try again",
-            BadRequestApiException or UnprocessableEntityApiException or ConflictApiException
-                => (result.Error as FargoApiException)?.Problem?.Detail
-                    ?? (result.Error as FargoApiException)?.Problem?.Title
-                    ?? "the server rejected the values",
-            _ => "the server could not complete the request"
-        };
-
-        var message = $"{PartLabel(result.Failed!.Value)} not saved: {reason.TrimEnd('.')}.";
+        var reason = result.Error is null ? Errors.Message(new InvalidOperationException()) : Errors.Message(result.Error);
+        var part = PartLabel(result.Failed!.Value);
 
         return result.Saved.Count == 0
-            ? message
-            : $"{message} Saved: {string.Join(", ", result.Saved.Select(PartLabel))}.";
+            ? T["Save_PartFailed", part, reason]
+            : T["Save_PartFailedSomeSaved", part, reason, string.Join(", ", result.Saved.Select(PartLabel))];
     }
 
-    private static string PartLabel(ArticleSavePart part) => part switch
+    private string PartLabel(ArticleSavePart part) => part switch
     {
-        ArticleSavePart.Fields => "Fields",
-        _ => "Partitions"
+        ArticleSavePart.Fields => T["Save_Part_Fields"],
+        _ => T["Save_Part_Partitions"]
     };
 
     // Activation is its own action, one request, never mixed with an edit.
@@ -374,10 +367,10 @@ else
         if (!activate)
         {
             var dialog = await Dialogs.ShowConfirmationAsync(
-                "An inactive article cannot get new items or stock, nor be used in a variation, pack, kit, container or supply order. Its existing items and stock stay.",
-                "Deactivate",
-                "Cancel",
-                $"Deactivate {details.Name}?");
+                T["Deactivate_Message"],
+                T["Details_Deactivate"],
+                C["Action_Cancel"],
+                T["Deactivate_Title", details.Name]);
 
             if ((await dialog.Result).Cancelled)
             {
@@ -394,9 +387,7 @@ else
         }
         catch (Exception ex) when (IsHandled(ex, out var message))
         {
-            _notice = ex is ForbiddenApiException
-                ? "You do not have permission to change whether this article is active."
-                : $"The article could not be {(activate ? "activated" : "deactivated")}. {message}";
+            _notice = T[activate ? "Activate_Failed" : "Deactivate_Failed", message];
             _changingActive = false;
 
             return;
@@ -418,7 +409,7 @@ else
 
         await LoadDetailsAsync();
 
-        _notice = activate ? "Article activated." : "Article deactivated.";
+        _notice = activate ? T["Notice_Activated"] : T["Notice_Deactivated"];
     }
 
     private async Task SearchChangedAsync(string? value)
@@ -579,11 +570,11 @@ else
         }
         catch (FargoApiException ex) when (!CurrentUserApi.IsSessionExpired(ex))
         {
-            error = "The stock could not be loaded.";
+            error = T["Stock_LoadFailed"];
         }
         catch (HttpRequestException)
         {
-            error = "The stock could not be loaded.";
+            error = T["Stock_LoadFailed"];
         }
         catch (Exception ex) when (IsHandled(ex, out _))
         {
@@ -635,7 +626,7 @@ else
     /// </summary>
     private bool IsHandled(Exception exception, out string message)
     {
-        message = "Something went wrong. Please try again.";
+        message = Errors.Message(exception);
 
         if (CurrentUserApi.IsSessionExpired(exception))
         {
@@ -646,22 +637,16 @@ else
 
         if (exception is ForbiddenApiException)
         {
-            message = "You do not have permission to do this.";
-
             return true;
         }
 
         if (exception is TooManyRequestsApiException)
         {
-            message = "Too many requests. Please wait a moment.";
-
             return true;
         }
 
         if (exception is FargoApiException or HttpRequestException)
         {
-            message = "The Fargo server could not complete the request.";
-
             return true;
         }
 
@@ -676,7 +661,7 @@ else
             return Task.CompletedTask;
         }
 
-        _pendingNotice = "Article created.";
+        _pendingNotice = T["Notice_Created"];
 
         return InvokeAsync(() => LoadListInBackgroundAsync());
     }

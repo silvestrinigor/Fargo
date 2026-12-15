@@ -1,8 +1,9 @@
 @using Fargo.Web.Articles
+@inject IStringLocalizer<ArticleText> T
 
 <div class="list-pane">
     <div class="list-header">
-        <span class="list-title">Articles</span>
+        <span class="list-title">@T["List_Title"]</span>
         <InfoButton Topic="ArticleHelp.List" />
     </div>
 
@@ -10,13 +11,13 @@
                   ValueChanged="SearchChanged"
                   Immediate="true"
                   ImmediateDelay="300"
-                  Placeholder="Search articles"
+                  Placeholder="@T["List_SearchPlaceholder"]"
                   Style="width: 100%;" />
 
     <div class="list-summary" aria-live="polite">
         @if (!Loading && Error is null)
         {
-            <span>@Total @(Total == 1 ? "article" : "articles")</span>
+            <span>@T.Plural(Total, "List_Count")</span>
         }
     </div>
 
@@ -31,19 +32,19 @@
         }
         else if (Items.Count == 0)
         {
-            <StatusMessage>@(HasSearch ? "No articles match your search." : "There are no articles yet.")</StatusMessage>
+            <StatusMessage>@(HasSearch ? T["List_NoMatch"] : T["List_Empty"])</StatusMessage>
             @if (HasSearch)
             {
                 <div class="list-more">
                     <FluentButton Appearance="Appearance.Outline" OnClick="() => SearchChanged.InvokeAsync(null)">
-                        Clear search
+                        @T["List_ClearSearch"]
                     </FluentButton>
                 </div>
             }
         }
         else
         {
-            <ul class="article-list" aria-label="Articles">
+            <ul class="article-list" aria-label="@T["List_Title"]">
                 @foreach (var item in Items)
                 {
                     <li>
@@ -55,7 +56,7 @@
                             <span class="article-name">@item.Name</span>
                             @if (!item.IsActive)
                             {
-                                <span class="article-inactive">Inactive</span>
+                                <span class="article-inactive">@T["Article_Inactive"]</span>
                             }
                         </button>
                     </li>
@@ -69,7 +70,7 @@
                                   Loading="LoadingMore"
                                   Disabled="LoadingMore"
                                   OnClick="OnLoadMore">
-                        Load more
+                        @T["List_LoadMore"]
                     </FluentButton>
                 </div>
             }

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NameRequired" xml:space="preserve"><value>Name is required.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>Name can have at most 100 characters.</value></data>
+  <data name="DescriptionTooLong" xml:space="preserve"><value>Description can have at most 500 characters.</value></data>
+  <data name="ExternalIdTooLong" xml:space="preserve"><value>External id can have at most 128 characters.</value></data>
+  <data name="ShelfLifeRange" xml:space="preserve"><value>Shelf life is between 1 and 36500 days.</value></data>
+  <data name="UnitValueScoreRange" xml:space="preserve"><value>Unit value score is between 1 and 10.</value></data>
+  <data name="ColorFormat" xml:space="preserve"><value>Write the color as # and six hexadecimal digits, for example #1A2B3C.</value></data>
+  <data name="TrackingModeRequired" xml:space="preserve"><value>Choose how the stock is tracked.</value></data>
+  <data name="SourceVariationRequired" xml:space="preserve"><value>Choose the article this is a variation of.</value></data>
+  <data name="SourcePackRequired" xml:space="preserve"><value>Choose the article the pack is made of.</value></data>
+  <data name="PackQuantityPositive" xml:space="preserve"><value>The quantity per pack must be greater than 0.</value></data>
+  <data name="KitComponentsRequired" xml:space="preserve"><value>Add at least one component.</value></data>
+  <data name="KitQuantityPositive" xml:space="preserve"><value>Every component needs a quantity greater than 0.</value></data>
+  <data name="KitSameTracking" xml:space="preserve"><value>All components must be tracked the same way (all entity or all event).</value></data>
+  <data name="AllowedMaxQuantityEntityOnly" xml:space="preserve"><value>A maximum quantity is only allowed for an entity-tracked article.</value></data>
+  <data name="AllowedMaxQuantityPositive" xml:space="preserve"><value>A maximum quantity must be greater than 0.</value></data>
+  <data name="MeasureInvalid" xml:space="preserve"><value>Write a number and a unit, for example &quot;{0}&quot;. Units: {1}.</value></data>
+  <data name="UsernameRequired" xml:space="preserve"><value>Username is required.</value></data>
+  <data name="PasswordRequired" xml:space="preserve"><value>Password is required.</value></data>
+</root>

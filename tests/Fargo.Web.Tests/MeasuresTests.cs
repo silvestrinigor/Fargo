@@ -44,4 +44,13 @@ public class MeasuresTests
     [InlineData(null, null)]
     public void ShelfLifeDays_ShouldReadTheApiFormat(string? value, int? expected)
         => Assert.Equal(expected, Measures.ShelfLifeDays(value));
+
+    [Theory]
+    [InlineData("1.5 m3", true)]
+    [InlineData("200cm3", true)]
+    [InlineData("3 FT3", true)]
+    [InlineData("1.5 m", false)]
+    [InlineData("2 kg", false)]
+    public void Volume_ShouldAcceptOnlyVolumeUnits(string value, bool valid)
+        => Assert.Equal(valid, Measures.IsValid(MeasureKind.Volume, value));
 }

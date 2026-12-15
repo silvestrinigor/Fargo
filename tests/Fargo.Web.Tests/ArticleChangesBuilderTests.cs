@@ -167,4 +167,35 @@ public class ArticleChangesBuilderTests
 
         Assert.False(ArticleChangesBuilder.Build(Original(), edited, ArticleTabs.Stock).HasChanges);
     }
+
+    [Fact]
+    public void Color_ShouldBeSetClearedAndComparedWithoutCase()
+    {
+        var original = Original();
+        original.Color = "#1A2B3C";
+
+        var sameColor = original.Copy();
+        sameColor.Color = "#1a2b3c";
+        Assert.False(ArticleChangesBuilder.Build(original, sameColor).HasChanges);
+
+        var changed = original.Copy();
+        changed.Color = "#ff0000";
+        Assert.Equal("#FF0000", ArticleChangesBuilder.Build(original, changed).Fields!.Color);
+
+        var cleared = original.Copy();
+        cleared.Color = null;
+        var fields = ArticleChangesBuilder.Build(original, cleared).Fields!;
+        Assert.True(fields.RemoveColor);
+        Assert.Null(fields.Color);
+    }
+
+    [Fact]
+    public void Color_ShouldBelongToTheGeneralTopic()
+    {
+        var edited = Original();
+        edited.Color = "#FF0000";
+
+        Assert.Equal("#FF0000", ArticleChangesBuilder.Build(Original(), edited, ArticleTabs.General).Fields!.Color);
+        Assert.False(ArticleChangesBuilder.Build(Original(), edited, ArticleTabs.Physical).HasChanges);
+    }
 }

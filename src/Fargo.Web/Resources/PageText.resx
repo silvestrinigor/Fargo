@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Login_PageTitle" xml:space="preserve"><value>Sign in - Fargo</value></data>
+  <data name="Login_Subtitle" xml:space="preserve"><value>Sign in to continue</value></data>
+  <data name="Login_Username" xml:space="preserve"><value>Username</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Login_SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Login_Expired" xml:space="preserve"><value>Your sign-in session expired. Please sign in again.</value></data>
+  <data name="Login_Incorrect" xml:space="preserve"><value>Incorrect username or password.</value></data>
+  <data name="Login_TooMany" xml:space="preserve"><value>Too many sign-in attempts.</value></data>
+  <data name="Login_TooManyWait" xml:space="preserve"><value>Too many sign-in attempts. Try again in {0} seconds.</value></data>
+  <data name="Login_Failed" xml:space="preserve"><value>Sign-in failed. Please try again.</value></data>
+  <data name="Login_Unavailable" xml:space="preserve"><value>The Fargo server is unavailable. Please try again.</value></data>
+  <data name="Home_PageTitle" xml:space="preserve"><value>Home - Fargo</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Welcome</value></data>
+  <data name="Home_WelcomeName" xml:space="preserve"><value>Welcome, {0}</value></data>
+  <data name="Home_SignedIn" xml:space="preserve"><value>You are signed in to Fargo.</value></data>
+  <data name="Home_ComingSoon" xml:space="preserve"><value>Inventory, items and administration will appear here as features are added.</value></data>
+  <data name="NotFound_Title" xml:space="preserve"><value>Not Found</value></data>
+  <data name="NotFound_Message" xml:space="preserve"><value>Sorry, the content you are looking for does not exist.</value></data>
+  <data name="Error_PageTitle" xml:space="preserve"><value>Error</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>Error.</value></data>
+  <data name="Error_Message" xml:space="preserve"><value>An error occurred while processing your request.</value></data>
+  <data name="Error_RequestId" xml:space="preserve"><value>Request ID:</value></data>
+  <data name="Error_DevelopmentTitle" xml:space="preserve"><value>Development Mode</value></data>
+  <data name="Error_DevelopmentP1" xml:space="preserve"><value>Swapping to the Development environment will display more detailed information about the error that occurred.</value></data>
+  <data name="Error_DevelopmentP2" xml:space="preserve"><value>The Development environment should not be enabled for deployed applications: it can show sensitive information from exceptions to end users. For local debugging, set the ASPNETCORE_ENVIRONMENT environment variable to Development and restart the app.</value></data>
+</root>

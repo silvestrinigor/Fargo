@@ -6,7 +6,14 @@ namespace Fargo.Web.Articles;
 /// One row of the article list.
 /// </summary>
 /// <param name="Type">The <c>ArticleType</c> number of the API contract.</param>
-public sealed record ArticleListItem(Guid Guid, string Name, string? Description, bool IsActive, int? Type);
+/// <param name="TrackingMode">The <c>ArticleTrackingMode</c> number of the API contract.</param>
+public sealed record ArticleListItem(
+    Guid Guid,
+    string Name,
+    string? Description,
+    bool IsActive,
+    int? Type,
+    int? TrackingMode = null);
 
 /// <summary>
 /// One page of the article list, in the order the API returned it.
@@ -16,8 +23,12 @@ public sealed record ArticleListPage(IReadOnlyList<ArticleListItem> Items, int T
 /// <summary>
 /// Another article that an article refers to, with the quantity when the relation has one.
 /// </summary>
-/// <param name="Name"><see langword="null"/> while the name is still being read.</param>
-public sealed record ArticleReference(Guid Guid, string? Name, string? Quantity);
+/// <param name="Name">Set when <paramref name="State"/> is <see cref="ReferenceState.Available"/>.</param>
+public sealed record ArticleReference(
+    Guid Guid,
+    string? Name,
+    string? Quantity,
+    ReferenceState State = ReferenceState.Loading);
 
 public sealed record ArticleContainerInfo(
     string? MaxMass,
@@ -32,8 +43,7 @@ public sealed record ArticleDetails(
     bool IsActive,
     string? Color,
     int? Type,
-    string TypeLabel,
-    string TrackingLabel,
+    int? TrackingMode,
     string? Mass,
     string? ShelfLife,
     string? Dimension,

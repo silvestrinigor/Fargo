@@ -1,13 +1,15 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Fargo.Web.Resources;
 
 namespace Fargo.Web.Articles;
 
 public enum MeasureKind
 {
     Mass,
-    Length
+    Length,
+    Volume
 }
 
 /// <summary>
@@ -19,11 +21,16 @@ public static partial class Measures
 
     public const string LengthUnits = "mm, cm, m, in, ft";
 
+    public const string VolumeUnits = "mm3, cm3, m3, in3, ft3";
+
     [GeneratedRegex(@"^\d+(\.\d+)?\s?(mg|g|kg|t|oz|lb)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MassPattern();
 
     [GeneratedRegex(@"^\d+(\.\d+)?\s?(mm|cm|m|in|ft)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LengthPattern();
+
+    [GeneratedRegex(@"^\d+(\.\d+)?\s?(mm3|cm3|m3|in3|ft3)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex VolumePattern();
 
     public static bool IsValid(MeasureKind kind, string? value)
     {
@@ -34,7 +41,12 @@ public static partial class Measures
 
         var text = value.Trim();
 
-        return kind == MeasureKind.Mass ? MassPattern().IsMatch(text) : LengthPattern().IsMatch(text);
+        return kind switch
+        {
+            MeasureKind.Mass => MassPattern().IsMatch(text),
+            MeasureKind.Volume => VolumePattern().IsMatch(text),
+            _ => LengthPattern().IsMatch(text)
+        };
     }
 
     /// <summary>
@@ -65,10 +77,15 @@ public sealed class MeasureAttribute(MeasureKind kind) : ValidationAttribute
             return ValidationResult.Success;
         }
 
-        var units = kind == MeasureKind.Mass ? Measures.MassUnits : Measures.LengthUnits;
+        var (example, units) = kind switch
+        {
+            MeasureKind.Mass => ("2.5 kg", Measures.MassUnits),
+            MeasureKind.Volume => ("1.5 m3", Measures.VolumeUnits),
+            _ => ("10 cm", Measures.LengthUnits)
+        };
 
         return new ValidationResult(
-            $"Write a number and a unit, for example \"{(kind == MeasureKind.Mass ? "2.5 kg" : "10 cm")}\". Units: {units}.",
+            ValidationText.Format(nameof(ValidationText.MeasureInvalid), example, units),
             validationContext.MemberName is { } member ? [member] : null);
     }
 }

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Generic" xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
+  <data name="Network" xml:space="preserve"><value>The Fargo server could not be reached. Please try again.</value></data>
+  <data name="Status_400" xml:space="preserve"><value>The server rejected the values.</value></data>
+  <data name="Status_401" xml:space="preserve"><value>Your session ended. Please sign in again.</value></data>
+  <data name="Status_403" xml:space="preserve"><value>You do not have permission to do this.</value></data>
+  <data name="Status_404" xml:space="preserve"><value>It does not exist, or you have no access to it.</value></data>
+  <data name="Status_409" xml:space="preserve"><value>The data changed or is already used. Reload and try again.</value></data>
+  <data name="Status_422" xml:space="preserve"><value>The request could not be processed.</value></data>
+  <data name="Status_429" xml:space="preserve"><value>Too many requests. Please wait a moment and try again.</value></data>
+  <data name="Status_500" xml:space="preserve"><value>The Fargo server could not complete the request.</value></data>
+  <data name="Status_503" xml:space="preserve"><value>A service Fargo depends on is not available. Please try again later.</value></data>
+  <data name="ApiError_Generic_Error" xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
+  <data name="ApiError_Generic_InvalidOperation" xml:space="preserve"><value>This is not allowed right now.</value></data>
+  <data name="ApiError_Generic_EntityNotFound" xml:space="preserve"><value>It does not exist, or you have no access to it.</value></data>
+  <data name="ApiError_Generic_PermissionDenied" xml:space="preserve"><value>You do not have permission to do this.</value></data>
+  <data name="ApiError_Generic_AccessDenied" xml:space="preserve"><value>You have no access to it.</value></data>
+  <data name="ApiError_Generic_InvalidCredentials" xml:space="preserve"><value>The user name or password is wrong.</value></data>
+  <data name="ApiError_Generic_NotAuthorized" xml:space="preserve"><value>You are not allowed to do this.</value></data>
+  <data name="ApiError_Generic_Conflict" xml:space="preserve"><value>The data changed or is already used. Reload and try again.</value></data>
+  <data name="ApiError_Request_Invalid" xml:space="preserve"><value>The request could not be read, for example malformed JSON.</value></data>
+  <data name="ApiError_Request_SortFieldInvalid" xml:space="preserve"><value>The list cannot be sorted by &quot;{field}&quot;. Use one of: {allowedFields}.</value></data>
+  <data name="ApiError_Value_Invalid" xml:space="preserve"><value>A value is not valid for its field.</value></data>
+  <data name="ApiError_Value_NotString" xml:space="preserve"><value>A value must be text.</value></data>
+  <data name="ApiError_Value_NotInteger" xml:space="preserve"><value>A value must be a whole number.</value></data>
+  <data name="ApiError_Value_MeasureInvalid" xml:space="preserve"><value>Write a number and a unit. Units: {units}.</value></data>
+  <data name="ApiError_Value_MeasureUnitInvalid" xml:space="preserve"><value>The unit &quot;{unit}&quot; is not accepted. Use one of: {units}.</value></data>
+  <data name="ApiError_Value_ColorInvalid" xml:space="preserve"><value>A color must be # and six hexadecimal digits.</value></data>
+  <data name="ApiError_Value_ScalarInvalid" xml:space="preserve"><value>A quantity must be a number.</value></data>
+  <data name="ApiError_Actor_NotFound" xml:space="preserve"><value>Your account is not active. Please sign in again.</value></data>
+  <data name="ApiError_Actor_PermissionDenied" xml:space="preserve"><value>You do not have permission to do this.</value></data>
+  <data name="ApiError_Actor_AccessDenied" xml:space="preserve"><value>You have no access to the partitions of this item.</value></data>
+  <data name="ApiError_Actor_NoPartitionAccess" xml:space="preserve"><value>You have access to no partition to put it in.</value></data>
+  <data name="ApiError_Actor_GlobalPartitionRequired" xml:space="preserve"><value>The global partition cannot be removed from an actor.</value></data>
+  <data name="ApiError_Actor_CannotChangeOwnPermissions" xml:space="preserve"><value>An actor cannot change its own permissions.</value></data>
+  <data name="ApiError_Actor_PermissionChangeEmpty" xml:space="preserve"><value>A permission change must add or remove at least one permission.</value></data>
+  <data name="ApiError_Actor_PermissionChangeConflicting" xml:space="preserve"><value>A permission cannot be added and removed in the same request.</value></data>
+  <data name="ApiError_Actor_ChangeConflicting" xml:space="preserve"><value>A user group or partition cannot be added and removed in the same request.</value></data>
+  <data name="ApiError_Actor_UserGroupChangeEmpty" xml:space="preserve"><value>A user group change must add or remove at least one user group.</value></data>
+  <data name="ApiError_Actor_PartitionChangeEmpty" xml:space="preserve"><value>A partition change must add or remove at least one partition.</value></data>
+  <data name="ApiError_Entity_NotFound" xml:space="preserve"><value>It does not exist, or you have no access to it.</value></data>
+  <data name="ApiError_Identity_InvalidCredentials" xml:space="preserve"><value>The user name or password is wrong.</value></data>
+  <data name="ApiError_Identity_PasswordChangeRequired" xml:space="preserve"><value>The user must change the password before signing in.</value></data>
+  <data name="ApiError_Identity_TooManyAttempts" xml:space="preserve"><value>Too many sign-in attempts. Try again in {retryAfterSeconds} seconds.</value></data>
+  <data name="ApiError_Idempotency_KeyReused" xml:space="preserve"><value>The idempotency key was already used for a different request.</value></data>
+  <data name="ApiError_Idempotency_KeyEmpty" xml:space="preserve"><value>The idempotency key cannot be the empty GUID.</value></data>
+  <data name="ApiError_Concurrency_Conflict" xml:space="preserve"><value>The data was changed by someone else; read it again and retry.</value></data>
+  <data name="ApiError_Data_AlreadyExists" xml:space="preserve"><value>A value that must be unique is already used.</value></data>
+  <data name="ApiError_Service_Unavailable" xml:space="preserve"><value>A service the API depends on is not available.</value></data>
+  <data name="ApiError_ServiceAccount_ClientIdInUse" xml:space="preserve"><value>The client id &quot;{clientId}&quot; is already used.</value></data>
+  <data name="ApiError_Article_KitWithoutComponents" xml:space="preserve"><value>A kit needs at least one component.</value></data>
+  <data name="ApiError_Article_KitComponentsTrackedDifferently" xml:space="preserve"><value>All components of a kit must have the same tracking mode.</value></data>
+  <data name="ApiError_Article_TrackingModeInvalid" xml:space="preserve"><value>The tracking mode is not one of the known values.</value></data>
+  <data name="ApiError_Article_Inactive" xml:space="preserve"><value>An inactive article cannot be used for this.</value></data>
+  <data name="ApiError_Article_GlobalPartitionRequired" xml:space="preserve"><value>The global partition cannot be removed from an article.</value></data>
+  <data name="ApiError_Article_ContainerMaxMassNotPositive" xml:space="preserve"><value>The maximum mass of a container must be greater than zero.</value></data>
+  <data name="ApiError_Article_ContainerMaxVolumeNotPositive" xml:space="preserve"><value>The maximum volume of a container must be greater than zero.</value></data>
+  <data name="ApiError_Article_ContainerAllowedArticleRepeated" xml:space="preserve"><value>An article is already among the container&apos;s allowed articles.</value></data>
+  <data name="ApiError_Article_ContainerAllowsItself" xml:space="preserve"><value>A container cannot allow itself as one of its contents.</value></data>
+  <data name="ApiError_Article_ContainerMaxQuantityNotEntityTracked" xml:space="preserve"><value>A maximum quantity is only allowed for an entity-tracked allowed article.</value></data>
+  <data name="ApiError_Article_KitContainsItself" xml:space="preserve"><value>A kit cannot contain itself.</value></data>
+  <data name="ApiError_Article_PackReferencesItself" xml:space="preserve"><value>A pack cannot be made of itself.</value></data>
+  <data name="ApiError_Article_HasItems" xml:space="preserve"><value>The article has items, so it cannot be deleted.</value></data>
+  <data name="ApiError_Article_IsDependency" xml:space="preserve"><value>Another article is built from this one, so it cannot be deleted.</value></data>
+  <data name="ApiError_Article_ExternalIdInUse" xml:space="preserve"><value>The external id &quot;{externalId}&quot; is already used by another article.</value></data>
+  <data name="ApiError_Partition_GlobalHasNoParent" xml:space="preserve"><value>The global partition cannot have a parent.</value></data>
+  <data name="ApiError_Partition_OwnParent" xml:space="preserve"><value>A partition cannot be its own parent.</value></data>
+  <data name="ApiError_Partition_GlobalCannotBeDeleted" xml:space="preserve"><value>The global partition cannot be deleted.</value></data>
+  <data name="ApiError_Partition_CircularHierarchy" xml:space="preserve"><value>The new parent is below the partition, which would make a loop.</value></data>
+  <data name="ApiError_Partition_HasChildren" xml:space="preserve"><value>The partition has child partitions, so it cannot be deleted.</value></data>
+  <data name="ApiError_Partition_ParentRequired" xml:space="preserve"><value>No parent partition was given and the caller cannot access the default global partition.</value></data>
+  <data name="ApiError_User_NameidInUse" xml:space="preserve"><value>The user name &quot;{nameid}&quot; is already used.</value></data>
+  <data name="ApiError_User_AdminCannotBeDeactivated" xml:space="preserve"><value>The admin user cannot be deactivated.</value></data>
+  <data name="ApiError_User_AdminPermissionCannotBeRevoked" xml:space="preserve"><value>A permission cannot be revoked from the admin user.</value></data>
+  <data name="ApiError_User_AdminPartitionMustBeGlobal" xml:space="preserve"><value>The admin user can only be associated with the global partition.</value></data>
+  <data name="ApiError_User_AdminGlobalAccessCannotBeRevoked" xml:space="preserve"><value>The admin user cannot lose access to the global partition.</value></data>
+  <data name="ApiError_User_AdminCannotBeDeleted" xml:space="preserve"><value>The admin user cannot be deleted.</value></data>
+  <data name="ApiError_User_AdminMustStayInAdministrators" xml:space="preserve"><value>The admin user cannot be removed from the administrators user group.</value></data>
+  <data name="ApiError_User_CannotDeleteSelf" xml:space="preserve"><value>A user cannot delete itself.</value></data>
+  <data name="ApiError_User_CannotResetOwnPassword" xml:space="preserve"><value>An actor cannot reset its own password; it changes it through the identity endpoint.</value></data>
+  <data name="ApiError_User_PasswordExpirationNegative" xml:space="preserve"><value>The password expiration period cannot be negative.</value></data>
+  <data name="ApiError_UserGroup_NameidInUse" xml:space="preserve"><value>The group name &quot;{nameid}&quot; is already used.</value></data>
+  <data name="ApiError_UserGroup_AdministratorsGlobalAccessCannotBeRevoked" xml:space="preserve"><value>The administrators user group cannot lose access to the global partition.</value></data>
+  <data name="ApiError_UserGroup_AdministratorsPartitionMustBeGlobal" xml:space="preserve"><value>The administrators user group can only be associated with the global partition.</value></data>
+  <data name="ApiError_UserGroup_AdministratorsPermissionCannotBeRevoked" xml:space="preserve"><value>A permission cannot be revoked from the administrators user group.</value></data>
+  <data name="ApiError_UserGroup_AdministratorsCannotBeDeactivated" xml:space="preserve"><value>The administrators user group cannot be deactivated.</value></data>
+  <data name="ApiError_UserGroup_AdministratorsCannotBeDeleted" xml:space="preserve"><value>The administrators user group cannot be deleted.</value></data>
+  <data name="ApiError_UserGroup_AdministratorsCannotHaveParent" xml:space="preserve"><value>The administrators user group cannot be placed inside another user group.</value></data>
+  <data name="ApiError_UserGroup_OwnParent" xml:space="preserve"><value>A user group cannot be its own parent.</value></data>
+  <data name="ApiError_UserGroup_HasChildren" xml:space="preserve"><value>The user group has child user groups, so it cannot be deleted.</value></data>
+  <data name="ApiError_UserGroup_CircularHierarchy" xml:space="preserve"><value>The new parent is below the user group, which would make a loop.</value></data>
+  <data name="ApiError_Item_NotEntityTracked" xml:space="preserve"><value>An item can only be created for an entity-tracked article.</value></data>
+  <data name="ApiError_Item_OwnParent" xml:space="preserve"><value>An item cannot be its own parent container.</value></data>
+  <data name="ApiError_Item_NotAContainer" xml:space="preserve"><value>The item is not a container item.</value></data>
+  <data name="ApiError_Item_NotInContainer" xml:space="preserve"><value>The item is not inside a container.</value></data>
+  <data name="ApiError_Item_FixedCannotMove" xml:space="preserve"><value>A fixed item cannot be moved into or out of a container.</value></data>
+  <data name="ApiError_Item_ConsumedIntoItself" xml:space="preserve"><value>An item cannot be consumed into itself.</value></data>
+  <data name="ApiError_Item_NotActive" xml:space="preserve"><value>The operation needs an active item.</value></data>
+  <data name="ApiError_Item_FixedCannotBeConsumed" xml:space="preserve"><value>A fixed item cannot be consumed.</value></data>
+  <data name="ApiError_Item_NotConsumed" xml:space="preserve"><value>Only a consumed item can be restored.</value></data>
+  <data name="ApiError_Item_ConsumedCannotBeChanged" xml:space="preserve"><value>A consumed item cannot be changed until it is restored by disassembly.</value></data>
+  <data name="ApiError_Item_GlobalPartitionRequired" xml:space="preserve"><value>The global partition cannot be removed from an item.</value></data>
+  <data name="ApiError_Item_CircularContainment" xml:space="preserve"><value>The new parent container is inside the item, which would make a loop.</value></data>
+  <data name="ApiError_Item_ArticleNotAllowedInContainer" xml:space="preserve"><value>The container does not allow the article of the item.</value></data>
+  <data name="ApiError_Item_ContainerMaxQuantityExceeded" xml:space="preserve"><value>The container would hold more of this article than its maximum of {maxQuantity}.</value></data>
+  <data name="ApiError_Item_ContainerMaxMassExceeded" xml:space="preserve"><value>The container would hold more than its maximum mass.</value></data>
+  <data name="ApiError_Item_ContainerMaxVolumeExceeded" xml:space="preserve"><value>The container would hold more than its maximum volume.</value></data>
+  <data name="ApiError_Item_ProducedAtInFuture" xml:space="preserve"><value>The production date is in the future.</value></data>
+  <data name="ApiError_Item_ProducedAtAmbiguous" xml:space="preserve"><value>Give either the production date or producedNow, not both.</value></data>
+  <data name="ApiError_Assembly_NotKitOrPack" xml:space="preserve"><value>Only a kit or a pack can be assembled or disassembled.</value></data>
+  <data name="ApiError_Assembly_ComponentQuantityNotWhole" xml:space="preserve"><value>A component needs a fractional quantity, so entity-tracked stock cannot be assembled.</value></data>
+  <data name="ApiError_Assembly_UnitsNotWhole" xml:space="preserve"><value>An entity-tracked kit or pack is assembled in whole units.</value></data>
+  <data name="ApiError_Assembly_KitEventTracked" xml:space="preserve"><value>An event-tracked kit is assembled through a stock event, not through items.</value></data>
+  <data name="ApiError_Assembly_NoComponentItems" xml:space="preserve"><value>At least one component item is required.</value></data>
+  <data name="ApiError_Assembly_ComponentItemRepeated" xml:space="preserve"><value>A component item is listed more than once.</value></data>
+  <data name="ApiError_Assembly_ItemNotAComponent" xml:space="preserve"><value>An item given is not an item of a component of the kit.</value></data>
+  <data name="ApiError_Assembly_DifferentContainers" xml:space="preserve"><value>All component items must be directly inside the same container.</value></data>
+  <data name="ApiError_Assembly_ContainerNotEmpty" xml:space="preserve"><value>A container item that still has contents cannot be consumed.</value></data>
+  <data name="ApiError_Assembly_ComponentCountMismatch" xml:space="preserve"><value>The number of items given for a component is not the number the kit needs.</value></data>
+  <data name="ApiError_Stock_QuantityNotPositive" xml:space="preserve"><value>The quantity must be greater than zero.</value></data>
+  <data name="ApiError_Stock_HorizonCannotMoveBack" xml:space="preserve"><value>The stock history horizon of an article cannot move back.</value></data>
+  <data name="ApiError_Stock_CompactedEventCountNegative" xml:space="preserve"><value>The number of compacted events cannot be negative.</value></data>
+  <data name="ApiError_Stock_ArticleNotEventTracked" xml:space="preserve"><value>Stock events only exist for an event-tracked article.</value></data>
+  <data name="ApiError_Stock_SameContainer" xml:space="preserve"><value>A stock move needs different origin and destination containers.</value></data>
+  <data name="ApiError_Stock_OpeningBalanceInvalid" xml:space="preserve"><value>An opening balance needs a non-zero, finite net quantity.</value></data>
+  <data name="ApiError_Stock_Insufficient" xml:space="preserve"><value>There is not enough stock: {available} available, {needed} needed.</value></data>
+  <data name="ApiError_Stock_BeforeHorizon" xml:space="preserve"><value>The event is dated before the stock history horizon of the article.</value></data>
+  <data name="ApiError_Stock_MoveContainersRequired" xml:space="preserve"><value>A stock move needs an origin and a destination container.</value></data>
+  <data name="ApiError_Stock_ContainerRequired" xml:space="preserve"><value>Event-tracked stock must be inside a container.</value></data>
+  <data name="ApiError_SupplyOrder_ArticleNotEventTracked" xml:space="preserve"><value>Only an event-tracked article can be on a supply order.</value></data>
+  <data name="ApiError_SupplyOrder_ArticleAlreadyOnOrder" xml:space="preserve"><value>The article is already on the supply order.</value></data>
+  <data name="ApiError_SupplyOrder_NotDraft" xml:space="preserve"><value>Only a draft order can be placed.</value></data>
+  <data name="ApiError_SupplyOrder_NoLines" xml:space="preserve"><value>A supply order needs at least one line before it can be placed.</value></data>
+  <data name="ApiError_SupplyOrder_NoReceivingContainer" xml:space="preserve"><value>A supply order needs a receiving container before it can be placed or received.</value></data>
+  <data name="ApiError_SupplyOrder_NotReceivable" xml:space="preserve"><value>Stock cannot be received against an order in this status.</value></data>
+  <data name="ApiError_SupplyOrder_NotCancellable" xml:space="preserve"><value>An order in this status cannot be cancelled.</value></data>
+  <data name="ApiError_SupplyOrder_NotClosable" xml:space="preserve"><value>An order in this status cannot be closed.</value></data>
+  <data name="ApiError_SupplyOrder_GlobalPartitionRequired" xml:space="preserve"><value>The global partition cannot be removed from a supply order.</value></data>
+  <data name="ApiError_SupplyOrder_ArticleNotOnOrder" xml:space="preserve"><value>The article is not on the supply order.</value></data>
+  <data name="ApiError_SupplyOrder_NotEditable" xml:space="preserve"><value>An order in this status cannot be modified.</value></data>
+  <data name="ApiError_SupplyOrder_ReceivedQuantityNotPositive" xml:space="preserve"><value>The received quantity must be greater than zero.</value></data>
+  <data name="ApiError_SupplyOrder_LineQuantityNotPositive" xml:space="preserve"><value>The quantity of a supply order line must be greater than zero.</value></data>
+  <data name="ApiError_SupplyOrder_ReceiveNoLines" xml:space="preserve"><value>A receive operation must include at least one line.</value></data>
+  <data name="ApiError_SupplyOrder_ReceivedQuantityNotWhole" xml:space="preserve"><value>The received quantity of an entity-tracked article must be a positive whole number.</value></data>
+  <data name="ApiError_Setting_RetentionOutOfRange" xml:space="preserve"><value>The value must be between {minDays} and {maxDays} days.</value></data>
+  <data name="ApiError_Setting_KeyUnknown" xml:space="preserve"><value>The setting key is not one of the known keys.</value></data>
+  <data name="ApiError_Setting_ScopeUnknown" xml:space="preserve"><value>The event type of the setting scope is not one of the known types.</value></data>
+  <data name="ApiError_Setting_ScopeNotAllowed" xml:space="preserve"><value>The setting takes no scope.</value></data>
+  <data name="ApiError_Setting_DataLossNotAcknowledged" xml:space="preserve"><value>The retention would delete existing data; set acknowledgeDataLoss to confirm.</value></data>
+  <data name="ApiError_Measure_MassUnitNotSupported" xml:space="preserve"><value>The mass unit is not supported.</value></data>
+  <data name="ApiError_Measure_LengthUnitNotSupported" xml:space="preserve"><value>The length unit is not supported.</value></data>
+  <data name="ApiError_Measure_VolumeUnitNotSupported" xml:space="preserve"><value>The volume unit is not supported.</value></data>
+</root>

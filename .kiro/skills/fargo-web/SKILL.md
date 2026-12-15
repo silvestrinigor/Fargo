@@ -13,6 +13,7 @@ description: Implements and changes screens, components and layout in src/Fargo.
   - Calls made for a signed-in user go through `CurrentUserApi.GetClientAsync()`, which sends and refreshes that session's tokens. Do not inject `FargoApiClient` for them: it is process-wide and only suits the anonymous login call.
   - Wrap the client in a scoped service (see `Articles/ArticleService`) that returns small view models, so generated nullable types and numeric enums stop there.
   - Offer an option only if `UserAccessService` (`GET /v1/identity/access`) says the user has its permission; the API still enforces it. Permission numbers are in `FargoPermissions`.
+  - Who the signed-in user is comes from `AccountService` (`GET /v1/identity/me`), which needs no permission and ignores partition access, unlike `GET /v1/users/{guid}`. The account page (`/account/settings`, opened from the user name in the header) shows it and changes the password; a password change revokes the session, so the page signs the user out afterwards.
   - Catch `FargoApiException` in the page. When `CurrentUserApi.IsSessionExpired(ex)` is true, redirect to `/login?error=expired`.
 - Authentication: `Fargo.Web.Auth` cookie + `TokenSessionStore` (scoped). Pages are protected by default; use `@attribute [AllowAnonymous]` only on login/error pages.
 - Existing structure:
@@ -114,14 +115,15 @@ For icons, use the aliases already imported: `new RegularIcons.Size20.Home()` (o
 6. Add the entry to `NavMenu.razor` with `FluentNavLink` and a `RegularIcons.Size20.*` icon (no `IconColor="Color.Accent"`; keep the default icon color).
 7. For actions that change data: wrap the client call in `try/catch`, show a `FluentMessageBar` or toast, and disable the button with `Loading`/`Disabled` during the call (the `Login.razor` pattern).
 
-UI text in English, like the rest of the app. Code, names and comments in English.
+UI text in English for now, written to be translatable (see Languages). Code, names and comments in English.
 
 ## Showing related entities
 
-- **Never show a GUID when the entity has a name.** Partitions, articles, users, groups and any other referenced entity are shown by name. The GUID goes only in the `title` tooltip, or as the text when the name cannot be read.
-- A GUID shown to people is upper case: write it with `Identifiers.Display(guid)`. URLs and API requests keep the lower-case form.
+- **Show names, not GUIDs.** Partitions, articles, users, groups and any other referenced entity are shown by name, with no GUID tooltip.
+- Avoid showing GUIDs: show names, or the restricted text when there is no name. The one exception is an entity's own identifier in its details, written upper case with `Identifiers.Display(guid)`. URLs and API requests keep the lower-case form.
+- **References the user cannot see.** Every reference has a `ReferenceState` (Loading, Available, Restricted, NoPermission, Unavailable) and is shown with `Shared/EntityReference` (partitions through `PartitionName`). A restricted one shows a lock and "Restricted article/partition" with an information button: never a link, never its GUID. Do not hide it either, so a kit still shows how many components it has; add a summary such as "1 of 3 components is restricted" (`ReferenceHelp.RestrictedSummary`). The API answers "no access" and "deleted" with the same 404 on purpose; do not try to tell them apart. A partition outside `UserAccess.Partitions` cannot be removed in a form, since the API would refuse the save.
 - Read names with `Common/NameResolver` (scoped, cached per circuit, failures are not cached). Add a method there for a new entity kind rather than calling the API from the component.
-- While a name loads, show `Loading...`; when it cannot be read (no permission, deleted, server error), show the GUID. Model it as a reference with a nullable name (`NamedReference`, `ArticleReference`).
+- While a name loads, show `Loading...`. `NameResolver` returns a `ResolvedName` (state and name) per GUID and decides partitions from the user's access without a request.
 - Show the main entity first and load names, stock and other secondary data in parallel afterwards, each updating its own section when it arrives (see `Articles.razor`). One failing part never hides the others.
 - Each entity kind has its own icon before its name: partitions use `Components/Shared/PartitionName` (`Globe`), articles use `ArticleTypeIcon` (by type). Reuse these components instead of repeating the markup.
 - Link a referenced entity to its page when that page exists (`<a href="/articles/{guid}">`).
@@ -144,7 +146,8 @@ UI text in English, like the rest of the app. Code, names and comments in Englis
 - The "New" button at the bottom left of the navigation rail (`Layout/CreateMenu`) opens one large create dialog (`Layout/CreateEntityDialog`, via `IDialogService.ShowDialogAsync`). The flow is two steps: choose the entity (option tiles, shown even when there is only one), then its form, rendered with `DynamicComponent`, with a Back button to the first step. After the create the dialog closes and opens the new entity's page.
 - The options come from `Common/CreateOptions`: label, description, icon, required permission and the form component. The button is hidden when the user may create nothing. Adding an entity is adding an entry and its form component; the button and the dialog do not change.
 - A form component takes a `CreateSession` parameter named `Session`: it keeps `Session.HasInput` up to date, calls `Session.Created(route)` after a create (the dialog closes and the opener navigates there) and `Session.Cancel()` to close. The dialog asks before closing with input, also for the X and Esc (`ValidateDialogAsync`).
-- **Create with the essentials only.** The create form asks for what identifies the entity and what cannot be changed later (articles: name, external id, tracking mode, color, optional partitions), in one scrolling form without topics. Everything else is set afterwards with Edit; say so in a hint.
+- **Create with the essentials only.** The create form asks for what identifies the entity and what cannot be changed later (articles: the type, name, external id, what the type is built from, the tracking mode for a default article, optional partitions), in one scrolling form without topics. The type is chosen at the top of the same form (articles: Default, Variation, Pack, Kit, Container) and the sections below follow it; changing the type keeps the shared fields and drops the type-specific ones. Rules that span fields live in the model as `IValidatableObject`. Pick related entities with a search picker that leaves out what the API would refuse (`ArticlePicker` skips inactive articles). Everything else, color included, is set afterwards with Edit; say so in a hint.
+- **Creating is a wizard.** After the entity is chosen, its form goes step by step: the kind first (articles: the type), then the steps that kind needs (articles: `Articles/ArticleCreateSteps`, for example Type, Source, Details, Partitions for a variation), with a numbered trail on top and Back / Next / Create at the bottom. Next validates only the open step (`ArticleCreateSteps.Fields`); Create validates all and opens the first step with an error. Choosing related entities is a step with a paginated, searchable list (`ArticleSelectList`, single or multiple) that shows unusable entries disabled with the reason (inactive, tracked differently).
 - The fields scroll inside a bounded area (`max-height` derived from the dialog height in `CreateMenu`), so the actions never leave the dialog.
 - After a create, the form calls `CreatedEntities.NotifyAsync(kind, guid)`, so an open page of that entity refreshes its list and confirms "... created." once it shows the new entity.- Dialog layout: the dialog body is a grid row, so give it `min-height: 0; overflow: hidden; display: flex; flex-direction: column` (`DialogBodyStyle`) and let the content fill it with `flex: 1; min-height: 0`. Only the fields area scrolls; the actions bar stays at the bottom outside it, not sticky.
 - Create endpoints take no idempotency key: disable the Create button while the request runs.
@@ -163,6 +166,19 @@ Follow the article edit (`Components/Articles/ArticleEditForm.razor`, `Articles/
 - After a save, reload the details, update the list row in place, forget cached names of the entity (`NameResolver`), and confirm with a short `StatusMessage`. Do not use Fluent toasts: their icons are colored.
 - Enter durations in the unit people think in (days for shelf life) and convert to the API format in one place (`Measures`).
 
+## Languages (localization)
+
+English is the default and today the only language (plan: `tasks/web_localization_plan.md`). Every screen is written so it can be translated without code changes:
+
+- **All user-facing text is in `Resources/*.resx`**, read with `IStringLocalizer<T>` (`@inject IStringLocalizer<ArticleText> L`, then `L["Key"]`). The marker types in `Resources/ResourceTypes.cs` are `CommonText`, `LayoutText`, `PageText`, `ArticleText`, `ReferenceText` and `ApiErrorText`; add a new `<Area>Text` marker plus `.resx` for a new feature. Keys are `Area_Element_Meaning`, never the English text.
+- **Whole sentences with placeholders** (`"Restricted components: {0} of {1}."`), never fragments joined in code or English-grammar tricks. Plurals are separate keys `_One` / `_Other`, chosen with `L.Plural(...)` (`Localization/LocalizerExtensions.cs`).
+- **Help texts** are `HelpTopic.Localized<TResource>(key, paragraphs)`, reading `Help_{Key}_Title` and `Help_{Key}_P{n}`.
+- **Validation messages** use `ErrorMessageResourceType = typeof(ValidationText)` with a property name of `Resources/ValidationText.cs`; add the key to `ValidationText.resx` and the static property.
+- **API errors** are worded by `ApiErrors` (`Common/ApiErrors.cs`, scoped service): `Message(exception)` and `FieldErrors(exception)`. It uses `ApiError_{code with _}` from `ApiErrorText.resx` with `{name}` placeholders filled from the API `parameters`, then `Status_{status}`, then the English `detail`, then `Generic`. Never show `exception.Message` directly. A new API code needs an `ApiError_` entry; `ResourceTests` fails otherwise.
+- **Values to the API are invariant** (`CultureInfo.InvariantCulture`); **values shown to people use the current culture**. Measures from the API ("2.5 kg") and unit tokens stay as written.
+- **Leave room for longer text**: no fixed widths on buttons and labels; languages can run about 30% longer than English.
+- **Culture**: cookie, then `Accept-Language`, then `en` (`Localization/Cultures.cs`, `/culture/set`). In Development the pseudo-language `qps-Ploc` shows text that skipped the resources: set it with `/culture/set?culture=qps-Ploc&redirectUri=/`.
+- Do not hardcode `lang="en"` or English-only formats; `App.razor` sets `lang` from the current UI culture.
 ## Code conventions
 
 - Pass C# values to `string` parameters with `@`: `Error="@_error"`. Without it Razor passes the literal text `"_error"`; only non-string parameters are read as expressions.
