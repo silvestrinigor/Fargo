@@ -13,11 +13,11 @@ description: Implements and changes screens, components and layout in src/Fargo.
   - Calls made for a signed-in user go through `CurrentUserApi.GetClientAsync()`, which sends and refreshes that session's tokens. Do not inject `FargoApiClient` for them: it is process-wide and only suits the anonymous login call.
   - Wrap the client in a scoped service (see `Articles/ArticleService`) that returns small view models, so generated nullable types and numeric enums stop there.
   - Offer an option only if `UserAccessService` (`GET /v1/identity/access`) says the user has its permission; the API still enforces it. Permission numbers are in `FargoPermissions`.
-  - Who the signed-in user is comes from `AccountService` (`GET /v1/identity/me`), which needs no permission and ignores partition access, unlike `GET /v1/users/{guid}`. The account page (`/account/settings`, opened from the user name in the header) shows it and changes the password; a password change revokes the session, so the page signs the user out afterwards.
+  - Who the signed-in user is comes from `AccountService` (`GET /v1/identity/me`), which needs no permission and ignores partition access, unlike `GET /v1/users/{guid}`. The account page (`/account/settings`, opened from the user name in the header) shows it and changes the password; a password change revokes the session, so the page signs the user out afterwards. An expired password blocks the sign-in (`Identity.PasswordChangeRequired`): the login page sends the user to `/change-password`, an anonymous page with no session that renews it through `PasswordRenewalService` and returns to the login.
   - Catch `FargoApiException` in the page. When `CurrentUserApi.IsSessionExpired(ex)` is true, redirect to `/login?error=expired`.
 - Authentication: `Fargo.Web.Auth` cookie + `TokenSessionStore` (scoped). Pages are protected by default; use `@attribute [AllowAnonymous]` only on login/error pages.
 - Existing structure:
-  - `Components/Layout/`: `MainLayout`, `EmptyLayout`, `NavMenu`, `AppTheme.cs`
+  - `Components/Layout/`: `MainLayout` (header and navigation rail), `AccountLayout` (header only, for the account pages), `EmptyLayout` (no shell), `AppHeader` (shared by the first two; "Fargo" links to `/`), `NavMenu`, `AppTheme.cs`
   - `Components/Pages/`: one page per route (`Home`, `Login`, `Error`, `NotFound`)
   - `wwwroot/app.css`: global styles and tokens. Component CSS goes in `Component.razor.css`.
   - `Components/_Imports.razor` already imports Fluent UI and the `RegularIcons` and `FilledIcons` aliases.
@@ -107,7 +107,7 @@ For icons, use the aliases already imported: `new RegularIcons.Size20.Home()` (o
 
 ## How to create a page
 
-1. Create `Components/Pages/<Name>.razor` with `@page "/route"`. The default layout is `MainLayout`; use `@layout EmptyLayout` only for screens without the shell (login).
+1. Create `Components/Pages/<Name>.razor` with `@page "/route"`. The default layout is `MainLayout`; use `@layout AccountLayout` for pages about the user rather than the data (account settings), and `@layout EmptyLayout` only for screens without the shell (login, renewing an expired password).
 2. Do not put `@rendermode` on pages. The app uses global interactive routing (`App.razor`), so the router and layout stay alive between pages and moving between routes of one page only updates its parameters. A page that needs the HTTP request (`HttpContext`) opts out with `@attribute [ExcludeFromInteractiveRouting]`. Pages are prerendered once: skip API calls when `!RendererInfo.IsInteractive` and show a spinner, or the API is called twice. Links to HTTP endpoints that are not pages (`/account/signout`) use `NavigateTo(..., forceLoad: true)`.
 3. Set `<PageTitle>Title - Fargo</PageTitle>`.
 4. Inject `Fargo.Client` services with `@inject`. Do async calls in `OnInitializedAsync`; render the loading, empty and error states explicitly.

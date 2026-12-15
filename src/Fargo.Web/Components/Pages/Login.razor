@@ -33,6 +33,11 @@
                                  Disabled="_busy"
                                  Style="width: 100%;" />
 
+                @if (PasswordChanged && _error is null)
+                {
+                    <StatusMessage Kind="StatusMessage.StatusKind.Info">@T["Login_PasswordChanged"]</StatusMessage>
+                }
+
                 @if (_error is not null)
                 {
                     <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false">
@@ -65,6 +70,9 @@
     [SupplyParameterFromQuery]
     private string? Error { get; set; }
 
+    [SupplyParameterFromQuery]
+    private bool PasswordChanged { get; set; }
+
     protected override void OnInitialized()
     {
         if (string.Equals(Error, "expired", StringComparison.Ordinal))
@@ -79,6 +87,20 @@
         _error = null;
 
         var result = await LoginService.LoginAsync(_model.Username, _model.Password);
+
+        if (result.PasswordChangeRequired)
+        {
+            // The password expired: it is renewed on a page that needs no session. The password typed here is not passed on.
+            var renew = $"/change-password?username={Uri.EscapeDataString(_model.Username)}";
+
+            if (!string.IsNullOrEmpty(ReturnUrl))
+            {
+                renew += $"&returnUrl={Uri.EscapeDataString(ReturnUrl)}";
+            }
+
+            Navigation.NavigateTo(renew);
+            return;
+        }
 
         if (!result.Success)
         {

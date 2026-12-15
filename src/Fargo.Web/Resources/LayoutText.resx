@@ -31,4 +31,5 @@
   <data name="Nav_Articles" xml:space="preserve"><value>Articles</value></data>
   <data name="Header_AccountSettings" xml:space="preserve"><value>Account settings</value></data>
   <data name="Header_SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Header_Home" xml:space="preserve"><value>Go to the home page</value></data>
 </root>

@@ -1,31 +1,9 @@
 @inherits LayoutComponentBase
-@inject NavigationManager Navigation
-@inject IStringLocalizer<LayoutText> T
 
 <FluentDesignTheme Mode="DesignThemeModes.Dark" CustomColor="@AppTheme.AccentColor" StorageName="fargo-theme" />
 
 <FluentLayout>
-    <FluentHeader Class="app-header">
-        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12">
-            <FluentIcon Value="@(new FilledIcons.Size24.Box())" Color="Color.Neutral" />
-            <span class="app-title">Fargo</span>
-        </FluentStack>
-        <FluentSpacer />
-        <AuthorizeView>
-            <Authorized>
-                <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12" Width="auto">
-                    <a class="app-account" href="/account/settings" title="@T["Header_AccountSettings"]" aria-label="@T["Header_AccountSettings"]">
-                        <FluentIcon Value="@(new RegularIcons.Size20.Person())" Color="Color.Neutral" />
-                        <span class="app-user">@context.User.Identity?.Name</span>
-                    </a>
-                    <FluentButton Appearance="Appearance.Stealth" Title="@T["Header_SignOut"]" OnClick="SignOut">
-                        <FluentIcon Value="@(new RegularIcons.Size20.SignOut())" Color="Color.Neutral" Slot="start" />
-                        @T["Header_SignOut"]
-                    </FluentButton>
-                </FluentStack>
-            </Authorized>
-        </AuthorizeView>
-    </FluentHeader>
+    <AppHeader />
 
     <FluentStack Class="app-body" Orientation="Orientation.Horizontal" Width="100%" HorizontalGap="0">
         <NavMenu />
@@ -41,8 +19,3 @@
 <FluentDialogProvider />
 <FluentTooltipProvider />
 <FluentMessageBarProvider />
-
-@code {
-    // A full page load: sign-out is an HTTP endpoint that clears the cookie, not a page of the interactive router.
-    private void SignOut() => Navigation.NavigateTo("/account/signout", forceLoad: true);
-}

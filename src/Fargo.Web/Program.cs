@@ -103,6 +103,8 @@ builder.Services.AddScoped<ArticleService>();
 
 builder.Services.AddScoped<AccountService>();
 
+builder.Services.AddScoped<PasswordRenewalService>();
+
 builder.Services.AddScoped<FargoLoginService>();
 
 var app = builder.Build();

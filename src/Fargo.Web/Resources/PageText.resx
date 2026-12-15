@@ -29,4 +29,5 @@
   <data name="Error_DevelopmentTitle" xml:space="preserve"><value>Development Mode</value></data>
   <data name="Error_DevelopmentP1" xml:space="preserve"><value>Swapping to the Development environment will display more detailed information about the error that occurred.</value></data>
   <data name="Error_DevelopmentP2" xml:space="preserve"><value>The Development environment should not be enabled for deployed applications: it can show sensitive information from exceptions to end users. For local debugging, set the ASPNETCORE_ENVIRONMENT environment variable to Development and restart the app.</value></data>
+  <data name="Login_PasswordChanged" xml:space="preserve"><value>Your password was changed. Sign in with the new password.</value></data>
 </root>

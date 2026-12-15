@@ -144,6 +144,25 @@ html body .app-header.header .header-gutters {
     opacity: 0.85;
 }
 
+.app-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px;
+    border-radius: var(--control-corner-radius, 4px);
+    color: inherit;
+    text-decoration: none;
+}
+
+.app-brand:hover {
+    background: var(--fargo-hover);
+}
+
+.app-brand:focus-visible {
+    outline: 2px solid var(--focus-stroke-outer);
+    outline-offset: 2px;
+}
+
 .app-account {
     display: inline-flex;
     align-items: center;

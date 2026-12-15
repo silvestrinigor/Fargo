@@ -13,6 +13,9 @@ namespace Fargo.Web.Authentication;
 /// </summary>
 public sealed class FargoLoginService(FargoApiClient client, TokenSessionStore sessions, IStringLocalizer<PageText> text)
 {
+    // The API refuses the sign-in of a user whose password expired, and names it.
+    private const string PasswordChangeRequiredCode = "Identity.PasswordChangeRequired";
+
     public async Task<LoginResult> LoginAsync(string username, string password, CancellationToken cancellationToken = default)
     {
         IdentityAuthResultDto? result;
@@ -22,6 +25,10 @@ public sealed class FargoLoginService(FargoApiClient client, TokenSessionStore s
             result = await client.V1.Identity.Login.PostAsync(
                 new IdentityLoginDto { Nameid = username, Password = password },
                 cancellationToken: cancellationToken);
+        }
+        catch (UnauthorizedApiException ex) when (ex.Problem?.ErrorCode == PasswordChangeRequiredCode)
+        {
+            return LoginResult.MustChangePassword();
         }
         catch (UnauthorizedApiException)
         {
@@ -57,11 +64,14 @@ public sealed class FargoLoginService(FargoApiClient client, TokenSessionStore s
 
 /// <summary>
 /// The outcome of a login attempt: on success a one-time ticket for the sign-in
-/// endpoint, otherwise a message to show the user.
+/// endpoint, otherwise a message to show the user. An expired password is neither: the user
+/// has to renew it before signing in.
 /// </summary>
-public sealed record LoginResult(bool Success, string? Ticket, string? Error)
+public sealed record LoginResult(bool Success, string? Ticket, string? Error, bool PasswordChangeRequired = false)
 {
     public static LoginResult Ok(string ticket) => new(true, ticket, null);
 
     public static LoginResult Failed(string error) => new(false, null, error);
+
+    public static LoginResult MustChangePassword() => new(false, null, null, PasswordChangeRequired: true);
 }

@@ -59,4 +59,7 @@ public static class ValidationText
     public static string UsernameRequired => Get(nameof(UsernameRequired));
 
     public static string PasswordRequired => Get(nameof(PasswordRequired));
+    public static string CurrentPasswordRequired => Get(nameof(CurrentPasswordRequired));
+
+    public static string NewPasswordRequired => Get(nameof(NewPasswordRequired));
 }

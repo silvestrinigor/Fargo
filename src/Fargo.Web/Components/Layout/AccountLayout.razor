@@ -1,0 +1,21 @@
+@inherits LayoutComponentBase
+@* The layout of the account pages: the header, and no navigation rail, since they are about the user and not the data. *@
+
+<FluentDesignTheme Mode="DesignThemeModes.Dark" CustomColor="@AppTheme.AccentColor" StorageName="fargo-theme" />
+
+<FluentLayout>
+    <AppHeader />
+
+    <FluentStack Class="app-body" Orientation="Orientation.Horizontal" Width="100%" HorizontalGap="0">
+        <FluentBodyContent Class="app-content">
+            <div class="content">
+                @Body
+            </div>
+        </FluentBodyContent>
+    </FluentStack>
+</FluentLayout>
+
+<FluentToastProvider />
+<FluentDialogProvider />
+<FluentTooltipProvider />
+<FluentMessageBarProvider />

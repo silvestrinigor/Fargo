@@ -1,5 +1,5 @@
+using Fargo.Client;
 using Fargo.Client.ErrorHandling;
-using Fargo.Client.Models;
 using Fargo.Web.Authentication;
 
 namespace Fargo.Web.Account;
@@ -13,8 +13,6 @@ namespace Fargo.Web.Account;
 /// </remarks>
 public sealed class AccountService(CurrentUserApi api, UserAccessService access)
 {
-    private const string InvalidCredentialsTitle = "Invalid credentials.";
-
     /// <returns><see langword="null"/> when the API has no user for the session.</returns>
     public async Task<UserProfile?> GetProfileAsync(CancellationToken cancellationToken = default)
     {
@@ -43,37 +41,19 @@ public sealed class AccountService(CurrentUserApi api, UserAccessService access)
 
     public async Task<PasswordChangeResult> ChangePasswordAsync(
         string username, string currentPassword, string newPassword, CancellationToken cancellationToken = default)
-    {
-        var client = await api.GetClientAsync();
+        => await PasswordChanger.ChangeAsync(
+            await api.GetClientAsync(), username, currentPassword, newPassword, cancellationToken);
+}
 
-        try
-        {
-            await client.V1.Identity.Password.PutAsync(
-                new IdentityPasswordUpdateDto
-                {
-                    Nameid = username,
-                    CurrentPassword = currentPassword,
-                    NewPassword = newPassword
-                },
-                cancellationToken: cancellationToken);
-
-            return new PasswordChangeResult(PasswordChangeOutcome.Changed);
-        }
-        catch (UnauthorizedApiException ex) when (ex.Problem?.Title == InvalidCredentialsTitle)
-        {
-            // The API answers a wrong current password with 401, like an expired token, but names it.
-            return new PasswordChangeResult(PasswordChangeOutcome.WrongCurrentPassword);
-        }
-        catch (BadRequestApiException ex)
-        {
-            var errors = ex.Problem?.GetValidationErrors();
-
-            return new PasswordChangeResult(
-                PasswordChangeOutcome.Rejected, errors is { Count: > 0 } ? errors : null, ex.Message);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or FargoApiException and not UnauthorizedApiException)
-        {
-            return new PasswordChangeResult(PasswordChangeOutcome.Rejected, null, ex.Message);
-        }
-    }
+/// <summary>
+/// Renews the password of a user who cannot sign in because it expired, so no session exists.
+/// </summary>
+/// <remarks>
+/// It uses the process-wide client, which carries no user: the same one that signs users in.
+/// </remarks>
+public sealed class PasswordRenewalService(FargoApiClient client)
+{
+    public Task<PasswordChangeResult> RenewAsync(
+        string username, string currentPassword, string newPassword, CancellationToken cancellationToken = default)
+        => PasswordChanger.ChangeAsync(client, username, currentPassword, newPassword, cancellationToken);
 }

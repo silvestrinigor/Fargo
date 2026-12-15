@@ -23,4 +23,13 @@
   <data name="MeasureInvalid" xml:space="preserve"><value>Write a number and a unit, for example &quot;{0}&quot;. Units: {1}.</value></data>
   <data name="UsernameRequired" xml:space="preserve"><value>Username is required.</value></data>
   <data name="PasswordRequired" xml:space="preserve"><value>Password is required.</value></data>
+  <data name="CurrentPasswordRequired" xml:space="preserve"><value>The current password is required.</value></data>
+  <data name="NewPasswordRequired" xml:space="preserve"><value>The new password is required.</value></data>
+  <data name="PasswordLength" xml:space="preserve"><value>The password must have between {0} and {1} characters.</value></data>
+  <data name="PasswordNoSpaces" xml:space="preserve"><value>The password cannot contain spaces.</value></data>
+  <data name="PasswordLetter" xml:space="preserve"><value>The password must contain at least one letter.</value></data>
+  <data name="PasswordDigit" xml:space="preserve"><value>The password must contain at least one digit.</value></data>
+  <data name="PasswordSpecial" xml:space="preserve"><value>The password must contain at least one special character.</value></data>
+  <data name="PasswordMustDiffer" xml:space="preserve"><value>The new password must differ from the current one.</value></data>
+  <data name="PasswordConfirmMismatch" xml:space="preserve"><value>The confirmation does not match the new password.</value></data>
 </root>

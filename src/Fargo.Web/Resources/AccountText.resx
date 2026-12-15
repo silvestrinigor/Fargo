@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Account_PageTitle" xml:space="preserve"><value>Account settings - Fargo</value></data>
+  <data name="Account_Title" xml:space="preserve"><value>Account settings</value></data>
+  <data name="Tab_Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="Tab_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Profile_Section" xml:space="preserve"><value>Your account</value></data>
+  <data name="Profile_Username" xml:space="preserve"><value>Username</value></data>
+  <data name="Profile_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Profile_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Profile_Administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Profile_Permissions" xml:space="preserve"><value>Permissions</value></data>
+  <data name="Profile_Partitions" xml:space="preserve"><value>Accessible partitions</value></data>
+  <data name="Profile_PasswordChange" xml:space="preserve"><value>Password change</value></data>
+  <data name="Profile_Identifier" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Profile_NotSet" xml:space="preserve"><value>Not set</value></data>
+  <data name="Profile_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Profile_No" xml:space="preserve"><value>No</value></data>
+  <data name="Profile_PasswordRequiredFrom" xml:space="preserve"><value>Required from {0}</value></data>
+  <data name="Profile_PasswordNotRequired" xml:space="preserve"><value>Not required</value></data>
+  <data name="Profile_NotFound" xml:space="preserve"><value>Your account could not be found.</value></data>
+  <data name="Password_Section" xml:space="preserve"><value>Change password</value></data>
+  <data name="Password_Current" xml:space="preserve"><value>Current password</value></data>
+  <data name="Password_New" xml:space="preserve"><value>New password</value></data>
+  <data name="Password_Confirm" xml:space="preserve"><value>Confirm the new password</value></data>
+  <data name="Password_Rules" xml:space="preserve"><value>A password has 9 to 512 characters, no spaces, with at least one letter, one digit and one special character.</value></data>
+  <data name="Password_Submit" xml:space="preserve"><value>Change password</value></data>
+  <data name="Password_Done" xml:space="preserve"><value>Password changed. You are being signed out; sign in again with the new password.</value></data>
+  <data name="Password_CurrentWrong" xml:space="preserve"><value>The current password is not correct.</value></data>
+  <data name="Error_Prefix" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="Leave_Message" xml:space="preserve"><value>The password you typed is not saved.</value></data>
+  <data name="Leave_Confirm" xml:space="preserve"><value>Discard</value></data>
+  <data name="Leave_Keep" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="Leave_Title" xml:space="preserve"><value>Discard changes?</value></data>
+  <data name="Renew_PageTitle" xml:space="preserve"><value>Change your password - Fargo</value></data>
+  <data name="Renew_Title" xml:space="preserve"><value>Change your password</value></data>
+  <data name="Renew_Expired" xml:space="preserve"><value>Your password has expired. Choose a new one to sign in.</value></data>
+  <data name="Renew_Username" xml:space="preserve"><value>Username</value></data>
+  <data name="Renew_Submit" xml:space="preserve"><value>Change password</value></data>
+  <data name="Renew_BackToSignIn" xml:space="preserve"><value>Back to sign in</value></data>
+  <data name="Renew_Done" xml:space="preserve"><value>Your password was changed. Sign in with the new password.</value></data>
+  <data name="Help_Profile_Title" xml:space="preserve"><value>Your account</value></data>
+  <data name="Help_Profile_P1" xml:space="preserve"><value>This is who the system knows you as. Your username identifies you when you sign in and in the history of what changed.</value></data>
+  <data name="Help_Profile_P2" xml:space="preserve"><value>Permissions say what you may do, and partitions say which parts of the data you can reach. Both come from your user and your user groups, and an administrator manages them.</value></data>
+  <data name="Help_Profile_P3" xml:space="preserve"><value>To change your name or description, ask an administrator.</value></data>
+  <data name="Help_Password_Title" xml:space="preserve"><value>Changing your password</value></data>
+  <data name="Help_Password_P1" xml:space="preserve"><value>A password has 9 to 512 characters, no spaces, with at least one letter, one digit and one special character.</value></data>
+  <data name="Help_Password_P2" xml:space="preserve"><value>You must enter your current password. After the change, every session you have is signed out, this one included, and you sign in again with the new password.</value></data>
+</root>

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Fargo.Web.Resources;
 
 namespace Fargo.Web.Account;
 
@@ -34,48 +35,59 @@ public static class PasswordRules
 
     public const int MaxLength = 512;
 
-    public const string Summary = "9 to 512 characters, no spaces, with at least one letter, one digit and one special character.";
+    public const string Required = "NewPasswordRequired";
 
-    /// <returns>What is wrong with the password, or <see langword="null"/> when it is valid.</returns>
+    public const string Length = "PasswordLength";
+
+    public const string NoSpaces = "PasswordNoSpaces";
+
+    public const string Letter = "PasswordLetter";
+
+    public const string Digit = "PasswordDigit";
+
+    public const string Special = "PasswordSpecial";
+
+    /// <returns>
+    /// The <c>ValidationText</c> key of the first rule the password breaks, or <see langword="null"/> when it is valid.
+    /// </returns>
     public static string? Check(string? password)
     {
         if (string.IsNullOrEmpty(password))
         {
-            return "The new password is required.";
+            return Required;
         }
 
         if (password.Length < MinLength || password.Length > MaxLength)
         {
-            return $"The password must have between {MinLength} and {MaxLength} characters.";
+            return Length;
         }
 
         if (password.Contains(' '))
         {
-            return "The password cannot contain spaces.";
+            return NoSpaces;
         }
 
         if (!password.Any(char.IsLetter))
         {
-            return "The password must contain at least one letter.";
+            return Letter;
         }
 
         if (!password.Any(char.IsDigit))
         {
-            return "The password must contain at least one digit.";
+            return Digit;
         }
 
-        if (password.All(c => char.IsLetterOrDigit(c)))
-        {
-            return "The password must contain at least one special character.";
-        }
-
-        return null;
+        return password.All(char.IsLetterOrDigit) ? Special : null;
     }
+
+    /// <summary>The message of a key returned by <see cref="Check"/>, in the current language.</summary>
+    public static string Message(string key)
+        => key == Length ? ValidationText.Format(key, MinLength, MaxLength) : ValidationText.Get(key);
 }
 
-public sealed class ChangePasswordModel : IValidatableObject
+public class ChangePasswordModel : IValidatableObject
 {
-    [Required(ErrorMessage = "The current password is required.")]
+    [Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.CurrentPasswordRequired))]
     public string CurrentPassword { get; set; } = string.Empty;
 
     public string NewPassword { get; set; } = string.Empty;
@@ -89,18 +101,27 @@ public sealed class ChangePasswordModel : IValidatableObject
     {
         if (PasswordRules.Check(NewPassword) is { } problem)
         {
-            yield return new ValidationResult(problem, [nameof(NewPassword)]);
+            yield return new ValidationResult(PasswordRules.Message(problem), [nameof(NewPassword)]);
         }
         else if (NewPassword == CurrentPassword)
         {
-            yield return new ValidationResult("The new password must differ from the current one.", [nameof(NewPassword)]);
+            yield return new ValidationResult(ValidationText.Get("PasswordMustDiffer"), [nameof(NewPassword)]);
         }
 
         if (NewPassword != ConfirmPassword)
         {
-            yield return new ValidationResult("The confirmation does not match the new password.", [nameof(ConfirmPassword)]);
+            yield return new ValidationResult(ValidationText.Get("PasswordConfirmMismatch"), [nameof(ConfirmPassword)]);
         }
     }
+}
+
+/// <summary>
+/// The form of the page that renews an expired password, where the user is not signed in and so names the account.
+/// </summary>
+public sealed class RenewPasswordModel : ChangePasswordModel
+{
+    [Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.UsernameRequired))]
+    public string Username { get; set; } = string.Empty;
 }
 
 public enum PasswordChangeOutcome
@@ -110,9 +131,5 @@ public enum PasswordChangeOutcome
     Rejected
 }
 
-/// <param name="Errors">Validation errors of the API by field, when it named any.</param>
-/// <param name="Message">What the API said, for a refusal that names no field.</param>
-public sealed record PasswordChangeResult(
-    PasswordChangeOutcome Outcome,
-    IReadOnlyDictionary<string, IReadOnlyList<string>>? Errors = null,
-    string? Message = null);
+/// <param name="Error">What the API refused with, for the caller to word. Set when the outcome is <c>Rejected</c>.</param>
+public sealed record PasswordChangeResult(PasswordChangeOutcome Outcome, Exception? Error = null);

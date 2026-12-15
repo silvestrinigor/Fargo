@@ -21,3 +21,5 @@ public sealed class ReferenceText;
 
 /// <summary>Messages for the error codes of the API (<c>ApiError_{code}</c>) and their fallbacks.</summary>
 public sealed class ApiErrorText;
+/// <summary>The account page and the page that renews an expired password.</summary>
+public sealed class AccountText;

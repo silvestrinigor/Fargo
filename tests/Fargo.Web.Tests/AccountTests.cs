@@ -17,12 +17,12 @@ public class AccountTests
 {
     [Theory]
     [InlineData("Abcdef1!x", null)]
-    [InlineData("", "The new password is required.")]
-    [InlineData("Ab1!", "The password must have between 9 and 512 characters.")]
-    [InlineData("Abcd ef1!x", "The password cannot contain spaces.")]
-    [InlineData("123456789!", "The password must contain at least one letter.")]
-    [InlineData("Abcdefgh!", "The password must contain at least one digit.")]
-    [InlineData("Abcdefgh1", "The password must contain at least one special character.")]
+    [InlineData("", "NewPasswordRequired")]
+    [InlineData("Ab1!", "PasswordLength")]
+    [InlineData("Abcd ef1!x", "PasswordNoSpaces")]
+    [InlineData("123456789!", "PasswordLetter")]
+    [InlineData("Abcdefgh!", "PasswordDigit")]
+    [InlineData("Abcdefgh1", "PasswordSpecial")]
     public void PasswordRules_ShouldFollowTheApiRules(string password, string? expected)
         => Assert.Equal(expected, PasswordRules.Check(password));
 
@@ -89,7 +89,7 @@ public class AccountTests
     [Fact]
     public async Task ChangePassword_WithAWrongCurrentPassword_ShouldNotLookLikeAnExpiredSession()
     {
-        var handler = new ApiHandler { PasswordStatus = HttpStatusCode.Unauthorized, PasswordTitle = "Invalid credentials." };
+        var handler = new ApiHandler { PasswordStatus = HttpStatusCode.Unauthorized, PasswordTitle = "Invalid credentials.", PasswordErrorCode = "Identity.InvalidCredentials" };
         await using var provider = await BuildAsync(handler);
 
         var result = await provider.GetRequiredService<AccountService>().ChangePasswordAsync("alice", "bad", "New1!passw");
@@ -116,8 +116,32 @@ public class AccountTests
         var result = await provider.GetRequiredService<AccountService>().ChangePasswordAsync("alice", "Old1!passw", "weak");
 
         Assert.Equal(PasswordChangeOutcome.Rejected, result.Outcome);
-        Assert.NotNull(result.Errors);
-        Assert.Equal(["Too weak."], result.Errors["newPassword"]);
+        var error = Assert.IsType<Fargo.Client.ErrorHandling.BadRequestApiException>(result.Error);
+        Assert.Equal(["Too weak."], error.Problem!.GetValidationErrors()["newPassword"]);
+    }
+
+    [Fact]
+    public async Task Renewal_ShouldChangeThePasswordWithoutASession()
+    {
+        var handler = new ApiHandler();
+        await using var provider = await BuildAsync(handler);
+
+        var result = await provider.GetRequiredService<PasswordRenewalService>().RenewAsync("alice", "Old1!passw", "New1!passw");
+
+        Assert.Equal(PasswordChangeOutcome.Changed, result.Outcome);
+        Assert.Contains(handler.Requests, r => r.Method == "PUT" && r.Path.EndsWith("/identity/password", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Login_WithAnExpiredPassword_ShouldAskForARenewalInsteadOfFailing()
+    {
+        await using var provider = await BuildAsync(new ApiHandler { LoginStatus = HttpStatusCode.Unauthorized });
+
+        var result = await provider.GetRequiredService<FargoLoginService>().LoginAsync("alice", "Old1!passw");
+
+        Assert.True(result.PasswordChangeRequired);
+        Assert.False(result.Success);
+        Assert.Null(result.Error);
     }
 
     private static List<ValidationResult> Validate(ChangePasswordModel model)
@@ -142,6 +166,9 @@ public class AccountTests
         services.AddSingleton<CurrentUserApi>();
         services.AddSingleton<UserAccessService>();
         services.AddSingleton<AccountService>();
+        services.AddSingleton<PasswordRenewalService>();
+        services.AddSingleton<FargoLoginService>();
+        services.AddSingleton(Localizers.For<Fargo.Web.Resources.PageText>());
 
         var provider = services.BuildServiceProvider();
 
@@ -170,6 +197,10 @@ public class AccountTests
 
         public string PasswordTitle { get; init; } = string.Empty;
 
+        public string? PasswordErrorCode { get; init; }
+
+        public HttpStatusCode? LoginStatus { get; init; }
+
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
@@ -187,9 +218,19 @@ public class AccountTests
                 return Json("""{"guid":"11111111-1111-1111-1111-111111111111","actorType":1,"permissions":[48,52],"partitions":["22222222-2222-2222-2222-222222222222"]}""");
             }
 
+            if (LoginStatus is { } login && path.EndsWith("/identity/login", StringComparison.Ordinal))
+            {
+                return new HttpResponseMessage(login)
+                {
+                    Content = new StringContent(
+                        """{"title":"Password change required.","status":401,"errorCode":"Identity.PasswordChangeRequired"}""", Encoding.UTF8, "application/problem+json")
+                };
+            }
+
             if (PasswordStatus is { } status && path.EndsWith("/identity/password", StringComparison.Ordinal))
             {
                 var errors = status == HttpStatusCode.BadRequest ? ""","errors":{"newPassword":["Too weak."]}""" : string.Empty;
+                errors += PasswordErrorCode is null ? string.Empty : $$""","errorCode":"{{PasswordErrorCode}}" """.TrimEnd();
 
                 return new HttpResponseMessage(status)
                 {
