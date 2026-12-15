@@ -1,0 +1,109 @@
+@* Picks one partition of the loaded tree as a parent. Each option shows its path, so partitions with the same name in
+   different branches can be told apart. The partitions in Exclude are left out: a partition cannot move under itself
+   or below itself. *@
+@inject IStringLocalizer<PartitionText> T
+
+<div class="parent-picker">
+    <span class="picker-label">@Label</span>
+
+    <div class="picked" aria-live="polite">
+        @if (Value is { } guid && Tree.Find(guid) is { } picked)
+        {
+            <FluentIcon Value="@(new RegularIcons.Size16.Globe())" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+            <span class="picked-name">@picked.Name</span>
+            <span class="muted path">@Tree.PathText(guid)</span>
+        }
+        else if (Value is not null)
+        {
+            <PartitionName Guid="Value.Value" State="ReferenceState.Restricted" Link="false" />
+        }
+        else
+        {
+            <span class="muted">@T["Parent_None"]</span>
+        }
+    </div>
+
+    @if (!Disabled)
+    {
+        <FluentSearch Value="@_search" ValueChanged="SearchChanged" Immediate="true" ImmediateDelay="200"
+                      Placeholder="@T["Parent_SearchPlaceholder"]" aria-label="@T["Parent_SearchPlaceholder"]" Style="width: 100%;" />
+
+        @if (Options.Count == 0)
+        {
+            <p class="muted">@T["Parent_NoMatch"]</p>
+        }
+        else
+        {
+            <ul class="options">
+                @foreach (var option in Options.Take(MaxShown))
+                {
+                    <li>
+                        <button type="button" class="option @(option.Guid == Value ? "selected" : null)"
+                                aria-pressed="@(option.Guid == Value ? "true" : "false")"
+                                title="@T["Parent_Choose", option.Name]"
+                                @onclick="() => ValueChanged.InvokeAsync(option.Guid)">
+                            <FluentIcon Value="@(new RegularIcons.Size16.Globe())" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                            <span class="option-name">@option.Name</span>
+                            <span class="option-path">@Tree.PathText(option.Guid)</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+            @if (Options.Count > MaxShown)
+            {
+                <p class="muted">@T["Parent_More", MaxShown, Options.Count]</p>
+            }
+        }
+    }
+</div>
+
+@code {
+    private const int MaxShown = 8;
+    private string? _search;
+
+    [Parameter, EditorRequired] public PartitionTree Tree { get; set; } = PartitionTree.Empty;
+
+    [Parameter] public Guid? Value { get; set; }
+
+    [Parameter] public EventCallback<Guid?> ValueChanged { get; set; }
+
+    /// <summary>Partitions that cannot be chosen, such as the partition being moved and its descendants.</summary>
+    [Parameter] public IReadOnlySet<Guid>? Exclude { get; set; }
+
+    [Parameter] public string? Label { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    // In tree order, so without a search the list starts at the top of the hierarchy.
+    private List<PartitionItem> Options
+    {
+        get
+        {
+            var filter = Tree.Filter(_search);
+            var result = new List<PartitionItem>();
+            var pending = new Stack<PartitionItem>(Tree.Roots.Reverse());
+
+            while (pending.TryPop(out var partition))
+            {
+                if (Exclude?.Contains(partition.Guid) == true)
+                {
+                    continue;
+                }
+
+                if (!filter.IsSearch || filter.IsMatch(partition.Guid))
+                {
+                    result.Add(partition);
+                }
+
+                foreach (var child in Tree.ChildrenOf(partition.Guid).Reverse())
+                {
+                    pending.Push(child);
+                }
+            }
+
+            return result;
+        }
+    }
+
+    private void SearchChanged(string? value) => _search = value;
+}

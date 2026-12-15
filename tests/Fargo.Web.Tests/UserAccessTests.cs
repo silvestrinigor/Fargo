@@ -44,4 +44,16 @@ public class UserAccessTests
         Assert.Equal(46, FargoPermissions.ActivateArticle);
         Assert.Equal(52, FargoPermissions.ReadPartition);
     }
+
+    [Fact]
+    public void PartitionPermissions_ShouldFollowTheirNumbers()
+    {
+        var all = new UserAccess(new HashSet<int> { 15, 16, 17, 42, 52 }, new HashSet<Guid>());
+        var moveOnly = new UserAccess(new HashSet<int> { FargoPermissions.ChangePartitionParent }, new HashSet<Guid>());
+
+        Assert.True(all.CanCreatePartitions && all.CanDeletePartitions && all.CanEditPartitions && all.CanMovePartitions && all.CanReadPartitions);
+        Assert.True(moveOnly.CanEditAnyPartitionPart);
+        Assert.False(moveOnly.CanEditPartitions);
+        Assert.False(UserAccess.None.CanEditAnyPartitionPart);
+    }
 }

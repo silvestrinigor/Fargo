@@ -6,4 +6,6 @@ namespace Fargo.Web.Common;
 public static class CreatedKinds
 {
     public const string Article = "article";
+
+    public const string Partition = "partition";
 }

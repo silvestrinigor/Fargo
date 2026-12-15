@@ -33,4 +33,7 @@
   <data name="Header_SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Header_Home" xml:space="preserve"><value>Go to the home page</value></data>
   <data name="Header_UserMenu" xml:space="preserve"><value>Open the user menu</value></data>
+  <data name="Create_Option_Partition" xml:space="preserve"><value>Partition</value></data>
+  <data name="Create_Option_Partition_Description" xml:space="preserve"><value>A node of the hierarchy that decides who can see and change the data in it.</value></data>
+  <data name="Nav_Partitions" xml:space="preserve"><value>Partitions</value></data>
 </root>

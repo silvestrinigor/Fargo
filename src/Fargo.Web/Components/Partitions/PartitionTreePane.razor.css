@@ -1,0 +1,54 @@
+.list-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    min-height: 0;
+}
+
+.list-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.list-title {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fargo-text-muted);
+}
+
+.list-tools {
+    display: flex;
+    margin-inline-start: auto;
+}
+
+.list-summary {
+    min-height: 20px;
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+.list-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.list-center {
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+}
+
+.list-more {
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+}
+
+::deep .partition-tree {
+    width: 100%;
+}

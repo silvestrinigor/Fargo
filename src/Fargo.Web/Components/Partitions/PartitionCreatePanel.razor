@@ -1,0 +1,191 @@
+@* Creates a partition inside the create dialog: a name, a parent and an optional description. *@
+@using Fargo.Client.ErrorHandling
+@inject PartitionService PartitionApi
+@inject CreatedEntities Created
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<PartitionText> T
+@inject IStringLocalizer<CommonText> C
+@implements IDisposable
+
+<div class="create-form">
+    <header class="create-header">
+        <FluentIcon Value="@(new RegularIcons.Size24.Globe())" Color="Color.Custom" CustomColor="currentColor" />
+        <h1>@T["Create_Title"]</h1>
+        <InfoButton Topic="PartitionHelp.Create" />
+    </header>
+
+    @if (_tree is null && _loadError is null)
+    {
+        <div class="panel-loading"><FluentProgressRing /></div>
+    }
+    else if (_loadError is not null)
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Error">@_loadError</StatusMessage>
+    }
+    else
+    {
+        <EditForm EditContext="_editContext" OnValidSubmit="CreateAsync" class="create-body">
+            <DataAnnotationsValidator />
+
+            <div class="create-scroll">
+                @if (_formErrors.Count > 0)
+                {
+                    <StatusMessage Kind="StatusMessage.StatusKind.Error">
+                        @foreach (var error in _formErrors)
+                        {
+                            <div>@error</div>
+                        }
+                    </StatusMessage>
+                }
+
+                <section>
+                    <SectionHeader Title="@T["Section_Identification"]" Help="PartitionHelp.General" />
+                    <div class="field">
+                        <FluentTextField @bind-Value="_model.Name" Label="@T["Field_Name"]" Required="true" Immediate="true"
+                                         Disabled="_saving" Autofocus="true" Maxlength="100" />
+                        <ValidationMessage For="() => _model.Name" />
+                    </div>
+                    <div class="field">
+                        <FluentTextArea @bind-Value="_model.Description" Label="@T["Field_Description"]" Immediate="true" Rows="3"
+                                        Disabled="_saving" Maxlength="500" Resize="TextAreaResize.Vertical" />
+                        <ValidationMessage For="() => _model.Description" />
+                    </div>
+                </section>
+
+                <section>
+                    <SectionHeader Title="@T["Section_Hierarchy"]" Help="PartitionHelp.Parent" />
+                    <PartitionParentPicker Tree="_tree!" Value="_model.ParentGuid" ValueChanged="ParentChanged"
+                                           Label="@T["Parent_Label"]" Disabled="_saving" />
+                    <ValidationMessage For="() => _model.ParentGuid" />
+                </section>
+            </div>
+
+            <div class="actions">
+                <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Loading="_saving" Disabled="_saving">
+                    @C["Action_Create"]
+                </FluentButton>
+                <FluentButton Appearance="Appearance.Outline" Disabled="_saving" OnClick="CancelAsync">
+                    @C["Action_Cancel"]
+                </FluentButton>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private readonly PartitionCreateModel _model = new();
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _serverMessages = default!;
+    private PartitionTree? _tree;
+    private string? _loadError;
+    private List<string> _formErrors = [];
+    private bool _saving;
+
+    [Parameter, EditorRequired] public CreateSession Session { get; set; } = default!;
+
+    /// <summary>The parent to start from, for "New child partition".</summary>
+    [Parameter] public Guid? ParentGuid { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+        _serverMessages = new ValidationMessageStore(_editContext);
+        _editContext.OnFieldChanged += OnFieldChanged;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _tree = new PartitionTree(await PartitionApi.GetAllAsync());
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            _loadError = T["Create_LoadFailed", Errors.Message(ex)];
+
+            return;
+        }
+
+        _model.ParentGuid = DefaultParent(_tree);
+    }
+
+    // The parent the opener gave, else the global partition, else the only root the user has.
+    private Guid? DefaultParent(PartitionTree tree)
+    {
+        if (ParentGuid is { } given && tree.Contains(given))
+        {
+            return given;
+        }
+
+        if (tree.Roots.FirstOrDefault(r => r.IsGlobal) is { } global)
+        {
+            return global.Guid;
+        }
+
+        return tree.Roots.Count == 1 ? tree.Roots[0].Guid : null;
+    }
+
+    private void ParentChanged(Guid? parent)
+    {
+        _model.ParentGuid = parent;
+        _editContext.NotifyFieldChanged(new FieldIdentifier(_model, nameof(PartitionCreateModel.ParentGuid)));
+    }
+
+    private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        _serverMessages.Clear(e.FieldIdentifier);
+        Session.HasInput = _model.HasInput;
+    }
+
+    private async Task CreateAsync()
+    {
+        if (_saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _formErrors = [];
+        _serverMessages.Clear();
+
+        Guid guid;
+
+        try
+        {
+            guid = await PartitionApi.CreateAsync(_model);
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            var unmatched = ServerValidation.Apply(
+                _editContext, _serverMessages, _model, Errors.FieldErrors(ex),
+                new Dictionary<string, string> { ["ParentPartitionGuid"] = nameof(PartitionCreateModel.ParentGuid) });
+
+            _formErrors = [T["Create_Failed", Errors.Message(ex)], .. unmatched];
+            _saving = false;
+
+            return;
+        }
+
+        await Created.NotifyAsync(CreatedKinds.Partition, guid);
+
+        await Session.Created($"/partitions/{guid}");
+    }
+
+    // The dialog asks before closing when there is input.
+    private Task CancelAsync() => Session.Cancel();
+
+    public void Dispose() => _editContext.OnFieldChanged -= OnFieldChanged;
+}

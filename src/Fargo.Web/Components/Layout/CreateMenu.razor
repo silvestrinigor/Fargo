@@ -1,7 +1,6 @@
 @* The "New" button at the bottom of the navigation rail. It opens the create dialog with the entities the user can create. *@
 @inject UserAccessService Access
-@inject NavigationManager Navigation
-@inject IDialogService Dialogs
+@inject CreateDialogLauncher Launcher
 @inject IStringLocalizer<LayoutText> T
 
 @if (_options.Count > 0)
@@ -38,73 +37,13 @@
     {
         _opening = true;
 
-        IDialogReference? dialog = null;
-        string? openAfter = null;
-
-        var session = new CreateSession();
-
-        session.Created = async route =>
-        {
-            openAfter = route;
-            session.HasInput = false;
-
-            if (dialog is not null)
-            {
-                await dialog.CloseAsync();
-            }
-        };
-
-        session.Cancel = async () =>
-        {
-            if (dialog is not null)
-            {
-                await dialog.CloseAsync();
-            }
-        };
-
-        var parameters = new DialogParameters
-        {
-            Title = T["Create_DialogTitle"],
-            Width = "min(760px, 95vw)",
-            // Kept in step with the scroll bound of the create forms (ArticleCreateForm.razor.css).
-            Height = "min(720px, 90vh)",
-            PrimaryAction = null,
-            SecondaryAction = null,
-            PreventDismissOnOverlayClick = true,
-            TrapFocus = true,
-            // The body is a grid row of the dialog: min-height 0 keeps it inside the dialog, and the content scrolls
-            // inside its own areas instead of the whole body.
-            DialogBodyStyle = "min-height: 0; overflow: hidden; display: flex; flex-direction: column;",
-            // Closing with the X or Esc asks first when the form has input.
-            ValidateDialogAsync = async () => !session.HasInput || await ConfirmDiscardAsync()
-        };
-
         try
         {
-            dialog = await Dialogs.ShowDialogAsync<CreateEntityDialog>(
-                new CreateEntityDialogData(_options, session, ConfirmDiscardAsync), parameters);
-
-            await dialog.Result;
+            await Launcher.OpenAsync(_options);
         }
         finally
         {
             _opening = false;
         }
-
-        if (openAfter is not null)
-        {
-            Navigation.NavigateTo(openAfter);
-        }
-    }
-
-    private async Task<bool> ConfirmDiscardAsync()
-    {
-        var confirm = await Dialogs.ShowConfirmationAsync(
-            T["Create_DiscardMessage"],
-            T["Create_DiscardConfirm"],
-            T["Create_DiscardKeep"],
-            T["Create_DiscardTitle"]);
-
-        return !(await confirm.Result).Cancelled;
     }
 }

@@ -1,0 +1,189 @@
+@using Fargo.Web.Articles
+@inject IStringLocalizer<PartitionText> T
+@inject IStringLocalizer<CommonText> C
+
+<div class="details-pane">
+    @if (Notice is not null && State != DetailsState.Ready)
+    {
+        <StatusMessage>@Notice</StatusMessage>
+    }
+
+    @switch (State)
+    {
+        case DetailsState.Empty:
+            <StatusMessage>@(NoPartitions ? T["Details_NoPartitions"] : T["Details_SelectOne"])</StatusMessage>
+            break;
+        case DetailsState.Loading:
+            <div class="details-center"><FluentProgressRing /></div>
+            break;
+        case DetailsState.NotFound:
+            <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Details_NotAvailable"]</StatusMessage>
+            break;
+        case DetailsState.Forbidden:
+            <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Details_NoAccess"]</StatusMessage>
+            break;
+        case DetailsState.Error:
+            <StatusMessage Kind="StatusMessage.StatusKind.Error">@Error</StatusMessage>
+            break;
+        case DetailsState.Ready when Partition is not null:
+            <header class="details-header">
+                <FluentIcon Value="@(Partition.IsGlobal ? (Icon)new FilledIcons.Size24.Globe() : new RegularIcons.Size24.Globe())"
+                            Color="Color.Custom" CustomColor="currentColor" />
+                <h1>@Partition.Name</h1>
+                @if (Partition.IsGlobal)
+                {
+                    <span class="details-badge">@T["Details_GlobalBadge"]</span>
+                }
+                <span class="details-actions">
+                    @if (CanCreateChild)
+                    {
+                        <FluentButton Appearance="Appearance.Outline" OnClick="OnCreateChild">
+                            <FluentIcon Value="@(new RegularIcons.Size16.Add())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                            @T["Details_NewChild"]
+                        </FluentButton>
+                    }
+                    @if (CanEdit)
+                    {
+                        <FluentButton Appearance="Appearance.Outline" OnClick="OnEdit">
+                            <FluentIcon Value="@(new RegularIcons.Size16.Edit())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                            @C["Action_Edit"]
+                        </FluentButton>
+                    }
+                    @if (CanDelete)
+                    {
+                        <FluentButton Appearance="Appearance.Outline" Loading="Deleting"
+                                      Disabled="@(Deleting || DeleteBlockedReason is not null)"
+                                      Title="@DeleteBlockedReason" OnClick="OnDelete">
+                            <FluentIcon Value="@(new RegularIcons.Size16.Delete())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                            @T["Details_Delete"]
+                        </FluentButton>
+                    }
+                </span>
+            </header>
+
+            @if (CanDelete && DeleteBlockedReason is { } reason)
+            {
+                <p class="muted hint">@reason</p>
+            }
+
+            @if (Notice is not null)
+            {
+                <StatusMessage>@Notice</StatusMessage>
+            }
+
+            <FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged">
+                <FluentTab Id="@PartitionTabs.General" Label="@T["Tab_General"]">
+                    <div class="tab-content">
+                        <section>
+                            <SectionHeader Title="@T["Section_Identification"]" Help="PartitionHelp.General" />
+                            <dl>
+                                <dt>@T["Field_Name"]</dt><dd>@Partition.Name</dd>
+                                <dt>@T["Field_Description"]</dt><dd>@(Partition.Description ?? C["Value_None"])</dd>
+                                <dt>@T["Field_Identifier"]</dt><dd class="mono">@Identifiers.Display(Partition.Guid)</dd>
+                            </dl>
+                        </section>
+                    </div>
+                </FluentTab>
+                <FluentTab Id="@PartitionTabs.Hierarchy" Label="@T["Tab_Hierarchy"]">
+                    <div class="tab-content">
+                        <section>
+                            <SectionHeader Title="@T["Section_Hierarchy"]" Help="PartitionHelp.Hierarchy" />
+                            <dl>
+                                <dt>@T["Field_Path"]</dt>
+                                <dd>
+                                    <ol class="path" aria-label="@T["Field_Path"]">
+                                        @foreach (var ancestor in Tree.AncestorsOf(Partition.Guid))
+                                        {
+                                            <li><a href="/partitions/@ancestor.Guid">@ancestor.Name</a></li>
+                                        }
+                                        <li aria-current="page">@Partition.Name</li>
+                                    </ol>
+                                </dd>
+
+                                <dt>@T["Field_Parent"]</dt>
+                                <dd>
+                                    @if (Partition.ParentGuid is not { } parentGuid)
+                                    {
+                                        <span>@T["Details_NoParent"]</span>
+                                    }
+                                    else if (Tree.Find(parentGuid) is { } parent)
+                                    {
+                                        <PartitionName Guid="parent.Guid" Name="@parent.Name" State="ReferenceState.Available" />
+                                    }
+                                    else
+                                    {
+                                        @* Access flows down the tree: a parent outside the tree is one the user cannot reach. *@
+                                        <PartitionName Guid="parentGuid" State="ReferenceState.Restricted" />
+                                    }
+                                </dd>
+
+                                <dt>@T["Field_Children"]</dt>
+                                <dd>
+                                    @if (Children.Count == 0)
+                                    {
+                                        <span>@T["Details_NoChildren"]</span>
+                                    }
+                                    else
+                                    {
+                                        <p class="muted">@T.Plural(Children.Count, "Children_Count")</p>
+                                        <ul class="partition-list">
+                                            @foreach (var child in Children)
+                                            {
+                                                <li><PartitionName Guid="child.Guid" Name="@child.Name" State="ReferenceState.Available" /></li>
+                                            }
+                                        </ul>
+                                    }
+                                </dd>
+                            </dl>
+                        </section>
+                    </div>
+                </FluentTab>
+            </FluentTabs>
+            break;
+    }
+</div>
+
+@code {
+    [Parameter] public DetailsState State { get; set; }
+
+    [Parameter] public PartitionItem? Partition { get; set; }
+
+    /// <summary>The loaded tree, for the path, the parent and the children.</summary>
+    [Parameter] public PartitionTree Tree { get; set; } = PartitionTree.Empty;
+
+    [Parameter] public string ActiveTab { get; set; } = PartitionTabs.General;
+
+    [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public EventCallback OnEdit { get; set; }
+
+    [Parameter] public bool CanCreateChild { get; set; }
+
+    [Parameter] public EventCallback OnCreateChild { get; set; }
+
+    [Parameter] public bool CanDelete { get; set; }
+
+    [Parameter] public bool Deleting { get; set; }
+
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    /// <summary>A short confirmation, such as "Partition saved."</summary>
+    [Parameter] public string? Notice { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>The tree is empty, so there is nothing to select.</summary>
+    [Parameter] public bool NoPartitions { get; set; }
+
+    private IReadOnlyList<PartitionItem> Children => Partition is null ? [] : Tree.ChildrenOf(Partition.Guid);
+
+    // The API refuses both; the page says why before the user tries.
+    private string? DeleteBlockedReason => Partition switch
+    {
+        { IsGlobal: true } => T["Details_DeleteGlobal"].Value,
+        not null when Children.Count > 0 => T["Details_DeleteHasChildren"].Value,
+        _ => null
+    };
+}

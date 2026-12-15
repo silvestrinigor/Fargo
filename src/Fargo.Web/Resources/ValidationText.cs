@@ -62,4 +62,6 @@ public static class ValidationText
     public static string CurrentPasswordRequired => Get(nameof(CurrentPasswordRequired));
 
     public static string NewPasswordRequired => Get(nameof(NewPasswordRequired));
+
+    public static string ParentPartitionRequired => Get(nameof(ParentPartitionRequired));
 }

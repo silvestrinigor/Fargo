@@ -22,7 +22,7 @@ else
         @foreach (var partition in Partitions)
         {
             <li class="chip">
-                <PartitionName Guid="partition.Guid" Name="@partition.Name" State="partition.State" />
+                <PartitionName Guid="partition.Guid" Name="@partition.Name" State="partition.State" Link="false" />
                 @if (CanChange && CanRemove(partition))
                 {
                     <FluentButton Appearance="Appearance.Stealth" Disabled="Disabled"
@@ -54,7 +54,7 @@ else
                 {
                     <li>
                         <button type="button" class="result-row" disabled="@Disabled" @onclick="() => AddAsync(result)">
-                            <PartitionName Guid="result.Guid" Name="@result.Name" State="result.State" />
+                            <PartitionName Guid="result.Guid" Name="@result.Name" State="result.State" Link="false" />
                             <span class="result-add">@T["Partitions_Add"]</span>
                         </button>
                     </li>

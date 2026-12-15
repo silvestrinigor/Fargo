@@ -32,4 +32,5 @@
   <data name="PasswordSpecial" xml:space="preserve"><value>The password must contain at least one special character.</value></data>
   <data name="PasswordMustDiffer" xml:space="preserve"><value>The new password must differ from the current one.</value></data>
   <data name="PasswordConfirmMismatch" xml:space="preserve"><value>The confirmation does not match the new password.</value></data>
+  <data name="ParentPartitionRequired" xml:space="preserve"><value>Choose the parent partition.</value></data>
 </root>

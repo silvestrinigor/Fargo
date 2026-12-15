@@ -16,6 +16,14 @@
                 @T["Nav_Articles"]
             </FluentNavLink>
         }
+        @if (_canReadPartitions)
+        {
+            <FluentNavLink Href="/partitions"
+                           Match="NavLinkMatch.Prefix"
+                           Icon="@(new RegularIcons.Size20.Globe())">
+                @T["Nav_Partitions"]
+            </FluentNavLink>
+        }
     </FluentNavMenu>
 
     <CreateMenu />
@@ -23,17 +31,22 @@
 
 @code {
     private bool _canReadArticles;
+    private bool _canReadPartitions;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            _canReadArticles = (await Access.GetAsync()).CanReadArticles;
+            var access = await Access.GetAsync();
+
+            _canReadArticles = access.CanReadArticles;
+            _canReadPartitions = access.CanReadPartitions;
         }
         catch (Exception)
         {
             // Without a session or an answer from the API, offer nothing extra: the API enforces access anyway.
             _canReadArticles = false;
+            _canReadPartitions = false;
         }
     }
 }

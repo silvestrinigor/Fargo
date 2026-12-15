@@ -1,0 +1,75 @@
+.create-form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+}
+
+.create-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.create-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--fargo-text-strong);
+}
+
+.panel-loading {
+    display: flex;
+    justify-content: center;
+    padding: 48px;
+}
+
+.create-form ::deep .create-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* The fields scroll inside a bounded area, so the actions never leave the dialog. The bound is the dialog height
+   (CreateDialogLauncher) minus its title, the step bar, the header and the actions. */
+.create-scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    max-height: calc(min(720px, 90vh) - 260px);
+    overflow-y: auto;
+    padding-inline-end: 8px;
+}
+
+section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius, 4px);
+    background: var(--fargo-surface);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field ::deep fluent-text-field,
+.field ::deep fluent-text-area {
+    width: 100%;
+}
+
+.actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--fargo-border);
+}

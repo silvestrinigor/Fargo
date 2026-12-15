@@ -1,5 +1,6 @@
 using Fargo.Web.Authentication;
 using Fargo.Web.Components.Articles;
+using Fargo.Web.Components.Partitions;
 using Microsoft.FluentUI.AspNetCore.Components;
 using RegularIcons = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular;
 
@@ -29,8 +30,16 @@ public static class CreateOptions
             "Create_Option_Article_Description",
             () => new RegularIcons.Size24.Box(),
             FargoPermissions.CreateArticle,
-            typeof(ArticleCreatePanel))
+            typeof(ArticleCreatePanel)),
+        new(
+            "Create_Option_Partition",
+            "Create_Option_Partition_Description",
+            () => new RegularIcons.Size24.Globe(),
+            FargoPermissions.CreatePartition,
+            typeof(PartitionCreatePanel))
     ];
+
+    public static CreateOption Partition => All.Single(option => option.Form == typeof(PartitionCreatePanel));
 
     /// <summary>
     /// The entities the user has the permission for. The API enforces the permissions anyway.

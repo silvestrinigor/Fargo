@@ -24,6 +24,17 @@ public sealed record UserAccess(IReadOnlySet<int> Permissions, IReadOnlySet<Guid
 
     public bool CanReadPartitions => Has(FargoPermissions.ReadPartition);
 
+    public bool CanCreatePartitions => Has(FargoPermissions.CreatePartition);
+
+    public bool CanEditPartitions => Has(FargoPermissions.EditPartition);
+
+    public bool CanMovePartitions => Has(FargoPermissions.ChangePartitionParent);
+
+    public bool CanDeletePartitions => Has(FargoPermissions.DeletePartition);
+
+    /// <summary>Whether any topic of a partition can be edited, which decides if the Edit button shows.</summary>
+    public bool CanEditAnyPartitionPart => CanEditPartitions || CanMovePartitions;
+
     /// <summary>
     /// Whether any topic of an article can be edited, which decides if the Edit button shows. Activation is its own
     /// action and does not count.
@@ -46,6 +57,14 @@ public static class FargoPermissions
 
     public const int ReadArticle = 48;
 
+    public const int CreatePartition = 15;
+
+    public const int DeletePartition = 16;
+
+    public const int EditPartition = 17;
+
+    public const int ChangePartitionParent = 42;
+
     public const int ReadPartition = 52;
 }
 
@@ -61,11 +80,20 @@ public sealed class UserAccessService(CurrentUserApi api, IMemoryCache cache)
 {
     public static readonly TimeSpan CacheDuration = TimeSpan.FromSeconds(60);
 
+    /// <summary>
+    /// Drops the cached access of the session, so the next read asks the API. Call it after a change that adds or
+    /// removes partitions the user can reach, such as creating or moving one.
+    /// </summary>
+    public async Task InvalidateAsync()
+        => cache.Remove(CacheKey(await api.GetSessionIdAsync()));
+
+    private static string CacheKey(string sessionId) => "fargo:access:" + sessionId;
+
     public async Task<UserAccess> GetAsync(CancellationToken cancellationToken = default)
     {
         var sessionId = await api.GetSessionIdAsync();
 
-        var access = await cache.GetOrCreateAsync("fargo:access:" + sessionId, async entry =>
+        var access = await cache.GetOrCreateAsync(CacheKey(sessionId), async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = CacheDuration;
 

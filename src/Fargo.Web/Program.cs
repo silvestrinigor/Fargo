@@ -4,9 +4,11 @@ using Fargo.Client.Extensions;
 using Fargo.ServiceDefaults;
 using Fargo.Web.Account;
 using Fargo.Web.Articles;
+using Fargo.Web.Partitions;
 using Fargo.Web.Authentication;
 using Fargo.Web.Common;
 using Fargo.Web.Components;
+using Fargo.Web.Components.Layout;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.FluentUI.AspNetCore.Components;
 
@@ -100,6 +102,10 @@ builder.Services.AddScoped<CreatedEntities>();
 builder.Services.AddScoped<ApiErrors>();
 
 builder.Services.AddScoped<ArticleService>();
+
+builder.Services.AddScoped<PartitionService>();
+
+builder.Services.AddScoped<CreateDialogLauncher>();
 
 builder.Services.AddScoped<AccountService>();
 

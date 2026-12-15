@@ -32,6 +32,12 @@ public sealed class NameResolver(CurrentUserApi api, UserAccessService access)
     public void ForgetArticle(Guid guid)
         => names.TryRemove((ArticleKind, guid), out _);
 
+    /// <summary>
+    /// Drops the cached name of a partition, for example after it was renamed, moved or deleted.
+    /// </summary>
+    public void ForgetPartition(Guid guid)
+        => names.TryRemove((PartitionKind, guid), out _);
+
     public Task<IReadOnlyDictionary<Guid, ResolvedName>> ArticlesAsync(
         IEnumerable<Guid> guids, CancellationToken cancellationToken = default)
         => ResolveAsync(ArticleKind, guids, async (guid, ct) =>

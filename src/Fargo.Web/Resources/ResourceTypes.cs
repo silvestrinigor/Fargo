@@ -23,3 +23,6 @@ public sealed class ReferenceText;
 public sealed class ApiErrorText;
 /// <summary>The account page and the page that renews an expired password.</summary>
 public sealed class AccountText;
+
+/// <summary>The partitions tree, details, edit form, create form and their help texts.</summary>
+public sealed class PartitionText;

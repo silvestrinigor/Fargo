@@ -45,7 +45,20 @@
     [Parameter] public CreateEntityDialogData Content { get; set; } = default!;
 
     protected override void OnInitialized()
-        => _formParameters = new() { ["Session"] = Content.Session };
+    {
+        _formParameters = new() { ["Session"] = Content.Session };
+
+        // Opened on one entity: its form shows right away, with the values the opener filled in.
+        if (Content.Start is { } start)
+        {
+            foreach (var (name, value) in Content.FormParameters ?? new Dictionary<string, object>())
+            {
+                _formParameters[name] = value;
+            }
+
+            _selected = start;
+        }
+    }
 
     private void Select(CreateOption option)
     {
@@ -61,6 +74,7 @@
         }
 
         Content.Session.HasInput = false;
+        _formParameters = new() { ["Session"] = Content.Session };
         _selected = null;
     }
 }
