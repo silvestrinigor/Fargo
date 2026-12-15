@@ -165,7 +165,7 @@ public class InventoryEventHandlingTests
         var handler = new ArticleInventoryQueryHandler(
             ActorTestFactory.Resolver(userRepository), articleRepository, stockHistory, currentActor);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => handler.HandleAsync(new ArticleInventoryByGuidQuery(article, At: horizon.AddSeconds(-1))));
 
         // At the horizon the stock is exact.
@@ -193,7 +193,7 @@ public class InventoryEventHandlingTests
             stockHistory,
             currentActor);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => handler.HandleAsync(new ItemContainerInventoryByGuidQuery(container, At: horizon.AddSeconds(-1))));
     }
 }

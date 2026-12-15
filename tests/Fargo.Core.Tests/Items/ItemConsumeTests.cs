@@ -40,12 +40,37 @@ public class ItemConsumeTests
     }
 
     [Fact]
+    public void ValidateCanBeDeleted_RejectsAConsumedItem()
+    {
+        var component = Component(Container());
+        component.Consume(KitItem());
+
+        var exception = Assert.ThrowsAny<FargoCoreException>(component.ValidateCanBeDeleted);
+
+        Assert.Equal(FargoErrorType.InvalidOperation, exception.ErrorType);
+    }
+
+    [Fact]
+    public void ValidateCanBeDeleted_AcceptsAnActiveItem_AndARestoredOne()
+    {
+        var box = Container();
+        var component = Component(box);
+
+        component.ValidateCanBeDeleted();
+
+        component.Consume(KitItem());
+        component.Restore(box);
+
+        component.ValidateCanBeDeleted();
+    }
+
+    [Fact]
     public void Consume_RejectsAnItemThatIsNotActive()
     {
         var component = Component(Container());
         component.MarkLost();
 
-        Assert.Throws<FargoCoreException>(() => component.Consume(KitItem()));
+        Assert.ThrowsAny<FargoCoreException>(() => component.Consume(KitItem()));
     }
 
     [Fact]
@@ -68,7 +93,7 @@ public class ItemConsumeTests
     {
         var component = Component(Container());
 
-        Assert.Throws<FargoCoreException>(() => component.Restore(Container()));
+        Assert.ThrowsAny<FargoCoreException>(() => component.Restore(Container()));
     }
 
     [Fact]
@@ -77,10 +102,10 @@ public class ItemConsumeTests
         var component = Component(Container());
         component.Consume(KitItem());
 
-        Assert.Throws<FargoCoreException>(() => component.PlaceInsideContainer(Container()));
-        Assert.Throws<FargoCoreException>(() => component.RemoveFromContainers());
-        Assert.Throws<FargoCoreException>(() => component.MarkLost());
-        Assert.Throws<FargoCoreException>(() => component.Fix());
+        Assert.ThrowsAny<FargoCoreException>(() => component.PlaceInsideContainer(Container()));
+        Assert.ThrowsAny<FargoCoreException>(() => component.RemoveFromContainers());
+        Assert.ThrowsAny<FargoCoreException>(() => component.MarkLost());
+        Assert.ThrowsAny<FargoCoreException>(() => component.Fix());
     }
 
     [Fact]
@@ -91,23 +116,18 @@ public class ItemConsumeTests
         var kitItem = KitItem();
 
         component.Consume(kitItem);
-        var consumed = ArticleItemEvent.NewItemConsumedEvent(component, box.Guid, Instant, Who);
         var consumedHistory = ItemEvent.NewConsumedEvent(component, box.Guid, Instant, Who);
 
-        Assert.Equal(ArticleItemEventType.Consumed, consumed.ArticleItemEventType);
-        Assert.Equal(box.Guid, consumed.FromItemContainerGuid);
-        Assert.Null(consumed.ToItemContainerGuid);
         Assert.Equal(ItemEventType.Consumed, consumedHistory.ItemEventType);
+        Assert.Equal(box.Guid, consumedHistory.FromItemContainerGuid);
+        Assert.Null(consumedHistory.ToItemContainerGuid);
 
         var destination = Container();
         component.Restore(destination);
-        var produced = ArticleItemEvent.NewItemProducedEvent(component, Instant, Who);
         var restoredHistory = ItemEvent.NewRestoredEvent(component, Instant, Who);
 
-        Assert.Equal(ArticleItemEventType.Produced, produced.ArticleItemEventType);
-        Assert.Equal(destination.Guid, produced.ToItemContainerGuid);
-        Assert.Null(produced.FromItemContainerGuid);
         Assert.Equal(ItemEventType.Restored, restoredHistory.ItemEventType);
         Assert.Equal(destination.Guid, restoredHistory.ToItemContainerGuid);
+        Assert.Null(restoredHistory.FromItemContainerGuid);
     }
 }

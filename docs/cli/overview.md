@@ -37,9 +37,10 @@ fargo article create --help
 | Group | Description |
 | --- | --- |
 | `config` | Manage CLI configuration (the API URL and the real-time service URL). |
-| `identity` | Authenticate: login, logout, change password. |
+| `identity` | Authenticate: login, logout, change password, and `me` to show who you are signed in as. |
 | `articles` | Manage articles — the catalog of product definitions. |
 | `items` | Manage items — physical instances of articles and their locations. |
+| `stock` | Record and list the stock of event-tracked articles, held by containers. |
 | `partitions` | Manage partitions — the hierarchy used to scope and group data. |
 | `user-groups` | Manage user groups — collections of users that share permissions. |
 | `users` | Manage user accounts. |

@@ -98,7 +98,7 @@ Commands:
   move <guid>                   Place an item inside a container.
   
                                 This is a separate operation from update and requires its own permission.
-                                To move stock of an event-tracked article, use 'item event move' instead.
+                                To move stock of an event-tracked article, use 'stock move' instead.
                                 With --enforce-max-mass the move is refused when the destination would
                                 exceed its maximum mass; a moved container weighs everything inside it.
   
@@ -118,7 +118,7 @@ Commands:
                                 can still be moved, and finding it ('fargo item found') leaves it where it
                                 is. Marking a lost item lost does nothing. Requires the "mark item lost"
                                 permission. To record lost stock of an event-tracked article, use
-                                'item event create' with the lost type.
+                                'stock lost'.
   
                                 Examples:
                                   fargo item lost 22222222-2222-2222-2222-222222222222
@@ -173,21 +173,23 @@ Commands:
                                   fargo item usage 22222222-2222-2222-2222-222222222222
   item-events                   List item events as a table.
   
-                                Item events are the history of what happened to an entity-tracked item.
-                                Created, moved, lost and found events record the item entering or leaving a
-                                container, and are recorded with the matching event of the article (see
-                                'fargo item event list'). An expired event is recorded when the shelf life
-                                of the item ends. A capacity
-                                event is recorded when the mass inside a container, nested containers
-                                included, moves it into another capacity band against its maximum mass:
-                                none (below 50%), half (50%), high (80%), critical (90%), reached (100%)
-                                or exceeded (above 100%). A container without a maximum mass records none.
-                                A partitions changed event is recorded when the partitions of an item
-                                change. The events belong to their item and are deleted with it, so
-                                there is no deletion event.
-                                Results can be filtered by item, event type, actor, and time period.
-                                Requires the "read item events" permission; only events of items you
-                                can access are returned.
+                                Item events are the history of items: created, moved, lost and found events
+                                record the item entering or leaving a container (FROM and TO). An expired
+                                event is recorded when the shelf life of the item ends. A capacity event is
+                                recorded when the mass inside a container, nested containers included, moves
+                                it into another capacity band against its maximum mass: none (below 50%),
+                                half (50%), high (80%), critical (90%), reached (100%) or exceeded (above
+                                100%). A partitions changed event is recorded when the partitions of an item
+                                change.
+  
+                                An item event joined to the stock events of its containers shares a
+                                CORRELATION with them; filter by it to see the events of one operation you
+                                can access. The stock of containers is listed with 'fargo stock list'.
+  
+                                The events belong to their item and are deleted with it, so there is no
+                                deletion event. Results can be filtered by item, correlation, event type,
+                                actor, and time period. Requires the "read item events" permission; only
+                                events of items you can access are returned.
   
                                 By default the list is paged interactively: a page of entries is shown
                                 and you can press 'n' for the next page, 'p' for the previous page, or
@@ -197,9 +199,9 @@ Commands:
                                 Examples:
                                   fargo item item-events
                                   fargo item item-events --item 22222222-2222-2222-2222-222222222222
+                                  fargo item item-events --correlation 33333333-3333-3333-3333-333333333333
                                   fargo item item-events --type 1 --from 2026-03-01T00:00:00Z
                                   fargo item item-events --sort -occurredat --limit 20
-  event                         Record and query item events - stock changes for event-tracked articles. Events are append-only: the API never edits or deletes them; only event retention, when set, compacts old ones into opening balances.
 
 ```
 
@@ -422,7 +424,7 @@ Description:
   Place an item inside a container.
   
   This is a separate operation from update and requires its own permission.
-  To move stock of an event-tracked article, use 'item event move' instead.
+  To move stock of an event-tracked article, use 'stock move' instead.
   With --enforce-max-mass the move is refused when the destination would
   exceed its maximum mass; a moved container weighs everything inside it.
   
@@ -623,21 +625,23 @@ Options:
 Description:
   List item events as a table.
   
-  Item events are the history of what happened to an entity-tracked item.
-  Created, moved, lost and found events record the item entering or leaving a
-  container, and are recorded with the matching event of the article (see
-  'fargo item event list'). An expired event is recorded when the shelf life
-  of the item ends. A capacity
-  event is recorded when the mass inside a container, nested containers
-  included, moves it into another capacity band against its maximum mass:
-  none (below 50%), half (50%), high (80%), critical (90%), reached (100%)
-  or exceeded (above 100%). A container without a maximum mass records none.
-  A partitions changed event is recorded when the partitions of an item
-  change. The events belong to their item and are deleted with it, so
-  there is no deletion event.
-  Results can be filtered by item, event type, actor, and time period.
-  Requires the "read item events" permission; only events of items you
-  can access are returned.
+  Item events are the history of items: created, moved, lost and found events
+  record the item entering or leaving a container (FROM and TO). An expired
+  event is recorded when the shelf life of the item ends. A capacity event is
+  recorded when the mass inside a container, nested containers included, moves
+  it into another capacity band against its maximum mass: none (below 50%),
+  half (50%), high (80%), critical (90%), reached (100%) or exceeded (above
+  100%). A partitions changed event is recorded when the partitions of an item
+  change.
+  
+  An item event joined to the stock events of its containers shares a
+  CORRELATION with them; filter by it to see the events of one operation you
+  can access. The stock of containers is listed with 'fargo stock list'.
+  
+  The events belong to their item and are deleted with it, so there is no
+  deletion event. Results can be filtered by item, correlation, event type,
+  actor, and time period. Requires the "read item events" permission; only
+  events of items you can access are returned.
   
   By default the list is paged interactively: a page of entries is shown
   and you can press 'n' for the next page, 'p' for the previous page, or
@@ -647,6 +651,7 @@ Description:
   Examples:
     fargo item item-events
     fargo item item-events --item 22222222-2222-2222-2222-222222222222
+    fargo item item-events --correlation 33333333-3333-3333-3333-333333333333
     fargo item item-events --type 1 --from 2026-03-01T00:00:00Z
     fargo item item-events --sort -occurredat --limit 20
 
@@ -654,19 +659,20 @@ Usage:
   fargo item item-events [options]
 
 Options:
-  --item <item>              Only show events of this item GUID.
-  --type <type>              Only show events of this type id (see 'fargo metadata item-event-types').
-  --actor <actor>            Only show events caused by this actor GUID. Capacity events are caused by the system actor.
-  --from <from>              Only show events at or after this instant (ISO 8601 UTC).
-  --to <to>                  Only show events at or before this instant (ISO 8601 UTC).
-  --page <page>              Page number to retrieve (starts at 1). Disables interactive paging.
-  --limit <limit>            Maximum number of events per page. Disables interactive paging.
-  --sort <sort>              Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, itemguid. Default: occurredat.
-  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
-  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
-  -?, -h, --help             Show help and usage information
-  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
-  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+  --item <item>                Only show events of this item GUID.
+  --correlation <correlation>  Only show the events of one operation: the halves of a stock move, or a kit assembly.
+  --type <type>                Only show events of this type id (see 'fargo metadata item-event-types').
+  --actor <actor>              Only show events caused by this actor GUID. Capacity events are caused by the system actor.
+  --from <from>                Only show events at or after this instant (ISO 8601 UTC).
+  --to <to>                    Only show events at or before this instant (ISO 8601 UTC).
+  --page <page>                Page number to retrieve (starts at 1). Disables interactive paging.
+  --limit <limit>              Maximum number of events per page. Disables interactive paging.
+  --sort <sort>                Sort field, optionally prefixed with '-' for descending (e.g. -occurredat). Fields: occurredat, itemeventtype, itemguid. Default: occurredat.
+  --username <username>        Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>        Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help               Show help and usage information
+  --api-server <api-server>    The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose                Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 
@@ -681,7 +687,7 @@ Description:
   can still be moved, and finding it ('fargo item found') leaves it where it
   is. Marking a lost item lost does nothing. Requires the "mark item lost"
   permission. To record lost stock of an event-tracked article, use
-  'item event create' with the lost type.
+  'stock lost'.
   
   Examples:
     fargo item lost 22222222-2222-2222-2222-222222222222

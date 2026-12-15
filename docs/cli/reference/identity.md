@@ -6,7 +6,7 @@ Command reference for `fargo identity`, generated from the CLI's help output.
 
 ```text
 Description:
-  Authenticate with the Fargo server (login, logout, change password).
+  Authenticate with the Fargo server (login, logout, change password, who am I).
 
 Usage:
   fargo identity [command] [options]
@@ -37,6 +37,12 @@ Commands:
                    Examples:
                      fargo identity change-password --username admin
                      fargo identity change-password --username admin --current-password old --new-password new
+  me               Show who you are signed in as.
+  
+                   Needs no permission: a user can always read their own identity.
+  
+                   Examples:
+                     fargo identity me
 
 ```
 
@@ -107,6 +113,27 @@ Options:
   -?, -h, --help                         Show help and usage information
   --api-server <api-server>              The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose                          Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+
+```
+
+## `fargo identity me`
+
+```text
+Description:
+  Show who you are signed in as.
+  
+  Needs no permission: a user can always read their own identity.
+  
+  Examples:
+    fargo identity me
+
+Usage:
+  fargo identity me [options]
+
+Options:
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 
 ```
 

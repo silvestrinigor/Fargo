@@ -16,7 +16,7 @@ public sealed class StringValueJsonConverter<T>(Func<string, T> create, Func<T, 
     {
         if (reader.TokenType != JsonTokenType.String)
         {
-            throw new JsonException($"{TypeName} must be a string.");
+            throw new ValueNotStringJsonException(TypeName);
         }
 
         try
@@ -25,7 +25,7 @@ public sealed class StringValueJsonConverter<T>(Func<string, T> create, Func<T, 
         }
         catch (ArgumentException ex)
         {
-            throw new JsonException($"Invalid {TypeName}: {ex.Message}", ex);
+            throw new ValueInvalidJsonException(TypeName, ex);
         }
     }
 
@@ -46,7 +46,7 @@ public sealed class Int32ValueJsonConverter<T>(Func<int, T> create, Func<T, int>
     {
         if (reader.TokenType != JsonTokenType.Number || !reader.TryGetInt32(out var value))
         {
-            throw new JsonException($"{TypeName} must be an integer.");
+            throw new ValueNotIntegerJsonException(TypeName);
         }
 
         try
@@ -55,7 +55,7 @@ public sealed class Int32ValueJsonConverter<T>(Func<int, T> create, Func<T, int>
         }
         catch (ArgumentException ex)
         {
-            throw new JsonException($"Invalid {TypeName}: {ex.Message}", ex);
+            throw new ValueInvalidJsonException(TypeName, ex);
         }
     }
 

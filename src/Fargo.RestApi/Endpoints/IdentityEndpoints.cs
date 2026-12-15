@@ -1,6 +1,7 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Commands.Identity;
 using Fargo.Application.Dtos.Identity;
+using Fargo.Application.Queries.Identity;
 using Fargo.RestApi.Versioning;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -47,6 +48,22 @@ public static class IdentityEndpoints
             .WithDescription("Validates service-account client credentials (client id + secret) and returns a short-lived access token. Services re-exchange their credentials for a new token when the current one nears expiry; no refresh token is issued.")
             .Produces<ServiceTokenResultDto>(StatusCodes.Status200OK)
             .RequireRateLimiting("identity-login");
+
+        group.MapGet("/access", GetAccess)
+            .WithName("GetIdentityAccess")
+            .WithSummary("Gets what the authenticated actor can do and reach")
+            .WithDescription("Returns the effective permissions of the caller, including those inherited from user groups, and the partitions it can access, expanded down the partition tree. It needs no permission: an actor can always read its own access. Clients use it to decide which options to offer.")
+            .Produces<IdentityAccessDto>(StatusCodes.Status200OK)
+            .RequireAuthorization()
+            .RequireRateLimiting("general-authenticated");
+
+        group.MapGet("/me", GetMe)
+            .WithName("GetIdentityMe")
+            .WithSummary("Gets the authenticated user")
+            .WithDescription("Returns who the authenticated user is: guid, username, names, description, whether it is the administrator, and when the password must change. It needs no permission and ignores partition access: a user can always read their own identity. It answers 403 for a service account, which is not a user.")
+            .Produces<IdentityMeDto>(StatusCodes.Status200OK)
+            .RequireAuthorization()
+            .RequireRateLimiting("general-authenticated");
     }
 
     private static async Task<Ok<IdentityAuthResultDto>> Login(
@@ -97,6 +114,16 @@ public static class IdentityEndpoints
 
         return TypedResults.Ok(result);
     }
+
+    private static async Task<Ok<IdentityAccessDto>> GetAccess(
+        IQueryHandler<IdentityAccessQuery, IdentityAccessDto> handler,
+        CancellationToken cancellationToken)
+        => TypedResults.Ok(await handler.HandleAsync(new IdentityAccessQuery(), cancellationToken));
+
+    private static async Task<Ok<IdentityMeDto>> GetMe(
+        IQueryHandler<IdentityMeQuery, IdentityMeDto> handler,
+        CancellationToken cancellationToken)
+        => TypedResults.Ok(await handler.HandleAsync(new IdentityMeQuery(), cancellationToken));
 
     private static async Task<NoContent> ChangePassword(
         IdentityPasswordUpdateDto request,

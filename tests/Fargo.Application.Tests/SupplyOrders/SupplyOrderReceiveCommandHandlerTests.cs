@@ -22,8 +22,8 @@ public class SupplyOrderReceiveCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly ISupplyOrderRepository supplyOrderRepository = Substitute.For<ISupplyOrderRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
-    private readonly IItemEventRepository itemHistoryRepository = Substitute.For<IItemEventRepository>();
+    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IStockEventRepository stockEventRepository = Substitute.For<IStockEventRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     private SupplyOrderReceiveCommandHandler CreateHandler()
@@ -33,7 +33,7 @@ public class SupplyOrderReceiveCommandHandlerTests
             supplyOrderRepository,
             itemRepository,
             itemEventRepository,
-            itemHistoryRepository,
+            stockEventRepository,
             currentActor,
             TimeProvider.System);
 
@@ -64,8 +64,8 @@ public class SupplyOrderReceiveCommandHandlerTests
 
         await CreateHandler().HandleAsync(command);
 
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e!.ArticleGuid == article.Guid && e.ArticleItemEventType == ArticleItemEventType.Added));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+            e.ArticleGuid == article.Guid && e.StockEventType == StockEventType.StockAdded));
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
     }
 
@@ -112,7 +112,7 @@ public class SupplyOrderReceiveCommandHandlerTests
         var command = new SupplyOrderReceiveCommand(order.Guid, new SupplyOrderReceiveDto(
             [new SupplyOrderReceiveLineDto(Guid.NewGuid(), Qty(1))]));
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(command));
     }
 
@@ -138,17 +138,17 @@ public class SupplyOrderReceiveCommandHandlerTests
         itemRepository.GetContentsMassAsync(dock.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(30), 0)));
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
             order.Guid,
             new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(sand.Guid, Qty(71))], EnforceMaxMass: true))));
 
-        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+        stockEventRepository.DidNotReceive().Add(Arg.Any<StockEvent>());
 
         await CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
             order.Guid,
             new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(sand.Guid, Qty(70))], EnforceMaxMass: true)));
 
-        itemEventRepository.Received(1).Add(Arg.Any<ArticleItemEvent>());
+        stockEventRepository.Received(1).Add(Arg.Any<StockEvent>());
 
         await itemRepository.Received(2).AcquireContainerCapacityLockAsync(dock.Guid, Arg.Any<CancellationToken>());
     }
@@ -164,17 +164,17 @@ public class SupplyOrderReceiveCommandHandlerTests
         itemRepository.GetDirectContentsVolumeAsync(dock.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(30), 0)));
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
             order.Guid,
             new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(tiles.Guid, Qty(71))], EnforceMaxVolume: true))));
 
-        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+        stockEventRepository.DidNotReceive().Add(Arg.Any<StockEvent>());
 
         await CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
             order.Guid,
             new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(tiles.Guid, Qty(70))], EnforceMaxVolume: true)));
 
-        itemEventRepository.Received(1).Add(Arg.Any<ArticleItemEvent>());
+        stockEventRepository.Received(1).Add(Arg.Any<StockEvent>());
 
         await itemRepository.Received(2).AcquireContainerCapacityLockAsync(dock.Guid, Arg.Any<CancellationToken>());
 

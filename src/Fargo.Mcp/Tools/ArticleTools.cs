@@ -474,7 +474,7 @@ public static class ArticleTools
     }
 
     [McpServerTool(Name = "fargo_articles_update")]
-    [Description("Update an existing article by its GUID. Only the supplied fields are changed; omitted fields are left as-is. To clear a mass, shelf life, dimension or external id, use the matching remove flag. To update by external id, first resolve the GUID with fargo_articles_get_by_external_id.")]
+    [Description("Update an existing article by its GUID. Only the supplied fields are changed; omitted fields are left as-is. To clear a mass, shelf life, dimension, external id or color, use the matching remove flag. To update by external id, first resolve the GUID with fargo_articles_get_by_external_id.")]
     public static async Task<string> UpdateArticleAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -495,6 +495,8 @@ public static class ArticleTools
         [Description("Set true to clear the Z dimension.")] bool? removeLengthZ = null,
         [Description("The new external id.")] string? externalId = null,
         [Description("Set true to clear the external id.")] bool? removeExternalId = null,
+        [Description("The new color as a hex code, e.g. '#FF0000'.")] string? color = null,
+        [Description("Set true to clear the color.")] bool? removeColor = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
@@ -529,6 +531,16 @@ public static class ArticleTools
         if (removeExternalId is not null)
         {
             body.RemoveExternalId = removeExternalId;
+        }
+
+        if (!string.IsNullOrWhiteSpace(color))
+        {
+            body.Color = color;
+        }
+
+        if (removeColor is not null)
+        {
+            body.RemoveColor = removeColor;
         }
 
         await client.V1.Articles[articleGuid].PatchAsync(body, cancellationToken: cancellationToken);

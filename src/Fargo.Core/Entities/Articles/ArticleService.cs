@@ -1,5 +1,6 @@
 using Fargo.Core.Common;
 using Fargo.Core.Informations;
+using Fargo.Core.Exceptions.Articles;
 
 namespace Fargo.Core.Entities.Articles;
 
@@ -24,14 +25,20 @@ public sealed class ArticleService(IArticleRepository articleRepository)
 
         if (hasItems)
         {
-            throw new FargoCoreException($"Article '{article.Guid}' cannot be deleted because it has associated items.");
+            throw new FargoCoreException(
+                FargoErrorCodes.ArticleHasItems,
+                $"Article '{article.Guid}' cannot be deleted because it has associated items.",
+                FargoErrorType.InvalidOperation);
         }
 
         var isArticleDependence = await articleRepository.IsDependencyOfAnotherArticleAsync(article.Guid, cancellationToken);
 
         if (isArticleDependence)
         {
-            throw new FargoCoreException($"Article '{article.Guid}' cannot be deleted because it is a dependency of another article.");
+            throw new FargoCoreException(
+                FargoErrorCodes.ArticleIsDependency,
+                $"Article '{article.Guid}' cannot be deleted because it is a dependency of another article.",
+                FargoErrorType.InvalidOperation);
         }
     }
 
@@ -44,9 +51,7 @@ public sealed class ArticleService(IArticleRepository articleRepository)
 
         if (exists)
         {
-            throw new FargoCoreException(
-                $"The external id '{externalId}' is already assigned to another article.",
-                FargoErrorType.Conflict);
+            throw new ArticleExternalIdInUseFargoCoreException(externalId);
         }
     }
 }

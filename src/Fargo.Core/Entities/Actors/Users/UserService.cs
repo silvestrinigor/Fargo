@@ -1,5 +1,6 @@
 using Fargo.Core.Common;
 using Fargo.Core.Informations;
+using Fargo.Core.Exceptions.Actors;
 
 namespace Fargo.Core.Entities.Actors.Users;
 
@@ -12,7 +13,7 @@ public sealed class UserService(IUserRepository userRepository)
 
         if (nameidInUse)
         {
-            throw new FargoCoreException($"A user with Nameid '{nameid}' already exists.", FargoErrorType.Conflict);
+            throw new UserNameidInUseFargoCoreException(nameid);
         }
     }
 }

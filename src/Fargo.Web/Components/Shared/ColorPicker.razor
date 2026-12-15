@@ -1,0 +1,48 @@
+@* Picks a color with the browser's color selector or as a typed #RRGGBB code, and can clear it. *@
+@inject IStringLocalizer<CommonText> T
+<div class="color-picker">
+    <span class="label" id="@_labelId">@(Label ?? T["Color_Label"])</span>
+    <div class="row">
+        <input type="color"
+               class="native"
+               value="@(IsValid(Value) ? Value!.ToLowerInvariant() : "#808080")"
+               aria-labelledby="@_labelId"
+               title="@T["Color_OpenSelector"]"
+               disabled="@Disabled"
+               @onchange="OnPickedAsync" />
+        <FluentTextField Value="@Value" ValueChanged="OnTypedAsync" Immediate="true" Placeholder="#RRGGBB"
+                         Maxlength="7" Disabled="Disabled" aria-labelledby="@_labelId" Style="width: 120px;" />
+        @if (!string.IsNullOrWhiteSpace(Value))
+        {
+            <FluentButton Appearance="Appearance.Stealth" Disabled="Disabled" OnClick="ClearAsync"
+                          Title="@T["Color_None"]" aria-label="@T["Color_None"]">
+                <FluentIcon Value="@(new RegularIcons.Size16.Dismiss())" Color="Color.Custom" CustomColor="currentColor" />
+            </FluentButton>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly string _labelId = $"color-{Guid.NewGuid():N}";
+
+    /// <summary>The label; "Color" in the current language when not given.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>A color as <c>#RRGGBB</c>, or <see langword="null"/> for none.</summary>
+    [Parameter] public string? Value { get; set; }
+
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    private static bool IsValid(string? value)
+        => value is { Length: 7 } && value[0] == '#' && value.Skip(1).All(Uri.IsHexDigit);
+
+    private Task OnPickedAsync(ChangeEventArgs e)
+        => ValueChanged.InvokeAsync((e.Value as string)?.ToUpperInvariant());
+
+    private Task OnTypedAsync(string? value)
+        => ValueChanged.InvokeAsync(string.IsNullOrWhiteSpace(value) ? null : value.Trim());
+
+    private Task ClearAsync() => ValueChanged.InvokeAsync(null);
+}

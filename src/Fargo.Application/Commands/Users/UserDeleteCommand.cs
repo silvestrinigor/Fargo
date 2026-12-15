@@ -1,6 +1,7 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
+using Fargo.Core.Common;
 using Fargo.Core.Entities;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
@@ -30,7 +31,10 @@ public sealed class UserDeleteCommandHandler(
 
         if (actor.Guid == user.ActorGuid && actor.ActorType == ActorType.User)
         {
-            throw new FargoApplicationException($"The user '{user.ActorGuid}' cannot delete their own user.");
+            throw new FargoApplicationException(
+                FargoErrorCodes.UserCannotDeleteSelf,
+                $"The user '{user.ActorGuid}' cannot delete their own user.",
+                FargoErrorType.InvalidOperation);
         }
 
         user.Actor.ValidateCanBeDeleted();

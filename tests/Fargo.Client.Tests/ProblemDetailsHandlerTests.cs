@@ -99,6 +99,23 @@ public class ProblemDetailsHandlerTests
         Assert.Equal(TimeSpan.Zero, wait);
     }
 
+    [Fact]
+    public async Task SendAsync_WhenTheProblemHasAnErrorCode_ShouldKeepTheCodeAndItsParameters()
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.Unauthorized)
+        {
+            Content = new StringContent(
+                """{"title":"Password change required.","status":401,"errorCode":"Identity.PasswordChangeRequired","parameters":{"retryAfterSeconds":5}}""",
+                Encoding.UTF8,
+                "application/problem+json"),
+        };
+
+        var exception = await Assert.ThrowsAsync<UnauthorizedApiException>(() => SendAsync(response));
+
+        Assert.Equal("Identity.PasswordChangeRequired", exception.Problem?.ErrorCode);
+        Assert.Equal("5", exception.Problem?.GetParameters()["retryAfterSeconds"]);
+    }
+
     private static async Task<HttpResponseMessage> SendAsync(HttpResponseMessage response)
     {
         var handler = new ProblemDetailsHandler { InnerHandler = new StubHandler(response) };

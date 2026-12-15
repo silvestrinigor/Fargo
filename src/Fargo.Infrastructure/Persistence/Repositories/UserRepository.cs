@@ -1,4 +1,5 @@
 using Fargo.Application.Common.Paging;
+using Fargo.Application.Dtos.Identity;
 using Fargo.Application.Dtos.Users;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Entities.Actors;
@@ -48,6 +49,13 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
 
         return user;
     }
+
+    public Task<IdentityMeDto?> GetIdentityAsync(Guid userGuid, CancellationToken cancellationToken = default)
+        => users
+            .AsNoTracking()
+            .Where(user => user.ActorGuid == userGuid)
+            .Select(IdentityMeDtoMappings.Projection)
+            .SingleOrDefaultAsync(cancellationToken);
 
     private static readonly Sort DefaultSort = new("nameid", SortDirection.Ascending);
 

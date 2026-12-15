@@ -66,11 +66,65 @@ public static class OpenApiSchemaTransformers
     /// <summary>
     /// Unwraps <see cref="Nullable{T}"/> first, so <c>Name</c> and <c>Name?</c> resolve to the same rules.
     /// </summary>
+    /// <summary>
+    /// Documents the extensions the API adds to every error response, so generated clients can read them.
+    /// </summary>
+    private static void ApplyFargoProblemDetails(OpenApiSchema schema)
+    {
+        schema.Properties ??= new Dictionary<string, IOpenApiSchema>();
+
+        schema.Properties["traceId"] = new OpenApiSchema
+        {
+            Type = JsonSchemaType.String,
+            Description = "Identifies the request in the server logs."
+        };
+
+        schema.Properties["errorType"] = new OpenApiSchema
+        {
+            Type = JsonSchemaType.Integer | JsonSchemaType.Null,
+            Description = "The coarse kind of error (FargoErrorType), when the error has one."
+        };
+
+        schema.Properties["errorCode"] = new OpenApiSchema
+        {
+            Type = JsonSchemaType.String,
+            Description = "A stable code a client words the error by, listed by GET /v1/metadata/error-codes. A client falls back to errorType and the status for a code it does not know."
+        };
+
+        schema.Properties["parameters"] = new OpenApiSchema
+        {
+            Type = JsonSchemaType.Object | JsonSchemaType.Null,
+            AdditionalPropertiesAllowed = true,
+            Description = "The values the error reports with its code, by name."
+        };
+
+        schema.Properties["errorDetails"] = new OpenApiSchema
+        {
+            Type = JsonSchemaType.Array | JsonSchemaType.Null,
+            Description = "For an invalid request body, one entry per invalid field.",
+            Items = new OpenApiSchema
+            {
+                Type = JsonSchemaType.Object,
+                Properties = new Dictionary<string, IOpenApiSchema>
+                {
+                    ["field"] = new OpenApiSchema { Type = JsonSchemaType.String, Description = "The field, as a JSON path below the body, such as dimension.lengthX." },
+                    ["code"] = new OpenApiSchema { Type = JsonSchemaType.String },
+                    ["parameters"] = new OpenApiSchema { Type = JsonSchemaType.Object, AdditionalPropertiesAllowed = true }
+                }
+            }
+        };
+    }
+
     public static void ApplyFargoTypes(OpenApiSchema schema, Type? jsonTypeInfo)
     {
         var type = jsonTypeInfo is null
             ? null
             : Nullable.GetUnderlyingType(jsonTypeInfo) ?? jsonTypeInfo;
+
+        if (type == typeof(Microsoft.AspNetCore.Mvc.ProblemDetails))
+        {
+            ApplyFargoProblemDetails(schema);
+        }
 
         if (type == typeof(Name))
         {

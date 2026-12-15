@@ -1,0 +1,18 @@
+.status-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: var(--control-corner-radius, 4px);
+    background: var(--fargo-surface);
+    color: var(--fargo-text);
+    border: 1px solid var(--fargo-border);
+}
+
+.status-error {
+    border: 2px solid var(--fargo-text);
+}
+
+.status-warning {
+    border: 2px dashed var(--fargo-text);
+}

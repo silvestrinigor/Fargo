@@ -8,7 +8,7 @@ namespace Fargo.Application.Commands.Retention;
 
 /// <summary>
 /// Replaces the stock events of an event-tracked article older than <paramref name="Cutoff"/> with one
-/// <see cref="ArticleItemEventType.OpeningBalance"/> per container, so the stock stays the same.
+/// <see cref="StockEventType.StockOpeningBalance"/> per container, so the stock stays the same.
 /// </summary>
 /// <remarks>
 /// Implements <see cref="ITransactionalCommand"/>: the exclusive stock lock of the article is held until the commit.
@@ -20,7 +20,7 @@ public sealed record CompactArticleStockCommand(Guid ArticleGuid, DateTimeOffset
 
 public sealed class CompactArticleStockCommandHandler(
     IItemStockHistoryRepository stockHistoryRepository,
-    IArticleItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     TimeProvider timeProvider,
     ILogger<CompactArticleStockCommandHandler> logger
 ) : ICommandHandler<CompactArticleStockCommand, ArticleStockCompactionDto>
@@ -49,15 +49,15 @@ public sealed class CompactArticleStockCommandHandler(
 
         foreach (var net in compacted.Nets)
         {
-            itemEventRepository.Add(
-                ArticleItemEvent.NewOpeningBalanceEvent(command.ArticleGuid, net.ContainerGuid, net.Net, command.Cutoff));
+            stockEventRepository.Add(
+                StockEvent.NewStockOpeningBalanceEvent(command.ArticleGuid, net.ContainerGuid, net.Net, command.Cutoff));
         }
 
         var performedAt = timeProvider.GetUtcNow();
 
         if (compaction is null)
         {
-            stockHistoryRepository.AddCompaction(ArticleItemEventCompaction.New(
+            stockHistoryRepository.AddCompaction(ArticleStockCompaction.New(
                 command.ArticleGuid,
                 command.Cutoff,
                 compacted.CompactedEventCount,

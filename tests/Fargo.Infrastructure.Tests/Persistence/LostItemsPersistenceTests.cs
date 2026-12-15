@@ -84,9 +84,14 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
 
         loaded.MarkLost();
         var now = DateTimeOffset.UtcNow;
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemLostEvent(loaded, now, Actor));
+        var correlationGuid = Guid.NewGuid();
 
-        context.ItemEvents.Add(ItemEvent.NewLostEvent(loaded, now, Actor));
+        context.ItemEvents.Add(ItemEvent.NewLostEvent(loaded, now, Actor, correlationGuid));
+
+        if (loaded.ParentItemContainerGuid is { } parentGuid)
+        {
+            context.StockEvents.Add(StockEvent.NewItemStockLostEvent(loaded, parentGuid, correlationGuid, now, Actor));
+        }
 
         await context.SaveChangesAsync();
     }
@@ -99,9 +104,14 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
 
         loaded.MarkFound();
         var now = DateTimeOffset.UtcNow;
-        context.ArticleItemEvents.Add(ArticleItemEvent.NewItemFoundEvent(loaded, now, Actor));
+        var correlationGuid = Guid.NewGuid();
 
-        context.ItemEvents.Add(ItemEvent.NewFoundEvent(loaded, now, Actor));
+        context.ItemEvents.Add(ItemEvent.NewFoundEvent(loaded, now, Actor, correlationGuid));
+
+        if (loaded.ParentItemContainerGuid is { } parentGuid)
+        {
+            context.StockEvents.Add(StockEvent.NewItemStockFoundEvent(loaded, parentGuid, correlationGuid, now, Actor));
+        }
 
         await context.SaveChangesAsync();
     }
@@ -153,9 +163,12 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         Assert.Equal(ItemStatus.Lost, saved.Status);
         Assert.Equal(box.Guid, saved.ParentItemContainerGuid);
 
-        var lost = await context.ArticleItemEvents.AsNoTracking().SingleAsync(e => e.ItemGuid == tool.Guid && e.ArticleItemEventType == ArticleItemEventType.Lost);
-        Assert.Equal(box.Guid, lost.FromItemContainerGuid);
-        Assert.Null(lost.ToItemContainerGuid);
+        Assert.Single(await context.ItemEvents.AsNoTracking().Where(e => e.ItemGuid == tool.Guid && e.ItemEventType == ItemEventType.Lost).ToListAsync());
+
+        // The container records the loss as history: it never counts as stock.
+        var stockLost = await context.StockEvents.AsNoTracking().SingleAsync(e => e.ContainerGuid == box.Guid && e.StockEventType == StockEventType.StockLost);
+        Assert.Equal(tool.ArticleGuid, stockLost.ArticleGuid);
+        Assert.Equal(StockEffect.Decrease, stockLost.StockEffect);
     }
 
     [Fact]
@@ -283,10 +296,10 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
             var loadedSand = await context.Articles.SingleAsync(a => a.Guid == sand.Guid);
             var loadedBox = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == box.Guid);
 
-            context.ArticleItemEvents.AddRange(
-                ArticleItemEvent.NewAddedEvent(loadedSand, loadedBox, Scalar.FromAmount(10), Instant, Actor),
-                ArticleItemEvent.NewLostEvent(loadedSand, loadedBox, Scalar.FromAmount(4), Instant.AddMinutes(1), Actor),
-                ArticleItemEvent.NewFoundEvent(loadedSand, loadedBox, Scalar.FromAmount(1), Instant.AddMinutes(2), Actor));
+            context.StockEvents.AddRange([
+                .. StockEvents.Added(loadedSand, loadedBox, Scalar.FromAmount(10), Instant, Actor),
+                .. StockEvents.Lost(loadedSand, loadedBox, Scalar.FromAmount(4), Instant.AddMinutes(1), Actor),
+                .. StockEvents.Found(loadedSand, loadedBox, Scalar.FromAmount(1), Instant.AddMinutes(2), Actor)]);
 
             await context.SaveChangesAsync();
         }
@@ -479,7 +492,7 @@ public class LostItemsPersistenceTests(PostgresFixture postgres) : IClassFixture
         {
             var loadedSand = await context.Articles.SingleAsync(a => a.Guid == sand.Guid);
             var loadedBox = await context.Items.Include(i => i.Article).SingleAsync(i => i.Guid == box.Guid);
-            context.ArticleItemEvents.Add(ArticleItemEvent.NewAddedEvent(loadedSand, loadedBox, Scalar.FromAmount(10), Instant, Actor));
+            context.StockEvents.AddRange(StockEvents.Added(loadedSand, loadedBox, Scalar.FromAmount(10), Instant, Actor));
 
             await context.SaveChangesAsync();
         }

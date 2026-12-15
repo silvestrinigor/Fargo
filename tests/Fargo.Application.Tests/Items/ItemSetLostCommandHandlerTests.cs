@@ -17,8 +17,8 @@ public class ItemSetLostCommandHandlerTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
-    private readonly IItemEventRepository itemHistoryRepository = Substitute.For<IItemEventRepository>();
+    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IStockEventRepository stockEventRepository = Substitute.For<IStockEventRepository>();
     private readonly TestCurrentActor currentActor = new();
     private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
@@ -27,7 +27,7 @@ public class ItemSetLostCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
-            itemHistoryRepository,
+            stockEventRepository,
             currentActor,
             clock);
 
@@ -81,15 +81,20 @@ public class ItemSetLostCommandHandlerTests
 
         Assert.Equal(ItemStatus.Lost, tool.Status);
         Assert.Equal(box.Guid, tool.ParentItemContainerGuid);
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ItemGuid == tool.Guid
-            && e.ArticleItemEventType == ArticleItemEventType.Lost
-            && e.FromItemContainerGuid == box.Guid
-            && e.ToItemContainerGuid == null
-            && e.ActorGuid == currentActor.Guid
-            && e.OccurredAt == clock.GetUtcNow()));
-        itemHistoryRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
-            e.ItemEventType == ItemEventType.Lost && e.FromItemContainerGuid == box.Guid));
+        var lost = Assert.Single(itemEventRepository.AddedEvents());
+        Assert.Equal(ItemEventType.Lost, lost.ItemEventType);
+        Assert.Equal(tool.Guid, lost.ItemGuid);
+        Assert.Equal(box.Guid, lost.FromItemContainerGuid);
+        Assert.Equal(currentActor.Guid, lost.ActorGuid);
+        Assert.Equal(clock.GetUtcNow(), lost.OccurredAt);
+
+        var stockLost = Assert.Single(stockEventRepository.AddedEvents());
+        Assert.Equal(StockEventType.StockLost, stockLost.StockEventType);
+        Assert.Equal(box.Guid, stockLost.ContainerGuid);
+        Assert.Equal(tool.ArticleGuid, stockLost.ArticleGuid);
+        Assert.Equal(StockEffect.Decrease, stockLost.StockEffect);
+        Assert.NotNull(lost.CorrelationGuid);
+        Assert.Equal(lost.CorrelationGuid, stockLost.CorrelationGuid);
     }
 
     [Fact]
@@ -114,6 +119,7 @@ public class ItemSetLostCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemSetLostCommand(tool.Guid, true));
 
         itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+        stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
     }
 
     [Fact]
@@ -128,11 +134,17 @@ public class ItemSetLostCommandHandlerTests
 
         Assert.Equal(ItemStatus.Active, tool.Status);
         Assert.Equal(box.Guid, tool.ParentItemContainerGuid);
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ItemGuid == tool.Guid
-            && e.ArticleItemEventType == ArticleItemEventType.Found
-            && e.FromItemContainerGuid == null
-            && e.ToItemContainerGuid == box.Guid));
+        var found = Assert.Single(itemEventRepository.AddedEvents());
+        Assert.Equal(ItemEventType.Found, found.ItemEventType);
+        Assert.Equal(tool.Guid, found.ItemGuid);
+        Assert.Equal(box.Guid, found.ToItemContainerGuid);
+
+        var stockFound = Assert.Single(stockEventRepository.AddedEvents());
+        Assert.Equal(StockEventType.StockFound, stockFound.StockEventType);
+        Assert.Equal(box.Guid, stockFound.ContainerGuid);
+        Assert.Equal(StockEffect.Increase, stockFound.StockEffect);
+        Assert.NotNull(found.CorrelationGuid);
+        Assert.Equal(found.CorrelationGuid, stockFound.CorrelationGuid);
     }
 
     [Fact]
@@ -144,5 +156,6 @@ public class ItemSetLostCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemSetLostCommand(tool.Guid, false));
 
         itemEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
+        stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
     }
 }

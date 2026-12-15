@@ -47,10 +47,10 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
         context.Items.AddRange(a, b);
 
         // Creation of 100 in A, transfer of 40 to B, deletion of 10 from B.
-        context.ArticleItemEvents.AddRange(
-            ArticleItemEvent.NewAddedEvent(sand, a, Qty(100), Start, Actor),
-            ArticleItemEvent.NewMovedEvent(sand, a, b, Qty(40), Start.AddMinutes(1), Actor),
-            ArticleItemEvent.NewRemovedEvent(sand, b, Qty(10), Start.AddMinutes(2), Actor));
+        context.StockEvents.AddRange(StockEvents.All(
+            StockEvents.Added(sand, a, Qty(100), Start, Actor),
+            StockEvents.Moved(sand, a, b, Qty(40), Start.AddMinutes(1), Actor),
+            StockEvents.Removed(sand, b, Qty(10), Start.AddMinutes(2), Actor)));
 
         await context.SaveChangesAsync();
 
@@ -80,10 +80,14 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
     public async Task TheStockInsideADeletedContainer_ShouldLeaveTheInventory()
     {
         await using var context = postgres.CreateContext();
-        var (sand, _, b) = await SeedAsync(context);
+        var (sand, a, b) = await SeedAsync(context);
         var articles = new ArticleRepository(context);
 
-        context.Items.Remove(b);
+        // A request loads only the container, so the database deletes its events: when tracked, EF would delete their
+        // base rows after the trigger already did.
+        context.ChangeTracker.Clear();
+
+        context.Items.Remove(await context.Items.SingleAsync(i => i.Guid == b.Guid));
 
         await context.SaveChangesAsync();
 
@@ -92,8 +96,8 @@ public class EventInventoryTests(PostgresFixture postgres) : IClassFixture<Postg
 
         Assert.Equal(60, total.Active);
 
-        // The events still name the deleted container.
-        Assert.Equal(2, await context.ArticleItemEvents.CountAsync(
-            e => e.ArticleGuid == sand.Guid && (e.FromItemContainerGuid == b.Guid || e.ToItemContainerGuid == b.Guid)));
+        // The stock events of B went with it; A keeps its own: the addition and the move to B.
+        Assert.False(await context.StockEvents.AnyAsync(e => e.ContainerGuid == b.Guid));
+        Assert.Equal(2, await context.StockEvents.CountAsync(e => e.ArticleGuid == sand.Guid && e.ContainerGuid == a.Guid));
     }
 }

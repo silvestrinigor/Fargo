@@ -444,6 +444,8 @@ Options:
   --remove-length-z                      Clear the existing Z dimension. Takes precedence over --length-z.
   --external-id <external-id>            New external id. Leaves the existing external id unchanged when omitted.
   --remove-external-id                   Clear the existing external id. Takes precedence over --external-id.
+  --color <color>                        New color as a hex code, e.g. '#FF0000'. Leaves the existing color unchanged when omitted.
+  --remove-color                         Clear the existing color. Takes precedence over --color.
   --username <username>                  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help                         Show help and usage information
@@ -488,6 +490,8 @@ Options:
   --remove-length-z                      Clear the existing Z dimension. Takes precedence over --length-z.
   --external-id <external-id>            New external id. Leaves the existing external id unchanged when omitted.
   --remove-external-id                   Clear the existing external id. Takes precedence over --external-id.
+  --color <color>                        New color as a hex code, e.g. '#FF0000'. Leaves the existing color unchanged when omitted.
+  --remove-color                         Clear the existing color. Takes precedence over --color.
   --username <username>                  Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                  Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help                         Show help and usage information

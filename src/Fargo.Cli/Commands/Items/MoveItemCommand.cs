@@ -12,7 +12,7 @@ public sealed class MoveItemCommand : Command
             Place an item inside a container.
 
             This is a separate operation from update and requires its own permission.
-            To move stock of an event-tracked article, use 'item event move' instead.
+            To move stock of an event-tracked article, use 'stock move' instead.
             With --enforce-max-mass the move is refused when the destination would
             exceed its maximum mass; a moved container weighs everything inside it.
 

@@ -8,6 +8,7 @@ using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Events;
+using Fargo.Application.Exceptions.Items;
 
 namespace Fargo.Application.Commands.Items;
 
@@ -22,8 +23,8 @@ public sealed class ItemCreateCommandHandler(
     ItemService itemService,
     IActorRepository actorRepository,
     IItemRepository itemRepository,
-    IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     IArticleRepository articleRepository,
     IPartitionRepository partitionRepository,
     ICurrentActor currentActor,
@@ -54,6 +55,7 @@ public sealed class ItemCreateCommandHandler(
         if (command.Create is { ProducedNow: true, ProducedAt: not null })
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.ItemProducedAtAmbiguous,
                 "Give either producedAt or producedNow, not both: producedNow means the unit was produced when the item is created.",
                 FargoErrorType.InvalidOperation);
         }
@@ -63,9 +65,7 @@ public sealed class ItemCreateCommandHandler(
         // A unit cannot have been produced later than now. A little room covers clocks that disagree.
         if (producedAtOfItem is { } producedAt && producedAt > now + ProducedAtTolerance)
         {
-            throw new FargoApplicationException(
-                $"The production date {producedAt:O} is in the future.",
-                FargoErrorType.InvalidOperation);
+            throw new ItemProducedAtInFutureFargoApplicationException(producedAt);
         }
 
         var item = Item.CreateItem(article, producedAtOfItem);
@@ -123,9 +123,14 @@ public sealed class ItemCreateCommandHandler(
 
         itemRepository.Add(item);
 
-        articleItemEventRepository.Add(ArticleItemEvent.NewItemCreatedEvent(item, now, actor.Guid));
+        var correlationGuid = Guid.NewGuid();
 
-        itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actor.Guid));
+        itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actor.Guid, correlationGuid));
+
+        if (item.ParentItemContainerGuid is { } containerGuid)
+        {
+            stockEventRepository.Add(StockEvent.NewItemStockAddedEvent(item, containerGuid, correlationGuid, now, actor.Guid));
+        }
 
         return item.Guid;
     }

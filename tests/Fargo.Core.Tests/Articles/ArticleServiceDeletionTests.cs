@@ -17,7 +17,7 @@ public class ArticleServiceDeletionTests
         var article = Article.NewArticle(new Name("Widget"));
         repository.HasItemsAssociatedAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(true);
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => Service.ValidateArticleCanBeDeletedAsync(article));
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => Service.ValidateArticleCanBeDeletedAsync(article));
     }
 
     [Fact]
@@ -45,6 +45,6 @@ public class ArticleServiceDeletionTests
         var article = Article.NewArticle(new Name("Sand"), ArticleTrackingMode.Event);
         repository.IsDependencyOfAnotherArticleAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(true);
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => Service.ValidateArticleCanBeDeletedAsync(article));
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => Service.ValidateArticleCanBeDeletedAsync(article));
     }
 }

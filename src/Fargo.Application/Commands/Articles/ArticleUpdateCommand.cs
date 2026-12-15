@@ -118,6 +118,17 @@ public sealed class ArticleUpdateCommandHandler(
             changedFields.Add("lengthZ");
         }
 
+        if (articleUpdateDto.RemoveColor)
+        {
+            article.Color = null;
+            changedFields.Add("color");
+        }
+        else if (articleUpdateDto.Color is { } color)
+        {
+            article.Color = color;
+            changedFields.Add("color");
+        }
+
         if (articleUpdateDto.RemoveExternalId)
         {
             article.ExternalId = null;

@@ -31,13 +31,14 @@ The API is organized around these resource groups (shown at the current `v1`):
 
 | Group | Base path | Description |
 | --- | --- | --- |
-| Identity | `/v1/identity` | Authentication: login, logout, token refresh, password change. |
+| Identity | `/v1/identity` | Authentication: login, logout, token refresh, password change, `GET /v1/identity/me` for who the caller is, and `GET /v1/identity/access` for the caller's permissions and accessible partitions. |
 | Articles | `/v1/articles` | Product catalog definitions. `POST /v1/articles` creates a default article; `POST /v1/articles/variation`, `/pack`, `/kit` and `/container` create the other article types, each taking only the fields valid for that type. See [Articles and items](../concepts/articles-and-items.md). |
 | Items | `/v1/items` | Physical instances of articles and their locations. `POST /v1/items/assemble` and `POST /v1/items/disassemble` build an entity-tracked kit or pack from its component items and take it apart. See [Assembling kits and packs](../concepts/articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
-| Article item events | `/v1/article-item-events` | Stock changes of articles: moved, added, removed, lost and found. Entity-tracked items get them too. The `Assembled` and `Disassembled` event types build an event-tracked kit or pack and take it apart, writing `Consumed` and `Produced` events. See [Assembling kits and packs](../concepts/articles-and-items.md#assembling-and-disassembling-kits-and-packs). |
+
 | Article events | `/v1/article-events` | History of what happened to articles: created, edited, activated, deactivated, partitions changed. |
 | User, user group, service account and partition events | `/v1/user-events`, `/v1/user-group-events`, `/v1/service-account-events`, `/v1/partition-events` | History of what happened to each of these entities. See [Events](../concepts/events.md). |
-| Item events | `/v1/item-events` | History of an entity-tracked item: created, moved, lost, found, expired, partitions changed, and the capacity bands of a container. See [Events](../concepts/events.md#item-events). |
+| Item events | `/v1/item-events` | History of items: created, moved, lost, found, expired, fixed, partitions changed, and the capacity bands of a container. See [Events](../concepts/events.md). |
+| Stock events | `/v1/stock-events` | The stock of event-tracked articles in each container. `POST /v1/stock-events/added`, `removed`, `moved`, `lost`, `found`, `assembled` and `disassembled` record stock. See [Stock events](../concepts/events.md#stock-events). |
 | Partitions | `/v1/partitions` | The hierarchy used to scope and group data. |
 | Users | `/v1/users` | User accounts. |
 | User groups | `/v1/user-groups` | Collections of users that share permissions. |
@@ -120,7 +121,9 @@ with `Content-Type: application/problem+json`. A typical body:
   "detail": "Action 'CreatePartition' permission denied for actor '...' of type 'User'.",
   "instance": "/v1/partitions",
   "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
-  "errorType": "..."
+  "errorType": 3,
+  "errorCode": "Actor.PermissionDenied",
+  "parameters": { "actionType": 15 }
 }
 ```
 
@@ -129,6 +132,14 @@ the API or the framework wrote it. `traceId` is the same value as the
 `X-Request-Id` response header; quote it when reporting a problem. `errorType`
 and other members, such as `entityGuid` or `actorGuid`, appear where they
 apply.
+
+Every error from the API also has `errorCode`, a stable code to word the error
+by, and `parameters` with the values it reports. A rejected value in a request
+body also has `errorDetails`, which names the field. `detail` is English text
+meant for people and logs; a client that shows errors to users, for example in
+another language, words them from `errorCode` and falls back to `errorType`
+and the status for a code it does not know. The codes and their parameters are
+in [Error codes](error-codes.md) and at `GET /v1/metadata/error-codes`.
 
 Common status codes:
 
@@ -159,8 +170,9 @@ Content-Type: application/json
 ```
 
 Creating a service account returns its identifier and client secret in the
-body. `POST /v1/article-item-events` returns `200 OK` with the identifier of the
-recorded event, since an event has no address of its own.
+body. The stock requests under `POST /v1/stock-events/` return `200 OK` with the
+identifier of the recorded event, or the correlation guid of a move or an
+assembly, since an event has no address of its own.
 
 ## Response headers
 

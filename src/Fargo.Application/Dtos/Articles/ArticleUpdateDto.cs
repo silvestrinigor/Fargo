@@ -1,4 +1,5 @@
 using Fargo.Core.Informations;
+using System.Drawing;
 using UnitsNet;
 
 namespace Fargo.Application.Dtos.Articles;
@@ -18,5 +19,7 @@ public sealed record ArticleUpdateDto(
     bool RemoveMass = false,
     ArticleDimensionUpdateDto? Dimension = null,
     ExternalId? ExternalId = null,
-    bool RemoveExternalId = false
+    bool RemoveExternalId = false,
+    Color? Color = null,
+    bool RemoveColor = false
 );

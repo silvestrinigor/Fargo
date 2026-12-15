@@ -1,6 +1,7 @@
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Exceptions.Items;
 
 namespace Fargo.Core.Entities.Items;
 
@@ -84,6 +85,7 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (article.TrackingMode != ArticleTrackingMode.Entity)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ItemNotEntityTracked,
                 $"An item cannot be created for article '{article.Guid}' because it is not entity-tracked. Event-tracked articles record stock through movement events instead of individual items.",
                 FargoErrorType.InvalidOperation);
         }
@@ -139,18 +141,24 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
 
         if (parentItemContainer.Guid == Guid)
         {
-            throw new FargoCoreException($"Item '{Guid}' cannot be its own parent container.", FargoErrorType.InvalidOperation);
+            throw new FargoCoreException(
+                FargoErrorCodes.ItemOwnParent,
+                $"Item '{Guid}' cannot be its own parent container.",
+                FargoErrorType.InvalidOperation);
         }
 
         if (parentItemContainer.Article.ArticleType != ArticleType.Container)
         {
             throw new FargoCoreException(
-                $"Item '{parentItemContainer.Guid}' is not a container item.", FargoErrorType.InvalidOperation);
+                FargoErrorCodes.ItemNotAContainer,
+                $"Item '{parentItemContainer.Guid}' is not a container item.",
+                FargoErrorType.InvalidOperation);
         }
 
         if (IsFixed)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ItemFixedCannotMove,
                 $"The fixed item {Guid} cannot be moved to container {parentItemContainer.Guid}.",
                 FargoErrorType.InvalidOperation);
         }
@@ -173,6 +181,7 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (IsFixed)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ItemFixedCannotMove,
                 $"The fixed item {Guid} cannot be removed from container.",
                 FargoErrorType.InvalidOperation);
         }
@@ -187,7 +196,7 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// not count as stock and is hidden from listings by default, but it can still be moved.
     /// </summary>
     /// <remarks>
-    /// Idempotent. Record the loss with the <see cref="ArticleItemEvent"/> factory, which keeps the container the item
+    /// Idempotent. Record the loss with the <see cref="Fargo.Core.Events.StockEvent"/> factory, which keeps the container the item
     /// was in.
     /// </remarks>
     public void MarkLost()
@@ -220,8 +229,8 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </summary>
     /// <remarks>
     /// Placing an item inside a kit item, which is not a container, is allowed only here. The instant and the container
-    /// the component left are recorded in the <see cref="ItemEventType.Consumed"/> and the stock
-    /// <see cref="ArticleItemEventType.Consumed"/> events, so the item keeps no extra field.
+    /// the component left are recorded in the <see cref="Fargo.Core.Events.ItemEventType.Consumed"/> and the stock
+    /// <see cref="Fargo.Core.Events.StockEventType.StockConsumed"/> events, so the item keeps no extra field.
     /// </remarks>
     /// <exception cref="FargoCoreException">The item is not active, is the kit item itself, or is fixed.</exception>
     public void Consume(Item kitItem)
@@ -231,19 +240,22 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (kitItem.Guid == Guid)
         {
             throw new FargoCoreException(
-                $"Item '{Guid}' cannot be consumed into itself.", FargoErrorType.InvalidOperation);
+                FargoErrorCodes.ItemConsumedIntoItself,
+                $"Item '{Guid}' cannot be consumed into itself.",
+                FargoErrorType.InvalidOperation);
         }
 
         if (Status != ItemStatus.Active)
         {
-            throw new FargoCoreException(
-                $"Only an active item can be consumed; item '{Guid}' is {Status}.", FargoErrorType.InvalidOperation);
+            throw new ItemNotActiveFargoCoreException(Guid, Status);
         }
 
         if (IsFixed)
         {
             throw new FargoCoreException(
-                $"The fixed item {Guid} cannot be consumed.", FargoErrorType.InvalidOperation);
+                FargoErrorCodes.ItemFixedCannotBeConsumed,
+                $"The fixed item {Guid} cannot be consumed.",
+                FargoErrorType.InvalidOperation);
         }
 
         ParentItemContainer = kitItem;
@@ -262,14 +274,15 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
 
         if (Status != ItemStatus.Consumed)
         {
-            throw new FargoCoreException(
-                $"Only a consumed item can be restored; item '{Guid}' is {Status}.", FargoErrorType.InvalidOperation);
+            throw new ItemNotConsumedFargoCoreException(Guid, Status);
         }
 
         if (container.Article.ArticleType != ArticleType.Container)
         {
             throw new FargoCoreException(
-                $"Item '{container.Guid}' is not a container item.", FargoErrorType.InvalidOperation);
+                FargoErrorCodes.ItemNotAContainer,
+                $"Item '{container.Guid}' is not a container item.",
+                FargoErrorType.InvalidOperation);
         }
 
         Status = ItemStatus.Active;
@@ -277,11 +290,18 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         ParentItemContainerGuid = container.Guid;
     }
 
+    /// <summary>
+    /// A consumed component belongs to its kit item until the kit is disassembled, so it cannot be deleted on its own.
+    /// </summary>
+    /// <exception cref="FargoCoreException">The item is consumed.</exception>
+    public void ValidateCanBeDeleted() => ThrowIfConsumed("deleted");
+
     private void ThrowIfConsumed(string action)
     {
         if (Status == ItemStatus.Consumed)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ItemConsumedCannotBeChanged,
                 $"The consumed item {Guid} cannot be {action} until it is restored by disassembly.",
                 FargoErrorType.InvalidOperation);
         }
@@ -337,6 +357,7 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ItemGlobalPartitionRequired,
                 "The global partition is mandatory and cannot be removed from an item.",
                 FargoErrorType.InvalidOperation);
         }

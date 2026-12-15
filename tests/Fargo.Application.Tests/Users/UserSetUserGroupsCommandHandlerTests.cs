@@ -149,7 +149,7 @@ public class UserSetUserGroupsCommandHandlerTests
         Existing(target);
         var groupGuid = Guid.NewGuid();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetUserGroupsCommand(
                 target.ActorGuid, new UserGroupsChangeDto(UserGroupsToAdd: [groupGuid], UserGroupsToRemove: [groupGuid]))));
     }
@@ -159,7 +159,7 @@ public class UserSetUserGroupsCommandHandlerTests
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ChangeUserGroupMembers]);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetUserGroupsCommand(Guid.NewGuid(), new UserGroupsChangeDto())));
     }
 
@@ -215,7 +215,7 @@ public class UserSetUserGroupsCommandHandlerTests
         var administrators = UserGroup.CreateAdministratorsUserGroup(new Nameid("administrators"));
         Existing(administrators);
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new UserSetUserGroupsCommand(
                 admin.ActorGuid, new UserGroupsChangeDto(UserGroupsToRemove: [administrators.Guid]))));
     }

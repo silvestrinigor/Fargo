@@ -1,0 +1,92 @@
+.parent-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.picker-label {
+    font-size: 14px;
+}
+
+.picked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius, 4px);
+}
+
+.picked-name {
+    font-weight: 600;
+}
+
+.muted {
+    margin: 0;
+    color: var(--fargo-text-muted);
+}
+
+.path {
+    font-size: 12px;
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius, 4px);
+}
+
+.option {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 8px;
+    align-items: center;
+    width: 100%;
+    padding: 6px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--fargo-border);
+    background: transparent;
+    color: var(--fargo-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.options li:last-child .option {
+    border-bottom: 0;
+}
+
+.option:hover {
+    background: var(--fargo-surface-raised);
+}
+
+.option:focus-visible {
+    outline: 2px solid var(--fargo-text);
+    outline-offset: -2px;
+}
+
+.option.selected {
+    background: var(--fargo-inverse-bg);
+    color: var(--fargo-inverse-text);
+}
+
+.option-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.option-path {
+    grid-column: 2;
+    overflow: hidden;
+    font-size: 12px;
+    opacity: 0.75;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

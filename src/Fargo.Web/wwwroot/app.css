@@ -1,0 +1,305 @@
+/* ----- Grayscale design tokens (no chromatic color) ----- */
+
+:root,
+[data-theme="dark"] {
+    --fargo-bg: #1F1F1F;
+    --fargo-surface: #2A2A2A;
+    --fargo-surface-raised: #333333;
+    --fargo-header-bg: #131313;
+    --fargo-border: #4A4A4A;
+    --fargo-text: #EDEDED;
+    --fargo-text-muted: #A8A8A8;
+    --fargo-text-strong: #FAFAFA;
+    --fargo-scrollbar: rgba(255, 255, 255, 0.12);
+    --fargo-hover: rgba(255, 255, 255, 0.05);
+    --fargo-focus: rgba(255, 255, 255, 0.35);
+    --fargo-scrollbar-hover: rgba(255, 255, 255, 0.28);
+    --fargo-inverse-bg: #D6D6D6;
+    --fargo-inverse-bg-hover: #BDBDBD;
+    --fargo-inverse-text: #1A1A1A;
+}
+
+[data-theme="light"] {
+    --fargo-bg: #F2F2F2;
+    --fargo-surface: #FAFAFA;
+    --fargo-surface-raised: #FFFFFF;
+    --fargo-header-bg: #DADADA;
+    --fargo-border: #CFCFCF;
+    --fargo-text: #1A1A1A;
+    --fargo-text-muted: #5C5C5C;
+    --fargo-text-strong: #000000;
+    --fargo-scrollbar: rgba(0, 0, 0, 0.15);
+    --fargo-hover: rgba(0, 0, 0, 0.04);
+    --fargo-focus: rgba(0, 0, 0, 0.35);
+    --fargo-scrollbar-hover: rgba(0, 0, 0, 0.32);
+    --fargo-inverse-bg: #2E2E2E;
+    --fargo-inverse-bg-hover: #4A4A4A;
+    --fargo-inverse-text: #F5F5F5;
+}
+
+html body {
+    --accent-fill-rest: var(--fargo-inverse-bg);
+    --accent-fill-hover: var(--fargo-inverse-bg-hover);
+    --accent-fill-active: var(--fargo-inverse-bg-hover);
+    --accent-fill-focus: var(--fargo-inverse-bg);
+    --foreground-on-accent-rest: var(--fargo-inverse-text);
+    --foreground-on-accent-hover: var(--fargo-inverse-text);
+    --foreground-on-accent-active: var(--fargo-inverse-text);
+    --accent-foreground-rest: var(--fargo-text);
+    --neutral-layer-1: var(--fargo-bg);
+    --neutral-layer-2: var(--fargo-surface);
+    --neutral-layer-card-container: var(--fargo-surface-raised);
+    --neutral-foreground-rest: var(--fargo-text);
+    --neutral-stroke-rest: var(--fargo-border);
+    --neutral-stroke-divider-rest: var(--fargo-border);
+    --focus-stroke-outer: var(--fargo-text);
+    background-color: var(--fargo-bg);
+    color: var(--fargo-text);
+}
+
+/* The Fluent header paints itself with the accent fill, which is a light gray here. */
+html body .app-header {
+    background: var(--fargo-header-bg) !important;
+    color: var(--fargo-text);
+    border-bottom: 1px solid var(--fargo-border);
+}
+
+html body .app-header .app-title,
+html body .app-header .app-user {
+    color: var(--fargo-text-strong);
+    opacity: 1;
+}
+
+html body .nav-rail {
+    background-color: var(--fargo-surface);
+}
+
+
+h1:focus {
+    outline: none;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid var(--fargo-border);
+}
+
+.invalid {
+    outline: 2px solid var(--fargo-text);
+}
+
+.validation-message {
+    color: var(--fargo-text);
+    font-weight: 600;
+}
+
+.blazor-error-boundary {
+    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, var(--fargo-surface);
+    padding: 1rem 1rem 1rem 3.7rem;
+    color: var(--fargo-text);
+    border: 2px solid var(--fargo-text);
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred."
+    }
+
+.darker-border-checkbox.form-check-input {
+    border-color: var(--fargo-text-muted);
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+/* ----- Fargo app shell (Aspire-style) ----- */
+
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: var(--body-font, "Segoe UI", sans-serif);
+}
+
+/* The page edges are 16px everywhere: the header and the content line up with each other. */
+.app-header {
+    padding-inline: 16px;
+}
+
+/* FluentHeader adds 24px gutters of its own on top of the padding. */
+html body .app-header.header .header-gutters {
+    margin-inline: 0;
+}
+
+.app-title {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.app-user {
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+.app-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px;
+    border-radius: var(--control-corner-radius, 4px);
+    color: inherit;
+    text-decoration: none;
+}
+
+.app-brand:hover {
+    background: var(--fargo-hover);
+}
+
+.app-brand:focus-visible {
+    outline: 2px solid var(--focus-stroke-outer);
+    outline-offset: 2px;
+}
+
+.app-account {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: var(--control-corner-radius, 4px);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.app-account:hover,
+.app-account.open {
+    background: var(--fargo-hover);
+}
+
+.app-account:focus-visible {
+    outline: 2px solid var(--focus-stroke-outer);
+    outline-offset: 2px;
+}
+
+.app-body {
+    flex-grow: 1;
+    align-items: stretch;
+    min-height: 0;
+}
+
+/* The rail takes the full height below the header, so the "New" button sits at the bottom left of the
+   screen. align-self is needed: FluentStack writes its own align-items inline, which keeps the rail as short as its
+   menu. */
+.nav-rail {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+    border-inline-end: 1px solid var(--neutral-stroke-divider-rest);
+}
+
+/* When the navigation menu is collapsed, the "New" button shows only its icon. The menu marks itself collapsed in
+   the page, so this follows it directly, also when it collapses on its own on a narrow screen. */
+.nav-rail:has(.collapsed) .create-menu-label {
+    display: none;
+}
+
+.nav-rail:has(.collapsed) .create-menu {
+    padding-inline: 4px;
+}
+
+/* One spacing step (16px) around and between content blocks. The content fills the body height, so a page can
+   size its own panes to it instead of guessing the header height. */
+.app-content .content {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 16px;
+    /* The scrolling panes keep their own inner space next to their scroll bar. */
+    padding-inline-end: 8px;
+
+    /* Fluent cards default to the full height of their parent, which is now the whole content area. Size them to
+       their content instead; a card that should fill sets --card-height itself. */
+    --card-height: auto;
+}
+
+
+
+.home-card {
+    max-width: 640px;
+    padding: 24px;
+}
+
+/* ----- Login ----- */
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--fargo-bg);
+}
+
+.login-card-wrapper {
+    width: 100%;
+    max-width: 380px;
+}
+
+.login-card {
+    padding: 32px;
+}
+
+.login-brand {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.login-brand h1 {
+    margin: 8px 0 4px;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.login-subtitle {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.7;
+}
+
+/* ----- Scrollbars: thin and gray, stronger on hover ----- */
+
+html body * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--fargo-scrollbar) transparent;
+}
+
+html body *:hover {
+    scrollbar-color: var(--fargo-scrollbar-hover) transparent;
+}
+
+html body ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+html body ::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+html body ::-webkit-scrollbar-thumb {
+    background: var(--fargo-scrollbar);
+    border-radius: 4px;
+}
+
+html body ::-webkit-scrollbar-thumb:hover {
+    background: var(--fargo-scrollbar-hover);
+}

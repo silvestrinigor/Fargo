@@ -65,9 +65,9 @@ public class PurgeExpiredEventsCommandHandlerTests
     }
 
     [Fact]
-    public async Task ItemRetention_ShouldListTheArticlesToCompactWithTheCutoff()
+    public async Task StockRetention_ShouldListTheArticlesToCompactWithTheCutoff()
     {
-        Settings(Retention(EventType.Item, 30));
+        Settings(Retention(EventType.Stock, 30));
         var article = Guid.NewGuid();
         var cutoff = clock.GetUtcNow().AddDays(-30);
         stockHistory.GetArticlesToCompactAsync(cutoff, Arg.Any<CancellationToken>())

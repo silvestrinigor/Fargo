@@ -3,6 +3,7 @@ using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Informations;
+using Fargo.Core.Exceptions.SupplyOrders;
 using UnitsNet;
 
 namespace Fargo.Core.Entities.SupplyOrders;
@@ -13,7 +14,7 @@ namespace Fargo.Core.Entities.SupplyOrders;
 /// <remarks>
 /// A supply order is pure intent: creating, placing or editing it changes no physical stock. Stock
 /// is created only when goods are received against it; the receiving operation effects the stock
-/// change (creating <c>Item</c>s or appending an <c>ArticleItemEvent</c>) and then calls
+/// change (creating <c>Item</c>s or recording a stock event) and then calls
 /// <see cref="RegisterReceipt"/> to advance this order's bookkeeping.
 ///
 /// It always belongs to the global partition, which cannot be removed.
@@ -106,6 +107,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
         if (article.TrackingMode != ArticleTrackingMode.Event)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.SupplyOrderArticleNotEventTracked,
                 $"Article '{article.Guid}' is not event tracked and cannot be added to a supply order.",
                 FargoErrorType.InvalidOperation);
         }
@@ -113,6 +115,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
         if (lines.Any(l => l.ArticleGuid == article.Guid))
         {
             throw new FargoCoreException(
+                FargoErrorCodes.SupplyOrderArticleAlreadyOnOrder,
                 $"Article '{article.Guid}' is already on this order.",
                 FargoErrorType.InvalidOperation);
         }
@@ -169,6 +172,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
         if (container is not null && container.Article.ArticleType != ArticleType.Container)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ItemNotAContainer,
                 $"Item '{container.Guid}' is not a container item.",
                 FargoErrorType.InvalidOperation);
         }
@@ -187,14 +191,13 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     {
         if (Status != SupplyOrderStatus.Draft)
         {
-            throw new FargoCoreException(
-                $"Only a draft order can be placed (current status: {Status}).",
-                FargoErrorType.InvalidOperation);
+            throw new SupplyOrderNotDraftFargoCoreException(Status);
         }
 
         if (lines.Count == 0)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.SupplyOrderNoLines,
                 "A supply order must have at least one line before it can be placed.",
                 FargoErrorType.InvalidOperation);
         }
@@ -202,6 +205,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
         if (ReceivingContainerGuid is null)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.SupplyOrderNoReceivingContainer,
                 "A supply order must have a receiving container before it can be placed: event-tracked stock always lives in a container.",
                 FargoErrorType.InvalidOperation);
         }
@@ -230,9 +234,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
             or SupplyOrderStatus.PartiallyReceived
             or SupplyOrderStatus.Received))
         {
-            throw new FargoCoreException(
-                $"Cannot receive against an order with status {Status}.",
-                FargoErrorType.InvalidOperation);
+            throw new SupplyOrderNotReceivableFargoCoreException(Status);
         }
 
         GetLineOrThrow(articleGuid).AddReceived(quantity);
@@ -256,9 +258,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
             or SupplyOrderStatus.Closed
             or SupplyOrderStatus.Cancelled)
         {
-            throw new FargoCoreException(
-                $"An order with status {Status} cannot be cancelled.",
-                FargoErrorType.InvalidOperation);
+            throw new SupplyOrderNotCancellableFargoCoreException(Status);
         }
 
         Status = SupplyOrderStatus.Cancelled;
@@ -272,9 +272,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     {
         if (Status is not (SupplyOrderStatus.Received or SupplyOrderStatus.PartiallyReceived))
         {
-            throw new FargoCoreException(
-                $"An order with status {Status} cannot be closed.",
-                FargoErrorType.InvalidOperation);
+            throw new SupplyOrderNotClosableFargoCoreException(Status);
         }
 
         Status = SupplyOrderStatus.Closed;
@@ -304,6 +302,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
         if (partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.SupplyOrderGlobalPartitionRequired,
                 $"The global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}' is mandatory and cannot be removed from a supply order.",
                 FargoErrorType.InvalidOperation);
         }
@@ -319,6 +318,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     private SupplyOrderLine GetLineOrThrow(Guid articleGuid)
         => lines.SingleOrDefault(l => l.ArticleGuid == articleGuid)
             ?? throw new FargoCoreException(
+                FargoErrorCodes.SupplyOrderArticleNotOnOrder,
                 $"Article '{articleGuid}' is not on this order.",
                 FargoErrorType.InvalidOperation);
 
@@ -326,9 +326,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     {
         if (!IsEditable)
         {
-            throw new FargoCoreException(
-                $"The order cannot be modified in status {Status}.",
-                FargoErrorType.InvalidOperation);
+            throw new SupplyOrderNotEditableFargoCoreException(Status);
         }
     }
 }

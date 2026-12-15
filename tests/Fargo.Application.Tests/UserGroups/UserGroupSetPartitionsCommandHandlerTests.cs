@@ -114,7 +114,7 @@ public class UserGroupSetPartitionsCommandHandlerTests
         ActorCanReach();
         var partitionGuid = Guid.NewGuid();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserGroupSetPartitionsCommand(
                 Guid.NewGuid(),
                 new PartitionsChangeDto(
@@ -126,7 +126,7 @@ public class UserGroupSetPartitionsCommandHandlerTests
     {
         ActorCanReach();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserGroupSetPartitionsCommand(Guid.NewGuid(), new PartitionsChangeDto())));
     }
 

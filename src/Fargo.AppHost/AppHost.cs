@@ -14,6 +14,12 @@ var rabbitmq = builder
 .WithManagementPlugin()
 .WithLifetime(ContainerLifetime.Persistent);
 
+// Distributed cache for the web front end's sign-in sessions, so a session
+// survives a restart and works across instances.
+var redis = builder
+.AddRedis("fargo-redis")
+.WithLifetime(ContainerLifetime.Persistent);
+
 var migrator = builder
 .AddProject<Projects.Fargo_Migrator>("fargo-migration")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
@@ -41,7 +47,7 @@ var realtime = builder
 .WithReference(migrator)
 .WaitForCompletion(migrator);
 
-_ = builder
+var api = builder
 .AddProject<Projects.Fargo_RestApi>("fargo-api")
 .WithHttpHealthCheck("/health")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
@@ -51,6 +57,18 @@ _ = builder
 .WithReference(initializer)
 .WaitForCompletion(migrator)
 .WaitForCompletion(initializer);
+
+// Blazor (Fluent UI) front end. Talks to the API and keeps sign-in sessions in Redis.
+_ = builder
+.AddProject<Projects.Fargo_Web>("fargo-web")
+.WithExternalHttpEndpoints()
+.WithHttpHealthCheck("/health")
+.WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
+.WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
+.WithReference(api)
+.WithReference(redis)
+.WaitFor(api)
+.WaitFor(redis);
 
 _ = builder
 .AddProject<Projects.Fargo_OutboxRelay>("fargo-event-publisher")

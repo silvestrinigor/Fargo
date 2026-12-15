@@ -41,7 +41,7 @@ public class PartitionServiceTests
 
         async Task function() => await partitionService.ValidateParentPartitionHierarchyAssignmentAsync(partition3, partition1);
 
-        var ex = await Assert.ThrowsAsync<FargoCoreException>(function);
+        var ex = await Assert.ThrowsAnyAsync<FargoCoreException>(function);
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
 }

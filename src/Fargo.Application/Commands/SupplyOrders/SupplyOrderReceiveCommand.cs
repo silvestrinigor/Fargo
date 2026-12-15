@@ -19,7 +19,7 @@ namespace Fargo.Application.Commands.SupplyOrders;
 ///
 /// An entity-tracked article materializes one <see cref="Item"/> per received unit, in the order's
 /// receiving container, so the quantity must be a whole number. An event-tracked
-/// article records a single <see cref="ArticleItemEventType.Added"/> event, which may be fractional.
+/// article records a single <see cref="StockEventType.StockAdded"/> event of the receiving container, which may be fractional.
 /// </remarks>
 public sealed record SupplyOrderReceiveCommand(
     Guid SupplyOrderGuid,
@@ -32,8 +32,8 @@ public sealed class SupplyOrderReceiveCommandHandler(
     IActorRepository actorRepository,
     ISupplyOrderRepository supplyOrderRepository,
     IItemRepository itemRepository,
-    IArticleItemEventRepository articleItemEventRepository,
     IItemEventRepository itemEventRepository,
+    IStockEventRepository stockEventRepository,
     ICurrentActor currentActor,
     TimeProvider timeProvider
 ) : ICommandHandler<SupplyOrderReceiveCommand>
@@ -53,6 +53,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
         if (command.Receive.Lines is not { Count: > 0 } receiveLines)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.SupplyOrderReceiveNoLines,
                 "A receive operation must include at least one line.",
                 FargoErrorType.InvalidOperation);
         }
@@ -61,6 +62,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
         // event-tracked stock cannot be received outside a container.
         var container = order.ReceivingContainer
             ?? throw new FargoApplicationException(
+                FargoErrorCodes.SupplyOrderNoReceivingContainer,
                 "The order has no receiving container, so its stock cannot be received. Set one while the order is a draft.",
                 FargoErrorType.InvalidOperation);
 
@@ -98,6 +100,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
         {
             var orderLine = order.Lines.SingleOrDefault(l => l.ArticleGuid == receiveLine.ArticleGuid)
                 ?? throw new FargoApplicationException(
+                    FargoErrorCodes.SupplyOrderArticleNotOnOrder,
                     $"Article '{receiveLine.ArticleGuid}' is not on this order.",
                     FargoErrorType.InvalidOperation);
 
@@ -111,9 +114,8 @@ public sealed class SupplyOrderReceiveCommandHandler(
             }
             else
             {
-                var itemEvent = ArticleItemEvent.NewAddedEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow(), actor.Guid);
-
-                articleItemEventRepository.Add(itemEvent);
+                stockEventRepository.Add(
+                    StockEvent.NewStockAddedEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow(), actor.Guid));
             }
 
             order.RegisterReceipt(receiveLine.ArticleGuid, receiveLine.Quantity);
@@ -129,6 +131,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
         if (units <= 0 || units != Math.Floor(units))
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.SupplyOrderReceivedQuantityNotWhole,
                 $"The received quantity for entity-tracked article '{article.Guid}' must be a positive whole number.",
                 FargoErrorType.InvalidOperation);
         }
@@ -145,9 +148,14 @@ public sealed class SupplyOrderReceiveCommandHandler(
             itemRepository.Add(item);
             var now = timeProvider.GetUtcNow();
 
-            articleItemEventRepository.Add(ArticleItemEvent.NewItemCreatedEvent(item, now, actorGuid));
+            var correlationGuid = Guid.NewGuid();
 
-            itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actorGuid));
+            itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actorGuid, correlationGuid));
+
+            if (container is not null)
+            {
+                stockEventRepository.Add(StockEvent.NewItemStockAddedEvent(item, container.Guid, correlationGuid, now, actorGuid));
+            }
         }
     }
 }

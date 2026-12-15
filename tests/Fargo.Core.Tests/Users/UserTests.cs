@@ -73,7 +73,7 @@ public class UserTests
         var admin = Actor.NewAdministratorUser(default);
         admin.AddPermission(ActionType.CreateItem);
 
-        var ex = Assert.Throws<FargoCoreException>(() => admin.RemovePermission(ActionType.CreateItem));
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => admin.RemovePermission(ActionType.CreateItem));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
@@ -93,7 +93,7 @@ public class UserTests
     {
         var admin = Actor.NewAdministratorUser(default);
 
-        var ex = Assert.Throws<FargoCoreException>(() => admin.Deactivate());
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => admin.Deactivate());
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
@@ -116,7 +116,7 @@ public class UserTests
         var global = Partition.CreateGlobalPartition(default);
         var other = Partition.CreatePartition(new Name("Other"), global);
 
-        var ex = Assert.Throws<FargoCoreException>(() => admin.AddPartition(other));
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => admin.AddPartition(other));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
@@ -126,7 +126,7 @@ public class UserTests
     {
         var actor = Actor.NewUser(default);
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => actor.RemovePartition(FargoCoreWellKnowGuids.GlobalPartitionGuid));
     }
 
@@ -135,7 +135,7 @@ public class UserTests
     {
         var admin = Actor.NewAdministratorUser(default);
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => admin.RemovePartitionAccess(FargoCoreWellKnowGuids.GlobalPartitionGuid));
     }
 
@@ -144,7 +144,7 @@ public class UserTests
     {
         var admin = Actor.NewAdministratorUser(default).User!;
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => admin.RemoveUserGroup(FargoCoreWellKnowGuids.AdministratorsUserGroupGuid));
     }
 

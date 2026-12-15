@@ -1,5 +1,6 @@
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Exceptions.Items;
 using UnitsNet;
 
 namespace Fargo.Core.Entities.Items;
@@ -31,6 +32,7 @@ public sealed class ItemService(IItemRepository itemRepository)
         if (createsCircularHierarchy)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ItemCircularContainment,
                 $"Item '{memberItem.Guid}' cannot be assigned to parent container '{parentContainerItem.Guid}' because this would create a circular containment hierarchy.",
                 FargoErrorType.InvalidOperation);
         }
@@ -75,6 +77,7 @@ public sealed class ItemService(IItemRepository itemRepository)
         }
 
         var allowed = allowedArticles.FirstOrDefault(a => a.AllowedArticleGuid == memberItem.ArticleGuid) ?? throw new FargoCoreException(
+                FargoErrorCodes.ItemArticleNotAllowedInContainer,
                 $"Item '{memberItem.Guid}' cannot be placed inside container '{parentContainerItem.Guid}' because its article '{memberItem.ArticleGuid}' is not in the container's allowed articles.",
                 FargoErrorType.InvalidOperation);
         if (allowed.MaxQuantity is not { } maxQuantity)
@@ -90,9 +93,7 @@ public sealed class ItemService(IItemRepository itemRepository)
 
         if (resultingCount > maxQuantity.Value)
         {
-            throw new FargoCoreException(
-                $"Item '{memberItem.Guid}' cannot be placed inside container '{parentContainerItem.Guid}' because it would exceed the maximum allowed quantity ({maxQuantity.Value}) of article '{memberItem.ArticleGuid}' for the container.",
-                FargoErrorType.InvalidOperation);
+            throw new ItemContainerMaxQuantityExceededFargoCoreException(memberItem.Guid, parentContainerItem.Guid, memberItem.ArticleGuid, (double)maxQuantity.Value);
         }
     }
 
@@ -157,13 +158,7 @@ public sealed class ItemService(IItemRepository itemRepository)
 
         if (projected.Total > maxMass)
         {
-            var unknown = projected.UnknownMassCount == 0
-                ? string.Empty
-                : $" {projected.UnknownMassCount} of the items or articles have no mass and count as zero.";
-
-            throw new FargoCoreException(
-                $"Container '{parentContainerItem.Guid}' would hold {projected.Total.ToUnit(maxMass.Unit)}, more than its maximum mass of {maxMass}.{unknown}",
-                FargoErrorType.InvalidOperation);
+            throw new ItemContainerMaxMassExceededFargoCoreException(parentContainerItem.Guid, projected.Total, maxMass, projected.UnknownMassCount);
         }
     }
 
@@ -221,13 +216,7 @@ public sealed class ItemService(IItemRepository itemRepository)
 
         if (projected.Total > maxVolume)
         {
-            var unknown = projected.UnknownVolumeCount == 0
-                ? string.Empty
-                : $" {projected.UnknownVolumeCount} of the items or articles have no volume and count as zero.";
-
-            throw new FargoCoreException(
-                $"Container '{parentContainerItem.Guid}' would hold {projected.Total.ToUnit(maxVolume.Unit)}, more than its maximum volume of {maxVolume}.{unknown}",
-                FargoErrorType.InvalidOperation);
+            throw new ItemContainerMaxVolumeExceededFargoCoreException(parentContainerItem.Guid, projected.Total, maxVolume, projected.UnknownVolumeCount);
         }
     }
 

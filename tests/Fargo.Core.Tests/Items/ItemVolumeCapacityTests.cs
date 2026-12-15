@@ -54,14 +54,14 @@ public class ItemVolumeCapacityTests
 
         Assert.Equal(Volume.FromCubicMeters(2), bin.Container!.MaxVolume);
         Assert.Null(Article.NewArticleContainer(new Name("Open")).Container!.MaxVolume);
-        Assert.Throws<FargoCoreException>(() => Article.NewArticleContainer(new Name("Bad"), maxVolume: Volume.Zero));
-        Assert.Throws<FargoCoreException>(() => Article.NewArticleContainer(new Name("Bad"), maxVolume: Volume.FromCubicMeters(-1)));
+        Assert.ThrowsAny<FargoCoreException>(() => Article.NewArticleContainer(new Name("Bad"), maxVolume: Volume.Zero));
+        Assert.ThrowsAny<FargoCoreException>(() => Article.NewArticleContainer(new Name("Bad"), maxVolume: Volume.FromCubicMeters(-1)));
     }
 
     [Fact]
     public void AMaximumVolume_InAnUndefinedUnit_IsRejected()
     {
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => Article.NewArticleContainer(new Name("Bad"), maxVolume: Volume.FromLiters(1)));
     }
 
@@ -82,7 +82,7 @@ public class ItemVolumeCapacityTests
         var bin = Bin(2);
         Holds(bin, 1, unknown: 2);
 
-        var exception = await Assert.ThrowsAsync<FargoCoreException>(
+        var exception = await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => Service().ValidateVolumeCapacityAsync(bin, CubicMeters(1.5)));
 
         Assert.Contains(bin.Guid.ToString(), exception.Message);

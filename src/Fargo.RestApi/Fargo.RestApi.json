@@ -103,7 +103,7 @@
           "Articles"
         ],
         "summary": "Updates part of an existing article",
-        "description": "Updates only article fields included in the request body. Use the partitions endpoint to change the partitions of the article.",
+        "description": "Updates only article fields included in the request body, including the color (removeColor clears it). Use the partitions endpoint to change the partitions of the article.",
         "operationId": "PatchArticle",
         "parameters": [
           {
@@ -2722,256 +2722,6 @@
         }
       }
     },
-    "/v1/article-item-events": {
-      "get": {
-        "tags": [
-          "ArticleItemEvents"
-        ],
-        "summary": "Gets item events",
-        "description": "Retrieves a paginated list of the item events of every article the caller can access, optionally filtered by article, event type, actor, and time period, oldest first by default, including the total number of matching entries. Use sort to order the list: occurredat, articleitemeventtype or articleguid, prefixed with - for descending. Item events belong to their article and are deleted with it. The types are Moved, Added, Removed, Lost, Found and OpeningBalance. Entity-tracked items get an event here too when they are created (Added), moved (Moved), lost, found or deleted (Removed), with their itemGuid; their own history, which is deleted with the item, is at /item-events. When event retention is set, older stock events are replaced by OpeningBalance events, whose compaction field says how many events they replace and up to when. Requires the ReadArticleItemEvents permission.",
-        "operationId": "GetArticleItemEvents",
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "type": "integer",
-              "default": 1
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "maximum": 1000,
-              "minimum": 1,
-              "type": "integer",
-              "default": 1000
-            }
-          },
-          {
-            "name": "articleGuid",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "eventType",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/ArticleItemEventType"
-            }
-          },
-          {
-            "name": "actorGuid",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "periodStart",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "periodEnd",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfArticleItemEventDto"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "ArticleItemEvents"
-        ],
-        "summary": "Records an item event of an article",
-        "description": "Records a new item event for the event-tracked article given by articleGuid in the body. The eventType selects the kind: Moved, a quantity moving between containers; Added or Removed, a quantity of stock entering or leaving a container; or stock that was Lost (it leaves the container, like a removal) or Found (it enters one, like an addition). The lost and found types need the MarkItemLost permission instead of CreateItem. Assembled and Disassembled assemble or disassemble whole kits of an event-tracked kit or pack in one container (articleGuid is the kit, quantity the number of kits, itemContainerGuid the container, and fromItemContainerGuid/toItemContainerGuid are not used): Assembled records a consumed event for each component and a produced event for the kit, Disassembled the reverse; both need the AssembleArticle permission and are rejected when the container holds too little of a component (or, for Disassembled, a component article is inactive). The endpoint returns the kit's produced event for an assemble and its consumed event for a disassemble. Event-based stock is not unit-tracked, so a single addition or removal can cover many units. Returns the identifier of the recorded event. Only valid for articles whose tracking mode is Event. Item events are append-only: they are never edited or deleted through the API. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording the event again. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
-        "operationId": "CreateArticleItemEvent",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ArticleItemEventCreateDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/article-events": {
       "get": {
         "tags": [
@@ -3673,7 +3423,7 @@
           "ItemEvents"
         ],
         "summary": "Gets item events",
-        "description": "Retrieves a paginated list of item events of every item the caller can access, optionally filtered by item, event type, actor, and time period, oldest first by default, including the total number of matching entries. A created, moved, lost or found event records the item entering or leaving a container: fromItemContainerGuid is the container it left and toItemContainerGuid the one it entered, null when it was or is loose. Each of them is recorded together with the matching event of the article in /article-item-events. An expired event is recorded by the maintenance service when the shelf life of the item ends, dated at that instant, with the system actor and no containers. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band, so a container near a threshold does not report every time it crosses. A container without a maximum mass records no capacity events. A capacity event carries the previous and the new band, the used mass and the maximum mass; the maintenance service records it, so the actor is the system actor. A partitions changed event is recorded when the partitions of an item change, and carries no band or mass; its actor is the one that changed them. Use sort to order the list: occurredat, itemeventtype or itemguid, prefixed with - for descending. Item events belong to their item and are deleted with it, so there is no deletion event: the removed event of the article records it. Requires the ReadItemEvents permission.",
+        "description": "Retrieves a paginated list of the events of every item the caller can access, optionally filtered by item, correlation, event type, actor, and time period, oldest first by default, including the total number of matching entries. Item history: a created, moved, lost, found, consumed or restored event records the item entering or leaving a container: fromItemContainerGuid is the container it left and toItemContainerGuid the one it entered, null when it was or is loose. An expired event is recorded by the maintenance service when the shelf life of the item ends, with the system actor and no containers. A fixed or unfixed event records the item being fixed in place or released. A partitions changed event is recorded when the partitions of an item change. A capacity changed event is recorded when the mass inside a container, nested containers included, moves it into another capacity band against its maximum mass: none (below 50%), half (50%), high (80%), critical (90%), reached (100%) or exceeded (above 100%). A higher band is recorded at once; a lower one only when the mass is 2 percentage points below the threshold of the band. It carries the previous and the new band, the used mass and the maximum mass, with the system actor. An entity item's own event and the stock events of its containers from the same operation share a correlationGuid: filter by it, and read the stock events under /stock-events. Use sort to order the list: occurredat, itemeventtype or itemguid, prefixed with - for descending. Events belong to their item and are deleted with it. Requires the ReadItemEvents permission.",
         "operationId": "GetItemEvents",
         "parameters": [
           {
@@ -3697,6 +3447,14 @@
           },
           {
             "name": "itemGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "correlationGuid",
             "in": "query",
             "schema": {
               "type": "string",
@@ -3799,6 +3557,952 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PagedResultOfItemEventDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-events": {
+      "get": {
+        "tags": [
+          "StockEvents"
+        ],
+        "summary": "Gets stock events",
+        "description": "Retrieves a paginated list of the stock events of every container the caller can access, optionally filtered by container, article, correlation, event type, actor, and time period, oldest first by default, including the total number of matching entries. A stock event belongs to a container: containerGuid is the container, and it carries articleGuid, quantity and stockEffect, the increase or decrease of the container's own stock, nested containers not included. It names no other container and no item. A move is a StockMovedTo of the origin and a StockMovedFrom of the destination; the two, the events of a kit assembly, and an entity item's item event with the stock events of its containers share a correlationGuid: filter by it to see the events of one operation that the caller can access. Entity items count as a quantity of 1, and their stock events are history only. When event retention is set, older stock events of event-tracked articles are replaced by StockOpeningBalance events with the system actor. Events at the same instant list a stock decrease before an increase. Use sort to order the list: occurredat, stockeventtype or containerguid, prefixed with - for descending. Events belong to their container and are deleted with it. Requires the ReadItemEvents permission.",
+        "operationId": "GetStockEvents",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "default": 1000
+            }
+          },
+          {
+            "name": "containerGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "articleGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "correlationGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/StockEventType"
+            }
+          },
+          {
+            "name": "actorGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "periodStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "periodEnd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfStockEventDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-events/added": {
+      "post": {
+        "tags": [
+          "StockEvents"
+        ],
+        "summary": "Adds event-tracked stock to a container",
+        "description": "Records quantity of the event-tracked article entering the container as a StockAdded event. The article must be active. Returns the identifier of the event. Requires the CreateItem permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again. Set enforceMaxMass to reject the request when the container would exceed its maximum mass (quantity times the article's mass; articles without a mass count as zero), and enforceMaxVolume to reject it when it would exceed its maximum volume (quantity times the article's volume). Both are off by default.",
+        "operationId": "AddStock",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockIncreaseDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-events/removed": {
+      "post": {
+        "tags": [
+          "StockEvents"
+        ],
+        "summary": "Removes event-tracked stock from a container",
+        "description": "Records quantity of the event-tracked article leaving the container for good as a StockRemoved event. Returns the identifier of the event. Requires the CreateItem permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again.",
+        "operationId": "RemoveStock",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockDecreaseDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-events/moved": {
+      "post": {
+        "tags": [
+          "StockEvents"
+        ],
+        "summary": "Moves event-tracked stock between containers",
+        "description": "Records quantity of the event-tracked article moving from one container to another, which can be nested inside the first: a StockMovedTo event of the origin and a StockMovedFrom event of the destination, saved together with one correlation. Needs access to both containers. Returns the correlation guid; list both events with GET /stock-events?correlationGuid=. Capacity flags apply to the destination. Requires the CreateItem permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again. Set enforceMaxMass to reject the request when the container would exceed its maximum mass (quantity times the article's mass; articles without a mass count as zero), and enforceMaxVolume to reject it when it would exceed its maximum volume (quantity times the article's volume). Both are off by default.",
+        "operationId": "MoveStock",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockMoveDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-events/lost": {
+      "post": {
+        "tags": [
+          "StockEvents"
+        ],
+        "summary": "Marks event-tracked stock lost in a container",
+        "description": "Records quantity of the event-tracked article lost in the container as a StockLost event. It leaves the container's stock like a removal, and can come back with POST /stock-events/found. Returns the identifier of the event. Requires the MarkItemLost permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again.",
+        "operationId": "MarkStockLost",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockDecreaseDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-events/found": {
+      "post": {
+        "tags": [
+          "StockEvents"
+        ],
+        "summary": "Marks lost event-tracked stock found in a container",
+        "description": "Records quantity of lost stock of the event-tracked article found in the container as a StockFound event. The article must be active. Returns the identifier of the event. Requires the MarkItemLost permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again. Set enforceMaxMass to reject the request when the container would exceed its maximum mass (quantity times the article's mass; articles without a mass count as zero), and enforceMaxVolume to reject it when it would exceed its maximum volume (quantity times the article's volume). Both are off by default.",
+        "operationId": "MarkStockFound",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockIncreaseDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-events/assembled": {
+      "post": {
+        "tags": [
+          "StockEvents"
+        ],
+        "summary": "Assembles event-tracked kits in a container",
+        "description": "Assembles quantity whole kits of the event-tracked kit or pack in articleGuid inside the container: a StockConsumed event for each component and a StockProduced event for the kit, all with one correlation. Rejected when the container holds too little of a component. Returns the correlation guid. Capacity flags check the net mass and volume the assembly adds. Requires the AssembleArticle permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again. Set enforceMaxMass to reject the request when the container would exceed its maximum mass (quantity times the article's mass; articles without a mass count as zero), and enforceMaxVolume to reject it when it would exceed its maximum volume (quantity times the article's volume). Both are off by default.",
+        "operationId": "AssembleStock",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockAssemblyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-events/disassembled": {
+      "post": {
+        "tags": [
+          "StockEvents"
+        ],
+        "summary": "Disassembles event-tracked kits in a container",
+        "description": "Disassembles quantity whole kits of the event-tracked kit or pack in articleGuid inside the container: a StockConsumed event for the kit and a StockProduced event for each component, all with one correlation. Rejected when the container holds too few kits or a component article is inactive. Returns the correlation guid. Capacity flags check the net mass and volume the disassembly adds. Requires the AssembleArticle permission. Only for event-tracked articles: entity-tracked stock is recorded through its items, under /items. The event belongs to the container, so reading it needs access to the container. An event dated (occurredAt) before the stock history horizon of the article, the cutoff of event retention, is rejected with 400. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of recording again. Set enforceMaxMass to reject the request when the container would exceed its maximum mass (quantity times the article's mass; articles without a mass count as zero), and enforceMaxVolume to reject it when it would exceed its maximum volume (quantity times the article's volume). Both are off by default.",
+        "operationId": "DisassembleStock",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockAssemblyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -6955,6 +7659,150 @@
         }
       }
     },
+    "/v1/identity/access": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Gets what the authenticated actor can do and reach",
+        "description": "Returns the effective permissions of the caller, including those inherited from user groups, and the partitions it can access, expanded down the partition tree. It needs no permission: an actor can always read its own access. Clients use it to decide which options to offer.",
+        "operationId": "GetIdentityAccess",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityAccessDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/identity/me": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Gets the authenticated user",
+        "description": "Returns who the authenticated user is: guid, username, names, description, whether it is the administrator, and when the password must change. It needs no permission and ignores partition access: a user can always read their own identity. It answers 403 for a service account, which is not a user.",
+        "operationId": "GetIdentityMe",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityMeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/audit-logs/{auditLogGuid}": {
       "get": {
         "tags": [
@@ -7576,81 +8424,6 @@
         "summary": "Gets the article tracking modes",
         "description": "Gets the article tracking modes as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
         "operationId": "GetArticleTrackingModes",
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CatalogEntryDto"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/metadata/article-item-event-types": {
-      "get": {
-        "tags": [
-          "Metadata"
-        ],
-        "summary": "Gets the item event types",
-        "description": "Gets the item event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
-        "operationId": "GetArticleItemEventTypes",
         "responses": {
           "400": {
             "description": "Bad Request",
@@ -8468,6 +9241,81 @@
         }
       }
     },
+    "/v1/metadata/stock-event-types": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the stock event types",
+        "description": "Gets the stock event types as id and name pairs. The id is the numeric code the API accepts and returns; the values are fixed by the application and are not read from the database.",
+        "operationId": "GetStockEventTypes",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/metadata/capacity-bands": {
       "get": {
         "tags": [
@@ -8610,6 +9458,81 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/CatalogEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metadata/error-codes": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the error codes",
+        "description": "Lists the codes the API reports in the errorCode extension of an error response, with what each means and the names of the values it reports in the parameters extension. Codes are stable: a client words an error by its code and falls back to the errorType and the status for a code it does not know.",
+        "operationId": "GetErrorCodes",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorCodeDto"
                   }
                 }
               }
@@ -11345,189 +12268,6 @@
           }
         }
       },
-      "ArticleItemEventCompactionDto": {
-        "required": [
-          "compactedThrough",
-          "compactedEventCount",
-          "retentionPeriod",
-          "performedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "compactedThrough": {
-            "type": "string",
-            "description": "The stock history horizon of the article: the opening balance replaces every stock event before it, and stock at an\r\nearlier instant is no longer known.",
-            "format": "date-time"
-          },
-          "compactedEventCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "How many stock events the opening balances of the article replace.",
-            "format": "int64"
-          },
-          "retentionPeriod": {
-            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
-            "type": "string",
-            "description": "The event retention the latest compaction used."
-          },
-          "performedAt": {
-            "type": "string",
-            "description": "When the latest compaction ran.",
-            "format": "date-time"
-          }
-        }
-      },
-      "ArticleItemEventCreateDto": {
-        "required": [
-          "articleGuid",
-          "eventType",
-          "quantity"
-        ],
-        "type": "object",
-        "properties": {
-          "articleGuid": {
-            "type": "string",
-            "description": "The event-tracked article the stock belongs to.",
-            "format": "uuid"
-          },
-          "eventType": {
-            "$ref": "#/components/schemas/ArticleItemEventType"
-          },
-          "quantity": {
-            "$ref": "#/components/schemas/Scalar"
-          },
-          "fromItemContainerGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Required for a movement: the container the stock leaves.",
-            "format": "uuid"
-          },
-          "toItemContainerGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Required for a movement: the container the stock enters.",
-            "format": "uuid"
-          },
-          "itemContainerGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Required for a creation (the container the stock is created in) and a deletion (the container it is deleted from).",
-            "format": "uuid"
-          },
-          "occurredAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "UTC. `null` makes the server record the current instant.",
-            "format": "date-time"
-          },
-          "enforceMaxMass": {
-            "type": "boolean",
-            "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum mass (the\r\nquantity times the article's mass). Off by default.",
-            "default": false
-          },
-          "enforceMaxVolume": {
-            "type": "boolean",
-            "description": "For a creation or a movement, reject the event when the destination container would exceed its maximum volume (the\r\nquantity times the volume of the article). Off by default.",
-            "default": false
-          }
-        }
-      },
-      "ArticleItemEventDto": {
-        "required": [
-          "guid",
-          "articleGuid",
-          "actorGuid",
-          "eventType",
-          "occurredAt",
-          "itemGuid",
-          "quantity",
-          "fromItemContainerGuid",
-          "toItemContainerGuid"
-        ],
-        "type": "object",
-        "properties": {
-          "guid": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "articleGuid": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "actorGuid": {
-            "type": "string",
-            "description": "The actor that caused the event. The event is not removed with the actor, so the guid may name an actor that no\r\nlonger exists. It is the system actor for events no authenticated actor caused.",
-            "format": "uuid"
-          },
-          "eventType": {
-            "$ref": "#/components/schemas/ArticleItemEventType"
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "itemGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "`null` for an event-tracked article. For an item, it stays after the item is deleted.",
-            "format": "uuid"
-          },
-          "quantity": {
-            "$ref": "#/components/schemas/Scalar"
-          },
-          "fromItemContainerGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "`null` when the event has no origin: a creation, an item that was loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
-            "format": "uuid"
-          },
-          "toItemContainerGuid": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "`null` when the event has no destination: a deletion, an item that is loose, or an event recorded\r\n        before event-tracked stock had to be in a container. The container may have been deleted since.",
-            "format": "uuid"
-          },
-          "compaction": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "For an ArticleItemEventType.OpeningBalance, why it exists: the compaction that replaced the older stock events\r\nof the article with it. `null` for every other type.",
-                "$ref": "#/components/schemas/ArticleItemEventCompactionDto"
-              }
-            ]
-          },
-          "producedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "For the creation of an item, the production date given with it, if any.",
-            "format": "date-time"
-          }
-        }
-      },
-      "ArticleItemEventType": {
-        "type": "integer"
-      },
       "ArticleKitComponentDto": {
         "required": [
           "articleGuid",
@@ -11684,6 +12424,15 @@
           "removeExternalId": {
             "type": "boolean",
             "default": false
+          },
+          "color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string",
+            "example": "#FFFFFF"
+          },
+          "removeColor": {
+            "type": "boolean",
+            "default": false
           }
         },
         "description": "`null` leaves a value unchanged. The `Remove*` flags clear the value and take\r\n        precedence over the matching new value."
@@ -11787,6 +12536,30 @@
         "type": "string",
         "description": "A free text of at most int Description.MaxLength characters; unlike Name, it may be empty."
       },
+      "ErrorCodeDto": {
+        "required": [
+          "code",
+          "description",
+          "parameters"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the values the error reports in the `parameters` extension."
+          }
+        },
+        "description": "An error code the API reports in the `errorCode` extension of an error response."
+      },
       "EventType": {
         "type": "integer"
       },
@@ -11799,6 +12572,40 @@
         "maxLength": 50,
         "minLength": 1,
         "type": "string"
+      },
+      "IdentityAccessDto": {
+        "required": [
+          "guid",
+          "actorType",
+          "permissions",
+          "partitions"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorType": {
+            "$ref": "#/components/schemas/ActorType"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActionType"
+            },
+            "description": "The effective permissions, including those inherited from user groups."
+          },
+          "partitions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The partitions the actor can access, expanded down the partition tree: the granted partitions and their descendants."
+          }
+        },
+        "description": "What the authenticated actor is allowed to do and reach."
       },
       "IdentityAuthResultDto": {
         "required": [
@@ -11845,6 +12652,58 @@
             "$ref": "#/components/schemas/Token"
           }
         }
+      },
+      "IdentityMeDto": {
+        "required": [
+          "guid",
+          "nameid",
+          "firstName",
+          "lastName",
+          "description",
+          "isAdmin",
+          "passwordChangeRequiredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameid": {
+            "$ref": "#/components/schemas/Nameid"
+          },
+          "firstName": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "isAdmin": {
+            "type": "boolean"
+          },
+          "passwordChangeRequiredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the user has to change the password, or `null` when no change is due.",
+            "format": "date-time"
+          }
+        },
+        "description": "The authenticated user, as the user sees themselves: who they are and when the password must change."
       },
       "IdentityPasswordUpdateDto": {
         "required": [
@@ -12204,7 +13063,8 @@
           "previousBand",
           "newBand",
           "usedMass",
-          "maxMass"
+          "maxMass",
+          "correlationGuid"
         ],
         "type": "object",
         "properties": {
@@ -12219,7 +13079,7 @@
           },
           "actorGuid": {
             "type": "string",
-            "description": "The actor that caused the event. Capacity and expiry events are recorded by the maintenance service, so it is the\r\nsystem actor; the other events are caused by the actor that changed the item.\r\nThe guid is not a link: it may name an actor that no longer exists.",
+            "description": "The actor that caused the event. Capacity and expiry events are recorded by the maintenance service, so it is the\r\nsystem actor; the other events are caused by the actor that changed the item. The guid is not a link: it may name\r\nan actor that no longer exists.",
             "format": "uuid"
           },
           "eventType": {
@@ -12234,7 +13094,7 @@
               "null",
               "string"
             ],
-            "description": "The container the item left, for a moved or lost event. `null` when it was loose, and for the other\r\ntypes. Not a link: the container may be deleted.",
+            "description": "The container the item left, for a moved, lost or consumed event. `null` when it was loose, and for\r\nthe other types. Not a link: the container may be deleted.",
             "format": "uuid"
           },
           "toItemContainerGuid": {
@@ -12242,7 +13102,7 @@
               "null",
               "string"
             ],
-            "description": "The container the item entered, for a created, moved or found event. `null` when it is loose, and for\r\nthe other types. Not a link: the container may be deleted.",
+            "description": "The container the item entered, for a created, moved, found or restored event. `null` when it is\r\nloose, and for the other types. Not a link: the container may be deleted.",
             "format": "uuid"
           },
           "previousBand": {
@@ -12272,6 +13132,14 @@
               "string"
             ],
             "description": "The maximum mass of the container when the event was recorded. `null` unless the type is\r\nItemEventType.CapacityChanged."
+          },
+          "correlationGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Joins an item's event with the stock events of its containers from the same operation. `null` when\r\nthe event stands alone.",
+            "format": "uuid"
           }
         }
       },
@@ -12453,74 +13321,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ArticleEventDto"
-            }
-          },
-          "totalCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Matches across all pages, ignoring pagination.",
-            "format": "int32"
-          },
-          "page": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "1-based.",
-            "format": "int32"
-          },
-          "limit": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "sort": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The order applied to the items, which is the default order when the request sent none.",
-                "$ref": "#/components/schemas/Sort"
-              }
-            ]
-          },
-          "totalPages": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          }
-        }
-      },
-      "PagedResultOfArticleItemEventDto": {
-        "required": [
-          "items",
-          "totalCount",
-          "page",
-          "limit"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ArticleItemEventDto"
             }
           },
           "totalCount": {
@@ -13065,6 +13865,74 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ServiceAccountSummaryDto"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Matches across all pages, ignoring pagination.",
+            "format": "int32"
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "1-based.",
+            "format": "int32"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PagedResultOfStockEventDto": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockEventDto"
             }
           },
           "totalCount": {
@@ -13760,6 +14628,50 @@
               "null",
               "string"
             ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Identifies the request in the server logs."
+          },
+          "errorType": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The coarse kind of error (FargoErrorType), when the error has one."
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "A stable code a client words the error by, listed by GET /v1/metadata/error-codes. A client falls back to errorType and the status for a code it does not know."
+          },
+          "parameters": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "The values the error reports with its code, by name."
+          },
+          "errorDetails": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "The field, as a JSON path below the body, such as dimension.lengthX."
+                },
+                "code": {
+                  "type": "string"
+                },
+                "parameters": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "For an invalid request body, one entry per invalid field."
           }
         }
       },
@@ -14085,6 +14997,227 @@
           "Ascending",
           "Descending"
         ]
+      },
+      "StockAssemblyDto": {
+        "required": [
+          "articleGuid",
+          "itemContainerGuid",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "articleGuid": {
+            "type": "string",
+            "description": "The kit or pack.",
+            "format": "uuid"
+          },
+          "itemContainerGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "description": "The number of kits.",
+            "$ref": "#/components/schemas/Scalar"
+          },
+          "occurredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "UTC. `null` makes the server record the current instant.",
+            "format": "date-time"
+          },
+          "enforceMaxMass": {
+            "type": "boolean",
+            "description": "Reject the request when the net mass the operation adds would make the container exceed its maximum mass.",
+            "default": false
+          },
+          "enforceMaxVolume": {
+            "type": "boolean",
+            "description": "Reject the request when the net volume the operation adds would make the container exceed its maximum volume.",
+            "default": false
+          }
+        },
+        "description": "Whole kits of an event-tracked kit or pack assembled or disassembled in one container."
+      },
+      "StockDecreaseDto": {
+        "required": [
+          "articleGuid",
+          "itemContainerGuid",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "articleGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemContainerGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Scalar"
+          },
+          "occurredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "UTC. `null` makes the server record the current instant.",
+            "format": "date-time"
+          }
+        },
+        "description": "Stock of an event-tracked article leaving a container: removed, or lost."
+      },
+      "StockEffect": {
+        "type": "integer",
+        "description": "How a stock event changed the own stock of the container that owns it: the stock directly inside it, nested\r\ncontainers not included."
+      },
+      "StockEventDto": {
+        "required": [
+          "guid",
+          "containerGuid",
+          "articleGuid",
+          "actorGuid",
+          "eventType",
+          "occurredAt",
+          "quantity",
+          "stockEffect",
+          "correlationGuid"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "containerGuid": {
+            "type": "string",
+            "description": "The container whose own stock changed.",
+            "format": "uuid"
+          },
+          "articleGuid": {
+            "type": "string",
+            "description": "The stocked article.",
+            "format": "uuid"
+          },
+          "actorGuid": {
+            "type": "string",
+            "description": "The actor that caused the event. An opening balance is recorded by the maintenance service, so it is the system\r\nactor. The guid is not a link: it may name an actor that no longer exists.",
+            "format": "uuid"
+          },
+          "eventType": {
+            "$ref": "#/components/schemas/StockEventType"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "quantity": {
+            "description": "The quantity, always positive; 1 for an entity item.",
+            "$ref": "#/components/schemas/Scalar"
+          },
+          "stockEffect": {
+            "description": "Whether it increased or decreased the own stock of the container, nested containers not included.",
+            "$ref": "#/components/schemas/StockEffect"
+          },
+          "correlationGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Joins the events of one operation: the two halves of a stock move, the events of a kit assembly, or an item's event\r\nand the stock events of its containers. `null` when the event stands alone.",
+            "format": "uuid"
+          }
+        }
+      },
+      "StockEventType": {
+        "type": "integer"
+      },
+      "StockIncreaseDto": {
+        "required": [
+          "articleGuid",
+          "itemContainerGuid",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "articleGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemContainerGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Scalar"
+          },
+          "occurredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "UTC. `null` makes the server record the current instant.",
+            "format": "date-time"
+          },
+          "enforceMaxMass": {
+            "type": "boolean",
+            "description": "Reject the request when the container would exceed its maximum mass (the quantity times the article's mass). Off by\r\ndefault.",
+            "default": false
+          },
+          "enforceMaxVolume": {
+            "type": "boolean",
+            "description": "Reject the request when the container would exceed its maximum volume (the quantity times the article's volume). Off\r\nby default.",
+            "default": false
+          }
+        },
+        "description": "Stock of an event-tracked article entering a container: added, or lost stock found."
+      },
+      "StockMoveDto": {
+        "required": [
+          "articleGuid",
+          "fromItemContainerGuid",
+          "toItemContainerGuid",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "articleGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromItemContainerGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toItemContainerGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Scalar"
+          },
+          "occurredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "UTC. `null` makes the server record the current instant.",
+            "format": "date-time"
+          },
+          "enforceMaxMass": {
+            "type": "boolean",
+            "description": "Reject the request when the destination would exceed its maximum mass. Off by default.",
+            "default": false
+          },
+          "enforceMaxVolume": {
+            "type": "boolean",
+            "description": "Reject the request when the destination would exceed its maximum volume. Off by default.",
+            "default": false
+          }
+        }
       },
       "SupplyOrderCreateDto": {
         "required": [
@@ -14936,9 +16069,6 @@
       "name": "Items"
     },
     {
-      "name": "ArticleItemEvents"
-    },
-    {
       "name": "ArticleEvents"
     },
     {
@@ -14955,6 +16085,9 @@
     },
     {
       "name": "ItemEvents"
+    },
+    {
+      "name": "StockEvents"
     },
     {
       "name": "Settings"

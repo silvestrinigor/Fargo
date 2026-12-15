@@ -23,12 +23,6 @@ internal sealed class StockCalculationScenario(
     private const int TrackingEntity = 1;
     private const int TrackingEvent = 2;
 
-    // ArticleItemEventType codes (Fargo.Core Events/Items/ArticleItemEventType).
-    private const int EventTypeAdded = 2;
-    private const int EventTypeRemoved = 3;
-    private const int EventTypeAssembled = 10;
-    private const int EventTypeDisassembled = 11;
-
     private readonly FargoApiClient _admin = admin;
     private readonly string _tag = runTag;
     private readonly Check _check = check;
@@ -209,11 +203,10 @@ internal sealed class StockCalculationScenario(
         var bin = await CreateContainerAsync("stock-bin", cancellationToken);
 
         // Add 10 units of stock.
-        await _admin.V1.ArticleItemEvents.PostAsync(
-            new ArticleItemEventCreateDto
+        await _admin.V1.StockEvents.Added.PostAsync(
+            new StockIncreaseDto
             {
                 ArticleGuid = article,
-                EventType = EventTypeAdded,
                 Quantity = new Scalar { Double = 10 },
                 ItemContainerGuid = bin,
             },
@@ -231,11 +224,10 @@ internal sealed class StockCalculationScenario(
         _check.That(massAdd is > 0, "event: bin used mass is known and positive");
 
         // Remove 4 units; the net drops to 6 and the mass drops with it.
-        await _admin.V1.ArticleItemEvents.PostAsync(
-            new ArticleItemEventCreateDto
+        await _admin.V1.StockEvents.Removed.PostAsync(
+            new StockDecreaseDto
             {
                 ArticleGuid = article,
-                EventType = EventTypeRemoved,
                 Quantity = new Scalar { Double = 4 },
                 ItemContainerGuid = bin,
             },
@@ -397,22 +389,20 @@ internal sealed class StockCalculationScenario(
 
         foreach (var (article, quantity) in new[] { (screw, 10d), (plate, 5d) })
         {
-            await _admin.V1.ArticleItemEvents.PostAsync(
-                new ArticleItemEventCreateDto
+            await _admin.V1.StockEvents.Added.PostAsync(
+                new StockIncreaseDto
                 {
                     ArticleGuid = article,
-                    EventType = EventTypeAdded,
                     Quantity = new Scalar { Double = quantity },
                     ItemContainerGuid = bin,
                 },
                 cancellationToken: cancellationToken);
         }
 
-        await _admin.V1.ArticleItemEvents.PostAsync(
-            new ArticleItemEventCreateDto
+        await _admin.V1.StockEvents.Assembled.PostAsync(
+            new StockAssemblyDto
             {
                 ArticleGuid = kit,
-                EventType = EventTypeAssembled,
                 Quantity = new Scalar { Double = 3 },
                 ItemContainerGuid = bin,
             },
@@ -426,22 +416,20 @@ internal sealed class StockCalculationScenario(
 
         await _check.DeniedAsync(
             "event assembly: assembling with too little stock is rejected",
-            () => _admin.V1.ArticleItemEvents.PostAsync(
-                new ArticleItemEventCreateDto
+            () => _admin.V1.StockEvents.Assembled.PostAsync(
+                new StockAssemblyDto
                 {
                     ArticleGuid = kit,
-                    EventType = EventTypeAssembled,
                     Quantity = new Scalar { Double = 3 },
                     ItemContainerGuid = bin,
                 },
                 cancellationToken: cancellationToken),
             400);
 
-        await _admin.V1.ArticleItemEvents.PostAsync(
-            new ArticleItemEventCreateDto
+        await _admin.V1.StockEvents.Disassembled.PostAsync(
+            new StockAssemblyDto
             {
                 ArticleGuid = kit,
-                EventType = EventTypeDisassembled,
                 Quantity = new Scalar { Double = 1 },
                 ItemContainerGuid = bin,
             },

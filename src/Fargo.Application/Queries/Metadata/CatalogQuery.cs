@@ -23,7 +23,7 @@ public enum MetadataCatalog
     ActorTypes = 4,
     ArticleTypes = 5,
     ArticleTrackingModes = 6,
-    ArticleItemEventTypes = 8,
+    // 8 was the article item event types.
     SupplyOrderStatuses = 9,
     ErrorTypes = 10,
     AuditSourceTypes = 11,
@@ -36,6 +36,7 @@ public enum MetadataCatalog
     EventTypes = 18,
     ItemEventTypes = 19,
     CapacityBands = 20,
+    StockEventTypes = 21,
 }
 
 public sealed record CatalogQuery(MetadataCatalog Catalog) : IQuery<IReadOnlyList<CatalogEntryDto>>;
@@ -55,7 +56,6 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.ActorTypes] = Describe<ActorType>(),
             [MetadataCatalog.ArticleTypes] = Describe<ArticleType>(),
             [MetadataCatalog.ArticleTrackingModes] = Describe<ArticleTrackingMode>(),
-            [MetadataCatalog.ArticleItemEventTypes] = Describe<ArticleItemEventType>(),
             [MetadataCatalog.SupplyOrderStatuses] = Describe<SupplyOrderStatus>(),
             [MetadataCatalog.ErrorTypes] = Describe<FargoErrorType>(),
             [MetadataCatalog.AuditSourceTypes] = Describe<AuditSourceType>(),
@@ -68,6 +68,7 @@ public sealed class CatalogQueryHandler : IQueryHandler<CatalogQuery, IReadOnlyL
             [MetadataCatalog.EventTypes] = Describe<EventType>(),
             [MetadataCatalog.ItemEventTypes] = Describe<ItemEventType>(),
             [MetadataCatalog.CapacityBands] = Describe<CapacityBand>(),
+            [MetadataCatalog.StockEventTypes] = Describe<StockEventType>(),
         };
 
     public Task<IReadOnlyList<CatalogEntryDto>> HandleAsync(CatalogQuery query, CancellationToken cancellationToken = default)

@@ -118,35 +118,34 @@ public class ItemLostTests
         var tool = ToolIn(box);
         tool.MarkLost();
 
-        var lost = ArticleItemEvent.NewItemLostEvent(tool, Instant, Who);
+        var lost = ItemEvent.NewLostEvent(tool, Instant, Who);
 
-        Assert.Equal(ArticleItemEventType.Lost, lost.ArticleItemEventType);
+        Assert.Equal(ItemEventType.Lost, lost.ItemEventType);
         Assert.Equal(tool.Guid, lost.ItemGuid);
         Assert.Equal(box.Guid, lost.FromItemContainerGuid);
         Assert.Null(lost.ToItemContainerGuid);
 
         tool.MarkFound();
-        var found = ArticleItemEvent.NewItemFoundEvent(tool, Instant, Who);
+        var found = ItemEvent.NewFoundEvent(tool, Instant, Who);
 
-        Assert.Equal(ArticleItemEventType.Found, found.ArticleItemEventType);
+        Assert.Equal(ItemEventType.Found, found.ItemEventType);
         Assert.Null(found.FromItemContainerGuid);
         Assert.Equal(box.Guid, found.ToItemContainerGuid);
     }
 
     [Fact]
-    public void TheLostAndFoundEvents_OfEventTrackedStock_AreOriginOnlyAndDestinationOnly()
+    public void TheLostAndFoundEvents_OfEventTrackedStock_AreOwnedByTheContainer()
     {
         var sand = Article.NewArticle(new Name("Sand"), ArticleTrackingMode.Event);
         var box = Box();
 
-        var lost = ArticleItemEvent.NewLostEvent(sand, box, Scalar.FromAmount(3), Instant, Who);
-        var found = ArticleItemEvent.NewFoundEvent(sand, box, Scalar.FromAmount(2), Instant, Who);
+        var lost = StockEvent.NewStockLostEvent(sand, box, Scalar.FromAmount(3), Instant, Who);
+        var found = StockEvent.NewStockFoundEvent(sand, box, Scalar.FromAmount(2), Instant, Who);
 
-        Assert.Null(lost.ItemGuid);
-        Assert.Equal(box.Guid, lost.FromItemContainerGuid);
-        Assert.Null(lost.ToItemContainerGuid);
-        Assert.Equal(box.Guid, found.ToItemContainerGuid);
-        Assert.Null(found.FromItemContainerGuid);
-        Assert.Equal(EventType.Item, lost.EventType);
+        Assert.Equal(box.Guid, lost.ContainerGuid);
+        Assert.Equal(StockEffect.Decrease, lost.StockEffect);
+        Assert.Equal(box.Guid, found.ContainerGuid);
+        Assert.Equal(StockEffect.Increase, found.StockEffect);
+        Assert.Equal(EventType.Stock, lost.EventType);
     }
 }

@@ -13,8 +13,8 @@ public sealed class SetSettingCommand : Command
             Set or turn off a retention setting.
 
             event-retention says how long events are kept, for every kind of event or,
-            with --scope, for one kind (item, article, user, user-group,
-            service-account, partition). audit-log-retention says how long audit logs
+            with --scope, for one kind (article, user, user-group, service-account,
+            partition, container: the item events). audit-log-retention says how long audit logs
             are kept. Values are between 1 and 36500 days. The maintenance service
             applies them about once an hour.
 

@@ -1,0 +1,91 @@
+.edit-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.edit-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--fargo-text-strong);
+}
+
+.edit-form ::deep form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+section {
+    padding: 16px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius, 4px);
+    background: var(--fargo-surface);
+}
+
+section h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fargo-text-muted);
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.field.wide {
+    grid-column: 1 / -1;
+}
+
+.field ::deep fluent-text-field,
+.field ::deep fluent-text-area,
+.field ::deep fluent-number-field {
+    width: 100%;
+}
+
+.readonly-label {
+    font-size: 14px;
+    color: var(--fargo-text-muted);
+}
+
+.hint {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+/* Stays at the bottom of the scrolling details pane, so Save and Cancel are always in reach. */
+.actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+    padding: 12px 0;
+    border-top: 1px solid var(--fargo-border);
+    background: var(--fargo-bg);
+}
+.tab-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 16px;
+}
+.with-help {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+}

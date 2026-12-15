@@ -24,7 +24,6 @@ public sealed class MetadataCommand : Command
 
         Add(Catalog("article-tracking-modes", "List the article tracking modes.", ct => m.ArticleTrackingModes.GetAsync(cancellationToken: ct)));
 
-        Add(Catalog("article-item-event-types", "List the item event types.", ct => m.ArticleItemEventTypes.GetAsync(cancellationToken: ct)));
 
         Add(Catalog("supply-order-statuses", "List the supply order statuses.", ct => m.SupplyOrderStatuses.GetAsync(cancellationToken: ct)));
 
@@ -45,6 +44,8 @@ public sealed class MetadataCommand : Command
         Add(Catalog("event-types", "List the event types, the scopes of an event retention.", ct => m.EventTypes.GetAsync(cancellationToken: ct)));
 
         Add(Catalog("item-event-types", "List the container event types.", ct => m.ItemEventTypes.GetAsync(cancellationToken: ct)));
+
+        Add(Catalog("stock-event-types", "List the stock event types.", ct => m.StockEventTypes.GetAsync(cancellationToken: ct)));
 
         Add(Catalog("capacity-bands", "List the capacity bands of a container.", ct => m.CapacityBands.GetAsync(cancellationToken: ct)));
 

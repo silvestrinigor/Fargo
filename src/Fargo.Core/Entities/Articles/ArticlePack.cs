@@ -36,6 +36,7 @@ public sealed class ArticlePack
         if (packArticle.Guid == fromArticle.Guid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ArticlePackReferencesItself,
                 "A pack cannot reference itself.",
                 FargoErrorType.InvalidOperation);
         }

@@ -1,7 +1,7 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Commands.Items;
+using Fargo.Application.Commands.Stock;
 using Fargo.Application.DependencyInjection;
-using Fargo.Core.Events;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Fargo.Application.Inbox;
@@ -23,11 +23,25 @@ public static class InboxServiceCollectionExtensions
             services.AddScoped<InboxMessageProcessor>();
 
             services
-            .AddInboxMessage(InboxMessageTypes.ArticleItemEventCreated, StockHandler(ArticleItemEventType.Added))
-            .AddInboxMessage(InboxMessageTypes.ArticleItemEventMoved, StockHandler(ArticleItemEventType.Moved))
-            .AddInboxMessage(InboxMessageTypes.ArticleItemEventDeleted, StockHandler(ArticleItemEventType.Removed))
-            .AddInboxMessage(InboxMessageTypes.ArticleItemEventLost, StockHandler(ArticleItemEventType.Lost))
-            .AddInboxMessage(InboxMessageTypes.ArticleItemEventFound, StockHandler(ArticleItemEventType.Found))
+            .AddInboxMessage<InboxStockEventPayload>(
+                InboxMessageTypes.StockAdded,
+                sp => new StockIncreaseInboxHandler<StockAddCommand>(
+                    sp.GetRequiredService<ICommandHandler<StockAddCommand, Guid>>(), (dto, key) => new StockAddCommand(dto, key)))
+            .AddInboxMessage<InboxStockEventPayload>(
+                InboxMessageTypes.StockMoved,
+                sp => new StockMoveInboxHandler(sp.GetRequiredService<ICommandHandler<StockMoveCommand, Guid>>()))
+            .AddInboxMessage<InboxStockEventPayload>(
+                InboxMessageTypes.StockRemoved,
+                sp => new StockDecreaseInboxHandler<StockRemoveCommand>(
+                    sp.GetRequiredService<ICommandHandler<StockRemoveCommand, Guid>>(), (dto, key) => new StockRemoveCommand(dto, key)))
+            .AddInboxMessage<InboxStockEventPayload>(
+                InboxMessageTypes.StockLost,
+                sp => new StockDecreaseInboxHandler<StockMarkLostCommand>(
+                    sp.GetRequiredService<ICommandHandler<StockMarkLostCommand, Guid>>(), (dto, key) => new StockMarkLostCommand(dto, key)))
+            .AddInboxMessage<InboxStockEventPayload>(
+                InboxMessageTypes.StockFound,
+                sp => new StockIncreaseInboxHandler<StockMarkFoundCommand>(
+                    sp.GetRequiredService<ICommandHandler<StockMarkFoundCommand, Guid>>(), (dto, key) => new StockMarkFoundCommand(dto, key)))
             .AddInboxMessage<InboxItemLostPayload>(
                 InboxMessageTypes.ItemLost,
                 sp => new ItemLostInboxHandler(sp.GetRequiredService<ICommandHandler<ItemSetLostCommand>>()))
@@ -50,7 +64,4 @@ public static class InboxServiceCollectionExtensions
             return services;
         }
     }
-
-    private static Func<IServiceProvider, IInboxMessageHandler<InboxStockEventPayload>> StockHandler(ArticleItemEventType eventType)
-        => sp => new StockEventInboxHandler(sp.GetRequiredService<ICommandHandler<ArticleItemEventCreateCommand, Guid>>(), eventType);
 }

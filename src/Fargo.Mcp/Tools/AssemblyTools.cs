@@ -10,7 +10,7 @@ namespace Fargo.Mcp.Tools;
 public static class AssemblyTools
 {
     [McpServerTool(Name = "fargo_items_assemble")]
-    [Description("Assemble one entity-tracked kit or pack item from its component items. Give componentItemGuids: exactly the set the kit definition requires, with, for each component article, as many items as the kit needs, no duplicates and nothing extra. Every component must be active and sit directly inside one and the same container; the new kit item is created in that container. Each component is consumed into the kit item, where it counts as no stock and cannot change until the kit is disassembled. An event-tracked kit is assembled with fargo_articles_assemble instead. Requires the AssembleArticle permission. Returns the GUID of the new kit item.")]
+    [Description("Assemble one entity-tracked kit or pack item from its component items. Give componentItemGuids: exactly the set the kit definition requires, with, for each component article, as many items as the kit needs, no duplicates and nothing extra. Every component must be active and sit directly inside one and the same container; the new kit item is created in that container. Each component is consumed into the kit item, where it counts as no stock and cannot change until the kit is disassembled. An event-tracked kit is assembled with fargo_stock_events_assemble instead. Requires the AssembleArticle permission. Returns the GUID of the new kit item.")]
     public static async Task<string> AssembleItemAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -41,7 +41,7 @@ public static class AssemblyTools
     }
 
     [McpServerTool(Name = "fargo_items_disassemble")]
-    [Description("Take one active entity-tracked kit or pack item apart, in the container it sits in. A kit item assembled in Fargo gets its consumed component items back, active again in that container; any other kit item gets new component items, so the component articles must be active. The kit item is then deleted. An event-tracked kit is disassembled with fargo_articles_disassemble instead. Requires the AssembleArticle permission. Returns the GUIDs of the restored or created component items.")]
+    [Description("Take one active entity-tracked kit or pack item apart, in the container it sits in. A kit item assembled in Fargo gets its consumed component items back, active again in that container; any other kit item gets new component items, so the component articles must be active. The kit item is then deleted. An event-tracked kit is disassembled with fargo_stock_events_disassemble instead. Requires the AssembleArticle permission. Returns the GUIDs of the restored or created component items.")]
     public static async Task<string> DisassembleItemAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -65,69 +65,5 @@ public static class AssemblyTools
         var list = components is { Count: > 0 } ? string.Join(", ", components.Select(g => g?.ToString())) : "none";
 
         return $"Disassembled kit item '{kitItemGuid}'. Components: {list}.";
-    }
-
-    [McpServerTool(Name = "fargo_articles_assemble")]
-    [Description("Assemble whole kits of an event-tracked kit or pack, in one container. The components are consumed and the kit is produced, all inside the container. It records a consumed event for each component and a produced event for the kit, and is rejected when the container holds too little of a component. Event-based stock is not unit-tracked, so quantity can assemble many kits at once. An entity-tracked kit is assembled with fargo_items_assemble instead. Requires the AssembleArticle permission. Returns the GUID of the kit's produced event.")]
-    public static async Task<string> AssembleArticleAsync(
-        FargoApiClient client,
-        FargoAuthenticator authenticator,
-        [Description("The GUID of the event-tracked kit or pack article.")] Guid articleGuid,
-        [Description("Number of kits to assemble.")] double quantity,
-        [Description("The GUID of the container the operation occurs in.")] Guid itemContainerGuid,
-        [Description("When the kits were assembled (ISO 8601 UTC). Defaults to now.")] DateTimeOffset? occurredAt = null,
-        [Description("Reject the assembly when the container would exceed its maximum mass. Off by default.")] bool enforceMaxMass = false,
-        [Description("Reject the assembly when the container would exceed its maximum volume. Off by default.")] bool enforceMaxVolume = false,
-        [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
-        CancellationToken cancellationToken = default)
-    {
-        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
-
-        var body = new ArticleItemEventCreateDto
-        {
-            ArticleGuid = articleGuid,
-            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleItemEventTypes.GetAsync, "Assembled", cancellationToken),
-            Quantity = new Scalar { Double = quantity },
-            ItemContainerGuid = itemContainerGuid,
-            OccurredAt = occurredAt,
-            EnforceMaxMass = enforceMaxMass,
-            EnforceMaxVolume = enforceMaxVolume
-        };
-
-        var guid = await client.V1.ArticleItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
-
-        return $"Assembled {quantity} of kit '{articleGuid}' in container '{itemContainerGuid}'. Produced event '{guid}'.";
-    }
-
-    [McpServerTool(Name = "fargo_articles_disassemble")]
-    [Description("Disassemble whole kits of an event-tracked kit or pack, in one container. The kit is consumed and its components are produced, all inside the container. It records a consumed event for the kit and a produced event for each component, and is rejected when the container holds too few kits or a component article is inactive. Event-based stock is not unit-tracked, so quantity can disassemble many kits at once. An entity-tracked kit is disassembled with fargo_items_disassemble instead. Requires the AssembleArticle permission. Returns the GUID of the kit's consumed event.")]
-    public static async Task<string> DisassembleArticleAsync(
-        FargoApiClient client,
-        FargoAuthenticator authenticator,
-        [Description("The GUID of the event-tracked kit or pack article.")] Guid articleGuid,
-        [Description("Number of kits to disassemble.")] double quantity,
-        [Description("The GUID of the container the operation occurs in.")] Guid itemContainerGuid,
-        [Description("When the kits were disassembled (ISO 8601 UTC). Defaults to now.")] DateTimeOffset? occurredAt = null,
-        [Description("Reject the disassembly when the container would exceed its maximum mass. Off by default.")] bool enforceMaxMass = false,
-        [Description("Reject the disassembly when the container would exceed its maximum volume. Off by default.")] bool enforceMaxVolume = false,
-        [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
-        CancellationToken cancellationToken = default)
-    {
-        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
-
-        var body = new ArticleItemEventCreateDto
-        {
-            ArticleGuid = articleGuid,
-            EventType = await MetadataIds.ResolveAsync(client.V1.Metadata.ArticleItemEventTypes.GetAsync, "Disassembled", cancellationToken),
-            Quantity = new Scalar { Double = quantity },
-            ItemContainerGuid = itemContainerGuid,
-            OccurredAt = occurredAt,
-            EnforceMaxMass = enforceMaxMass,
-            EnforceMaxVolume = enforceMaxVolume
-        };
-
-        var guid = await client.V1.ArticleItemEvents.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
-
-        return $"Disassembled {quantity} of kit '{articleGuid}' in container '{itemContainerGuid}'. Consumed event '{guid}'.";
     }
 }

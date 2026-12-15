@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Partitions - Fargo</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>You do not have permission to see partitions.</value></data>
+  <data name="Page_TreeLabel" xml:space="preserve"><value>Partition tree</value></data>
+  <data name="Page_DetailsLabel" xml:space="preserve"><value>Partition details</value></data>
+  <data name="Tree_Title" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Tree_SearchPlaceholder" xml:space="preserve"><value>Search partitions</value></data>
+  <data name="Tree_Count_One" xml:space="preserve"><value>{0} partition</value></data>
+  <data name="Tree_Count_Other" xml:space="preserve"><value>{0} partitions</value></data>
+  <data name="Tree_Matches_One" xml:space="preserve"><value>{0} partition matches</value></data>
+  <data name="Tree_Matches_Other" xml:space="preserve"><value>{0} partitions match</value></data>
+  <data name="Tree_Empty" xml:space="preserve"><value>There are no partitions you can see.</value></data>
+  <data name="Tree_NoMatch" xml:space="preserve"><value>No partition matches the search.</value></data>
+  <data name="Tree_ClearSearch" xml:space="preserve"><value>Clear the search</value></data>
+  <data name="Tree_ExpandAll" xml:space="preserve"><value>Expand all</value></data>
+  <data name="Tree_CollapseAll" xml:space="preserve"><value>Collapse all</value></data>
+  <data name="Details_SelectOne" xml:space="preserve"><value>Select a partition in the tree to see its details.</value></data>
+  <data name="Details_NoPartitions" xml:space="preserve"><value>There are no partitions to show.</value></data>
+  <data name="Details_NotAvailable" xml:space="preserve"><value>This partition does not exist, or you have no access to it.</value></data>
+  <data name="Details_NoAccess" xml:space="preserve"><value>You do not have permission to see this partition.</value></data>
+  <data name="Details_GlobalBadge" xml:space="preserve"><value>Global partition</value></data>
+  <data name="Details_NewChild" xml:space="preserve"><value>New child partition</value></data>
+  <data name="Details_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Details_DeleteGlobal" xml:space="preserve"><value>The global partition is the root of the hierarchy and cannot be deleted.</value></data>
+  <data name="Details_DeleteHasChildren" xml:space="preserve"><value>A partition with child partitions cannot be deleted. Move or delete its children first.</value></data>
+  <data name="Details_NoParent" xml:space="preserve"><value>None: this is the root of the hierarchy.</value></data>
+  <data name="Details_NoChildren" xml:space="preserve"><value>None</value></data>
+  <data name="Children_Count_One" xml:space="preserve"><value>{0} child partition</value></data>
+  <data name="Children_Count_Other" xml:space="preserve"><value>{0} child partitions</value></data>
+  <data name="Tab_General" xml:space="preserve"><value>General</value></data>
+  <data name="Tab_Hierarchy" xml:space="preserve"><value>Hierarchy</value></data>
+  <data name="Tab_WithErrors" xml:space="preserve"><value>{0} (errors)</value></data>
+  <data name="Section_Identification" xml:space="preserve"><value>Identification</value></data>
+  <data name="Section_Hierarchy" xml:space="preserve"><value>Place in the hierarchy</value></data>
+  <data name="Field_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Field_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Field_Identifier" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Field_Path" xml:space="preserve"><value>Path</value></data>
+  <data name="Field_Parent" xml:space="preserve"><value>Parent</value></data>
+  <data name="Field_Children" xml:space="preserve"><value>Child partitions</value></data>
+  <data name="Edit_Title" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="Edit_OneTopic" xml:space="preserve"><value>Save or cancel the changes in this topic before opening another one.</value></data>
+  <data name="Edit_GlobalNoParent" xml:space="preserve"><value>The global partition is the root of the hierarchy and cannot be moved.</value></data>
+  <data name="Edit_NoPermissionFields" xml:space="preserve"><value>You do not have permission to change the name and description.</value></data>
+  <data name="Edit_NoPermissionMove" xml:space="preserve"><value>You do not have permission to move partitions.</value></data>
+  <data name="Edit_MoveHint" xml:space="preserve"><value>Moving a partition changes who can reach it and everything below it: access flows from a parent to its children.</value></data>
+  <data name="Parent_Label" xml:space="preserve"><value>Parent partition</value></data>
+  <data name="Parent_SearchPlaceholder" xml:space="preserve"><value>Search for a parent partition</value></data>
+  <data name="Parent_None" xml:space="preserve"><value>No parent chosen.</value></data>
+  <data name="Parent_NoMatch" xml:space="preserve"><value>No partition matches.</value></data>
+  <data name="Parent_More" xml:space="preserve"><value>Showing {0} of {1}. Type to narrow the list.</value></data>
+  <data name="Parent_Choose" xml:space="preserve"><value>Choose {0} as the parent</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>New partition</value></data>
+  <data name="Create_Failed" xml:space="preserve"><value>The partition was not created: {0}</value></data>
+  <data name="Create_LoadFailed" xml:space="preserve"><value>The partitions could not be loaded: {0}</value></data>
+  <data name="Save_PartFailed" xml:space="preserve"><value>{0} could not be saved: {1}</value></data>
+  <data name="Save_PartFailedSomeSaved" xml:space="preserve"><value>{0} could not be saved: {1} Saved: {2}.</value></data>
+  <data name="Save_Part_Fields" xml:space="preserve"><value>The name and description</value></data>
+  <data name="Save_Part_Parent" xml:space="preserve"><value>The parent</value></data>
+  <data name="Notice_Saved" xml:space="preserve"><value>Partition saved.</value></data>
+  <data name="Notice_Created" xml:space="preserve"><value>Partition created.</value></data>
+  <data name="Notice_Deleted" xml:space="preserve"><value>Partition deleted.</value></data>
+  <data name="Delete_Title" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="Delete_Message" xml:space="preserve"><value>The partition is deleted. This cannot be undone.</value></data>
+  <data name="Delete_Failed" xml:space="preserve"><value>The partition was not deleted: {0}</value></data>
+  <data name="Discard_Title" xml:space="preserve"><value>Discard changes?</value></data>
+  <data name="Discard_Message" xml:space="preserve"><value>Your changes to this partition are not saved.</value></data>
+  <data name="Discard_Confirm" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="Discard_Keep" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="Help_List_Title" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Help_List_P1" xml:space="preserve"><value>A partition is a node in a tree that scopes data. Articles, items and audit logs belong to partitions, and users, user groups and service accounts are given access to partitions.</value></data>
+  <data name="Help_List_P2" xml:space="preserve"><value>Each partition sits under its parent. The global partition is the root of the whole tree.</value></data>
+  <data name="Help_List_P3" xml:space="preserve"><value>You only see the partitions you can reach: those granted to you and everything below them. A partition whose parent you cannot reach shows at the top of the tree.</value></data>
+  <data name="Help_General_Title" xml:space="preserve"><value>Identification</value></data>
+  <data name="Help_General_P1" xml:space="preserve"><value>The name identifies the partition for people, for example a region, a branch or a team. Names do not have to be unique; the path in the tree tells partitions with the same name apart.</value></data>
+  <data name="Help_General_P2" xml:space="preserve"><value>The description is optional free text about what the partition is for.</value></data>
+  <data name="Help_Hierarchy_Title" xml:space="preserve"><value>Place in the hierarchy</value></data>
+  <data name="Help_Hierarchy_P1" xml:space="preserve"><value>Access flows from a parent to its children, never upwards: whoever can reach a partition can also reach every partition below it.</value></data>
+  <data name="Help_Hierarchy_P2" xml:space="preserve"><value>Access to a child does not give access to its parent or to the branches beside it.</value></data>
+  <data name="Help_Hierarchy_P3" xml:space="preserve"><value>A partition with child partitions cannot be deleted, and the global partition can be neither moved nor deleted.</value></data>
+  <data name="Help_Parent_Title" xml:space="preserve"><value>Parent partition</value></data>
+  <data name="Help_Parent_P1" xml:space="preserve"><value>The parent decides where the partition sits, and so who can reach it: everyone with access to the parent, or to a partition above it, reaches this partition and everything below it.</value></data>
+  <data name="Help_Parent_P2" xml:space="preserve"><value>You can only choose a parent you can reach. A partition cannot be moved under itself or under one of the partitions below it.</value></data>
+  <data name="Help_Create_Title" xml:space="preserve"><value>Creating a partition</value></data>
+  <data name="Help_Create_P1" xml:space="preserve"><value>Give the partition a name and choose where it sits in the tree. The parent defaults to the global partition when you can reach it.</value></data>
+  <data name="Help_Create_P2" xml:space="preserve"><value>The name, the description and the parent can be changed later with Edit.</value></data>
+  <data name="Tab_Entities" xml:space="preserve"><value>Entities</value></data>
+  <data name="Entities_Intro" xml:space="preserve"><value>The entities placed directly in this partition. Those in its child partitions are listed under each child.</value></data>
+  <data name="Entities_IntroGlobal" xml:space="preserve"><value>Every entity is placed in the global partition, so these lists hold every entity you can see.</value></data>
+  <data name="Entities_NoPermission" xml:space="preserve"><value>You do not have permission to see any kind of entity.</value></data>
+  <data name="Entities_NoMatch" xml:space="preserve"><value>Nothing matches the search.</value></data>
+  <data name="Entities_LoadMore" xml:space="preserve"><value>Load more</value></data>
+  <data name="Entities_Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Entities_Article_Title" xml:space="preserve"><value>Articles</value></data>
+  <data name="Entities_Article_Search" xml:space="preserve"><value>Search articles by name or description</value></data>
+  <data name="Entities_Article_Count_One" xml:space="preserve"><value>{0} article</value></data>
+  <data name="Entities_Article_Count_Other" xml:space="preserve"><value>{0} articles</value></data>
+  <data name="Entities_Article_Empty" xml:space="preserve"><value>No article is placed in this partition.</value></data>
+  <data name="Entities_Item_Title" xml:space="preserve"><value>Items</value></data>
+  <data name="Entities_Item_Search" xml:space="preserve"><value>Search items by the external id of their article</value></data>
+  <data name="Entities_Item_Count_One" xml:space="preserve"><value>{0} item</value></data>
+  <data name="Entities_Item_Count_Other" xml:space="preserve"><value>{0} items</value></data>
+  <data name="Entities_Item_Empty" xml:space="preserve"><value>No item is placed in this partition.</value></data>
+  <data name="Entities_Item_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Entities_Item_Lost" xml:space="preserve"><value>Lost</value></data>
+  <data name="Entities_Item_Consumed" xml:space="preserve"><value>Consumed in a kit</value></data>
+  <data name="Entities_Item_StatusExpires" xml:space="preserve"><value>{0}, expires {1}</value></data>
+  <data name="Entities_User_Title" xml:space="preserve"><value>Users</value></data>
+  <data name="Entities_User_Search" xml:space="preserve"><value>Search users by username</value></data>
+  <data name="Entities_User_Count_One" xml:space="preserve"><value>{0} user</value></data>
+  <data name="Entities_User_Count_Other" xml:space="preserve"><value>{0} users</value></data>
+  <data name="Entities_User_Empty" xml:space="preserve"><value>No user is placed in this partition.</value></data>
+  <data name="Entities_User_Admin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Entities_UserGroup_Title" xml:space="preserve"><value>User groups</value></data>
+  <data name="Entities_UserGroup_Search" xml:space="preserve"><value>Search user groups by name</value></data>
+  <data name="Entities_UserGroup_Count_One" xml:space="preserve"><value>{0} user group</value></data>
+  <data name="Entities_UserGroup_Count_Other" xml:space="preserve"><value>{0} user groups</value></data>
+  <data name="Entities_UserGroup_Empty" xml:space="preserve"><value>No user group is placed in this partition.</value></data>
+  <data name="Entities_UserGroup_Admin" xml:space="preserve"><value>Administrators group</value></data>
+  <data name="Help_Entities_Title" xml:space="preserve"><value>Entities in a partition</value></data>
+  <data name="Help_Entities_P1" xml:space="preserve"><value>Articles, items, users and user groups are placed in one or more partitions. This topic lists the ones placed directly in this partition.</value></data>
+  <data name="Help_Entities_P2" xml:space="preserve"><value>Entities placed in a child partition are not listed here; open the child to see them. Every entity is also in the global partition.</value></data>
+  <data name="Help_Entities_P3" xml:space="preserve"><value>You only see the kinds of entity you have permission to read.</value></data>
+  <data name="Help_Items_Title" xml:space="preserve"><value>Items</value></data>
+  <data name="Help_Items_P1" xml:space="preserve"><value>An item is one physical unit of an article, so it is shown by the name of its article and its status.</value></data>
+  <data name="Help_Items_P2" xml:space="preserve"><value>The search matches the external id of the article, such as a barcode.</value></data>
+</root>

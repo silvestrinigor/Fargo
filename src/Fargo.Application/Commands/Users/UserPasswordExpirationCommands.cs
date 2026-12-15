@@ -35,6 +35,7 @@ public sealed class UserSetPasswordExpirationCommandHandler(
         if (command.Expiration.ExpirationPeriod < TimeSpan.Zero)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.UserPasswordExpirationNegative,
                 "The password expiration period cannot be negative.",
                 FargoErrorType.InvalidOperation);
         }

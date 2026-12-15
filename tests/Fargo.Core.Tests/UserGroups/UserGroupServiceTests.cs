@@ -42,7 +42,8 @@ public class UserGroupServiceTests
 
         async Task function() => await userGroupService.ValidateParentUserGroupAssignmentHierarchyAsync(userGroup3, userGroup1);
 
-        var ex = await Assert.ThrowsAsync<FargoCoreException>(function);
+        var ex = await Assert.ThrowsAnyAsync<FargoCoreException>(function);
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
+        Assert.Equal(FargoErrorCodes.UserGroupCircularHierarchy, ex.Code);
     }
 }

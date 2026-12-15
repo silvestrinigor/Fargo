@@ -11,21 +11,23 @@ public sealed class ListItemEventsCommand : Command
         : base("item-events", """
             List item events as a table.
 
-            Item events are the history of what happened to an entity-tracked item.
-            Created, moved, lost and found events record the item entering or leaving a
-            container, and are recorded with the matching event of the article (see
-            'fargo item event list'). An expired event is recorded when the shelf life
-            of the item ends. A capacity
-            event is recorded when the mass inside a container, nested containers
-            included, moves it into another capacity band against its maximum mass:
-            none (below 50%), half (50%), high (80%), critical (90%), reached (100%)
-            or exceeded (above 100%). A container without a maximum mass records none.
-            A partitions changed event is recorded when the partitions of an item
-            change. The events belong to their item and are deleted with it, so
-            there is no deletion event.
-            Results can be filtered by item, event type, actor, and time period.
-            Requires the "read item events" permission; only events of items you
-            can access are returned.
+            Item events are the history of items: created, moved, lost and found events
+            record the item entering or leaving a container (FROM and TO). An expired
+            event is recorded when the shelf life of the item ends. A capacity event is
+            recorded when the mass inside a container, nested containers included, moves
+            it into another capacity band against its maximum mass: none (below 50%),
+            half (50%), high (80%), critical (90%), reached (100%) or exceeded (above
+            100%). A partitions changed event is recorded when the partitions of an item
+            change.
+
+            An item event joined to the stock events of its containers shares a
+            CORRELATION with them; filter by it to see the events of one operation you
+            can access. The stock of containers is listed with 'fargo stock list'.
+
+            The events belong to their item and are deleted with it, so there is no
+            deletion event. Results can be filtered by item, correlation, event type,
+            actor, and time period. Requires the "read item events" permission; only
+            events of items you can access are returned.
 
             By default the list is paged interactively: a page of entries is shown
             and you can press 'n' for the next page, 'p' for the previous page, or
@@ -35,6 +37,7 @@ public sealed class ListItemEventsCommand : Command
             Examples:
               fargo item item-events
               fargo item item-events --item 22222222-2222-2222-2222-222222222222
+              fargo item item-events --correlation 33333333-3333-3333-3333-333333333333
               fargo item item-events --type 1 --from 2026-03-01T00:00:00Z
               fargo item item-events --sort -occurredat --limit 20
             """)
@@ -42,6 +45,11 @@ public sealed class ListItemEventsCommand : Command
         var itemOption = new Option<Guid?>("--item")
         {
             Description = "Only show events of this item GUID."
+        };
+
+        var correlationOption = new Option<Guid?>("--correlation")
+        {
+            Description = "Only show the events of one operation: the halves of a stock move, or a kit assembly."
         };
 
         var typeOption = new Option<int?>("--type")
@@ -81,6 +89,8 @@ public sealed class ListItemEventsCommand : Command
 
         Add(itemOption);
 
+        Add(correlationOption);
+
         Add(typeOption);
 
         Add(actorOption);
@@ -98,6 +108,7 @@ public sealed class ListItemEventsCommand : Command
         SetAction(async (parseResult, cancellationToken) =>
         {
             var item = parseResult.GetValue(itemOption);
+            var correlation = parseResult.GetValue(correlationOption);
             var type = parseResult.GetValue(typeOption);
             var actor = parseResult.GetValue(actorOption);
             var from = parseResult.GetValue(fromOption);
@@ -124,6 +135,11 @@ public sealed class ListItemEventsCommand : Command
                         if (item.HasValue)
                         {
                             request.QueryParameters.ItemGuid = item.Value;
+                        }
+
+                        if (correlation.HasValue)
+                        {
+                            request.QueryParameters.CorrelationGuid = correlation.Value;
                         }
 
                         if (type.HasValue)
@@ -177,6 +193,7 @@ public sealed class ListItemEventsCommand : Command
             .Column("TO", e => e.NewBand is not null
                 ? EnumFormatting.Format<CapacityBand>(e.NewBand)
                 : e.ToItemContainerGuid?.ToString())
+            .Column("CORRELATION", e => e.CorrelationGuid?.ToString())
             .Column("USED", e => e.UsedMass)
             .Column("MAX", e => e.MaxMass)
             .Column("OCCURRED AT", e => e.OccurredAt?.ToString("u"))

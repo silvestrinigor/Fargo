@@ -90,6 +90,16 @@ internal sealed class ArticleUpdateOptions
         Description = "Clear the existing external id. Takes precedence over --external-id."
     };
 
+    public Option<string?> Color { get; } = new("--color")
+    {
+        Description = "New color as a hex code, e.g. '#FF0000'. Leaves the existing color unchanged when omitted."
+    };
+
+    public Option<bool> RemoveColor { get; } = new("--remove-color")
+    {
+        Description = "Clear the existing color. Takes precedence over --color."
+    };
+
     public void AddTo(Command command)
     {
         command.Add(Name);
@@ -123,6 +133,10 @@ internal sealed class ArticleUpdateOptions
         command.Add(ExternalId);
 
         command.Add(RemoveExternalId);
+
+        command.Add(Color);
+
+        command.Add(RemoveColor);
     }
 
     /// <summary>
@@ -166,6 +180,17 @@ internal sealed class ArticleUpdateOptions
         if (parseResult.GetValue(RemoveExternalId))
         {
             dto.RemoveExternalId = true;
+        }
+
+        var color = parseResult.GetValue(Color);
+        if (!string.IsNullOrWhiteSpace(color))
+        {
+            dto.Color = color;
+        }
+
+        if (parseResult.GetValue(RemoveColor))
+        {
+            dto.RemoveColor = true;
         }
 
         return dto;

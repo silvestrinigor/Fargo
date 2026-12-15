@@ -40,7 +40,7 @@ public class ItemMassCapacityTests
         var bin = Bin(10);
         Holds(bin, 6, unknown: 2);
 
-        var exception = await Assert.ThrowsAsync<FargoCoreException>(
+        var exception = await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => Service().ValidateMassCapacityAsync(bin, Kilograms(4.5)));
 
         Assert.Contains(bin.Guid.ToString(), exception.Message);

@@ -62,7 +62,7 @@ public class ItemEventTests
     [Fact]
     public void NewCapacityChangedEvent_ShouldRejectAMassInAnUndefinedUnit()
     {
-        Assert.Throws<FargoCoreException>(() => ItemEvent.NewCapacityChangedEvent(
+        Assert.ThrowsAny<FargoCoreException>(() => ItemEvent.NewCapacityChangedEvent(
             Container(), CapacityBand.None, CapacityBand.Half, Mass.FromShortTons(1), Mass.FromKilograms(10), Instant, Guid.NewGuid()));
     }
 }

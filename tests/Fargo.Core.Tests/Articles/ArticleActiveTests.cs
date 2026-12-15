@@ -43,7 +43,7 @@ public class ArticleActiveTests
 
     [Fact]
     public void CreateItem_WhenArticleInactive_ShouldThrow()
-        => Assert.Throws<FargoCoreException>(() => Item.CreateItem(Inactive()));
+        => Assert.ThrowsAny<FargoCoreException>(() => Item.CreateItem(Inactive()));
 
     [Fact]
     public void CreateItem_WhenArticleReactivated_ShouldWork()
@@ -56,50 +56,58 @@ public class ArticleActiveTests
 
     [Fact]
     public void NewArticleVariation_WhenSourceInactive_ShouldThrow()
-        => Assert.Throws<FargoCoreException>(
+        => Assert.ThrowsAny<FargoCoreException>(
             () => Article.NewArticleVariation(new Name("Blue"), Inactive()));
 
     [Fact]
     public void NewArticlePack_WhenSourceInactive_ShouldThrow()
-        => Assert.Throws<FargoCoreException>(
+        => Assert.ThrowsAny<FargoCoreException>(
             () => Article.NewArticlePack(new Name("6-pack"), Inactive(), Scalar.FromAmount(6)));
 
     [Fact]
     public void NewArticleKit_WhenAComponentIsInactive_ShouldThrow()
-        => Assert.Throws<FargoCoreException>(() => Article.NewArticleKit(
+        => Assert.ThrowsAny<FargoCoreException>(() => Article.NewArticleKit(
             new Name("Kit"),
             [(Article.NewArticle(new Name("Active")), Scalar.FromAmount(1)), (Inactive(), Scalar.FromAmount(1))]));
 
     [Fact]
     public void NewArticleContainer_WhenAllowedArticleInactive_ShouldThrow()
-        => Assert.Throws<FargoCoreException>(() => Article.NewArticleContainer(
+        => Assert.ThrowsAny<FargoCoreException>(() => Article.NewArticleContainer(
             new Name("Crate"), allowedArticles: [(Inactive(), null)]));
 
     [Fact]
-    public void NewCreationEvent_WhenArticleInactive_ShouldThrow()
-        => Assert.Throws<FargoCoreException>(() => ArticleItemEvent.NewAddedEvent(
-            Inactive(ArticleTrackingMode.Event),
-            Item.CreateItem(Article.NewArticleContainer(new Name("Silo"))),
-            Scalar.FromAmount(1),
-            Instant,
-            Actor));
-
-    [Fact]
-    public void NewMovimentAndDeletionEvents_WhenArticleInactive_ShouldStillWork()
+    public void NewStockAddedFoundAndProducedEvents_WhenArticleInactive_ShouldThrow()
     {
         var article = Inactive(ArticleTrackingMode.Event);
         var container = Item.CreateItem(Article.NewArticleContainer(new Name("Silo")));
 
-        Assert.NotNull(ArticleItemEvent.NewMovedEvent(article, container, Item.CreateItem(Article.NewArticleContainer(new Name("Other"))), Scalar.FromAmount(1), Instant, Actor));
-        Assert.NotNull(ArticleItemEvent.NewRemovedEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
+        Assert.ThrowsAny<FargoCoreException>(
+            () => StockEvent.NewStockAddedEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
+        Assert.ThrowsAny<FargoCoreException>(
+            () => StockEvent.NewStockFoundEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
+        Assert.ThrowsAny<FargoCoreException>(
+            () => StockEvent.NewStockProducedEvent(article, container, Scalar.FromAmount(1), Guid.NewGuid(), Instant, Actor));
     }
 
+    [Fact]
+    public void NewStockMovedRemovedAndLostEvents_WhenArticleInactive_ShouldStillWork()
+    {
+        var article = Inactive(ArticleTrackingMode.Event);
+        var container = Item.CreateItem(Article.NewArticleContainer(new Name("Silo")));
+        var other = Item.CreateItem(Article.NewArticleContainer(new Name("Other")));
+
+        var (origin, destination) = StockEvent.NewStockMovedEvents(article, container, other, Scalar.FromAmount(1), Instant, Actor);
+        Assert.Equal(container.Guid, origin.ContainerGuid);
+        Assert.Equal(other.Guid, destination.ContainerGuid);
+        Assert.NotNull(StockEvent.NewStockRemovedEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
+        Assert.NotNull(StockEvent.NewStockLostEvent(article, container, Scalar.FromAmount(1), Instant, Actor));
+    }
     [Fact]
     public void AddLine_WhenArticleInactive_ShouldThrow()
     {
         var order = SupplyOrder.NewSupplyOrder(new Name("PO-1"), Instant);
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => order.AddLine(Inactive(ArticleTrackingMode.Event), Scalar.FromAmount(1)));
     }
 }

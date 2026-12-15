@@ -1,0 +1,45 @@
+/* Fills the content area. The divider sits halfway: 16px on each side, the same step as the content padding. */
+.articles-layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+}
+
+.articles-list {
+    min-height: 0;
+    padding-inline-end: 16px;
+    border-inline-end: 1px solid var(--fargo-border);
+}
+
+.articles-details {
+    min-width: 0;
+    min-height: 0;
+    padding-inline: 16px 8px;
+    overflow-y: auto;
+}
+
+.articles-center {
+    display: flex;
+    justify-content: center;
+    padding: 48px;
+}
+
+@media (max-width: 900px) {
+    .articles-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 50% 1fr;
+    }
+
+    .articles-list {
+        padding-inline-end: 0;
+        padding-bottom: 16px;
+        border-inline-end: 0;
+        border-bottom: 1px solid var(--fargo-border);
+    }
+
+    .articles-details {
+        padding-inline: 0 12px;
+        padding-top: 16px;
+    }
+}

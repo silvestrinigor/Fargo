@@ -35,6 +35,7 @@ public sealed class ArticleKitComponent
         if (kitArticle.Guid == fromArticle.Guid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ArticleKitContainsItself,
                 "A kit cannot contain itself.",
                 FargoErrorType.InvalidOperation);
         }

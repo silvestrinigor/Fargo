@@ -1,0 +1,47 @@
+@* An information button that opens a short explanation of the part of the page it sits next to. *@
+@inject IStringLocalizerFactory Localizers
+@inject IStringLocalizer<CommonText> T
+@* A plain button rather than a FluentButton, so it is only an icon: no frame, no background until hovered. *@
+<button type="button"
+        id="@_id"
+        class="info-button @(_open ? "open" : null)"
+        title="@T["InfoButton_About", Title]"
+        aria-label="@T["InfoButton_About", Title]"
+        aria-expanded="@(_open ? "true" : "false")"
+        @onclick="Toggle">
+    <FluentIcon Value="@(new RegularIcons.Size16.Info())" Color="Color.Custom" CustomColor="currentColor" />
+</button>
+
+@* The width is set here: the popover is rendered by FluentPopover, outside the reach of this component's scoped CSS. *@
+<FluentPopover AnchorId="@_id" @bind-Open="_open" FixedPlacement="true" AutoFocus="false"
+               HorizontalPosition="HorizontalPosition.Start" HorizontalInset="true"
+               VerticalThreshold="300" HorizontalThreshold="360"
+               Style="width: 340px; max-width: calc(100vw - 32px); text-transform: none; letter-spacing: normal; font-weight: normal;">
+    <Header>@Title</Header>
+    <Body>
+        <div class="info-body">
+            @foreach (var paragraph in Paragraphs)
+            {
+                <p>@paragraph</p>
+            }
+        </div>
+    </Body>
+</FluentPopover>
+
+@code {
+    private readonly string _id = $"info-{Guid.NewGuid():N}";
+    private bool _open;
+
+    [Parameter, EditorRequired]
+    public HelpTopic Topic { get; set; } = default!;
+
+    private IStringLocalizer? Text => Topic.Resource is { } resource ? Localizers.Create(resource) : null;
+
+    private string Title => Text is { } text ? text[$"Help_{Topic.Key}_Title"] : Topic.Title;
+
+    private IEnumerable<string> Paragraphs => Text is { } text
+        ? Enumerable.Range(1, Topic.ParagraphCount).Select(i => (string)text[$"Help_{Topic.Key}_P{i}"])
+        : Topic.Paragraphs;
+
+    private void Toggle() => _open = !_open;
+}

@@ -1,0 +1,241 @@
+@page "/account/settings"
+@layout AccountLayout
+@attribute [Authorize]
+@inject AccountService AccountApi
+@inject ApiErrors Errors
+@inject NavigationManager Navigation
+@inject IDialogService Dialogs
+@inject IStringLocalizer<AccountText> T
+
+<PageTitle>@T["Account_PageTitle"]</PageTitle>
+
+<NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@_model.HasInput" />
+
+<div class="account-page">
+    <h1>@T["Account_Title"]</h1>
+
+    @if (_loading)
+    {
+        <FluentProgressRing />
+    }
+    else if (_loadError is not null)
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Error">@T["Error_Prefix", _loadError]</StatusMessage>
+    }
+    else if (_profile is not null)
+    {
+        <FluentTabs @bind-ActiveTabId="_tab" Class="account-tabs">
+            <FluentTab Id="profile" Label="@T["Tab_Profile"]">
+                <section>
+                    <SectionHeader Title="@T["Profile_Section"]" Help="AccountHelp.Profile" />
+                    <dl class="profile">
+                        <dt>@T["Profile_Username"]</dt>
+                        <dd>@_profile.Username</dd>
+
+                        <dt>@T["Profile_Name"]</dt>
+                        <dd>@(_profile.FullName ?? T["Profile_NotSet"])</dd>
+
+                        <dt>@T["Profile_Description"]</dt>
+                        <dd>@(string.IsNullOrWhiteSpace(_profile.Description) ? T["Profile_NotSet"] : _profile.Description)</dd>
+
+                        <dt>@T["Profile_Administrator"]</dt>
+                        <dd>@(_profile.IsAdmin ? T["Profile_Yes"] : T["Profile_No"])</dd>
+
+                        <dt>@T["Profile_Permissions"]</dt>
+                        <dd>@_profile.PermissionCount</dd>
+
+                        <dt>@T["Profile_Partitions"]</dt>
+                        <dd>@_profile.PartitionCount</dd>
+
+                        <dt>@T["Profile_PasswordChange"]</dt>
+                        <dd>@(_profile.PasswordChangeRequiredAt is { } at ? T["Profile_PasswordRequiredFrom", at.ToLocalTime().ToString("g")] : T["Profile_PasswordNotRequired"])</dd>
+
+                        <dt>@T["Profile_Identifier"]</dt>
+                        <dd>@Identifiers.Display(_profile.Guid)</dd>
+                    </dl>
+                </section>
+            </FluentTab>
+
+            <FluentTab Id="password" Label="@T["Tab_Password"]">
+                <section>
+                    <SectionHeader Title="@T["Password_Section"]" Help="AccountHelp.Password" />
+
+                    @if (_done)
+                    {
+                        <StatusMessage Kind="StatusMessage.StatusKind.Info">@T["Password_Done"]</StatusMessage>
+                    }
+                    else
+                    {
+                        <EditForm EditContext="_editContext" OnValidSubmit="ChangePasswordAsync" Class="password-form">
+                            <DataAnnotationsValidator />
+
+                            @if (_formErrors.Count > 0)
+                            {
+                                <StatusMessage Kind="StatusMessage.StatusKind.Error">
+                                    @foreach (var error in _formErrors)
+                                    {
+                                        <div>@T["Error_Prefix", error]</div>
+                                    }
+                                </StatusMessage>
+                            }
+
+                            <div class="field">
+                                <FluentTextField @bind-Value="_model.CurrentPassword" Label="@T["Password_Current"]" Required="true"
+                                                 TextFieldType="TextFieldType.Password" Immediate="true" Disabled="_saving"
+                                                 AutoComplete="current-password" Maxlength="512" />
+                                <ValidationMessage For="() => _model.CurrentPassword" />
+                            </div>
+                            <div class="field">
+                                <FluentTextField @bind-Value="_model.NewPassword" Label="@T["Password_New"]" Required="true"
+                                                 TextFieldType="TextFieldType.Password" Immediate="true" Disabled="_saving"
+                                                 AutoComplete="new-password" Maxlength="512" />
+                                <ValidationMessage For="() => _model.NewPassword" />
+                            </div>
+                            <div class="field">
+                                <FluentTextField @bind-Value="_model.ConfirmPassword" Label="@T["Password_Confirm"]" Required="true"
+                                                 TextFieldType="TextFieldType.Password" Immediate="true" Disabled="_saving"
+                                                 AutoComplete="new-password" Maxlength="512" />
+                                <ValidationMessage For="() => _model.ConfirmPassword" />
+                            </div>
+
+                            <p class="hint">@T["Password_Rules"]</p>
+
+                            <div class="actions">
+                                <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent"
+                                              Loading="_saving" Disabled="_saving">
+                                    @T["Password_Submit"]
+                                </FluentButton>
+                            </div>
+                        </EditForm>
+                    }
+                </section>
+            </FluentTab>
+        </FluentTabs>
+    }
+</div>
+
+@code {
+    private readonly ChangePasswordModel _model = new();
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _serverMessages = default!;
+    private UserProfile? _profile;
+    private List<string> _formErrors = [];
+    private string _tab = "profile";
+    private string? _loadError;
+    private bool _loading = true;
+    private bool _saving;
+    private bool _done;
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+        _serverMessages = new ValidationMessageStore(_editContext);
+        _editContext.OnFieldChanged += (_, _) => _serverMessages.Clear();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The app is prerendered once before it turns interactive; loading then would call the API twice.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            _profile = await AccountApi.GetProfileAsync();
+
+            if (_profile is null)
+            {
+                _loadError = T["Profile_NotFound"];
+            }
+        }
+        catch (Exception ex) when (HandleFailure(ex, out var message))
+        {
+            _loadError = message;
+        }
+
+        _loading = false;
+    }
+
+    private async Task ChangePasswordAsync()
+    {
+        if (_profile is null || _saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _formErrors = [];
+        _serverMessages.Clear();
+
+        try
+        {
+            var result = await AccountApi.ChangePasswordAsync(_profile.Username, _model.CurrentPassword, _model.NewPassword);
+
+            switch (result.Outcome)
+            {
+                case PasswordChangeOutcome.Changed:
+                    _done = true;
+                    _model.CurrentPassword = _model.NewPassword = _model.ConfirmPassword = string.Empty;
+
+                    // The API revoked the session with the old password: sign out so the user signs in again.
+                    await Task.Delay(TimeSpan.FromSeconds(3));
+                    Navigation.NavigateTo("/account/signout", forceLoad: true);
+                    break;
+
+                case PasswordChangeOutcome.WrongCurrentPassword:
+                    _serverMessages.Add(() => _model.CurrentPassword, T["Password_CurrentWrong"]);
+                    _editContext.NotifyValidationStateChanged();
+                    break;
+
+                default:
+                    _formErrors = ServerValidation.Apply(_editContext, _serverMessages, _model, Errors.FieldErrors(result.Error!));
+
+                    if (_formErrors.Count == 0 && !_editContext.GetValidationMessages().Any())
+                    {
+                        _formErrors = [Errors.Message(result.Error!)];
+                    }
+
+                    break;
+            }
+        }
+        catch (Exception ex) when (HandleFailure(ex, out var message))
+        {
+            _formErrors = [message];
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private bool HandleFailure(Exception exception, out string message)
+    {
+        message = Errors.Message(exception);
+
+        if (CurrentUserApi.IsSessionExpired(exception))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+            return true;
+        }
+
+        return exception is Fargo.Client.ErrorHandling.FargoApiException or HttpRequestException;
+    }
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (_done || !_model.HasInput)
+        {
+            return;
+        }
+
+        var dialog = await Dialogs.ShowConfirmationAsync(
+            T["Leave_Message"], T["Leave_Confirm"], T["Leave_Keep"], T["Leave_Title"]);
+
+        if ((await dialog.Result).Cancelled)
+        {
+            context.PreventNavigation();
+        }
+    }
+}

@@ -1,0 +1,115 @@
+@* Creates a default article inside the create dialog: the form, the request and its errors. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Articles
+@inject ArticleService ArticleApi
+@inject UserAccessService Access
+@inject CreatedEntities Created
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<ArticleText> T
+
+@if (_access is null)
+{
+    <div class="panel-loading"><FluentProgressRing /></div>
+}
+else
+{
+    <ArticleCreateForm Model="_model"
+                       CanSearchPartitions="_access.CanReadPartitions"
+                       PartitionSearch="SearchPartitionsAsync"
+                       Saving="_saving"
+                       Error="@_error"
+                       ServerErrors="_serverErrors"
+                       OnChanged="TrackInput"
+                       OnCreate="CreateAsync"
+                       OnCancel="CancelAsync" />
+}
+
+@code {
+    private readonly ArticleCreateModel _model = new();
+    private UserAccess? _access;
+    private bool _saving;
+    private string? _error;
+    private IReadOnlyDictionary<string, IReadOnlyList<string>>? _serverErrors;
+
+    [Parameter, EditorRequired] public CreateSession Session { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _access = await Access.GetAsync();
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+        }
+    }
+
+    private void TrackInput() => Session.HasInput = _model.HasInput;
+
+    // Only partitions the user can access may be added; the API would refuse the others.
+    private async Task<IReadOnlyList<NamedReference>> SearchPartitionsAsync(string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var found = await ArticleApi.SearchPartitionsAsync(text, 20, cancellationToken);
+
+            return found.Where(p => _access!.Partitions.Contains(p.Guid)).Take(8).ToList();
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+            return [];
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        if (_saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        _serverErrors = null;
+
+        Guid guid;
+
+        try
+        {
+            guid = await ArticleApi.CreateAsync(_model);
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (FargoApiException ex)
+        {
+            _error = T["Create_Failed", Errors.Message(ex)];
+            _serverErrors = Errors.FieldErrors(ex);
+            _saving = false;
+
+            return;
+        }
+        catch (HttpRequestException ex)
+        {
+            _error = T["Create_Failed", Errors.Message(ex)];
+            _saving = false;
+
+            return;
+        }
+
+        await Created.NotifyAsync(CreatedKinds.Article, guid);
+
+        await Session.Created($"/articles/{guid}");
+    }
+
+    private async Task CancelAsync()
+    {
+        // The dialog asks before closing when there is input.
+        await Session.Cancel();
+    }
+}

@@ -107,6 +107,15 @@ public static class ToolResults
         dto.ProducedAt,
         dto.ExpiresAt);
 
+    public static IdentityMeSummary ToSummary(this IdentityMeDto dto) => new(
+        dto.Guid,
+        dto.Nameid,
+        dto.FirstName?.ToString(),
+        dto.LastName?.ToString(),
+        dto.Description,
+        dto.IsAdmin,
+        dto.PasswordChangeRequiredAt);
+
     public static UserSummary ToSummary(this UserDto dto) => new(
         dto.Guid,
         dto.Nameid,
@@ -213,7 +222,19 @@ public static class ToolResults
         dto.PreviousBand,
         dto.NewBand,
         dto.UsedMass,
-        dto.MaxMass);
+        dto.MaxMass,
+        dto.CorrelationGuid);
+
+    public static StockEventSummary ToSummary(this StockEventDto dto) => new(
+        dto.Guid,
+        dto.ContainerGuid,
+        dto.ArticleGuid,
+        dto.ActorGuid,
+        dto.EventType,
+        dto.OccurredAt,
+        dto.Quantity?.Double,
+        dto.StockEffect,
+        dto.CorrelationGuid);
 
     public static ItemContainerUsageSummary ToSummary(this ItemContainerUsageDto dto) => new(
         dto.ContainerGuid,
@@ -239,19 +260,6 @@ public static class ToolResults
         dto.MovedToItemContainerGuid,
         dto.OccurredAt);
 
-    public static ArticleItemEventSummary ToSummary(this ArticleItemEventDto dto) => new(
-        dto.Guid,
-        dto.ArticleGuid,
-        dto.ActorGuid,
-        dto.EventType,
-        dto.OccurredAt,
-        dto.ItemGuid,
-        dto.Quantity?.Double,
-        dto.FromItemContainerGuid,
-        dto.ToItemContainerGuid,
-        dto.Compaction is { } compaction
-            ? new ArticleItemEventCompactionSummary(compaction.CompactedThrough, compaction.CompactedEventCount, compaction.RetentionPeriod, compaction.PerformedAt)
-            : null);
 
     public static SettingSummary ToSummary(this SettingDto dto) => new(dto.Key, dto.Scope, dto.Value, dto.UpdatedAt, dto.UpdatedByActorGuid);
 }
@@ -329,6 +337,15 @@ public sealed record ItemSummary(
     DateTimeOffset? ExpiresAt,
     bool? InsideLostContainer = null);
 
+public sealed record IdentityMeSummary(
+    Guid? Guid,
+    string? Nameid,
+    string? FirstName,
+    string? LastName,
+    string? Description,
+    bool? IsAdmin,
+    DateTimeOffset? PasswordChangeRequiredAt);
+
 public sealed record UserSummary(
     Guid? Guid,
     string? Nameid,
@@ -401,7 +418,23 @@ public sealed record ItemEventSummary(
     int? PreviousBand,
     int? NewBand,
     string? UsedMass,
-    string? MaxMass);
+    string? MaxMass,
+    Guid? CorrelationGuid);
+
+/// <param name="ContainerGuid">The container whose own stock changed.</param>
+/// <param name="Quantity">The quantity, always positive; 1 for an entity item.</param>
+/// <param name="StockEffect">Whether it increased or decreased the own stock of the container, nested containers not included.</param>
+/// <param name="CorrelationGuid">Joins the events of one operation: the halves of a stock move, a kit assembly, or an item's event with the stock events of its containers. Null when the event stands alone.</param>
+public sealed record StockEventSummary(
+    Guid? Guid,
+    Guid? ContainerGuid,
+    Guid? ArticleGuid,
+    Guid? ActorGuid,
+    int? EventType,
+    DateTimeOffset? OccurredAt,
+    double? Quantity,
+    int? StockEffect,
+    Guid? CorrelationGuid);
 
 /// <param name="Volume">
 /// The volume used by what is directly inside the container, against its maximum volume.
@@ -441,26 +474,6 @@ public sealed record ItemMovimentSummary(
     Guid? MovedToItemContainerGuid,
     DateTimeOffset? OccurredAt);
 
-public sealed record ArticleItemEventSummary(
-    Guid? Guid,
-    Guid? ArticleGuid,
-    Guid? ActorGuid,
-    int? EventType,
-    DateTimeOffset? OccurredAt,
-    Guid? ItemGuid,
-    double? Quantity,
-    Guid? FromItemContainerGuid,
-    Guid? ToItemContainerGuid,
-    ArticleItemEventCompactionSummary? Compaction);
-
-/// <summary>
-/// Why an opening balance exists: event retention replaced the older stock events of the article with it.
-/// </summary>
-public sealed record ArticleItemEventCompactionSummary(
-    DateTimeOffset? CompactedThrough,
-    long? CompactedEventCount,
-    string? RetentionPeriod,
-    DateTimeOffset? PerformedAt);
 
 public sealed record SettingSummary(
     int? Key,

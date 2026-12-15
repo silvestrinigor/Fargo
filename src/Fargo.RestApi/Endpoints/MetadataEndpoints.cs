@@ -1,6 +1,7 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Dtos.Metadata;
 using Fargo.Application.Queries.Metadata;
+using Fargo.Core.Common;
 using Fargo.RestApi.Versioning;
 
 namespace Fargo.RestApi.Endpoints;
@@ -23,7 +24,6 @@ public static class MetadataEndpoints
 
         group.MapCatalog("/article-tracking-modes", "GetArticleTrackingModes", "Gets the article tracking modes", MetadataCatalog.ArticleTrackingModes);
 
-        group.MapCatalog("/article-item-event-types", "GetArticleItemEventTypes", "Gets the item event types", MetadataCatalog.ArticleItemEventTypes);
 
         group.MapCatalog("/supply-order-statuses", "GetSupplyOrderStatuses", "Gets the supply order statuses", MetadataCatalog.SupplyOrderStatuses);
 
@@ -45,9 +45,18 @@ public static class MetadataEndpoints
 
         group.MapCatalog("/item-event-types", "GetItemEventTypes", "Gets the container event types", MetadataCatalog.ItemEventTypes);
 
+        group.MapCatalog("/stock-event-types", "GetStockEventTypes", "Gets the stock event types", MetadataCatalog.StockEventTypes);
+
         group.MapCatalog("/capacity-bands", "GetCapacityBands", "Gets the capacity bands of a container", MetadataCatalog.CapacityBands);
 
         group.MapCatalog("/error-types", "GetErrorTypes", "Gets the error types", MetadataCatalog.ErrorTypes);
+
+        group.MapGet("/error-codes", () => TypedResults.Ok<IReadOnlyList<ErrorCodeDto>>(
+                [.. FargoErrorCodes.All.Select(c => new ErrorCodeDto(c.Code, c.Description, c.Parameters))]))
+            .WithName("GetErrorCodes")
+            .WithSummary("Gets the error codes")
+            .WithDescription("Lists the codes the API reports in the errorCode extension of an error response, with what each means and the names of the values it reports in the parameters extension. Codes are stable: a client words an error by its code and falls back to the errorType and the status for a code it does not know.")
+            .Produces<IReadOnlyList<ErrorCodeDto>>(StatusCodes.Status200OK);
 
         group.MapUnits("/mass-units", "GetMassUnits", "Gets the mass units", MeasurementKind.Mass);
 

@@ -82,7 +82,6 @@ app.MapArticleEndpoints();
 
 app.MapItemEndpoints();
 
-app.MapArticleItemEventEndpoints();
 
 app.MapArticleEventEndpoints();
 
@@ -95,6 +94,7 @@ app.MapServiceAccountEventEndpoints();
 app.MapPartitionEventEndpoints();
 
 app.MapItemEventEndpoints();
+app.MapStockEventEndpoints();
 
 app.MapSettingEndpoints();
 

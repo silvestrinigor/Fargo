@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Reference_Loading" xml:space="preserve"><value>Loading...</value></data>
+  <data name="Reference_Restricted_Article" xml:space="preserve"><value>Restricted article</value></data>
+  <data name="Reference_Restricted_Partition" xml:space="preserve"><value>Restricted partition</value></data>
+  <data name="Reference_Hidden_Article" xml:space="preserve"><value>Hidden article</value></data>
+  <data name="Reference_Hidden_Partition" xml:space="preserve"><value>Hidden partition</value></data>
+  <data name="Reference_Unavailable" xml:space="preserve"><value>Name unavailable</value></data>
+  <data name="Help_Restricted_Article_Title" xml:space="preserve"><value>Restricted article</value></data>
+  <data name="Help_Restricted_Article_P1" xml:space="preserve"><value>You cannot see this article. It is in a partition you have no access to, or it no longer exists.</value></data>
+  <data name="Help_Restricted_Article_P2" xml:space="preserve"><value>It still counts where it is used, for example as a kit component. Ask an administrator for access to its partition if you need it.</value></data>
+  <data name="Help_Restricted_Partition_Title" xml:space="preserve"><value>Restricted partition</value></data>
+  <data name="Help_Restricted_Partition_P1" xml:space="preserve"><value>You cannot see this partition. It is outside the partitions you have access to, or it no longer exists.</value></data>
+  <data name="Help_Restricted_Partition_P2" xml:space="preserve"><value>It still applies to the entity. Ask an administrator for access to it if you need it.</value></data>
+  <data name="Help_Hidden_Article_Title" xml:space="preserve"><value>Hidden article</value></data>
+  <data name="Help_Hidden_Article_P1" xml:space="preserve"><value>You do not have the permission to read articles, so their names cannot be shown.</value></data>
+  <data name="Help_Hidden_Article_P2" xml:space="preserve"><value>Ask an administrator for that permission if you need to see them.</value></data>
+  <data name="Help_Hidden_Partition_Title" xml:space="preserve"><value>Hidden partition</value></data>
+  <data name="Help_Hidden_Partition_P1" xml:space="preserve"><value>You do not have the permission to read partitions, so their names cannot be shown.</value></data>
+  <data name="Help_Hidden_Partition_P2" xml:space="preserve"><value>Ask an administrator for that permission if you need to see them.</value></data>
+  <data name="Help_Unavailable_Title" xml:space="preserve"><value>Name unavailable</value></data>
+  <data name="Help_Unavailable_P1" xml:space="preserve"><value>The name could not be read this time, for example because the server did not answer. Open the page again to retry.</value></data>
+  <data name="Summary_Components" xml:space="preserve"><value>Restricted components: {0} of {1}.</value></data>
+  <data name="Summary_AllowedArticles" xml:space="preserve"><value>Restricted allowed articles: {0} of {1}.</value></data>
+  <data name="Summary_Partitions" xml:space="preserve"><value>Restricted partitions: {0} of {1}.</value></data>
+  <data name="Partitions_NoPermissionToChange" xml:space="preserve"><value>You do not have permission to change the partitions.</value></data>
+  <data name="Partitions_InaccessibleStay" xml:space="preserve"><value>Partitions you have no access to stay: changing them needs access to them.</value></data>
+  <data name="Partitions_NotRestricted" xml:space="preserve"><value>Not restricted to any partition.</value></data>
+  <data name="Partitions_ListLabel" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Partitions_Remove" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Partitions_RemoveThis" xml:space="preserve"><value>Remove this partition</value></data>
+  <data name="Partitions_SearchPlaceholder" xml:space="preserve"><value>Search partitions to add</value></data>
+  <data name="Partitions_ResultsLabel" xml:space="preserve"><value>Partitions to add</value></data>
+  <data name="Partitions_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Partitions_NoMatch" xml:space="preserve"><value>No partition to add matches the search.</value></data>
+  <data name="Partitions_SearchNeedsPermission" xml:space="preserve"><value>Adding a partition needs the permission to read partitions.</value></data>
+</root>

@@ -1,7 +1,9 @@
 using Fargo.Application.Commands.Items;
+using Fargo.Application.Commands.Stock;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Items;
+using Fargo.Application.Dtos.Stock;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Application.Tests.Common;
 using Fargo.Core.Entities.Actors;
@@ -21,8 +23,8 @@ public class KitAssemblyCommandHandlerTests
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IArticleRepository articleRepository = Substitute.For<IArticleRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IArticleItemEventRepository articleItemEventRepository = Substitute.For<IArticleItemEventRepository>();
     private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IStockEventRepository stockEventRepository = Substitute.For<IStockEventRepository>();
     private readonly IItemStockHistoryRepository stockHistoryRepository = Substitute.For<IItemStockHistoryRepository>();
     private readonly IPartitionRepository partitionRepository = Substitute.For<IPartitionRepository>();
     private readonly TestCurrentActor currentActor = new();
@@ -42,8 +44,8 @@ public class KitAssemblyCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
             itemRepository,
-            articleItemEventRepository,
             itemEventRepository,
+            stockEventRepository,
             partitionRepository,
             currentActor,
             TimeProvider.System);
@@ -54,18 +56,29 @@ public class KitAssemblyCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
             itemRepository,
-            articleItemEventRepository,
             itemEventRepository,
+            stockEventRepository,
             currentActor,
             TimeProvider.System);
 
-    private ArticleItemEventCreateCommandHandler EventHandler()
+    private StockAssembleCommandHandler AssembleStockHandler()
         => new(
             new ItemService(itemRepository),
             ActorTestFactory.Resolver(userRepository),
             articleRepository,
             itemRepository,
-            articleItemEventRepository,
+            stockEventRepository,
+            stockHistoryRepository,
+            currentActor,
+            TimeProvider.System);
+
+    private StockDisassembleCommandHandler DisassembleStockHandler()
+        => new(
+            new ItemService(itemRepository),
+            ActorTestFactory.Resolver(userRepository),
+            articleRepository,
+            itemRepository,
+            stockEventRepository,
             stockHistoryRepository,
             currentActor,
             TimeProvider.System);
@@ -120,10 +133,31 @@ public class KitAssemblyCommandHandlerTests
             Assert.Equal(ItemStatus.Consumed, item.Status);
             Assert.Equal(kitItem.Guid, item.ParentItemContainerGuid);
         });
-        articleItemEventRepository.Received(3).Add(Arg.Is<ArticleItemEvent>(e => e.ArticleItemEventType == ArticleItemEventType.Consumed));
 
-        articleItemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ArticleGuid == kit.Guid && e.ArticleItemEventType == ArticleItemEventType.Produced));
+        var events = itemEventRepository.AddedEvents();
+
+        var created = Assert.Single(events, e => e.ItemEventType == ItemEventType.Created);
+        Assert.Equal(kitItem.Guid, created.ItemGuid);
+
+        Assert.Equal(3, events.Count(e => e.ItemEventType == ItemEventType.Consumed));
+        Assert.All(components, c => Assert.Contains(events, e => e.ItemEventType == ItemEventType.Consumed && e.ItemGuid == c.Guid));
+
+        Assert.Equal(4, events.Count);
+
+        var stockEvents = stockEventRepository.AddedEvents();
+
+        var produced = Assert.Single(stockEvents, e => e.StockEventType == StockEventType.StockProduced);
+        Assert.Equal(container.Guid, produced.ContainerGuid);
+        Assert.Equal(kit.Guid, produced.ArticleGuid);
+
+        var stockConsumed = stockEvents.Where(e => e.StockEventType == StockEventType.StockConsumed).ToList();
+        Assert.Equal(3, stockConsumed.Count);
+        Assert.All(stockConsumed, e => Assert.Equal(container.Guid, e.ContainerGuid));
+
+        Assert.Equal(4, stockEvents.Count);
+        Assert.NotNull(created.CorrelationGuid);
+        Assert.All(events, e => Assert.Equal(created.CorrelationGuid, e.CorrelationGuid));
+        Assert.All(stockEvents, e => Assert.Equal(created.CorrelationGuid, e.CorrelationGuid));
     }
 
     [Fact]
@@ -133,7 +167,7 @@ public class KitAssemblyCommandHandlerTests
         var other = Item.CreateItem(Article.NewArticleContainer(new Name("Dock")));
         var components = new[] { ComponentIn(screw, container), ComponentIn(screw, other), ComponentIn(plate, container) };
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
             new ItemAssembleDto(kit.Guid, [.. components.Select(c => c.Guid)]))));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
@@ -145,7 +179,7 @@ public class KitAssemblyCommandHandlerTests
         var (kit, screw, plate) = Kit(ArticleTrackingMode.Entity);
         var components = new[] { ComponentIn(screw, container), ComponentIn(plate, container) };
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
             new ItemAssembleDto(kit.Guid, [.. components.Select(c => c.Guid)]))));
     }
 
@@ -156,7 +190,7 @@ public class KitAssemblyCommandHandlerTests
         var oneScrew = ComponentIn(screw, container);
         var onePlate = ComponentIn(plate, container);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
             new ItemAssembleDto(kit.Guid, [oneScrew.Guid, oneScrew.Guid, onePlate.Guid]))));
     }
 
@@ -167,7 +201,7 @@ public class KitAssemblyCommandHandlerTests
         var stranger = Article.NewArticle(new Name("Washer"), ArticleTrackingMode.Entity);
         var components = new[] { ComponentIn(screw, container), ComponentIn(stranger, container), ComponentIn(plate, container) };
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
             new ItemAssembleDto(kit.Guid, [.. components.Select(c => c.Guid)]))));
     }
 
@@ -176,7 +210,7 @@ public class KitAssemblyCommandHandlerTests
     {
         var (kit, _, _) = Kit(ArticleTrackingMode.Event);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
             new ItemAssembleDto(kit.Guid, [Guid.NewGuid()]))));
     }
 
@@ -219,6 +253,22 @@ public class KitAssemblyCommandHandlerTests
         itemRepository.Received(1).Remove(kitItem);
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+
+        var events = itemEventRepository.AddedEvents();
+
+        Assert.Equal(3, events.Count(e => e.ItemEventType == ItemEventType.Restored));
+        Assert.Equal(3, events.Count);
+
+        var stockEvents = stockEventRepository.AddedEvents();
+
+        var kitConsumed = Assert.Single(stockEvents, e => e.StockEventType == StockEventType.StockConsumed);
+        Assert.Equal(container.Guid, kitConsumed.ContainerGuid);
+        Assert.Equal(kit.Guid, kitConsumed.ArticleGuid);
+        Assert.Equal(3, stockEvents.Count(e => e.StockEventType == StockEventType.StockProduced && e.ContainerGuid == container.Guid));
+        Assert.Equal(4, stockEvents.Count);
+        Assert.NotNull(kitConsumed.CorrelationGuid);
+        Assert.All(events, e => Assert.Equal(kitConsumed.CorrelationGuid, e.CorrelationGuid));
+        Assert.All(stockEvents, e => Assert.Equal(kitConsumed.CorrelationGuid, e.CorrelationGuid));
     }
 
     [Fact]
@@ -239,6 +289,20 @@ public class KitAssemblyCommandHandlerTests
         itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ArticleGuid == plate.Guid && i.ParentItemContainerGuid == container.Guid));
 
         itemRepository.Received(1).Remove(kitItem);
+
+        var events = itemEventRepository.AddedEvents();
+
+        Assert.Equal(3, events.Count(e => e.ItemEventType == ItemEventType.Created));
+
+        var stockEvents = stockEventRepository.AddedEvents();
+
+        Assert.Single(stockEvents, e => e.StockEventType == StockEventType.StockConsumed && e.ContainerGuid == container.Guid);
+        Assert.Equal(3, stockEvents.Count(e => e.StockEventType == StockEventType.StockProduced && e.ContainerGuid == container.Guid));
+
+        var correlation = stockEvents[0].CorrelationGuid;
+        Assert.NotNull(correlation);
+        Assert.All(events, e => Assert.Equal(correlation, e.CorrelationGuid));
+        Assert.All(stockEvents, e => Assert.Equal(correlation, e.CorrelationGuid));
     }
 
     [Fact]
@@ -252,103 +316,98 @@ public class KitAssemblyCommandHandlerTests
 
         itemRepository.GetByGuidAsync(kitItem.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(kitItem));
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => DisassembleHandler().HandleAsync(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => DisassembleHandler().HandleAsync(
             new ItemDisassembleCommand(new ItemDisassembleDto(kitItem.Guid))));
     }
 
-    // Event-tracked, through the item events endpoint
+    // Event-tracked, through the stock endpoints
 
     [Fact]
-    public async Task EventAssemble_ShouldConsumeEachComponentAndProduceTheKit()
+    public async Task StockAssemble_ShouldConsumeEachComponentAndProduceTheKit_WithOneCorrelation()
     {
         var (kit, screw, plate) = Kit(ArticleTrackingMode.Event);
         Stock(screw, 10);
 
         Stock(plate, 5);
 
-        await EventHandler().HandleAsync(new ArticleItemEventCreateCommand(new ArticleItemEventCreateDto(
-            kit.Guid, ArticleItemEventType.Assembled, 3.Amount(), ItemContainerGuid: container.Guid)));
+        var correlation = await AssembleStockHandler().HandleAsync(new StockAssembleCommand(new StockAssemblyDto(
+            kit.Guid, container.Guid, 3.Amount())));
 
-        articleItemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ArticleGuid == screw.Guid && e.ArticleItemEventType == ArticleItemEventType.Consumed && e.Quantity.Value == 6));
-        articleItemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ArticleGuid == plate.Guid && e.ArticleItemEventType == ArticleItemEventType.Consumed && e.Quantity.Value == 3));
-        articleItemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ArticleGuid == kit.Guid && e.ArticleItemEventType == ArticleItemEventType.Produced
-            && e.Quantity.Value == 3 && e.ToItemContainerGuid == container.Guid));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+            e.ArticleGuid == screw.Guid && e.StockEventType == StockEventType.StockConsumed && e.Quantity.Amount == 6
+            && e.ContainerGuid == container.Guid && e.CorrelationGuid == correlation));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+            e.ArticleGuid == plate.Guid && e.StockEventType == StockEventType.StockConsumed && e.Quantity.Amount == 3
+            && e.CorrelationGuid == correlation));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+            e.ArticleGuid == kit.Guid && e.StockEventType == StockEventType.StockProduced
+            && e.Quantity.Amount == 3 && e.ContainerGuid == container.Guid && e.CorrelationGuid == correlation));
     }
 
     [Fact]
-    public async Task EventAssemble_WithTooLittleStock_ShouldThrowAndWriteNothing()
+    public async Task StockAssemble_WithTooLittleStock_ShouldThrowAndWriteNothing()
     {
         var (kit, screw, plate) = Kit(ArticleTrackingMode.Event);
         Stock(screw, 5);
 
         Stock(plate, 5);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => EventHandler().HandleAsync(new ArticleItemEventCreateCommand(
-            new ArticleItemEventCreateDto(kit.Guid, ArticleItemEventType.Assembled, 3.Amount(), ItemContainerGuid: container.Guid))));
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleStockHandler().HandleAsync(new StockAssembleCommand(
+            new StockAssemblyDto(kit.Guid, container.Guid, 3.Amount()))));
 
-        articleItemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+        stockEventRepository.DidNotReceive().Add(Arg.Any<StockEvent>());
     }
 
     [Fact]
-    public async Task EventAssemble_WithAFromContainer_ShouldThrow()
-    {
-        var (kit, _, _) = Kit(ArticleTrackingMode.Event);
-
-        await Assert.ThrowsAsync<FargoApplicationException>(() => EventHandler().HandleAsync(new ArticleItemEventCreateCommand(
-            new ArticleItemEventCreateDto(kit.Guid, ArticleItemEventType.Assembled, 1.Amount(),
-                FromItemContainerGuid: container.Guid, ItemContainerGuid: container.Guid))));
-    }
-
-    [Fact]
-    public async Task EventDisassemble_ShouldConsumeTheKitAndProduceTheComponents()
+    public async Task StockDisassemble_ShouldConsumeTheKitAndProduceTheComponents()
     {
         var (kit, screw, plate) = Kit(ArticleTrackingMode.Event);
         Stock(kit, 4);
 
-        await EventHandler().HandleAsync(new ArticleItemEventCreateCommand(new ArticleItemEventCreateDto(
-            kit.Guid, ArticleItemEventType.Disassembled, 2.Amount(), ItemContainerGuid: container.Guid)));
+        var correlation = await DisassembleStockHandler().HandleAsync(new StockDisassembleCommand(new StockAssemblyDto(
+            kit.Guid, container.Guid, 2.Amount())));
 
-        articleItemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ArticleGuid == kit.Guid && e.ArticleItemEventType == ArticleItemEventType.Consumed && e.Quantity.Value == 2));
-        articleItemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ArticleGuid == screw.Guid && e.ArticleItemEventType == ArticleItemEventType.Produced && e.Quantity.Value == 4));
-        articleItemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(e =>
-            e.ArticleGuid == plate.Guid && e.ArticleItemEventType == ArticleItemEventType.Produced && e.Quantity.Value == 2));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+            e.ArticleGuid == kit.Guid && e.StockEventType == StockEventType.StockConsumed && e.Quantity.Amount == 2
+            && e.CorrelationGuid == correlation));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+            e.ArticleGuid == screw.Guid && e.StockEventType == StockEventType.StockProduced && e.Quantity.Amount == 4
+            && e.CorrelationGuid == correlation));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+            e.ArticleGuid == plate.Guid && e.StockEventType == StockEventType.StockProduced && e.Quantity.Amount == 2
+            && e.CorrelationGuid == correlation));
     }
 
     [Fact]
-    public async Task EventDisassemble_WithTooFewKits_ShouldThrow()
+    public async Task StockDisassemble_WithTooFewKits_ShouldThrow()
     {
         var (kit, _, _) = Kit(ArticleTrackingMode.Event);
         Stock(kit, 1);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => EventHandler().HandleAsync(new ArticleItemEventCreateCommand(
-            new ArticleItemEventCreateDto(kit.Guid, ArticleItemEventType.Disassembled, 2.Amount(), ItemContainerGuid: container.Guid))));
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => DisassembleStockHandler().HandleAsync(new StockDisassembleCommand(
+            new StockAssemblyDto(kit.Guid, container.Guid, 2.Amount()))));
 
-        articleItemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+        stockEventRepository.DidNotReceive().Add(Arg.Any<StockEvent>());
     }
 
     [Fact]
-    public async Task EventDisassemble_WhenAComponentArticleIsInactive_ShouldThrow()
+    public async Task StockDisassemble_WhenAComponentArticleIsInactive_ShouldThrow()
     {
         var (kit, screw, _) = Kit(ArticleTrackingMode.Event);
         Stock(kit, 4);
 
         screw.Deactivate();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => EventHandler().HandleAsync(new ArticleItemEventCreateCommand(
-            new ArticleItemEventCreateDto(kit.Guid, ArticleItemEventType.Disassembled, 1.Amount(), ItemContainerGuid: container.Guid))));
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => DisassembleStockHandler().HandleAsync(new StockDisassembleCommand(
+            new StockAssemblyDto(kit.Guid, container.Guid, 1.Amount()))));
     }
 
     [Fact]
-    public async Task EventAssemble_OfAnEntityTrackedKit_ShouldThrow()
+    public async Task StockAssemble_OfAnEntityTrackedKit_ShouldThrow()
     {
         var (kit, _, _) = Kit(ArticleTrackingMode.Entity);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => EventHandler().HandleAsync(new ArticleItemEventCreateCommand(
-            new ArticleItemEventCreateDto(kit.Guid, ArticleItemEventType.Assembled, 1.Amount(), ItemContainerGuid: container.Guid))));
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleStockHandler().HandleAsync(new StockAssembleCommand(
+            new StockAssemblyDto(kit.Guid, container.Guid, 1.Amount()))));
     }
 }

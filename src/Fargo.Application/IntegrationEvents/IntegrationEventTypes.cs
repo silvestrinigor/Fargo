@@ -10,17 +10,16 @@ public static class IntegrationEntityTypes
     public const string Article = "article";
 
     /// <summary>
-    /// An entity-tracked item, for the events of its own history: created, moved, lost, found, expired, partitions
-    /// changed, and deleted.
+    /// An item, for the events of its own history: created, moved, lost, found, expired, partitions changed, and
+    /// deleted.
     /// </summary>
     public const string Item = "item";
 
     /// <summary>
-    /// A stock event of an article: stock added, removed, moved, lost or found. The entity guid is the article. For an
-    /// entity-tracked item the data carries the item guid, and the same change is also published as an
-    /// <see cref="Item"/> event.
+    /// The own stock of a container, for its stock events (<c>stock.added</c>, <c>stock.moved-to</c> and so on).
     /// </summary>
-    public const string ArticleItem = "article-item";
+    public const string Stock = "stock";
+
 
     public const string User = "user";
 
@@ -66,6 +65,19 @@ public static class IntegrationEventTypes
     public static string For<TEnum>(string entityType, TEnum change)
         where TEnum : struct, Enum
         => $"{entityType}.{ToKebabCase(change.ToString())}";
+
+    /// <summary>
+    /// The routing key of a stock event: the <c>Stock</c> prefix of the type name is dropped, so
+    /// <c>StockEventType.StockMovedTo</c> becomes <c>stock.moved-to</c>.
+    /// </summary>
+    public static string ForStock(Core.Events.StockEventType change)
+    {
+        var name = change.ToString();
+
+        var trimmed = name.StartsWith("Stock", StringComparison.Ordinal) ? name["Stock".Length..] : name;
+
+        return $"{IntegrationEntityTypes.Stock}.{ToKebabCase(trimmed)}";
+    }
 
     public static string Deleted(string entityType) => entityType + DeletedSuffix;
 

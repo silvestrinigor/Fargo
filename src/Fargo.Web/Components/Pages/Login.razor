@@ -1,0 +1,130 @@
+@page "/login"
+@layout EmptyLayout
+@attribute [AllowAnonymous]
+@inject FargoLoginService LoginService
+@inject NavigationManager Navigation
+@inject IStringLocalizer<PageText> T
+
+<PageTitle>@T["Login_PageTitle"]</PageTitle>
+
+<div class="login-card-wrapper">
+    <FluentCard Class="login-card">
+        <div class="login-brand">
+            <FluentIcon Value="@(new FilledIcons.Size32.Box())" Color="Color.Neutral" />
+            <h1>Fargo</h1>
+            <p class="login-subtitle">@T["Login_Subtitle"]</p>
+        </div>
+
+        <EditForm Model="_model" OnValidSubmit="SubmitAsync">
+            <DataAnnotationsValidator />
+
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+                <FluentTextField @bind-Value="_model.Username"
+                                 Label="@T["Login_Username"]"
+                                 Required="true"
+                                 Disabled="_busy"
+                                 Autofocus="true"
+                                 Style="width: 100%;" />
+
+                <FluentTextField @bind-Value="_model.Password"
+                                 Label="@T["Login_Password"]"
+                                 TextFieldType="TextFieldType.Password"
+                                 Required="true"
+                                 Disabled="_busy"
+                                 Style="width: 100%;" />
+
+                @if (PasswordChanged && _error is null)
+                {
+                    <StatusMessage Kind="StatusMessage.StatusKind.Info">@T["Login_PasswordChanged"]</StatusMessage>
+                }
+
+                @if (_error is not null)
+                {
+                    <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false">
+                        @_error
+                    </FluentMessageBar>
+                }
+
+                <FluentButton Type="ButtonType.Submit"
+                              Appearance="Appearance.Accent"
+                              Loading="_busy"
+                              Disabled="_busy"
+                              Style="width: 100%;">
+                    @T["Login_SignIn"]
+                </FluentButton>
+            </FluentStack>
+        </EditForm>
+    </FluentCard>
+</div>
+
+@code {
+    private readonly LoginModel _model = new();
+
+    private bool _busy;
+
+    private string? _error;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? Error { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool PasswordChanged { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (string.Equals(Error, "expired", StringComparison.Ordinal))
+        {
+            _error = T["Login_Expired"];
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        _busy = true;
+        _error = null;
+
+        var result = await LoginService.LoginAsync(_model.Username, _model.Password);
+
+        if (result.PasswordChangeRequired)
+        {
+            // The password expired: it is renewed on a page that needs no session. The password typed here is not passed on.
+            var renew = $"/change-password?username={Uri.EscapeDataString(_model.Username)}";
+
+            if (!string.IsNullOrEmpty(ReturnUrl))
+            {
+                renew += $"&returnUrl={Uri.EscapeDataString(ReturnUrl)}";
+            }
+
+            Navigation.NavigateTo(renew);
+            return;
+        }
+
+        if (!result.Success)
+        {
+            _error = result.Error;
+            _busy = false;
+            return;
+        }
+
+        var target = $"/account/signin?ticket={result.Ticket}";
+
+        if (!string.IsNullOrEmpty(ReturnUrl))
+        {
+            target += $"&returnUrl={Uri.EscapeDataString(ReturnUrl)}";
+        }
+
+        Navigation.NavigateTo(target, forceLoad: true);
+    }
+
+    private sealed class LoginModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.UsernameRequired))]
+        public string Username { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.PasswordRequired))]
+        public string Password { get; set; } = string.Empty;
+    }
+}

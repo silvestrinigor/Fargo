@@ -12,18 +12,22 @@ The first release handles stock that is tracked by events, and lost and found it
 
 | `messageType` | Does | Payload |
 | --- | --- | --- |
-| `ItemEventCreated` | Adds stock to a container. | `articleGuid`, `quantity`, `itemContainerGuid` |
-| `ItemEventMoved` | Moves stock between containers. | `articleGuid`, `quantity`, `fromItemContainerGuid`, `toItemContainerGuid` |
-| `ItemEventDeleted` | Removes stock from a container. | `articleGuid`, `quantity`, `itemContainerGuid` |
-| `ItemEventLost` | Records stock as lost from a container. | `articleGuid`, `quantity`, `itemContainerGuid` |
-| `ItemEventFound` | Records lost stock as found in a container. | `articleGuid`, `quantity`, `itemContainerGuid` |
+| `StockAdded` | Adds stock to a container. | `articleGuid`, `quantity`, `itemContainerGuid` |
+| `StockMoved` | Moves stock between containers. | `articleGuid`, `quantity`, `fromItemContainerGuid`, `toItemContainerGuid` |
+| `StockRemoved` | Removes stock from a container. | `articleGuid`, `quantity`, `itemContainerGuid` |
+| `StockLost` | Records stock as lost from a container. | `articleGuid`, `quantity`, `itemContainerGuid` |
+| `StockFound` | Records lost stock as found in a container. | `articleGuid`, `quantity`, `itemContainerGuid` |
 | `ItemLost` | Marks an item as lost. | `itemGuid` |
 | `ItemFound` | Marks an item as found. | `itemGuid`, optional `parentItemContainerGuid` |
 
-The `ArticleItemEvent*` messages are the same as `POST /v1/article-item-events`: they
-run `ArticleItemEventCreateCommand`, and every optional field of that request exists here
-too (`occurredAt`, `enforceMaxMass`, `enforceMaxVolume`). `quantity` is a plain
-number of units. `ItemLost` and `ItemFound` run `ItemSetLostCommand`, as
+The `Stock*` messages are the same as the stock requests under `/v1/stock-events`:
+`StockAdded` runs `StockAddCommand` (`POST /v1/stock-events/added`),
+`StockMoved` `StockMoveCommand` (`moved`), `StockRemoved`
+`StockRemoveCommand` (`removed`), `StockLost` `StockMarkLostCommand` (`lost`)
+and `StockFound` `StockMarkFoundCommand` (`found`). Every optional field of
+those requests exists here too (`occurredAt`, and `enforceMaxMass` and
+`enforceMaxVolume` where the request has them). `quantity` is a plain number of
+units. `ItemLost` and `ItemFound` run `ItemSetLostCommand`, as
 `PUT /v1/items/{guid}/lost` does; see [Lost and found](../concepts/articles-and-items.md).
 Other message types are rejected.
 
@@ -36,7 +40,7 @@ Publish JSON to the exchange `fargo.inbox` (a fanout exchange bound to the queue
 {
   "actorGuid": "1b0e0d0a-6f0c-4a5e-9a52-0f9d1f4a7c11",
   "messageId": "0b9d6c9e-5e63-4b0e-8f0a-3b8d1b8d2f10",
-  "messageType": "ItemEventMoved",
+  "messageType": "StockMoved",
   "occurredAt": "2026-03-01T10:15:00Z",
   "payload": {
     "articleGuid": "6a2d0c1c-5a77-4d2e-8c1d-9a3a5f1e0b44",
@@ -90,7 +94,7 @@ RabbitMQ delivers at least once, so the worker makes a repeat harmless:
 1. It records the `messageId` in the `inbox_messages` table first, with
    `INSERT ... ON CONFLICT DO NOTHING`. An id that is already `Processed` or `Failed`
    is acknowledged without running anything.
-2. For `ArticleItemEvent*` messages the `messageId` is also the idempotency key of the
+2. For `Stock*` messages the `messageId` is also the idempotency key of the
    command, stored in the same transaction as the change. If the worker stops after
    the change committed and before the message was marked processed, the next
    delivery returns the stored result and records no second event.

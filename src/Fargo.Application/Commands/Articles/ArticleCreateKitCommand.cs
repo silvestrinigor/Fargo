@@ -38,7 +38,9 @@ public sealed class ArticleCreateKitCommandHandler(
         if (create.KitComponents is null || create.KitComponents.Count == 0)
         {
             throw new FargoApplicationException(
-                "A kit needs at least one component.", FargoErrorType.InvalidOperation);
+                FargoErrorCodes.ArticleKitWithoutComponents,
+                "A kit needs at least one component.",
+                FargoErrorType.InvalidOperation);
         }
 
         var kitComponents = new List<(Article, Scalar)>();

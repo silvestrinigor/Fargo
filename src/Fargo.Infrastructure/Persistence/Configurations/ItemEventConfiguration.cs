@@ -19,6 +19,9 @@ public class ItemEventConfiguration : IEntityTypeConfiguration<ItemEvent>
         .HasForeignKey(x => x.ItemGuid)
         .OnDelete(DeleteBehavior.Cascade);
 
+        // An item's own event joins the stock events of its containers through the correlation.
+        builder.HasIndex(x => x.CorrelationGuid);
+
         builder.Ignore(x => x.UsedMass);
 
         builder.Ignore(x => x.MaxMass);

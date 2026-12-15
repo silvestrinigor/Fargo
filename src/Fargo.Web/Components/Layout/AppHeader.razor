@@ -1,0 +1,53 @@
+@inject NavigationManager Navigation
+@inject IStringLocalizer<LayoutText> T
+
+<FluentHeader Class="app-header">
+    <a class="app-brand" href="/" title="@T["Header_Home"]" aria-label="@T["Header_Home"]">
+        <FluentIcon Value="@(new FilledIcons.Size24.Box())" Color="Color.Neutral" />
+        <span class="app-title">Fargo</span>
+    </a>
+    <FluentSpacer />
+    <AuthorizeView>
+        <Authorized>
+            <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12" Width="auto" Style="position: relative;">
+                @* A plain button, styled like the brand link, that opens the menu of the user's own options. *@
+                <button type="button" id="@UserMenuId" class="app-account @(_menuOpen ? "open" : null)"
+                        title="@T["Header_UserMenu"]" aria-label="@T["Header_UserMenu"]"
+                        aria-haspopup="menu" aria-expanded="@(_menuOpen ? "true" : "false")"
+                        @onclick="ToggleMenu">
+                    <FluentIcon Value="@(new RegularIcons.Size20.Person())" Color="Color.Neutral" />
+                    <span class="app-user">@context.User.Identity?.Name</span>
+                    <FluentIcon Value="@(new RegularIcons.Size16.ChevronDown())" Color="Color.Neutral" />
+                </button>
+                <FluentMenu Anchor="@UserMenuId" @bind-Open="_menuOpen" HorizontalPosition="HorizontalPosition.End"
+                            VerticalThreshold="200" Class="user-menu">
+                    <FluentMenuItem OnClick="OpenAccountSettings">
+                        <span slot="start"><FluentIcon Value="@(new RegularIcons.Size20.PersonSettings())" Color="Color.Neutral" /></span>
+                        @T["Header_AccountSettings"]
+                    </FluentMenuItem>
+                </FluentMenu>
+                <FluentButton Appearance="Appearance.Stealth" Title="@T["Header_SignOut"]" OnClick="SignOut">
+                    <FluentIcon Value="@(new RegularIcons.Size20.SignOut())" Color="Color.Neutral" Slot="start" />
+                    @T["Header_SignOut"]
+                </FluentButton>
+            </FluentStack>
+        </Authorized>
+    </AuthorizeView>
+</FluentHeader>
+
+@code {
+    private const string UserMenuId = "app-user-menu";
+
+    private bool _menuOpen;
+
+    private void ToggleMenu() => _menuOpen = !_menuOpen;
+
+    private void OpenAccountSettings()
+    {
+        _menuOpen = false;
+        Navigation.NavigateTo("/account/settings");
+    }
+
+    // A full page load: sign-out is an HTTP endpoint that clears the cookie, not a page of the interactive router.
+    private void SignOut() => Navigation.NavigateTo("/account/signout", forceLoad: true);
+}

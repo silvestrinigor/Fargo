@@ -1,3 +1,4 @@
+using Fargo.Application.Exceptions.Settings;
 using Fargo.Application.Commands.Settings;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -79,10 +80,12 @@ public class SettingSetCommandHandlerTests
         retentionRepository.AnyEventBeforeAsync(Arg.Any<IReadOnlyCollection<EventType>>(), Arg.Any<DateTimeOffset>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
 
-        var exception = await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(
+        var exception = await Assert.ThrowsAsync<SettingDataLossNotAcknowledgedFargoApplicationException>(() => CreateHandler().HandleAsync(
             new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(Value: NinetyDays))));
 
         Assert.Equal(FargoErrorType.InvalidOperation, exception.ErrorType);
+        Assert.Equal(FargoErrorCodes.SettingDataLossNotAcknowledged, exception.Code);
+        Assert.Equal(TimeSpan.FromDays(90), exception.Retention);
         settingRepository.DidNotReceive().Add(Arg.Any<Setting>());
     }
 
@@ -103,7 +106,7 @@ public class SettingSetCommandHandlerTests
     public async Task GeneralEventRetention_ChecksOnlyTheKindsWithoutTheirOwnValue()
     {
         Permitted();
-        var scoped = Setting.New(SettingKey.EventRetention, EventType.Item, TimeSpan.FromDays(365), clock.GetUtcNow(), Guid.NewGuid());
+        var scoped = Setting.New(SettingKey.EventRetention, EventType.Container, TimeSpan.FromDays(365), clock.GetUtcNow(), Guid.NewGuid());
         settingRepository.GetAllAsync(Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyList<Setting>>([scoped]));
 
@@ -111,7 +114,7 @@ public class SettingSetCommandHandlerTests
             new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(Value: NinetyDays)));
 
         await retentionRepository.Received(1).AnyEventBeforeAsync(
-            Arg.Is<IReadOnlyCollection<EventType>>(t => !t.Contains(EventType.Item) && t.Contains(EventType.Article)),
+            Arg.Is<IReadOnlyCollection<EventType>>(t => !t.Contains(EventType.Container) && t.Contains(EventType.Article)),
             Arg.Any<DateTimeOffset>(),
             Arg.Any<CancellationToken>());
     }
@@ -150,8 +153,8 @@ public class SettingSetCommandHandlerTests
     {
         Permitted();
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SettingSetCommand(
-            SettingKey.AuditLogRetention, new SettingSetDto(EventType.Item, NinetyDays))));
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SettingSetCommand(
+            SettingKey.AuditLogRetention, new SettingSetDto(EventType.Container, NinetyDays))));
     }
 
     [Fact]
@@ -159,7 +162,7 @@ public class SettingSetCommandHandlerTests
     {
         Permitted();
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SettingSetCommand(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SettingSetCommand(
             SettingKey.EventRetention, new SettingSetDto(Value: TimeSpan.FromHours(1)))));
     }
 }

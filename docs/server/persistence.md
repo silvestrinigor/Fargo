@@ -32,39 +32,48 @@ add their rows in the same transaction as the change:
 Changes made outside the change tracker (raw SQL, `ExecuteUpdate`,
 `ExecuteDelete`) bypass both.
 
-### Item events
+### Item events and stock events
 
-Stock changes are stored in one table, **`article_item_events`** (joined to the `events`
-base table that holds `occurred_at`). Each row is a movement of a `quantity` (a
-`Scalar` persisted as `double precision`) from an origin container to a
-destination container (`from_item_container_guid` / `to_item_container_guid`).
-The container guids are plain values, not foreign keys, so an event keeps naming a
-container after that container is deleted. A creation has no origin, a deletion has no
-destination, and a movement has both. Event-tracked stock always lives in a container,
-so the API requires the container of a creation, a deletion and both sides of a
-movement; the stock inside a deleted container is out of the system. Events recorded
-before that rule can have no origin or destination where it now requires one, and are
-kept as history. Where a container was deleted before the guids stopped being cleared,
-the guid is `NULL`. Indexed by `article_guid`, `item_guid`, both container guids, `occurred_at`,
-and by article and time together to support point-in-time inventory.
+Two table-per-type tables derive from the `events` base table, which holds
+`occurred_at`, `actor_guid` and the event type:
 
-`article_item_events.article_guid` is a foreign key to the article with **cascade delete**:
-an event belongs to its article. Because `article_item_events` is the derived table of a
-table-per-type mapping, the cascade only reaches that table, so the trigger
-`tr_article_item_events_delete_base_row` deletes the matching `events` row. `item_guid`
-is not a foreign key, so deleting an item keeps its events. The base table also
-holds `actor_guid`, the actor that caused the event. It is not a foreign key
-either, so the event stays when the actor is deleted; rows that predate actor
-tracking have the system actor `00000000-0000-0000-0000-000000000005`.
+- **`item_events`** is the history of items. Each row has `item_guid`, a foreign
+  key to the item with **cascade delete**, so deleting an item deletes its events.
+  A move holds the origin and destination containers (`from_item_container_guid`
+  / `to_item_container_guid`), plain values and not foreign keys, so an event
+  keeps naming a container after it is deleted; either is `NULL` when the item
+  was loose or the type records no movement. A capacity-changed event holds the
+  previous and new band and the used and maximum mass. A `correlation_guid` joins
+  an item's own event to the stock events of its containers. Indexed by
+  `item_guid` and `correlation_guid`.
+- **`stock_events`** is the stock of event-tracked articles, each row a change to
+  the **own stock** of one container. It has `container_guid`, a foreign key to
+  the container item with **cascade delete**, so deleting a container deletes its
+  stock history; `article_guid`, a foreign key to the article with cascade, so
+  deleting an article deletes its stock events in every container;
+  `stock_event_type`; `quantity` (a `Scalar` persisted as `double precision`,
+  always strictly positive); `stock_effect` (Increase or Decrease of the
+  container's own stock); and a nullable, non-unique `correlation_guid` that joins
+  the two halves of a move and the events of a kit assembly. Indexed by
+  `container_guid`, by `(article_guid, container_guid)` for the stock sum, and by
+  `correlation_guid`.
+
+Because each is the derived table of a table-per-type mapping, a cascade from the
+owner reaches only the derived row, so a trigger deletes the matching `events`
+row: `tr_item_events_delete_base_row` and `tr_stock_events_delete_base_row`. The
+base `events.actor_guid` is not a foreign key, so an event stays when its actor is
+deleted; rows that predate actor tracking have the system actor
+`00000000-0000-0000-0000-000000000005`.
 
 - Event-tracked articles have no per-unit item, so clients record their stock
-  through the API and `item_guid` is `NULL`.
-- Entity-tracked articles get a row, written by the application in the same
-  transaction, when an item is created, moved or deleted. `item_guid` holds the
-  item's GUID and the quantity is 1. It is deliberately not a foreign key, so the
-  events outlive the item. Deleting a container deletes the items inside it with
-  a cascading foreign key, so the delete command first records a deletion for each
-  contained item. Each of those events names the parent container the item had.
+  through `/stock-events` and it lives only in `stock_events`.
+- Entity-tracked items record a stock event of their container too, a quantity of
+  1, written by the application in the same transaction when the item is created,
+  moved, lost, found or deleted. These share the `correlation_guid` of the item's
+  own `item_events` row, and are history only: the stock of an entity-tracked
+  article is its items. Deleting a container deletes the items inside it through a
+  cascading foreign key, so the delete command first records the stock removal for
+  each contained item.
 ### Reference tables
 
 Every enum stored in a column has a **reference table** with `id` and `name`,
@@ -75,7 +84,10 @@ means and rejects numbers that are not members of the enum.
 | --- | --- | --- |
 | `entity_types` | `EntityType` | `entities.entity_type` |
 | `event_types` | `EventType` | `events.event_type` |
-| `article_item_event_types` | `ArticleItemEventType` | `article_item_events.article_item_event_type` |
+
+| `item_event_types` | `ItemEventType` | `item_events.item_event_type` |
+| `stock_event_types` | `StockEventType` | `stock_events.stock_event_type` |
+| `stock_effects` | `StockEffect` | `stock_events.stock_effect` |
 | `item_status_types` | `ItemStatus` | `items.status` |
 | `actor_types` | `ActorType` | `actors.actor_type` |
 | `article_types` | `ArticleType` | `articles.article_type` |
@@ -112,15 +124,15 @@ explicit transaction instead (see [Architecture](architecture.md#cqrs)).
 Read queries apply the actor's partition access as a filter and project directly
 to DTOs, so reads never over-fetch or leak entities the actor cannot see.
 
-Inventory for event-tracked articles is computed with raw recursive SQL
-(every row of `article_item_events` of an event-tracked article, whatever its type) as the **net of signed
-quantities** — quantity moved into a container minus quantity moved out —
-optionally bounded by an `occurred_at <= at` instant and expanded over the live
-container subtree. A creation only has a destination and a deletion only an origin, so
-creations add stock and deletions remove it. Only containers that still exist count: the stock
-inside a deleted container is out of the system. The article and container inventory query handlers branch on
-the article's tracking mode and merge entity-based counts with event-based net
-quantities per article.
+Inventory for event-tracked articles is computed with raw recursive SQL over
+`stock_events` (every stock event of the article) as the **net of signed
+quantities** — the quantities that increased a container's stock minus those that
+decreased it — optionally bounded by an `occurred_at <= at` instant and expanded
+over the live container subtree. Each row is signed by its `stock_effect`, so an
+Increase adds stock and a Decrease removes it. Only containers that still exist
+count: the stock inside a deleted container is out of the system. The article and
+container inventory query handlers branch on the article's tracking mode and merge
+entity-based counts with event-based net quantities per article.
 
 ## Audit logs
 

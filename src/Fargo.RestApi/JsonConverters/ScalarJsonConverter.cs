@@ -1,3 +1,4 @@
+using Fargo.Core.Common;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -34,12 +35,12 @@ public sealed class ScalarJsonConverter : JsonConverter<Scalar>
                     }
                     catch (Exception ex)
                     {
-                        throw new JsonException($"Invalid scalar '{text}'.", ex);
+                        throw new FargoValueJsonException(FargoErrorCodes.ValueScalarInvalid, $"Invalid scalar '{text}'.", innerException: ex);
                     }
                 }
 
             default:
-                throw new JsonException("Scalar must be a number or string.");
+                throw new FargoValueJsonException(FargoErrorCodes.ValueScalarInvalid, "Scalar must be a number or string.");
         }
     }
 

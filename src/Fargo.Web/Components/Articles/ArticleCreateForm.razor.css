@@ -1,0 +1,250 @@
+.create-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.create-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--fargo-text-strong);
+}
+
+/* The form fills the dialog: its fields scroll, and the actions stay at the bottom. */
+.create-form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+
+/* The fields scroll inside a bounded area, so a long form never pushes the actions out of the dialog. The bound is
+   the dialog height (see CreateMenu) minus its title, the step bar and the actions. */
+.create-scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    max-height: calc(min(720px, 90vh) - 290px);
+    overflow-y: auto;
+    padding-inline-end: 8px;
+}
+
+.actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--fargo-border);
+}
+
+section {
+    padding: 16px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius, 4px);
+    background: var(--fargo-surface);
+}
+
+section h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fargo-text-muted);
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.field.wide {
+    grid-column: 1 / -1;
+}
+
+.field ::deep fluent-text-field,
+.field ::deep fluent-text-area,
+.field ::deep fluent-number-field {
+    width: 100%;
+}
+
+.readonly-label {
+    font-size: 14px;
+    color: var(--fargo-text-muted);
+}
+
+.hint {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+
+.tab-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 16px;
+}
+.with-help {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.with-help ::deep .info-button {
+    margin-bottom: 6px;
+}
+
+.types {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
+}
+
+.type {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius, 4px);
+    background: var(--fargo-surface-raised);
+    color: var(--fargo-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.type:hover {
+    border-color: var(--fargo-text-muted);
+}
+
+.type.selected {
+    border: 2px solid var(--fargo-text);
+    padding: 9px 11px;
+}
+
+.type:focus-visible {
+    outline: 2px solid var(--fargo-text);
+    outline-offset: 2px;
+}
+
+.type-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.type-label {
+    font-weight: 600;
+}
+
+.type-description {
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+.picked,
+.line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 4px 6px 10px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius, 4px);
+    background: var(--fargo-surface-raised);
+}
+
+.picked-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.picked-meta {
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+.lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.field.narrow {
+    max-width: 220px;
+    margin-top: 12px;
+}
+/* The steps of the wizard, as a short numbered trail above the open step. */
+.steps {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+.step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--fargo-border);
+    border-radius: 50%;
+    font-size: 11px;
+}
+
+.step.done .step-number {
+    border-color: var(--fargo-text-muted);
+}
+
+.step.current {
+    color: var(--fargo-text-strong);
+    font-weight: 600;
+}
+
+.step.current .step-number {
+    border-color: var(--fargo-text);
+    background: var(--fargo-inverse-bg);
+    color: var(--fargo-inverse-text);
+}
+
+.create-header {
+    flex-shrink: 0;
+    margin-bottom: 8px;
+}
+
+.actions ::deep .cancel {
+    margin-inline-start: auto;
+}

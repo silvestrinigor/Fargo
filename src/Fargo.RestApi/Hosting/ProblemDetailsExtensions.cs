@@ -10,6 +10,15 @@ public static class ProblemDetailsExtensionNames
 
     public const string ErrorType = "errorType";
 
+    /// <summary>The stable code a client words the error by (<c>FargoErrorCodes</c>). Every error response has one.</summary>
+    public const string ErrorCode = "errorCode";
+
+    /// <summary>The values the error reports with its code, by name.</summary>
+    public const string Parameters = "parameters";
+
+    /// <summary>For an invalid request body, one entry per invalid field: its name, code and parameters.</summary>
+    public const string ErrorDetails = "errorDetails";
+
     public const string ActorGuid = "actorGuid";
 
     public const string ActorType = "actorType";

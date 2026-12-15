@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Help_List_Title" xml:space="preserve"><value>Articles</value></data>
+  <data name="Help_List_P1" xml:space="preserve"><value>An article is a product definition: what every unit of a product has in common. It is not a physical thing on a shelf; the physical units are its items or its stock.</value></data>
+  <data name="Help_List_P2" xml:space="preserve"><value>The search matches the name and the description. The icon before a name shows the type of the article, and &quot;Inactive&quot; marks an article that can no longer get new items or stock.</value></data>
+  <data name="Help_List_P3" xml:space="preserve"><value>You only see the articles of the partitions you can access.</value></data>
+  <data name="Help_General_Title" xml:space="preserve"><value>General</value></data>
+  <data name="Help_General_P1" xml:space="preserve"><value>Type says how the article relates to others: Default is a plain product, Variation derives from another article, Pack holds a quantity of another article, Kit is made of several articles, and Container holds other items.</value></data>
+  <data name="Help_General_P2" xml:space="preserve"><value>Tracking says how stock is recorded. Entity: every unit is its own item, with its own location and history. Event: only quantities are recorded, as movements in and out of containers, which suits bulk goods. Type and tracking are chosen when the article is created and cannot change.</value></data>
+  <data name="Help_General_P3" xml:space="preserve"><value>The external id is the identifier another system uses for the article, such as a barcode or an ERP key. It is unique among articles.</value></data>
+  <data name="Help_General_P4" xml:space="preserve"><value>The unit value score, from 1 to 10, is the relative value of one unit. It is abstract: money or any criterion you choose, not a priority.</value></data>
+  <data name="Help_Create_Title" xml:space="preserve"><value>Creating an article</value></data>
+  <data name="Help_Create_P1" xml:space="preserve"><value>Choose the type, then give the name and what the type is built from. The type, the tracking mode and the composition cannot be changed later.</value></data>
+  <data name="Help_Create_P2" xml:space="preserve"><value>Description, color, mass, dimensions, shelf life and the unit value score are added afterwards: open the article and select Edit.</value></data>
+  <data name="Help_Types_Title" xml:space="preserve"><value>Article types</value></data>
+  <data name="Help_Types_P1" xml:space="preserve"><value>Default: a plain product, for which you choose the tracking mode.</value></data>
+  <data name="Help_Types_P2" xml:space="preserve"><value>Variation: another version of an article, such as another finish. Pack: a fixed quantity of an article, such as a box of 100. Both are tracked like their source.</value></data>
+  <data name="Help_Types_P3" xml:space="preserve"><value>Kit: a set of articles in given quantities, all tracked the same way; the kit is tracked like them.</value></data>
+  <data name="Help_Types_P4" xml:space="preserve"><value>Container: holds other items, such as a bin or a pallet. It can limit the mass and volume inside and which articles are allowed. Containers are always entity-tracked.</value></data>
+  <data name="Help_Types_P5" xml:space="preserve"><value>Only active articles can be used as a source, a component or an allowed article.</value></data>
+  <data name="Help_Tracking_Title" xml:space="preserve"><value>Tracking</value></data>
+  <data name="Help_Tracking_P1" xml:space="preserve"><value>Entity: every physical unit is its own item, with its own location and movement history. Use it for goods you control one by one, such as serialized or valuable goods.</value></data>
+  <data name="Help_Tracking_P2" xml:space="preserve"><value>Event: no items are kept; stock is recorded as quantities moving in and out of containers. Use it for bulk or fungible goods, such as screws or sand, or volumes too high to track one by one.</value></data>
+  <data name="Help_Tracking_P3" xml:space="preserve"><value>The tracking mode cannot be changed after the article is created.</value></data>
+  <data name="Help_Color_Title" xml:space="preserve"><value>Color</value></data>
+  <data name="Help_Color_P1" xml:space="preserve"><value>The color of the product itself, as # and six hexadecimal digits. Pick it in the color selector or type the code.</value></data>
+  <data name="Help_Color_P2" xml:space="preserve"><value>It is article data, for example to tell variants apart; it does not change how the article works. Leave it empty for no color.</value></data>
+  <data name="Help_PartitionsCreate_Title" xml:space="preserve"><value>Partitions of a new article</value></data>
+  <data name="Help_PartitionsCreate_P1" xml:space="preserve"><value>The partitions decide who can see and use the article. You can only choose partitions you have access to.</value></data>
+  <data name="Help_PartitionsCreate_P2" xml:space="preserve"><value>Leave the list empty to let Fargo choose: the article goes into the partitions granted to you directly (for a user, also through your groups), not the ones you reach below them.</value></data>
+  <data name="Help_Composition_Title" xml:space="preserve"><value>Composition</value></data>
+  <data name="Help_Composition_P1" xml:space="preserve"><value>A pack holds a fixed quantity of another article, for example a box of 100 bolts. A kit is made of several articles in given quantities. A variation derives from another article, such as another finish of the same product.</value></data>
+  <data name="Help_Composition_P2" xml:space="preserve"><value>A container is an article whose items can hold other items, such as a bin or a pallet. It can limit the mass and volume it holds and the articles allowed inside.</value></data>
+  <data name="Help_Composition_P3" xml:space="preserve"><value>The composition is set when the article is created and cannot be changed here. Select a name to open that article.</value></data>
+  <data name="Help_Partitions_Title" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Help_Partitions_P1" xml:space="preserve"><value>A partition is a node in a tree that scopes data, such as a region, a warehouse or a department. The global partition is the root of the tree.</value></data>
+  <data name="Help_Partitions_P2" xml:space="preserve"><value>Entities such as articles and items belong to one or more partitions, and users, user groups and service accounts are given access to partitions. That access decides which entities they can see and change.</value></data>
+  <data name="Help_Partitions_P3" xml:space="preserve"><value>Access flows from a partition to everything below it, never up or sideways: access to &quot;Warehouse A&quot; reaches its sub-partitions, but not &quot;Warehouse B&quot; or the global partition.</value></data>
+  <data name="Help_Partitions_P4" xml:space="preserve"><value>An article that belongs to no partition is not restricted: everyone who can read articles sees it. Changing the partitions of an article changes who can see and use it.</value></data>
+  <data name="Help_PartitionsEdit_Title" xml:space="preserve"><value>Changing partitions</value></data>
+  <data name="Help_PartitionsEdit_P1" xml:space="preserve"><value>Remove a partition with the button next to its name, or search for one to add. You can only add partitions you have access to.</value></data>
+  <data name="Help_PartitionsEdit_P2" xml:space="preserve"><value>Saving changes who can see and use the article: users without access to any of its partitions stop seeing it.</value></data>
+  <data name="Help_Physical_Title" xml:space="preserve"><value>Physical</value></data>
+  <data name="Help_Physical_P1" xml:space="preserve"><value>Mass and lengths are a number and a unit, for example &quot;2.5 kg&quot; or &quot;10 cm&quot;. Mass units: mg, g, kg, t, oz, lb. Length units: mm, cm, m, in, ft.</value></data>
+  <data name="Help_Physical_P2" xml:space="preserve"><value>The volume of one unit is its three lengths multiplied; it is unknown while any length is missing. Containers use mass and volume to check what fits inside.</value></data>
+  <data name="Help_Physical_P3" xml:space="preserve"><value>The shelf life is how long a unit lasts. An item produced on a date expires on that date plus the shelf life. Without a shelf life, items never expire.</value></data>
+  <data name="Help_Stock_Title" xml:space="preserve"><value>Stock</value></data>
+  <data name="Help_Stock_P1" xml:space="preserve"><value>Active is the stock in use. Lost is the stock marked as lost, together with what is inside lost containers. Mass and volume are the totals of each, and stay empty when the article has no mass or no lengths.</value></data>
+  <data name="Help_Stock_P2" xml:space="preserve"><value>For an entity-tracked article the figures count its items. For an event-tracked article they are the balance of the quantities that came in and went out.</value></data>
+  <data name="Help_Stock_P3" xml:space="preserve"><value>Stock changes through stock and item operations, not by editing the article.</value></data>
+  <data name="ArticleType_Default" xml:space="preserve"><value>Default</value></data>
+  <data name="ArticleType_Variation" xml:space="preserve"><value>Variation</value></data>
+  <data name="ArticleType_Pack" xml:space="preserve"><value>Pack</value></data>
+  <data name="ArticleType_Kit" xml:space="preserve"><value>Kit</value></data>
+  <data name="ArticleType_Container" xml:space="preserve"><value>Container</value></data>
+  <data name="ArticleType_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Create_Title_Default" xml:space="preserve"><value>New default article</value></data>
+  <data name="Create_Title_Variation" xml:space="preserve"><value>New variation article</value></data>
+  <data name="Create_Title_Pack" xml:space="preserve"><value>New pack article</value></data>
+  <data name="Create_Title_Kit" xml:space="preserve"><value>New kit article</value></data>
+  <data name="Create_Title_Container" xml:space="preserve"><value>New container article</value></data>
+  <data name="Tracking_Entity" xml:space="preserve"><value>Entity</value></data>
+  <data name="Tracking_Event" xml:space="preserve"><value>Event</value></data>
+  <data name="Tracking_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="List_Title" xml:space="preserve"><value>Articles</value></data>
+  <data name="List_SearchPlaceholder" xml:space="preserve"><value>Search articles</value></data>
+  <data name="List_Count_One" xml:space="preserve"><value>{0} article</value></data>
+  <data name="List_Count_Other" xml:space="preserve"><value>{0} articles</value></data>
+  <data name="List_NoMatch" xml:space="preserve"><value>No articles match your search.</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>There are no articles yet.</value></data>
+  <data name="List_ClearSearch" xml:space="preserve"><value>Clear search</value></data>
+  <data name="Article_Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="List_LoadMore" xml:space="preserve"><value>Load more</value></data>
+  <data name="Select_SearchPlaceholder" xml:space="preserve"><value>Search articles by name or description</value></data>
+  <data name="Select_PreviousPage" xml:space="preserve"><value>Previous page</value></data>
+  <data name="Select_NextPage" xml:space="preserve"><value>Next page</value></data>
+  <data name="Select_Page" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Select_LoadFailed" xml:space="preserve"><value>The articles could not be loaded. Please try again.</value></data>
+  <data name="Details_NoArticles" xml:space="preserve"><value>There are no articles to show.</value></data>
+  <data name="Details_SelectOne" xml:space="preserve"><value>Select an article to see its details.</value></data>
+  <data name="Details_NotAvailable" xml:space="preserve"><value>This article is not available. It does not exist, or it is in a partition you have no access to.</value></data>
+  <data name="Details_NoAccess" xml:space="preserve"><value>You do not have access to this article.</value></data>
+  <data name="Article_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Details_Deactivate" xml:space="preserve"><value>Deactivate</value></data>
+  <data name="Details_Activate" xml:space="preserve"><value>Activate</value></data>
+  <data name="Tab_General" xml:space="preserve"><value>General</value></data>
+  <data name="Tab_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Tab_Physical" xml:space="preserve"><value>Physical</value></data>
+  <data name="Tab_Stock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Section_Identification" xml:space="preserve"><value>Identification</value></data>
+  <data name="Section_Composition" xml:space="preserve"><value>Composition</value></data>
+  <data name="Field_ExternalId" xml:space="preserve"><value>External id</value></data>
+  <data name="Field_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Field_Tracking" xml:space="preserve"><value>Tracking</value></data>
+  <data name="Field_Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Field_UnitValueScore" xml:space="preserve"><value>Unit value score</value></data>
+  <data name="Field_Identifier" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Field_PackOf" xml:space="preserve"><value>Pack of</value></data>
+  <data name="Field_VariationOf" xml:space="preserve"><value>Variation of</value></data>
+  <data name="Field_KitComponents" xml:space="preserve"><value>Kit components</value></data>
+  <data name="Field_MaxMass" xml:space="preserve"><value>Max mass</value></data>
+  <data name="Field_MaxVolume" xml:space="preserve"><value>Max volume</value></data>
+  <data name="Field_AllowedArticles" xml:space="preserve"><value>Allowed articles</value></data>
+  <data name="Details_AnyArticle" xml:space="preserve"><value>Any</value></data>
+  <data name="Details_MaxQuantity" xml:space="preserve"><value>(max {0})</value></data>
+  <data name="Field_Mass" xml:space="preserve"><value>Mass</value></data>
+  <data name="Field_Dimension" xml:space="preserve"><value>Dimension</value></data>
+  <data name="Field_ShelfLife" xml:space="preserve"><value>Shelf life</value></data>
+  <data name="Stock_Loading" xml:space="preserve"><value>Loading stock...</value></data>
+  <data name="Stock_None" xml:space="preserve"><value>No stock information.</value></data>
+  <data name="Stock_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Stock_ActiveMass" xml:space="preserve"><value>Active mass</value></data>
+  <data name="Stock_ActiveVolume" xml:space="preserve"><value>Active volume</value></data>
+  <data name="Stock_Lost" xml:space="preserve"><value>Lost</value></data>
+  <data name="Stock_LostMass" xml:space="preserve"><value>Lost mass</value></data>
+  <data name="Stock_LostVolume" xml:space="preserve"><value>Lost volume</value></data>
+  <data name="Details_Days_One" xml:space="preserve"><value>{0} day</value></data>
+  <data name="Details_Days_Other" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Details_Times" xml:space="preserve"><value>× {0}</value></data>
+  <data name="Edit_Title" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="Field_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Field_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Field_UnitValueScoreRange" xml:space="preserve"><value>Unit value score (1-10)</value></data>
+  <data name="Edit_FixedFields" xml:space="preserve"><value>Type, tracking and composition cannot be changed after the article is created.</value></data>
+  <data name="Field_ShelfLifeDays" xml:space="preserve"><value>Shelf life (days)</value></data>
+  <data name="Field_LengthX" xml:space="preserve"><value>Length X</value></data>
+  <data name="Field_LengthY" xml:space="preserve"><value>Length Y</value></data>
+  <data name="Field_LengthZ" xml:space="preserve"><value>Length Z</value></data>
+  <data name="Edit_PhysicalHint" xml:space="preserve"><value>Mass units: {0}. Length units: {1}. Leave a field empty to clear it.</value></data>
+  <data name="Edit_OneTopic" xml:space="preserve"><value>Save or cancel the changes in this topic before opening another one.</value></data>
+  <data name="Tab_WithErrors" xml:space="preserve"><value>{0} (errors)</value></data>
+  <data name="Create_StepsLabel" xml:space="preserve"><value>Steps</value></data>
+  <data name="Step_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Step_SourcePack" xml:space="preserve"><value>Pack of</value></data>
+  <data name="Step_SourceVariation" xml:space="preserve"><value>Variation of</value></data>
+  <data name="Step_Components" xml:space="preserve"><value>Components</value></data>
+  <data name="Step_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Step_Capacity" xml:space="preserve"><value>Capacity</value></data>
+  <data name="Step_Allowed" xml:space="preserve"><value>Allowed articles</value></data>
+  <data name="Step_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Create_WhatKind" xml:space="preserve"><value>What kind of article?</value></data>
+  <data name="Create_TypeLabel" xml:space="preserve"><value>Article type</value></data>
+  <data name="Create_TypeDefault" xml:space="preserve"><value>A plain product.</value></data>
+  <data name="Create_TypeVariation" xml:space="preserve"><value>Another version of an article.</value></data>
+  <data name="Create_TypePack" xml:space="preserve"><value>A quantity of an article.</value></data>
+  <data name="Create_TypeKit" xml:space="preserve"><value>A set of articles.</value></data>
+  <data name="Create_TypeContainer" xml:space="preserve"><value>Holds other items.</value></data>
+  <data name="Create_ChooseSourcePack" xml:space="preserve"><value>Choose the article the pack holds</value></data>
+  <data name="Create_ChooseSourceVariation" xml:space="preserve"><value>Choose the article this is a variation of</value></data>
+  <data name="Create_TrackedLikeSource" xml:space="preserve"><value>The new article is tracked like the one you choose.</value></data>
+  <data name="Create_ChooseComponents" xml:space="preserve"><value>Choose the components</value></data>
+  <data name="Create_Quantities" xml:space="preserve"><value>Quantities</value></data>
+  <data name="Create_QuantityOf" xml:space="preserve"><value>Quantity of {0}</value></data>
+  <data name="Create_KitTracking" xml:space="preserve"><value>All components are tracked the same way; the kit is tracked like them.</value></data>
+  <data name="Create_BuiltFrom" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Field_ExternalIdOptional" xml:space="preserve"><value>External id (optional)</value></data>
+  <data name="Field_PackQuantity" xml:space="preserve"><value>Quantity per pack</value></data>
+  <data name="Create_TrackingEntity" xml:space="preserve"><value>Entity: every unit is its own item</value></data>
+  <data name="Create_TrackingEvent" xml:space="preserve"><value>Event: quantities recorded as movements</value></data>
+  <data name="Create_TrackingFixed" xml:space="preserve"><value>The tracking mode cannot be changed after the article is created.</value></data>
+  <data name="Create_ContainerTracking" xml:space="preserve"><value>Containers are always entity-tracked.</value></data>
+  <data name="Create_Capacity" xml:space="preserve"><value>Capacity (optional)</value></data>
+  <data name="Create_CapacityHint" xml:space="preserve"><value>Leave empty for no limit. Mass units: {0}. Volume units: {1}.</value></data>
+  <data name="Create_AllowedOptional" xml:space="preserve"><value>Allowed articles (optional)</value></data>
+  <data name="Create_AllowedHint" xml:space="preserve"><value>Choose none to accept any article. When some are chosen, only those can be put inside.</value></data>
+  <data name="Create_MaxQuantities" xml:space="preserve"><value>Maximum quantities (optional)</value></data>
+  <data name="Create_NoLimit" xml:space="preserve"><value>No limit</value></data>
+  <data name="Create_MaxQuantityOf" xml:space="preserve"><value>Maximum quantity of {0}</value></data>
+  <data name="Create_MaxQuantityHint" xml:space="preserve"><value>A maximum quantity applies to entity-tracked articles only.</value></data>
+  <data name="Create_PartitionsOptional" xml:space="preserve"><value>Partitions (optional)</value></data>
+  <data name="Create_PartitionsEmpty" xml:space="preserve"><value>None chosen: the article goes into your own partitions.</value></data>
+  <data name="Create_SetAfterwards" xml:space="preserve"><value>Description, color, mass, dimensions, shelf life and the unit value score are set afterwards, by editing the article.</value></data>
+  <data name="Create_TrackedDifferently" xml:space="preserve"><value>Tracked differently</value></data>
+  <data name="Page_Title" xml:space="preserve"><value>Articles - Fargo</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>You do not have permission to read articles.</value></data>
+  <data name="Page_ListLabel" xml:space="preserve"><value>Article list</value></data>
+  <data name="Page_DetailsLabel" xml:space="preserve"><value>Article details</value></data>
+  <data name="Discard_Message" xml:space="preserve"><value>Your changes to this article are not saved.</value></data>
+  <data name="Discard_Confirm" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="Discard_Keep" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="Discard_Title" xml:space="preserve"><value>Discard changes?</value></data>
+  <data name="Notice_Saved" xml:space="preserve"><value>Article saved.</value></data>
+  <data name="Save_PartFailed" xml:space="preserve"><value>{0} not saved: {1}</value></data>
+  <data name="Save_PartFailedSomeSaved" xml:space="preserve"><value>{0} not saved: {1} Saved: {2}.</value></data>
+  <data name="Save_Part_Fields" xml:space="preserve"><value>Fields</value></data>
+  <data name="Save_Part_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Deactivate_Message" xml:space="preserve"><value>An inactive article cannot get new items or stock, nor be used in a variation, pack, kit, container or supply order. Its existing items and stock stay.</value></data>
+  <data name="Deactivate_Title" xml:space="preserve"><value>Deactivate {0}?</value></data>
+  <data name="Activate_Failed" xml:space="preserve"><value>The article could not be activated. {0}</value></data>
+  <data name="Deactivate_Failed" xml:space="preserve"><value>The article could not be deactivated. {0}</value></data>
+  <data name="Notice_Activated" xml:space="preserve"><value>Article activated.</value></data>
+  <data name="Notice_Deactivated" xml:space="preserve"><value>Article deactivated.</value></data>
+  <data name="Notice_Created" xml:space="preserve"><value>Article created.</value></data>
+  <data name="Stock_LoadFailed" xml:space="preserve"><value>The stock could not be loaded.</value></data>
+  <data name="Create_Failed" xml:space="preserve"><value>The article was not created. {0}</value></data>
+  <data name="Details_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Delete_Title" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="Delete_Message" xml:space="preserve"><value>The article is deleted. This cannot be undone. An article that has items, or that another article is built from, cannot be deleted; deactivate it instead.</value></data>
+  <data name="Delete_Failed" xml:space="preserve"><value>The article was not deleted. {0}</value></data>
+  <data name="Notice_Deleted" xml:space="preserve"><value>Article deleted.</value></data>
+</root>

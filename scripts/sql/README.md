@@ -83,7 +83,7 @@ table per kind holds the rest.
 | `history.sql` | Everything recorded about one entity, from any GUID. |
 | `item-events.sql` | Item events: created, moved, lost, found, expired, capacity. |
 | `article-events.sql` | Article events and the fields they changed. |
-| `article-item-events.sql` | Stock movements with quantities. |
+| `stock-events.sql` | Stock events of containers, with quantities and effects. |
 | `user-events.sql` | User events. |
 | `user-group-events.sql` | User group events. |
 | `service-account-events.sql` | Service account events. |

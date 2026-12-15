@@ -448,13 +448,10 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         // counts as lost. The net already leaves out what a Lost event took out, which the balance adds back.
         if (insideItemContainerGuids is not { Count: > 0 })
         {
-            // No container filter: the net stock of the article across the whole
-            // system is the quantity that entered containers minus the quantity
-            // that left them. A transfer between two containers contributes +q
-            // (destination) and -q (origin) and so nets to zero, leaving creations
-            // and deletions. Event-tracked stock always lives in a container, and the
-            // stock inside a container that was deleted is out of the system, so only
-            // containers that still exist count.
+            // No container filter: the net stock of the article across the whole system is the sum of its stock events,
+            // increases minus decreases. A move is a decrease of the origin and an increase of the destination, so it
+            // nets to zero, leaving additions and removals. Stock events belong to their container and are deleted with
+            // it, so the stock inside a deleted container is out of the system.
             FormattableString allQuery = $"""
             -- excluded_containers is every lost container and everything nested under it, so event stock sitting
             -- inside a lost subtree counts as lost and drops out of the active net.
@@ -472,33 +469,24 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             moves AS
             (
                 SELECT
-                    moviment.quantity,
-                    moviment.article_item_event_type AS kind,
-                    EXISTS (SELECT 1 FROM items AS destination WHERE destination.guid = moviment.to_item_container_guid) AS to_exists,
-                    EXISTS (SELECT 1 FROM items AS origin WHERE origin.guid = moviment.from_item_container_guid) AS from_exists,
-                    moviment.to_item_container_guid IN (SELECT guid FROM excluded_containers) AS to_excluded,
-                    moviment.from_item_container_guid IN (SELECT guid FROM excluded_containers) AS from_excluded
-                FROM article_item_events AS moviment
+                    stock.quantity,
+                    CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END AS signed,
+                    stock.stock_event_type AS kind,
+                    stock.container_guid IN (SELECT guid FROM excluded_containers) AS excluded
+                FROM stock_events AS stock
                 INNER JOIN events AS event
-                    ON event.guid = moviment.guid
-                WHERE moviment.article_guid = {articleGuid}
-                  AND moviment.item_guid IS NULL
+                    ON event.guid = stock.guid
+                WHERE stock.article_guid = {articleGuid}
                   AND event.occurred_at <= {upperBound}
             )
             SELECT
+                COALESCE(SUM(CASE WHEN NOT excluded THEN signed ELSE 0 END), 0) AS active,
                 COALESCE(SUM(
-                    CASE WHEN to_exists AND NOT COALESCE(to_excluded, false) THEN quantity ELSE 0 END
+                    CASE WHEN kind = {(short)StockEventType.StockLost} THEN quantity ELSE 0 END
                     -
-                    CASE WHEN from_exists AND NOT COALESCE(from_excluded, false) THEN quantity ELSE 0 END
-                ), 0) AS active,
-                COALESCE(SUM(
-                    CASE WHEN kind = {(short)ArticleItemEventType.Lost} AND from_exists THEN quantity ELSE 0 END
-                    -
-                    CASE WHEN kind = {(short)ArticleItemEventType.Found} AND to_exists THEN quantity ELSE 0 END
+                    CASE WHEN kind = {(short)StockEventType.StockFound} THEN quantity ELSE 0 END
                     +
-                    CASE WHEN to_exists AND COALESCE(to_excluded, false) THEN quantity ELSE 0 END
-                    -
-                    CASE WHEN from_exists AND COALESCE(from_excluded, false) THEN quantity ELSE 0 END
+                    CASE WHEN excluded THEN signed ELSE 0 END
                 ), 0) AS lost
             FROM moves
             """;
@@ -536,37 +524,27 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         moves AS
         (
             SELECT
-                moviment.quantity,
-                moviment.article_item_event_type AS kind,
-                destination.guid IS NOT NULL AS to_in_set,
-                COALESCE(destination.in_lost, false) AS to_lost,
-                origin.guid IS NOT NULL AS from_in_set,
-                COALESCE(origin.in_lost, false) AS from_lost
-            FROM article_item_events AS moviment
+                stock.quantity,
+                CASE WHEN stock.stock_effect = {(short)StockEffect.Increase} THEN stock.quantity ELSE -stock.quantity END AS signed,
+                stock.stock_event_type AS kind,
+                owner.guid IS NOT NULL AS in_set,
+                COALESCE(owner.in_lost, false) AS in_lost
+            FROM stock_events AS stock
             INNER JOIN events AS event
-                ON event.guid = moviment.guid
-            LEFT JOIN (SELECT DISTINCT guid, in_lost FROM container_set) AS destination
-                ON destination.guid = moviment.to_item_container_guid
-            LEFT JOIN (SELECT DISTINCT guid, in_lost FROM container_set) AS origin
-                ON origin.guid = moviment.from_item_container_guid
-            WHERE moviment.article_guid = {articleGuid}
-              AND moviment.item_guid IS NULL
+                ON event.guid = stock.guid
+            LEFT JOIN (SELECT DISTINCT guid, in_lost FROM container_set) AS owner
+                ON owner.guid = stock.container_guid
+            WHERE stock.article_guid = {articleGuid}
               AND event.occurred_at <= {upperBound}
         )
         SELECT
+            COALESCE(SUM(CASE WHEN in_set AND NOT in_lost THEN signed ELSE 0 END), 0) AS active,
             COALESCE(SUM(
-                CASE WHEN to_in_set AND NOT to_lost THEN quantity ELSE 0 END
+                CASE WHEN kind = {(short)StockEventType.StockLost} AND in_set THEN quantity ELSE 0 END
                 -
-                CASE WHEN from_in_set AND NOT from_lost THEN quantity ELSE 0 END
-            ), 0) AS active,
-            COALESCE(SUM(
-                CASE WHEN kind = {(short)ArticleItemEventType.Lost} AND from_in_set THEN quantity ELSE 0 END
-                -
-                CASE WHEN kind = {(short)ArticleItemEventType.Found} AND to_in_set THEN quantity ELSE 0 END
+                CASE WHEN kind = {(short)StockEventType.StockFound} AND in_set THEN quantity ELSE 0 END
                 +
-                CASE WHEN to_in_set AND to_lost THEN quantity ELSE 0 END
-                -
-                CASE WHEN from_in_set AND from_lost THEN quantity ELSE 0 END
+                CASE WHEN in_set AND in_lost THEN signed ELSE 0 END
             ), 0) AS lost
         FROM moves
         """;
@@ -578,3 +556,4 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         return new ArticleInventoryDto(net.FirstOrDefault()?.Active ?? 0, net.FirstOrDefault()?.Lost ?? 0);
     }
 }
+

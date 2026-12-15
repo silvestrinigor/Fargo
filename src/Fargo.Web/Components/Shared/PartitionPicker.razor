@@ -1,0 +1,186 @@
+@* The partitions of an entity as chips, with a search to add more. Shared by the create and edit forms. *@
+@implements IDisposable
+@inject IStringLocalizer<ReferenceText> T
+
+@if (!CanChange)
+{
+    <p class="hint">@T["Partitions_NoPermissionToChange"]</p>
+}
+
+@if (CanChange && Partitions.Any(p => !CanRemove(p)))
+{
+    <p class="hint">@T["Partitions_InaccessibleStay"]</p>
+}
+
+@if (Partitions.Count == 0)
+{
+    <p class="hint">@(EmptyText ?? T["Partitions_NotRestricted"])</p>
+}
+else
+{
+    <ul class="chips" aria-label="@T["Partitions_ListLabel"]">
+        @foreach (var partition in Partitions)
+        {
+            <li class="chip">
+                <PartitionName Guid="partition.Guid" Name="@partition.Name" State="partition.State" Link="false" />
+                @if (CanChange && CanRemove(partition))
+                {
+                    <FluentButton Appearance="Appearance.Stealth" Disabled="Disabled"
+                                  Title="@RemoveLabel(partition)"
+                                  aria-label="@RemoveLabel(partition)"
+                                  OnClick="() => RemoveAsync(partition)">
+                        <FluentIcon Value="@(new RegularIcons.Size16.Dismiss())" Color="Color.Custom" CustomColor="currentColor" />
+                    </FluentButton>
+                }
+            </li>
+        }
+    </ul>
+}
+
+@if (CanChange && CanSearch)
+{
+    <div class="partition-search">
+        <FluentSearch Value="@_search" ValueChanged="SearchAsync" Immediate="true"
+                      ImmediateDelay="300" Placeholder="@T["Partitions_SearchPlaceholder"]" Disabled="Disabled"
+                      Style="width: 100%;" />
+        @if (_searching)
+        {
+            <FluentProgressRing Width="20px" />
+        }
+        else if (_results.Count > 0)
+        {
+            <ul class="results" aria-label="@T["Partitions_ResultsLabel"]">
+                @foreach (var result in _results)
+                {
+                    <li>
+                        <button type="button" class="result-row" disabled="@Disabled" @onclick="() => AddAsync(result)">
+                            <PartitionName Guid="result.Guid" Name="@result.Name" State="result.State" Link="false" />
+                            <span class="result-add">@T["Partitions_Add"]</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        }
+        else if (_searched)
+        {
+            <p class="hint">@T["Partitions_NoMatch"]</p>
+        }
+    </div>
+}
+else if (CanChange)
+{
+    <p class="hint">@T["Partitions_SearchNeedsPermission"]</p>
+}
+
+@code {
+    private string? _search;
+    private IReadOnlyList<NamedReference> _results = [];
+    private bool _searching;
+    private bool _searched;
+    private CancellationTokenSource? _searchCts;
+
+    /// <summary>The chosen partitions. The picker changes this list in place and then raises <see cref="OnChanged"/>.</summary>
+    [Parameter, EditorRequired] public List<NamedReference> Partitions { get; set; } = [];
+
+    [Parameter] public bool CanChange { get; set; }
+
+    [Parameter] public bool CanSearch { get; set; }
+
+    /// <summary>Searches partitions the user may add. Already chosen partitions are filtered out here.</summary>
+    [Parameter] public Func<string?, CancellationToken, Task<IReadOnlyList<NamedReference>>>? Search { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>
+    /// The partitions the user can access. A chosen partition outside it cannot be removed, since the API refuses to
+    /// change a partition the user cannot access. <see langword="null"/> allows removing any.
+    /// </summary>
+    [Parameter] public IReadOnlySet<Guid>? Accessible { get; set; }
+
+    /// <summary>The text when no partition is chosen; "Not restricted to any partition." when not given.</summary>
+    [Parameter] public string? EmptyText { get; set; }
+
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private string RemoveLabel(NamedReference partition)
+        => partition.Name is { } name ? T["Partitions_Remove", name] : T["Partitions_RemoveThis"];
+
+    private bool CanRemove(NamedReference partition)
+        => Accessible is null || Accessible.Contains(partition.Guid);
+
+    private async Task RemoveAsync(NamedReference partition)
+    {
+        if (!CanRemove(partition))
+        {
+            return;
+        }
+
+        Partitions.RemoveAll(p => p.Guid == partition.Guid);
+        _results = [];
+        _searched = false;
+
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task AddAsync(NamedReference partition)
+    {
+        if (Partitions.All(p => p.Guid != partition.Guid))
+        {
+            Partitions.Add(partition);
+        }
+
+        _results = _results.Where(p => p.Guid != partition.Guid).ToList();
+
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task SearchAsync(string? text)
+    {
+        _search = text;
+
+        _searchCts?.Cancel();
+
+        if (Search is null || string.IsNullOrWhiteSpace(text))
+        {
+            _results = [];
+            _searched = false;
+
+            return;
+        }
+
+        var cts = _searchCts = new CancellationTokenSource();
+
+        _searching = true;
+
+        try
+        {
+            var results = await Search(text, cts.Token);
+
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            var chosen = Partitions.Select(p => p.Guid).ToHashSet();
+
+            _results = results.Where(r => !chosen.Contains(r.Guid)).ToList();
+            _searched = true;
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            if (ReferenceEquals(_searchCts, cts))
+            {
+                _searching = false;
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        _searchCts?.Cancel();
+        _searchCts?.Dispose();
+    }
+}

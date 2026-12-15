@@ -18,8 +18,8 @@ public class ItemSetLocationCommandHandlerTests
 {
     private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
     private readonly IItemRepository itemRepository = Substitute.For<IItemRepository>();
-    private readonly IArticleItemEventRepository itemEventRepository = Substitute.For<IArticleItemEventRepository>();
-    private readonly IItemEventRepository itemHistoryRepository = Substitute.For<IItemEventRepository>();
+    private readonly IItemEventRepository itemEventRepository = Substitute.For<IItemEventRepository>();
+    private readonly IStockEventRepository stockEventRepository = Substitute.For<IStockEventRepository>();
     private readonly TestCurrentActor currentActor = new();
 
     private ItemSetLocationCommandHandler CreateHandler()
@@ -28,7 +28,7 @@ public class ItemSetLocationCommandHandlerTests
             ActorTestFactory.Resolver(userRepository),
             itemRepository,
             itemEventRepository,
-            itemHistoryRepository,
+            stockEventRepository,
             currentActor,
             TimeProvider.System);
 
@@ -56,11 +56,64 @@ public class ItemSetLocationCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, parentContainer.Guid));
 
         Assert.Equal(parentContainer.Guid, item.ParentItemContainerGuid);
-        itemEventRepository.Received(1).Add(Arg.Is<ArticleItemEvent>(
-            e => e!.ItemGuid == item.Guid
-                 && e.ArticleItemEventType == ArticleItemEventType.Moved
-                 && e.FromItemContainerGuid == null
-                 && e.ToItemContainerGuid == parentContainer.Guid));
+        var moved = Assert.Single(itemEventRepository.AddedEvents());
+        Assert.Equal(ItemEventType.Moved, moved.ItemEventType);
+        Assert.Equal(item.Guid, moved.ItemGuid);
+        Assert.Null(moved.FromItemContainerGuid);
+        Assert.Equal(parentContainer.Guid, moved.ToItemContainerGuid);
+
+        var added = Assert.Single(stockEventRepository.AddedEvents());
+        Assert.Equal(StockEventType.StockAdded, added.StockEventType);
+        Assert.Equal(parentContainer.Guid, added.ContainerGuid);
+        Assert.Equal(item.ArticleGuid, added.ArticleGuid);
+        Assert.NotNull(moved.CorrelationGuid);
+        Assert.Equal(moved.CorrelationGuid, added.CorrelationGuid);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenMovedBetweenContainers_ShouldRecordStockMovedToAndFromWithOneCorrelation()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.MoveItem]);
+        var item = NewItem();
+        Existing(item);
+        var origin = NewContainer("Origin");
+        item.PlaceInsideContainer(origin);
+        var destination = NewContainer("Destination");
+        Existing(destination);
+
+        await CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, destination.Guid));
+
+        var moved = Assert.Single(itemEventRepository.AddedEvents());
+        Assert.Equal(ItemEventType.Moved, moved.ItemEventType);
+
+        var stockEvents = stockEventRepository.AddedEvents();
+        var movedTo = Assert.Single(stockEvents, e => e.StockEventType == StockEventType.StockMovedTo);
+        var movedFrom = Assert.Single(stockEvents, e => e.StockEventType == StockEventType.StockMovedFrom);
+
+        Assert.Equal(origin.Guid, moved.FromItemContainerGuid);
+        Assert.Equal(origin.Guid, movedTo.ContainerGuid);
+        Assert.Equal(destination.Guid, movedFrom.ContainerGuid);
+        Assert.NotNull(moved.CorrelationGuid);
+        Assert.All(stockEvents, e => Assert.Equal(moved.CorrelationGuid, e.CorrelationGuid));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenMovingALostItem_ShouldStillRecordTheContainerStockEvents()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.MoveItem]);
+        var item = NewItem();
+        Existing(item);
+        var origin = NewContainer("Origin");
+        item.PlaceInsideContainer(origin);
+        item.MarkLost();
+        var destination = NewContainer("Destination");
+        Existing(destination);
+
+        await CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, destination.Guid));
+
+        var events = stockEventRepository.AddedEvents();
+        Assert.Contains(events, e => e.StockEventType == StockEventType.StockMovedTo && e.ContainerGuid == origin.Guid);
+        Assert.Contains(events, e => e.StockEventType == StockEventType.StockMovedFrom && e.ContainerGuid == destination.Guid);
     }
 
     [Fact]
@@ -77,7 +130,7 @@ public class ItemSetLocationCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, parentContainer.Guid));
 
         Assert.Equal(parentContainer.Guid, item.ParentItemContainerGuid);
-        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
 
         await itemRepository.DidNotReceive().AcquireContainmentLockAsync(Arg.Any<CancellationToken>());
     }
@@ -168,7 +221,7 @@ public class ItemSetLocationCommandHandlerTests
         itemRepository.GetContainedDescendantGuidsAsync(item.Guid, false, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([parentContainer.Guid]));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, parentContainer.Guid)));
 
         Assert.Null(item.ParentItemContainerGuid);
@@ -192,11 +245,11 @@ public class ItemSetLocationCommandHandlerTests
             .Returns(Task.FromResult(ContentsMass.Zero));
 
         // 1 kg of crate plus 9.5 kg inside it is more than the 10 kg shelf.
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, shelf.Guid, EnforceMaxMass: true)));
 
         Assert.Null(crate.ParentItemContainerGuid);
-        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
 
         // Without the flag the same move is allowed.
         await CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, shelf.Guid));
@@ -220,11 +273,11 @@ public class ItemSetLocationCommandHandlerTests
             .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(3.5), 0)));
 
         // 2 m3 on top of 3.5 m3 is over 5 m3; what is inside the crate does not matter.
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, floor.Guid, EnforceMaxVolume: true)));
 
         Assert.Null(crate.ParentItemContainerGuid);
-        itemEventRepository.DidNotReceive().Add(Arg.Any<ArticleItemEvent>());
+        itemEventRepository.DidNotReceive().Add(Arg.Any<ItemEvent>());
 
         await itemRepository.DidNotReceiveWithAnyArgs().GetContentsMassAsync(default, default);
 

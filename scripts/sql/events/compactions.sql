@@ -17,7 +17,7 @@ SELECT
     c.compacted_event_count,
     c.compacted_through,
     c.retention_period
-FROM article_item_event_compactions c
+FROM article_stock_compactions c
 JOIN articles art ON art.guid = c.article_guid
 ORDER BY c.performed_at DESC, c.guid
 LIMIT :_limit;

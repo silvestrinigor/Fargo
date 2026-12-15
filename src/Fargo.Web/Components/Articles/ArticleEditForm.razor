@@ -1,0 +1,275 @@
+@using Fargo.Web.Articles
+@inject IStringLocalizer<ArticleText> T
+@inject IStringLocalizer<CommonText> C
+@implements IDisposable
+
+<div class="edit-form">
+<EditForm EditContext="_editContext" OnValidSubmit="OnSave" OnInvalidSubmit="ShowFirstTabWithErrors">
+    <DataAnnotationsValidator />
+
+    <header class="edit-header">
+        <ArticleTypeIcon Type="Details.Type" />
+        <h1>@T["Edit_Title", Details.Name]</h1>
+    </header>
+
+    @if (FormErrors.Any())
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Error">
+            @foreach (var error in FormErrors)
+            {
+                <div>@error</div>
+            }
+        </StatusMessage>
+    }
+
+    <FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged" Class="article-tabs">
+        <FluentTab Id="@ArticleTabs.General" Label="@TabLabel(ArticleTabs.General, T["Tab_General"])" Disabled="@Locked(ArticleTabs.General)">
+            <div class="tab-content">
+                <section>
+                    <SectionHeader Title="@T["Section_Identification"]" Help="ArticleHelp.General" />
+                    <div class="fields">
+                        <div class="field wide">
+                            <FluentTextField @bind-Value="Model.Name" Label="@T["Field_Name"]" Required="true" Immediate="true"
+                                             Disabled="@(!CanEditFields || Saving)" Autofocus="@CanEditFields" Maxlength="100" />
+                            <ValidationMessage For="() => Model.Name" />
+                        </div>
+                        <div class="field wide">
+                            <FluentTextArea @bind-Value="Model.Description" Label="@T["Field_Description"]" Immediate="true" Rows="3"
+                                            Disabled="@(!CanEditFields || Saving)" Maxlength="500" Resize="TextAreaResize.Vertical" />
+                            <ValidationMessage For="() => Model.Description" />
+                        </div>
+                        <div class="field">
+                            <FluentTextField @bind-Value="Model.ExternalId" Label="@T["Field_ExternalId"]" Immediate="true"
+                                             Disabled="@(!CanEditFields || Saving)" Maxlength="128" />
+                            <ValidationMessage For="() => Model.ExternalId" />
+                        </div>
+                        <div class="field">
+                            <FluentNumberField TValue="int?" @bind-Value="Model.UnitValueScore" Label="@T["Field_UnitValueScoreRange"]"
+                                               Immediate="true" Min="1" Max="10" Disabled="@(!CanEditFields || Saving)" />
+                            <ValidationMessage For="() => Model.UnitValueScore" />
+                        </div>
+                        <div class="field">
+                            <div class="with-help">
+                                <ColorPicker @bind-Value="Model.Color" Disabled="@(!CanEditFields || Saving)" />
+                                <InfoButton Topic="ArticleHelp.Color" />
+                            </div>
+                            <ValidationMessage For="() => Model.Color" />
+                        </div>
+                        <div class="field">
+                            <span class="readonly-label">@T["Field_Type"]</span>
+                            <span>@ArticleLabels.Type(T, Details.Type)</span>
+                        </div>
+                        <div class="field">
+                            <span class="readonly-label">@T["Field_Tracking"]</span>
+                            <span>@ArticleLabels.Tracking(T, Details.TrackingMode)</span>
+                        </div>
+                    </div>
+                    <p class="hint">@T["Edit_FixedFields"]</p>
+                </section>
+            </div>
+        </FluentTab>
+        <FluentTab Id="@ArticleTabs.Partitions" Label="@TabLabel(ArticleTabs.Partitions, T["Tab_Partitions"])" Disabled="@Locked(ArticleTabs.Partitions)">
+            <div class="tab-content">
+                <section>
+                    <SectionHeader Title="@T["Tab_Partitions"]" Help="ArticleHelp.PartitionsEdit" />
+                    <PartitionPicker Partitions="Model.Partitions"
+                                     CanChange="CanChangePartitions"
+                                     CanSearch="CanSearchPartitions"
+                                     Search="PartitionSearch"
+                                     Accessible="AccessiblePartitions"
+                                     Disabled="Saving"
+                                     OnChanged="StateHasChanged" />
+                </section>
+            </div>
+        </FluentTab>
+        <FluentTab Id="@ArticleTabs.Physical" Label="@TabLabel(ArticleTabs.Physical, T["Tab_Physical"])" Disabled="@Locked(ArticleTabs.Physical)">
+            <div class="tab-content">
+                <section>
+                    <SectionHeader Title="@T["Tab_Physical"]" Help="ArticleHelp.Physical" />
+                    <div class="fields">
+                        <div class="field">
+                            <FluentTextField @bind-Value="Model.Mass" Label="@T["Field_Mass"]" Placeholder="2.5 kg" Immediate="true"
+                                             Disabled="@(!CanEditFields || Saving)" />
+                            <ValidationMessage For="() => Model.Mass" />
+                        </div>
+                        <div class="field">
+                            <FluentNumberField TValue="int?" @bind-Value="Model.ShelfLifeDays" Label="@T["Field_ShelfLifeDays"]"
+                                               Immediate="true" Min="1" Max="36500" Disabled="@(!CanEditFields || Saving)" />
+                            <ValidationMessage For="() => Model.ShelfLifeDays" />
+                        </div>
+                        <div class="field">
+                            <FluentTextField @bind-Value="Model.LengthX" Label="@T["Field_LengthX"]" Placeholder="10 cm" Immediate="true"
+                                             Disabled="@(!CanEditFields || Saving)" />
+                            <ValidationMessage For="() => Model.LengthX" />
+                        </div>
+                        <div class="field">
+                            <FluentTextField @bind-Value="Model.LengthY" Label="@T["Field_LengthY"]" Placeholder="10 cm" Immediate="true"
+                                             Disabled="@(!CanEditFields || Saving)" />
+                            <ValidationMessage For="() => Model.LengthY" />
+                        </div>
+                        <div class="field">
+                            <FluentTextField @bind-Value="Model.LengthZ" Label="@T["Field_LengthZ"]" Placeholder="10 cm" Immediate="true"
+                                             Disabled="@(!CanEditFields || Saving)" />
+                            <ValidationMessage For="() => Model.LengthZ" />
+                        </div>
+                    </div>
+                    <p class="hint">@T["Edit_PhysicalHint", Measures.MassUnits, Measures.LengthUnits]</p>
+                </section>
+            </div>
+        </FluentTab>
+    </FluentTabs>
+
+    @if (HasChanges)
+    {
+        <p class="hint">@T["Edit_OneTopic"]</p>
+    }
+    <div class="actions">
+        <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent"
+                      Loading="Saving" Disabled="@(Saving || !HasChanges)">
+            @C["Action_Save"]
+        </FluentButton>
+        <FluentButton Appearance="Appearance.Outline" Disabled="Saving" OnClick="OnCancel">
+            @C["Action_Cancel"]
+        </FluentButton>
+    </div>
+</EditForm>
+</div>
+
+@code {
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _serverMessages = default!;
+    private ArticleEditModel? _boundModel;
+    private IReadOnlyDictionary<string, IReadOnlyList<string>>? _appliedServerErrors;
+    private List<string> _unmatchedServerErrors = [];
+
+
+    [Parameter, EditorRequired] public ArticleDetails Details { get; set; } = default!;
+
+    /// <summary>The values the edit started from, to tell what changed.</summary>
+    [Parameter, EditorRequired] public ArticleEditModel Original { get; set; } = default!;
+
+    [Parameter, EditorRequired] public ArticleEditModel Model { get; set; } = default!;
+
+    [Parameter] public bool CanEditFields { get; set; }
+
+    [Parameter] public bool CanChangePartitions { get; set; }
+
+    [Parameter] public bool CanSearchPartitions { get; set; }
+
+    /// <summary>The partitions the user can access; the others cannot be removed.</summary>
+    [Parameter] public IReadOnlySet<Guid>? AccessiblePartitions { get; set; }
+
+    /// <summary>Searches partitions the user may add. Already chosen partitions are filtered out here.</summary>
+    [Parameter] public Func<string?, CancellationToken, Task<IReadOnlyList<NamedReference>>>? PartitionSearch { get; set; }
+
+    /// <summary>The selected topic, one of <see cref="ArticleTabs"/> except Stock.</summary>
+    [Parameter] public string ActiveTab { get; set; } = ArticleTabs.General;
+
+    [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    [Parameter] public bool Saving { get; set; }
+
+    /// <summary>A message for the whole form, such as a failed save.</summary>
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>Validation errors from the API, keyed by field name as the API writes it.</summary>
+    [Parameter] public IReadOnlyDictionary<string, IReadOnlyList<string>>? ServerErrors { get; set; }
+
+    [Parameter] public EventCallback OnSave { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    // Only the open topic is saved, so only its changes count.
+    private bool HasChanges => ArticleChangesBuilder.Build(Original, Model, ActiveTab).HasChanges;
+
+    // While the open topic has changes, the other topics are closed: a save covers one topic at a time.
+    private bool Locked(string tab) => tab != ActiveTab && HasChanges;
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_boundModel, Model))
+        {
+            if (_editContext is not null)
+            {
+                _editContext.OnFieldChanged -= ClearServerMessage;
+            }
+
+            _boundModel = Model;
+            _editContext = new EditContext(Model);
+            _serverMessages = new ValidationMessageStore(_editContext);
+            _editContext.OnFieldChanged += ClearServerMessage;
+            _appliedServerErrors = null;
+        }
+
+        if (!ReferenceEquals(_appliedServerErrors, ServerErrors))
+        {
+            _appliedServerErrors = ServerErrors;
+            ApplyServerErrors();
+        }
+    }
+
+    // The form-wide message first, then the API errors that name no field of the form.
+    private IEnumerable<string> FormErrors
+        => (string.IsNullOrWhiteSpace(Error) ? [] : new[] { Error })
+            .Concat(_unmatchedServerErrors.Where(m => m != Error));
+
+    private void ApplyServerErrors()
+    {
+        _unmatchedServerErrors = ServerValidation.Apply(
+            _editContext, _serverMessages, Model, ServerErrors,
+            new Dictionary<string, string> { ["ShelfLife"] = nameof(ArticleEditModel.ShelfLifeDays) });
+
+        _ = ShowFirstTabWithErrors();
+    }
+    // The fields each topic holds, to mark a topic with errors and open it when a save is refused.
+    private static readonly Dictionary<string, string[]> TabFields = new()
+    {
+        [ArticleTabs.General] =
+        [
+            nameof(ArticleEditModel.Name), nameof(ArticleEditModel.Description),
+            nameof(ArticleEditModel.ExternalId), nameof(ArticleEditModel.UnitValueScore),
+            nameof(ArticleEditModel.Color)
+        ],
+        [ArticleTabs.Partitions] = [nameof(ArticleEditModel.Partitions)],
+        [ArticleTabs.Physical] =
+        [
+            nameof(ArticleEditModel.Mass), nameof(ArticleEditModel.ShelfLifeDays),
+            nameof(ArticleEditModel.LengthX), nameof(ArticleEditModel.LengthY), nameof(ArticleEditModel.LengthZ)
+        ]
+    };
+
+    private bool TabHasErrors(string tab)
+        => TabFields[tab].Any(field => _editContext.GetValidationMessages(new FieldIdentifier(Model, field)).Any());
+
+    // A topic with errors says so in its label, since its fields may be out of sight.
+    private string TabLabel(string tab, string label)
+        => TabHasErrors(tab) ? T["Tab_WithErrors", label] : label;
+
+    private async Task ShowFirstTabWithErrors()
+    {
+        if (TabHasErrors(ActiveTab))
+        {
+            return;
+        }
+
+        var tab = TabFields.Keys.FirstOrDefault(TabHasErrors);
+
+        if (tab is not null)
+        {
+            await ActiveTabChanged.InvokeAsync(tab);
+        }
+    }
+
+    private void ClearServerMessage(object? sender, FieldChangedEventArgs e)
+        => _serverMessages.Clear(e.FieldIdentifier);
+
+    public void Dispose()
+    {
+        if (_editContext is not null)
+        {
+            _editContext.OnFieldChanged -= ClearServerMessage;
+        }
+
+    }
+
+}

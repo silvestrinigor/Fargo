@@ -23,7 +23,7 @@ public class SettingKeysTests
     }
 
     [Theory]
-    [InlineData("item", 0)]
+    [InlineData("container", 6)]
     [InlineData("user-group", 3)]
     [InlineData("service-account", 4)]
     [InlineData("5", 5)]

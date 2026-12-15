@@ -217,5 +217,11 @@ public static class ApiErrorReporter
         {
             Console.Error.WriteLine($"Trace ID: {traceId}");
         }
+
+        // The stable error code, to look the error up in the API reference (GET /v1/metadata/error-codes).
+        if (!string.IsNullOrWhiteSpace(problem.ErrorCode))
+        {
+            Console.Error.WriteLine($"Error code: {problem.ErrorCode}");
+        }
     }
 }

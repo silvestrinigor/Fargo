@@ -26,7 +26,6 @@ internal static class EnumLookupConfiguration
         modelBuilder
         .HasEnumLookup<EntityType>("entity_types")
         .HasEnumLookup<EventType>("event_types")
-        .HasEnumLookup<ArticleItemEventType>("article_item_event_types")
         .HasEnumLookup<ItemStatus>("item_status_types")
         .HasEnumLookup<ArticleEventType>("article_event_types")
         .HasEnumLookup<UserEventType>("user_event_types")
@@ -34,7 +33,9 @@ internal static class EnumLookupConfiguration
         .HasEnumLookup<ServiceAccountEventType>("service_account_event_types")
         .HasEnumLookup<PartitionEventType>("partition_event_types")
         .HasEnumLookup<ItemEventType>("item_event_types")
+        .HasEnumLookup<StockEventType>("stock_event_types")
         .HasEnumLookup<CapacityBand>("capacity_bands")
+        .HasEnumLookup<StockEffect>("stock_effects")
         .HasEnumLookup<ActorType>("actor_types")
         .HasEnumLookup<ArticleType>("article_types")
         .HasEnumLookup<ArticleTrackingMode>("article_tracking_modes")
@@ -52,7 +53,6 @@ internal static class EnumLookupConfiguration
 
         modelBuilder.Entity<Event>().HasEnumForeignKey(x => x.EventType);
 
-        modelBuilder.Entity<ArticleItemEvent>().HasEnumForeignKey(x => x.ArticleItemEventType);
 
         modelBuilder.Entity<Item>().HasEnumForeignKey(x => x.Status);
 
@@ -71,6 +71,10 @@ internal static class EnumLookupConfiguration
         modelBuilder.Entity<ItemEvent>().HasOptionalEnumForeignKey(x => x.PreviousBand);
 
         modelBuilder.Entity<ItemEvent>().HasOptionalEnumForeignKey(x => x.NewBand);
+
+        modelBuilder.Entity<StockEvent>().HasEnumForeignKey(x => x.StockEventType);
+
+        modelBuilder.Entity<StockEvent>().HasEnumForeignKey(x => x.StockEffect);
 
         modelBuilder.Entity<ItemContainerMetrics>().HasEnumForeignKey(x => x.LastReportedBand);
 

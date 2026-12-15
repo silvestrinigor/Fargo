@@ -59,9 +59,9 @@ the caller is not echoed.
 Endpoints return `TypedResults`. A create returns `201 Created` through
 `CreatedChild`, which sets `Location` to the new resource under the collection
 the request was sent to, so the get-by-guid endpoint must sit at `/{guid}` of
-the same group. `POST /article-item-events` is the exception: events have no
-get-by-guid endpoint, so it returns `200 OK`. Updates, deletes and the other
-commands without a result return `204 No Content`.
+the same group. The stock requests under `POST /stock-events/` are the exception:
+events have no get-by-guid endpoint, so they return `200 OK`. Updates, deletes and
+the other commands without a result return `204 No Content`.
 
 `MapVersionedGroup` declares the errors every endpoint can return (400, 401,
 403, 429 and 500, as `application/problem+json`) so the OpenAPI document and the

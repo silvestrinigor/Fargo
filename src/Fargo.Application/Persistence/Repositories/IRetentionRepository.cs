@@ -25,8 +25,8 @@ public interface IRetentionRepository
 
     /// <summary>
     /// Deletes up to <paramref name="batchSize"/> events of <paramref name="eventType"/> older than
-    /// <paramref name="cutoff"/>, oldest first, and returns how many. For <see cref="EventType.Item"/> it deletes only
-    /// the events of entity-tracked items, which are history only.
+    /// <paramref name="cutoff"/>, oldest first, and returns how many. For <see cref="EventType.Container"/> it keeps the stock events of
+    /// event-tracked articles, which are compacted instead.
     /// </summary>
     Task<int> DeleteEventsBeforeAsync(
         EventType eventType,

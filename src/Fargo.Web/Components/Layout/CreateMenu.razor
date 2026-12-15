@@ -1,0 +1,49 @@
+@* The "New" button at the bottom of the navigation rail. It opens the create dialog with the entities the user can create. *@
+@inject UserAccessService Access
+@inject CreateDialogLauncher Launcher
+@inject IStringLocalizer<LayoutText> T
+
+@if (_options.Count > 0)
+{
+    <div class="create-menu">
+        <FluentButton Appearance="Appearance.Accent" OnClick="OpenAsync" Disabled="_opening"
+                      Title="@T["New_Title"]" aria-label="@T["New_Label"]" aria-haspopup="dialog" Style="width: 100%;">
+            <span class="create-menu-content">
+                <FluentIcon Value="@(new RegularIcons.Size20.AddCircle())" Color="Color.Custom" CustomColor="currentColor" />
+                <span class="create-menu-label">@T["New_Label"]</span>
+            </span>
+        </FluentButton>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<CreateOption> _options = [];
+    private bool _opening;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _options = CreateOptions.For(await Access.GetAsync());
+        }
+        catch (Exception)
+        {
+            // Without a session or an answer from the API, offer nothing: the API enforces access anyway.
+            _options = [];
+        }
+    }
+
+    private async Task OpenAsync()
+    {
+        _opening = true;
+
+        try
+        {
+            await Launcher.OpenAsync(_options);
+        }
+        finally
+        {
+            _opening = false;
+        }
+    }
+}

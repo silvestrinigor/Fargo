@@ -1,0 +1,52 @@
+@inject UserAccessService Access
+@inject IStringLocalizer<LayoutText> T
+
+<div class="nav-rail">
+    <FluentNavMenu Width="240" Collapsible="true" Title="@T["Nav_Title"]">
+        <FluentNavLink Href="/"
+                       Match="NavLinkMatch.All"
+                       Icon="@(new RegularIcons.Size20.Home())">
+            @T["Nav_Home"]
+        </FluentNavLink>
+        @if (_canReadArticles)
+        {
+            <FluentNavLink Href="/articles"
+                           Match="NavLinkMatch.Prefix"
+                           Icon="@(new RegularIcons.Size20.Box())">
+                @T["Nav_Articles"]
+            </FluentNavLink>
+        }
+        @if (_canReadPartitions)
+        {
+            <FluentNavLink Href="/partitions"
+                           Match="NavLinkMatch.Prefix"
+                           Icon="@(new RegularIcons.Size20.Globe())">
+                @T["Nav_Partitions"]
+            </FluentNavLink>
+        }
+    </FluentNavMenu>
+
+    <CreateMenu />
+</div>
+
+@code {
+    private bool _canReadArticles;
+    private bool _canReadPartitions;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var access = await Access.GetAsync();
+
+            _canReadArticles = access.CanReadArticles;
+            _canReadPartitions = access.CanReadPartitions;
+        }
+        catch (Exception)
+        {
+            // Without a session or an answer from the API, offer nothing extra: the API enforces access anyway.
+            _canReadArticles = false;
+            _canReadPartitions = false;
+        }
+    }
+}

@@ -1,0 +1,9 @@
+.reference {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.muted {
+    color: var(--fargo-text-muted);
+}

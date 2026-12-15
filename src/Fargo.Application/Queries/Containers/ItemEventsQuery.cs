@@ -15,7 +15,8 @@ public sealed record ItemEventsQuery(
     Guid? ActorGuid = null,
     DateTimeOffset? PeriodStart = null,
     DateTimeOffset? PeriodEnd = null,
-    Sort? Sort = null
+    Sort? Sort = null,
+    Guid? CorrelationGuid = null
 ) : IQuery<PagedResult<ItemEventDto>>;
 
 /// <remarks>
@@ -46,6 +47,7 @@ public sealed class ItemEventsQueryHandler(
             query.PeriodStart,
             query.PeriodEnd,
             query.Sort,
+            query.CorrelationGuid,
             cancellationToken);
     }
 }

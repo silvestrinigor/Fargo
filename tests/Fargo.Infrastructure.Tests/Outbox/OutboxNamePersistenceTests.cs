@@ -53,11 +53,14 @@ public class OutboxNamePersistenceTests(PostgresFixture postgres) : IClassFixtur
             await context.SaveChangesAsync();
         }
 
-        // Nothing is loaded: the event only knows the guids.
+        // Only the item is loaded: its article and its container are not, and the stock event only knows the container guid.
         await using (var context = postgres.CreateContext())
         {
-            context.ArticleItemEvents.Add(
-                ArticleItemEvent.NewContainedItemDeletedEvent(item.Guid, widget.Guid, container.Guid, Instant, Actor));
+            var loaded = await context.Items.SingleAsync(i => i.Guid == item.Guid);
+
+            context.StockEvents.Add(StockEvent.NewItemStockRemovedEvent(loaded, container.Guid, Guid.NewGuid(), Instant, Actor));
+
+            context.Items.Remove(loaded);
 
             await context.SaveChangesAsync();
         }
@@ -65,13 +68,15 @@ public class OutboxNamePersistenceTests(PostgresFixture postgres) : IClassFixtur
         await using var read = postgres.CreateContext();
         var messages = (await read.OutboxMessages.ToListAsync())
             .Select(m => JsonSerializer.Deserialize<IntegrationEventMessage>(m.Body, IntegrationEventJson.Options)!)
-            .Where(m => m.EntityGuid == item.Guid || m.EntityGuid == widget.Guid)
+            .Where(m => m.EntityGuid == item.Guid || m.EntityGuid == container.Guid)
             .ToList();
 
         var itemDeleted = Assert.Single(messages, m => m.EventType == IntegrationEventTypes.ItemDeleted);
-        var stockRemoved = Assert.Single(messages, m => m.EventType == "article-item.removed");
+        var stockRemoved = Assert.Single(messages, m => m.EventType == "stock.removed");
 
         Assert.Equal(widget.Name.Value, itemDeleted.Data![IntegrationEventMessage.NameKey]!.GetValue<string>());
-        Assert.Equal(widget.Name.Value, stockRemoved.Data![IntegrationEventMessage.NameKey]!.GetValue<string>());
+        Assert.Equal(widget.Guid, itemDeleted.Data!["articleGuid"]!.GetValue<Guid>());
+        Assert.Equal(container.Guid, stockRemoved.EntityGuid);
+        Assert.Equal(box.Name.Value, stockRemoved.Data![IntegrationEventMessage.NameKey]!.GetValue<string>());
     }
 }

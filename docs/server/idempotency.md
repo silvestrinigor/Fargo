@@ -13,7 +13,13 @@ ones with no natural guard against a retry:
 | Command | Endpoint |
 | --- | --- |
 | `SupplyOrderReceiveCommand` | `POST /v1/supply-orders/{guid}/receive` |
-| `ArticleItemEventCreateCommand` | `POST /v1/article-item-events` |
+| `StockAddCommand` | `POST /v1/stock-events/added` |
+| `StockRemoveCommand` | `POST /v1/stock-events/removed` |
+| `StockMoveCommand` | `POST /v1/stock-events/moved` |
+| `StockMarkLostCommand` | `POST /v1/stock-events/lost` |
+| `StockMarkFoundCommand` | `POST /v1/stock-events/found` |
+| `StockAssembleCommand` | `POST /v1/stock-events/assembled` |
+| `StockDisassembleCommand` | `POST /v1/stock-events/disassembled` |
 | `ItemCreateCommand` | `POST /v1/items` |
 | `ItemAssembleCommand` | `POST /v1/items/assemble` |
 | `ItemDisassembleCommand` | `POST /v1/items/disassemble` |

@@ -69,7 +69,7 @@ public sealed class WorkflowRunner
 
         Log.Info($"Article props scenario: {(_options.RunArticlePropertyScenarios ? "enabled" : "disabled")}");
 
-        Log.Info($"Item events scenario: {(_options.RunArticleItemEventScenarios ? "enabled" : "disabled")}");
+        Log.Info($"Item events scenario: {(_options.RunStockEventScenarios ? "enabled" : "disabled")}");
 
         Log.Info($"Large-tree scenario: {(_options.RunLargeTreeScenario ? "enabled" : "disabled")}");
 
@@ -122,9 +122,9 @@ public sealed class WorkflowRunner
         }
 
         // --- Event-tracked item-events scenario ---
-        if (_options.RunArticleItemEventScenarios)
+        if (_options.RunStockEventScenarios)
         {
-            var itemEvents = new ArticleItemEventScenario(_client, _runTag, check);
+            var itemEvents = new StockEventScenario(_client, _runTag, check);
             await itemEvents.RunAsync(cancellationToken);
         }
 

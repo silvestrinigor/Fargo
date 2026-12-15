@@ -1,0 +1,496 @@
+@using System.ComponentModel.DataAnnotations
+@inject IStringLocalizer<ArticleText> T
+@inject IStringLocalizer<CommonText> C
+@using Fargo.Web.Articles
+@implements IDisposable
+
+@* The article create wizard: the type first, then the steps that type needs, one at a time. Next checks the open
+   step; Create checks them all and opens the first one with an error. *@
+<div class="create-form">
+    <header class="create-header">
+        <ArticleTypeIcon Type="Model.Type" />
+        <h1>@ArticleLabels.NewTitle(T, Model.Type)</h1>
+        <InfoButton Topic="ArticleHelp.Create" />
+    </header>
+
+    <ol class="steps" aria-label="@T["Create_StepsLabel"]">
+        @for (var i = 0; i < Steps.Count; i++)
+        {
+            var index = i;
+            var step = Steps[index];
+
+            <li class="step @(index == _index ? "current" : null) @(index < _index ? "done" : null)"
+                aria-current="@(index == _index ? "step" : null)">
+                <span class="step-number">@(index + 1)</span>
+                <span>@T[ArticleCreateSteps.TitleKey(step, Model.Type)]</span>
+            </li>
+        }
+    </ol>
+
+    <div class="create-scroll">
+        @if (FormErrors.Any())
+        {
+            <StatusMessage Kind="StatusMessage.StatusKind.Error">
+                @foreach (var error in FormErrors)
+                {
+                    <div>@error</div>
+                }
+            </StatusMessage>
+        }
+
+        <CascadingValue Value="_editContext" IsFixed="false">
+        @switch (Current)
+        {
+            case ArticleCreateStep.Type:
+                <section>
+                    <SectionHeader Title="@T["Create_WhatKind"]" Help="ArticleHelp.Types" />
+                    <div class="types" role="radiogroup" aria-label="@T["Create_TypeLabel"]">
+                        @foreach (var (type, descriptionKey) in Types)
+                        {
+                            <button type="button" role="radio" aria-checked="@(Model.Type == type ? "true" : "false")"
+                                    class="type @(Model.Type == type ? "selected" : null)" disabled="@Saving"
+                                    @onclick="() => ChangeTypeAsync(type)">
+                                <ArticleTypeIcon Type="type" />
+                                <span class="type-text">
+                                    <span class="type-label">@ArticleLabels.Type(T, type)</span>
+                                    <span class="type-description">@T[descriptionKey]</span>
+                                </span>
+                            </button>
+                        }
+                    </div>
+                </section>
+                break;
+
+            case ArticleCreateStep.Source:
+                <section>
+                    <SectionHeader Title="@(Model.Type == ArticleCreateModel.PackType ? T["Create_ChooseSourcePack"] : T["Create_ChooseSourceVariation"])"
+                                   Help="ArticleHelp.Composition" />
+                    <ArticleSelectList Selected="SourceSelection" Unavailable="InactiveReason" Disabled="Saving" OnToggle="ToggleSourceAsync" />
+                    <ValidationMessage For="() => Model.Source" />
+                    <p class="hint">@T["Create_TrackedLikeSource"]</p>
+                </section>
+                break;
+
+            case ArticleCreateStep.Components:
+                <section>
+                    <SectionHeader Title="@T["Create_ChooseComponents"]" Help="ArticleHelp.Composition" />
+                    <ArticleSelectList Multiple="true" Selected="Model.KitComponents.Select(c => c.Article.Guid).ToList()"
+                                       Unavailable="ComponentReason" Disabled="Saving" OnToggle="ToggleComponentAsync" />
+                    <ValidationMessage For="() => Model.KitComponents" />
+                </section>
+
+                @if (Model.KitComponents.Count > 0)
+                {
+                    <section>
+                        <SectionHeader Title="@T["Create_Quantities"]" />
+                        <ul class="lines">
+                            @foreach (var line in Model.KitComponents)
+                            {
+                                <li class="line">
+                                    <ArticleTypeIcon Type="line.Article.Type" />
+                                    <span class="picked-name">@line.Article.Name</span>
+                                    <FluentNumberField TValue="double?" @bind-Value="line.Quantity" Immediate="true" Min="0"
+                                                       Disabled="Saving" aria-label="@T["Create_QuantityOf", line.Article.Name]" Style="width: 110px;" />
+                                </li>
+                            }
+                        </ul>
+                        <p class="hint">@T["Create_KitTracking"]</p>
+                    </section>
+                }
+                break;
+
+            case ArticleCreateStep.Details:
+                <section>
+                    <SectionHeader Title="@T["Section_Identification"]" Help="ArticleHelp.General" />
+                    @if (Model.Source is { } source)
+                    {
+                        <p class="hint">@T["Create_BuiltFrom", T[ArticleCreateSteps.TitleKey(ArticleCreateStep.Source, Model.Type)], source.Name]</p>
+                    }
+                    <div class="fields">
+                        <div class="field wide">
+                            <FluentTextField @bind-Value="Model.Name" Label="@T["Field_Name"]" Required="true" Immediate="true"
+                                             Disabled="Saving" Autofocus="true" Maxlength="100" />
+                            <ValidationMessage For="() => Model.Name" />
+                        </div>
+                        <div class="field">
+                            <FluentTextField @bind-Value="Model.ExternalId" Label="@T["Field_ExternalIdOptional"]" Immediate="true"
+                                             Disabled="Saving" Maxlength="128" />
+                            <ValidationMessage For="() => Model.ExternalId" />
+                        </div>
+                        @if (Model.Type == ArticleCreateModel.PackType)
+                        {
+                            <div class="field">
+                                <FluentNumberField TValue="double?" @bind-Value="Model.PackQuantity" Label="@T["Field_PackQuantity"]"
+                                                   Immediate="true" Min="0" Disabled="Saving" />
+                                <ValidationMessage For="() => Model.PackQuantity" />
+                            </div>
+                        }
+                    </div>
+                </section>
+
+                @if (Model.Type == ArticleCreateModel.DefaultType)
+                {
+                    <section>
+                        <SectionHeader Title="@T["Field_Tracking"]" Help="ArticleHelp.Tracking" />
+                        <FluentRadioGroup TValue="int" @bind-Value="Model.TrackingMode" Disabled="Saving"
+                                          Orientation="Orientation.Vertical" aria-label="@T["Field_Tracking"]">
+                            <FluentRadio TValue="int" Value="ArticleCreateModel.EntityTracking">@T["Create_TrackingEntity"]</FluentRadio>
+                            <FluentRadio TValue="int" Value="ArticleCreateModel.EventTracking">@T["Create_TrackingEvent"]</FluentRadio>
+                        </FluentRadioGroup>
+                        <ValidationMessage For="() => Model.TrackingMode" />
+                        <p class="hint">@T["Create_TrackingFixed"]</p>
+                    </section>
+                }
+                else if (Model.Type == ArticleCreateModel.ContainerType)
+                {
+                    <p class="hint">@T["Create_ContainerTracking"]</p>
+                }
+                break;
+
+            case ArticleCreateStep.Capacity:
+                <section>
+                    <SectionHeader Title="@T["Create_Capacity"]" Help="ArticleHelp.Composition" />
+                    <div class="fields">
+                        <div class="field">
+                            <FluentTextField @bind-Value="Model.MaxMass" Label="@T["Field_MaxMass"]" Placeholder="25 kg"
+                                             Immediate="true" Disabled="Saving" />
+                            <ValidationMessage For="() => Model.MaxMass" />
+                        </div>
+                        <div class="field">
+                            <FluentTextField @bind-Value="Model.MaxVolume" Label="@T["Field_MaxVolume"]" Placeholder="1.5 m3"
+                                             Immediate="true" Disabled="Saving" />
+                            <ValidationMessage For="() => Model.MaxVolume" />
+                        </div>
+                    </div>
+                    <p class="hint">@T["Create_CapacityHint", Measures.MassUnits, Measures.VolumeUnits]</p>
+                </section>
+                break;
+
+            case ArticleCreateStep.Allowed:
+                <section>
+                    <SectionHeader Title="@T["Create_AllowedOptional"]" Help="ArticleHelp.Composition" />
+                    <ArticleSelectList Multiple="true" Selected="Model.AllowedArticles.Select(a => a.Article.Guid).ToList()"
+                                       Unavailable="InactiveReason" Disabled="Saving" OnToggle="ToggleAllowedAsync" />
+                    <ValidationMessage For="() => Model.AllowedArticles" />
+                    <p class="hint">@T["Create_AllowedHint"]</p>
+                </section>
+
+                @if (Model.AllowedArticles.Any(a => a.Article.TrackingMode == ArticleCreateModel.EntityTracking))
+                {
+                    <section>
+                        <SectionHeader Title="@T["Create_MaxQuantities"]" />
+                        <ul class="lines">
+                            @foreach (var line in Model.AllowedArticles.Where(a => a.Article.TrackingMode == ArticleCreateModel.EntityTracking))
+                            {
+                                <li class="line">
+                                    <ArticleTypeIcon Type="line.Article.Type" />
+                                    <span class="picked-name">@line.Article.Name</span>
+                                    <FluentNumberField TValue="double?" @bind-Value="line.MaxQuantity" Immediate="true" Min="0"
+                                                       Placeholder="@T["Create_NoLimit"]" Disabled="Saving"
+                                                       aria-label="@T["Create_MaxQuantityOf", line.Article.Name]" Style="width: 110px;" />
+                                </li>
+                            }
+                        </ul>
+                        <p class="hint">@T["Create_MaxQuantityHint"]</p>
+                    </section>
+                }
+                break;
+
+            case ArticleCreateStep.Partitions:
+                <section>
+                    <SectionHeader Title="@T["Create_PartitionsOptional"]" Help="ArticleHelp.PartitionsCreate" />
+                    <PartitionPicker Partitions="Model.Partitions"
+                                     CanChange="true"
+                                     CanSearch="CanSearchPartitions"
+                                     Search="PartitionSearch"
+                                     Disabled="Saving"
+                                     EmptyText="@T["Create_PartitionsEmpty"]"
+                                     OnChanged="NotifyChangedAsync" />
+                </section>
+                <p class="hint">@T["Create_SetAfterwards"]</p>
+                break;
+        }
+        </CascadingValue>
+    </div>
+
+    <div class="actions">
+        @if (_index > 0)
+        {
+            <FluentButton Appearance="Appearance.Outline" Disabled="Saving" OnClick="Back">
+                <FluentIcon Value="@(new RegularIcons.Size16.ArrowLeft())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @C["Action_Back"]
+            </FluentButton>
+        }
+        @if (IsLast)
+        {
+            <FluentButton Appearance="Appearance.Accent" Loading="Saving" Disabled="Saving" OnClick="CreateAsync">
+                @C["Action_Create"]
+            </FluentButton>
+        }
+        else
+        {
+            <FluentButton Appearance="Appearance.Accent" Disabled="Saving" OnClick="Next">
+                @C["Action_Next"]
+                <FluentIcon Value="@(new RegularIcons.Size16.ArrowRight())" Color="Color.Custom" CustomColor="currentColor" Slot="end" />
+            </FluentButton>
+        }
+        <FluentButton Class="cancel" Appearance="Appearance.Stealth" Disabled="Saving" OnClick="OnCancel">
+            @C["Action_Cancel"]
+        </FluentButton>
+    </div>
+</div>
+
+@code {
+    private static readonly (int Type, string DescriptionKey)[] Types =
+    [
+        (ArticleCreateModel.DefaultType, "Create_TypeDefault"),
+        (ArticleCreateModel.VariationType, "Create_TypeVariation"),
+        (ArticleCreateModel.PackType, "Create_TypePack"),
+        (ArticleCreateModel.KitType, "Create_TypeKit"),
+        (ArticleCreateModel.ContainerType, "Create_TypeContainer")
+    ];
+
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _messages = default!;
+    private ArticleCreateModel? _boundModel;
+    private IReadOnlyDictionary<string, IReadOnlyList<string>>? _appliedServerErrors;
+    private List<string> _unmatchedServerErrors = [];
+    private int _index;
+
+    [Parameter, EditorRequired] public ArticleCreateModel Model { get; set; } = default!;
+
+    [Parameter] public bool CanSearchPartitions { get; set; }
+
+    /// <summary>Searches partitions the user may add. Already chosen partitions are filtered out by the picker.</summary>
+    [Parameter] public Func<string?, CancellationToken, Task<IReadOnlyList<NamedReference>>>? PartitionSearch { get; set; }
+
+    [Parameter] public bool Saving { get; set; }
+
+    /// <summary>A message for the whole form, such as a refused create.</summary>
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>Validation errors from the API, keyed by field name as the API writes it.</summary>
+    [Parameter] public IReadOnlyDictionary<string, IReadOnlyList<string>>? ServerErrors { get; set; }
+
+    /// <summary>Raised when any field changes, so the opener can tell whether there is input to lose.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    [Parameter] public EventCallback OnCreate { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private IReadOnlyList<ArticleCreateStep> Steps => ArticleCreateSteps.For(Model.Type);
+
+    private ArticleCreateStep Current => Steps[Math.Min(_index, Steps.Count - 1)];
+
+    private bool IsLast => _index >= Steps.Count - 1;
+
+    private IReadOnlyCollection<Guid> SourceSelection => Model.Source is { } source ? [source.Guid] : [];
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_boundModel, Model))
+        {
+            if (_editContext is not null)
+            {
+                _editContext.OnFieldChanged -= FieldChanged;
+            }
+
+            _boundModel = Model;
+            _editContext = new EditContext(Model);
+            _messages = new ValidationMessageStore(_editContext);
+            _editContext.OnFieldChanged += FieldChanged;
+            _appliedServerErrors = null;
+            _index = 0;
+        }
+
+        if (!ReferenceEquals(_appliedServerErrors, ServerErrors))
+        {
+            _appliedServerErrors = ServerErrors;
+            _unmatchedServerErrors = ServerValidation.Apply(
+                _editContext, _messages, Model, ServerErrors,
+                new Dictionary<string, string>
+                {
+                    ["FromArticleGuid"] = nameof(ArticleCreateModel.Source),
+                    ["Quantity"] = nameof(ArticleCreateModel.PackQuantity)
+                });
+
+            OpenFirstStepWithErrors();
+        }
+    }
+
+    // The form-wide message first, then the API errors that name no field of the form.
+    private IEnumerable<string> FormErrors
+        => (string.IsNullOrWhiteSpace(Error) ? [] : new[] { Error })
+            .Concat(_unmatchedServerErrors.Where(m => m != Error));
+
+    /// <summary>
+    /// Checks the model and shows the errors of the given steps. Returns whether those steps are valid.
+    /// </summary>
+    private bool Validate(IEnumerable<ArticleCreateStep> steps)
+    {
+        var fields = steps.SelectMany(ArticleCreateSteps.Fields).ToHashSet();
+        var results = new List<ValidationResult>();
+
+        Validator.TryValidateObject(Model, new ValidationContext(Model), results, validateAllProperties: true);
+
+        // Object-level rules run only once the properties are valid; run them too, so one step's rule is not hidden
+        // behind another step's field error.
+        results.AddRange(Model.Validate(new ValidationContext(Model)).Where(r => !results.Any(e => e.ErrorMessage == r.ErrorMessage)));
+
+        _messages.Clear();
+
+        var valid = true;
+
+        foreach (var result in results)
+        {
+            foreach (var member in result.MemberNames.Where(fields.Contains))
+            {
+                _messages.Add(new FieldIdentifier(Model, member), result.ErrorMessage ?? C["Validation_Invalid"]);
+                valid = false;
+            }
+        }
+
+        _editContext.NotifyValidationStateChanged();
+
+        return valid;
+    }
+
+    private void Next()
+    {
+        if (Validate([Current]))
+        {
+            _index++;
+        }
+    }
+
+    private void Back()
+    {
+        _messages.Clear();
+        _index = Math.Max(0, _index - 1);
+    }
+
+    private async Task CreateAsync()
+    {
+        if (!Validate(Steps))
+        {
+            OpenFirstStepWithErrors();
+
+            return;
+        }
+
+        await OnCreate.InvokeAsync();
+    }
+
+    private void OpenFirstStepWithErrors()
+    {
+        for (var i = 0; i < Steps.Count; i++)
+        {
+            if (ArticleCreateSteps.Fields(Steps[i]).Any(f => _editContext.GetValidationMessages(new FieldIdentifier(Model, f)).Any()))
+            {
+                _index = i;
+
+                return;
+            }
+        }
+    }
+
+    // The name, external id and partitions stay when the type changes; what the old type was built from goes.
+    private Task ChangeTypeAsync(int type)
+    {
+        if (Model.Type == type)
+        {
+            return Task.CompletedTask;
+        }
+
+        Model.Type = type;
+        Model.Source = null;
+        Model.PackQuantity = null;
+        Model.KitComponents.Clear();
+        Model.AllowedArticles.Clear();
+        Model.MaxMass = null;
+        Model.MaxVolume = null;
+        Model.TrackingMode = ArticleCreateModel.EntityTracking;
+        _messages.Clear();
+
+        return OnChanged.InvokeAsync();
+    }
+
+    private string? InactiveReason(ArticleListItem item) => item.IsActive ? null : T["Article_Inactive"].Value;
+
+    // Kit components must all be tracked the same way: once one is chosen, the others must match it.
+    private string? ComponentReason(ArticleListItem item)
+    {
+        if (!item.IsActive)
+        {
+            return T["Article_Inactive"];
+        }
+
+        var mode = Model.KitComponents.FirstOrDefault()?.Article.TrackingMode;
+
+        return mode is not null && item.TrackingMode != mode ? T["Create_TrackedDifferently"].Value : null;
+    }
+
+    private Task ToggleSourceAsync(ArticlePick article)
+    {
+        Model.Source = Model.Source?.Guid == article.Guid ? null : article;
+
+        return ChangedAsync(nameof(ArticleCreateModel.Source));
+    }
+
+    private Task ToggleComponentAsync(ArticlePick article)
+    {
+        if (Model.KitComponents.FirstOrDefault(c => c.Article.Guid == article.Guid) is { } line)
+        {
+            Model.KitComponents.Remove(line);
+        }
+        else
+        {
+            Model.KitComponents.Add(new KitLine(article));
+        }
+
+        return ChangedAsync(nameof(ArticleCreateModel.KitComponents));
+    }
+
+    private Task ToggleAllowedAsync(ArticlePick article)
+    {
+        if (Model.AllowedArticles.FirstOrDefault(a => a.Article.Guid == article.Guid) is { } line)
+        {
+            Model.AllowedArticles.Remove(line);
+        }
+        else
+        {
+            Model.AllowedArticles.Add(new AllowedLine(article));
+        }
+
+        return ChangedAsync(nameof(ArticleCreateModel.AllowedArticles));
+    }
+
+    // A change outside a bound input: clear its messages, so an old error does not stay after it was fixed.
+    private Task ChangedAsync(string field)
+    {
+        var id = new FieldIdentifier(Model, field);
+
+        _messages.Clear(id);
+        _editContext.NotifyValidationStateChanged();
+
+        return OnChanged.InvokeAsync();
+    }
+
+    private void FieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        _messages.Clear(e.FieldIdentifier);
+
+        _ = OnChanged.InvokeAsync();
+    }
+
+    private Task NotifyChangedAsync() => OnChanged.InvokeAsync();
+
+    public void Dispose()
+    {
+        if (_editContext is not null)
+        {
+            _editContext.OnFieldChanged -= FieldChanged;
+        }
+    }
+}

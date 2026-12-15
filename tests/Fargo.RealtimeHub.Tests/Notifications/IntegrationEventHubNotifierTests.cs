@@ -111,7 +111,6 @@ public class IntegrationEventHubNotifierTests
     }
 
     [Theory]
-    [InlineData("article-item.added", "article-item", ActionType.ReadArticle, ActionType.ReadArticleItemEvents)]
     [InlineData("item.moved", "item", ActionType.ReadArticle, ActionType.ReadItemEvents)]
     [InlineData("container.capacity-changed", "container", ActionType.ReadArticle, ActionType.ReadItemEvents)]
     [InlineData("user.edited", "user", ActionType.ReadUser, ActionType.ReadUserEvents)]
@@ -182,10 +181,10 @@ public class IntegrationEventHubNotifierTests
     [InlineData("item.moved", "item", "item", "edited")]
     [InlineData("item.deleted", "item", "item", "deleted")]
     [InlineData("container.capacity-changed", "container", "item", "edited")]
-    [InlineData("article-item.added", "article-item", "article", "stock-changed")]
-    [InlineData("article-item.removed", "article-item", "article", "stock-changed")]
-    [InlineData("article-item.consumed", "article-item", "article", "stock-changed")]
-    [InlineData("article-item.produced", "article-item", "article", "stock-changed")]
+    [InlineData("item.stock-added", "item", "item", "stock-changed")]
+    [InlineData("item.stock-moved-to", "item", "item", "stock-changed")]
+    [InlineData("item.stock-moved-from", "item", "item", "stock-changed")]
+    [InlineData("item.stock-consumed", "item", "item", "stock-changed")]
     [InlineData("item.consumed", "item", "item", "edited")]
     [InlineData("item.restored", "item", "item", "edited")]
     public void ToNotification_ShouldMapTheEntityAndTheChange(string eventType, string entityType, string expectedEntity, string expectedChange)

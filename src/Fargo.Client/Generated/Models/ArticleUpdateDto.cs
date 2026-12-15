@@ -15,6 +15,14 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The color property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Color { get; set; }
+#nullable restore
+#else
+        public string Color { get; set; }
+#endif
         /// <summary>The description property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -55,6 +63,8 @@ namespace Fargo.Client.Models
 #else
         public string Name { get; set; }
 #endif
+        /// <summary>The removeColor property</summary>
+        public bool? RemoveColor { get; set; }
         /// <summary>The removeExternalId property</summary>
         public bool? RemoveExternalId { get; set; }
         /// <summary>The removeMass property</summary>
@@ -79,6 +89,7 @@ namespace Fargo.Client.Models
         public ArticleUpdateDto()
         {
             AdditionalData = new Dictionary<string, object>();
+            RemoveColor = false;
             RemoveExternalId = false;
             RemoveMass = false;
             RemoveShelfLife = false;
@@ -102,11 +113,13 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "color", n => { Color = n.GetStringValue(); } },
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "dimension", n => { Dimension = n.GetObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto>(global::Fargo.Client.Models.ArticleDimensionUpdateDto.CreateFromDiscriminatorValue); } },
                 { "externalId", n => { ExternalId = n.GetStringValue(); } },
                 { "mass", n => { Mass = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
+                { "removeColor", n => { RemoveColor = n.GetBoolValue(); } },
                 { "removeExternalId", n => { RemoveExternalId = n.GetBoolValue(); } },
                 { "removeMass", n => { RemoveMass = n.GetBoolValue(); } },
                 { "removeShelfLife", n => { RemoveShelfLife = n.GetBoolValue(); } },
@@ -122,11 +135,13 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteStringValue("color", Color);
             writer.WriteStringValue("description", Description);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto>("dimension", Dimension);
             writer.WriteStringValue("externalId", ExternalId);
             writer.WriteStringValue("mass", Mass);
             writer.WriteStringValue("name", Name);
+            writer.WriteBoolValue("removeColor", RemoveColor);
             writer.WriteBoolValue("removeExternalId", RemoveExternalId);
             writer.WriteBoolValue("removeMass", RemoveMass);
             writer.WriteBoolValue("removeShelfLife", RemoveShelfLife);

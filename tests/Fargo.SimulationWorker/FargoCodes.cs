@@ -10,10 +10,6 @@ internal static class FargoCodes
     public const int TrackingEntity = 1;
     public const int TrackingEvent = 2;
 
-    // ArticleItemEventType (Fargo.Core.Events.ArticleItemEventType).
-    public const int EventMoviment = 1;
-    public const int EventCreation = 2;
-    public const int EventDeletion = 3;
 
     // ActionType permission codes (Fargo.Core.Entities.Actors.ActionType).
     public const int CreateArticle = 1;
@@ -24,7 +20,7 @@ internal static class FargoCodes
     public const int EditItem = 6;
     public const int MoveItem = 34;
     public const int ReadAuditLogs = 18;
-    public const int ReadArticleItemEvents = 19;
+    public const int ReadItemEvents = 59;
     public const int ReadArticle = 48;
     public const int ReadItem = 49;
 }

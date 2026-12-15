@@ -1,4 +1,5 @@
 using Fargo.Application.Persistence.Repositories;
+using Fargo.Core.Entities.Articles;
 using Fargo.Core.Events;
 using Microsoft.EntityFrameworkCore;
 
@@ -55,8 +56,9 @@ public sealed class RetentionRepository(FargoDbContext context) : IRetentionRepo
         int batchSize,
         CancellationToken cancellationToken = default)
     {
-        // Deleting the events row cascades to the derived table. For item events only the events of entity-tracked
-        // items go: the stock events of event-tracked articles are compacted, never deleted outright.
+        // Deleting the events row cascades to the derived table. Item events are plain item history now and go
+        // with the generic delete. Stock events need their own branch below: event-tracked stock is compacted, never
+        // deleted outright, so only the history-only stock events of entity-tracked articles are purged.
         FormattableString query = $"""
         DELETE FROM events
         WHERE guid IN
@@ -70,19 +72,23 @@ public sealed class RetentionRepository(FargoDbContext context) : IRetentionRepo
         )
         """;
 
-        if (eventType == EventType.Item)
+        if (eventType == EventType.Stock)
         {
+            // Only the stock events of entity-tracked articles, which are history only. The stock events of
+            // event-tracked articles are compacted into opening balances instead.
             query = $"""
             DELETE FROM events
             WHERE guid IN
             (
                 SELECT event.guid
                 FROM events AS event
-                INNER JOIN article_item_events AS moviment
-                    ON moviment.guid = event.guid
-                WHERE event.event_type = {(int)EventType.Item}
-                  AND moviment.item_guid IS NOT NULL
+                INNER JOIN stock_events AS stock_event
+                    ON stock_event.guid = event.guid
+                INNER JOIN articles AS stocked_article
+                    ON stocked_article.guid = stock_event.article_guid
+                WHERE event.event_type = {(int)EventType.Stock}
                   AND event.occurred_at < {cutoff}
+                  AND stocked_article.tracking_mode <> {(int)ArticleTrackingMode.Event}
                 ORDER BY event.occurred_at
                 LIMIT {batchSize}
             )

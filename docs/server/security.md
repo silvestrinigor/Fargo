@@ -29,6 +29,10 @@ The identity endpoints (`/identity`) implement the standard flow:
 3. **Logout** — invalidates the refresh token.
 4. **Change password** — updates the password; a user may be required to change
    their password before continuing.
+5. **Me and access** — `GET /identity/me` returns who the authenticated user is,
+   and `GET /identity/access` returns its permissions and reachable partitions.
+   Both need no permission, and `/identity/me` ignores partition access: a user
+   can always read their own identity.
 
 See the [Web API Overview](~/web-api/overview.md#authentication) for the
 HTTP-level details.
@@ -96,7 +100,7 @@ reference any cache.
 Permissions are values of [`ActionType`](xref:Fargo.Core.Entities.Actors.ActionType) — a
 create / delete / edit permission per resource plus a few specific actions such
 as `ChangeAnotherUserPassword`, `ChangeUserGroupMembers`, `ReadAuditLogs`,
-`ReadArticleItemEvents`, and the service-account actions (`CreateServiceAccount`, `ReadServiceAccount`, `EditServiceAccount`, `DeleteServiceAccount`).
+and the service-account actions (`CreateServiceAccount`, `ReadServiceAccount`, `EditServiceAccount`, `DeleteServiceAccount`).
 
 Some operations are separate from editing, each with its own permission, so a
 role can edit profiles without managing privileges. Holding an `Edit*`

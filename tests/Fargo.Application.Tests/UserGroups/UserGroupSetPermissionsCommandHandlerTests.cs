@@ -107,7 +107,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
         var userGroup = NewUserGroup();
         Existing(userGroup);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserGroupSetPermissionsCommand(
                 userGroup.Guid,
                 new PermissionsChangeDto(
@@ -122,7 +122,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
         var userGroup = NewUserGroup();
         Existing(userGroup);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserGroupSetPermissionsCommand(userGroup.Guid, new PermissionsChangeDto())));
     }
 
@@ -165,7 +165,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
 
         Existing(administrators);
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new UserGroupSetPermissionsCommand(
                 administrators.Guid, new PermissionsChangeDto(PermissionsToRemove: [ActionType.CreateItem]))));
 

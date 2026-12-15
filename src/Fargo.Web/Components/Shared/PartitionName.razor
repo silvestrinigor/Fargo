@@ -1,0 +1,17 @@
+@* A partition shown by name with the partition icon, or as restricted when the user cannot see it. *@
+<EntityReference Kind="EntityKind.Partition" Name="@Name" State="State" Href="@(Link ? $"/partitions/{Guid}" : null)" />
+
+@code {
+    [Parameter, EditorRequired]
+    public Guid Guid { get; set; }
+
+    [Parameter]
+    public string? Name { get; set; }
+
+    [Parameter]
+    public ReferenceState State { get; set; } = ReferenceState.Loading;
+
+    /// <summary>Whether the name links to the partition page. Off where a link would leave a form.</summary>
+    [Parameter]
+    public bool Link { get; set; } = true;
+}

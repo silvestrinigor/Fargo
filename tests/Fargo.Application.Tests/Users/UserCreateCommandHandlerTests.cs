@@ -78,7 +78,7 @@ public class UserCreateCommandHandlerTests
         userRepository.ExistsByNameidAsync(Arg.Any<Nameid>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(SimpleCommand()));
 
         userRepository.DidNotReceive().Add(Arg.Any<User>());

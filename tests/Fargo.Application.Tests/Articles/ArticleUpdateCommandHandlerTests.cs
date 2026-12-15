@@ -103,7 +103,7 @@ public class ArticleUpdateCommandHandlerTests
         var command = new ArticleUpdateCommand(
             article.Guid, new ArticleUpdateDto(ExternalId: externalId));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(command));
 
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
@@ -177,5 +177,22 @@ public class ArticleUpdateCommandHandlerTests
         await CreateHandler().HandleAsync(new ArticleUpdateCommand(article.Guid, new ArticleUpdateDto()));
 
         articleEventRepository.DidNotReceive().Add(Arg.Any<ArticleEvent>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldSetAndClearTheColorAndRecordIt()
+    {
+        var article = ConfigureArticle();
+
+        await CreateHandler().HandleAsync(new ArticleUpdateCommand(
+            article.Guid, new ArticleUpdateDto(Color: System.Drawing.Color.FromArgb(0x1A, 0x2B, 0x3C))));
+
+        Assert.Equal(System.Drawing.Color.FromArgb(0x1A, 0x2B, 0x3C).ToArgb(), article.Color!.Value.ToArgb());
+        articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e => e.ChangedFields.SequenceEqual(new[] { "color" })));
+
+        await CreateHandler().HandleAsync(new ArticleUpdateCommand(
+            article.Guid, new ArticleUpdateDto(Color: System.Drawing.Color.Red, RemoveColor: true)));
+
+        Assert.Null(article.Color);
     }
 }

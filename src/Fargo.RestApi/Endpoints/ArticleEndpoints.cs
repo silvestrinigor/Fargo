@@ -76,7 +76,7 @@ public static class ArticleEndpoints
         group.MapPatch("/{articleGuid:guid}", UpdateArticleAsync)
             .WithName("PatchArticle")
             .WithSummary("Updates part of an existing article")
-            .WithDescription("Updates only article fields included in the request body. Use the partitions endpoint to change the partitions of the article.")
+            .WithDescription("Updates only article fields included in the request body, including the color (removeColor clears it). Use the partitions endpoint to change the partitions of the article.")
             .Produces(StatusCodes.Status204NoContent);
 
         group.MapPut("/{articleGuid:guid}/is-active", SetActive)

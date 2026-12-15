@@ -1,0 +1,182 @@
+@* The partitions as a tree: each partition nested under its parent, with a search that keeps the path to each match. *@
+@inject IStringLocalizer<PartitionText> T
+
+<div class="list-pane">
+    <div class="list-header">
+        <span class="list-title">@T["Tree_Title"]</span>
+        <InfoButton Topic="PartitionHelp.List" />
+        @if (Tree.Count > 0)
+        {
+            <span class="list-tools">
+                <FluentButton Appearance="Appearance.Stealth" Title="@T["Tree_ExpandAll"]" aria-label="@T["Tree_ExpandAll"]" OnClick="ExpandAll">
+                    <FluentIcon Value="@(new RegularIcons.Size16.ArrowExpand())" Color="Color.Custom" CustomColor="currentColor" />
+                </FluentButton>
+                <FluentButton Appearance="Appearance.Stealth" Title="@T["Tree_CollapseAll"]" aria-label="@T["Tree_CollapseAll"]" OnClick="CollapseAll">
+                    <FluentIcon Value="@(new RegularIcons.Size16.ArrowMinimize())" Color="Color.Custom" CustomColor="currentColor" />
+                </FluentButton>
+            </span>
+        }
+    </div>
+
+    <FluentSearch Value="@_search"
+                  ValueChanged="SearchChanged"
+                  Immediate="true"
+                  ImmediateDelay="200"
+                  Placeholder="@T["Tree_SearchPlaceholder"]"
+                  Style="width: 100%;" />
+
+    <div class="list-summary" aria-live="polite">
+        @if (!Loading && Error is null)
+        {
+            <span>@(Filter.IsSearch ? T.Plural(Filter.Matches!.Count, "Tree_Matches") : T.Plural(Tree.Count, "Tree_Count"))</span>
+        }
+    </div>
+
+    <div class="list-body">
+        @if (Loading && Tree.Count == 0)
+        {
+            <div class="list-center"><FluentProgressRing /></div>
+        }
+        else if (Error is not null)
+        {
+            <StatusMessage Kind="StatusMessage.StatusKind.Error">@Error</StatusMessage>
+        }
+        else if (Tree.Count == 0)
+        {
+            <StatusMessage>@T["Tree_Empty"]</StatusMessage>
+        }
+        else if (Filter.IsSearch && Filter.Matches!.Count == 0)
+        {
+            <StatusMessage>@T["Tree_NoMatch"]</StatusMessage>
+            <div class="list-more">
+                <FluentButton Appearance="Appearance.Outline" OnClick="() => SearchChanged(null)">@T["Tree_ClearSearch"]</FluentButton>
+            </div>
+        }
+        else
+        {
+            <FluentTreeView Class="partition-tree" aria-label="@T["Tree_Title"]">
+                @foreach (var root in Tree.Roots.Where(r => Filter.Visible.Contains(r.Guid)))
+                {
+                    @Node(root)
+                }
+            </FluentTreeView>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly HashSet<Guid> _expanded = [];
+    private string? _search;
+    private PartitionTreeFilter? _filter;
+    private PartitionTree? _filteredTree;
+    private PartitionTree? _shownTree;
+    private Guid? _shownSelection;
+
+    [Parameter, EditorRequired] public PartitionTree Tree { get; set; } = PartitionTree.Empty;
+
+    [Parameter] public bool Loading { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public Guid? SelectedGuid { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnSelect { get; set; }
+
+    private PartitionTreeFilter Filter
+    {
+        get
+        {
+            if (_filter is null || !ReferenceEquals(_filteredTree, Tree))
+            {
+                _filter = Tree.Filter(_search);
+                _filteredTree = Tree;
+            }
+
+            return _filter;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        // The first tree opens its roots. A new tree or a new selection opens the path to the selected partition, so
+        // it is in sight after a create, a move or a link from another page.
+        if (_shownTree is null && Tree.Count > 0)
+        {
+            foreach (var root in Tree.Roots)
+            {
+                _expanded.Add(root.Guid);
+            }
+        }
+
+        if (!ReferenceEquals(_shownTree, Tree) || _shownSelection != SelectedGuid)
+        {
+            if (SelectedGuid is { } selected)
+            {
+                foreach (var ancestor in Tree.AncestorsOf(selected))
+                {
+                    _expanded.Add(ancestor.Guid);
+                }
+            }
+
+            _shownTree = Tree.Count > 0 ? Tree : _shownTree;
+            _shownSelection = SelectedGuid;
+        }
+    }
+
+    private RenderFragment Node(PartitionItem partition) =>
+        @<FluentTreeItem @key="partition.Guid"
+                         Text="@partition.Name"
+                         Expanded="@IsOpen(partition.Guid)"
+                         ExpandedChanged="@(open => SetOpen(partition.Guid, open))"
+                         Selected="@(partition.Guid == SelectedGuid)"
+                         SelectedChanged="@(selected => SelectedChangedAsync(partition.Guid, selected))">
+            <FluentIcon Slot="start" Value="@(partition.IsGlobal ? (Icon)new FilledIcons.Size16.Globe() : new RegularIcons.Size16.Globe())"
+                        Color="Color.Custom" CustomColor="currentColor" />
+            @foreach (var child in Tree.ChildrenOf(partition.Guid).Where(c => Filter.Visible.Contains(c.Guid)))
+            {
+                @Node(child)
+            }
+        </FluentTreeItem>;
+
+    // A search opens the path to each match; what the user opened stays open too.
+    private bool IsOpen(Guid guid) => _expanded.Contains(guid) || Filter.Open.Contains(guid);
+
+    private void SetOpen(Guid guid, bool open)
+    {
+        if (open)
+        {
+            _expanded.Add(guid);
+        }
+        else
+        {
+            _expanded.Remove(guid);
+        }
+    }
+
+    private async Task SelectedChangedAsync(Guid guid, bool selected)
+    {
+        if (selected && guid != SelectedGuid)
+        {
+            await OnSelect.InvokeAsync(guid);
+        }
+    }
+
+    private void SearchChanged(string? value)
+    {
+        _search = value;
+        _filter = null;
+    }
+
+    private void ExpandAll()
+    {
+        foreach (var guid in Filter.Visible)
+        {
+            if (Tree.ChildrenOf(guid).Count > 0)
+            {
+                _expanded.Add(guid);
+            }
+        }
+    }
+
+    private void CollapseAll() => _expanded.Clear();
+}

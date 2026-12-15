@@ -1,0 +1,728 @@
+@page "/articles"
+@page "/articles/{ArticleGuid:guid}"
+@attribute [Authorize]
+@implements IDisposable
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Articles
+@using Fargo.Web.Components.Articles
+@inject ArticleService ArticleApi
+@inject UserAccessService Access
+@inject NavigationManager Navigation
+@inject IDialogService Dialogs
+@inject CreatedEntities Created
+@inject ApiErrors Errors
+@inject IStringLocalizer<ArticleText> T
+@inject IStringLocalizer<CommonText> C
+
+<PageTitle>@T["Page_Title"]</PageTitle>
+
+@if (!_checked)
+{
+    <div class="articles-center"><FluentProgressRing /></div>
+}
+else if (!_canRead)
+{
+    <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Page_NoPermission"]</StatusMessage>
+}
+else
+{
+    <div class="articles-layout">
+        <aside class="articles-list" aria-label="@T["Page_ListLabel"]">
+            <ArticleListPane Items="_items"
+                             Search="@_search"
+                             SearchChanged="SearchChangedAsync"
+                             Total="_total"
+                             HasNextPage="_hasNextPage"
+                             Loading="_listLoading"
+                             LoadingMore="_loadingMore"
+                             Error="@_listError"
+                             SelectedGuid="ArticleGuid"
+                             OnSelect="Select"
+                             OnLoadMore="LoadMoreAsync" />
+        </aside>
+
+        <section class="articles-details" aria-label="@T["Page_DetailsLabel"]">
+            @if (_editModel is not null && _editOriginal is not null && _details is not null)
+            {
+                <ArticleEditForm Details="_details"
+                                 Original="_editOriginal"
+                                 Model="_editModel"
+                                 CanEditFields="_access.CanEditArticles"
+                                 CanChangePartitions="_access.CanChangeArticlePartitions"
+                                 CanSearchPartitions="_access.CanReadPartitions"
+                                 AccessiblePartitions="_access.Partitions"
+                                 PartitionSearch="SearchPartitionsAsync"
+                                 @bind-ActiveTab="_editTab"
+                                 Saving="_saving"
+                                 Error="@_editError"
+                                 ServerErrors="_editServerErrors"
+                                 OnSave="SaveAsync"
+                                 OnCancel="CancelEditAsync" />
+            }
+            else
+            {
+                <ArticleDetailsPane State="_detailsState"
+                                    Details="_details"
+                                    Stock="_stock"
+                                    StockError="@_stockError"
+                                    StockLoading="_stockLoading"
+                                    Error="@_detailsError"
+                                    CanEdit="_access.CanEditAnyArticlePart"
+                                    OnEdit="StartEdit"
+                                    CanActivate="_access.CanActivateArticles"
+                                    ChangingActive="_changingActive"
+                                    OnToggleActive="ToggleActiveAsync"
+                                    CanDelete="_access.CanDeleteArticles"
+                                    Deleting="_deleting"
+                                    OnDelete="DeleteAsync"
+                                    Notice="@_notice"
+                                    @bind-ActiveTab="_viewTab"
+                                    NoArticles="@(!_listLoading && _listError is null && _items.Count == 0)" />
+            }
+        </section>
+    </div>
+
+    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+}
+
+@code {
+    private const int PageSize = 50;
+
+    private readonly List<ArticleListItem> _items = [];
+
+    private bool _checked;
+    private bool _canRead;
+    private UserAccess _access = UserAccess.None;
+
+    private ArticleEditModel? _editOriginal;
+    private ArticleEditModel? _editModel;
+    private bool _saving;
+    private string? _editError;
+    private IReadOnlyDictionary<string, IReadOnlyList<string>>? _editServerErrors;
+    private string? _notice;
+    private bool _changingActive;
+    private bool _deleting;
+
+    // Shown once the page has moved to the article it is about, for example after a create.
+    private string? _pendingNotice;
+
+    // The topic stays selected when moving between articles and between view and edit.
+    private string _viewTab = ArticleTabs.General;
+    private string _editTab = ArticleTabs.General;
+
+    private string? _search;
+    private int _page;
+    private int _total;
+    private bool _hasNextPage;
+    private bool _listLoading = true;
+    private bool _loadingMore;
+    private string? _listError;
+    private CancellationTokenSource? _listCts;
+
+    private Guid? _shownGuid;
+    private DetailsState _detailsState = DetailsState.Empty;
+    private ArticleDetails? _details;
+    private ArticleStock? _stock;
+    private string? _stockError;
+    private bool _stockLoading;
+    private string? _detailsError;
+    private CancellationTokenSource? _detailsCts;
+
+    [Parameter]
+    public Guid? ArticleGuid { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The app is prerendered once before it turns interactive. Loading then would call the API twice, so the
+        // prerender shows the spinner only.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            _access = await Access.GetAsync();
+            _canRead = _access.CanReadArticles;
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _canRead = false;
+            _listError = message;
+        }
+
+        _checked = true;
+
+        Created.Created += OnEntityCreatedAsync;
+
+        if (_canRead)
+        {
+            // Not awaited: the details of an opened article load at the same time instead of after the list.
+            _ = LoadListInBackgroundAsync();
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!RendererInfo.IsInteractive || !_canRead)
+        {
+            return;
+        }
+
+        if (ArticleGuid != _shownGuid)
+        {
+            // Leaving an article ends its edit; ConfirmLeaveAsync already asked about unsaved changes.
+            CloseEdit();
+            _notice = _pendingNotice;
+            _pendingNotice = null;
+
+            await LoadDetailsAsync();
+        }
+    }
+
+    private void Select(Guid guid)
+        => Navigation.NavigateTo($"/articles/{guid}");
+
+    private bool IsDirty
+        => _editModel is not null && _editOriginal is not null
+            && ArticleChangesBuilder.Build(_editOriginal, _editModel).HasChanges;
+
+    private void StartEdit()
+    {
+        if (_details is null)
+        {
+            return;
+        }
+
+        _notice = null;
+        _editError = null;
+        _editServerErrors = null;
+        _editTab = ArticleTabs.ForEdit(_viewTab);
+        _editOriginal = ArticleEditModel.From(_details);
+        _editModel = _editOriginal.Copy();
+    }
+
+    private void CloseEdit()
+    {
+        if (_editModel is not null)
+        {
+            _viewTab = _editTab;
+        }
+
+        _editOriginal = null;
+        _editModel = null;
+        _editError = null;
+        _editServerErrors = null;
+        _saving = false;
+    }
+
+    private async Task CancelEditAsync()
+    {
+        if (!IsDirty || await ConfirmDiscardAsync())
+        {
+            CloseEdit();
+        }
+    }
+
+    // Covers selecting another article, the links inside the pane and the navigation menu.
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (IsDirty && !await ConfirmDiscardAsync())
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    private async Task<bool> ConfirmDiscardAsync()
+    {
+        var dialog = await Dialogs.ShowConfirmationAsync(
+            T["Discard_Message"],
+            T["Discard_Confirm"],
+            T["Discard_Keep"],
+            T["Discard_Title"]);
+
+        var result = await dialog.Result;
+
+        return !result.Cancelled;
+    }
+
+    private Task<IReadOnlyList<NamedReference>> SearchPartitionsAsync(string? text, CancellationToken cancellationToken)
+        => SearchAccessiblePartitionsAsync(text, cancellationToken);
+
+    // Only partitions the user can access may be added; the API would refuse the others.
+    private async Task<IReadOnlyList<NamedReference>> SearchAccessiblePartitionsAsync(
+        string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var found = await ArticleApi.SearchPartitionsAsync(text, 20, cancellationToken);
+
+            return found.Where(p => _access.Partitions.Contains(p.Guid)).Take(8).ToList();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException && IsHandled(ex, out _))
+        {
+            return [];
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_editModel is null || _editOriginal is null || ArticleGuid is not { } guid || _saving)
+        {
+            return;
+        }
+
+        var edited = _editModel;
+        var changes = ArticleChangesBuilder.Build(_editOriginal, edited, _editTab);
+
+        if (!changes.HasChanges)
+        {
+            return;
+        }
+
+        _saving = true;
+        _editError = null;
+        _editServerErrors = null;
+
+        ArticleSaveResult result;
+
+        try
+        {
+            result = await ArticleApi.SaveAsync(guid, changes);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _editError = message;
+            _saving = false;
+
+            return;
+        }
+
+        if (!ReferenceEquals(_editModel, edited))
+        {
+            // The user left the article while it was saving.
+            return;
+        }
+
+        UpdateListRow(guid, edited, result.Saved);
+
+        if (result.Success)
+        {
+            CloseEdit();
+            _notice = T["Notice_Saved"];
+
+            await LoadDetailsAsync();
+
+            return;
+        }
+
+        // What was saved is now the starting point, so a retry sends only what is still missing.
+        _editOriginal = ArticleEditModel.WithSaved(_editOriginal, edited, result.Saved);
+        _editError = SaveFailureMessage(result);
+        _editServerErrors = result.Error is null ? null : Errors.FieldErrors(result.Error);
+        _saving = false;
+    }
+
+    private void UpdateListRow(Guid guid, ArticleEditModel edited, IReadOnlyList<ArticleSavePart> saved)
+    {
+        var index = _items.FindIndex(i => i.Guid == guid);
+
+        if (index < 0)
+        {
+            return;
+        }
+
+        var row = _items[index];
+
+        if (saved.Contains(ArticleSavePart.Fields))
+        {
+            row = row with { Name = edited.Name.Trim() };
+        }
+
+        _items[index] = row;
+    }
+
+    private string SaveFailureMessage(ArticleSaveResult result)
+    {
+        var reason = result.Error is null ? Errors.Message(new InvalidOperationException()) : Errors.Message(result.Error);
+        var part = PartLabel(result.Failed!.Value);
+
+        return result.Saved.Count == 0
+            ? T["Save_PartFailed", part, reason]
+            : T["Save_PartFailedSomeSaved", part, reason, string.Join(", ", result.Saved.Select(PartLabel))];
+    }
+
+    private string PartLabel(ArticleSavePart part) => part switch
+    {
+        ArticleSavePart.Fields => T["Save_Part_Fields"],
+        _ => T["Save_Part_Partitions"]
+    };
+
+    // Activation is its own action, one request, never mixed with an edit.
+    private async Task ToggleActiveAsync()
+    {
+        if (_details is not { } details || _changingActive)
+        {
+            return;
+        }
+
+        var activate = !details.IsActive;
+
+        if (!activate)
+        {
+            var dialog = await Dialogs.ShowConfirmationAsync(
+                T["Deactivate_Message"],
+                T["Details_Deactivate"],
+                C["Action_Cancel"],
+                T["Deactivate_Title", details.Name]);
+
+            if ((await dialog.Result).Cancelled)
+            {
+                return;
+            }
+        }
+
+        _changingActive = true;
+        _notice = null;
+
+        try
+        {
+            await ArticleApi.SetActiveAsync(details.Guid, activate);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _notice = T[activate ? "Activate_Failed" : "Deactivate_Failed", message];
+            _changingActive = false;
+
+            return;
+        }
+
+        _changingActive = false;
+
+        if (ArticleGuid != details.Guid)
+        {
+            return;
+        }
+
+        var index = _items.FindIndex(i => i.Guid == details.Guid);
+
+        if (index >= 0)
+        {
+            _items[index] = _items[index] with { IsActive = activate };
+        }
+
+        await LoadDetailsAsync();
+
+        _notice = activate ? T["Notice_Activated"] : T["Notice_Deactivated"];
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_details is not { } details || _deleting)
+        {
+            return;
+        }
+
+        var dialog = await Dialogs.ShowConfirmationAsync(
+            T["Delete_Message"],
+            T["Details_Delete"],
+            C["Action_Cancel"],
+            T["Delete_Title", details.Name]);
+
+        if ((await dialog.Result).Cancelled)
+        {
+            return;
+        }
+
+        _deleting = true;
+        _notice = null;
+
+        try
+        {
+            await ArticleApi.DeleteAsync(details.Guid);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            // The API refuses an article with items or one another article is built from, and says which.
+            _notice = T["Delete_Failed", message];
+            _deleting = false;
+
+            return;
+        }
+
+        _deleting = false;
+
+        if (_items.RemoveAll(i => i.Guid == details.Guid) > 0)
+        {
+            _total = Math.Max(0, _total - 1);
+        }
+
+        _pendingNotice = T["Notice_Deleted"];
+
+        Navigation.NavigateTo("/articles");
+    }
+
+    private async Task SearchChangedAsync(string? value)
+    {
+        _search = value;
+
+        await LoadListAsync(reset: true);
+    }
+
+    private Task LoadMoreAsync() => LoadListAsync(reset: false);
+
+    private async Task LoadListInBackgroundAsync()
+    {
+        await LoadListAsync(reset: true);
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadListAsync(bool reset)
+    {
+        _listCts?.Cancel();
+
+        var cts = _listCts = new CancellationTokenSource();
+
+        if (reset)
+        {
+            _listLoading = true;
+        }
+        else
+        {
+            _loadingMore = true;
+        }
+
+        _listError = null;
+
+        try
+        {
+            var page = await ArticleApi.SearchAsync(_search, reset ? 1 : _page + 1, PageSize, cts.Token);
+
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (reset)
+            {
+                _items.Clear();
+            }
+
+            _page = reset ? 1 : _page + 1;
+            _items.AddRange(page.Items);
+            _total = page.TotalCount;
+            _hasNextPage = page.HasNextPage;
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _listError = message;
+        }
+        finally
+        {
+            if (ReferenceEquals(_listCts, cts))
+            {
+                _listLoading = false;
+                _loadingMore = false;
+            }
+        }
+    }
+
+    // Each part of the article is shown as soon as it arrives: the article itself first, then its stock and the
+    // names of the articles it refers to, which load in parallel and never hold the rest back.
+    private async Task LoadDetailsAsync()
+    {
+        _detailsCts?.Cancel();
+
+        _shownGuid = ArticleGuid;
+        _details = null;
+        _stock = null;
+        _stockError = null;
+        _stockLoading = false;
+        _detailsError = null;
+
+        if (ArticleGuid is not { } guid)
+        {
+            _detailsState = DetailsState.Empty;
+
+            return;
+        }
+
+        var cts = _detailsCts = new CancellationTokenSource();
+
+        _detailsState = DetailsState.Loading;
+        _stockLoading = true;
+
+        var stockTask = LoadStockAsync(guid, cts);
+
+        ArticleDetails? details;
+
+        try
+        {
+            details = await ArticleApi.GetAsync(guid, cts.Token);
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (ForbiddenApiException)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _detailsState = DetailsState.Forbidden;
+            }
+
+            return;
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _detailsError = message;
+                _detailsState = DetailsState.Error;
+            }
+
+            return;
+        }
+
+        if (cts.IsCancellationRequested)
+        {
+            return;
+        }
+
+        _details = details;
+        _detailsState = details is null ? DetailsState.NotFound : DetailsState.Ready;
+
+        StateHasChanged();
+
+        var namesTask = details is null ? Task.CompletedTask : LoadReferenceNamesAsync(details, cts);
+
+        await Task.WhenAll(stockTask, namesTask);
+    }
+
+    // A failed stock read must not hide the rest of the article.
+    private async Task LoadStockAsync(Guid guid, CancellationTokenSource cts)
+    {
+        ArticleStock? stock = null;
+        string? error = null;
+
+        try
+        {
+            stock = await ArticleApi.GetStockAsync(guid, cts.Token);
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (FargoApiException ex) when (!CurrentUserApi.IsSessionExpired(ex))
+        {
+            error = T["Stock_LoadFailed"];
+        }
+        catch (HttpRequestException)
+        {
+            error = T["Stock_LoadFailed"];
+        }
+        catch (Exception ex) when (IsHandled(ex, out _))
+        {
+            // The session expired: IsHandled already sent the user to sign in.
+            return;
+        }
+
+        if (cts.IsCancellationRequested)
+        {
+            return;
+        }
+
+        _stock = stock;
+        _stockError = error;
+        _stockLoading = false;
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadReferenceNamesAsync(ArticleDetails details, CancellationTokenSource cts)
+    {
+        ArticleDetails named;
+
+        try
+        {
+            named = await ArticleApi.ResolveReferenceNamesAsync(details, cts.Token);
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex) when (IsHandled(ex, out _))
+        {
+            // Names are best effort; the identifiers stay. An expired session was sent to sign in.
+            return;
+        }
+
+        if (cts.IsCancellationRequested || !ReferenceEquals(_details, details))
+        {
+            return;
+        }
+
+        _details = named;
+
+        await InvokeAsync(StateHasChanged);
+    }
+    /// <summary>
+    /// Handles the failures a page can recover from. An expired session sends the user to sign in.
+    /// </summary>
+    private bool IsHandled(Exception exception, out string message)
+    {
+        message = Errors.Message(exception);
+
+        if (CurrentUserApi.IsSessionExpired(exception))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return true;
+        }
+
+        if (exception is ForbiddenApiException)
+        {
+            return true;
+        }
+
+        if (exception is TooManyRequestsApiException)
+        {
+            return true;
+        }
+
+        if (exception is FargoApiException or HttpRequestException)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    // A create in the dialog: show the new article in the list, and confirm it once the page has moved to it.
+    private Task OnEntityCreatedAsync(string kind, Guid guid)
+    {
+        if (kind != CreatedKinds.Article)
+        {
+            return Task.CompletedTask;
+        }
+
+        _pendingNotice = T["Notice_Created"];
+
+        return InvokeAsync(() => LoadListInBackgroundAsync());
+    }
+
+    public void Dispose()
+    {
+        Created.Created -= OnEntityCreatedAsync;
+
+        _listCts?.Cancel();
+        _listCts?.Dispose();
+        _detailsCts?.Cancel();
+        _detailsCts?.Dispose();
+    }
+}

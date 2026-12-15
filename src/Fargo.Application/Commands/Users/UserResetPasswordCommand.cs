@@ -44,6 +44,7 @@ public sealed class UserResetPasswordCommandHandler(
         if (actor.Guid == user.ActorGuid && actor.ActorType == ActorType.User)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.UserCannotResetOwnPassword,
                 "An actor cannot reset its own password; use the identity password change instead.",
                 FargoErrorType.InvalidOperation);
         }

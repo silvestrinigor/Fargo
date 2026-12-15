@@ -1,0 +1,33 @@
+@inject IStringLocalizer<LayoutText> T
+<script type="module" src="@Assets["Components/Layout/ReconnectModal.razor.js"]"></script>
+
+<dialog id="components-reconnect-modal" data-nosnippet>
+    <div class="components-reconnect-container">
+        <div class="components-rejoining-animation" aria-hidden="true">
+            <div></div>
+            <div></div>
+        </div>
+        <p class="components-reconnect-first-attempt-visible">
+            @T["Reconnect_Rejoining"]
+        </p>
+        <p class="components-reconnect-repeated-attempt-visible">
+            @* The seconds are filled in by ReconnectModal.razor.js, so the sentence keeps the element in its place. *@
+            @((MarkupString)T["Reconnect_RetryingIn", "<span id=\"components-seconds-to-next-attempt\"></span>"].Value)
+        </p>
+        <p class="components-reconnect-failed-visible">
+            @T["Reconnect_Failed"]<br />@T["Reconnect_FailedHint"]
+        </p>
+        <button id="components-reconnect-button" class="components-reconnect-failed-visible">
+            @T["Reconnect_Retry"]
+        </button>
+        <p class="components-pause-visible">
+            @T["Reconnect_Paused"]
+        </p>
+        <button id="components-resume-button" class="components-pause-visible">
+            @T["Reconnect_Resume"]
+        </button>
+        <p class="components-resume-failed-visible">
+            @T["Reconnect_ResumeFailed"]<br />@T["Reconnect_ResumeFailedHint"]
+        </p>
+    </div>
+</dialog>

@@ -6,18 +6,12 @@ using UnitsNet;
 namespace Fargo.Core.Events;
 
 /// <summary>
-/// Something that happened to an entity-tracked item: it was created, moved, lost, found or expired, its partitions
-/// changed, or its capacity band changed (container items only). Append-only history owned by the item: deleting it
-/// deletes its events, so there is no deletion event.
+/// Something that happened to an item: it was created, moved, lost, found or expired, its partitions changed, or its
+/// capacity band changed (container items only). Append-only history owned by the item: deleting it deletes its events,
+/// so there is no deletion event. The stock of a container is recorded separately, as a <see cref="StockEvent"/>.
 /// </summary>
 /// <remarks>
-/// <para>
 /// Seeing the events of an item needs access to the item.
-/// </para>
-/// <para>
-/// Creating, moving, losing and finding an item also records an <see cref="ArticleItemEvent"/> in the stock of its
-/// article, in the same save. That one outlives the item and records its deletion.
-/// </para>
 /// </remarks>
 public class ItemEvent : Event
 {
@@ -74,6 +68,12 @@ public class ItemEvent : Event
     /// so it was not counting as stock. <see langword="null"/> for every other type.
     /// </summary>
     public bool? ExpiredInsideLostContainer { get; private init; }
+
+    /// <summary>
+    /// Groups the events of one operation: an entity item's own event and the stock events of its containers. It is
+    /// not unique. <see langword="null"/> when the event stands alone.
+    /// </summary>
+    public Guid? CorrelationGuid { get; private init; }
 
     // Stored as a value and a MassUnitType, like the maximum mass of a container article.
     private double? usedMassValue;
@@ -170,9 +170,10 @@ public class ItemEvent : Event
     /// <remarks>
     /// Call it after the item is placed in its first container.
     /// </remarks>
-    public static ItemEvent NewCreatedEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ItemEvent NewCreatedEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid, Guid? correlationGuid = null)
         => new(item, ItemEventType.Created, occurredAt, actorGuid)
         {
+            CorrelationGuid = correlationGuid,
             ToItemContainerGuid = item.ParentItemContainerGuid,
         };
 
@@ -183,9 +184,10 @@ public class ItemEvent : Event
     /// <remarks>
     /// Call it after the item is moved, with the parent it had before.
     /// </remarks>
-    public static ItemEvent NewMovedEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ItemEvent NewMovedEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid, Guid? correlationGuid = null)
         => new(item, ItemEventType.Moved, occurredAt, actorGuid)
         {
+            CorrelationGuid = correlationGuid,
             FromItemContainerGuid = fromContainerGuid,
             ToItemContainerGuid = item.ParentItemContainerGuid,
         };
@@ -196,9 +198,10 @@ public class ItemEvent : Event
     /// <remarks>
     /// Call it after the item is marked lost.
     /// </remarks>
-    public static ItemEvent NewLostEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ItemEvent NewLostEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid, Guid? correlationGuid = null)
         => new(item, ItemEventType.Lost, occurredAt, actorGuid)
         {
+            CorrelationGuid = correlationGuid,
             FromItemContainerGuid = item.ParentItemContainerGuid,
         };
 
@@ -208,9 +211,10 @@ public class ItemEvent : Event
     /// <remarks>
     /// Call it after the item is marked found and placed.
     /// </remarks>
-    public static ItemEvent NewFoundEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ItemEvent NewFoundEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid, Guid? correlationGuid = null)
         => new(item, ItemEventType.Found, occurredAt, actorGuid)
         {
+            CorrelationGuid = correlationGuid,
             ToItemContainerGuid = item.ParentItemContainerGuid,
         };
 
@@ -235,9 +239,10 @@ public class ItemEvent : Event
     /// <remarks>
     /// Call it after the item is consumed into the kit.
     /// </remarks>
-    public static ItemEvent NewConsumedEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ItemEvent NewConsumedEvent(Item item, Guid? fromContainerGuid, DateTimeOffset occurredAt, Guid actorGuid, Guid? correlationGuid = null)
         => new(item, ItemEventType.Consumed, occurredAt, actorGuid)
         {
+            CorrelationGuid = correlationGuid,
             FromItemContainerGuid = fromContainerGuid,
         };
 
@@ -248,9 +253,10 @@ public class ItemEvent : Event
     /// <remarks>
     /// Call it after the item is restored and placed.
     /// </remarks>
-    public static ItemEvent NewRestoredEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid)
+    public static ItemEvent NewRestoredEvent(Item item, DateTimeOffset occurredAt, Guid actorGuid, Guid? correlationGuid = null)
         => new(item, ItemEventType.Restored, occurredAt, actorGuid)
         {
+            CorrelationGuid = correlationGuid,
             ToItemContainerGuid = item.ParentItemContainerGuid,
         };
 }

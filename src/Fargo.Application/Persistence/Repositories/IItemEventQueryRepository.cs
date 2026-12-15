@@ -21,6 +21,7 @@ public interface IItemEventQueryRepository
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
         Sort? sort = null,
+        Guid? correlationGuid = null,
         CancellationToken cancellationToken = default
     );
 }

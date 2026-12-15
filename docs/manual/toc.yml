@@ -64,6 +64,8 @@
           href: ../cli/reference/article.md
         - name: Item
           href: ../cli/reference/item.md
+        - name: Stock
+          href: ../cli/reference/stock.md
         - name: Partition
           href: ../cli/reference/partition.md
         - name: User Group
@@ -89,6 +91,8 @@
       href: ../web-api/getting-started.md
     - name: Idempotency Keys
       href: ../web-api/idempotency.md
+    - name: Error Codes
+      href: ../web-api/error-codes.md
     - name: API Reference
       href: ../web-api/reference/fargo.swagger.json
 - name: MCP Server

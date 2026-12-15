@@ -1,0 +1,80 @@
+@* The create dialog, in two steps: choose what to create, then fill in its form. *@
+@implements IDialogContentComponent<CreateEntityDialogData>
+@inject IStringLocalizer<LayoutText> T
+
+<div class="create-dialog">
+    @if (_selected is null)
+    {
+        <div class="step">
+            <p class="step-title">@T["Create_WhatToCreate"]</p>
+            <div class="options" role="list">
+                @foreach (var option in Content.Options)
+                {
+                    <button type="button" role="listitem" class="option" @onclick="() => Select(option)">
+                        <FluentIcon Value="@option.Icon()" Color="Color.Custom" CustomColor="currentColor" />
+                        <span class="option-text">
+                            <span class="option-label">@T[option.LabelKey]</span>
+                            <span class="option-description">@T[option.DescriptionKey]</span>
+                        </span>
+                        <FluentIcon Class="option-go" Value="@(new RegularIcons.Size16.ChevronRight())" Color="Color.Custom" CustomColor="currentColor" />
+                    </button>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="step-bar">
+            <FluentButton Appearance="Appearance.Stealth" OnClick="BackAsync" Title="@T["Create_ChooseAnother"]">
+                <FluentIcon Value="@(new RegularIcons.Size16.ArrowLeft())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @T["Create_AllEntities"]
+            </FluentButton>
+            <span class="step-crumb">@T["Create_Crumb", T[_selected.LabelKey]]</span>
+        </div>
+
+        <div class="form-host">
+            <DynamicComponent Type="_selected.Form" Parameters="_formParameters" />
+        </div>
+    }
+</div>
+
+@code {
+    private CreateOption? _selected;
+    private Dictionary<string, object> _formParameters = [];
+
+    [Parameter] public CreateEntityDialogData Content { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        _formParameters = new() { ["Session"] = Content.Session };
+
+        // Opened on one entity: its form shows right away, with the values the opener filled in.
+        if (Content.Start is { } start)
+        {
+            foreach (var (name, value) in Content.FormParameters ?? new Dictionary<string, object>())
+            {
+                _formParameters[name] = value;
+            }
+
+            _selected = start;
+        }
+    }
+
+    private void Select(CreateOption option)
+    {
+        Content.Session.HasInput = false;
+        _selected = option;
+    }
+
+    private async Task BackAsync()
+    {
+        if (Content.Session.HasInput && !await Content.ConfirmDiscard())
+        {
+            return;
+        }
+
+        Content.Session.HasInput = false;
+        _formParameters = new() { ["Session"] = Content.Session };
+        _selected = null;
+    }
+}

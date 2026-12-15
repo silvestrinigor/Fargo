@@ -10,12 +10,12 @@ namespace Fargo.SimulationWorker;
 /// in the rate-limit policy.
 ///
 /// Three flows are covered:
-///  â€¢ Entity-tracked containment flow (Receiver / PutAway / Picker): container
+///  Ã¢â‚¬Â¢ Entity-tracked containment flow (Receiver / PutAway / Picker): container
 ///    and product articles, concrete items, placement, relocation, removal and
 ///    deletion.
-///  â€¢ Event-tracked bulk flow (BulkHandler): an event-tracked article plus
+///  Ã¢â‚¬Â¢ Event-tracked bulk flow (BulkHandler): an event-tracked article plus
 ///    creation, transfer and deletion events (event-tracked stock always lives in a container).
-///  â€¢ Read-only flow (Auditor): inventory, movements, item-event and audit-log
+///  Ã¢â‚¬Â¢ Read-only flow (Auditor): inventory, movements, item-event and audit-log
 ///    queries.
 /// </summary>
 internal sealed class OperatorActions(SimulationOptions options, Names names, Check check)
@@ -92,7 +92,7 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         var article = ctx.PickRandomGuid(ctx.ProductArticles);
         if (article is null)
         {
-            // No article yet â€” bootstrap one first.
+            // No article yet Ã¢â‚¬â€ bootstrap one first.
             return await CreateProductArticleAsync(ctx, ct);
         }
 
@@ -212,11 +212,10 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
             return await CreateBulkArticleAsync(ctx, ct);
         }
 
-        await ctx.Client.V1.ArticleItemEvents.PostAsync(
-            new ArticleItemEventCreateDto
+        await ctx.Client.V1.StockEvents.Added.PostAsync(
+            new StockIncreaseDto
             {
                 ArticleGuid = article.Value,
-                EventType = FargoCodes.EventCreation,
                 Quantity = new Scalar { Double = ctx.Random.Next(10, 200) },
                 ItemContainerGuid = container.Value,
             },
@@ -242,11 +241,10 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
         }
         while (to == from);
 
-        await ctx.Client.V1.ArticleItemEvents.PostAsync(
-            new ArticleItemEventCreateDto
+        await ctx.Client.V1.StockEvents.Moved.PostAsync(
+            new StockMoveDto
             {
                 ArticleGuid = article.Value,
-                EventType = FargoCodes.EventMoviment,
                 Quantity = new Scalar { Double = ctx.Random.Next(1, 30) },
                 FromItemContainerGuid = from,
                 ToItemContainerGuid = to,
@@ -265,11 +263,10 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
             return await BulkReceiptAsync(ctx, ct);
         }
 
-        await ctx.Client.V1.ArticleItemEvents.PostAsync(
-            new ArticleItemEventCreateDto
+        await ctx.Client.V1.StockEvents.Removed.PostAsync(
+            new StockDecreaseDto
             {
                 ArticleGuid = article.Value,
-                EventType = FargoCodes.EventDeletion,
                 Quantity = new Scalar { Double = ctx.Random.Next(1, 10) },
                 ItemContainerGuid = container.Value,
             },
@@ -309,7 +306,7 @@ internal sealed class OperatorActions(SimulationOptions options, Names names, Ch
                 return "audit-list-items";
 
             case 2:
-                await ctx.Client.V1.ArticleItemEvents.GetAsync(cfg =>
+                await ctx.Client.V1.ItemEvents.GetAsync(cfg =>
                 {
                     cfg.QueryParameters.Page = 1;
                     cfg.QueryParameters.Limit = 20;

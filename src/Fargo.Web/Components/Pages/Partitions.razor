@@ -1,0 +1,514 @@
+@page "/partitions"
+@page "/partitions/{PartitionGuid:guid}"
+@attribute [Authorize]
+@implements IDisposable
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Articles
+@inject PartitionService PartitionApi
+@inject UserAccessService Access
+@inject NavigationManager Navigation
+@inject IDialogService Dialogs
+@inject CreatedEntities Created
+@inject CreateDialogLauncher CreateDialog
+@inject ApiErrors Errors
+@inject IStringLocalizer<PartitionText> T
+@inject IStringLocalizer<CommonText> C
+
+<PageTitle>@T["Page_Title"]</PageTitle>
+
+@if (!_checked)
+{
+    <div class="partitions-center"><FluentProgressRing /></div>
+}
+else if (!_canRead)
+{
+    <StatusMessage Kind="StatusMessage.StatusKind.Warning">@(_treeError ?? T["Page_NoPermission"])</StatusMessage>
+}
+else
+{
+    <div class="partitions-layout">
+        <aside class="partitions-tree" aria-label="@T["Page_TreeLabel"]">
+            <PartitionTreePane Tree="_tree"
+                               Loading="_treeLoading"
+                               Error="@_treeError"
+                               SelectedGuid="PartitionGuid"
+                               OnSelect="Select" />
+        </aside>
+
+        <section class="partitions-details" aria-label="@T["Page_DetailsLabel"]">
+            @if (_editModel is not null && _editOriginal is not null && _partition is not null)
+            {
+                <PartitionEditForm Partition="_partition"
+                                   Tree="_tree"
+                                   Original="_editOriginal"
+                                   Model="_editModel"
+                                   CanEditFields="_access.CanEditPartitions"
+                                   CanMove="_access.CanMovePartitions"
+                                   @bind-ActiveTab="_tab"
+                                   Saving="_saving"
+                                   Error="@_editError"
+                                   ServerErrors="_editServerErrors"
+                                   OnSave="SaveAsync"
+                                   OnCancel="CancelEditAsync" />
+            }
+            else
+            {
+                <PartitionDetailsPane State="_detailsState"
+                                      Partition="_partition"
+                                      Tree="_tree"
+                                      EntityKinds="_entityKinds"
+                                      @bind-ActiveTab="_tab"
+                                      CanEdit="_access.CanEditAnyPartitionPart"
+                                      OnEdit="StartEdit"
+                                      CanCreateChild="_access.CanCreatePartitions"
+                                      OnCreateChild="CreateChildAsync"
+                                      CanDelete="_access.CanDeletePartitions"
+                                      Deleting="_deleting"
+                                      OnDelete="DeleteAsync"
+                                      Notice="@_notice"
+                                      Error="@_detailsError"
+                                      NoPartitions="@(!_treeLoading && _treeError is null && _tree.Count == 0)" />
+            }
+        </section>
+    </div>
+
+    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+}
+
+@code {
+    private bool _checked;
+    private bool _canRead;
+    private UserAccess _access = UserAccess.None;
+    private IReadOnlyList<PartitionEntityKind> _entityKinds = [];
+
+    private PartitionTree _tree = PartitionTree.Empty;
+    private bool _treeLoading = true;
+    private string? _treeError;
+    private CancellationTokenSource? _treeCts;
+
+    private Guid? _shownGuid;
+    private DetailsState _detailsState = DetailsState.Empty;
+    private PartitionItem? _partition;
+    private string? _detailsError;
+    private CancellationTokenSource? _detailsCts;
+
+    private PartitionEditModel? _editOriginal;
+    private PartitionEditModel? _editModel;
+    private bool _saving;
+    private string? _editError;
+    private IReadOnlyDictionary<string, IReadOnlyList<string>>? _editServerErrors;
+    private bool _deleting;
+    private string? _notice;
+
+    // Shown once the page has moved to the partition it is about, for example after a create or a delete.
+    private string? _pendingNotice;
+
+    // The topic stays selected when moving between partitions and between view and edit.
+    private string _tab = PartitionTabs.General;
+
+    [Parameter]
+    public Guid? PartitionGuid { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The app is prerendered once before it turns interactive; loading then would call the API twice.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            _access = await Access.GetAsync();
+            _canRead = _access.CanReadPartitions;
+            _entityKinds = EntityKindsFor(_access);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _canRead = false;
+            _treeError = message;
+        }
+
+        _checked = true;
+
+        Created.Created += OnEntityCreatedAsync;
+
+        if (_canRead)
+        {
+            // Not awaited: the details of an opened partition load at the same time instead of after the tree.
+            _ = LoadTreeInBackgroundAsync();
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!RendererInfo.IsInteractive || !_canRead)
+        {
+            return;
+        }
+
+        if (PartitionGuid != _shownGuid)
+        {
+            // Leaving a partition ends its edit; ConfirmLeaveAsync already asked about unsaved changes.
+            CloseEdit();
+            _notice = _pendingNotice;
+            _pendingNotice = null;
+
+            await LoadDetailsAsync();
+        }
+    }
+
+    // The Entities topic lists only the kinds the user may read; the API would refuse the others.
+    private static IReadOnlyList<PartitionEntityKind> EntityKindsFor(UserAccess access)
+    {
+        var kinds = new List<PartitionEntityKind>();
+
+        if (access.CanReadArticles)
+        {
+            kinds.Add(PartitionEntityKind.Article);
+        }
+
+        if (access.CanReadItems)
+        {
+            kinds.Add(PartitionEntityKind.Item);
+        }
+
+        if (access.CanReadUsers)
+        {
+            kinds.Add(PartitionEntityKind.User);
+        }
+
+        if (access.CanReadUserGroups)
+        {
+            kinds.Add(PartitionEntityKind.UserGroup);
+        }
+
+        return kinds;
+    }
+
+    private void Select(Guid guid) => Navigation.NavigateTo($"/partitions/{guid}");
+
+    private bool IsDirty
+        => _editModel is not null && _editOriginal is not null
+            && PartitionChangesBuilder.Build(_editOriginal, _editModel).HasChanges;
+
+    private void StartEdit()
+    {
+        if (_partition is null)
+        {
+            return;
+        }
+
+        _notice = null;
+        _editError = null;
+        _editServerErrors = null;
+
+        // The Entities topic is read-only, so the edit opens on General.
+        if (_tab == PartitionTabs.Entities)
+        {
+            _tab = PartitionTabs.General;
+        }
+
+        _editOriginal = PartitionEditModel.From(_partition);
+        _editModel = _editOriginal.Copy();
+    }
+
+    private void CloseEdit()
+    {
+        _editOriginal = null;
+        _editModel = null;
+        _editError = null;
+        _editServerErrors = null;
+        _saving = false;
+    }
+
+    private async Task CancelEditAsync()
+    {
+        if (!IsDirty || await ConfirmDiscardAsync())
+        {
+            CloseEdit();
+        }
+    }
+
+    // Covers selecting another partition, the links inside the pane and the navigation menu.
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (IsDirty && !await ConfirmDiscardAsync())
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    private async Task<bool> ConfirmDiscardAsync()
+    {
+        var dialog = await Dialogs.ShowConfirmationAsync(
+            T["Discard_Message"], T["Discard_Confirm"], T["Discard_Keep"], T["Discard_Title"]);
+
+        return !(await dialog.Result).Cancelled;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_editModel is null || _editOriginal is null || PartitionGuid is not { } guid || _saving)
+        {
+            return;
+        }
+
+        var edited = _editModel;
+        var changes = PartitionChangesBuilder.Build(_editOriginal, edited, _tab);
+
+        if (!changes.HasChanges)
+        {
+            return;
+        }
+
+        _saving = true;
+        _editError = null;
+        _editServerErrors = null;
+
+        PartitionSaveResult result;
+
+        try
+        {
+            result = await PartitionApi.SaveAsync(guid, changes);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _editError = message;
+            _saving = false;
+
+            return;
+        }
+
+        if (!ReferenceEquals(_editModel, edited))
+        {
+            // The user left the partition while it was saving.
+            return;
+        }
+
+        if (result.Saved.Count > 0)
+        {
+            // A rename changes the tree labels, a move its shape.
+            _ = LoadTreeInBackgroundAsync();
+        }
+
+        if (result.Success)
+        {
+            CloseEdit();
+            _notice = T["Notice_Saved"];
+
+            await LoadDetailsAsync();
+
+            return;
+        }
+
+        // What was saved is now the starting point, so a retry sends only what is still missing.
+        _editOriginal = PartitionEditModel.WithSaved(_editOriginal, edited, result.Saved);
+        _editError = SaveFailureMessage(result);
+        _editServerErrors = result.Error is null ? null : Errors.FieldErrors(result.Error);
+        _saving = false;
+    }
+
+    private string SaveFailureMessage(PartitionSaveResult result)
+    {
+        var reason = Errors.Message(result.Error ?? new InvalidOperationException());
+        var part = PartLabel(result.Failed!.Value);
+
+        return result.Saved.Count == 0
+            ? T["Save_PartFailed", part, reason]
+            : T["Save_PartFailedSomeSaved", part, reason, string.Join(", ", result.Saved.Select(PartLabel))];
+    }
+
+    private string PartLabel(PartitionSavePart part)
+        => part == PartitionSavePart.Fields ? T["Save_Part_Fields"] : T["Save_Part_Parent"];
+
+    private async Task CreateChildAsync()
+    {
+        if (_partition is not { } parent)
+        {
+            return;
+        }
+
+        await CreateDialog.OpenAsync(
+            CreateOptions.For(_access),
+            CreateOptions.Partition,
+            new Dictionary<string, object> { ["ParentGuid"] = parent.Guid });
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_partition is not { } partition || _deleting)
+        {
+            return;
+        }
+
+        var dialog = await Dialogs.ShowConfirmationAsync(
+            T["Delete_Message"], T["Details_Delete"], C["Action_Cancel"], T["Delete_Title", partition.Name]);
+
+        if ((await dialog.Result).Cancelled)
+        {
+            return;
+        }
+
+        _deleting = true;
+        _notice = null;
+
+        try
+        {
+            await PartitionApi.DeleteAsync(partition.Guid);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _notice = T["Delete_Failed", message];
+            _deleting = false;
+
+            return;
+        }
+
+        _deleting = false;
+
+        // Open the parent when the user can see it, so the place the partition was in stays in sight.
+        var parent = _tree.VisibleParentOf(partition.Guid);
+
+        _pendingNotice = T["Notice_Deleted"];
+        _ = LoadTreeInBackgroundAsync();
+
+        Navigation.NavigateTo(parent is null ? "/partitions" : $"/partitions/{parent.Guid}");
+    }
+
+    private async Task LoadTreeInBackgroundAsync()
+    {
+        await LoadTreeAsync();
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadTreeAsync()
+    {
+        _treeCts?.Cancel();
+
+        var cts = _treeCts = new CancellationTokenSource();
+
+        _treeLoading = true;
+        _treeError = null;
+
+        try
+        {
+            var partitions = await PartitionApi.GetAllAsync(cts.Token);
+
+            if (!cts.IsCancellationRequested)
+            {
+                _tree = new PartitionTree(partitions);
+            }
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _treeError = message;
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(_treeCts, cts))
+            {
+                _treeLoading = false;
+            }
+        }
+    }
+
+    private async Task LoadDetailsAsync()
+    {
+        _detailsCts?.Cancel();
+
+        _shownGuid = PartitionGuid;
+        _partition = null;
+        _detailsError = null;
+
+        if (PartitionGuid is not { } guid)
+        {
+            _detailsState = DetailsState.Empty;
+
+            return;
+        }
+
+        var cts = _detailsCts = new CancellationTokenSource();
+
+        _detailsState = DetailsState.Loading;
+
+        try
+        {
+            var partition = await PartitionApi.GetAsync(guid, cts.Token);
+
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _partition = partition;
+            _detailsState = partition is null ? DetailsState.NotFound : DetailsState.Ready;
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+        }
+        catch (ForbiddenApiException)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _detailsState = DetailsState.Forbidden;
+            }
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _detailsError = message;
+                _detailsState = DetailsState.Error;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Handles the failures a page can recover from. An expired session sends the user to sign in.
+    /// </summary>
+    private bool IsHandled(Exception exception, out string message)
+    {
+        message = Errors.Message(exception);
+
+        if (CurrentUserApi.IsSessionExpired(exception))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return true;
+        }
+
+        return exception is FargoApiException or HttpRequestException;
+    }
+
+    // A create in the dialog: reload the tree so it has the new partition, and confirm once the page shows it.
+    private Task OnEntityCreatedAsync(string kind, Guid guid)
+    {
+        if (kind != CreatedKinds.Partition)
+        {
+            return Task.CompletedTask;
+        }
+
+        _pendingNotice = T["Notice_Created"];
+
+        return InvokeAsync(() => LoadTreeInBackgroundAsync());
+    }
+
+    public void Dispose()
+    {
+        Created.Created -= OnEntityCreatedAsync;
+
+        _treeCts?.Cancel();
+        _treeCts?.Dispose();
+        _detailsCts?.Cancel();
+        _detailsCts?.Dispose();
+    }
+}

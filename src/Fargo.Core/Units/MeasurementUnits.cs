@@ -1,4 +1,5 @@
 using Fargo.Core.Common;
+using Fargo.Core.Exceptions.Units;
 using UnitsNet.Units;
 
 namespace Fargo.Core.Units;
@@ -90,23 +91,17 @@ public static class MeasurementUnits
     /// <exception cref="FargoCoreException">The UnitsNet unit is not one of the defined mass units.</exception>
     public static MassUnitDefinition Of(MassUnit unit)
         => Mass.FirstOrDefault(u => u.UnitsNetUnit == unit)
-            ?? throw new FargoCoreException(
-                $"The mass unit '{unit}' is not supported. Use one of: {MassAbbreviations}.",
-                FargoErrorType.InvalidOperation);
+            ?? throw new MassUnitNotSupportedFargoCoreException(unit, MassAbbreviations);
 
     /// <exception cref="FargoCoreException">The UnitsNet unit is not one of the defined length units.</exception>
     public static LengthUnitDefinition Of(LengthUnit unit)
         => Length.FirstOrDefault(u => u.UnitsNetUnit == unit)
-            ?? throw new FargoCoreException(
-                $"The length unit '{unit}' is not supported. Use one of: {LengthAbbreviations}.",
-                FargoErrorType.InvalidOperation);
+            ?? throw new LengthUnitNotSupportedFargoCoreException(unit, LengthAbbreviations);
 
     /// <exception cref="FargoCoreException">The UnitsNet unit is not one of the defined volume units.</exception>
     public static VolumeUnitDefinition Of(VolumeUnit unit)
         => Volume.FirstOrDefault(u => u.UnitsNetUnit == unit)
-            ?? throw new FargoCoreException(
-                $"The volume unit '{unit}' is not supported. Use one of: {VolumeAbbreviations}.",
-                FargoErrorType.InvalidOperation);
+            ?? throw new VolumeUnitNotSupportedFargoCoreException(unit, VolumeAbbreviations);
 
     public static VolumeUnitDefinition Of(VolumeUnitType type)
         => Volume.FirstOrDefault(u => u.Type == type)

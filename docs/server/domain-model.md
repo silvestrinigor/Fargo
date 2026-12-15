@@ -16,7 +16,8 @@ Every domain entity has a `Guid` identity (`IEntity`) and reports its kind
 | --- | --- |
 | **Article** | A product definition in the catalog. Has a type, a tracking mode (entity or event), an optional external id (the identifier in another system), dimensions, mass, color, and shelf life. |
 | **Item** | A physical instance of an **entity-tracked** article. May live inside a container item. Its creation, moves, loss and deletion are recorded as item events. A component consumed into a kit item has the status `Consumed` and lives inside the kit item. |
-| **ArticleItemEvent** | A positive quantity of an article that was created, deleted, or moved between containers (or into/out of no container), and when. For an event-tracked article it is recorded by a client and is the source of event-based inventory. For an entity-tracked article the application records it when an item is created, moved or deleted, and it keeps the item's GUID after the item is gone. Assembling or disassembling a kit writes `Consumed` and `Produced` events; there is no separate record that groups them. |
+| **ItemEvent** | Something that happened to an item, owned by the item and deleted with it: created, moved, lost, found, expired, fixed, partitions changed, or (for a container) its capacity band changed. A correlation guid joins an item's own event to the stock events of its containers. |
+| **StockEvent** | A change to the **own stock** of a container of an event-tracked article: a positive quantity that increased or decreased it, and when. Owned by the container and deleted with it, these events are the source of event-based inventory. A move is one stock event per container, and the events of one operation (a move, a kit assembly) share a correlation guid. |
 | **Partition** | A node in the access hierarchy. Scopes which actors can see which entities. |
 | **Actor** | An identity that authenticates and acts, carrying the authorization state shared by every kind of identity: directly granted **permissions**, partition **membership**, and partition **access**. Its kind (`ActorType`) is either a **User** or a **ServiceAccount**. |
 | **User** | The user-specific data owned by a user actor: its nameid, optional profile fields, authentication details, and user-group memberships. |
@@ -35,7 +36,8 @@ flowchart TD
     Partition["Partition<br/>(hierarchy)"]
     Article["Article"]
     Item["Item"]
-    ArticleItemEvent["ArticleItemEvent"]
+    ItemEvent["ItemEvent"]
+    StockEvent["StockEvent"]
     Actor["Actor"]
     User["User"]
     ServiceAccount["ServiceAccount"]
@@ -47,8 +49,9 @@ flowchart TD
     Item -->|instance of| Article
     Item -->|belongs to| Partition
     Item -->|contained in| Item
-    ArticleItemEvent -->|records stock of| Article
-    ArticleItemEvent -->|from / to| Item
+    ItemEvent -->|history of| Item
+    StockEvent -->|stock of| Item
+    StockEvent -->|stock of| Article
     Actor -->|is a| User
     Actor -->|is a| ServiceAccount
     Actor -->|has access to| Partition

@@ -30,6 +30,7 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
         DateTimeOffset? periodStart = null,
         DateTimeOffset? periodEnd = null,
         Sort? sort = null,
+        Guid? correlationGuid = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = context.ItemEvents
@@ -42,6 +43,11 @@ public sealed class ItemEventRepository(FargoDbContext context) : IItemEventRepo
         if (itemGuid is not null)
         {
             queryFiltered = queryFiltered.Where(e => e.ItemGuid == itemGuid);
+        }
+
+        if (correlationGuid is not null)
+        {
+            queryFiltered = queryFiltered.Where(e => e.CorrelationGuid == correlationGuid);
         }
 
         if (eventType is not null)
