@@ -10,10 +10,9 @@ namespace Fargo.Client.ErrorHandling;
 /// </summary>
 public sealed class ProblemDetailsHandler : DelegatingHandler
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    // Case-sensitive on purpose: the members carry their JSON names, and a case-insensitive match would bind the
+    // "errorCode" extension to the ignored ErrorCode property and drop it instead of keeping it in Extensions.
+    private static readonly JsonSerializerOptions JsonOptions = new();
 
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
