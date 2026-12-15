@@ -138,6 +138,28 @@
                         </section>
                     </div>
                 </FluentTab>
+                <FluentTab Id="@PartitionTabs.Entities" Label="@T["Tab_Entities"]">
+                    <div class="tab-content">
+                        @* Rendered only while open: each list reads the API, and switching partitions would read them all. *@
+                        @if (ActiveTab == PartitionTabs.Entities)
+                        {
+                            <div class="entities-intro">
+                                <p class="muted">@(Partition.IsGlobal ? T["Entities_IntroGlobal"] : T["Entities_Intro"])</p>
+                                <InfoButton Topic="PartitionHelp.Entities" />
+                            </div>
+
+                            @if (EntityKinds.Count == 0)
+                            {
+                                <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Entities_NoPermission"]</StatusMessage>
+                            }
+
+                            @foreach (var kind in EntityKinds)
+                            {
+                                <PartitionEntityList @key="(kind, Partition.Guid)" Kind="kind" PartitionGuid="Partition.Guid" />
+                            }
+                        }
+                    </div>
+                </FluentTab>
             </FluentTabs>
             break;
     }
@@ -154,6 +176,9 @@
     [Parameter] public string ActiveTab { get; set; } = PartitionTabs.General;
 
     [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    /// <summary>The kinds of entity the user may read, which the Entities topic lists.</summary>
+    [Parameter] public IReadOnlyList<PartitionEntityKind> EntityKinds { get; set; } = [];
 
     [Parameter] public bool CanEdit { get; set; }
 

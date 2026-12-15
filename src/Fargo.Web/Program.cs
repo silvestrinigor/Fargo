@@ -105,6 +105,8 @@ builder.Services.AddScoped<ArticleService>();
 
 builder.Services.AddScoped<PartitionService>();
 
+builder.Services.AddScoped<PartitionEntitiesService>();
+
 builder.Services.AddScoped<CreateDialogLauncher>();
 
 builder.Services.AddScoped<AccountService>();

@@ -1,3 +1,5 @@
+using Fargo.Web.Common;
+
 namespace Fargo.Web.Partitions;
 
 /// <summary>
@@ -36,4 +38,41 @@ public static class PartitionTabs
     public const string General = "general";
 
     public const string Hierarchy = "hierarchy";
+
+    public const string Entities = "entities";
 }
+
+/// <summary>
+/// The kinds of entity the Entities topic of a partition lists.
+/// </summary>
+public enum PartitionEntityKind
+{
+    Article,
+    Item,
+    User,
+    UserGroup
+}
+
+/// <summary>
+/// One entity placed in a partition, as its row in the Entities topic shows it.
+/// </summary>
+/// <param name="Title">
+/// The name of the entity. For an item, the name of its article, which <paramref name="TitleState"/> may mark as
+/// restricted.
+/// </param>
+/// <param name="Detail">A second line, such as the full name of a user.</param>
+/// <param name="ItemStatus">For an item, the <c>ItemStatus</c> number of the API contract.</param>
+/// <param name="Href">The page of the entity, when Fargo.Web has one.</param>
+public sealed record PartitionEntityRow(
+    Guid Guid,
+    string? Title,
+    ReferenceState TitleState,
+    string? Detail = null,
+    bool Inactive = false,
+    bool Admin = false,
+    int? ItemStatus = null,
+    DateTimeOffset? ExpiresAt = null,
+    string? Href = null);
+
+/// <summary>One page of the entities of a partition.</summary>
+public sealed record PartitionEntityPage(IReadOnlyList<PartitionEntityRow> Rows, int TotalCount, bool HasNextPage);

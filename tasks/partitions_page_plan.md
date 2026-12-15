@@ -16,6 +16,10 @@ Implemented with these decisions:
   it in place: one request, and a move is always shown right.
 - Partition names elsewhere (article partitions) link to `/partitions/{guid}`;
   inside forms they do not (`PartitionName Link="false"`).
+- Added later: an **Entities** topic lists, per kind the user may read
+  (articles, items, users, user groups), the entities placed directly in the
+  partition, with a search and pages of 50 (`PartitionEntitiesService`).
+  It is rendered only while open.
 
 ## Goal
 

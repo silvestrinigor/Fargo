@@ -111,3 +111,9 @@ a {
     gap: 16px;
     padding-top: 16px;
 }
+
+.entities-intro {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}

@@ -1,0 +1,200 @@
+@* The entities of one kind placed in a partition: a search, a count and a list read page by page. *@
+@using Fargo.Client.ErrorHandling
+@implements IDisposable
+@inject PartitionEntitiesService EntitiesApi
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<PartitionText> T
+@inject IStringLocalizer<ReferenceText> R
+
+<section class="entity-section">
+    <SectionHeader Title="@T[$"Entities_{Kind}_Title"]" Help="@HelpTopic" />
+
+    <FluentSearch Value="@_search" ValueChanged="SearchChangedAsync" Immediate="true" ImmediateDelay="300"
+                  Placeholder="@T[$"Entities_{Kind}_Search"]" aria-label="@T[$"Entities_{Kind}_Search"]" Style="width: 100%;" />
+
+    <div class="entity-summary" aria-live="polite">
+        @if (!_loading && _error is null)
+        {
+            <span>@T.Plural(_total, $"Entities_{Kind}_Count")</span>
+        }
+    </div>
+
+    @if (_loading && _rows.Count == 0)
+    {
+        <div class="entity-center"><FluentProgressRing Width="24px" /></div>
+    }
+    else if (_error is not null)
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Error">@_error</StatusMessage>
+    }
+    else if (_rows.Count == 0)
+    {
+        <p class="muted">@(string.IsNullOrWhiteSpace(_search) ? T[$"Entities_{Kind}_Empty"] : T["Entities_NoMatch"])</p>
+    }
+    else
+    {
+        <ul class="entity-list">
+            @foreach (var row in _rows)
+            {
+                <li class="entity-row">
+                    <FluentIcon Value="@Icon" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                    <span class="entity-text">
+                        <span class="entity-title">
+                            @if (row.TitleState != ReferenceState.Available)
+                            {
+                                <span class="muted">@ReferenceHelp.Label(R, EntityKind.Article, row.TitleState)</span>
+                            }
+                            else if (row.Href is not null)
+                            {
+                                <a href="@row.Href">@row.Title</a>
+                            }
+                            else
+                            {
+                                @row.Title
+                            }
+                        </span>
+                        @if (DetailText(row) is { } detail)
+                        {
+                            <span class="entity-detail">@detail</span>
+                        }
+                    </span>
+                    @if (row.Admin)
+                    {
+                        <span class="entity-badge">@T[$"Entities_{Kind}_Admin"]</span>
+                    }
+                    @if (row.Inactive)
+                    {
+                        <span class="entity-badge">@T["Entities_Inactive"]</span>
+                    }
+                </li>
+            }
+        </ul>
+
+        @if (_hasNextPage)
+        {
+            <div class="entity-more">
+                <FluentButton Appearance="Appearance.Outline" Loading="_loading" Disabled="_loading" OnClick="LoadMoreAsync">
+                    @T["Entities_LoadMore"]
+                </FluentButton>
+            </div>
+        }
+    }
+</section>
+
+@code {
+    private const int PageSize = 50;
+
+    private readonly List<PartitionEntityRow> _rows = [];
+    private string? _search;
+    private int _page;
+    private int _total;
+    private bool _hasNextPage;
+    private bool _loading = true;
+    private string? _error;
+    private CancellationTokenSource? _cts;
+
+    [Parameter, EditorRequired] public PartitionEntityKind Kind { get; set; }
+
+    [Parameter, EditorRequired] public Guid PartitionGuid { get; set; }
+
+    private HelpTopic? HelpTopic => Kind == PartitionEntityKind.Item ? PartitionHelp.Items : null;
+
+    private Icon Icon => Kind switch
+    {
+        PartitionEntityKind.Article => new RegularIcons.Size16.Box(),
+        PartitionEntityKind.Item => new RegularIcons.Size16.Tag(),
+        PartitionEntityKind.User => new RegularIcons.Size16.Person(),
+        _ => new RegularIcons.Size16.People()
+    };
+
+    protected override Task OnInitializedAsync() => LoadAsync(reset: true);
+
+    private string? DetailText(PartitionEntityRow row)
+    {
+        if (Kind != PartitionEntityKind.Item)
+        {
+            return row.Detail;
+        }
+
+        var status = row.ItemStatus switch
+        {
+            1 => T["Entities_Item_Active"].Value,
+            2 => T["Entities_Item_Lost"].Value,
+            3 => T["Entities_Item_Consumed"].Value,
+            _ => null
+        };
+
+        return row.ExpiresAt is { } expires
+            ? T["Entities_Item_StatusExpires", status ?? string.Empty, expires.ToLocalTime().ToString("d")]
+            : status;
+    }
+
+    private async Task SearchChangedAsync(string? value)
+    {
+        _search = value;
+
+        await LoadAsync(reset: true);
+    }
+
+    private Task LoadMoreAsync() => LoadAsync(reset: false);
+
+    private async Task LoadAsync(bool reset)
+    {
+        _cts?.Cancel();
+
+        var cts = _cts = new CancellationTokenSource();
+        var page = reset ? 1 : _page + 1;
+
+        _loading = true;
+        _error = null;
+
+        try
+        {
+            var result = await EntitiesApi.ListAsync(Kind, PartitionGuid, _search, page, PageSize, cts.Token);
+
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (reset)
+            {
+                _rows.Clear();
+            }
+
+            _rows.AddRange(result.Rows);
+            _page = page;
+            _total = result.TotalCount;
+            _hasNextPage = result.HasNextPage;
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _error = Errors.Message(ex);
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(_cts, cts))
+            {
+                _loading = false;
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}
