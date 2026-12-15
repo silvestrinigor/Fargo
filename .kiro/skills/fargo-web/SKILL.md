@@ -101,7 +101,7 @@ Never convey state by color alone or by icon alone; always include text.
 | Feedback | `FluentMessageBar` (inline), `IToastService` (transient), `IDialogService` (confirmations) |
 | Loading | `FluentProgressRing` / `FluentSkeleton` |
 
-The providers (`FluentToastProvider`, `FluentDialogProvider`, `FluentTooltipProvider`, `FluentMessageBarProvider`) are already in `MainLayout`. Do not duplicate them.
+The providers (`FluentToastProvider`, `FluentDialogProvider`, `FluentTooltipProvider`, `FluentMessageBarProvider`, `FluentMenuProvider`) are already in `MainLayout` and `AccountLayout`. Do not duplicate them.
 
 For icons, use the aliases already imported: `new RegularIcons.Size20.Home()` (outline, default) and `FilledIcons` for active/selected state. Sizes 16, 20, 24 and 32. Confirm the icon exists in the package before using it; a nonexistent name breaks the build.
 

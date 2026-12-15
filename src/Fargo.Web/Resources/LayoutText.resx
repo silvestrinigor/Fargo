@@ -32,4 +32,5 @@
   <data name="Header_AccountSettings" xml:space="preserve"><value>Account settings</value></data>
   <data name="Header_SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Header_Home" xml:space="preserve"><value>Go to the home page</value></data>
+  <data name="Header_UserMenu" xml:space="preserve"><value>Open the user menu</value></data>
 </root>
