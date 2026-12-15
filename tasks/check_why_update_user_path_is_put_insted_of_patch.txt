@@ -1,3 +1,0 @@
-why update user endpoint is put insted of patch?
-description says "Replaces an existing user", but the endoint updates the specified user basic information.
-same problem with user groups/other endpoints.

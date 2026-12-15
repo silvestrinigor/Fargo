@@ -1,4 +1,0 @@
-simplify the list queries to return a resumed information about the entity insted of all the detailed content obtained too by the specificy by guid query.
-to get the detailed information, should be necessary query by specificy id.
-example: in the article list query, return only basic information in the articles table (without the include tables for best performance), and detailed information will be by guid request and by external id request.
-apply that pattern for all entities query.
