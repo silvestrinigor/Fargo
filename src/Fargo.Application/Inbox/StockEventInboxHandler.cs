@@ -67,6 +67,7 @@ public sealed class StockMoveInboxHandler(ICommandHandler<StockMoveCommand, Guid
         if (payload.FromItemContainerGuid is not { } from || payload.ToItemContainerGuid is not { } to)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.StockMoveContainersRequired,
                 "A stock move needs 'fromItemContainerGuid' and 'toItemContainerGuid'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -88,6 +89,7 @@ internal static class InboxStock
 {
     public static Guid RequireContainer(InboxStockEventPayload payload)
         => payload.ItemContainerGuid ?? throw new FargoApplicationException(
+            FargoErrorCodes.StockContainerRequired,
             "The stock message needs 'itemContainerGuid': event-tracked stock must be inside a container.",
             FargoErrorType.InvalidOperation);
 

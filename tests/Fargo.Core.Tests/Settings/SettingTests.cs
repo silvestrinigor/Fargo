@@ -1,3 +1,4 @@
+using Fargo.Core.Exceptions.Settings;
 using Fargo.Core.Common;
 using Fargo.Core.Events;
 using Fargo.Core.Settings;
@@ -30,21 +31,25 @@ public class SettingTests
     [InlineData(36501)]
     public void Value_OutsideTheAllowedRange_IsRejected(double days)
     {
-        Assert.Throws<FargoCoreException>(() => Retention(null, days));
+        var ex = Assert.Throws<SettingRetentionOutOfRangeFargoCoreException>(() => Retention(null, days));
+
+        Assert.Equal(FargoErrorCodes.SettingRetentionOutOfRange, ex.Code);
+        Assert.Equal(TimeSpan.FromDays(1), ex.Minimum);
+        Assert.Equal(TimeSpan.FromDays(36500), ex.Maximum);
     }
 
     [Fact]
     public void AuditLogRetention_TakesNoScope()
     {
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => Setting.New(SettingKey.AuditLogRetention, EventType.Container, TimeSpan.FromDays(30), Now, Actor));
     }
 
     [Fact]
     public void UnknownKeyOrScope_IsRejected()
     {
-        Assert.Throws<FargoCoreException>(() => Setting.ValidateScope((SettingKey)99, null));
-        Assert.Throws<FargoCoreException>(() => Setting.ValidateScope(SettingKey.EventRetention, (EventType)99));
+        Assert.ThrowsAny<FargoCoreException>(() => Setting.ValidateScope((SettingKey)99, null));
+        Assert.ThrowsAny<FargoCoreException>(() => Setting.ValidateScope(SettingKey.EventRetention, (EventType)99));
     }
 
     [Fact]

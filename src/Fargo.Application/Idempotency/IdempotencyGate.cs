@@ -38,6 +38,7 @@ internal sealed class IdempotencyGate(
         if (key == Guid.Empty)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.IdempotencyKeyEmpty,
                 "The idempotency key cannot be the empty GUID.",
                 FargoErrorType.InvalidOperation);
         }

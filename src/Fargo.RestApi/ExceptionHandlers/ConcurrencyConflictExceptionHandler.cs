@@ -46,7 +46,7 @@ public sealed class ConcurrencyConflictExceptionHandler(
         };
 
         await ProblemDetailsWriter.WriteAsync(
-            problemDetailsService, httpContext, exception, problem, FargoErrorType.Conflict);
+            problemDetailsService, httpContext, exception, problem, FargoErrorType.Conflict, FargoErrorCodes.Concurrency);
 
         return true;
     }

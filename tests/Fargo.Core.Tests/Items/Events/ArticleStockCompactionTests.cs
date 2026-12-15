@@ -38,7 +38,7 @@ public class ArticleStockCompactionTests
     {
         var compaction = ArticleStockCompaction.New(ArticleGuid, First, 10, TimeSpan.FromDays(90), First);
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => compaction.Record(First.AddSeconds(-1), 1, TimeSpan.FromDays(90), First));
     }
 
@@ -47,7 +47,7 @@ public class ArticleStockCompactionTests
     {
         var compaction = ArticleStockCompaction.New(ArticleGuid, First, 0, TimeSpan.FromDays(90), First);
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => compaction.Record(First, -1, TimeSpan.FromDays(90), First));
     }
 }

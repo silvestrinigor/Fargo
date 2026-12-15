@@ -46,6 +46,7 @@ public sealed class ItemContainerUsageQueryHandler(
         if (article is not { ArticleType: ArticleType.Container })
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.ItemNotAContainer,
                 $"Item '{query.ItemGuid}' is not a container, so it has no usage.",
                 FargoErrorType.InvalidOperation);
         }

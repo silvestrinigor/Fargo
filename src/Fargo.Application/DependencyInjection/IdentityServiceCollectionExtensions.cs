@@ -15,6 +15,7 @@ public static class IdentityServiceCollectionExtensions
         .AddFargoCommandHandler<IdentityRefreshCommand, IdentityAuthResultDto, IdentityRefreshCommandHandler>()
         .AddFargoCommandHandler<IdentityPasswordChangeCommand, IdentityPasswordChangeCommandHandler>()
         .AddFargoCommandHandler<ServiceTokenCommand, ServiceTokenResultDto, ServiceTokenCommandHandler>()
-        .AddFargoQueryHandler<IdentityAccessQuery, IdentityAccessDto, IdentityAccessQueryHandler>();
+        .AddFargoQueryHandler<IdentityAccessQuery, IdentityAccessDto, IdentityAccessQueryHandler>()
+        .AddFargoQueryHandler<IdentityMeQuery, IdentityMeDto, IdentityMeQueryHandler>();
     }
 }

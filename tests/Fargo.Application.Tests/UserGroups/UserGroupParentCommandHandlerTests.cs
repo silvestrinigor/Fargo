@@ -144,7 +144,7 @@ public class UserGroupParentCommandHandlerTests
         userGroupRepository.GetDescendantUserGroupGuidsAsync(group.Guid, false, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([descendant.Guid]));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateSetHandler().HandleAsync(new UserGroupSetParentCommand(group.Guid, descendant.Guid)));
 
         Assert.Null(group.ParentUserGroupGuid);

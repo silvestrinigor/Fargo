@@ -1,3 +1,4 @@
+using Fargo.Core.Exceptions.SupplyOrders;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
@@ -23,9 +24,24 @@ public class SupplyOrderPlacementTests
     {
         var order = DraftWithALine();
 
-        Assert.Throws<FargoCoreException>(() => order.Place(Instant));
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => order.Place(Instant));
 
+        Assert.Equal(FargoErrorCodes.SupplyOrderNoReceivingContainer, ex.Code);
         Assert.Equal(SupplyOrderStatus.Draft, order.Status);
+    }
+
+    [Fact]
+    public void Place_WhenTheOrderIsNotADraft_ShouldReportItsStatus()
+    {
+        var order = DraftWithALine();
+        order.SetReceivingContainer(Item.CreateItem(Article.NewArticleContainer(new Name("Dock"))));
+        order.Place(Instant);
+
+        var ex = Assert.Throws<SupplyOrderNotDraftFargoCoreException>(() => order.Place(Instant));
+
+        Assert.Equal(FargoErrorCodes.SupplyOrderNotDraft, ex.Code);
+        Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
+        Assert.Equal(SupplyOrderStatus.Placed, ex.Status);
     }
 
     [Fact]
@@ -48,6 +64,6 @@ public class SupplyOrderPlacementTests
 
         order.SetReceivingContainer(null);
 
-        Assert.Throws<FargoCoreException>(() => order.Place(Instant));
+        Assert.ThrowsAny<FargoCoreException>(() => order.Place(Instant));
     }
 }

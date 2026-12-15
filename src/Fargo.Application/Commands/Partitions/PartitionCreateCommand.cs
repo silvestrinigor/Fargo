@@ -41,6 +41,7 @@ public sealed class PartitionCreateCommandHandler(
         if (command.Create.ParentPartitionGuid is null && !actor.HasAccess(parentPartition))
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.PartitionParentRequired,
                 "No parent partition was provided and the default global partition is not "
                 + "accessible to you. Specify a parent partition you have access to.",
                 FargoErrorType.AccessDenied);

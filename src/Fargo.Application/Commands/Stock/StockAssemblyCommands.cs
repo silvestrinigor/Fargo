@@ -9,6 +9,7 @@ using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Events;
+using Fargo.Application.Exceptions.Stock;
 using UnitsNet;
 
 namespace Fargo.Application.Commands.Stock;
@@ -178,9 +179,7 @@ internal static class StockAssembly
 
         if (available + 1e-9 < needed)
         {
-            throw new FargoApplicationException(
-                $"Container '{containerGuid}' holds {available} of article '{articleGuid}', but {needed} are needed.",
-                FargoErrorType.InvalidOperation);
+            throw new StockInsufficientFargoApplicationException(containerGuid, articleGuid, available, needed);
         }
     }
 

@@ -104,7 +104,7 @@ public class UserGroupSetActiveCommandHandlerTests
         var administrators = UserGroup.CreateAdministratorsUserGroup(new Nameid("administrators"));
         Existing(administrators);
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new UserGroupSetActiveCommand(administrators.Guid, false)));
 
         Assert.True(administrators.IsActive);

@@ -99,7 +99,7 @@ public class UserSetActiveCommandHandlerTests
         var admin = Actor.NewAdministratorUser(new Nameid("admin")).User!;
         Existing(admin);
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new UserSetActiveCommand(admin.ActorGuid, false)));
 
         Assert.True(admin.Actor.IsActive);

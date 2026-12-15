@@ -108,7 +108,7 @@ public class PartitionDeleteCommandHandlerTests
         partitionRepository.GetByGuidAsync(FargoCoreWellKnowGuids.GlobalPartitionGuid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Partition?>(global));
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(
                 new PartitionDeleteCommand(FargoCoreWellKnowGuids.GlobalPartitionGuid)));
 
@@ -130,7 +130,7 @@ public class PartitionDeleteCommandHandlerTests
         partitionRepository.HasChildrenAsync(partition.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new PartitionDeleteCommand(partition.Guid)));
 
         partitionRepository.DidNotReceive().Remove(Arg.Any<Partition>());

@@ -91,8 +91,10 @@ public class UserDeleteCommandHandlerTests
         userRepository.GetByGuidAsync(admin.ActorGuid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<User?>(admin));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        var exception = await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new UserDeleteCommand(admin.ActorGuid)));
+
+        Assert.Equal(FargoErrorCodes.UserAdminCannotBeDeleted, exception.Code);
 
         userRepository.DidNotReceive().Remove(Arg.Any<User>());
 

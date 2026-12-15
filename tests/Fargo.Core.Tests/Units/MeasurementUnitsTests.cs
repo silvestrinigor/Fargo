@@ -1,3 +1,4 @@
+using Fargo.Core.Exceptions.Units;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Informations;
@@ -103,8 +104,10 @@ public class MeasurementUnitsTests
         var article = Article.NewArticle(new Name("Widget"));
         article.SetMetrics(Mass.FromKilograms(1), Length.FromMeters(1), null, null);
 
-        Assert.Throws<FargoCoreException>(() => article.SetMetrics(Mass.FromMicrograms(5), null, null, null));
-        Assert.Throws<FargoCoreException>(() => article.SetMetrics(null, Length.FromKilometers(1), null, null));
+        var unsupported = Assert.Throws<MassUnitNotSupportedFargoCoreException>(() => article.SetMetrics(Mass.FromMicrograms(5), null, null, null));
+        Assert.Equal(FargoErrorCodes.MeasureMassUnitNotSupported, unsupported.Code);
+        Assert.Equal(nameof(MassUnit.Microgram), unsupported.Unit);
+        Assert.Throws<LengthUnitNotSupportedFargoCoreException>(() => article.SetMetrics(null, Length.FromKilometers(1), null, null));
 
         Assert.Equal(Length.FromMeters(1), article.Dimension.X);
     }
@@ -114,6 +117,6 @@ public class MeasurementUnitsTests
     {
         Assert.Equal(Mass.FromTonnes(1), Article.NewArticleContainer(new Name("Silo"), Mass.FromTonnes(1)).Container!.MaxMass);
 
-        Assert.Throws<FargoCoreException>(() => Article.NewArticleContainer(new Name("Silo"), Mass.FromStone(1)));
+        Assert.ThrowsAny<FargoCoreException>(() => Article.NewArticleContainer(new Name("Silo"), Mass.FromStone(1)));
     }
 }

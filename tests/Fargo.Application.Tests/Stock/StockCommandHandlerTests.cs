@@ -140,7 +140,7 @@ public class StockCommandHandlerTests
         itemRepository.GetContentsMassAsync(to.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(60), 0)));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => MoveHandler().HandleAsync(new StockMoveCommand(new StockMoveDto(article.Guid, from.Guid, to.Guid, Qty(25), EnforceMaxMass: true))));
 
         stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
@@ -155,7 +155,7 @@ public class StockCommandHandlerTests
             .Returns(Task.FromResult<Article?>(article));
         var container = ConfigureContainer();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => Add(article, container, 1));
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => Add(article, container, 1));
 
         stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
     }
@@ -244,7 +244,7 @@ public class StockCommandHandlerTests
         var horizon = clock.GetUtcNow().AddDays(-30);
         stockHistory.GetHorizonAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<DateTimeOffset?>(horizon));
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => Add(article, container, 1, horizon.AddTicks(-1)));
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => Add(article, container, 1, horizon.AddTicks(-1)));
 
         stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
     }
@@ -272,7 +272,7 @@ public class StockCommandHandlerTests
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(60), 0)));
 
         // 25 units of 2 kg is 50 kg, on top of 60 kg, over 100 kg.
-        await Assert.ThrowsAsync<FargoCoreException>(() => Add(article, silo, 25, enforceMaxMass: true));
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => Add(article, silo, 25, enforceMaxMass: true));
 
         stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
 
@@ -305,7 +305,7 @@ public class StockCommandHandlerTests
             .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(60), 0)));
 
         // 21 units of 2 m3 is 42 m3, on top of 60 m3, over 100 m3.
-        await Assert.ThrowsAsync<FargoCoreException>(() => Add(article, yard, 21, enforceMaxVolume: true));
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => Add(article, yard, 21, enforceMaxVolume: true));
 
         stockEventRepository.DidNotReceiveWithAnyArgs().Add(default!);
 

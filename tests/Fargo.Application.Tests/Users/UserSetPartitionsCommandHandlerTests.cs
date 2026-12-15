@@ -129,7 +129,7 @@ public class UserSetPartitionsCommandHandlerTests
         ActorCanReach();
         var partitionGuid = Guid.NewGuid();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetPartitionsCommand(
                 Guid.NewGuid(),
                 new PartitionsChangeDto(PartitionsToAdd: [partitionGuid], PartitionsToRemove: [partitionGuid]))));
@@ -140,7 +140,7 @@ public class UserSetPartitionsCommandHandlerTests
     {
         ActorCanReach();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetPartitionsCommand(Guid.NewGuid(), new PartitionsChangeDto())));
     }
 
@@ -178,7 +178,7 @@ public class UserSetPartitionsCommandHandlerTests
         var target = NewTarget();
         Existing(target);
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new UserSetPartitionsCommand(
                 target.ActorGuid, new PartitionsChangeDto(PartitionsToRemove: [global.Guid]))));
     }

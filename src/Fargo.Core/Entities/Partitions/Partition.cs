@@ -71,12 +71,14 @@ public class Partition : Entity, IConcurrencyVersioned
         if (IsGlobalPartition)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.PartitionGlobalHasNoParent,
                 $"The global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}' cannot have a parent partition.", FargoErrorType.InvalidOperation);
         }
 
         if (parentPartition.Guid == Guid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.PartitionOwnParent,
                 $"The partition partition '{Guid}' cannot be its own parent.", FargoErrorType.InvalidOperation);
         }
 
@@ -95,6 +97,7 @@ public class Partition : Entity, IConcurrencyVersioned
         if (IsGlobalPartition)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.PartitionGlobalCannotBeDeleted,
                 $"The global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}' cannot be deleted.",
                 FargoErrorType.InvalidOperation);
         }

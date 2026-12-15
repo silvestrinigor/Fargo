@@ -56,6 +56,14 @@ public static class IdentityEndpoints
             .Produces<IdentityAccessDto>(StatusCodes.Status200OK)
             .RequireAuthorization()
             .RequireRateLimiting("general-authenticated");
+
+        group.MapGet("/me", GetMe)
+            .WithName("GetIdentityMe")
+            .WithSummary("Gets the authenticated user")
+            .WithDescription("Returns who the authenticated user is: guid, username, names, description, whether it is the administrator, and when the password must change. It needs no permission and ignores partition access: a user can always read their own identity. It answers 403 for a service account, which is not a user.")
+            .Produces<IdentityMeDto>(StatusCodes.Status200OK)
+            .RequireAuthorization()
+            .RequireRateLimiting("general-authenticated");
     }
 
     private static async Task<Ok<IdentityAuthResultDto>> Login(
@@ -111,6 +119,11 @@ public static class IdentityEndpoints
         IQueryHandler<IdentityAccessQuery, IdentityAccessDto> handler,
         CancellationToken cancellationToken)
         => TypedResults.Ok(await handler.HandleAsync(new IdentityAccessQuery(), cancellationToken));
+
+    private static async Task<Ok<IdentityMeDto>> GetMe(
+        IQueryHandler<IdentityMeQuery, IdentityMeDto> handler,
+        CancellationToken cancellationToken)
+        => TypedResults.Ok(await handler.HandleAsync(new IdentityMeQuery(), cancellationToken));
 
     private static async Task<NoContent> ChangePassword(
         IdentityPasswordUpdateDto request,

@@ -7,6 +7,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Events;
 using Fargo.Core.Settings;
+using Fargo.Application.Exceptions.Settings;
 
 namespace Fargo.Application.Commands.Settings;
 
@@ -52,10 +53,7 @@ public sealed class SettingSetCommandHandler(
 
         if (!set.AcknowledgeDataLoss && await WouldDeleteDataAsync(command.Key, set.Scope, now - value, cancellationToken))
         {
-            throw new FargoApplicationException(
-                $"Data older than {value.TotalDays:0.##} days exists and the next retention run deletes it. "
-                + "Set acknowledgeDataLoss to true to confirm.",
-                FargoErrorType.InvalidOperation);
+            throw new SettingDataLossNotAcknowledgedFargoApplicationException(value);
         }
 
         if (existing is null)

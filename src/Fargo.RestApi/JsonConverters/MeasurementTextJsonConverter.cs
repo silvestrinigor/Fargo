@@ -41,7 +41,7 @@ public sealed partial class MeasurementTextJsonConverter<TQuantity, TUnit>(
     {
         if (reader.TokenType != JsonTokenType.String)
         {
-            throw new JsonException(Expected());
+            throw Invalid();
         }
 
         var match = MeasurementPattern().Match(reader.GetString()!);
@@ -54,13 +54,13 @@ public sealed partial class MeasurementTextJsonConverter<TQuantity, TUnit>(
                 out var number)
             || !double.IsFinite(number))
         {
-            throw new JsonException(Expected());
+            throw Invalid();
         }
 
         var unitText = match.Groups["unit"].Value;
 
         var unit = parseUnit(unitText)
-            ?? throw new JsonException($"{label} unit '{unitText}' is not valid. Use one of: {acceptedUnits}.");
+            ?? throw new MeasureUnitInvalidJsonException(label, unitText, acceptedUnits);
 
         return create(number, unit);
     }
@@ -68,8 +68,7 @@ public sealed partial class MeasurementTextJsonConverter<TQuantity, TUnit>(
     public override void Write(Utf8JsonWriter writer, TQuantity value, JsonSerializerOptions options)
         => writer.WriteStringValue(Format(valueOf(value), abbreviationOf(unitOf(value))));
 
-    private string Expected()
-        => $"{label} must be text with a number and a unit, such as '{example}'. Use one of: {acceptedUnits}.";
+    private MeasureInvalidJsonException Invalid() => new(label, example, acceptedUnits);
 
     private static string Format(double value, string unit)
         => string.Create(CultureInfo.InvariantCulture, $"{value:R} {unit}").Replace("E+", "E");

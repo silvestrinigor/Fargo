@@ -27,4 +27,5 @@
   <Project Path="tests/Fargo.SimulationWorker/Fargo.SimulationWorker.csproj" />
   <Project Path="tests/Fargo.WorkflowTest/Fargo.WorkflowTest.csproj" />
   <Project Path="tests/Fargo.Web.Tests/Fargo.Web.Tests.csproj" />
+  <Project Path="tests/Fargo.RestApi.Tests/Fargo.RestApi.Tests.csproj" />
 </Solution>

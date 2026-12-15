@@ -4,6 +4,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
+using Fargo.Application.Exceptions.Items;
 using UnitsNet;
 
 namespace Fargo.Application.Commands.Items;
@@ -33,9 +34,7 @@ internal static class AssemblyHelper
         {
             ArticleType.Kit => article.KitComponents.Select(c => (c.FromArticleGuid, c.Quantity.Value)).ToList(),
             ArticleType.Pack when article.Pack is { } pack => [(pack.FromArticleGuid, pack.Quantity.Value)],
-            _ => throw new FargoApplicationException(
-                $"Article '{article.Guid}' is {article.ArticleType}: only a kit or a pack can be assembled or disassembled.",
-                FargoErrorType.InvalidOperation),
+            _ => throw new AssemblyNotKitOrPackFargoApplicationException(article.Guid, article.ArticleType),
         };
 
         var components = new List<AssemblyComponent>();
@@ -51,6 +50,7 @@ internal static class AssemblyHelper
             if (component.TrackingMode != article.TrackingMode)
             {
                 throw new FargoApplicationException(
+                    FargoErrorCodes.ArticleKitComponentsTrackedDifferently,
                     $"Article '{article.Guid}' is {article.TrackingMode}-tracked but its component '{component.Guid}' is {component.TrackingMode}-tracked, so it cannot be assembled.",
                     FargoErrorType.InvalidOperation);
             }
@@ -58,6 +58,7 @@ internal static class AssemblyHelper
             if (article.TrackingMode == ArticleTrackingMode.Entity && quantity % 1 != 0)
             {
                 throw new FargoApplicationException(
+                    FargoErrorCodes.AssemblyComponentQuantityNotWhole,
                     $"Component '{component.Guid}' needs {quantity} units per kit, which is not a whole number, so entity-tracked stock cannot be assembled.",
                     FargoErrorType.InvalidOperation);
             }
@@ -75,6 +76,7 @@ internal static class AssemblyHelper
             if (!component.Article.IsActive)
             {
                 throw new FargoApplicationException(
+                    FargoErrorCodes.ArticleInactive,
                     $"Component article '{component.Article.Guid}' is inactive, so new stock of it cannot be created.",
                     FargoErrorType.InvalidOperation);
             }
@@ -96,7 +98,9 @@ internal static class AssemblyHelper
         if (container.Article.ArticleType != ArticleType.Container)
         {
             throw new FargoApplicationException(
-                $"Item '{containerGuid}' is not a container item.", FargoErrorType.InvalidOperation);
+                FargoErrorCodes.ItemNotAContainer,
+                $"Item '{containerGuid}' is not a container item.",
+                FargoErrorType.InvalidOperation);
         }
 
         return container;
@@ -152,13 +156,18 @@ internal static class AssemblyHelper
 
         if (units <= 0)
         {
-            throw new FargoApplicationException("The quantity must be greater than zero.", FargoErrorType.InvalidOperation);
+            throw new FargoApplicationException(
+                FargoErrorCodes.StockQuantityNotPositive,
+                "The quantity must be greater than zero.",
+                FargoErrorType.InvalidOperation);
         }
 
         if (article.TrackingMode == ArticleTrackingMode.Entity && units % 1 != 0)
         {
             throw new FargoApplicationException(
-                "An entity-tracked kit or pack is assembled in whole units.", FargoErrorType.InvalidOperation);
+                FargoErrorCodes.AssemblyUnitsNotWhole,
+                "An entity-tracked kit or pack is assembled in whole units.",
+                FargoErrorType.InvalidOperation);
         }
 
         return units;

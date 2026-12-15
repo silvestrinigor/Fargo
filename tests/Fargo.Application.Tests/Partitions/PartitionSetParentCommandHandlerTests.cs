@@ -90,7 +90,7 @@ public class PartitionSetParentCommandHandlerTests
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([newParent.Guid]));
         var originalParent = partition.ParentPartitionGuid;
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new PartitionSetParentCommand(partition.Guid, newParent.Guid)));
 
         Assert.Equal(originalParent, partition.ParentPartitionGuid);

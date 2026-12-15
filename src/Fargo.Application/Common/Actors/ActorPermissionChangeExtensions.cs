@@ -2,6 +2,7 @@ using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
+using Fargo.Application.Exceptions.Actors;
 
 namespace Fargo.Application.Common.Actors;
 
@@ -41,6 +42,7 @@ public static class ActorPermissionChangeExtensions
         if (actor.Guid == targetActorGuid && actor.ActorType == targetActorType)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.ActorCannotChangeOwnPermissions,
                 $"The actor '{actor.Guid}' cannot change its own permissions.",
                 FargoErrorType.InvalidOperation);
         }
@@ -60,6 +62,7 @@ public static class ActorPermissionChangeExtensions
         if (toAdd.Count == 0 && toRemove.Count == 0)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.ActorPermissionChangeEmpty,
                 "Specify at least one permission to add or remove.",
                 FargoErrorType.InvalidOperation);
         }
@@ -68,9 +71,7 @@ public static class ActorPermissionChangeExtensions
 
         if (conflicting.Count > 0)
         {
-            throw new FargoApplicationException(
-                $"The permission(s) {string.Join(", ", conflicting)} cannot be added and removed in the same request.",
-                FargoErrorType.InvalidOperation);
+            throw new ActorPermissionChangeConflictingFargoApplicationException(conflicting);
         }
 
         return (toAdd, toRemove);

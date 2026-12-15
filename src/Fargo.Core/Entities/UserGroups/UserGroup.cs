@@ -2,6 +2,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Informations;
+using Fargo.Core.Exceptions.UserGroups;
 
 namespace Fargo.Core.Entities.UserGroups;
 
@@ -135,6 +136,7 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
         if (IsAdministrators && partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserGroupAdministratorsGlobalAccessCannotBeRevoked,
                 $"Cannot revoke the administrators user group '{FargoCoreWellKnowGuids.AdministratorsUserGroupGuid}' access to the global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -155,6 +157,7 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
         if (IsAdministrators && !partition.IsGlobalPartition)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserGroupAdministratorsPartitionMustBeGlobal,
                 $"Cannot associate the administrators user group '{FargoCoreWellKnowGuids.AdministratorsUserGroupGuid}' with the non-global partition '{partition.Guid}'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -176,6 +179,7 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
         if (partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ActorGlobalPartitionRequired,
                 $"The global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}' is mandatory and cannot be removed from the user group '{Guid}'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -201,9 +205,7 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
     {
         if (IsAdministrators)
         {
-            throw new FargoCoreException(
-                $"Cannot revoke the permission '{action}' from the administrators user group '{FargoCoreWellKnowGuids.AdministratorsUserGroupGuid}'.",
-                FargoErrorType.InvalidOperation);
+            throw new UserGroupAdministratorsPermissionCannotBeRevokedFargoCoreException(action);
         }
 
         permissionGrants.RemoveAll(grant => grant.ActionType == action);
@@ -220,6 +222,7 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
         if (IsAdministrators)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserGroupAdministratorsCannotBeDeactivated,
                 $"Cannot deactivate the administrators user group '{FargoCoreWellKnowGuids.AdministratorsUserGroupGuid}'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -237,6 +240,7 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
         if (IsAdministrators)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserGroupAdministratorsCannotBeDeleted,
                 $"The administrators user group '{Guid}' cannot be deleted.",
                 FargoErrorType.InvalidOperation);
         }
@@ -256,6 +260,7 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
         if (IsAdministrators)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserGroupAdministratorsCannotHaveParent,
                 $"Administrators user group '{FargoCoreWellKnowGuids.AdministratorsUserGroupGuid}' cannot be added inside another user group '{parentUserGroup.Guid}'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -263,6 +268,7 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
         if (parentUserGroup.Guid == Guid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserGroupOwnParent,
                 $"The user group '{Guid}' cannot be its own parent.",
                 FargoErrorType.InvalidOperation);
         }

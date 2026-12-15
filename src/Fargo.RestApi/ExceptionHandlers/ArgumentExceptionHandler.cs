@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+using Fargo.Core.Common;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fargo.RestApi.ExceptionHandlers;
@@ -34,7 +35,7 @@ public sealed class ArgumentExceptionHandler(
         }
 
         await ProblemDetailsWriter.WriteAsync(
-            problemDetailsService, httpContext, exception, problem);
+            problemDetailsService, httpContext, exception, problem, code: FargoErrorCodes.ValueInvalid);
 
         return true;
     }

@@ -1,3 +1,4 @@
+using Fargo.Application.Exceptions.Settings;
 using Fargo.Application.Commands.Settings;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
@@ -79,10 +80,12 @@ public class SettingSetCommandHandlerTests
         retentionRepository.AnyEventBeforeAsync(Arg.Any<IReadOnlyCollection<EventType>>(), Arg.Any<DateTimeOffset>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
 
-        var exception = await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(
+        var exception = await Assert.ThrowsAsync<SettingDataLossNotAcknowledgedFargoApplicationException>(() => CreateHandler().HandleAsync(
             new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(Value: NinetyDays))));
 
         Assert.Equal(FargoErrorType.InvalidOperation, exception.ErrorType);
+        Assert.Equal(FargoErrorCodes.SettingDataLossNotAcknowledged, exception.Code);
+        Assert.Equal(TimeSpan.FromDays(90), exception.Retention);
         settingRepository.DidNotReceive().Add(Arg.Any<Setting>());
     }
 
@@ -150,7 +153,7 @@ public class SettingSetCommandHandlerTests
     {
         Permitted();
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SettingSetCommand(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SettingSetCommand(
             SettingKey.AuditLogRetention, new SettingSetDto(EventType.Container, NinetyDays))));
     }
 
@@ -159,7 +162,7 @@ public class SettingSetCommandHandlerTests
     {
         Permitted();
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SettingSetCommand(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SettingSetCommand(
             SettingKey.EventRetention, new SettingSetDto(Value: TimeSpan.FromHours(1)))));
     }
 }

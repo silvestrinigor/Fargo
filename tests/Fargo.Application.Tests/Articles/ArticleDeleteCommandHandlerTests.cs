@@ -99,7 +99,7 @@ public class ArticleDeleteCommandHandlerTests
         articleRepository.HasItemsAssociatedAsync(article.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new ArticleDeleteCommand(article.Guid)));
 
         articleRepository.DidNotReceive().Remove(Arg.Any<Article>());

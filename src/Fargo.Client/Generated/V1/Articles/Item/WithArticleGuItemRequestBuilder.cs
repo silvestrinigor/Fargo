@@ -115,7 +115,7 @@ namespace Fargo.Client.V1.Articles.Item
             return await RequestAdapter.SendAsync<global::Fargo.Client.Models.ArticleDto>(requestInfo, global::Fargo.Client.Models.ArticleDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Updates only article fields included in the request body. Use the partitions endpoint to change the partitions of the article.
+        /// Updates only article fields included in the request body, including the color (removeColor clears it). Use the partitions endpoint to change the partitions of the article.
         /// </summary>
         /// <param name="body">`null` leaves a value unchanged. The `Remove*` flags clear the value and take        precedence over the matching new value.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -185,7 +185,7 @@ namespace Fargo.Client.V1.Articles.Item
             return requestInfo;
         }
         /// <summary>
-        /// Updates only article fields included in the request body. Use the partitions endpoint to change the partitions of the article.
+        /// Updates only article fields included in the request body, including the color (removeColor clears it). Use the partitions endpoint to change the partitions of the article.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">`null` leaves a value unchanged. The `Remove*` flags clear the value and take        precedence over the matching new value.</param>

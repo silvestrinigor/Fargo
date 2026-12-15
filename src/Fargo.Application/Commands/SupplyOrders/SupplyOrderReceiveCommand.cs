@@ -53,6 +53,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
         if (command.Receive.Lines is not { Count: > 0 } receiveLines)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.SupplyOrderReceiveNoLines,
                 "A receive operation must include at least one line.",
                 FargoErrorType.InvalidOperation);
         }
@@ -61,6 +62,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
         // event-tracked stock cannot be received outside a container.
         var container = order.ReceivingContainer
             ?? throw new FargoApplicationException(
+                FargoErrorCodes.SupplyOrderNoReceivingContainer,
                 "The order has no receiving container, so its stock cannot be received. Set one while the order is a draft.",
                 FargoErrorType.InvalidOperation);
 
@@ -98,6 +100,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
         {
             var orderLine = order.Lines.SingleOrDefault(l => l.ArticleGuid == receiveLine.ArticleGuid)
                 ?? throw new FargoApplicationException(
+                    FargoErrorCodes.SupplyOrderArticleNotOnOrder,
                     $"Article '{receiveLine.ArticleGuid}' is not on this order.",
                     FargoErrorType.InvalidOperation);
 
@@ -128,6 +131,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
         if (units <= 0 || units != Math.Floor(units))
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.SupplyOrderReceivedQuantityNotWhole,
                 $"The received quantity for entity-tracked article '{article.Guid}' must be a positive whole number.",
                 FargoErrorType.InvalidOperation);
         }

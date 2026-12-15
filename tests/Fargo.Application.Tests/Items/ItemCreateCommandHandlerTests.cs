@@ -153,7 +153,7 @@ public class ItemCreateCommandHandlerTests
         var command = new ItemCreateCommand(
             new ItemCreateDto(article.Guid, ParentItemContainerGuid: nonContainerParent.Guid));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(command));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
@@ -198,7 +198,7 @@ public class ItemCreateCommandHandlerTests
         var command = new ItemCreateCommand(
             new ItemCreateDto(article.Guid, ParentItemContainerGuid: parentContainer.Guid));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(command));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
@@ -226,7 +226,7 @@ public class ItemCreateCommandHandlerTests
         var command = new ItemCreateCommand(
             new ItemCreateDto(article.Guid, ParentItemContainerGuid: parentContainer.Guid));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(command));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
@@ -295,7 +295,7 @@ public class ItemCreateCommandHandlerTests
     {
         var (article, container) = MassSetup(articleKg: 2, maxKg: 10, holdsKg: 9);
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
             new ItemCreateDto(article.Guid, ParentItemContainerGuid: container.Guid, EnforceMaxMass: true))));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
@@ -328,7 +328,7 @@ public class ItemCreateCommandHandlerTests
             .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(9.5), 0)));
 
         // 1 m3 on top of 9.5 m3 is over 10 m3.
-        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
             new ItemCreateDto(article.Guid, ParentItemContainerGuid: floor.Guid, EnforceMaxVolume: true))));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
@@ -381,7 +381,7 @@ public class ItemCreateCommandHandlerTests
         var article = Article.NewArticle(new Name("Milk"));
         articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
             new ItemCreateDto(article.Guid, ProducedAt: DateTimeOffset.UtcNow.AddHours(1)))));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
@@ -416,7 +416,7 @@ public class ItemCreateCommandHandlerTests
         var article = Article.NewArticle(new Name("Milk"));
         articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(new ItemCreateCommand(
             new ItemCreateDto(article.Guid, ProducedAt: DateTimeOffset.UtcNow.AddDays(-1), ProducedNow: true))));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());

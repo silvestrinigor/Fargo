@@ -182,7 +182,7 @@ public class ArticleCreateCommandHandlerTests
         var externalId = new ExternalId("0000000000000");
         articleRepository.ExistsByExternalIdAsync(externalId, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => DefaultHandler().HandleAsync(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => DefaultHandler().HandleAsync(
             new ArticleCreateCommand(new ArticleCreateDto(new Name("Widget"), ExternalId: externalId))));
 
         articleRepository.DidNotReceive().Add(Arg.Any<Article>());
@@ -290,7 +290,7 @@ public class ArticleCreateCommandHandlerTests
     {
         Allow();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => KitHandler().HandleAsync(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => KitHandler().HandleAsync(
             new ArticleCreateKitCommand(new ArticleCreateKitDto(new Name("Empty kit"), []))));
     }
 

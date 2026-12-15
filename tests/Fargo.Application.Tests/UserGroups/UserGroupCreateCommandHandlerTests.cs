@@ -78,7 +78,7 @@ public class UserGroupCreateCommandHandlerTests
         userGroupRepository.ExistsByNameidAsync(Arg.Any<Nameid>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(
                 new UserGroupCreateCommand(new UserGroupCreateDto(new Nameid("editors")))));
 

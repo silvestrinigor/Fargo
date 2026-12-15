@@ -2,6 +2,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Informations;
 using Fargo.Core.Units;
+using Fargo.Core.Exceptions.Articles;
 using System.Drawing;
 using UnitsNet;
 
@@ -132,6 +133,7 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (components.Count == 0)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ArticleKitWithoutComponents,
                 "A kit must have at least one component.",
                 FargoErrorType.InvalidOperation);
         }
@@ -144,6 +146,7 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
             if (article.TrackingMode != trackingMode)
             {
                 throw new FargoCoreException(
+                    FargoErrorCodes.ArticleKitComponentsTrackedDifferently,
                     "All components of a kit must have the same tracking mode.",
                     FargoErrorType.InvalidOperation);
             }
@@ -172,9 +175,7 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     {
         if (!Enum.IsDefined(trackingMode))
         {
-            throw new FargoCoreException(
-                $"Tracking mode '{(int)trackingMode}' is not valid. Valid values: {string.Join(", ", Enum.GetValues<ArticleTrackingMode>().Select(m => $"{(int)m} ({m})"))}.",
-                FargoErrorType.InvalidOperation);
+            throw new ArticleTrackingModeInvalidFargoCoreException(trackingMode);
         }
 
         var article = new Article
@@ -279,6 +280,7 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (!IsActive)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ArticleInactive,
                 $"Article '{Guid}' is inactive and cannot be used {purpose}.",
                 FargoErrorType.InvalidOperation);
         }
@@ -314,6 +316,7 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ArticleGlobalPartitionRequired,
                 $"The global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}' is mandatory and cannot be removed from an article.",
                 FargoErrorType.InvalidOperation);
         }

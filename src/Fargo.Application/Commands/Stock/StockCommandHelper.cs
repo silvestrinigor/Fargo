@@ -5,6 +5,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
+using Fargo.Application.Exceptions.Stock;
 using UnitsNet;
 
 namespace Fargo.Application.Commands.Stock;
@@ -52,6 +53,7 @@ internal static class StockCommandHelper
         if (article.TrackingMode != ArticleTrackingMode.Event)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.StockArticleNotEventTracked,
                 $"Article '{article.Guid}' is entity-tracked: its stock is recorded through its items, under /items.",
                 FargoErrorType.InvalidOperation);
         }
@@ -64,10 +66,7 @@ internal static class StockCommandHelper
 
         if (await stockHistoryRepository.GetHorizonAsync(article.Guid, cancellationToken) is { } horizon && instant < horizon)
         {
-            throw new FargoApplicationException(
-                $"The event cannot be dated before {horizon:O}, the stock history horizon of article '{article.Guid}': "
-                + "older stock events were compacted into opening balances by event retention.",
-                FargoErrorType.InvalidOperation);
+            throw new StockBeforeHorizonFargoApplicationException(article.Guid, horizon);
         }
 
         return new StockContext(actor, article, instant);

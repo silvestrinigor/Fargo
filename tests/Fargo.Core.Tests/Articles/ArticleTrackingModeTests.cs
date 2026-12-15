@@ -18,7 +18,7 @@ public class ArticleTrackingModeTests
     [InlineData(255)]
     public void NewArticle_UndefinedTrackingMode_Throws(byte value)
     {
-        var ex = Assert.Throws<FargoCoreException>(() => Article.NewArticle(Aname, (ArticleTrackingMode)value));
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => Article.NewArticle(Aname, (ArticleTrackingMode)value));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
@@ -62,7 +62,7 @@ public class ArticleTrackingModeTests
         var entity = Article.NewArticle(new Name("Entity"), ArticleTrackingMode.Entity);
         var @event = Article.NewArticle(new Name("Event"), ArticleTrackingMode.Event);
 
-        var exception = Assert.Throws<FargoCoreException>(() => Article.NewArticleKit(
+        var exception = Assert.ThrowsAny<FargoCoreException>(() => Article.NewArticleKit(
             Aname,
             [(entity, Scalar.FromAmount(1)), (@event, Scalar.FromAmount(1))]));
 
@@ -71,5 +71,5 @@ public class ArticleTrackingModeTests
 
     [Fact]
     public void NewArticleKit_WithoutComponents_Throws()
-        => Assert.Throws<FargoCoreException>(() => Article.NewArticleKit(Aname, []));
+        => Assert.ThrowsAny<FargoCoreException>(() => Article.NewArticleKit(Aname, []));
 }

@@ -97,7 +97,7 @@ public class UserGroupDeleteCommandHandlerTests
         userGroupRepository.HasChildrenUserGroupAsync(userGroup.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new UserGroupDeleteCommand(userGroup.Guid)));
 
         userGroupRepository.DidNotReceive().Remove(Arg.Any<UserGroup>());

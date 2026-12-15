@@ -8,6 +8,7 @@ using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Events;
+using Fargo.Application.Exceptions.Items;
 
 namespace Fargo.Application.Commands.Items;
 
@@ -51,6 +52,7 @@ public sealed class ItemAssembleCommandHandler(
         if (article.TrackingMode != ArticleTrackingMode.Entity)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.AssemblyKitEventTracked,
                 $"Kit '{article.Guid}' is event-tracked: assemble it through POST /article-item-events with eventType Assembled.",
                 FargoErrorType.InvalidOperation);
         }
@@ -59,8 +61,7 @@ public sealed class ItemAssembleCommandHandler(
 
         if (assemble.ProducedAt is { } producedAt && producedAt > now + ItemCreateCommandHandler.ProducedAtTolerance)
         {
-            throw new FargoApplicationException(
-                $"The production date {producedAt:O} is in the future.", FargoErrorType.InvalidOperation);
+            throw new ItemProducedAtInFutureFargoApplicationException(producedAt);
         }
 
         var components = await AssemblyHelper.ResolveComponentsAsync(article, articleRepository, actor, cancellationToken);
@@ -125,12 +126,18 @@ public sealed class ItemAssembleCommandHandler(
 
         if (guids is null || guids.Count == 0)
         {
-            throw new FargoApplicationException("At least one component item is required.", FargoErrorType.InvalidOperation);
+            throw new FargoApplicationException(
+                FargoErrorCodes.AssemblyNoComponentItems,
+                "At least one component item is required.",
+                FargoErrorType.InvalidOperation);
         }
 
         if (guids.Distinct().Count() != guids.Count)
         {
-            throw new FargoApplicationException("A component item is listed more than once.", FargoErrorType.InvalidOperation);
+            throw new FargoApplicationException(
+                FargoErrorCodes.AssemblyComponentItemRepeated,
+                "A component item is listed more than once.",
+                FargoErrorType.InvalidOperation);
         }
 
         var picks = new List<Item>();
@@ -148,13 +155,17 @@ public sealed class ItemAssembleCommandHandler(
             if (components.All(c => c.Article.Guid != item.ArticleGuid))
             {
                 throw new FargoApplicationException(
-                    $"Item '{guid}' is not an item of a component of the kit.", FargoErrorType.InvalidOperation);
+                    FargoErrorCodes.AssemblyItemNotAComponent,
+                    $"Item '{guid}' is not an item of a component of the kit.",
+                    FargoErrorType.InvalidOperation);
             }
 
             if (item.ParentItemContainerGuid is not { } parentGuid)
             {
                 throw new FargoApplicationException(
-                    $"Item '{guid}' is not inside a container.", FargoErrorType.InvalidOperation);
+                    FargoErrorCodes.ItemNotInContainer,
+                    $"Item '{guid}' is not inside a container.",
+                    FargoErrorType.InvalidOperation);
             }
 
             if (containerGuid is null)
@@ -164,14 +175,18 @@ public sealed class ItemAssembleCommandHandler(
             else if (containerGuid != parentGuid)
             {
                 throw new FargoApplicationException(
-                    "All component items must be directly inside the same container.", FargoErrorType.InvalidOperation);
+                    FargoErrorCodes.AssemblyDifferentContainers,
+                    "All component items must be directly inside the same container.",
+                    FargoErrorType.InvalidOperation);
             }
 
             if (item.Article.ArticleType == ArticleType.Container
                 && (await itemRepository.GetContainedItemsAsync(guid, cancellationToken)).Count > 0)
             {
                 throw new FargoApplicationException(
-                    $"Container item '{guid}' still has contents, so it cannot be consumed.", FargoErrorType.InvalidOperation);
+                    FargoErrorCodes.AssemblyContainerNotEmpty,
+                    $"Container item '{guid}' still has contents, so it cannot be consumed.",
+                    FargoErrorType.InvalidOperation);
             }
 
             picks.Add(item);
@@ -185,8 +200,7 @@ public sealed class ItemAssembleCommandHandler(
 
             if (given != needed)
             {
-                throw new FargoApplicationException(
-                    $"Component '{component.Article.Guid}' needs {needed} items, but {given} were given.", FargoErrorType.InvalidOperation);
+                throw new AssemblyComponentCountMismatchFargoApplicationException(component.Article.Guid, needed, given);
             }
         }
 

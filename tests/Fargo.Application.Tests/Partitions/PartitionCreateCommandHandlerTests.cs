@@ -92,7 +92,7 @@ public class PartitionCreateCommandHandlerTests
         partitionRepository.GetByGuidAsync(FargoCoreWellKnowGuids.GlobalPartitionGuid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Partition?>(GlobalPartition()));
 
-        var ex = await Assert.ThrowsAsync<FargoApplicationException>(
+        var ex = await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(
                 new PartitionCreateCommand(new PartitionCreateDto(new Name("Child")))));
 

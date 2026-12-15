@@ -52,7 +52,7 @@ public class UserGroupTests
         var administrators = UserGroup.CreateAdministratorsUserGroup(default);
         administrators.AddPermission(ActionType.CreateItem);
 
-        var ex = Assert.Throws<FargoCoreException>(() => administrators.RemovePermission(ActionType.CreateItem));
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => administrators.RemovePermission(ActionType.CreateItem));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
@@ -62,7 +62,7 @@ public class UserGroupTests
     {
         var administrators = UserGroup.CreateAdministratorsUserGroup(default);
 
-        var ex = Assert.Throws<FargoCoreException>(() => administrators.Deactivate());
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => administrators.Deactivate());
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
@@ -84,7 +84,7 @@ public class UserGroupTests
         var global = Partition.CreateGlobalPartition(default);
         var other = Partition.CreatePartition(new Name("Other"), global);
 
-        var ex = Assert.Throws<FargoCoreException>(() => administrators.AddPartition(other));
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => administrators.AddPartition(other));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
@@ -94,7 +94,7 @@ public class UserGroupTests
     {
         var group = UserGroup.CreateUserGroup(default);
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => group.RemovePartition(FargoCoreWellKnowGuids.GlobalPartitionGuid));
     }
 
@@ -103,7 +103,7 @@ public class UserGroupTests
     {
         var administrators = UserGroup.CreateAdministratorsUserGroup(default);
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => administrators.RemovePartitionAccess(FargoCoreWellKnowGuids.GlobalPartitionGuid));
     }
 
@@ -112,7 +112,7 @@ public class UserGroupTests
     {
         var group = UserGroup.CreateUserGroup(new Nameid("grp"));
 
-        var ex = Assert.Throws<FargoCoreException>(() => group.SetParentUserGroup(group));
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => group.SetParentUserGroup(group));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
@@ -123,7 +123,7 @@ public class UserGroupTests
         var administrators = UserGroup.CreateAdministratorsUserGroup(new Nameid("admins"));
         var parent = UserGroup.CreateUserGroup(new Nameid("parent"));
 
-        var ex = Assert.Throws<FargoCoreException>(() => administrators.SetParentUserGroup(parent));
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => administrators.SetParentUserGroup(parent));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }

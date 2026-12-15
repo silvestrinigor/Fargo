@@ -130,7 +130,7 @@ public class ServiceAccountSetPartitionsCommandHandlerTests
         ActorCanReach();
         var partitionGuid = Guid.NewGuid();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new ServiceAccountSetPartitionsCommand(
                 Guid.NewGuid(),
                 new PartitionsChangeDto(PartitionsToAdd: [partitionGuid], PartitionsToRemove: [partitionGuid]))));
@@ -141,7 +141,7 @@ public class ServiceAccountSetPartitionsCommandHandlerTests
     {
         ActorCanReach();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new ServiceAccountSetPartitionsCommand(Guid.NewGuid(), new PartitionsChangeDto())));
     }
 

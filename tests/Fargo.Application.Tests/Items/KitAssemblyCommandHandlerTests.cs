@@ -167,7 +167,7 @@ public class KitAssemblyCommandHandlerTests
         var other = Item.CreateItem(Article.NewArticleContainer(new Name("Dock")));
         var components = new[] { ComponentIn(screw, container), ComponentIn(screw, other), ComponentIn(plate, container) };
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
             new ItemAssembleDto(kit.Guid, [.. components.Select(c => c.Guid)]))));
 
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
@@ -179,7 +179,7 @@ public class KitAssemblyCommandHandlerTests
         var (kit, screw, plate) = Kit(ArticleTrackingMode.Entity);
         var components = new[] { ComponentIn(screw, container), ComponentIn(plate, container) };
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
             new ItemAssembleDto(kit.Guid, [.. components.Select(c => c.Guid)]))));
     }
 
@@ -190,7 +190,7 @@ public class KitAssemblyCommandHandlerTests
         var oneScrew = ComponentIn(screw, container);
         var onePlate = ComponentIn(plate, container);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
             new ItemAssembleDto(kit.Guid, [oneScrew.Guid, oneScrew.Guid, onePlate.Guid]))));
     }
 
@@ -201,7 +201,7 @@ public class KitAssemblyCommandHandlerTests
         var stranger = Article.NewArticle(new Name("Washer"), ArticleTrackingMode.Entity);
         var components = new[] { ComponentIn(screw, container), ComponentIn(stranger, container), ComponentIn(plate, container) };
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
             new ItemAssembleDto(kit.Guid, [.. components.Select(c => c.Guid)]))));
     }
 
@@ -210,7 +210,7 @@ public class KitAssemblyCommandHandlerTests
     {
         var (kit, _, _) = Kit(ArticleTrackingMode.Event);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(new ItemAssembleCommand(
             new ItemAssembleDto(kit.Guid, [Guid.NewGuid()]))));
     }
 
@@ -316,7 +316,7 @@ public class KitAssemblyCommandHandlerTests
 
         itemRepository.GetByGuidAsync(kitItem.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(kitItem));
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => DisassembleHandler().HandleAsync(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => DisassembleHandler().HandleAsync(
             new ItemDisassembleCommand(new ItemDisassembleDto(kitItem.Guid))));
     }
 
@@ -352,7 +352,7 @@ public class KitAssemblyCommandHandlerTests
 
         Stock(plate, 5);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleStockHandler().HandleAsync(new StockAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleStockHandler().HandleAsync(new StockAssembleCommand(
             new StockAssemblyDto(kit.Guid, container.Guid, 3.Amount()))));
 
         stockEventRepository.DidNotReceive().Add(Arg.Any<StockEvent>());
@@ -384,7 +384,7 @@ public class KitAssemblyCommandHandlerTests
         var (kit, _, _) = Kit(ArticleTrackingMode.Event);
         Stock(kit, 1);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => DisassembleStockHandler().HandleAsync(new StockDisassembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => DisassembleStockHandler().HandleAsync(new StockDisassembleCommand(
             new StockAssemblyDto(kit.Guid, container.Guid, 2.Amount()))));
 
         stockEventRepository.DidNotReceive().Add(Arg.Any<StockEvent>());
@@ -398,7 +398,7 @@ public class KitAssemblyCommandHandlerTests
 
         screw.Deactivate();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => DisassembleStockHandler().HandleAsync(new StockDisassembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => DisassembleStockHandler().HandleAsync(new StockDisassembleCommand(
             new StockAssemblyDto(kit.Guid, container.Guid, 1.Amount()))));
     }
 
@@ -407,7 +407,7 @@ public class KitAssemblyCommandHandlerTests
     {
         var (kit, _, _) = Kit(ArticleTrackingMode.Entity);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(() => AssembleStockHandler().HandleAsync(new StockAssembleCommand(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleStockHandler().HandleAsync(new StockAssembleCommand(
             new StockAssemblyDto(kit.Guid, container.Guid, 1.Amount()))));
     }
 }

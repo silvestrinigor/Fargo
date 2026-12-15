@@ -28,6 +28,7 @@ public static class ActorScopeChangeExtensions
         if (conflicting.Count > 0)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.ActorChangeConflicting,
                 $"The {what} {string.Join(", ", conflicting)} cannot be added and removed in the same request.",
                 FargoErrorType.InvalidOperation);
         }
@@ -44,6 +45,7 @@ public static class ActorScopeChangeExtensions
         if (toAdd.Count == 0 && toRemove.Count == 0)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.ActorUserGroupChangeEmpty,
                 "Specify at least one user group to add or remove.",
                 FargoErrorType.InvalidOperation);
         }
@@ -102,6 +104,7 @@ public sealed record PartitionsChangePlan(
         if (membershipsToAdd.Count + membershipsToRemove.Count + accessesToAdd.Count + accessesToRemove.Count == 0)
         {
             throw new FargoApplicationException(
+                FargoErrorCodes.ActorPartitionChangeEmpty,
                 "Specify at least one partition to add or remove.",
                 FargoErrorType.InvalidOperation);
         }

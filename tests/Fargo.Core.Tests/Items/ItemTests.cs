@@ -42,7 +42,7 @@ public class ItemTests
     {
         var container = Item.CreateItem(Container());
 
-        var ex = Assert.Throws<FargoCoreException>(() => container.PlaceInsideContainer(container));
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => container.PlaceInsideContainer(container));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
@@ -53,9 +53,10 @@ public class ItemTests
         var item = Item.CreateItem(NonContainer());
         var nonContainer = Item.CreateItem(NonContainer());
 
-        var ex = Assert.Throws<FargoCoreException>(() => item.PlaceInsideContainer(nonContainer));
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => item.PlaceInsideContainer(nonContainer));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
+        Assert.Equal(FargoErrorCodes.ItemNotAContainer, ex.Code);
     }
 
     [Fact]
@@ -73,7 +74,7 @@ public class ItemTests
         var container = Item.CreateItem(Container());
         item.Fix();
 
-        var ex = Assert.Throws<FargoCoreException>(() => item.PlaceInsideContainer(container));
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => item.PlaceInsideContainer(container));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
@@ -97,7 +98,7 @@ public class ItemTests
         var item = Item.CreateItem(NonContainer());
         item.Fix();
 
-        var ex = Assert.Throws<FargoCoreException>(() => item.RemoveFromContainers());
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => item.RemoveFromContainers());
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
     }
@@ -133,7 +134,7 @@ public class ItemTests
     {
         var item = Item.CreateItem(NonContainer());
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => item.RemovePartition(FargoCoreWellKnowGuids.GlobalPartitionGuid));
     }
 
@@ -180,7 +181,7 @@ public class ItemServiceTests
             .GetContainedDescendantGuidsAsync(container.Guid, false, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([]));
 
-        var ex = await Assert.ThrowsAsync<FargoCoreException>(
+        var ex = await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => Service().ValidateParentItemContainerHierarchyAssignmentAsync(container, container));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
@@ -197,7 +198,7 @@ public class ItemServiceTests
             .GetContainedDescendantGuidsAsync(item.Guid, false, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([candidateParent.Guid]));
 
-        var ex = await Assert.ThrowsAsync<FargoCoreException>(
+        var ex = await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => Service().ValidateParentItemContainerHierarchyAssignmentAsync(candidateParent, item));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);

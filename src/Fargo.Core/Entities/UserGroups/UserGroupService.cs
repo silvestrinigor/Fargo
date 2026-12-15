@@ -1,5 +1,6 @@
 using Fargo.Core.Common;
 using Fargo.Core.Informations;
+using Fargo.Core.Exceptions.UserGroups;
 
 namespace Fargo.Core.Entities.UserGroups;
 
@@ -16,7 +17,7 @@ public sealed class UserGroupService(IUserGroupRepository userGroupRepository)
 
         if (alreadyExistsWithName)
         {
-            throw new FargoCoreException($"A user group with Nameid '{nameid}' already exists.", FargoErrorType.Conflict);
+            throw new UserGroupNameidInUseFargoCoreException(nameid);
         }
     }
 
@@ -34,6 +35,7 @@ public sealed class UserGroupService(IUserGroupRepository userGroupRepository)
         if (anyChildUserGroup)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserGroupHasChildren,
                 $"User group '{userGroup.Guid}' cannot be deleted because it has child user groups.",
                 FargoErrorType.InvalidOperation);
         }
@@ -58,6 +60,7 @@ public sealed class UserGroupService(IUserGroupRepository userGroupRepository)
         if (createsCircularHierarchy)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserGroupCircularHierarchy,
                 $"User group '{childUserGroup.Guid}' cannot be assigned to parent '{parentUserGroup.Guid}' because this would create a circular hierarchy.",
                 FargoErrorType.InvalidOperation);
         }

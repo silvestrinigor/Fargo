@@ -3,6 +3,7 @@
 using Fargo.Client.V1.Identity.Access;
 using Fargo.Client.V1.Identity.Login;
 using Fargo.Client.V1.Identity.Logout;
+using Fargo.Client.V1.Identity.Me;
 using Fargo.Client.V1.Identity.Password;
 using Fargo.Client.V1.Identity.Refresh;
 using Fargo.Client.V1.Identity.ServiceToken;
@@ -34,6 +35,11 @@ namespace Fargo.Client.V1.Identity
         public global::Fargo.Client.V1.Identity.Logout.LogoutRequestBuilder Logout
         {
             get => new global::Fargo.Client.V1.Identity.Logout.LogoutRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The me property</summary>
+        public global::Fargo.Client.V1.Identity.Me.MeRequestBuilder Me
+        {
+            get => new global::Fargo.Client.V1.Identity.Me.MeRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The password property</summary>
         public global::Fargo.Client.V1.Identity.Password.PasswordRequestBuilder Password

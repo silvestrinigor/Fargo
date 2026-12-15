@@ -68,6 +68,7 @@ public sealed class ArticleContainer
         if (maxMass is not null && maxMass.Value <= Mass.Zero)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ArticleContainerMaxMassNotPositive,
                 "The maximum mass of a container must be greater than zero.",
                 FargoErrorType.InvalidOperation);
         }
@@ -87,6 +88,7 @@ public sealed class ArticleContainer
         if (maxVolume is not null && maxVolume.Value <= Volume.Zero)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ArticleContainerMaxVolumeNotPositive,
                 "The maximum volume of a container must be greater than zero.",
                 FargoErrorType.InvalidOperation);
         }
@@ -115,6 +117,7 @@ public sealed class ArticleContainer
         if (allowedArticles.Any(a => a.AllowedArticleGuid == allowedArticle.Guid))
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ArticleContainerAllowedArticleRepeated,
                 $"The article '{allowedArticle.Guid}' is already in the container's allowed articles.",
                 FargoErrorType.InvalidOperation);
         }

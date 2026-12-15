@@ -105,7 +105,7 @@ public class UserSetPermissionsCommandHandlerTests
         var target = NewTarget();
         Existing(target);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetPermissionsCommand(
                 target.ActorGuid,
                 new PermissionsChangeDto(
@@ -122,7 +122,7 @@ public class UserSetPermissionsCommandHandlerTests
         var target = NewTarget();
         Existing(target);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetPermissionsCommand(target.ActorGuid, new PermissionsChangeDto())));
     }
 
@@ -135,7 +135,7 @@ public class UserSetPermissionsCommandHandlerTests
             userRepository, self.ActorGuid, [ActionType.ChangeUserPermissions, ActionType.CreateItem]);
         Existing(self);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler(selfActor).HandleAsync(new UserSetPermissionsCommand(
                 self.ActorGuid, new PermissionsChangeDto(PermissionsToAdd: [ActionType.CreateItem]))));
 
@@ -180,7 +180,7 @@ public class UserSetPermissionsCommandHandlerTests
 
         Existing(admin);
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new UserSetPermissionsCommand(
                 admin.ActorGuid, new PermissionsChangeDto(PermissionsToRemove: [ActionType.CreateItem]))));
 

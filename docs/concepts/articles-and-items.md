@@ -100,6 +100,13 @@ reflect money or any criterion you choose, and it is not an operational
 priority. It is empty by default and can be set, changed, or cleared when the
 article is edited.
 
+### Color
+
+An article can have a **color**, the color of the product itself, written as `#` and six
+hexadecimal digits (`#1A2B3C`). It is data about the product and does not change how the article
+works. It can be given when the article is created, and set, changed (`color`) or cleared
+(`removeColor`) when the article is edited.
+
 ## Items — the physical units
 
 An **item** is a concrete, physical instance of an article — the thing actually

@@ -98,6 +98,7 @@ public class User
         if (IsAdmin && userGroupGuid == FargoCoreWellKnowGuids.AdministratorsUserGroupGuid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserAdminMustStayInAdministrators,
                 $"Cannot remove the admin user '{FargoCoreWellKnowGuids.AdminUserGuid}' from the administrators user group '{FargoCoreWellKnowGuids.AdministratorsUserGroupGuid}'.",
                 FargoErrorType.InvalidOperation);
         }

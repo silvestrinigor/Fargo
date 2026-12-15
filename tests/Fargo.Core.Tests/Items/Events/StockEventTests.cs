@@ -124,7 +124,7 @@ public class StockEventTests
     {
         var container = Container();
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => StockEvent.NewStockMovedEvents(EventArticle(), container, container, Qty(1), Instant, Actor));
     }
 
@@ -133,7 +133,7 @@ public class StockEventTests
     {
         var entityArticle = Article.NewArticle(new Name("Widget"), ArticleTrackingMode.Entity);
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => StockEvent.NewStockAddedEvent(entityArticle, Container(), Qty(1), Instant, Actor));
     }
 
@@ -142,14 +142,14 @@ public class StockEventTests
     [InlineData(-1)]
     public void Stock_WhenQuantityIsNotStrictlyPositive_Throws(double amount)
     {
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => StockEvent.NewStockRemovedEvent(EventArticle(), Container(), Qty(amount), Instant, Actor));
     }
 
     [Fact]
     public void Stock_WhenOwnerIsNotAContainer_Throws()
     {
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => StockEvent.NewStockAddedEvent(EventArticle(), EntityItem(), Qty(1), Instant, Actor));
     }
 
@@ -159,7 +159,7 @@ public class StockEventTests
         var article = EventArticle();
         article.Deactivate();
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => StockEvent.NewStockAddedEvent(article, Container(), Qty(1), Instant, Actor));
     }
 
@@ -198,7 +198,7 @@ public class StockEventTests
     [InlineData(double.PositiveInfinity)]
     public void OpeningBalance_ZeroOrNonFiniteNet_Throws(double net)
     {
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => StockEvent.NewStockOpeningBalanceEvent(Guid.NewGuid(), Guid.NewGuid(), net, Instant));
     }
 
@@ -275,7 +275,7 @@ public class StockEventTests
     {
         var container = Guid.NewGuid();
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => StockEvent.NewItemStockMovedEvents(EntityItem(), container, container, Guid.NewGuid(), Instant, Actor));
     }
 

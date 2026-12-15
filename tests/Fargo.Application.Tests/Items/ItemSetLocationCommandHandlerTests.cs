@@ -221,7 +221,7 @@ public class ItemSetLocationCommandHandlerTests
         itemRepository.GetContainedDescendantGuidsAsync(item.Guid, false, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([parentContainer.Guid]));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new ItemSetLocationCommand(item.Guid, parentContainer.Guid)));
 
         Assert.Null(item.ParentItemContainerGuid);
@@ -245,7 +245,7 @@ public class ItemSetLocationCommandHandlerTests
             .Returns(Task.FromResult(ContentsMass.Zero));
 
         // 1 kg of crate plus 9.5 kg inside it is more than the 10 kg shelf.
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, shelf.Guid, EnforceMaxMass: true)));
 
         Assert.Null(crate.ParentItemContainerGuid);
@@ -273,7 +273,7 @@ public class ItemSetLocationCommandHandlerTests
             .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(3.5), 0)));
 
         // 2 m3 on top of 3.5 m3 is over 5 m3; what is inside the crate does not matter.
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new ItemSetLocationCommand(crate.Guid, floor.Guid, EnforceMaxVolume: true)));
 
         Assert.Null(crate.ParentItemContainerGuid);

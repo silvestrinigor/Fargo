@@ -1,10 +1,16 @@
 using Fargo.Application.Common.Paging;
+using Fargo.Application.Dtos.Identity;
 using Fargo.Application.Dtos.Users;
 
 namespace Fargo.Application.Persistence.Repositories;
 
 public interface IUserQueryRepository
 {
+    /// <summary>
+    /// Reads the user without any partition filter, for the user reading their own identity.
+    /// </summary>
+    Task<IdentityMeDto?> GetIdentityAsync(Guid userGuid, CancellationToken cancellationToken = default);
+
     Task<UserDto?> GetInfoByGuidAsync(
         Guid userGuid,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,

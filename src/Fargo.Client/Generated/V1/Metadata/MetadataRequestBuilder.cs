@@ -9,6 +9,7 @@ using Fargo.Client.V1.Metadata.AuditLogTypes;
 using Fargo.Client.V1.Metadata.AuditSourceTypes;
 using Fargo.Client.V1.Metadata.CapacityBands;
 using Fargo.Client.V1.Metadata.EntityTypes;
+using Fargo.Client.V1.Metadata.ErrorCodes;
 using Fargo.Client.V1.Metadata.ErrorTypes;
 using Fargo.Client.V1.Metadata.EventTypes;
 using Fargo.Client.V1.Metadata.ItemEventTypes;
@@ -80,6 +81,11 @@ namespace Fargo.Client.V1.Metadata
         public global::Fargo.Client.V1.Metadata.EntityTypes.EntityTypesRequestBuilder EntityTypes
         {
             get => new global::Fargo.Client.V1.Metadata.EntityTypes.EntityTypesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The errorCodes property</summary>
+        public global::Fargo.Client.V1.Metadata.ErrorCodes.ErrorCodesRequestBuilder ErrorCodes
+        {
+            get => new global::Fargo.Client.V1.Metadata.ErrorCodes.ErrorCodesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The errorTypes property</summary>
         public global::Fargo.Client.V1.Metadata.ErrorTypes.ErrorTypesRequestBuilder ErrorTypes

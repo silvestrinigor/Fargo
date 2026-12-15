@@ -191,7 +191,7 @@ public class ItemContainerUsageQueryHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadItem]);
         var guid = StubContainer(null, null, ArticleType.Default);
 
-        var exception = await Assert.ThrowsAsync<FargoApplicationException>(
+        var exception = await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new ItemContainerUsageQuery(guid)));
 
         Assert.Equal(FargoErrorType.InvalidOperation, exception.ErrorType);

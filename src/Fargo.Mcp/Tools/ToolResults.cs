@@ -107,6 +107,15 @@ public static class ToolResults
         dto.ProducedAt,
         dto.ExpiresAt);
 
+    public static IdentityMeSummary ToSummary(this IdentityMeDto dto) => new(
+        dto.Guid,
+        dto.Nameid,
+        dto.FirstName?.ToString(),
+        dto.LastName?.ToString(),
+        dto.Description,
+        dto.IsAdmin,
+        dto.PasswordChangeRequiredAt);
+
     public static UserSummary ToSummary(this UserDto dto) => new(
         dto.Guid,
         dto.Nameid,
@@ -327,6 +336,15 @@ public sealed record ItemSummary(
     DateTimeOffset? ProducedAt,
     DateTimeOffset? ExpiresAt,
     bool? InsideLostContainer = null);
+
+public sealed record IdentityMeSummary(
+    Guid? Guid,
+    string? Nameid,
+    string? FirstName,
+    string? LastName,
+    string? Description,
+    bool? IsAdmin,
+    DateTimeOffset? PasswordChangeRequiredAt);
 
 public sealed record UserSummary(
     Guid? Guid,

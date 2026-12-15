@@ -1,3 +1,4 @@
+using Fargo.Core.Common;
 using System.Drawing;
 using System.Globalization;
 using System.Text.Json;
@@ -17,7 +18,7 @@ public sealed class ColorJsonConverter : JsonConverter<Color>
     {
         if (reader.TokenType != JsonTokenType.String)
         {
-            throw new JsonException("Color must be a string.");
+            throw new FargoValueJsonException(FargoErrorCodes.ValueColorInvalid, "Color must be a string.");
         }
 
         var value = reader.GetString();
@@ -28,7 +29,7 @@ public sealed class ColorJsonConverter : JsonConverter<Color>
             return Color.FromArgb(unchecked((int)0xFF000000) | rgb);
         }
 
-        throw new JsonException("Color must be a hex string like '#RRGGBB'.");
+        throw new FargoValueJsonException(FargoErrorCodes.ValueColorInvalid, "Color must be a hex string like '#RRGGBB'.");
     }
 
     public override void Write(Utf8JsonWriter writer, Color value, JsonSerializerOptions options)

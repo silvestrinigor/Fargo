@@ -48,6 +48,7 @@ public sealed class ArticleContainerAllowedArticle
         if (container.ArticleGuid == allowedArticle.Guid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ArticleContainerAllowsItself,
                 "A container cannot allow itself as one of its contents.",
                 FargoErrorType.InvalidOperation);
         }
@@ -73,6 +74,7 @@ public sealed class ArticleContainerAllowedArticle
         if (allowedArticle.TrackingMode != ArticleTrackingMode.Entity)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ArticleContainerMaxQuantityNotEntityTracked,
                 $"A maximum quantity can only be defined for the entity-tracked allowed article; article '{allowedArticle.Guid}' is not entity-tracked.",
                 FargoErrorType.InvalidOperation);
         }

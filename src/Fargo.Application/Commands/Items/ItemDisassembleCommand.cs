@@ -7,6 +7,7 @@ using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Events;
+using Fargo.Application.Exceptions.Items;
 
 namespace Fargo.Application.Commands.Items;
 
@@ -51,14 +52,15 @@ public sealed class ItemDisassembleCommandHandler(
 
         if (kitItem.Status != ItemStatus.Active)
         {
-            throw new FargoApplicationException(
-                $"Kit item '{kitItem.Guid}' is {kitItem.Status}, so it cannot be disassembled.", FargoErrorType.InvalidOperation);
+            throw new KitItemNotActiveFargoApplicationException(kitItem.Guid, kitItem.Status);
         }
 
         if (kitItem.ParentItemContainerGuid is not { } containerGuid)
         {
             throw new FargoApplicationException(
-                $"Kit item '{kitItem.Guid}' is not inside a container.", FargoErrorType.InvalidOperation);
+                FargoErrorCodes.ItemNotInContainer,
+                $"Kit item '{kitItem.Guid}' is not inside a container.",
+                FargoErrorType.InvalidOperation);
         }
 
         var container = await AssemblyHelper.ResolveContainerAsync(containerGuid, itemRepository, actor, cancellationToken);

@@ -131,6 +131,7 @@ public class StockEvent : Event
         if (article.TrackingMode != ArticleTrackingMode.Event)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.StockArticleNotEventTracked,
                 $"A stock event cannot be recorded for article '{article.Guid}' because it is not event-tracked.",
                 FargoErrorType.InvalidOperation);
         }
@@ -138,6 +139,7 @@ public class StockEvent : Event
         if (quantity.Amount <= 0)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.StockQuantityNotPositive,
                 "The quantity of a stock event must be strictly positive.",
                 FargoErrorType.InvalidOperation);
         }
@@ -145,6 +147,7 @@ public class StockEvent : Event
         if (container.Article.ArticleType != ArticleType.Container)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ItemNotAContainer,
                 $"Item '{container.Guid}' is not a container item.",
                 FargoErrorType.InvalidOperation);
         }
@@ -285,6 +288,7 @@ public class StockEvent : Event
         if (fromContainer.Guid == toContainer.Guid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.StockSameContainer,
                 $"A stock move cannot have the same origin and destination container '{fromContainer.Guid}'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -360,6 +364,7 @@ public class StockEvent : Event
         if (fromContainerGuid == toContainerGuid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.StockSameContainer,
                 $"A stock move cannot have the same origin and destination container '{fromContainerGuid}'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -416,6 +421,7 @@ public class StockEvent : Event
         if (net == 0 || !double.IsFinite(net))
         {
             throw new FargoCoreException(
+                FargoErrorCodes.StockOpeningBalanceInvalid,
                 "An opening balance needs a non-zero, finite net quantity.",
                 FargoErrorType.InvalidOperation);
         }

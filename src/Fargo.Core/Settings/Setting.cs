@@ -1,5 +1,6 @@
 using Fargo.Core.Common;
 using Fargo.Core.Events;
+using Fargo.Core.Exceptions.Settings;
 
 namespace Fargo.Core.Settings;
 
@@ -106,9 +107,7 @@ public sealed class Setting
 
         if (value < MinimumRetention || value > MaximumRetention)
         {
-            throw new FargoCoreException(
-                $"The value of {key} must be between {MinimumRetention.TotalDays:0} and {MaximumRetention.TotalDays:0} days.",
-                FargoErrorType.InvalidOperation);
+            throw new SettingRetentionOutOfRangeFargoCoreException(key, MinimumRetention, MaximumRetention);
         }
     }
 
@@ -119,17 +118,17 @@ public sealed class Setting
     {
         if (!Enum.IsDefined(key))
         {
-            throw new FargoCoreException($"Unknown setting key '{key}'.", FargoErrorType.InvalidOperation);
+            throw new SettingKeyUnknownFargoCoreException(key);
         }
 
         if (scope is { } eventType && !Enum.IsDefined(eventType))
         {
-            throw new FargoCoreException($"Unknown event type '{eventType}'.", FargoErrorType.InvalidOperation);
+            throw new SettingScopeUnknownFargoCoreException(eventType);
         }
 
         if (key != SettingKey.EventRetention && scope is not null)
         {
-            throw new FargoCoreException($"{key} takes no scope.", FargoErrorType.InvalidOperation);
+            throw new SettingScopeNotAllowedFargoCoreException(key);
         }
     }
 }

@@ -27,6 +27,7 @@ public sealed class PartitionService(IPartitionRepository partitionRepository)
         if (createsCircularHierarchy)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.PartitionCircularHierarchy,
                 $"Partition '{childPartition.Guid}' cannot be assigned to parent partition '{parentPartition.Guid}' because this would create a circular hierarchy.",
                 FargoErrorType.InvalidOperation);
         }
@@ -67,6 +68,7 @@ public sealed class PartitionService(IPartitionRepository partitionRepository)
         if (hasChildrenPartitions)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.PartitionHasChildren,
                 $"Partition '{partition.Guid}' cannot be deleted because it has children partitions.",
                 FargoErrorType.InvalidOperation);
         }

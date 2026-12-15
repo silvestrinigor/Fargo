@@ -24,7 +24,7 @@ public sealed class InfrastructureExceptionHandler(IProblemDetailsService proble
         };
 
         await ProblemDetailsWriter.WriteAsync(
-            problemDetailsService, httpContext, exception, problem, infraException.ErrorType);
+            problemDetailsService, httpContext, exception, problem, infraException.ErrorType, FargoErrorCodes.ServiceUnavailable);
 
         return true;
     }

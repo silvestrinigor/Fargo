@@ -280,7 +280,7 @@ public class IdempotencyPipelineTests
     [Fact]
     public async Task TheEmptyGuid_ShouldBeRejectedBeforeTheCommandRuns()
     {
-        await Assert.ThrowsAsync<FargoApplicationException>(() => SendCreateAsync(CreateItem(Guid.Empty)));
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => SendCreateAsync(CreateItem(Guid.Empty)));
 
         Assert.Equal(0, itemCreateHandler.Calls);
     }

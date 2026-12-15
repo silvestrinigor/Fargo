@@ -66,7 +66,7 @@ public class ArticleTests
         var container = Article.NewArticleContainer(Aname);
 
         // Adding the container to its own allow-list must be rejected.
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => container.Container!.AddAllowedArticle(container, Scalar.FromAmount(1)));
     }
 
@@ -96,7 +96,7 @@ public class ArticleTests
     {
         var eventTracked = Article.NewArticle(new Name("Bulk"), ArticleTrackingMode.Event);
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => Article.NewArticleContainer(Aname, allowedArticles: [(eventTracked, Scalar.FromAmount(5))]));
     }
 
@@ -117,7 +117,7 @@ public class ArticleTests
     {
         var allowed = Article.NewArticle(new Name("A1"));
 
-        Assert.Throws<FargoCoreException>(
+        Assert.ThrowsAny<FargoCoreException>(
             () => Article.NewArticleContainer(
                 Aname,
                 allowedArticles: [(allowed, Scalar.FromAmount(1)), (allowed, Scalar.FromAmount(2))]));
@@ -198,7 +198,7 @@ public class ArticleTests
     {
         var article = Article.NewArticle(Aname);
 
-        var ex = Assert.Throws<FargoCoreException>(
+        var ex = Assert.ThrowsAny<FargoCoreException>(
             () => article.RemovePartition(FargoCoreWellKnowGuids.GlobalPartitionGuid));
 
         Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);

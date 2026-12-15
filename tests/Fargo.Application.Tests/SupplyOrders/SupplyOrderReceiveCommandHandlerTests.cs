@@ -112,7 +112,7 @@ public class SupplyOrderReceiveCommandHandlerTests
         var command = new SupplyOrderReceiveCommand(order.Guid, new SupplyOrderReceiveDto(
             [new SupplyOrderReceiveLineDto(Guid.NewGuid(), Qty(1))]));
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(command));
     }
 
@@ -138,7 +138,7 @@ public class SupplyOrderReceiveCommandHandlerTests
         itemRepository.GetContentsMassAsync(dock.Guid, true, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsMass(Mass.FromKilograms(30), 0)));
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
             order.Guid,
             new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(sand.Guid, Qty(71))], EnforceMaxMass: true))));
 
@@ -164,7 +164,7 @@ public class SupplyOrderReceiveCommandHandlerTests
         itemRepository.GetDirectContentsVolumeAsync(dock.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ContentsVolume(Volume.FromCubicMeters(30), 0)));
 
-        await Assert.ThrowsAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(
             order.Guid,
             new SupplyOrderReceiveDto([new SupplyOrderReceiveLineDto(tiles.Guid, Qty(71))], EnforceMaxVolume: true))));
 

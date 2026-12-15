@@ -50,7 +50,7 @@ public sealed class UniqueConstraintExceptionHandler(
         };
 
         await ProblemDetailsWriter.WriteAsync(
-            problemDetailsService, httpContext, exception, problem, FargoErrorType.Conflict);
+            problemDetailsService, httpContext, exception, problem, FargoErrorType.Conflict, FargoErrorCodes.UniqueConstraint);
 
         return true;
     }

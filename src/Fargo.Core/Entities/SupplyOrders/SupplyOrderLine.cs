@@ -80,6 +80,7 @@ public sealed class SupplyOrderLine
         if (quantity <= 0.Amount())
         {
             throw new FargoCoreException(
+                FargoErrorCodes.SupplyOrderReceivedQuantityNotPositive,
                 "Received quantity must be greater than zero.",
                 FargoErrorType.InvalidOperation);
         }
@@ -92,6 +93,7 @@ public sealed class SupplyOrderLine
         if (orderedQuantity <= 0.Amount())
         {
             throw new FargoCoreException(
+                FargoErrorCodes.SupplyOrderLineQuantityNotPositive,
                 "A supply order line quantity must be greater than zero.",
                 FargoErrorType.InvalidOperation);
         }

@@ -23,6 +23,24 @@ namespace Fargo.Client.Models
 #else
         public string Detail { get; set; }
 #endif
+        /// <summary>A stable code a client words the error by, listed by GET /v1/metadata/error-codes. A client falls back to errorType and the status for a code it does not know.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? ErrorCode { get; set; }
+#nullable restore
+#else
+        public string ErrorCode { get; set; }
+#endif
+        /// <summary>For an invalid request body, one entry per invalid field.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Fargo.Client.Models.ProblemDetails_errorDetails>? ErrorDetails { get; set; }
+#nullable restore
+#else
+        public List<global::Fargo.Client.Models.ProblemDetails_errorDetails> ErrorDetails { get; set; }
+#endif
+        /// <summary>The coarse kind of error (FargoErrorType), when the error has one.</summary>
+        public int? ErrorType { get; set; }
         /// <summary>The instance property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -33,6 +51,14 @@ namespace Fargo.Client.Models
 #endif
         /// <summary>The primary error message.</summary>
         public override string Message { get => base.Message; }
+        /// <summary>The values the error reports with its code, by name.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Fargo.Client.Models.ProblemDetails_parameters? Parameters { get; set; }
+#nullable restore
+#else
+        public global::Fargo.Client.Models.ProblemDetails_parameters Parameters { get; set; }
+#endif
         /// <summary>The status property</summary>
         public int? Status { get; set; }
         /// <summary>The title property</summary>
@@ -42,6 +68,14 @@ namespace Fargo.Client.Models
 #nullable restore
 #else
         public string Title { get; set; }
+#endif
+        /// <summary>Identifies the request in the server logs.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? TraceId { get; set; }
+#nullable restore
+#else
+        public string TraceId { get; set; }
 #endif
         /// <summary>The type property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -77,9 +111,14 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "detail", n => { Detail = n.GetStringValue(); } },
+                { "errorCode", n => { ErrorCode = n.GetStringValue(); } },
+                { "errorDetails", n => { ErrorDetails = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.ProblemDetails_errorDetails>(global::Fargo.Client.Models.ProblemDetails_errorDetails.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "errorType", n => { ErrorType = n.GetIntValue(); } },
                 { "instance", n => { Instance = n.GetStringValue(); } },
+                { "parameters", n => { Parameters = n.GetObjectValue<global::Fargo.Client.Models.ProblemDetails_parameters>(global::Fargo.Client.Models.ProblemDetails_parameters.CreateFromDiscriminatorValue); } },
                 { "status", n => { Status = n.GetIntValue(); } },
                 { "title", n => { Title = n.GetStringValue(); } },
+                { "traceId", n => { TraceId = n.GetStringValue(); } },
                 { "type", n => { Type = n.GetStringValue(); } },
             };
         }
@@ -91,9 +130,14 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("detail", Detail);
+            writer.WriteStringValue("errorCode", ErrorCode);
+            writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.ProblemDetails_errorDetails>("errorDetails", ErrorDetails);
+            writer.WriteIntValue("errorType", ErrorType);
             writer.WriteStringValue("instance", Instance);
+            writer.WriteObjectValue<global::Fargo.Client.Models.ProblemDetails_parameters>("parameters", Parameters);
             writer.WriteIntValue("status", Status);
             writer.WriteStringValue("title", Title);
+            writer.WriteStringValue("traceId", TraceId);
             writer.WriteStringValue("type", Type);
             writer.WriteAdditionalData(AdditionalData);
         }

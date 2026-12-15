@@ -7,5 +7,11 @@ namespace Fargo.Application.Common.Exceptions;
 /// </summary>
 public sealed class InvalidSortFieldFargoApplicationException(string field, IEnumerable<string> allowedFields)
     : FargoApplicationException(
+        FargoErrorCodes.RequestSortFieldInvalid,
         $"Cannot sort by '{field}'. Allowed sort fields: {string.Join(", ", allowedFields)}.",
-        FargoErrorType.InvalidOperation);
+        FargoErrorType.InvalidOperation)
+{
+    public string Field { get; } = field;
+
+    public IReadOnlyList<string> AllowedFields { get; } = [.. allowedFields];
+}

@@ -4,6 +4,7 @@ using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Informations;
+using Fargo.Core.Exceptions.Actors;
 
 namespace Fargo.Core.Entities.Actors;
 
@@ -133,6 +134,7 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (IsAdminActor)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserAdminCannotBeDeactivated,
                 $"Cannot deactivate the admin user '{FargoCoreWellKnowGuids.AdminUserGuid}'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -156,9 +158,7 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     {
         if (IsAdminActor)
         {
-            throw new FargoCoreException(
-                $"Cannot revoke permission '{action}' from the admin user '{FargoCoreWellKnowGuids.AdminUserGuid}'.",
-                FargoErrorType.InvalidOperation);
+            throw new UserAdminPermissionCannotBeRevokedFargoCoreException(action);
         }
 
         permissionGrants.RemoveAll(grant => grant.ActionType == action);
@@ -177,6 +177,7 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (IsAdminActor && !partition.IsGlobalPartition)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserAdminPartitionMustBeGlobal,
                 $"Cannot associate the admin user '{FargoCoreWellKnowGuids.AdminUserGuid}' with the non-global partition '{partition.Guid}'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -200,6 +201,7 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (ActorType == ActorType.User && partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.ActorGlobalPartitionRequired,
                 $"The global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}' is mandatory and cannot be removed from the actor '{Guid}'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -245,6 +247,7 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (IsAdminActor && partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserAdminGlobalAccessCannotBeRevoked,
                 $"Cannot revoke the admin user '{FargoCoreWellKnowGuids.AdminUserGuid}' access to the global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}'.",
                 FargoErrorType.InvalidOperation);
         }
@@ -258,6 +261,7 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         if (IsAdminActor)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.UserAdminCannotBeDeleted,
                 $"The admin user '{Guid}' cannot be deleted.",
                 FargoErrorType.InvalidOperation);
         }

@@ -109,7 +109,7 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
         var account = NewAccount();
         Existing(account);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new ServiceAccountSetPermissionsCommand(
                 account.ActorGuid,
                 new PermissionsChangeDto(
@@ -124,7 +124,7 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
         var account = NewAccount();
         Existing(account);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new ServiceAccountSetPermissionsCommand(account.ActorGuid, new PermissionsChangeDto())));
     }
 
@@ -141,7 +141,7 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([FargoCoreWellKnowGuids.GlobalPartitionGuid]));
         var self = new TestCurrentActor { Guid = account.ActorGuid, ActorType = ActorType.Service };
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler(self).HandleAsync(new ServiceAccountSetPermissionsCommand(
                 account.ActorGuid, new PermissionsChangeDto(PermissionsToRemove: [ActionType.CreateItem]))));
 

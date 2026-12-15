@@ -87,7 +87,7 @@ public class UserPasswordCommandHandlerTests
 
         Existing(self);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateResetHandler(new TestCurrentActor { Guid = self.ActorGuid }).HandleAsync(Reset(self)));
 
         Assert.Null(self.Authentication.PasswordHash);
@@ -138,7 +138,7 @@ public class UserPasswordCommandHandlerTests
         var target = NewTarget();
         Existing(target);
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateSetExpirationHandler().HandleAsync(
                 new UserSetPasswordExpirationCommand(target.ActorGuid, new PasswordExpirationDto(TimeSpan.FromDays(-1)))));
 

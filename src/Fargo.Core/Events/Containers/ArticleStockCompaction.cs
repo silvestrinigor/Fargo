@@ -90,6 +90,7 @@ public sealed class ArticleStockCompaction
         if (compactedThrough < CompactedThrough)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.StockHorizonCannotMoveBack,
                 $"The stock history horizon of article '{ArticleGuid}' cannot move back from {CompactedThrough:O} to {compactedThrough:O}.",
                 FargoErrorType.InvalidOperation);
         }
@@ -97,6 +98,7 @@ public sealed class ArticleStockCompaction
         if (compactedEventCount < 0)
         {
             throw new FargoCoreException(
+                FargoErrorCodes.StockCompactedEventCountNegative,
                 "The number of compacted events cannot be negative.",
                 FargoErrorType.InvalidOperation);
         }

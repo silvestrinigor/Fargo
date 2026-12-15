@@ -138,7 +138,7 @@ public class ItemSetPartitionsCommandHandlerTests
         ActorCanReach();
         var partitionGuid = Guid.NewGuid();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new ItemSetPartitionsCommand(
                 Guid.NewGuid(),
                 new PartitionMembershipsChangeDto(PartitionsToAdd: [partitionGuid], PartitionsToRemove: [partitionGuid]))));
@@ -149,7 +149,7 @@ public class ItemSetPartitionsCommandHandlerTests
     {
         ActorCanReach();
 
-        await Assert.ThrowsAsync<FargoApplicationException>(
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler().HandleAsync(new ItemSetPartitionsCommand(Guid.NewGuid(), new PartitionMembershipsChangeDto())));
     }
 

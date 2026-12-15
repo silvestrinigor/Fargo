@@ -1,6 +1,7 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
+using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Partitions;
 
@@ -31,7 +32,10 @@ public sealed class PartitionDeleteCommandHandler(
 
         if (partitionToDelete.ParentPartitionGuid is null)
         {
-            throw new FargoApplicationException("Cannot delete a partition with no parent partition.");
+            throw new FargoApplicationException(
+                FargoErrorCodes.PartitionGlobalCannotBeDeleted,
+                "Cannot delete a partition with no parent partition.",
+                FargoErrorType.InvalidOperation);
         }
 
         var parentPartition = await partitionRepository.GetByGuidAsync(partitionToDelete.ParentPartitionGuid.Value, cancellationToken);

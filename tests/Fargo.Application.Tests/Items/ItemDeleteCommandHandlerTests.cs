@@ -123,7 +123,7 @@ public class ItemDeleteCommandHandlerTests
         itemRepository.GetByGuidAsync(component.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Item?>(component));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => CreateHandler().HandleAsync(new ItemDeleteCommand(component.Guid)));
 
         itemRepository.DidNotReceive().Remove(Arg.Any<Item>());
