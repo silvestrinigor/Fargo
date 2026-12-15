@@ -83,6 +83,7 @@ Never convey state by color alone or by icon alone; always include text.
 - Typography: the Fluent font (`--body-font`). Headings use weight (600) and size, not color.
 - Icons: monochrome. Use `Color.Neutral` (not `Color.Fill`, which follows the layer background and can vanish). Do **not** use `Color.Accent`, `Color.Error`, `Color.Success` or `Color.Warning`.
 - Visible focus on every interactive control (2px outline with `--focus-stroke-outer`).
+- Information buttons are quiet: a muted icon with no frame, brighter with a light round background on hover or while open, and a 1px `--fargo-focus` ring on `:focus-visible` only (`Shared/InfoButton`).
 
 ## Components: what to use
 
@@ -118,11 +119,37 @@ UI text in English, like the rest of the app. Code, names and comments in Englis
 ## Showing related entities
 
 - **Never show a GUID when the entity has a name.** Partitions, articles, users, groups and any other referenced entity are shown by name. The GUID goes only in the `title` tooltip, or as the text when the name cannot be read.
+- A GUID shown to people is upper case: write it with `Identifiers.Display(guid)`. URLs and API requests keep the lower-case form.
 - Read names with `Common/NameResolver` (scoped, cached per circuit, failures are not cached). Add a method there for a new entity kind rather than calling the API from the component.
 - While a name loads, show `Loading...`; when it cannot be read (no permission, deleted, server error), show the GUID. Model it as a reference with a nullable name (`NamedReference`, `ArticleReference`).
 - Show the main entity first and load names, stock and other secondary data in parallel afterwards, each updating its own section when it arrives (see `Articles.razor`). One failing part never hides the others.
 - Each entity kind has its own icon before its name: partitions use `Components/Shared/PartitionName` (`Globe`), articles use `ArticleTypeIcon` (by type). Reuse these components instead of repeating the markup.
 - Link a referenced entity to its page when that page exists (`<a href="/articles/{guid}">`).
+
+## Topics (tabs)
+
+- The details of an entity are split into topics with `FluentTabs`, for articles: General, Partitions, Physical, Stock (`Articles/ArticleTabs`). The edit form uses the same topics, without the read-only ones (Stock).
+- The page owns the selected topic and keeps it when the user moves to another entity and between view and edit.
+- **One request per save.** Each edit topic maps to one endpoint, so a save never mixes changes (for articles: General and Physical go to `PATCH`, Partitions to `PUT .../partitions`). An action with its own endpoint, such as activating or deactivating, is a button in the details header with its own confirmation, not a field of the edit form.
+- A save covers one topic: it sends only the changes of the open topic (`ArticleChangesBuilder.Build(original, edited, topic)`). While the open topic has changes, the other topics are disabled with a hint to save or cancel first.
+- In the edit form, a topic with validation errors says so in its label, and a refused save opens the first topic with errors.
+
+## Information buttons
+
+- Important parts of a page (each section, each list) have an information button that explains the concept behind it: `<SectionHeader Title="..." Help="..." />` for a section, or `<InfoButton Topic="..." />` next to any other title. It opens a `FluentPopover` with a few short paragraphs.
+- The texts live in one static class per feature (`Articles/ArticleHelp`) as `HelpTopic` values, shared by the view and the edit form. Keep them in line with `docs/concepts`, in plain language, a few sentences each, and explain what the user can do there (an edit topic can have its own text, such as `PartitionsEdit`).
+
+## Editing an entity
+
+Follow the article edit (`Components/Articles/ArticleEditForm.razor`, `Articles/ArticleEditModel.cs`):
+
+- Edit in place: an "Edit" button in the details pane swaps it for the form, so the list and search stay. Show the button only when the user has at least one of the edit permissions, and inside the form show each part only with its own permission.
+- The form binds an edit model with `DataAnnotations` that mirror the API limits. Keep a copy of the starting values and build the requests by comparing them (`ArticleChangesBuilder`): send only changed fields, and set the `Remove*` flag for a cleared optional field, since `null` means "unchanged".
+- When the save spans several endpoints, send them in a fixed order and stop at the first failure. Tell the user which parts were saved and which was not, keep the form open, and make the saved parts the new starting point so a retry sends only what is missing.
+- Show API validation errors on the matching field when the error names one, otherwise at the top of the form.
+- Guard unsaved changes with `NavigationLock`: `OnBeforeInternalNavigation` asks with `IDialogService.ShowConfirmationAsync` and `ConfirmExternalNavigation` covers closing the tab. Cancel asks too when there are changes.
+- After a save, reload the details, update the list row in place, forget cached names of the entity (`NameResolver`), and confirm with a short `StatusMessage`. Do not use Fluent toasts: their icons are colored.
+- Enter durations in the unit people think in (days for shelf life) and convert to the API format in one place (`Measures`).
 
 ## Code conventions
 

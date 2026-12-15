@@ -13,6 +13,20 @@ public sealed record UserAccess(IReadOnlySet<int> Permissions, IReadOnlySet<Guid
     public bool Has(int permission) => Permissions.Contains(permission);
 
     public bool CanReadArticles => Has(FargoPermissions.ReadArticle);
+
+    public bool CanEditArticles => Has(FargoPermissions.EditArticle);
+
+    public bool CanActivateArticles => Has(FargoPermissions.ActivateArticle);
+
+    public bool CanChangeArticlePartitions => Has(FargoPermissions.ChangeArticlePartitions);
+
+    public bool CanReadPartitions => Has(FargoPermissions.ReadPartition);
+
+    /// <summary>
+    /// Whether any topic of an article can be edited, which decides if the Edit button shows. Activation is its own
+    /// action and does not count.
+    /// </summary>
+    public bool CanEditAnyArticlePart => CanEditArticles || CanChangeArticlePartitions;
 }
 
 /// <summary>
@@ -20,7 +34,15 @@ public sealed record UserAccess(IReadOnlySet<int> Permissions, IReadOnlySet<Guid
 /// </summary>
 public static class FargoPermissions
 {
+    public const int EditArticle = 3;
+
+    public const int ChangeArticlePartitions = 44;
+
+    public const int ActivateArticle = 46;
+
     public const int ReadArticle = 48;
+
+    public const int ReadPartition = 52;
 }
 
 /// <summary>

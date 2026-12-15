@@ -80,3 +80,16 @@
     justify-content: center;
     padding: 12px;
 }
+.list-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.list-title {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fargo-text-muted);
+}

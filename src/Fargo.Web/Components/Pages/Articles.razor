@@ -8,6 +8,7 @@
 @inject ArticleService ArticleApi
 @inject UserAccessService Access
 @inject NavigationManager Navigation
+@inject IDialogService Dialogs
 
 <PageTitle>Articles - Fargo</PageTitle>
 
@@ -37,15 +38,43 @@ else
         </aside>
 
         <section class="articles-details" aria-label="Article details">
-            <ArticleDetailsPane State="_detailsState"
-                                Details="_details"
-                                Stock="_stock"
-                                StockError="@_stockError"
-                                StockLoading="_stockLoading"
-                                Error="@_detailsError"
-                                NoArticles="@(!_listLoading && _listError is null && _items.Count == 0)" />
+            @if (_editModel is not null && _editOriginal is not null && _details is not null)
+            {
+                <ArticleEditForm Details="_details"
+                                 Original="_editOriginal"
+                                 Model="_editModel"
+                                 CanEditFields="_access.CanEditArticles"
+                                 CanChangePartitions="_access.CanChangeArticlePartitions"
+                                 CanSearchPartitions="_access.CanReadPartitions"
+                                 PartitionSearch="SearchPartitionsAsync"
+                                 @bind-ActiveTab="_editTab"
+                                 Saving="_saving"
+                                 Error="@_editError"
+                                 ServerErrors="_editServerErrors"
+                                 OnSave="SaveAsync"
+                                 OnCancel="CancelEditAsync" />
+            }
+            else
+            {
+                <ArticleDetailsPane State="_detailsState"
+                                    Details="_details"
+                                    Stock="_stock"
+                                    StockError="@_stockError"
+                                    StockLoading="_stockLoading"
+                                    Error="@_detailsError"
+                                    CanEdit="_access.CanEditAnyArticlePart"
+                                    OnEdit="StartEdit"
+                                    CanActivate="_access.CanActivateArticles"
+                                    ChangingActive="_changingActive"
+                                    OnToggleActive="ToggleActiveAsync"
+                                    Notice="@_notice"
+                                    @bind-ActiveTab="_viewTab"
+                                    NoArticles="@(!_listLoading && _listError is null && _items.Count == 0)" />
+            }
         </section>
     </div>
+
+    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
 }
 
 @code {
@@ -55,6 +84,19 @@ else
 
     private bool _checked;
     private bool _canRead;
+    private UserAccess _access = UserAccess.None;
+
+    private ArticleEditModel? _editOriginal;
+    private ArticleEditModel? _editModel;
+    private bool _saving;
+    private string? _editError;
+    private IReadOnlyDictionary<string, IReadOnlyList<string>>? _editServerErrors;
+    private string? _notice;
+    private bool _changingActive;
+
+    // The topic stays selected when moving between articles and between view and edit.
+    private string _viewTab = ArticleTabs.General;
+    private string _editTab = ArticleTabs.General;
 
     private string? _search;
     private int _page;
@@ -88,7 +130,8 @@ else
 
         try
         {
-            _canRead = (await Access.GetAsync()).CanReadArticles;
+            _access = await Access.GetAsync();
+            _canRead = _access.CanReadArticles;
         }
         catch (Exception ex) when (IsHandled(ex, out var message))
         {
@@ -109,12 +152,262 @@ else
     {
         if (RendererInfo.IsInteractive && _canRead && ArticleGuid != _shownGuid)
         {
+            // Leaving an article ends its edit; ConfirmLeaveAsync already asked about unsaved changes.
+            CloseEdit();
+            _notice = null;
+
             await LoadDetailsAsync();
         }
     }
 
     private void Select(Guid guid)
         => Navigation.NavigateTo($"/articles/{guid}");
+
+    private bool IsDirty
+        => _editModel is not null && _editOriginal is not null
+            && ArticleChangesBuilder.Build(_editOriginal, _editModel).HasChanges;
+
+    private void StartEdit()
+    {
+        if (_details is null)
+        {
+            return;
+        }
+
+        _notice = null;
+        _editError = null;
+        _editServerErrors = null;
+        _editTab = ArticleTabs.ForEdit(_viewTab);
+        _editOriginal = ArticleEditModel.From(_details);
+        _editModel = _editOriginal.Copy();
+    }
+
+    private void CloseEdit()
+    {
+        if (_editModel is not null)
+        {
+            _viewTab = _editTab;
+        }
+
+        _editOriginal = null;
+        _editModel = null;
+        _editError = null;
+        _editServerErrors = null;
+        _saving = false;
+    }
+
+    private async Task CancelEditAsync()
+    {
+        if (!IsDirty || await ConfirmDiscardAsync())
+        {
+            CloseEdit();
+        }
+    }
+
+    // Covers selecting another article, the links inside the pane and the navigation menu.
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (IsDirty && !await ConfirmDiscardAsync())
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    private async Task<bool> ConfirmDiscardAsync()
+    {
+        var dialog = await Dialogs.ShowConfirmationAsync(
+            "Your changes to this article are not saved.",
+            "Discard changes",
+            "Keep editing",
+            "Discard changes?");
+
+        var result = await dialog.Result;
+
+        return !result.Cancelled;
+    }
+
+    private Task<IReadOnlyList<NamedReference>> SearchPartitionsAsync(string? text, CancellationToken cancellationToken)
+        => SearchAccessiblePartitionsAsync(text, cancellationToken);
+
+    // Only partitions the user can access may be added; the API would refuse the others.
+    private async Task<IReadOnlyList<NamedReference>> SearchAccessiblePartitionsAsync(
+        string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var found = await ArticleApi.SearchPartitionsAsync(text, 20, cancellationToken);
+
+            return found.Where(p => _access.Partitions.Contains(p.Guid)).Take(8).ToList();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException && IsHandled(ex, out _))
+        {
+            return [];
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_editModel is null || _editOriginal is null || ArticleGuid is not { } guid || _saving)
+        {
+            return;
+        }
+
+        var edited = _editModel;
+        var changes = ArticleChangesBuilder.Build(_editOriginal, edited, _editTab);
+
+        if (!changes.HasChanges)
+        {
+            return;
+        }
+
+        _saving = true;
+        _editError = null;
+        _editServerErrors = null;
+
+        ArticleSaveResult result;
+
+        try
+        {
+            result = await ArticleApi.SaveAsync(guid, changes);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _editError = message;
+            _saving = false;
+
+            return;
+        }
+
+        if (!ReferenceEquals(_editModel, edited))
+        {
+            // The user left the article while it was saving.
+            return;
+        }
+
+        UpdateListRow(guid, edited, result.Saved);
+
+        if (result.Success)
+        {
+            CloseEdit();
+            _notice = "Article saved.";
+
+            await LoadDetailsAsync();
+
+            return;
+        }
+
+        // What was saved is now the starting point, so a retry sends only what is still missing.
+        _editOriginal = ArticleEditModel.WithSaved(_editOriginal, edited, result.Saved);
+        _editError = SaveFailureMessage(result);
+        _editServerErrors = (result.Error as FargoApiException)?.Problem?.GetValidationErrors();
+        _saving = false;
+    }
+
+    private void UpdateListRow(Guid guid, ArticleEditModel edited, IReadOnlyList<ArticleSavePart> saved)
+    {
+        var index = _items.FindIndex(i => i.Guid == guid);
+
+        if (index < 0)
+        {
+            return;
+        }
+
+        var row = _items[index];
+
+        if (saved.Contains(ArticleSavePart.Fields))
+        {
+            row = row with { Name = edited.Name.Trim() };
+        }
+
+        _items[index] = row;
+    }
+
+    private static string SaveFailureMessage(ArticleSaveResult result)
+    {
+        var reason = result.Error switch
+        {
+            ForbiddenApiException => "you do not have permission, or no access to one of the partitions",
+            NotFoundApiException => "the article or a partition no longer exists",
+            TooManyRequestsApiException => "too many requests, wait a moment and try again",
+            BadRequestApiException or UnprocessableEntityApiException or ConflictApiException
+                => (result.Error as FargoApiException)?.Problem?.Detail
+                    ?? (result.Error as FargoApiException)?.Problem?.Title
+                    ?? "the server rejected the values",
+            _ => "the server could not complete the request"
+        };
+
+        var message = $"{PartLabel(result.Failed!.Value)} not saved: {reason.TrimEnd('.')}.";
+
+        return result.Saved.Count == 0
+            ? message
+            : $"{message} Saved: {string.Join(", ", result.Saved.Select(PartLabel))}.";
+    }
+
+    private static string PartLabel(ArticleSavePart part) => part switch
+    {
+        ArticleSavePart.Fields => "Fields",
+        _ => "Partitions"
+    };
+
+    // Activation is its own action, one request, never mixed with an edit.
+    private async Task ToggleActiveAsync()
+    {
+        if (_details is not { } details || _changingActive)
+        {
+            return;
+        }
+
+        var activate = !details.IsActive;
+
+        if (!activate)
+        {
+            var dialog = await Dialogs.ShowConfirmationAsync(
+                "An inactive article cannot get new items or stock, nor be used in a variation, pack, kit, container or supply order. Its existing items and stock stay.",
+                "Deactivate",
+                "Cancel",
+                $"Deactivate {details.Name}?");
+
+            if ((await dialog.Result).Cancelled)
+            {
+                return;
+            }
+        }
+
+        _changingActive = true;
+        _notice = null;
+
+        try
+        {
+            await ArticleApi.SetActiveAsync(details.Guid, activate);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _notice = ex is ForbiddenApiException
+                ? "You do not have permission to change whether this article is active."
+                : $"The article could not be {(activate ? "activated" : "deactivated")}. {message}";
+            _changingActive = false;
+
+            return;
+        }
+
+        _changingActive = false;
+
+        if (ArticleGuid != details.Guid)
+        {
+            return;
+        }
+
+        var index = _items.FindIndex(i => i.Guid == details.Guid);
+
+        if (index >= 0)
+        {
+            _items[index] = _items[index] with { IsActive = activate };
+        }
+
+        await LoadDetailsAsync();
+
+        _notice = activate ? "Article activated." : "Article deactivated.";
+    }
 
     private async Task SearchChangedAsync(string? value)
     {

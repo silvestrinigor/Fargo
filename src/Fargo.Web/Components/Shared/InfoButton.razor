@@ -1,0 +1,37 @@
+@* An information button that opens a short explanation of the part of the page it sits next to. *@
+@* A plain button rather than a FluentButton, so it is only an icon: no frame, no background until hovered. *@
+<button type="button"
+        id="@_id"
+        class="info-button @(_open ? "open" : null)"
+        title="@($"About {Topic.Title}")"
+        aria-label="@($"About {Topic.Title}")"
+        aria-expanded="@(_open ? "true" : "false")"
+        @onclick="Toggle">
+    <FluentIcon Value="@(new RegularIcons.Size16.Info())" Color="Color.Custom" CustomColor="currentColor" />
+</button>
+
+@* The width is set here: the popover is rendered by FluentPopover, outside the reach of this component's scoped CSS. *@
+<FluentPopover AnchorId="@_id" @bind-Open="_open" FixedPlacement="true" AutoFocus="false"
+               HorizontalPosition="HorizontalPosition.Start" HorizontalInset="true"
+               VerticalThreshold="300" HorizontalThreshold="360"
+               Style="width: 340px; max-width: calc(100vw - 32px); text-transform: none; letter-spacing: normal; font-weight: normal;">
+    <Header>@Topic.Title</Header>
+    <Body>
+        <div class="info-body">
+            @foreach (var paragraph in Topic.Paragraphs)
+            {
+                <p>@paragraph</p>
+            }
+        </div>
+    </Body>
+</FluentPopover>
+
+@code {
+    private readonly string _id = $"info-{Guid.NewGuid():N}";
+    private bool _open;
+
+    [Parameter, EditorRequired]
+    public HelpTopic Topic { get; set; } = default!;
+
+    private void Toggle() => _open = !_open;
+}

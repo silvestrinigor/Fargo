@@ -1,6 +1,11 @@
 @using Fargo.Web.Articles
 
 <div class="list-pane">
+    <div class="list-header">
+        <span class="list-title">Articles</span>
+        <InfoButton Topic="ArticleHelp.List" />
+    </div>
+
     <FluentSearch Value="@Search"
                   ValueChanged="SearchChanged"
                   Immediate="true"

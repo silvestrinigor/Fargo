@@ -100,3 +100,23 @@ a {
     list-style: none;
     padding-inline-start: 0;
 }
+
+/* The actions sit at the end of the header, Activate or Deactivate first, then Edit. */
+::deep .details-action {
+    margin-inline-start: auto;
+}
+
+::deep .details-action + .details-edit {
+    margin-inline-start: 0;
+}
+
+::deep .details-edit {
+    margin-inline-start: auto;
+}
+
+.tab-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 16px;
+}

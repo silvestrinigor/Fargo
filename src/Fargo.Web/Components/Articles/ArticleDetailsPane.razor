@@ -23,126 +23,162 @@
                 <ArticleTypeIcon Type="Details.Type" />
                 <h1>@Details.Name</h1>
                 <span class="details-badge">@(Details.IsActive ? "Active" : "Inactive")</span>
+                @if (CanActivate)
+                {
+                    <FluentButton Class="details-action" Appearance="Appearance.Outline"
+                                  Loading="ChangingActive" Disabled="ChangingActive" OnClick="OnToggleActive">
+                        <FluentIcon Value="@(Details.IsActive ? (Icon)new RegularIcons.Size16.Prohibited() : new RegularIcons.Size16.CheckmarkCircle())"
+                                    Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                        @(Details.IsActive ? "Deactivate" : "Activate")
+                    </FluentButton>
+                }
+                @if (CanEdit)
+                {
+                    <FluentButton Class="details-edit" Appearance="Appearance.Outline" OnClick="OnEdit">
+                        <FluentIcon Value="@(new RegularIcons.Size16.Edit())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                        Edit
+                    </FluentButton>
+                }
             </header>
 
-            @if (!string.IsNullOrWhiteSpace(Details.Description))
+            @if (Notice is not null)
             {
-                <p class="details-description">@Details.Description</p>
+                <StatusMessage>@Notice</StatusMessage>
             }
 
-            <section>
-                <h2>Identification</h2>
-                <dl>
-                    <dt>External id</dt><dd>@Show(Details.ExternalId)</dd>
-                    <dt>Type</dt><dd>@Details.TypeLabel</dd>
-                    <dt>Tracking</dt><dd>@Details.TrackingLabel</dd>
-                    <dt>Unit value score</dt><dd>@(Details.UnitValueScore?.ToString() ?? "-")</dd>
-                    <dt>Identifier</dt><dd class="mono">@Details.Guid</dd>
-                </dl>
-            </section>
-
-            <section>
-                <h2>Physical</h2>
-                <dl>
-                    <dt>Mass</dt><dd>@Show(Details.Mass)</dd>
-                    <dt>Dimension</dt><dd>@Show(Details.Dimension)</dd>
-                    <dt>Shelf life</dt><dd>@Show(Details.ShelfLife)</dd>
-                </dl>
-            </section>
-
-            <section>
-                <h2>Stock</h2>
-                @if (StockLoading)
-                {
-                    <div class="stock-loading"><FluentProgressRing Width="20px" /> <span class="muted">Loading stock...</span></div>
-                }
-                else if (StockError is not null)
-                {
-                    <StatusMessage Kind="StatusMessage.StatusKind.Warning">@StockError</StatusMessage>
-                }
-                else if (Stock is null)
-                {
-                    <StatusMessage>No stock information.</StatusMessage>
-                }
-                else
-                {
-                    <dl>
-                        <dt>Active</dt><dd>@(Stock.Active?.ToString() ?? "-")</dd>
-                        <dt>Active mass</dt><dd>@Show(Stock.ActiveMass)</dd>
-                        <dt>Active volume</dt><dd>@Show(Stock.ActiveVolume)</dd>
-                        <dt>Lost</dt><dd>@(Stock.Lost?.ToString() ?? "-")</dd>
-                        <dt>Lost mass</dt><dd>@Show(Stock.LostMass)</dd>
-                        <dt>Lost volume</dt><dd>@Show(Stock.LostVolume)</dd>
-                    </dl>
-                }
-            </section>
-
-            @if (Details.PackOf is not null || Details.VariationOf is not null || Details.KitComponents.Count > 0 || Details.Container is not null)
-            {
-                <section>
-                    <h2>Composition</h2>
-                    <dl>
-                        @if (Details.PackOf is { } pack)
+            <FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged" Class="article-tabs">
+                <FluentTab Id="@ArticleTabs.General" Label="General">
+                    <div class="tab-content">
+                        @if (!string.IsNullOrWhiteSpace(Details.Description))
                         {
-                            <dt>Pack of</dt><dd><a href="/articles/@pack.Guid">@NameOf(pack)</a> @Quantity(pack)</dd>
+                            <p class="details-description">@Details.Description</p>
                         }
-                        @if (Details.VariationOf is { } variation)
+
+                        <section>
+                            <SectionHeader Title="Identification" Help="ArticleHelp.General" />
+                            <dl>
+                                <dt>External id</dt><dd>@Show(Details.ExternalId)</dd>
+                                <dt>Type</dt><dd>@Details.TypeLabel</dd>
+                                <dt>Tracking</dt><dd>@Details.TrackingLabel</dd>
+                                <dt>Unit value score</dt><dd>@(Details.UnitValueScore?.ToString() ?? "-")</dd>
+                                <dt>Identifier</dt><dd class="mono">@Identifiers.Display(Details.Guid)</dd>
+                            </dl>
+                        </section>
+
+                        @if (Details.PackOf is not null || Details.VariationOf is not null || Details.KitComponents.Count > 0 || Details.Container is not null)
                         {
-                            <dt>Variation of</dt><dd><a href="/articles/@variation.Guid">@NameOf(variation)</a></dd>
-                        }
-                        @if (Details.KitComponents.Count > 0)
-                        {
-                            <dt>Kit components</dt>
-                            <dd>
-                                <ul>
-                                    @foreach (var component in Details.KitComponents)
+                            <section>
+                                <SectionHeader Title="Composition" Help="ArticleHelp.Composition" />
+                                <dl>
+                                    @if (Details.PackOf is { } pack)
                                     {
-                                        <li><a href="/articles/@component.Guid">@NameOf(component)</a> @Quantity(component)</li>
+                                        <dt>Pack of</dt><dd><a href="/articles/@pack.Guid">@NameOf(pack)</a> @Quantity(pack)</dd>
+                                    }
+                                    @if (Details.VariationOf is { } variation)
+                                    {
+                                        <dt>Variation of</dt><dd><a href="/articles/@variation.Guid">@NameOf(variation)</a></dd>
+                                    }
+                                    @if (Details.KitComponents.Count > 0)
+                                    {
+                                        <dt>Kit components</dt>
+                                        <dd>
+                                            <ul>
+                                                @foreach (var component in Details.KitComponents)
+                                                {
+                                                    <li><a href="/articles/@component.Guid">@NameOf(component)</a> @Quantity(component)</li>
+                                                }
+                                            </ul>
+                                        </dd>
+                                    }
+                                    @if (Details.Container is { } container)
+                                    {
+                                        <dt>Max mass</dt><dd>@Show(container.MaxMass)</dd>
+                                        <dt>Max volume</dt><dd>@Show(container.MaxVolume)</dd>
+                                        <dt>Allowed articles</dt>
+                                        <dd>
+                                            @if (container.AllowedArticles.Count == 0)
+                                            {
+                                                <span>Any</span>
+                                            }
+                                            else
+                                            {
+                                                <ul>
+                                                    @foreach (var allowed in container.AllowedArticles)
+                                                    {
+                                                        <li><a href="/articles/@allowed.Guid">@NameOf(allowed)</a> @(allowed.Quantity is null ? null : $"(max {allowed.Quantity})")</li>
+                                                    }
+                                                </ul>
+                                            }
+                                        </dd>
+                                    }
+                                </dl>
+                            </section>
+                        }
+                    </div>
+                </FluentTab>
+                <FluentTab Id="@ArticleTabs.Partitions" Label="Partitions">
+                    <div class="tab-content">
+                        <section>
+                            <SectionHeader Title="Partitions" Help="ArticleHelp.Partitions" />
+                            @if (Details.Partitions.Count == 0)
+                            {
+                                <p class="muted">Not restricted to any partition.</p>
+                            }
+                            else
+                            {
+                                <ul class="partition-list">
+                                    @foreach (var partition in Details.Partitions)
+                                    {
+                                        <li><PartitionName Guid="partition.Guid" Name="@partition.Name" /></li>
                                     }
                                 </ul>
-                            </dd>
-                        }
-                        @if (Details.Container is { } container)
-                        {
-                            <dt>Max mass</dt><dd>@Show(container.MaxMass)</dd>
-                            <dt>Max volume</dt><dd>@Show(container.MaxVolume)</dd>
-                            <dt>Allowed articles</dt>
-                            <dd>
-                                @if (container.AllowedArticles.Count == 0)
-                                {
-                                    <span>Any</span>
-                                }
-                                else
-                                {
-                                    <ul>
-                                        @foreach (var allowed in container.AllowedArticles)
-                                        {
-                                            <li><a href="/articles/@allowed.Guid">@NameOf(allowed)</a> @(allowed.Quantity is null ? null : $"(max {allowed.Quantity})")</li>
-                                        }
-                                    </ul>
-                                }
-                            </dd>
-                        }
-                    </dl>
-                </section>
-            }
-
-            <section>
-                <h2>Partitions</h2>
-                @if (Details.Partitions.Count == 0)
-                {
-                    <p class="muted">Not restricted to any partition.</p>
-                }
-                else
-                {
-                    <ul class="partition-list">
-                        @foreach (var partition in Details.Partitions)
-                        {
-                            <li><PartitionName Guid="partition.Guid" Name="@partition.Name" /></li>
-                        }
-                    </ul>
-                }
-            </section>
+                            }
+                        </section>
+                    </div>
+                </FluentTab>
+                <FluentTab Id="@ArticleTabs.Physical" Label="Physical">
+                    <div class="tab-content">
+                        <section>
+                            <SectionHeader Title="Physical" Help="ArticleHelp.Physical" />
+                            <dl>
+                                <dt>Mass</dt><dd>@Show(Details.Mass)</dd>
+                                <dt>Dimension</dt><dd>@Show(Details.Dimension)</dd>
+                                <dt>Shelf life</dt><dd>@ShelfLife(Details.ShelfLife)</dd>
+                            </dl>
+                        </section>
+                    </div>
+                </FluentTab>
+                <FluentTab Id="@ArticleTabs.Stock" Label="Stock">
+                    <div class="tab-content">
+                        <section>
+                            <SectionHeader Title="Stock" Help="ArticleHelp.Stock" />
+                            @if (StockLoading)
+                            {
+                                <div class="stock-loading"><FluentProgressRing Width="20px" /> <span class="muted">Loading stock...</span></div>
+                            }
+                            else if (StockError is not null)
+                            {
+                                <StatusMessage Kind="StatusMessage.StatusKind.Warning">@StockError</StatusMessage>
+                            }
+                            else if (Stock is null)
+                            {
+                                <StatusMessage>No stock information.</StatusMessage>
+                            }
+                            else
+                            {
+                                <dl>
+                                    <dt>Active</dt><dd>@(Stock.Active?.ToString() ?? "-")</dd>
+                                    <dt>Active mass</dt><dd>@Show(Stock.ActiveMass)</dd>
+                                    <dt>Active volume</dt><dd>@Show(Stock.ActiveVolume)</dd>
+                                    <dt>Lost</dt><dd>@(Stock.Lost?.ToString() ?? "-")</dd>
+                                    <dt>Lost mass</dt><dd>@Show(Stock.LostMass)</dd>
+                                    <dt>Lost volume</dt><dd>@Show(Stock.LostVolume)</dd>
+                                </dl>
+                            }
+                        </section>
+                    </div>
+                </FluentTab>
+            </FluentTabs>
             break;
     }
 </div>
@@ -157,6 +193,29 @@
     [Parameter] public string? StockError { get; set; }
 
     [Parameter] public bool StockLoading { get; set; }
+
+    /// <summary>The selected topic, one of <see cref="ArticleTabs"/>. The page keeps it across articles.</summary>
+    [Parameter] public string ActiveTab { get; set; } = ArticleTabs.General;
+
+    [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    /// <summary>Whether the user may edit some part of the article, which shows the Edit button.</summary>
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public EventCallback OnEdit { get; set; }
+
+    /// <summary>Whether the user may activate or deactivate the article, which shows that button.</summary>
+    [Parameter] public bool CanActivate { get; set; }
+
+    [Parameter] public bool ChangingActive { get; set; }
+
+    [Parameter] public EventCallback OnToggleActive { get; set; }
+
+    /// <summary>A short confirmation shown under the title, such as "Article saved."</summary>
+    [Parameter] public string? Notice { get; set; }
+
+    private static string ShelfLife(string? value)
+        => Measures.ShelfLifeDays(value) is { } days ? $"{days} {(days == 1 ? "day" : "days")}" : Show(value);
 
     [Parameter] public string? Error { get; set; }
 

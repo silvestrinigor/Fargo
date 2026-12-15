@@ -16,6 +16,12 @@ public sealed class NameResolver(CurrentUserApi api)
 {
     private readonly ConcurrentDictionary<(string Kind, Guid Guid), Task<string?>> names = new();
 
+    /// <summary>
+    /// Drops the cached name of an article, for example after it was renamed.
+    /// </summary>
+    public void ForgetArticle(Guid guid)
+        => names.TryRemove(("article", guid), out _);
+
     public Task<IReadOnlyDictionary<Guid, string>> ArticlesAsync(
         IEnumerable<Guid> guids, CancellationToken cancellationToken = default)
         => ResolveAsync("article", guids, async (guid, ct) =>

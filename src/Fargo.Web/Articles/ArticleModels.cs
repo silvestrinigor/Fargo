@@ -40,12 +40,18 @@ public sealed record ArticleDetails(
     string? Mass,
     string? ShelfLife,
     string? Dimension,
+    ArticleLengths Lengths,
     int? UnitValueScore,
     IReadOnlyList<NamedReference> Partitions,
     ArticleReference? PackOf,
     ArticleReference? VariationOf,
     IReadOnlyList<ArticleReference> KitComponents,
     ArticleContainerInfo? Container);
+
+/// <summary>
+/// The three lengths of an article as the API writes them, for example "10 cm". Each can be unset.
+/// </summary>
+public sealed record ArticleLengths(string? X, string? Y, string? Z);
 
 public sealed record ArticleStock(
     double? Active,
@@ -66,4 +72,22 @@ public enum DetailsState
     NotFound,
     Forbidden,
     Error
+}
+/// <summary>
+/// One request of an article save.
+/// </summary>
+public enum ArticleSavePart
+{
+    Fields,
+    Partitions
+}
+
+/// <summary>
+/// The outcome of an article save.
+/// </summary>
+/// <param name="Saved">The parts the API accepted, in the order they were sent.</param>
+/// <param name="Failed">The part that failed and stopped the save, or <see langword="null"/> when all were saved.</param>
+public sealed record ArticleSaveResult(IReadOnlyList<ArticleSavePart> Saved, ArticleSavePart? Failed, Exception? Error)
+{
+    public bool Success => Failed is null;
 }

@@ -1,0 +1,15 @@
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 12px;
+}
+
+h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fargo-text-muted);
+}

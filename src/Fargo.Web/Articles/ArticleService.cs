@@ -90,6 +90,7 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
             dto.Mass,
             dto.ShelfLife,
             FormatDimension(dto.Dimension),
+            new ArticleLengths(dto.Dimension?.LengthX, dto.Dimension?.LengthY, dto.Dimension?.LengthZ),
             dto.UnitValueScore,
             (dto.Partitions ?? []).Where(p => p.HasValue).Select(p => new NamedReference(p!.Value, null)).ToList(),
             Reference(dto.Pack?.FromArticleGuid, dto.Pack?.Quantity),
@@ -121,7 +122,7 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
         var partitionNames = await partitionNamesTask;
 
         ArticleReference Named(ArticleReference reference)
-            => reference with { Name = names.GetValueOrDefault(reference.Guid) ?? reference.Guid.ToString() };
+            => reference with { Name = names.GetValueOrDefault(reference.Guid) ?? Identifiers.Display(reference.Guid) };
 
         return details with
         {
@@ -129,12 +130,99 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
             VariationOf = details.VariationOf is null ? null : Named(details.VariationOf),
             KitComponents = details.KitComponents.Select(Named).ToList(),
             Partitions = details.Partitions
-                .Select(p => p with { Name = partitionNames.GetValueOrDefault(p.Guid) ?? p.Guid.ToString() })
+                .Select(p => p with { Name = partitionNames.GetValueOrDefault(p.Guid) ?? Identifiers.Display(p.Guid) })
                 .ToList(),
             Container = details.Container is null
                 ? null
                 : details.Container with { AllowedArticles = details.Container.AllowedArticles.Select(Named).ToList() }
         };
+    }
+
+    /// <summary>
+    /// Sends the changed parts of an article, one endpoint each: fields, then partitions. Changes built for one topic
+    /// hold one part, so the save is one request. When there are more, a failure stops the save and the result says
+    /// which parts were saved.
+    /// </summary>
+    /// <remarks>
+    /// An expired session is not caught: the caller sends the user to sign in.
+    /// </remarks>
+    public async Task<ArticleSaveResult> SaveAsync(
+        Guid articleGuid, ArticleChanges changes, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+        var article = client.V1.Articles[articleGuid];
+
+        var steps = new List<(ArticleSavePart Part, Func<Task> Send)>();
+
+        if (changes.Fields is { } fields)
+        {
+            steps.Add((ArticleSavePart.Fields, () => article.PatchAsync(fields, cancellationToken: cancellationToken)));
+        }
+
+        if (changes.HasPartitionChanges)
+        {
+            steps.Add((ArticleSavePart.Partitions, () => article.Partitions.PutAsync(
+                new PartitionMembershipsChangeDto
+                {
+                    PartitionsToAdd = changes.PartitionsToAdd.Select(g => (Guid?)g).ToList(),
+                    PartitionsToRemove = changes.PartitionsToRemove.Select(g => (Guid?)g).ToList()
+                },
+                cancellationToken: cancellationToken)));
+        }
+
+        var saved = new List<ArticleSavePart>();
+
+        foreach (var (part, send) in steps)
+        {
+            try
+            {
+                await send();
+            }
+            catch (Exception ex) when (ex is HttpRequestException or FargoApiException and not UnauthorizedApiException)
+            {
+                return new ArticleSaveResult(saved, part, ex);
+            }
+
+            saved.Add(part);
+        }
+
+        nameResolver.ForgetArticle(articleGuid);
+
+        return new ArticleSaveResult(saved, null, null);
+    }
+
+    /// <summary>
+    /// Activates or deactivates an article. One request, separate from editing its fields.
+    /// </summary>
+    /// <exception cref="FargoApiException">The API refused the change.</exception>
+    public async Task SetActiveAsync(Guid articleGuid, bool isActive, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        await client.V1.Articles[articleGuid].IsActive.PutAsync(
+            new ActiveStateDto { IsActive = isActive },
+            cancellationToken: cancellationToken);
+    }
+
+    /// <summary>
+    /// Partitions whose name or description matches <paramref name="search"/>, first page only.
+    /// </summary>
+    public async Task<IReadOnlyList<NamedReference>> SearchPartitionsAsync(
+        string? search, int limit, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var result = await client.V1.Partitions.GetAsync(request =>
+        {
+            request.QueryParameters.Search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+            request.QueryParameters.Page = 1;
+            request.QueryParameters.Limit = limit;
+        }, cancellationToken);
+
+        return (result?.Items ?? [])
+            .Where(p => p.Guid.HasValue)
+            .Select(p => new NamedReference(p.Guid!.Value, p.Name ?? p.Guid!.Value.ToString()))
+            .ToList();
     }
 
     public async Task<ArticleStock?> GetStockAsync(Guid articleGuid, CancellationToken cancellationToken = default)

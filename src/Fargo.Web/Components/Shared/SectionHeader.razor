@@ -1,0 +1,16 @@
+@* The title of a section, with an optional information button that explains it. *@
+<div class="section-header">
+    <h2>@Title</h2>
+    @if (Help is not null)
+    {
+        <InfoButton Topic="Help" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public HelpTopic? Help { get; set; }
+}

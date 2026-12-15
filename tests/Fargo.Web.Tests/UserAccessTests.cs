@@ -21,4 +21,27 @@ public class UserAccessTests
         // ActionType.ReadArticle is 48 in the API contract.
         Assert.Equal(48, FargoPermissions.ReadArticle);
     }
+
+    [Fact]
+    public void ArticleEditPermissions_ShouldFollowTheirNumbers()
+    {
+        var fieldsOnly = new UserAccess(new HashSet<int> { FargoPermissions.EditArticle }, new HashSet<Guid>());
+        var activateOnly = new UserAccess(new HashSet<int> { FargoPermissions.ActivateArticle }, new HashSet<Guid>());
+
+        Assert.True(fieldsOnly.CanEditArticles);
+        Assert.False(fieldsOnly.CanActivateArticles);
+        Assert.True(fieldsOnly.CanEditAnyArticlePart);
+        Assert.True(activateOnly.CanActivateArticles);
+        Assert.False(activateOnly.CanEditAnyArticlePart);
+        Assert.False(UserAccess.None.CanEditAnyArticlePart);
+    }
+
+    [Fact]
+    public void ArticleEditPermissionNumbers_ShouldMatchTheApiContract()
+    {
+        Assert.Equal(3, FargoPermissions.EditArticle);
+        Assert.Equal(44, FargoPermissions.ChangeArticlePartitions);
+        Assert.Equal(46, FargoPermissions.ActivateArticle);
+        Assert.Equal(52, FargoPermissions.ReadPartition);
+    }
 }

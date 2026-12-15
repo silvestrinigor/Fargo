@@ -1,5 +1,21 @@
 # Plan: edit an article on the Articles page
 
+## Implementation status (done)
+
+Implemented as planned, with the decisions confirmed: the form is in the
+details pane; color, type, tracking and composition stay read-only; shelf life
+is entered in days; last write wins for now (the API has a concurrency control
+that can be used later).
+
+Differences from the plan:
+
+- No rule that an article keeps at least one partition: the view already
+  allows articles without partitions, so the form does not enforce it.
+- The save confirmation is an inline `StatusMessage` instead of a Fluent toast,
+  whose icons are colored.
+- Verified against the running API: changing and clearing every field, the
+  active state, restoring the values, and a rejected mass (400, shown at the
+  top of the form because the API names no field in it).
 ## Goal
 
 From the details pane of `/articles/{guid}`, the user edits the selected

@@ -1,0 +1,45 @@
+/* Quiet by default: a muted icon with no frame. Hover and the open state only brighten it. */
+.info-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--fargo-text-muted);
+    opacity: 0.7;
+    cursor: pointer;
+}
+
+.info-button:hover,
+.info-button.open {
+    opacity: 1;
+    color: var(--fargo-text);
+    background: var(--fargo-hover);
+}
+
+.info-button:focus {
+    outline: none;
+}
+
+/* Keyboard users still see where they are. */
+.info-button:focus-visible {
+    outline: 1px solid var(--fargo-focus);
+    outline-offset: 1px;
+}
+
+.info-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--fargo-text);
+}
+
+.info-body p {
+    margin: 0;
+}
