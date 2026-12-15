@@ -197,4 +197,9 @@
   <data name="Notice_Created" xml:space="preserve"><value>Article created.</value></data>
   <data name="Stock_LoadFailed" xml:space="preserve"><value>The stock could not be loaded.</value></data>
   <data name="Create_Failed" xml:space="preserve"><value>The article was not created. {0}</value></data>
+  <data name="Details_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Delete_Title" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="Delete_Message" xml:space="preserve"><value>The article is deleted. This cannot be undone. An article that has items, or that another article is built from, cannot be deleted; deactivate it instead.</value></data>
+  <data name="Delete_Failed" xml:space="preserve"><value>The article was not deleted. {0}</value></data>
+  <data name="Notice_Deleted" xml:space="preserve"><value>Article deleted.</value></data>
 </root>

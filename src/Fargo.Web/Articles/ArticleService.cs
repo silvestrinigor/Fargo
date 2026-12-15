@@ -226,6 +226,18 @@ public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver
     /// Activates or deactivates an article. One request, separate from editing its fields.
     /// </summary>
     /// <exception cref="FargoApiException">The API refused the change.</exception>
+    /// <remarks>
+    /// The API refuses an article that has items or that another article is built from.
+    /// </remarks>
+    public async Task DeleteAsync(Guid articleGuid, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        await client.V1.Articles[articleGuid].DeleteAsync(cancellationToken: cancellationToken);
+
+        nameResolver.ForgetArticle(articleGuid);
+    }
+
     public async Task SetActiveAsync(Guid articleGuid, bool isActive, CancellationToken cancellationToken = default)
     {
         var client = await api.GetClientAsync();

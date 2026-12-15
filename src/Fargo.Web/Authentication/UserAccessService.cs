@@ -16,6 +16,8 @@ public sealed record UserAccess(IReadOnlySet<int> Permissions, IReadOnlySet<Guid
 
     public bool CanCreateArticles => Has(FargoPermissions.CreateArticle);
 
+    public bool CanDeleteArticles => Has(FargoPermissions.DeleteArticle);
+
     public bool CanEditArticles => Has(FargoPermissions.EditArticle);
 
     public bool CanActivateArticles => Has(FargoPermissions.ActivateArticle);
@@ -23,6 +25,12 @@ public sealed record UserAccess(IReadOnlySet<int> Permissions, IReadOnlySet<Guid
     public bool CanChangeArticlePartitions => Has(FargoPermissions.ChangeArticlePartitions);
 
     public bool CanReadPartitions => Has(FargoPermissions.ReadPartition);
+
+    public bool CanReadItems => Has(FargoPermissions.ReadItem);
+
+    public bool CanReadUsers => Has(FargoPermissions.ReadUser);
+
+    public bool CanReadUserGroups => Has(FargoPermissions.ReadUserGroup);
 
     public bool CanCreatePartitions => Has(FargoPermissions.CreatePartition);
 
@@ -49,6 +57,8 @@ public static class FargoPermissions
 {
     public const int CreateArticle = 1;
 
+    public const int DeleteArticle = 2;
+
     public const int EditArticle = 3;
 
     public const int ChangeArticlePartitions = 44;
@@ -56,6 +66,12 @@ public static class FargoPermissions
     public const int ActivateArticle = 46;
 
     public const int ReadArticle = 48;
+
+    public const int ReadItem = 49;
+
+    public const int ReadUser = 50;
+
+    public const int ReadUserGroup = 51;
 
     public const int CreatePartition = 15;
 

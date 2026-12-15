@@ -122,6 +122,19 @@ public class ArticleServiceSaveTests
         Assert.Equal(2, handler.Requests.Count);
     }
 
+    [Fact]
+    public async Task Delete_ShouldSendADeleteForTheArticle()
+    {
+        var handler = new ApiHandler();
+        await using var provider = await BuildAsync(handler);
+
+        await provider.GetRequiredService<ArticleService>().DeleteAsync(ArticleGuid);
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal("DELETE", request.Method);
+        Assert.EndsWith($"/articles/{ArticleGuid}", request.Path);
+    }
+
     private static async Task<ServiceProvider> BuildAsync(ApiHandler handler)
     {
         var services = new ServiceCollection();

@@ -55,5 +55,7 @@ public class UserAccessTests
         Assert.True(moveOnly.CanEditAnyPartitionPart);
         Assert.False(moveOnly.CanEditPartitions);
         Assert.False(UserAccess.None.CanEditAnyPartitionPart);
+        Assert.True(new UserAccess(new HashSet<int> { 2 }, new HashSet<Guid>()).CanDeleteArticles);
+        Assert.False(UserAccess.None.CanDeleteArticles);
     }
 }

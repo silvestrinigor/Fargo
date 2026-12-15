@@ -72,6 +72,9 @@ else
                                     CanActivate="_access.CanActivateArticles"
                                     ChangingActive="_changingActive"
                                     OnToggleActive="ToggleActiveAsync"
+                                    CanDelete="_access.CanDeleteArticles"
+                                    Deleting="_deleting"
+                                    OnDelete="DeleteAsync"
                                     Notice="@_notice"
                                     @bind-ActiveTab="_viewTab"
                                     NoArticles="@(!_listLoading && _listError is null && _items.Count == 0)" />
@@ -98,6 +101,7 @@ else
     private IReadOnlyDictionary<string, IReadOnlyList<string>>? _editServerErrors;
     private string? _notice;
     private bool _changingActive;
+    private bool _deleting;
 
     // Shown once the page has moved to the article it is about, for example after a create.
     private string? _pendingNotice;
@@ -410,6 +414,52 @@ else
         await LoadDetailsAsync();
 
         _notice = activate ? T["Notice_Activated"] : T["Notice_Deactivated"];
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_details is not { } details || _deleting)
+        {
+            return;
+        }
+
+        var dialog = await Dialogs.ShowConfirmationAsync(
+            T["Delete_Message"],
+            T["Details_Delete"],
+            C["Action_Cancel"],
+            T["Delete_Title", details.Name]);
+
+        if ((await dialog.Result).Cancelled)
+        {
+            return;
+        }
+
+        _deleting = true;
+        _notice = null;
+
+        try
+        {
+            await ArticleApi.DeleteAsync(details.Guid);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            // The API refuses an article with items or one another article is built from, and says which.
+            _notice = T["Delete_Failed", message];
+            _deleting = false;
+
+            return;
+        }
+
+        _deleting = false;
+
+        if (_items.RemoveAll(i => i.Guid == details.Guid) > 0)
+        {
+            _total = Math.Max(0, _total - 1);
+        }
+
+        _pendingNotice = T["Notice_Deleted"];
+
+        Navigation.NavigateTo("/articles");
     }
 
     private async Task SearchChangedAsync(string? value)

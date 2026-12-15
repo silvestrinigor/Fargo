@@ -4,6 +4,11 @@
 @inject IStringLocalizer<ReferenceText> R
 
 <div class="details-pane">
+    @if (Notice is not null && State != DetailsState.Ready)
+    {
+        <StatusMessage>@Notice</StatusMessage>
+    }
+
     @switch (State)
     {
         case DetailsState.Empty:
@@ -40,6 +45,14 @@
                     <FluentButton Class="details-edit" Appearance="Appearance.Outline" OnClick="OnEdit">
                         <FluentIcon Value="@(new RegularIcons.Size16.Edit())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
                         @C["Action_Edit"]
+                    </FluentButton>
+                }
+                @if (CanDelete)
+                {
+                    <FluentButton Class="details-delete" Appearance="Appearance.Outline"
+                                  Loading="Deleting" Disabled="Deleting" OnClick="OnDelete">
+                        <FluentIcon Value="@(new RegularIcons.Size16.Delete())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                        @T["Details_Delete"]
                     </FluentButton>
                 }
             </header>
@@ -226,6 +239,13 @@
     [Parameter] public bool ChangingActive { get; set; }
 
     [Parameter] public EventCallback OnToggleActive { get; set; }
+
+    /// <summary>Whether the user may delete the article, which shows that button.</summary>
+    [Parameter] public bool CanDelete { get; set; }
+
+    [Parameter] public bool Deleting { get; set; }
+
+    [Parameter] public EventCallback OnDelete { get; set; }
 
     /// <summary>A short confirmation shown under the title, such as "Article saved."</summary>
     [Parameter] public string? Notice { get; set; }
