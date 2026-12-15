@@ -1,3 +1,5 @@
+@inject UserAccessService Access
+
 <div class="nav-rail">
     <FluentNavMenu Width="240" Collapsible="true" Title="Navigation">
         <FluentNavLink Href="/"
@@ -5,5 +7,30 @@
                        Icon="@(new RegularIcons.Size20.Home())">
             Home
         </FluentNavLink>
+        @if (_canReadArticles)
+        {
+            <FluentNavLink Href="/articles"
+                           Match="NavLinkMatch.Prefix"
+                           Icon="@(new RegularIcons.Size20.Box())">
+                Articles
+            </FluentNavLink>
+        }
     </FluentNavMenu>
 </div>
+
+@code {
+    private bool _canReadArticles;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _canReadArticles = (await Access.GetAsync()).CanReadArticles;
+        }
+        catch (Exception)
+        {
+            // Without a session or an answer from the API, offer nothing extra: the API enforces access anyway.
+            _canReadArticles = false;
+        }
+    }
+}

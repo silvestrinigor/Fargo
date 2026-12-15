@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@inject NavigationManager Navigation
 
 <FluentDesignTheme Mode="DesignThemeModes.Dark" CustomColor="@AppTheme.AccentColor" StorageName="fargo-theme" />
 
@@ -14,10 +15,10 @@
                 <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12" Width="auto">
                     <FluentIcon Value="@(new RegularIcons.Size20.Person())" Color="Color.Neutral" />
                     <span class="app-user">@context.User.Identity?.Name</span>
-                    <FluentAnchor Href="/account/signout" Appearance="Appearance.Stealth" Title="Sign out" data-enhance-nav="false">
+                    <FluentButton Appearance="Appearance.Stealth" Title="Sign out" OnClick="SignOut">
                         <FluentIcon Value="@(new RegularIcons.Size20.SignOut())" Color="Color.Neutral" Slot="start" />
                         Sign out
-                    </FluentAnchor>
+                    </FluentButton>
                 </FluentStack>
             </Authorized>
         </AuthorizeView>
@@ -43,3 +44,8 @@
 <FluentDialogProvider />
 <FluentTooltipProvider />
 <FluentMessageBarProvider />
+
+@code {
+    // A full page load: sign-out is an HTTP endpoint that clears the cookie, not a page of the interactive router.
+    private void SignOut() => Navigation.NavigateTo("/account/signout", forceLoad: true);
+}

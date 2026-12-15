@@ -1,0 +1,99 @@
+@using Fargo.Web.Articles
+
+<div class="list-pane">
+    <FluentSearch Value="@Search"
+                  ValueChanged="SearchChanged"
+                  Immediate="true"
+                  ImmediateDelay="300"
+                  Placeholder="Search articles"
+                  Style="width: 100%;" />
+
+    <div class="list-summary" aria-live="polite">
+        @if (!Loading && Error is null)
+        {
+            <span>@Total @(Total == 1 ? "article" : "articles")</span>
+        }
+    </div>
+
+    <div class="list-body">
+        @if (Loading && Items.Count == 0)
+        {
+            <div class="list-center"><FluentProgressRing /></div>
+        }
+        else if (Error is not null)
+        {
+            <StatusMessage Kind="StatusMessage.StatusKind.Error">@Error</StatusMessage>
+        }
+        else if (Items.Count == 0)
+        {
+            <StatusMessage>@(HasSearch ? "No articles match your search." : "There are no articles yet.")</StatusMessage>
+            @if (HasSearch)
+            {
+                <div class="list-more">
+                    <FluentButton Appearance="Appearance.Outline" OnClick="() => SearchChanged.InvokeAsync(null)">
+                        Clear search
+                    </FluentButton>
+                </div>
+            }
+        }
+        else
+        {
+            <ul class="article-list" aria-label="Articles">
+                @foreach (var item in Items)
+                {
+                    <li>
+                        <button type="button"
+                                class="article-row @(item.Guid == SelectedGuid ? "selected" : null)"
+                                aria-current="@(item.Guid == SelectedGuid ? "true" : null)"
+                                @onclick="() => OnSelect.InvokeAsync(item.Guid)">
+                            <ArticleTypeIcon Type="item.Type" />
+                            <span class="article-name">@item.Name</span>
+                            @if (!item.IsActive)
+                            {
+                                <span class="article-inactive">Inactive</span>
+                            }
+                        </button>
+                    </li>
+                }
+            </ul>
+
+            @if (HasNextPage)
+            {
+                <div class="list-more">
+                    <FluentButton Appearance="Appearance.Outline"
+                                  Loading="LoadingMore"
+                                  Disabled="LoadingMore"
+                                  OnClick="OnLoadMore">
+                        Load more
+                    </FluentButton>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<ArticleListItem> Items { get; set; } = [];
+
+    [Parameter] public string? Search { get; set; }
+
+    [Parameter] public EventCallback<string?> SearchChanged { get; set; }
+
+    [Parameter] public int Total { get; set; }
+
+    [Parameter] public bool HasNextPage { get; set; }
+
+    [Parameter] public bool Loading { get; set; }
+
+    [Parameter] public bool LoadingMore { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public Guid? SelectedGuid { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnSelect { get; set; }
+
+    [Parameter] public EventCallback OnLoadMore { get; set; }
+
+    private bool HasSearch => !string.IsNullOrWhiteSpace(Search);
+}

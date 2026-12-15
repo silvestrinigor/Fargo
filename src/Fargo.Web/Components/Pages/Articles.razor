@@ -1,0 +1,373 @@
+@page "/articles"
+@page "/articles/{ArticleGuid:guid}"
+@attribute [Authorize]
+@implements IDisposable
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Articles
+@using Fargo.Web.Components.Articles
+@inject ArticleService ArticleApi
+@inject UserAccessService Access
+@inject NavigationManager Navigation
+
+<PageTitle>Articles - Fargo</PageTitle>
+
+@if (!_checked)
+{
+    <div class="articles-center"><FluentProgressRing /></div>
+}
+else if (!_canRead)
+{
+    <StatusMessage Kind="StatusMessage.StatusKind.Warning">You do not have permission to read articles.</StatusMessage>
+}
+else
+{
+    <div class="articles-layout">
+        <aside class="articles-list" aria-label="Article list">
+            <ArticleListPane Items="_items"
+                             Search="@_search"
+                             SearchChanged="SearchChangedAsync"
+                             Total="_total"
+                             HasNextPage="_hasNextPage"
+                             Loading="_listLoading"
+                             LoadingMore="_loadingMore"
+                             Error="@_listError"
+                             SelectedGuid="ArticleGuid"
+                             OnSelect="Select"
+                             OnLoadMore="LoadMoreAsync" />
+        </aside>
+
+        <section class="articles-details" aria-label="Article details">
+            <ArticleDetailsPane State="_detailsState"
+                                Details="_details"
+                                Stock="_stock"
+                                StockError="@_stockError"
+                                StockLoading="_stockLoading"
+                                Error="@_detailsError"
+                                NoArticles="@(!_listLoading && _listError is null && _items.Count == 0)" />
+        </section>
+    </div>
+}
+
+@code {
+    private const int PageSize = 50;
+
+    private readonly List<ArticleListItem> _items = [];
+
+    private bool _checked;
+    private bool _canRead;
+
+    private string? _search;
+    private int _page;
+    private int _total;
+    private bool _hasNextPage;
+    private bool _listLoading = true;
+    private bool _loadingMore;
+    private string? _listError;
+    private CancellationTokenSource? _listCts;
+
+    private Guid? _shownGuid;
+    private DetailsState _detailsState = DetailsState.Empty;
+    private ArticleDetails? _details;
+    private ArticleStock? _stock;
+    private string? _stockError;
+    private bool _stockLoading;
+    private string? _detailsError;
+    private CancellationTokenSource? _detailsCts;
+
+    [Parameter]
+    public Guid? ArticleGuid { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The app is prerendered once before it turns interactive. Loading then would call the API twice, so the
+        // prerender shows the spinner only.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            _canRead = (await Access.GetAsync()).CanReadArticles;
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _canRead = false;
+            _listError = message;
+        }
+
+        _checked = true;
+
+        if (_canRead)
+        {
+            // Not awaited: the details of an opened article load at the same time instead of after the list.
+            _ = LoadListInBackgroundAsync();
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (RendererInfo.IsInteractive && _canRead && ArticleGuid != _shownGuid)
+        {
+            await LoadDetailsAsync();
+        }
+    }
+
+    private void Select(Guid guid)
+        => Navigation.NavigateTo($"/articles/{guid}");
+
+    private async Task SearchChangedAsync(string? value)
+    {
+        _search = value;
+
+        await LoadListAsync(reset: true);
+    }
+
+    private Task LoadMoreAsync() => LoadListAsync(reset: false);
+
+    private async Task LoadListInBackgroundAsync()
+    {
+        await LoadListAsync(reset: true);
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadListAsync(bool reset)
+    {
+        _listCts?.Cancel();
+
+        var cts = _listCts = new CancellationTokenSource();
+
+        if (reset)
+        {
+            _listLoading = true;
+        }
+        else
+        {
+            _loadingMore = true;
+        }
+
+        _listError = null;
+
+        try
+        {
+            var page = await ArticleApi.SearchAsync(_search, reset ? 1 : _page + 1, PageSize, cts.Token);
+
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (reset)
+            {
+                _items.Clear();
+            }
+
+            _page = reset ? 1 : _page + 1;
+            _items.AddRange(page.Items);
+            _total = page.TotalCount;
+            _hasNextPage = page.HasNextPage;
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _listError = message;
+        }
+        finally
+        {
+            if (ReferenceEquals(_listCts, cts))
+            {
+                _listLoading = false;
+                _loadingMore = false;
+            }
+        }
+    }
+
+    // Each part of the article is shown as soon as it arrives: the article itself first, then its stock and the
+    // names of the articles it refers to, which load in parallel and never hold the rest back.
+    private async Task LoadDetailsAsync()
+    {
+        _detailsCts?.Cancel();
+
+        _shownGuid = ArticleGuid;
+        _details = null;
+        _stock = null;
+        _stockError = null;
+        _stockLoading = false;
+        _detailsError = null;
+
+        if (ArticleGuid is not { } guid)
+        {
+            _detailsState = DetailsState.Empty;
+
+            return;
+        }
+
+        var cts = _detailsCts = new CancellationTokenSource();
+
+        _detailsState = DetailsState.Loading;
+        _stockLoading = true;
+
+        var stockTask = LoadStockAsync(guid, cts);
+
+        ArticleDetails? details;
+
+        try
+        {
+            details = await ArticleApi.GetAsync(guid, cts.Token);
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (ForbiddenApiException)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _detailsState = DetailsState.Forbidden;
+            }
+
+            return;
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _detailsError = message;
+                _detailsState = DetailsState.Error;
+            }
+
+            return;
+        }
+
+        if (cts.IsCancellationRequested)
+        {
+            return;
+        }
+
+        _details = details;
+        _detailsState = details is null ? DetailsState.NotFound : DetailsState.Ready;
+
+        StateHasChanged();
+
+        var namesTask = details is null ? Task.CompletedTask : LoadReferenceNamesAsync(details, cts);
+
+        await Task.WhenAll(stockTask, namesTask);
+    }
+
+    // A failed stock read must not hide the rest of the article.
+    private async Task LoadStockAsync(Guid guid, CancellationTokenSource cts)
+    {
+        ArticleStock? stock = null;
+        string? error = null;
+
+        try
+        {
+            stock = await ArticleApi.GetStockAsync(guid, cts.Token);
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (FargoApiException ex) when (!CurrentUserApi.IsSessionExpired(ex))
+        {
+            error = "The stock could not be loaded.";
+        }
+        catch (HttpRequestException)
+        {
+            error = "The stock could not be loaded.";
+        }
+        catch (Exception ex) when (IsHandled(ex, out _))
+        {
+            // The session expired: IsHandled already sent the user to sign in.
+            return;
+        }
+
+        if (cts.IsCancellationRequested)
+        {
+            return;
+        }
+
+        _stock = stock;
+        _stockError = error;
+        _stockLoading = false;
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadReferenceNamesAsync(ArticleDetails details, CancellationTokenSource cts)
+    {
+        ArticleDetails named;
+
+        try
+        {
+            named = await ArticleApi.ResolveReferenceNamesAsync(details, cts.Token);
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex) when (IsHandled(ex, out _))
+        {
+            // Names are best effort; the identifiers stay. An expired session was sent to sign in.
+            return;
+        }
+
+        if (cts.IsCancellationRequested || !ReferenceEquals(_details, details))
+        {
+            return;
+        }
+
+        _details = named;
+
+        await InvokeAsync(StateHasChanged);
+    }
+    /// <summary>
+    /// Handles the failures a page can recover from. An expired session sends the user to sign in.
+    /// </summary>
+    private bool IsHandled(Exception exception, out string message)
+    {
+        message = "Something went wrong. Please try again.";
+
+        if (CurrentUserApi.IsSessionExpired(exception))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return true;
+        }
+
+        if (exception is ForbiddenApiException)
+        {
+            message = "You do not have permission to do this.";
+
+            return true;
+        }
+
+        if (exception is TooManyRequestsApiException)
+        {
+            message = "Too many requests. Please wait a moment.";
+
+            return true;
+        }
+
+        if (exception is FargoApiException or HttpRequestException)
+        {
+            message = "The Fargo server could not complete the request.";
+
+            return true;
+        }
+
+        return false;
+    }
+
+    public void Dispose()
+    {
+        _listCts?.Cancel();
+        _listCts?.Dispose();
+        _detailsCts?.Cancel();
+        _detailsCts?.Dispose();
+    }
+}

@@ -1,0 +1,23 @@
+@using Fargo.Web.Articles
+
+@* The icon of an article type. The type is also given as text for screen readers and as a tooltip. *@
+<span class="type-icon" title="@ArticleLabels.Type(Type)" role="img" aria-label="@ArticleLabels.Type(Type)">
+    <FluentIcon Value="@Icon" Color="Color.Custom" CustomColor="currentColor" />
+</span>
+
+@code {
+    /// <summary>
+    /// The <c>ArticleType</c> number of the API contract.
+    /// </summary>
+    [Parameter]
+    public int? Type { get; set; }
+
+    private Icon Icon => Type switch
+    {
+        2 => new RegularIcons.Size20.BranchFork(),
+        3 => new RegularIcons.Size20.BoxMultiple(),
+        4 => new RegularIcons.Size20.BoxToolbox(),
+        5 => new RegularIcons.Size20.Archive(),
+        _ => new RegularIcons.Size20.Box()
+    };
+}

@@ -1,0 +1,158 @@
+using Fargo.Client.ErrorHandling;
+using Fargo.Client.Models;
+using Fargo.Web.Authentication;
+using Fargo.Web.Common;
+
+namespace Fargo.Web.Articles;
+
+/// <summary>
+/// Reads articles for the signed-in user and hides the generated client types from the components.
+/// </summary>
+/// <remarks>
+/// The list keeps the order the API returns. API errors propagate as <see cref="FargoApiException"/>.
+/// </remarks>
+public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver)
+{
+    public async Task<ArticleListPage> SearchAsync(
+        string? search, int page, int limit, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var result = await client.V1.Articles.GetAsync(request =>
+        {
+            request.QueryParameters.Search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+            request.QueryParameters.Page = page;
+            request.QueryParameters.Limit = limit;
+        }, cancellationToken);
+
+        var items = (result?.Items ?? [])
+            .Where(a => a.Guid.HasValue)
+            .Select(a => new ArticleListItem(
+                a.Guid!.Value,
+                a.Name ?? string.Empty,
+                a.Description,
+                a.IsActive ?? true,
+                a.ArticleType))
+            .ToList();
+
+        return new ArticleListPage(items, result?.TotalCount ?? items.Count, result?.HasNextPage ?? false);
+    }
+
+    /// <returns><see langword="null"/> when the article does not exist or the user cannot see it.</returns>
+    /// <remarks>
+    /// Referenced articles carry no name yet, so the article shows without waiting for them; fill them in with
+    /// <see cref="ResolveReferenceNamesAsync"/>.
+    /// </remarks>
+    public async Task<ArticleDetails?> GetAsync(Guid articleGuid, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        ArticleDto? dto;
+
+        try
+        {
+            dto = await client.V1.Articles[articleGuid].GetAsync(cancellationToken: cancellationToken);
+        }
+        catch (NotFoundApiException)
+        {
+            return null;
+        }
+
+        if (dto is null)
+        {
+            return null;
+        }
+
+        ArticleReference? Reference(Guid? guid, Scalar? quantity = null)
+            => guid is { } g ? new ArticleReference(g, null, Format(quantity)) : null;
+
+        var container = dto.Container is null
+            ? null
+            : new ArticleContainerInfo(
+                dto.Container.MaxMass,
+                dto.Container.MaxVolume,
+                (dto.Container.AllowedArticles ?? [])
+                    .Select(a => Reference(a.ArticleGuid, null) is { } r
+                        ? r with { Quantity = a.MaxQuantity?.Double?.ToString() ?? a.MaxQuantity?.String }
+                        : null)
+                    .OfType<ArticleReference>()
+                    .ToList());
+
+        return new ArticleDetails(
+            articleGuid,
+            dto.Name ?? string.Empty,
+            dto.Description,
+            dto.ExternalId,
+            dto.IsActive ?? true,
+            dto.ArticleType,
+            ArticleLabels.Type(dto.ArticleType),
+            ArticleLabels.Tracking(dto.TrackingMode),
+            dto.Mass,
+            dto.ShelfLife,
+            FormatDimension(dto.Dimension),
+            dto.UnitValueScore,
+            (dto.Partitions ?? []).Where(p => p.HasValue).Select(p => new NamedReference(p!.Value, null)).ToList(),
+            Reference(dto.Pack?.FromArticleGuid, dto.Pack?.Quantity),
+            Reference(dto.Variation?.FromArticleGuid),
+            (dto.KitComponents ?? [])
+                .Select(k => Reference(k.ArticleGuid, k.Quantity))
+                .OfType<ArticleReference>()
+                .ToList(),
+            container);
+    }
+
+    /// <summary>
+    /// Returns a copy of <paramref name="details"/> with the names of the articles and partitions it refers to. A
+    /// name that cannot be read is replaced by the identifier.
+    /// </summary>
+    public async Task<ArticleDetails> ResolveReferenceNamesAsync(
+        ArticleDetails details, CancellationToken cancellationToken = default)
+    {
+        var references = new[] { details.PackOf, details.VariationOf }
+            .Concat(details.KitComponents)
+            .Concat(details.Container?.AllowedArticles ?? [])
+            .OfType<ArticleReference>()
+            .Select(r => r.Guid);
+
+        var articleNamesTask = nameResolver.ArticlesAsync(references, cancellationToken);
+        var partitionNamesTask = nameResolver.PartitionsAsync(details.Partitions.Select(p => p.Guid), cancellationToken);
+
+        var names = await articleNamesTask;
+        var partitionNames = await partitionNamesTask;
+
+        ArticleReference Named(ArticleReference reference)
+            => reference with { Name = names.GetValueOrDefault(reference.Guid) ?? reference.Guid.ToString() };
+
+        return details with
+        {
+            PackOf = details.PackOf is null ? null : Named(details.PackOf),
+            VariationOf = details.VariationOf is null ? null : Named(details.VariationOf),
+            KitComponents = details.KitComponents.Select(Named).ToList(),
+            Partitions = details.Partitions
+                .Select(p => p with { Name = partitionNames.GetValueOrDefault(p.Guid) ?? p.Guid.ToString() })
+                .ToList(),
+            Container = details.Container is null
+                ? null
+                : details.Container with { AllowedArticles = details.Container.AllowedArticles.Select(Named).ToList() }
+        };
+    }
+
+    public async Task<ArticleStock?> GetStockAsync(Guid articleGuid, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var dto = await client.V1.Articles[articleGuid].Inventory.GetAsync(cancellationToken: cancellationToken);
+
+        return dto is null
+            ? null
+            : new ArticleStock(dto.Active, dto.Lost, dto.ActiveMass, dto.ActiveVolume, dto.LostMass, dto.LostVolume);
+    }
+
+    private static string? Format(Scalar? scalar)
+        => scalar?.Double?.ToString() ?? scalar?.String;
+
+    private static string? FormatDimension(ArticleDimensionDto? dimension)
+        => dimension is { LengthX: not null, LengthY: not null, LengthZ: not null }
+            ? $"{dimension.LengthX} × {dimension.LengthY} × {dimension.LengthZ}"
+            : null;
+}

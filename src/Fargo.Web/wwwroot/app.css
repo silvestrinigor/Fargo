@@ -10,6 +10,8 @@
     --fargo-text: #EDEDED;
     --fargo-text-muted: #A8A8A8;
     --fargo-text-strong: #FAFAFA;
+    --fargo-scrollbar: rgba(255, 255, 255, 0.12);
+    --fargo-scrollbar-hover: rgba(255, 255, 255, 0.28);
     --fargo-inverse-bg: #D6D6D6;
     --fargo-inverse-bg-hover: #BDBDBD;
     --fargo-inverse-text: #1A1A1A;
@@ -24,6 +26,8 @@
     --fargo-text: #1A1A1A;
     --fargo-text-muted: #5C5C5C;
     --fargo-text-strong: #000000;
+    --fargo-scrollbar: rgba(0, 0, 0, 0.15);
+    --fargo-scrollbar-hover: rgba(0, 0, 0, 0.32);
     --fargo-inverse-bg: #2E2E2E;
     --fargo-inverse-bg-hover: #4A4A4A;
     --fargo-inverse-text: #F5F5F5;
@@ -137,14 +141,25 @@ html, body {
 .app-body {
     flex-grow: 1;
     align-items: stretch;
+    min-height: 0;
 }
 
 .nav-rail {
     border-inline-end: 1px solid var(--neutral-stroke-divider-rest);
 }
 
+/* One spacing step (16px) around and between content blocks. The content fills the body height, so a page can
+   size its own panes to it instead of guessing the header and footer heights. */
 .app-content .content {
-    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 16px;
+
+    /* Fluent cards default to the full height of their parent, which is now the whole content area. Size them to
+       their content instead; a card that should fill sets --card-height itself. */
+    --card-height: auto;
 }
 
 .app-footer {
@@ -198,4 +213,33 @@ html, body {
     margin: 0;
     font-size: 14px;
     opacity: 0.7;
+}
+
+/* ----- Scrollbars: thin and gray, stronger on hover ----- */
+
+html body * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--fargo-scrollbar) transparent;
+}
+
+html body *:hover {
+    scrollbar-color: var(--fargo-scrollbar-hover) transparent;
+}
+
+html body ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+html body ::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+html body ::-webkit-scrollbar-thumb {
+    background: var(--fargo-scrollbar);
+    border-radius: 4px;
+}
+
+html body ::-webkit-scrollbar-thumb:hover {
+    background: var(--fargo-scrollbar-hover);
 }

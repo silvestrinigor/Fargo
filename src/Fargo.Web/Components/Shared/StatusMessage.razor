@@ -1,0 +1,29 @@
+@* A message that tells its kind by icon, border style and text, never by color alone. *@
+<div class="status-message @KindClass" role="@(Kind == StatusKind.Error ? "alert" : "status")">
+    <FluentIcon Value="@Icon" Color="Color.Neutral" />
+    <span>@ChildContent</span>
+</div>
+
+@code {
+    public enum StatusKind { Info, Warning, Error }
+
+    [Parameter]
+    public StatusKind Kind { get; set; } = StatusKind.Info;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string KindClass => Kind switch
+    {
+        StatusKind.Error => "status-error",
+        StatusKind.Warning => "status-warning",
+        _ => "status-info"
+    };
+
+    private Icon Icon => Kind switch
+    {
+        StatusKind.Error => new RegularIcons.Size20.ErrorCircle(),
+        StatusKind.Warning => new RegularIcons.Size20.Warning(),
+        _ => new RegularIcons.Size20.Info()
+    };
+}

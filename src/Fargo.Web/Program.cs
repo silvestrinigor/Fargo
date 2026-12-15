@@ -1,6 +1,8 @@
 using Fargo.Client.Extensions;
 using Fargo.ServiceDefaults;
+using Fargo.Web.Articles;
 using Fargo.Web.Authentication;
+using Fargo.Web.Common;
 using Fargo.Web.Components;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.FluentUI.AspNetCore.Components;
@@ -49,7 +51,21 @@ builder.Services.AddCascadingAuthenticationState();
 // discovery; the standard resilience handler is applied by the service defaults.
 builder.Services.AddFargo(new Uri("https+http://fargo-api"));
 
-builder.Services.AddScoped<TokenSessionStore>();
+// Singleton: it only wraps the distributed cache, and the per-session client factory below needs it.
+builder.Services.AddSingleton<TokenSessionStore>();
+
+builder.Services.AddMemoryCache();
+
+// Per-user API access: each session sends and refreshes its own tokens.
+builder.Services.AddSingleton<UserFargoClients>();
+
+builder.Services.AddScoped<CurrentUserApi>();
+
+builder.Services.AddScoped<UserAccessService>();
+
+builder.Services.AddScoped<NameResolver>();
+
+builder.Services.AddScoped<ArticleService>();
 
 builder.Services.AddScoped<FargoLoginService>();
 

@@ -1,0 +1,16 @@
+@* A partition shown by name with the partition icon. The identifier is the tooltip, and the text while the name is unknown. *@
+<span class="partition-name" title="@Guid">
+    <FluentIcon Value="@(new RegularIcons.Size16.Globe())" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+    <span>@(Name ?? "Loading...")</span>
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public Guid Guid { get; set; }
+
+    /// <summary>
+    /// <see langword="null"/> while the name is still being read.
+    /// </summary>
+    [Parameter]
+    public string? Name { get; set; }
+}

@@ -7,9 +7,13 @@ description: Implements and changes screens, components and layout in src/Fargo.
 
 ## Project context
 
-- `src/Fargo.Web`: Blazor Web App, .NET 10, **InteractiveServer** render mode, nullable enabled.
+- `src/Fargo.Web`: Blazor Web App, .NET 10, global **InteractiveServer** routing, nullable enabled.
 - UI: `Microsoft.FluentUI.AspNetCore.Components` and `...Components.Icons` (v4.x, FAST-based). Do not mix with Bootstrap, MudBlazor or Radzen.
 - Data: always through the typed `Fargo.Client` (`AddFargo`). Never use a raw `HttpClient` or reach into `Fargo.Infrastructure`.
+  - Calls made for a signed-in user go through `CurrentUserApi.GetClientAsync()`, which sends and refreshes that session's tokens. Do not inject `FargoApiClient` for them: it is process-wide and only suits the anonymous login call.
+  - Wrap the client in a scoped service (see `Articles/ArticleService`) that returns small view models, so generated nullable types and numeric enums stop there.
+  - Offer an option only if `UserAccessService` (`GET /v1/identity/access`) says the user has its permission; the API still enforces it. Permission numbers are in `FargoPermissions`.
+  - Catch `FargoApiException` in the page. When `CurrentUserApi.IsSessionExpired(ex)` is true, redirect to `/login?error=expired`.
 - Authentication: `Fargo.Web.Auth` cookie + `TokenSessionStore` (scoped). Pages are protected by default; use `@attribute [AllowAnonymous]` only on login/error pages.
 - Existing structure:
   - `Components/Layout/`: `MainLayout`, `EmptyLayout`, `NavMenu`, `AppTheme.cs`
@@ -102,7 +106,7 @@ For icons, use the aliases already imported: `new RegularIcons.Size20.Home()` (o
 ## How to create a page
 
 1. Create `Components/Pages/<Name>.razor` with `@page "/route"`. The default layout is `MainLayout`; use `@layout EmptyLayout` only for screens without the shell (login).
-2. If it needs interactivity, add `@rendermode InteractiveServer` on the page (the project default, as in `Login.razor`).
+2. Do not put `@rendermode` on pages. The app uses global interactive routing (`App.razor`), so the router and layout stay alive between pages and moving between routes of one page only updates its parameters. A page that needs the HTTP request (`HttpContext`) opts out with `@attribute [ExcludeFromInteractiveRouting]`. Pages are prerendered once: skip API calls when `!RendererInfo.IsInteractive` and show a spinner, or the API is called twice. Links to HTTP endpoints that are not pages (`/account/signout`) use `NavigateTo(..., forceLoad: true)`.
 3. Set `<PageTitle>Title - Fargo</PageTitle>`.
 4. Inject `Fargo.Client` services with `@inject`. Do async calls in `OnInitializedAsync`; render the loading, empty and error states explicitly.
 5. Page-specific styles go in `<Name>.razor.css`; reusable ones in `wwwroot/app.css`.
@@ -111,8 +115,18 @@ For icons, use the aliases already imported: `new RegularIcons.Size20.Home()` (o
 
 UI text in English, like the rest of the app. Code, names and comments in English.
 
+## Showing related entities
+
+- **Never show a GUID when the entity has a name.** Partitions, articles, users, groups and any other referenced entity are shown by name. The GUID goes only in the `title` tooltip, or as the text when the name cannot be read.
+- Read names with `Common/NameResolver` (scoped, cached per circuit, failures are not cached). Add a method there for a new entity kind rather than calling the API from the component.
+- While a name loads, show `Loading...`; when it cannot be read (no permission, deleted, server error), show the GUID. Model it as a reference with a nullable name (`NamedReference`, `ArticleReference`).
+- Show the main entity first and load names, stock and other secondary data in parallel afterwards, each updating its own section when it arrives (see `Articles.razor`). One failing part never hides the others.
+- Each entity kind has its own icon before its name: partitions use `Components/Shared/PartitionName` (`Globe`), articles use `ArticleTypeIcon` (by type). Reuse these components instead of repeating the markup.
+- Link a referenced entity to its page when that page exists (`<a href="/articles/{guid}">`).
+
 ## Code conventions
 
+- Pass C# values to `string` parameters with `@`: `Error="@_error"`. Without it Razor passes the literal text `"_error"`; only non-string parameters are read as expressions.
 - `.razor`: public `[Parameter]` properties, state in private `_prefixed` fields, `@code` at the end of the file.
 - Reusable components go in `Components/Shared/` (create the folder if missing) and receive data through parameters; they should not inject the client if they can receive the result instead.
 - C# XML documentation follows `.kiro/steering/code-documentation.md`: only what the signature does not say.

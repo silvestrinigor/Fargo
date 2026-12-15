@@ -1,0 +1,174 @@
+@using Fargo.Web.Articles
+
+<div class="details-pane">
+    @switch (State)
+    {
+        case DetailsState.Empty:
+            <StatusMessage>@(NoArticles ? "There are no articles to show." : "Select an article to see its details.")</StatusMessage>
+            break;
+        case DetailsState.Loading:
+            <div class="details-center"><FluentProgressRing /></div>
+            break;
+        case DetailsState.NotFound:
+            <StatusMessage Kind="StatusMessage.StatusKind.Warning">Article not found.</StatusMessage>
+            break;
+        case DetailsState.Forbidden:
+            <StatusMessage Kind="StatusMessage.StatusKind.Warning">You do not have access to this article.</StatusMessage>
+            break;
+        case DetailsState.Error:
+            <StatusMessage Kind="StatusMessage.StatusKind.Error">@Error</StatusMessage>
+            break;
+        case DetailsState.Ready when Details is not null:
+            <header class="details-header">
+                <ArticleTypeIcon Type="Details.Type" />
+                <h1>@Details.Name</h1>
+                <span class="details-badge">@(Details.IsActive ? "Active" : "Inactive")</span>
+            </header>
+
+            @if (!string.IsNullOrWhiteSpace(Details.Description))
+            {
+                <p class="details-description">@Details.Description</p>
+            }
+
+            <section>
+                <h2>Identification</h2>
+                <dl>
+                    <dt>External id</dt><dd>@Show(Details.ExternalId)</dd>
+                    <dt>Type</dt><dd>@Details.TypeLabel</dd>
+                    <dt>Tracking</dt><dd>@Details.TrackingLabel</dd>
+                    <dt>Unit value score</dt><dd>@(Details.UnitValueScore?.ToString() ?? "-")</dd>
+                    <dt>Identifier</dt><dd class="mono">@Details.Guid</dd>
+                </dl>
+            </section>
+
+            <section>
+                <h2>Physical</h2>
+                <dl>
+                    <dt>Mass</dt><dd>@Show(Details.Mass)</dd>
+                    <dt>Dimension</dt><dd>@Show(Details.Dimension)</dd>
+                    <dt>Shelf life</dt><dd>@Show(Details.ShelfLife)</dd>
+                </dl>
+            </section>
+
+            <section>
+                <h2>Stock</h2>
+                @if (StockLoading)
+                {
+                    <div class="stock-loading"><FluentProgressRing Width="20px" /> <span class="muted">Loading stock...</span></div>
+                }
+                else if (StockError is not null)
+                {
+                    <StatusMessage Kind="StatusMessage.StatusKind.Warning">@StockError</StatusMessage>
+                }
+                else if (Stock is null)
+                {
+                    <StatusMessage>No stock information.</StatusMessage>
+                }
+                else
+                {
+                    <dl>
+                        <dt>Active</dt><dd>@(Stock.Active?.ToString() ?? "-")</dd>
+                        <dt>Active mass</dt><dd>@Show(Stock.ActiveMass)</dd>
+                        <dt>Active volume</dt><dd>@Show(Stock.ActiveVolume)</dd>
+                        <dt>Lost</dt><dd>@(Stock.Lost?.ToString() ?? "-")</dd>
+                        <dt>Lost mass</dt><dd>@Show(Stock.LostMass)</dd>
+                        <dt>Lost volume</dt><dd>@Show(Stock.LostVolume)</dd>
+                    </dl>
+                }
+            </section>
+
+            @if (Details.PackOf is not null || Details.VariationOf is not null || Details.KitComponents.Count > 0 || Details.Container is not null)
+            {
+                <section>
+                    <h2>Composition</h2>
+                    <dl>
+                        @if (Details.PackOf is { } pack)
+                        {
+                            <dt>Pack of</dt><dd><a href="/articles/@pack.Guid">@NameOf(pack)</a> @Quantity(pack)</dd>
+                        }
+                        @if (Details.VariationOf is { } variation)
+                        {
+                            <dt>Variation of</dt><dd><a href="/articles/@variation.Guid">@NameOf(variation)</a></dd>
+                        }
+                        @if (Details.KitComponents.Count > 0)
+                        {
+                            <dt>Kit components</dt>
+                            <dd>
+                                <ul>
+                                    @foreach (var component in Details.KitComponents)
+                                    {
+                                        <li><a href="/articles/@component.Guid">@NameOf(component)</a> @Quantity(component)</li>
+                                    }
+                                </ul>
+                            </dd>
+                        }
+                        @if (Details.Container is { } container)
+                        {
+                            <dt>Max mass</dt><dd>@Show(container.MaxMass)</dd>
+                            <dt>Max volume</dt><dd>@Show(container.MaxVolume)</dd>
+                            <dt>Allowed articles</dt>
+                            <dd>
+                                @if (container.AllowedArticles.Count == 0)
+                                {
+                                    <span>Any</span>
+                                }
+                                else
+                                {
+                                    <ul>
+                                        @foreach (var allowed in container.AllowedArticles)
+                                        {
+                                            <li><a href="/articles/@allowed.Guid">@NameOf(allowed)</a> @(allowed.Quantity is null ? null : $"(max {allowed.Quantity})")</li>
+                                        }
+                                    </ul>
+                                }
+                            </dd>
+                        }
+                    </dl>
+                </section>
+            }
+
+            <section>
+                <h2>Partitions</h2>
+                @if (Details.Partitions.Count == 0)
+                {
+                    <p class="muted">Not restricted to any partition.</p>
+                }
+                else
+                {
+                    <ul class="partition-list">
+                        @foreach (var partition in Details.Partitions)
+                        {
+                            <li><PartitionName Guid="partition.Guid" Name="@partition.Name" /></li>
+                        }
+                    </ul>
+                }
+            </section>
+            break;
+    }
+</div>
+
+@code {
+    [Parameter] public DetailsState State { get; set; }
+
+    [Parameter] public ArticleDetails? Details { get; set; }
+
+    [Parameter] public ArticleStock? Stock { get; set; }
+
+    [Parameter] public string? StockError { get; set; }
+
+    [Parameter] public bool StockLoading { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>
+    /// The list is empty, so there is nothing to select.
+    /// </summary>
+    [Parameter] public bool NoArticles { get; set; }
+
+    private static string NameOf(ArticleReference reference) => reference.Name ?? "Loading...";
+
+    private static string Show(string? value) => string.IsNullOrWhiteSpace(value) ? "-" : value;
+
+    private static string? Quantity(ArticleReference reference)
+        => reference.Quantity is null ? null : $"× {reference.Quantity}";
+}
