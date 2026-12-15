@@ -1,0 +1,130 @@
+---
+name: fargo-web
+description: Implements and changes screens, components and layout in src/Fargo.Web (Blazor Server) using Fluent UI Blazor v4 and a strictly grayscale design system. Use when creating pages, forms, tables, dialogs, navigation or styles in Fargo.Web.
+---
+
+# Fargo.Web: implementation with Fluent UI, grayscale
+
+## Project context
+
+- `src/Fargo.Web`: Blazor Web App, .NET 10, **InteractiveServer** render mode, nullable enabled.
+- UI: `Microsoft.FluentUI.AspNetCore.Components` and `...Components.Icons` (v4.x, FAST-based). Do not mix with Bootstrap, MudBlazor or Radzen.
+- Data: always through the typed `Fargo.Client` (`AddFargo`). Never use a raw `HttpClient` or reach into `Fargo.Infrastructure`.
+- Authentication: `Fargo.Web.Auth` cookie + `TokenSessionStore` (scoped). Pages are protected by default; use `@attribute [AllowAnonymous]` only on login/error pages.
+- Existing structure:
+  - `Components/Layout/`: `MainLayout`, `EmptyLayout`, `NavMenu`, `AppTheme.cs`
+  - `Components/Pages/`: one page per route (`Home`, `Login`, `Error`, `NotFound`)
+  - `wwwroot/app.css`: global styles and tokens. Component CSS goes in `Component.razor.css`.
+  - `Components/_Imports.razor` already imports Fluent UI and the `RegularIcons` and `FilledIcons` aliases.
+
+Before creating something, read a similar component (`Login.razor`, `MainLayout.razor`) and follow its pattern.
+
+## Design system: grayscale
+
+Rule: **no chromatic color**. Only neutral grays, from near-black to near-white. Never use pure `#000000` or `#FFFFFF` for large surfaces: the content area is dark gray, not black, and the header is a mid gray, not white. Hierarchy comes from layered gray surfaces, borders, font weight, size and spacing, not from color.
+
+### Layering (dark theme, the default)
+
+From back to front: content `#1F1F1F` < nav/cards `#2A2A2A` < raised cards `#333333`. The header and footer sit at `#131313`, darker than the content, with a 1px border. Keep at least ~8 lightness steps between neighboring layers so the structure reads without color.
+
+### Palette (tokens)
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `--fargo-bg` | `#1F1F1F` | `#F2F2F2` | content background |
+| `--fargo-surface` | `#2A2A2A` | `#FAFAFA` | nav, panels, cards |
+| `--fargo-surface-raised` | `#333333` | `#FFFFFF` | `FluentCard`, popovers |
+| `--fargo-header-bg` | `#131313` | `#DADADA` | header and footer |
+| `--fargo-border` | `#4A4A4A` | `#CFCFCF` | borders and dividers |
+| `--fargo-text` | `#EDEDED` | `#1A1A1A` | primary text |
+| `--fargo-text-muted` | `#A8A8A8` | `#5C5C5C` | secondary text |
+| `--fargo-text-strong` | `#FAFAFA` | `#000000` | brand name and user name in the header |
+| `--fargo-inverse-bg` | `#D6D6D6` | `#2E2E2E` | primary button, selected item |
+| `--fargo-inverse-bg-hover` | `#BDBDBD` | `#4A4A4A` | primary button hover/active |
+| `--fargo-inverse-text` | `#1A1A1A` | `#F5F5F5` | text on `inverse-bg` |
+
+Minimum contrast: 4.5:1 for text, 3:1 for control borders.
+### State and feedback without color
+
+Error, success and warning **do not use red/green/yellow**. Tell them apart by icon, text and border style:
+
+- Error: `ErrorCircle` icon, solid 2px border, text prefixed ("Error:" when useful).
+- Warning: `Warning` icon, dashed border.
+- Success: `CheckmarkCircle` icon, thin border.
+- Info: `Info` icon, no emphasis.
+
+Never convey state by color alone or by icon alone; always include text.
+
+### Applying the theme
+
+1. In `MainLayout.razor`, keep `FluentDesignTheme` and switch the accent to a neutral one. In `AppTheme.cs`:
+   ```csharp
+   public const string AccentColor = "#000000";
+   ```
+   Update the `<summary>` ("Accent color of the UI: pure black, the monochrome theme."). Remove every reference to the violet `#512BD4`.
+2. The Fluent header paints itself with the accent fill, which is a light gray here, so override it explicitly: `html body .app-header { background: var(--fargo-header-bg) !important; }`. Do the same for the footer (`.app-footer`) and give the nav rail `--fargo-surface`. The header and footer share one near-black gray, darker than the content. Header text (`.app-title`, `.app-user`) uses `--fargo-text-strong` with full opacity. Never set `opacity` on the header or footer: it also fades the background and border. Do the same override for any other Fluent component that picks up the accent as a background.
+3. `Mode`: `Dark` or `Light` (and `System` if there is a switcher). Keep `StorageName="fargo-theme"`.
+4. In `wwwroot/app.css`, define the `--fargo-*` tokens per theme and map them onto the Fluent tokens so components inherit the grays (`--accent-fill-*` to `--fargo-inverse-bg*`, `--neutral-layer-*` to the surfaces, `--neutral-stroke-*` to `--fargo-border`):
+   The current implementation is the top block of `wwwroot/app.css`; copy its token names and values, do not invent new ones.
+
+   Fluent UI v4 sets its tokens at runtime (FAST design tokens). If an override above has no effect, raise the specificity (for example `html body`) before resorting to `!important`. **Verify in the browser in both modes.** Confirm the `data-theme` attribute against what `FluentDesignTheme` actually renders, and adjust the selector if it differs.
+5. Replace the hardcoded colors in `app.css`: the violet gradient in `.login-page`, `#e50000` in `.invalid`/`.validation-message`, `#26b050` in `.valid.modified`, and `lightyellow`/`#b32121` in `#blazor-error-ui` and `.blazor-error-boundary`. Use the `--fargo-*` tokens and the state patterns above.
+
+### Style rules
+
+- Never use hex, `rgb()` or named colors in `.razor` or `.razor.css` outside the `--fargo-*` / `--neutral-*` tokens.
+- No colored gradients, colored shadows or colored illustrations. Shadows only in black with low opacity, and only on floating elements (dialog, popover).
+- Border radius: use the Fluent default (`--control-corner-radius`). Do not mix radii.
+- Spacing in multiples of 4px. Use `FluentStack` with `HorizontalGap`/`VerticalGap` instead of loose margins.
+- Typography: the Fluent font (`--body-font`). Headings use weight (600) and size, not color.
+- Icons: monochrome. Use `Color.Neutral` (not `Color.Fill`, which follows the layer background and can vanish). Do **not** use `Color.Accent`, `Color.Error`, `Color.Success` or `Color.Warning`.
+- Visible focus on every interactive control (2px outline with `--focus-stroke-outer`).
+
+## Components: what to use
+
+| Need | Component |
+|---|---|
+| Layout / shell | `FluentLayout`, `FluentHeader`, `FluentBodyContent`, `FluentFooter`, `FluentStack`, `FluentGrid` |
+| Navigation | `FluentNavMenu`, `FluentNavLink`, `FluentNavGroup`, `FluentBreadcrumb` |
+| Primary action | `FluentButton Appearance="Appearance.Accent"` (renders black/white through the theme) |
+| Secondary action | `Appearance.Outline`; tertiary `Appearance.Stealth` |
+| Destructive action | `Appearance.Outline` + `Delete` icon + confirmation dialog. No red. |
+| Forms | `EditForm` + `DataAnnotationsValidator`, `FluentTextField`, `FluentTextArea`, `FluentSelect`, `FluentCheckbox`, `FluentSwitch`, `FluentDatePicker`, `FluentNumberField` |
+| Tables | `FluentDataGrid<T>` (with `Virtualize` or `Pagination` for large lists) |
+| Surfaces | `FluentCard` |
+| Feedback | `FluentMessageBar` (inline), `IToastService` (transient), `IDialogService` (confirmations) |
+| Loading | `FluentProgressRing` / `FluentSkeleton` |
+
+The providers (`FluentToastProvider`, `FluentDialogProvider`, `FluentTooltipProvider`, `FluentMessageBarProvider`) are already in `MainLayout`. Do not duplicate them.
+
+For icons, use the aliases already imported: `new RegularIcons.Size20.Home()` (outline, default) and `FilledIcons` for active/selected state. Sizes 16, 20, 24 and 32. Confirm the icon exists in the package before using it; a nonexistent name breaks the build.
+
+## How to create a page
+
+1. Create `Components/Pages/<Name>.razor` with `@page "/route"`. The default layout is `MainLayout`; use `@layout EmptyLayout` only for screens without the shell (login).
+2. If it needs interactivity, add `@rendermode InteractiveServer` on the page (the project default, as in `Login.razor`).
+3. Set `<PageTitle>Title - Fargo</PageTitle>`.
+4. Inject `Fargo.Client` services with `@inject`. Do async calls in `OnInitializedAsync`; render the loading, empty and error states explicitly.
+5. Page-specific styles go in `<Name>.razor.css`; reusable ones in `wwwroot/app.css`.
+6. Add the entry to `NavMenu.razor` with `FluentNavLink` and a `RegularIcons.Size20.*` icon (no `IconColor="Color.Accent"`; keep the default icon color).
+7. For actions that change data: wrap the client call in `try/catch`, show a `FluentMessageBar` or toast, and disable the button with `Loading`/`Disabled` during the call (the `Login.razor` pattern).
+
+UI text in English, like the rest of the app. Code, names and comments in English.
+
+## Code conventions
+
+- `.razor`: public `[Parameter]` properties, state in private `_prefixed` fields, `@code` at the end of the file.
+- Reusable components go in `Components/Shared/` (create the folder if missing) and receive data through parameters; they should not inject the client if they can receive the result instead.
+- C# XML documentation follows `.kiro/steering/code-documentation.md`: only what the signature does not say.
+- Never write a token, password or secret to a log, a readable cookie or client state. Use `TokenSessionStore`.
+- Validate input with `DataAnnotations` on the form; real validation stays in the API.
+- Accessibility: `Label` on every field, `Title`/`aria-label` on icon-only buttons, logical tab order, nothing that depends on color alone.
+
+## Checklist before finishing
+
+- [ ] `dotnet build src/Fargo.Web` passes with no errors and no new warnings.
+- [ ] No chromatic color: `Get-ChildItem src/Fargo.Web -Recurse -Include *.razor,*.css,*.cs | Select-String -Pattern '#[0-9A-Fa-f]{3,8}\b|rgb\(|Color\.(Accent|Error|Success|Warning)'` shows only the neutral tokens defined in `app.css` and `AppTheme.cs`.
+- [ ] Tested in light and dark modes: contrast, visible focus, error/warning states readable without color.
+- [ ] Loading, empty and error states implemented.
+- [ ] New route added to `NavMenu` when it is navigable.
+- [ ] Commit message and PR follow `.kiro/steering/commit-messages.md` and `pull-requests.md`.
