@@ -34,10 +34,10 @@ public static class UserGroupEndpoints
             .WithDescription("Creates a new user group with optional partitions and permissions. Returns the generated identifier. Granting permissions requires ChangeUserGroupPermissions, adding partitions or partition access requires ChangeUserGroupPartitions, and setting a parent requires ChangeUserGroupParent.")
             .Produces<Guid>(StatusCodes.Status201Created);
 
-        group.MapPut("/{userGroupGuid:guid}", UpdateUserGroup)
+        group.MapPatch("/{userGroupGuid:guid}", UpdateUserGroup)
             .WithName("UpdateUserGroup")
-            .WithSummary("Replaces an existing user group")
-            .WithDescription("Updates the name and description of a user group. Use the is-active, permissions, partitions and parent endpoints for the rest.")
+            .WithSummary("Updates part of an existing user group")
+            .WithDescription("Updates only the name and description included in the request body; the fields left out keep their value. Use the is-active, permissions, partitions and parent endpoints for the rest.")
             .Produces(StatusCodes.Status204NoContent);
 
         group.MapPut("/{userGroupGuid:guid}/is-active", SetActive)

@@ -22,10 +22,10 @@ Update and delete use the article GUID.
 ### Mass and dimensions
 
 An article's mass, its three dimensions, and a container's maximum mass and maximum
-volume are each a number with a unit:
+volume are each written as text: a number and a unit.
 
 ```json
-{ "mass": { "value": 2.5, "unit": "kg" } }
+{ "mass": "2.5 kg", "dimension": { "lengthX": "10 cm" } }
 ```
 
 Only these units are accepted, as their abbreviation, in any case:
@@ -42,9 +42,13 @@ Only these units are accepted, as their abbreviation, in any case:
 A volume is given in one of `mm3`, `cm3`, `m3`, `in3` and `ft3` (cubic millimeter,
 centimeter, meter, inch and foot).
 
-Any other unit, or a unit given as a number, is rejected with `400 Bad Request`.
-The value is kept in the unit it was given in, and responses always write the
-unit in the spelling above (`KG` comes back as `kg`). The lists are also
+The space between the number and the unit is optional (`2.5kg`). The number can have a sign, a decimal
+point and an exponent (`1e3 kg`). A decimal comma or a thousands separator is rejected.
+
+Any other unit, a missing number or unit, or the old object form (`{ "value": 2.5, "unit": "kg" }`)
+is rejected with `400 Bad Request`. The value is kept in the unit it was given in, and responses write the
+number as short as possible and the unit in the spelling above (`2.5 KG` comes back as `2.5 kg`). A number
+below 0.0001 or from 1e17 up comes back with an exponent (`1E-05 kg`, `1E17 kg`). The lists are also
 available from `GET /v1/metadata/mass-units`, `GET /v1/metadata/length-units` and
 `GET /v1/metadata/volume-units`.
 

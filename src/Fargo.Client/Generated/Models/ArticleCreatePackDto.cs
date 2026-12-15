@@ -49,13 +49,13 @@ namespace Fargo.Client.Models
 #endif
         /// <summary>The article the pack is made of.</summary>
         public Guid? FromArticleGuid { get; set; }
-        /// <summary>The mass property</summary>
+        /// <summary>A number and a unit, written as text, for example &quot;2.5 kg&quot;. Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.ArticleCreatePackDto_mass? Mass { get; set; }
+        public string? Mass { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.ArticleCreatePackDto_mass Mass { get; set; }
+        public string Mass { get; set; }
 #endif
         /// <summary>A name that is not blank and has between int Name.MinLength and int Name.MaxLength characters.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -121,7 +121,7 @@ namespace Fargo.Client.Models
                 { "dimension", n => { Dimension = n.GetObjectValue<global::Fargo.Client.Models.ArticleDimensionDto>(global::Fargo.Client.Models.ArticleDimensionDto.CreateFromDiscriminatorValue); } },
                 { "externalId", n => { ExternalId = n.GetStringValue(); } },
                 { "fromArticleGuid", n => { FromArticleGuid = n.GetGuidValue(); } },
-                { "mass", n => { Mass = n.GetObjectValue<global::Fargo.Client.Models.ArticleCreatePackDto_mass>(global::Fargo.Client.Models.ArticleCreatePackDto_mass.CreateFromDiscriminatorValue); } },
+                { "mass", n => { Mass = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "quantity", n => { Quantity = n.GetObjectValue<global::Fargo.Client.Models.Scalar>(global::Fargo.Client.Models.Scalar.CreateFromDiscriminatorValue); } },
@@ -141,7 +141,7 @@ namespace Fargo.Client.Models
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleDimensionDto>("dimension", Dimension);
             writer.WriteStringValue("externalId", ExternalId);
             writer.WriteGuidValue("fromArticleGuid", FromArticleGuid);
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleCreatePackDto_mass>("mass", Mass);
+            writer.WriteStringValue("mass", Mass);
             writer.WriteStringValue("name", Name);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);
             writer.WriteObjectValue<global::Fargo.Client.Models.Scalar>("quantity", Quantity);

@@ -110,7 +110,7 @@ public static class ServiceAccountTools
             Description = description
         };
 
-        await client.V1.ServiceAccounts[serviceAccountGuid].PutAsync(body, cancellationToken: cancellationToken);
+        await client.V1.ServiceAccounts[serviceAccountGuid].PatchAsync(body, cancellationToken: cancellationToken);
 
         return $"Service account '{serviceAccountGuid}' updated.";
     }

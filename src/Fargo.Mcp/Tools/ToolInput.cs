@@ -12,37 +12,20 @@ internal static class ToolInput
         "Permission (ActionType) ids; list them with fargo_metadata_get using catalog 'action-types'.";
 
     /// <summary>
-    /// Splits a measure token such as <c>25kg</c> or <c>10 cm</c> into its numeric
-    /// value and unit abbreviation.
+    /// A measure token such as <c>25kg</c> or <c>10 cm</c>, sent to the API as text. The API checks the number and the
+    /// unit; this only rejects an empty value.
     /// </summary>
-    public static (double Value, string Unit) ParseMeasure(string token, string parameterName)
+    public static string Measure(string token, string parameterName)
     {
         var trimmed = (token ?? string.Empty).Trim();
 
-        var index = 0;
-        while (index < trimmed.Length)
-        {
-            var c = trimmed[index];
-            var isNumeric = char.IsDigit(c) || c == '.' || c == '-' || c == '+' || c == ',';
-            if (!isNumeric)
-            {
-                break;
-            }
-
-            index++;
-        }
-
-        var numberPart = trimmed[..index];
-        var unitPart = trimmed[index..].Trim();
-
-        if (index == 0 || unitPart.Length == 0 ||
-            !double.TryParse(numberPart, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+        if (trimmed.Length == 0)
         {
             throw new ArgumentException(
-                $"Invalid value for '{parameterName}': '{token}'. Expected a number followed by a unit, e.g. '25kg' or '10cm'.");
+                $"Invalid value for '{parameterName}': it is empty. Expected a number followed by a unit, e.g. '25 kg' or '10 cm'.");
         }
 
-        return (value, unitPart);
+        return trimmed;
     }
 
     public static (Guid ArticleGuid, double? Quantity) ParseKitComponent(string token)

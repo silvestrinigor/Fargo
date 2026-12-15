@@ -145,41 +145,22 @@ public static class OpenApiSchemaTransformers
             schema.Example = JsonValue.Create("#FFFFFF");
         }
 
-        // UnitsNet quantities are serialized as { "value": number, "unit": string }.
+        // Mass, length and volume are text: a number and a unit, such as "2.5 kg".
 
         if (type == typeof(Mass))
         {
-            schema.Type = JsonSchemaType.Object;
-            schema.Properties = new Dictionary<string, IOpenApiSchema>
-            {
-                ["value"] = new OpenApiSchema { Type = JsonSchemaType.Number },
-                ["unit"] = new OpenApiSchema { Type = JsonSchemaType.String, Example = JsonValue.Create("kg"), Description = "One of: " + MeasurementUnits.MassAbbreviations + ". Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units." }
-            };
-            schema.Required = new HashSet<string> { "value", "unit" };
+            ApplyMeasurement(schema, "2.5 kg", MeasurementUnits.MassAbbreviations, "mass-units");
         }
 
         if (type == typeof(Length))
         {
-            schema.Type = JsonSchemaType.Object;
-            schema.Properties = new Dictionary<string, IOpenApiSchema>
-            {
-                ["value"] = new OpenApiSchema { Type = JsonSchemaType.Number },
-                ["unit"] = new OpenApiSchema { Type = JsonSchemaType.String, Example = JsonValue.Create("cm"), Description = "One of: " + MeasurementUnits.LengthAbbreviations + ". Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units." }
-            };
-            schema.Required = new HashSet<string> { "value", "unit" };
+            ApplyMeasurement(schema, "10 cm", MeasurementUnits.LengthAbbreviations, "length-units");
         }
 
         if (type == typeof(Volume))
         {
-            schema.Type = JsonSchemaType.Object;
-            schema.Properties = new Dictionary<string, IOpenApiSchema>
-            {
-                ["value"] = new OpenApiSchema { Type = JsonSchemaType.Number },
-                ["unit"] = new OpenApiSchema { Type = JsonSchemaType.String, Example = JsonValue.Create("m3"), Description = "One of: " + MeasurementUnits.VolumeAbbreviations + ". Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units." }
-            };
-            schema.Required = new HashSet<string> { "value", "unit" };
+            ApplyMeasurement(schema, "1.5 m3", MeasurementUnits.VolumeAbbreviations, "volume-units");
         }
-
         // Scalar is a plain number (default unit) or a "<value> <unit>" string.
 
         if (type == typeof(Scalar))
@@ -192,6 +173,16 @@ public static class OpenApiSchemaTransformers
         }
     }
 
+    /// <summary>
+    /// A measurement is a string, not an object. There is no pattern: the units are accepted in any case, which a JSON
+    /// Schema pattern cannot say.
+    /// </summary>
+    private static void ApplyMeasurement(OpenApiSchema schema, string example, string units, string catalog)
+    {
+        schema.Type = JsonSchemaType.String;
+        schema.Example = JsonValue.Create(example);
+        schema.Description = $"A number and a unit, written as text, for example \"{example}\". Units: {units}. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/{catalog}.";
+    }
     public static void ApplyFargoParameters(OpenApiSchema schema, Type? parameterType)
     {
         if (parameterType == typeof(ExternalId))

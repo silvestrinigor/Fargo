@@ -39,13 +39,13 @@ namespace Fargo.Client.Models
 #else
         public string ExternalId { get; set; }
 #endif
-        /// <summary>The mass property</summary>
+        /// <summary>A number and a unit, written as text, for example &quot;2.5 kg&quot;. Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.ArticleUpdateDto_mass? Mass { get; set; }
+        public string? Mass { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.ArticleUpdateDto_mass Mass { get; set; }
+        public string Mass { get; set; }
 #endif
         /// <summary>The name property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -105,7 +105,7 @@ namespace Fargo.Client.Models
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "dimension", n => { Dimension = n.GetObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto>(global::Fargo.Client.Models.ArticleDimensionUpdateDto.CreateFromDiscriminatorValue); } },
                 { "externalId", n => { ExternalId = n.GetStringValue(); } },
-                { "mass", n => { Mass = n.GetObjectValue<global::Fargo.Client.Models.ArticleUpdateDto_mass>(global::Fargo.Client.Models.ArticleUpdateDto_mass.CreateFromDiscriminatorValue); } },
+                { "mass", n => { Mass = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "removeExternalId", n => { RemoveExternalId = n.GetBoolValue(); } },
                 { "removeMass", n => { RemoveMass = n.GetBoolValue(); } },
@@ -125,7 +125,7 @@ namespace Fargo.Client.Models
             writer.WriteStringValue("description", Description);
             writer.WriteObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto>("dimension", Dimension);
             writer.WriteStringValue("externalId", ExternalId);
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleUpdateDto_mass>("mass", Mass);
+            writer.WriteStringValue("mass", Mass);
             writer.WriteStringValue("name", Name);
             writer.WriteBoolValue("removeExternalId", RemoveExternalId);
             writer.WriteBoolValue("removeMass", RemoveMass);

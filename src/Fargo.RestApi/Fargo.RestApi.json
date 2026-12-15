@@ -4771,12 +4771,12 @@
           }
         }
       },
-      "put": {
+      "patch": {
         "tags": [
           "Users"
         ],
-        "summary": "Replaces an existing user",
-        "description": "Updates the username, names and description of a user. Use the is-active, permissions, user-groups, partitions, password and password-expiration endpoints for the rest.",
+        "summary": "Updates part of an existing user",
+        "description": "Updates only the username, names and description included in the request body; the fields left out keep their value. Use the is-active, permissions, user-groups, partitions, password and password-expiration endpoints for the rest.",
         "operationId": "UpdateUser",
         "parameters": [
           {
@@ -5886,12 +5886,12 @@
           }
         }
       },
-      "put": {
+      "patch": {
         "tags": [
           "UserGroups"
         ],
-        "summary": "Replaces an existing user group",
-        "description": "Updates the name and description of a user group. Use the is-active, permissions, partitions and parent endpoints for the rest.",
+        "summary": "Updates part of an existing user group",
+        "description": "Updates only the name and description included in the request body; the fields left out keep their value. Use the is-active, permissions, partitions and parent endpoints for the rest.",
         "operationId": "UpdateUserGroup",
         "parameters": [
           {
@@ -9639,12 +9639,12 @@
           }
         }
       },
-      "put": {
+      "patch": {
         "tags": [
           "ServiceAccounts"
         ],
-        "summary": "Updates a service account",
-        "description": "Updates the description of a service account. Use the is-active, permissions and partitions endpoints for the rest.",
+        "summary": "Updates part of a service account",
+        "description": "Updates only the description when it is included in the request body. Use the is-active, permissions and partitions endpoints for the rest.",
         "operationId": "UpdateServiceAccount",
         "parameters": [
           {
@@ -11385,21 +11385,9 @@
         "type": "object",
         "properties": {
           "maxMass": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
-                "example": "kg"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+            "example": "2.5 kg"
           },
           "allowedArticles": {
             "type": [
@@ -11412,22 +11400,9 @@
             "description": "Empty or `null` means the container has no allow-list constraint."
           },
           "maxVolume": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
-                "example": "m3"
-              }
-            },
-            "description": "The volume the direct contents may take, as the sum of their volumes (the three dimensions of each\r\narticle multiplied). `null` means no limit."
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"1.5 m3\". Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units.",
+            "example": "1.5 m3"
           }
         }
       },
@@ -11441,40 +11416,14 @@
             "$ref": "#/components/schemas/Name"
           },
           "maxMass": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
-                "example": "kg"
-              }
-            },
-            "description": "The mass the contents at any depth may reach. `null` means no limit."
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+            "example": "2.5 kg"
           },
           "maxVolume": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
-                "example": "m3"
-              }
-            },
-            "description": "The volume the direct contents may take, as the sum of their volumes. `null` means no limit."
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"1.5 m3\". Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units.",
+            "example": "1.5 m3"
           },
           "allowedArticles": {
             "type": [
@@ -11508,21 +11457,9 @@
             "example": "#FFFFFF"
           },
           "mass": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
-                "example": "kg"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+            "example": "2.5 kg"
           },
           "dimension": {
             "oneOf": [
@@ -11584,21 +11521,9 @@
             "example": "#FFFFFF"
           },
           "mass": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
-                "example": "kg"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+            "example": "2.5 kg"
           },
           "dimension": {
             "oneOf": [
@@ -11674,21 +11599,9 @@
             "example": "#FFFFFF"
           },
           "mass": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
-                "example": "kg"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+            "example": "2.5 kg"
           },
           "dimension": {
             "oneOf": [
@@ -11760,21 +11673,9 @@
             "example": "#FFFFFF"
           },
           "mass": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
-                "example": "kg"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+            "example": "2.5 kg"
           },
           "dimension": {
             "oneOf": [
@@ -11841,21 +11742,9 @@
             "example": "#FFFFFF"
           },
           "mass": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
-                "example": "kg"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+            "example": "2.5 kg"
           },
           "dimension": {
             "oneOf": [
@@ -11889,55 +11778,19 @@
         "type": "object",
         "properties": {
           "lengthX": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
-                "example": "cm"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"10 cm\". Units: mm, cm, m, in, ft. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/length-units.",
+            "example": "10 cm"
           },
           "lengthY": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
-                "example": "cm"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"10 cm\". Units: mm, cm, m, in, ft. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/length-units.",
+            "example": "10 cm"
           },
           "lengthZ": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
-                "example": "cm"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"10 cm\". Units: mm, cm, m, in, ft. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/length-units.",
+            "example": "10 cm"
           }
         }
       },
@@ -11945,63 +11798,27 @@
         "type": "object",
         "properties": {
           "lengthX": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
-                "example": "cm"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"10 cm\". Units: mm, cm, m, in, ft. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/length-units.",
+            "example": "10 cm"
           },
           "removeLengthX": {
             "type": "boolean",
             "default": false
           },
           "lengthY": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
-                "example": "cm"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"10 cm\". Units: mm, cm, m, in, ft. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/length-units.",
+            "example": "10 cm"
           },
           "removeLengthY": {
             "type": "boolean",
             "default": false
           },
           "lengthZ": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mm, cm, m, in, ft. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/length-units.",
-                "example": "cm"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"10 cm\". Units: mm, cm, m, in, ft. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/length-units.",
+            "example": "10 cm"
           },
           "removeLengthZ": {
             "type": "boolean",
@@ -12073,14 +11890,11 @@
             ]
           },
           "mass": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Mass"
-              }
-            ]
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units."
           },
           "dimension": {
             "$ref": "#/components/schemas/ArticleDimensionDto"
@@ -12214,76 +12028,24 @@
             "format": "double"
           },
           "activeMass": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
-                "example": "kg"
-              }
-            },
-            "description": "Active times the mass of the article. `null` when the article has no mass."
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+            "example": "2.5 kg"
           },
           "lostMass": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
-                "example": "kg"
-              }
-            },
-            "description": "`null` when the article has no mass."
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+            "example": "2.5 kg"
           },
           "activeVolume": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
-                "example": "m3"
-              }
-            },
-            "description": "Active times the volume of the article (its three dimensions multiplied). `null`\r\n        when the article has no volume. Stock is not stacked, so this is the volume the stock occupies on its own."
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"1.5 m3\". Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units.",
+            "example": "1.5 m3"
           },
           "lostVolume": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
-                "example": "m3"
-              }
-            },
-            "description": "`null` when the article has no volume."
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"1.5 m3\". Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units.",
+            "example": "1.5 m3"
           }
         }
       },
@@ -12417,21 +12179,9 @@
             "default": false
           },
           "mass": {
-            "required": [
-              "value",
-              "unit"
-            ],
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
-                "example": "kg"
-              }
-            }
+            "type": "string",
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+            "example": "2.5 kg"
           },
           "removeMass": {
             "type": "boolean",
@@ -12734,14 +12484,11 @@
             "$ref": "#/components/schemas/Mass"
           },
           "maximum": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Mass"
-              }
-            ]
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units."
           },
           "utilizationPercentage": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
@@ -12808,14 +12555,11 @@
             "$ref": "#/components/schemas/Volume"
           },
           "maximum": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Volume"
-              }
-            ]
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A number and a unit, written as text, for example \"1.5 m3\". Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units."
           },
           "utilizationPercentage": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
@@ -13038,26 +12782,18 @@
             "description": "`null` unless the type is ItemEventType.CapacityChanged."
           },
           "usedMass": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The mass inside the container, nested containers included, when the event was recorded. In the unit of\r\nMaxMass. `null` unless the type is ItemEventType.CapacityChanged.",
-                "$ref": "#/components/schemas/Mass"
-              }
-            ]
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The mass inside the container, nested containers included, when the event was recorded. In the unit of\r\nMaxMass. `null` unless the type is ItemEventType.CapacityChanged."
           },
           "maxMass": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The maximum mass of the container when the event was recorded. `null` unless the type is\r\nItemEventType.CapacityChanged.",
-                "$ref": "#/components/schemas/Mass"
-              }
-            ]
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The maximum mass of the container when the event was recorded. `null` unless the type is\r\nItemEventType.CapacityChanged."
           },
           "correlationGuid": {
             "type": [
@@ -13201,21 +12937,9 @@
         "type": "string"
       },
       "Mass": {
-        "required": [
-          "value",
-          "unit"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "number"
-          },
-          "unit": {
-            "type": "string",
-            "description": "One of: mg, g, kg, t, oz, lb. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/mass-units.",
-            "example": "kg"
-          }
-        }
+        "type": "string",
+        "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+        "example": "2.5 kg"
       },
       "MeasurementUnitDto": {
         "required": [
@@ -15949,21 +15673,9 @@
         }
       },
       "Volume": {
-        "required": [
-          "value",
-          "unit"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "number"
-          },
-          "unit": {
-            "type": "string",
-            "description": "One of: mm3, cm3, m3, in3, ft3. Accepted in any case; responses use this spelling. Listed by GET /v1/metadata/volume-units.",
-            "example": "m3"
-          }
-        }
+        "type": "string",
+        "description": "A number and a unit, written as text, for example \"1.5 m3\". Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units.",
+        "example": "1.5 m3"
       }
     }
   },

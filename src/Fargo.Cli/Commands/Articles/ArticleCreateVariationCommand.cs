@@ -50,8 +50,7 @@ public sealed class ArticleCreateVariationCommand : Command
             {
                 if (values.Mass is not null)
                 {
-                    var (value, unit) = MeasureParser.ParseMeasure(values.Mass, "--mass");
-                    dto.Mass = new ArticleCreateVariationDto_mass { Value = value, Unit = unit };
+                    dto.Mass = MeasureParser.Measure(values.Mass, "--mass");
                 }
 
                 var dimension = ArticleCommonCreateOptions.BuildDimension(values.LengthX, values.LengthY, values.LengthZ);

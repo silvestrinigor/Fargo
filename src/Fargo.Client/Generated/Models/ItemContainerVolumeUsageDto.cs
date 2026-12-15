@@ -14,29 +14,29 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The lost property</summary>
+        /// <summary>A number and a unit, written as text, for example &quot;1.5 m3&quot;. Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.Volume? Lost { get; set; }
+        public string? Lost { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.Volume Lost { get; set; }
+        public string Lost { get; set; }
 #endif
-        /// <summary>The maximum property</summary>
+        /// <summary>A number and a unit, written as text, for example &quot;1.5 m3&quot;. Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.Volume? Maximum { get; set; }
+        public string? Maximum { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.Volume Maximum { get; set; }
+        public string Maximum { get; set; }
 #endif
-        /// <summary>The used property</summary>
+        /// <summary>A number and a unit, written as text, for example &quot;1.5 m3&quot;. Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.Volume? Used { get; set; }
+        public string? Used { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.Volume Used { get; set; }
+        public string Used { get; set; }
 #endif
         /// <summary>The utilizationPercentage property</summary>
         public double? UtilizationPercentage { get; set; }
@@ -65,9 +65,9 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "lost", n => { Lost = n.GetObjectValue<global::Fargo.Client.Models.Volume>(global::Fargo.Client.Models.Volume.CreateFromDiscriminatorValue); } },
-                { "maximum", n => { Maximum = n.GetObjectValue<global::Fargo.Client.Models.Volume>(global::Fargo.Client.Models.Volume.CreateFromDiscriminatorValue); } },
-                { "used", n => { Used = n.GetObjectValue<global::Fargo.Client.Models.Volume>(global::Fargo.Client.Models.Volume.CreateFromDiscriminatorValue); } },
+                { "lost", n => { Lost = n.GetStringValue(); } },
+                { "maximum", n => { Maximum = n.GetStringValue(); } },
+                { "used", n => { Used = n.GetStringValue(); } },
                 { "utilizationPercentage", n => { UtilizationPercentage = n.GetDoubleValue(); } },
             };
         }
@@ -78,9 +78,9 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::Fargo.Client.Models.Volume>("lost", Lost);
-            writer.WriteObjectValue<global::Fargo.Client.Models.Volume>("maximum", Maximum);
-            writer.WriteObjectValue<global::Fargo.Client.Models.Volume>("used", Used);
+            writer.WriteStringValue("lost", Lost);
+            writer.WriteStringValue("maximum", Maximum);
+            writer.WriteStringValue("used", Used);
             writer.WriteDoubleValue("utilizationPercentage", UtilizationPercentage);
             writer.WriteAdditionalData(AdditionalData);
         }

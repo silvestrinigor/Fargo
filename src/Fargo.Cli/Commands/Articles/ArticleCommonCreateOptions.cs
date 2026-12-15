@@ -108,20 +108,17 @@ internal sealed class ArticleCommonCreateOptions
 
         if (lengthX is not null)
         {
-            var (value, unit) = MeasureParser.ParseMeasure(lengthX, "--length-x");
-            dimension.LengthX = new ArticleDimensionDto_lengthX { Value = value, Unit = unit };
+            dimension.LengthX = MeasureParser.Measure(lengthX, "--length-x");
         }
 
         if (lengthY is not null)
         {
-            var (value, unit) = MeasureParser.ParseMeasure(lengthY, "--length-y");
-            dimension.LengthY = new ArticleDimensionDto_lengthY { Value = value, Unit = unit };
+            dimension.LengthY = MeasureParser.Measure(lengthY, "--length-y");
         }
 
         if (lengthZ is not null)
         {
-            var (value, unit) = MeasureParser.ParseMeasure(lengthZ, "--length-z");
-            dimension.LengthZ = new ArticleDimensionDto_lengthZ { Value = value, Unit = unit };
+            dimension.LengthZ = MeasureParser.Measure(lengthZ, "--length-z");
         }
 
         return dimension;

@@ -194,8 +194,8 @@ public sealed class ListItemEventsCommand : Command
                 ? EnumFormatting.Format<CapacityBand>(e.NewBand)
                 : e.ToItemContainerGuid?.ToString())
             .Column("CORRELATION", e => e.CorrelationGuid?.ToString())
-            .Column("USED", e => ItemUsageCommand.FormatMass(e.UsedMass))
-            .Column("MAX", e => ItemUsageCommand.FormatMass(e.MaxMass))
+            .Column("USED", e => e.UsedMass)
+            .Column("MAX", e => e.MaxMass)
             .Column("OCCURRED AT", e => e.OccurredAt?.ToString("u"))
             .EmptyMessage("No item events found.")
             .Write(items);

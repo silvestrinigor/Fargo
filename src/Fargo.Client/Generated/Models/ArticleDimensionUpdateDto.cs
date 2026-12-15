@@ -15,29 +15,29 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The lengthX property</summary>
+        /// <summary>A number and a unit, written as text, for example &quot;10 cm&quot;. Units: mm, cm, m, in, ft. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/length-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthX? LengthX { get; set; }
+        public string? LengthX { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthX LengthX { get; set; }
+        public string LengthX { get; set; }
 #endif
-        /// <summary>The lengthY property</summary>
+        /// <summary>A number and a unit, written as text, for example &quot;10 cm&quot;. Units: mm, cm, m, in, ft. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/length-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthY? LengthY { get; set; }
+        public string? LengthY { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthY LengthY { get; set; }
+        public string LengthY { get; set; }
 #endif
-        /// <summary>The lengthZ property</summary>
+        /// <summary>A number and a unit, written as text, for example &quot;10 cm&quot;. Units: mm, cm, m, in, ft. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/length-units.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthZ? LengthZ { get; set; }
+        public string? LengthZ { get; set; }
 #nullable restore
 #else
-        public global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthZ LengthZ { get; set; }
+        public string LengthZ { get; set; }
 #endif
         /// <summary>The removeLengthX property</summary>
         public bool? RemoveLengthX { get; set; }
@@ -73,9 +73,9 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "lengthX", n => { LengthX = n.GetObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthX>(global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthX.CreateFromDiscriminatorValue); } },
-                { "lengthY", n => { LengthY = n.GetObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthY>(global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthY.CreateFromDiscriminatorValue); } },
-                { "lengthZ", n => { LengthZ = n.GetObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthZ>(global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthZ.CreateFromDiscriminatorValue); } },
+                { "lengthX", n => { LengthX = n.GetStringValue(); } },
+                { "lengthY", n => { LengthY = n.GetStringValue(); } },
+                { "lengthZ", n => { LengthZ = n.GetStringValue(); } },
                 { "removeLengthX", n => { RemoveLengthX = n.GetBoolValue(); } },
                 { "removeLengthY", n => { RemoveLengthY = n.GetBoolValue(); } },
                 { "removeLengthZ", n => { RemoveLengthZ = n.GetBoolValue(); } },
@@ -88,9 +88,9 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthX>("lengthX", LengthX);
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthY>("lengthY", LengthY);
-            writer.WriteObjectValue<global::Fargo.Client.Models.ArticleDimensionUpdateDto_lengthZ>("lengthZ", LengthZ);
+            writer.WriteStringValue("lengthX", LengthX);
+            writer.WriteStringValue("lengthY", LengthY);
+            writer.WriteStringValue("lengthZ", LengthZ);
             writer.WriteBoolValue("removeLengthX", RemoveLengthX);
             writer.WriteBoolValue("removeLengthY", RemoveLengthY);
             writer.WriteBoolValue("removeLengthZ", RemoveLengthZ);
