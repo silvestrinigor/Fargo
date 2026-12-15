@@ -7659,6 +7659,78 @@
         }
       }
     },
+    "/v1/identity/access": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Gets what the authenticated actor can do and reach",
+        "description": "Returns the effective permissions of the caller, including those inherited from user groups, and the partitions it can access, expanded down the partition tree. It needs no permission: an actor can always read its own access. Clients use it to decide which options to offer.",
+        "operationId": "GetIdentityAccess",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityAccessDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/audit-logs/{auditLogGuid}": {
       "get": {
         "tags": [
@@ -12320,6 +12392,40 @@
         "maxLength": 50,
         "minLength": 1,
         "type": "string"
+      },
+      "IdentityAccessDto": {
+        "required": [
+          "guid",
+          "actorType",
+          "permissions",
+          "partitions"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorType": {
+            "$ref": "#/components/schemas/ActorType"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActionType"
+            },
+            "description": "The effective permissions, including those inherited from user groups."
+          },
+          "partitions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The partitions the actor can access, expanded down the partition tree: the granted partitions and their descendants."
+          }
+        },
+        "description": "What the authenticated actor is allowed to do and reach."
       },
       "IdentityAuthResultDto": {
         "required": [
