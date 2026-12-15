@@ -11,6 +11,8 @@
     --fargo-text-muted: #A8A8A8;
     --fargo-text-strong: #FAFAFA;
     --fargo-scrollbar: rgba(255, 255, 255, 0.12);
+    --fargo-hover: rgba(255, 255, 255, 0.05);
+    --fargo-focus: rgba(255, 255, 255, 0.35);
     --fargo-scrollbar-hover: rgba(255, 255, 255, 0.28);
     --fargo-inverse-bg: #D6D6D6;
     --fargo-inverse-bg-hover: #BDBDBD;
@@ -27,6 +29,8 @@
     --fargo-text-muted: #5C5C5C;
     --fargo-text-strong: #000000;
     --fargo-scrollbar: rgba(0, 0, 0, 0.15);
+    --fargo-hover: rgba(0, 0, 0, 0.04);
+    --fargo-focus: rgba(0, 0, 0, 0.35);
     --fargo-scrollbar-hover: rgba(0, 0, 0, 0.32);
     --fargo-inverse-bg: #2E2E2E;
     --fargo-inverse-bg-hover: #4A4A4A;
@@ -124,8 +128,14 @@ html, body {
     font-family: var(--body-font, "Segoe UI", sans-serif);
 }
 
+/* The page edges are 16px everywhere: the header, the content and the footer line up with each other. */
 .app-header {
     padding-inline: 16px;
+}
+
+/* FluentHeader adds 24px gutters of its own on top of the padding. */
+html body .app-header.header .header-gutters {
+    margin-inline: 0;
 }
 
 .app-title {
@@ -156,6 +166,8 @@ html, body {
     box-sizing: border-box;
     height: 100%;
     padding: 16px;
+    /* The scrolling panes keep their own inner space next to their scroll bar. */
+    padding-inline-end: 8px;
 
     /* Fluent cards default to the full height of their parent, which is now the whole content area. Size them to
        their content instead; a card that should fill sets --card-height itself. */
