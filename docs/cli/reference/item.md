@@ -98,7 +98,7 @@ Commands:
   move <guid>                   Place an item inside a container.
   
                                 This is a separate operation from update and requires its own permission.
-                                To move stock of an event-tracked article, use 'item event move' instead.
+                                To move stock of an event-tracked article, use 'stock move' instead.
                                 With --enforce-max-mass the move is refused when the destination would
                                 exceed its maximum mass; a moved container weighs everything inside it.
   
@@ -118,7 +118,7 @@ Commands:
                                 can still be moved, and finding it ('fargo item found') leaves it where it
                                 is. Marking a lost item lost does nothing. Requires the "mark item lost"
                                 permission. To record lost stock of an event-tracked article, use
-                                'item event create' with the lost type.
+                                'stock lost'.
   
                                 Examples:
                                   fargo item lost 22222222-2222-2222-2222-222222222222
@@ -424,7 +424,7 @@ Description:
   Place an item inside a container.
   
   This is a separate operation from update and requires its own permission.
-  To move stock of an event-tracked article, use 'item event move' instead.
+  To move stock of an event-tracked article, use 'stock move' instead.
   With --enforce-max-mass the move is refused when the destination would
   exceed its maximum mass; a moved container weighs everything inside it.
   
@@ -687,7 +687,7 @@ Description:
   can still be moved, and finding it ('fargo item found') leaves it where it
   is. Marking a lost item lost does nothing. Requires the "mark item lost"
   permission. To record lost stock of an event-tracked article, use
-  'item event create' with the lost type.
+  'stock lost'.
   
   Examples:
     fargo item lost 22222222-2222-2222-2222-222222222222

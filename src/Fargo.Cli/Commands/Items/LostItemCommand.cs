@@ -16,7 +16,7 @@ public sealed class LostItemCommand : Command
             can still be moved, and finding it ('fargo item found') leaves it where it
             is. Marking a lost item lost does nothing. Requires the "mark item lost"
             permission. To record lost stock of an event-tracked article, use
-            'item event create' with the lost type.
+            'stock lost'.
 
             Examples:
               fargo item lost 22222222-2222-2222-2222-222222222222
