@@ -13039,6 +13039,7 @@
         "type": "object",
         "properties": {
           "used": {
+            "description": "In the unit of Maximum, or in kilograms without a maximum. Active stock only.",
             "$ref": "#/components/schemas/Mass"
           },
           "maximum": {
@@ -13046,7 +13047,7 @@
               "null",
               "string"
             ],
-            "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units."
+            "description": "`null` when the container has no maximum mass."
           },
           "utilizationPercentage": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
@@ -13055,9 +13056,11 @@
               "number",
               "string"
             ],
+            "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
             "format": "double"
           },
           "lost": {
+            "description": "The mass that counts as lost, in the same unit as Used: lost items, lost event-tracked stock and\r\neverything inside a lost container below this one. It takes no capacity.",
             "$ref": "#/components/schemas/Mass"
           }
         }
@@ -13110,6 +13113,7 @@
         "type": "object",
         "properties": {
           "used": {
+            "description": "In the unit of Maximum, or in cubic meters without a maximum. Active stock only.",
             "$ref": "#/components/schemas/Volume"
           },
           "maximum": {
@@ -13117,7 +13121,7 @@
               "null",
               "string"
             ],
-            "description": "A number and a unit, written as text, for example \"1.5 m3\". Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units."
+            "description": "`null` when the container has no maximum volume."
           },
           "utilizationPercentage": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
@@ -13126,9 +13130,11 @@
               "number",
               "string"
             ],
+            "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
             "format": "double"
           },
           "lost": {
+            "description": "The volume of what is directly inside the container and counts as lost, in the same unit as Used.\r\nIt takes no capacity.",
             "$ref": "#/components/schemas/Volume"
           }
         }
