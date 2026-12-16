@@ -58,8 +58,8 @@ public class PartitionEntitiesQueryHandlerTests
 
         await repository.Received(1).GetManyInfoAsync(
             PartitionGuid,
-            Arg.Is<IReadOnlySet<EntityType>>(t => t.SetEquals(new[] { EntityType.Article, EntityType.UserGroup })),
-            Arg.Is<IReadOnlySet<ActorType>>(a => a.Count == 0),
+            Arg.Is<IReadOnlySet<EntityType>>(t => t != null && t.SetEquals(new[] { EntityType.Article, EntityType.UserGroup })),
+            Arg.Is<IReadOnlySet<ActorType>>(a => a != null && a.Count == 0),
             Arg.Any<Pagination>(),
             Arg.Any<Sort?>(),
             Arg.Any<string?>(),
@@ -77,8 +77,8 @@ public class PartitionEntitiesQueryHandlerTests
 
         await repository.Received(1).GetManyInfoAsync(
             PartitionGuid,
-            Arg.Is<IReadOnlySet<EntityType>>(t => t.SetEquals(new[] { EntityType.Actor })),
-            Arg.Is<IReadOnlySet<ActorType>>(a => a.SetEquals(new[] { expected })),
+            Arg.Is<IReadOnlySet<EntityType>>(t => t != null && t.SetEquals(new[] { EntityType.Actor })),
+            Arg.Is<IReadOnlySet<ActorType>>(a => a != null && a.SetEquals(new[] { expected })),
             Arg.Any<Pagination>(),
             Arg.Any<Sort?>(),
             Arg.Any<string?>(),
@@ -95,7 +95,7 @@ public class PartitionEntitiesQueryHandlerTests
 
         await repository.Received(1).GetManyInfoAsync(
             PartitionGuid,
-            Arg.Is<IReadOnlySet<EntityType>>(t => t.SetEquals(new[] { EntityType.Item })),
+            Arg.Is<IReadOnlySet<EntityType>>(t => t != null && t.SetEquals(new[] { EntityType.Item })),
             Arg.Any<IReadOnlySet<ActorType>>(),
             Arg.Any<Pagination>(),
             Arg.Any<Sort?>(),

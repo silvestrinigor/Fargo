@@ -24,7 +24,7 @@ public sealed class ArticleStockCompaction
 
     public Guid ArticleGuid { get; private init; }
 
-    public Article Article { get; private init; }
+    public Article Article { get; private init; } = null!;
 
     /// <summary>
     /// The cutoff of the latest run. Every opening balance of the article is dated at it.

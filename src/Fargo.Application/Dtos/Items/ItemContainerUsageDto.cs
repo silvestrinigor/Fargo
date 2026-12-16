@@ -27,7 +27,7 @@ public sealed record ItemContainerUsageDto(
 
 /// <param name="Used">In the unit of <paramref name="Maximum"/>, or in kilograms without a maximum. Active stock only.</param>
 /// <param name="Lost">
-/// The mass that counts as lost, in the same unit as <paramref name="Used">: lost items, lost event-tracked stock and
+/// The mass that counts as lost, in the same unit as <paramref name="Used"/>: lost items, lost event-tracked stock and
 /// everything inside a lost container below this one. It takes no capacity.
 /// </param>
 /// <param name="Maximum"><see langword="null"/> when the container has no maximum mass.</param>
@@ -48,7 +48,7 @@ public sealed record ItemContainerMassUsageDto(Mass Used, Mass? Maximum, double?
 
 /// <param name="Used">In the unit of <paramref name="Maximum"/>, or in cubic meters without a maximum. Active stock only.</param>
 /// <param name="Lost">
-/// The volume of what is directly inside the container and counts as lost, in the same unit as <paramref name="Used">.
+/// The volume of what is directly inside the container and counts as lost, in the same unit as <paramref name="Used"/>.
 /// It takes no capacity.
 /// </param>
 /// <param name="Maximum"><see langword="null"/> when the container has no maximum volume.</param>
