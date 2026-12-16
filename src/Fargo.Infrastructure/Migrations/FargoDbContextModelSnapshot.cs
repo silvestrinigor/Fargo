@@ -22,6 +22,7 @@ namespace Fargo.Infrastructure.Migrations
                 .HasAnnotation("ProductVersion", "10.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Fargo.Application.Idempotency.IdempotencyRecord", b =>
@@ -2930,7 +2931,7 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<string>("Nameid")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasColumnType("citext")
                         .HasColumnName("nameid");
 
                     b.Property<uint>("xmin")
@@ -2939,12 +2940,9 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
-                    b.HasIndex("ActorType")
-                        .HasDatabaseName("ix_actors_actor_type");
-
-                    b.HasIndex("Nameid")
+                    b.HasIndex("ActorType", "Nameid")
                         .IsUnique()
-                        .HasDatabaseName("ix_actors_nameid");
+                        .HasDatabaseName("ix_actors_actor_type_nameid");
 
                     b.ToTable("actors", (string)null);
                 });
@@ -3189,7 +3187,7 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<string>("Nameid")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasColumnType("citext")
                         .HasColumnName("nameid");
 
                     b.Property<Guid?>("ParentUserGroupGuid")

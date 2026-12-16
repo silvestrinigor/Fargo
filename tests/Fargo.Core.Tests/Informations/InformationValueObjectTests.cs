@@ -64,11 +64,11 @@ public class NameTests
 public class NameidTests
 {
     [Fact]
-    public void Constructor_WhenValid_ShouldLowercaseValue()
+    public void Constructor_WhenValid_ShouldPreserveCasing()
     {
         var nameid = new Nameid("Admin");
 
-        Assert.Equal("admin", nameid.Value);
+        Assert.Equal("Admin", nameid.Value);
     }
 
     [Theory]
@@ -105,7 +105,7 @@ public class NameidTests
     {
         var nameid = new Nameid(value);
 
-        Assert.Equal(value.ToLowerInvariant(), nameid.Value);
+        Assert.Equal(value, nameid.Value);
     }
 
     [Fact]

@@ -143,6 +143,8 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasPostgresExtension("citext");
+
         modelBuilder
         .ApplyConfiguration(new EntityConfiguration())
         .ApplyConfiguration(new EventConfiguration())

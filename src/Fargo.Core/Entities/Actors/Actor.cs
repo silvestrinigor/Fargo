@@ -22,7 +22,7 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     public ActorType ActorType { get; private init; } = ActorType.User;
 
     /// <summary>
-    /// Username for a user actor, client identifier for a service account. Unique across all actors.
+    /// Username for a user actor, client identifier for a service account. Unique, ignoring case, among actors of the same <see cref="ActorType"/>.
     /// </summary>
     public Nameid Nameid { get; set; }
 
