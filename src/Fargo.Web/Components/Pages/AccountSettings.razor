@@ -12,7 +12,8 @@
 <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@_model.HasInput" />
 
 <div class="account-page">
-    <h1>@T["Account_Title"]</h1>
+    <div class="account-column">
+        <h1>@T["Account_Title"]</h1>
 
     @if (_loading)
     {
@@ -112,6 +113,7 @@
             </FluentTab>
         </FluentTabs>
     }
+    </div>
 </div>
 
 @code {
