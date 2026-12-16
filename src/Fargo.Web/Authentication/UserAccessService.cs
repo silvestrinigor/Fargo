@@ -32,6 +32,14 @@ public sealed record UserAccess(IReadOnlySet<int> Permissions, IReadOnlySet<Guid
 
     public bool CanReadUserGroups => Has(FargoPermissions.ReadUserGroup);
 
+    public bool CanReadServiceAccounts => Has(FargoPermissions.ReadServiceAccount);
+
+    public bool CanReadSupplyOrders => Has(FargoPermissions.ReadSupplyOrders);
+
+    /// <summary>Whether the user may read at least one kind of entity placed in a partition.</summary>
+    public bool CanReadAnyPartitionEntity =>
+        CanReadArticles || CanReadItems || CanReadUsers || CanReadUserGroups || CanReadServiceAccounts || CanReadSupplyOrders;
+
     public bool CanCreatePartitions => Has(FargoPermissions.CreatePartition);
 
     public bool CanEditPartitions => Has(FargoPermissions.EditPartition);
@@ -72,6 +80,10 @@ public static class FargoPermissions
     public const int ReadUser = 50;
 
     public const int ReadUserGroup = 51;
+
+    public const int ReadServiceAccount = 23;
+
+    public const int ReadSupplyOrders = 30;
 
     public const int CreatePartition = 15;
 

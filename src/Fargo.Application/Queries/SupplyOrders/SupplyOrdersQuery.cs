@@ -17,7 +17,8 @@ public sealed record SupplyOrdersQuery(
     SupplyOrderStatus? Status = null,
     IReadOnlyCollection<Guid>? ChildOfAnyOfThesePartitions = null,
     Sort? Sort = null,
-    string? Search = null
+    string? Search = null,
+    IReadOnlyCollection<Guid>? Guids = null
 ) : IQuery<PagedResult<SupplyOrderSummaryDto>>;
 
 public sealed class SupplyOrdersQueryHandler(
@@ -43,6 +44,7 @@ public sealed class SupplyOrdersQueryHandler(
             query.Status,
             query.Sort,
             query.Search,
+            query.Guids,
             cancellationToken);
     }
 }

@@ -144,6 +144,7 @@ public static class ArticleEndpoints
         Guid[]? childOfAnyOfThesePartitions,
         Sort? sort,
         string? search,
+        Guid[]? guids,
         IQueryHandler<ArticlesQuery, PagedResult<ArticleSummaryDto>> handler,
         CancellationToken cancellationToken)
     {
@@ -154,7 +155,8 @@ public static class ArticleEndpoints
             withPagination,
             childOfAnyOfThesePartitions,
             sort,
-            search);
+            search,
+            guids);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 

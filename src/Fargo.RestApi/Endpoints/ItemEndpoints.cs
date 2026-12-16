@@ -192,6 +192,7 @@ public static class ItemEndpoints
         string? search,
         ItemStatus? status,
         DateTimeOffset? expiresBefore,
+        Guid[]? guids,
         IQueryHandler<ItemsQuery, PagedResult<ItemSummaryDto>> handler,
         CancellationToken cancellationToken
     )
@@ -206,7 +207,8 @@ public static class ItemEndpoints
             sort,
             search,
             status,
-            expiresBefore);
+            expiresBefore,
+            guids);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 

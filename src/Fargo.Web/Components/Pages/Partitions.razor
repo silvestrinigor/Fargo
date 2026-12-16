@@ -56,7 +56,7 @@ else
                 <PartitionDetailsPane State="_detailsState"
                                       Partition="_partition"
                                       Tree="_tree"
-                                      EntityKinds="_entityKinds"
+                                      CanReadEntities="_canReadEntities"
                                       @bind-ActiveTab="_tab"
                                       CanEdit="_access.CanEditAnyPartitionPart"
                                       OnEdit="StartEdit"
@@ -79,7 +79,7 @@ else
     private bool _checked;
     private bool _canRead;
     private UserAccess _access = UserAccess.None;
-    private IReadOnlyList<PartitionEntityKind> _entityKinds = [];
+    private bool _canReadEntities;
 
     private PartitionTree _tree = PartitionTree.Empty;
     private bool _treeLoading = true;
@@ -121,7 +121,7 @@ else
         {
             _access = await Access.GetAsync();
             _canRead = _access.CanReadPartitions;
-            _entityKinds = EntityKindsFor(_access);
+            _canReadEntities = _access.CanReadAnyPartitionEntity;
         }
         catch (Exception ex) when (IsHandled(ex, out var message))
         {
@@ -156,34 +156,6 @@ else
 
             await LoadDetailsAsync();
         }
-    }
-
-    // The Entities topic lists only the kinds the user may read; the API would refuse the others.
-    private static IReadOnlyList<PartitionEntityKind> EntityKindsFor(UserAccess access)
-    {
-        var kinds = new List<PartitionEntityKind>();
-
-        if (access.CanReadArticles)
-        {
-            kinds.Add(PartitionEntityKind.Article);
-        }
-
-        if (access.CanReadItems)
-        {
-            kinds.Add(PartitionEntityKind.Item);
-        }
-
-        if (access.CanReadUsers)
-        {
-            kinds.Add(PartitionEntityKind.User);
-        }
-
-        if (access.CanReadUserGroups)
-        {
-            kinds.Add(PartitionEntityKind.UserGroup);
-        }
-
-        return kinds;
     }
 
     private void Select(Guid guid) => Navigation.NavigateTo($"/partitions/{guid}");

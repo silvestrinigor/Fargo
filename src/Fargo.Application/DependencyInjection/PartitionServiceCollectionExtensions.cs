@@ -17,6 +17,7 @@ public static class PartitionServiceCollectionExtensions
         .AddFargoCommandHandler<PartitionDeleteCommand, PartitionDeleteCommandHandler>()
         .AddFargoQueryHandler<PartitionSingleQuery, PartitionDto?, PartitionSingleQueryHandler>()
         .AddFargoQueryHandler<PartitionsQuery, PagedResult<PartitionDto>, PartitionsQueryHandler>()
-        .AddFargoQueryHandler<PartitionEventsQuery, PagedResult<PartitionEventDto>, PartitionEventsQueryHandler>();
+        .AddFargoQueryHandler<PartitionEventsQuery, PagedResult<PartitionEventDto>, PartitionEventsQueryHandler>()
+        .AddFargoQueryHandler<PartitionEntitiesQuery, PagedResult<PartitionEntityDto>?, PartitionEntitiesQueryHandler>();
     }
 }

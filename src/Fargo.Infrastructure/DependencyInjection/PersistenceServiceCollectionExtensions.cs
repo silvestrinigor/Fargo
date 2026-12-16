@@ -102,6 +102,7 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IRefreshTokenRepository, RefreshTokenRepository>()
         .AddScoped<IPartitionRepository, PartitionRepository>()
         .AddScoped<IPartitionQueryRepository, PartitionRepository>()
+        .AddScoped<IPartitionEntityQueryRepository, PartitionEntityRepository>()
         .AddScoped<IAuditLogRepository, AuditLogRepository>()
         .AddScoped<IAuditLogQueryRepository, AuditLogRepository>()
         .AddScoped<IAuthenticationAttemptRepository, AuthenticationAttemptRepository>()

@@ -1,4 +1,4 @@
-@* The entities of one kind placed in a partition: a search, a count and a list read page by page. *@
+@* The entities of every kind placed in a partition, as one list: a search, a count and a list read page by page. *@
 @using Fargo.Client.ErrorHandling
 @implements IDisposable
 @inject PartitionEntitiesService EntitiesApi
@@ -8,15 +8,15 @@
 @inject IStringLocalizer<ReferenceText> R
 
 <section class="entity-section">
-    <SectionHeader Title="@T[$"Entities_{Kind}_Title"]" Help="@HelpTopic" />
+    <SectionHeader Title="@T["Entities_Title"]" />
 
     <FluentSearch Value="@_search" ValueChanged="SearchChangedAsync" Immediate="true" ImmediateDelay="300"
-                  Placeholder="@T[$"Entities_{Kind}_Search"]" aria-label="@T[$"Entities_{Kind}_Search"]" Style="width: 100%;" />
+                  Placeholder="@T["Entities_Search"]" aria-label="@T["Entities_Search"]" Style="width: 100%;" />
 
     <div class="entity-summary" aria-live="polite">
         @if (!_loading && _error is null)
         {
-            <span>@T.Plural(_total, $"Entities_{Kind}_Count")</span>
+            <span>@T.Plural(_total, "Entities_Count")</span>
         }
     </div>
 
@@ -30,7 +30,7 @@
     }
     else if (_rows.Count == 0)
     {
-        <p class="muted">@(string.IsNullOrWhiteSpace(_search) ? T[$"Entities_{Kind}_Empty"] : T["Entities_NoMatch"])</p>
+        <p class="muted">@(string.IsNullOrWhiteSpace(_search) ? T["Entities_Empty"] : T["Entities_NoMatch"])</p>
     }
     else
     {
@@ -38,7 +38,7 @@
             @foreach (var row in _rows)
             {
                 <li class="entity-row">
-                    <FluentIcon Value="@Icon" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                    <FluentIcon Value="@IconOf(row.Kind)" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
                     <span class="entity-text">
                         <span class="entity-title">
                             @if (row.TitleState != ReferenceState.Available)
@@ -54,14 +54,11 @@
                                 @row.Title
                             }
                         </span>
-                        @if (DetailText(row) is { } detail)
-                        {
-                            <span class="entity-detail">@detail</span>
-                        }
+                        <span class="entity-detail">@DetailLine(row)</span>
                     </span>
                     @if (row.Admin)
                     {
-                        <span class="entity-badge">@T[$"Entities_{Kind}_Admin"]</span>
+                        <span class="entity-badge">@T[$"Entities_Kind_{row.Kind}_Admin"]</span>
                     }
                     @if (row.Inactive)
                     {
@@ -94,25 +91,28 @@
     private string? _error;
     private CancellationTokenSource? _cts;
 
-    [Parameter, EditorRequired] public PartitionEntityKind Kind { get; set; }
-
     [Parameter, EditorRequired] public Guid PartitionGuid { get; set; }
 
-    private HelpTopic? HelpTopic => Kind == PartitionEntityKind.Item ? PartitionHelp.Items : null;
-
-    private Icon Icon => Kind switch
+    private static Icon IconOf(PartitionEntityKind kind) => kind switch
     {
         PartitionEntityKind.Article => new RegularIcons.Size16.Box(),
         PartitionEntityKind.Item => new RegularIcons.Size16.Tag(),
         PartitionEntityKind.User => new RegularIcons.Size16.Person(),
+        PartitionEntityKind.ServiceAccount => new RegularIcons.Size16.Key(),
+        PartitionEntityKind.SupplyOrder => new RegularIcons.Size16.Receipt(),
         _ => new RegularIcons.Size16.People()
     };
 
     protected override Task OnInitializedAsync() => LoadAsync(reset: true);
 
+    private string DetailLine(PartitionEntityRow row)
+        => DetailText(row) is { } detail
+            ? $"{T[$"Entities_Kind_{row.Kind}"]} · {detail}"
+            : T[$"Entities_Kind_{row.Kind}"].Value;
+
     private string? DetailText(PartitionEntityRow row)
     {
-        if (Kind != PartitionEntityKind.Item)
+        if (row.Kind != PartitionEntityKind.Item)
         {
             return row.Detail;
         }
@@ -151,7 +151,7 @@
 
         try
         {
-            var result = await EntitiesApi.ListAsync(Kind, PartitionGuid, _search, page, PageSize, cts.Token);
+            var result = await EntitiesApi.ListAsync(PartitionGuid, _search, page, PageSize, cts.Token);
 
             if (cts.IsCancellationRequested)
             {

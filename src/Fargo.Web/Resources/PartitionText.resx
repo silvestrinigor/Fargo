@@ -95,38 +95,26 @@
   <data name="Entities_NoPermission" xml:space="preserve"><value>You do not have permission to see any kind of entity.</value></data>
   <data name="Entities_NoMatch" xml:space="preserve"><value>Nothing matches the search.</value></data>
   <data name="Entities_LoadMore" xml:space="preserve"><value>Load more</value></data>
-  <data name="Entities_Inactive" xml:space="preserve"><value>Inactive</value></data>
-  <data name="Entities_Article_Title" xml:space="preserve"><value>Articles</value></data>
-  <data name="Entities_Article_Search" xml:space="preserve"><value>Search articles by name or description</value></data>
-  <data name="Entities_Article_Count_One" xml:space="preserve"><value>{0} article</value></data>
-  <data name="Entities_Article_Count_Other" xml:space="preserve"><value>{0} articles</value></data>
-  <data name="Entities_Article_Empty" xml:space="preserve"><value>No article is placed in this partition.</value></data>
-  <data name="Entities_Item_Title" xml:space="preserve"><value>Items</value></data>
-  <data name="Entities_Item_Search" xml:space="preserve"><value>Search items by the external id of their article</value></data>
-  <data name="Entities_Item_Count_One" xml:space="preserve"><value>{0} item</value></data>
-  <data name="Entities_Item_Count_Other" xml:space="preserve"><value>{0} items</value></data>
-  <data name="Entities_Item_Empty" xml:space="preserve"><value>No item is placed in this partition.</value></data>
+  <data name="Entities_Title" xml:space="preserve"><value>Entities</value></data>
+  <data name="Entities_Search" xml:space="preserve"><value>Search by name, description or reference</value></data>
+  <data name="Entities_Count_One" xml:space="preserve"><value>{0} entity</value></data>
+  <data name="Entities_Count_Other" xml:space="preserve"><value>{0} entities</value></data>
+  <data name="Entities_Empty" xml:space="preserve"><value>Nothing is placed in this partition.</value></data>
+  <data name="Entities_Kind_Article" xml:space="preserve"><value>Article</value></data>
+  <data name="Entities_Kind_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Entities_Kind_User" xml:space="preserve"><value>User</value></data>
+  <data name="Entities_Kind_UserGroup" xml:space="preserve"><value>User group</value></data>
+  <data name="Entities_Kind_ServiceAccount" xml:space="preserve"><value>Service account</value></data>
+  <data name="Entities_Kind_SupplyOrder" xml:space="preserve"><value>Supply order</value></data>  <data name="Entities_Inactive" xml:space="preserve"><value>Inactive</value></data>
   <data name="Entities_Item_Active" xml:space="preserve"><value>Active</value></data>
   <data name="Entities_Item_Lost" xml:space="preserve"><value>Lost</value></data>
   <data name="Entities_Item_Consumed" xml:space="preserve"><value>Consumed in a kit</value></data>
   <data name="Entities_Item_StatusExpires" xml:space="preserve"><value>{0}, expires {1}</value></data>
-  <data name="Entities_User_Title" xml:space="preserve"><value>Users</value></data>
-  <data name="Entities_User_Search" xml:space="preserve"><value>Search users by username</value></data>
-  <data name="Entities_User_Count_One" xml:space="preserve"><value>{0} user</value></data>
-  <data name="Entities_User_Count_Other" xml:space="preserve"><value>{0} users</value></data>
-  <data name="Entities_User_Empty" xml:space="preserve"><value>No user is placed in this partition.</value></data>
-  <data name="Entities_User_Admin" xml:space="preserve"><value>Administrator</value></data>
-  <data name="Entities_UserGroup_Title" xml:space="preserve"><value>User groups</value></data>
-  <data name="Entities_UserGroup_Search" xml:space="preserve"><value>Search user groups by name</value></data>
-  <data name="Entities_UserGroup_Count_One" xml:space="preserve"><value>{0} user group</value></data>
-  <data name="Entities_UserGroup_Count_Other" xml:space="preserve"><value>{0} user groups</value></data>
-  <data name="Entities_UserGroup_Empty" xml:space="preserve"><value>No user group is placed in this partition.</value></data>
-  <data name="Entities_UserGroup_Admin" xml:space="preserve"><value>Administrators group</value></data>
+  <data name="Entities_Kind_User_Admin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Entities_Kind_UserGroup_Admin" xml:space="preserve"><value>Administrators group</value></data>
   <data name="Help_Entities_Title" xml:space="preserve"><value>Entities in a partition</value></data>
-  <data name="Help_Entities_P1" xml:space="preserve"><value>Articles, items, users and user groups are placed in one or more partitions. This topic lists the ones placed directly in this partition.</value></data>
+  <data name="Help_Entities_P1" xml:space="preserve"><value>Articles, items, users, user groups, service accounts and supply orders are placed in one or more partitions. This topic lists the ones placed directly in this partition.</value></data>
   <data name="Help_Entities_P2" xml:space="preserve"><value>Entities placed in a child partition are not listed here; open the child to see them. Every entity is also in the global partition.</value></data>
+  <data name="Help_Entities_P4" xml:space="preserve"><value>An item is one physical unit of an article, so it is shown by the name of its article. The search matches the external id of the article, such as a barcode.</value></data>
   <data name="Help_Entities_P3" xml:space="preserve"><value>You only see the kinds of entity you have permission to read.</value></data>
-  <data name="Help_Items_Title" xml:space="preserve"><value>Items</value></data>
-  <data name="Help_Items_P1" xml:space="preserve"><value>An item is one physical unit of an article, so it is shown by the name of its article and its status.</value></data>
-  <data name="Help_Items_P2" xml:space="preserve"><value>The search matches the external id of the article, such as a barcode.</value></data>
 </root>

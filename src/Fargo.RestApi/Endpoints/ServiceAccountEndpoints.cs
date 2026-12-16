@@ -92,6 +92,7 @@ public static class ServiceAccountEndpoints
     private static async Task<Ok<PagedResult<ServiceAccountSummaryDto>>> GetMany(
         int? page,
         int? limit,
+        Guid[]? guids,
         IQueryHandler<ServiceAccountsQuery, PagedResult<ServiceAccountSummaryDto>> handler,
         CancellationToken cancellationToken)
     {
@@ -99,7 +100,7 @@ public static class ServiceAccountEndpoints
             new Page(page ?? Page.FirstPage.Value),
             new Limit(limit ?? Limit.MaxLimit.Value));
 
-        var response = await handler.HandleAsync(new ServiceAccountsQuery(withPagination), cancellationToken);
+        var response = await handler.HandleAsync(new ServiceAccountsQuery(withPagination, guids), cancellationToken);
 
         return TypedResults.Ok(response);
     }
