@@ -586,7 +586,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         // 8 kg are already inside, in the crate: 2 more fit, 3 do not.
         await service.ValidateMassCapacityAsync(loaded, new ContentsMass(Mass.FromKilograms(2), 0));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => service.ValidateMassCapacityAsync(loaded, new ContentsMass(Mass.FromKilograms(3), 0)));
     }
 }

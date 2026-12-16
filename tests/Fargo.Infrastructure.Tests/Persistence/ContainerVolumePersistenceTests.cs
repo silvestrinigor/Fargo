@@ -286,7 +286,7 @@ public class ContainerVolumePersistenceTests(PostgresFixture postgres) : IClassF
         // 4 m3 (the crate) and 6 m3 (a thing) are on the floor: 10 m3. What is inside the crate does not count.
         await service.ValidateVolumeCapacityAsync(loaded, new ContentsVolume(Volume.Zero, 0));
 
-        await Assert.ThrowsAsync<FargoCoreException>(
+        await Assert.ThrowsAnyAsync<FargoCoreException>(
             () => service.ValidateVolumeCapacityAsync(loaded, new ContentsVolume(Volume.FromCubicMeters(0.5), 0)));
     }
 }

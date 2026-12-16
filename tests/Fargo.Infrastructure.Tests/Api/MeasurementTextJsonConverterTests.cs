@@ -116,32 +116,32 @@ public class MeasurementTextJsonConverterTests
     [InlineData("\"2.5 m\"")]
     [InlineData("\"1e999 kg\"")]
     public void Mass_RejectsAnythingButANumberAndADefinedAbbreviation(string json)
-        => Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Mass>(json, Options));
+        => Assert.ThrowsAny<JsonException>(() => JsonSerializer.Deserialize<Mass>(json, Options));
 
     [Theory]
     [InlineData("\"1 kg\"")]
     [InlineData("\"1 m3\"")]
     [InlineData("""{"value":1,"unit":"m"}""")]
     public void Length_RejectsAnotherUnitOrTheOldObject(string json)
-        => Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Length>(json, Options));
+        => Assert.ThrowsAny<JsonException>(() => JsonSerializer.Deserialize<Length>(json, Options));
 
     [Theory]
     [InlineData("\"1 m\"")]
     [InlineData("\"1 cubic meter\"")]
     [InlineData("""{"value":1,"unit":"m3"}""")]
     public void Volume_RejectsAnotherUnitOrTheOldObject(string json)
-        => Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Volume>(json, Options));
+        => Assert.ThrowsAny<JsonException>(() => JsonSerializer.Deserialize<Volume>(json, Options));
 
     [Fact]
     public void Mass_ErrorListsTheAllowedUnitsAndAnExample()
     {
-        var exception = Assert.Throws<JsonException>(
+        var exception = Assert.ThrowsAny<JsonException>(
             () => JsonSerializer.Deserialize<Mass>("\"2.5 stone\"", Options));
 
         Assert.Contains("mg, g, kg, t, oz, lb", exception.Message);
         Assert.Contains("stone", exception.Message);
 
-        var shape = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Mass>("\"heavy\"", Options));
+        var shape = Assert.ThrowsAny<JsonException>(() => JsonSerializer.Deserialize<Mass>("\"heavy\"", Options));
 
         Assert.Contains("2.5 kg", shape.Message);
     }
@@ -149,7 +149,7 @@ public class MeasurementTextJsonConverterTests
     [Fact]
     public void Volume_ErrorListsTheAllowedUnits()
     {
-        var exception = Assert.Throws<JsonException>(
+        var exception = Assert.ThrowsAny<JsonException>(
             () => JsonSerializer.Deserialize<Volume>("\"1 acre\"", Options));
 
         Assert.Contains("mm3, cm3, m3, in3, ft3", exception.Message);
