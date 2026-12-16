@@ -28,7 +28,7 @@ public static class ArticleHelp
 
     public static readonly HelpTopic Composition = HelpTopic.Localized<ArticleText>("Composition", 1);
 
-    public static readonly HelpTopic Partitions = HelpTopic.Localized<ArticleText>("Partitions", 2);
+    public static readonly HelpTopic Partitions = HelpTopic.Localized<ArticleText>("Partitions", 1);
 
     public static readonly HelpTopic PartitionsEdit = HelpTopic.Localized<ArticleText>("PartitionsEdit", 1);
 

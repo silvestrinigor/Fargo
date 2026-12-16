@@ -72,10 +72,7 @@ reserved for highly privileged users (such as the built-in administrator).
 ## How a resource's access is decided
 
 Every partitioned resource (an article, item, or audit log) carries the set of
-partitions it belongs to. An actor may access the resource when:
-
-- the resource has **no** partitions (it is public), **or**
-- **any** of the resource's partitions is one the actor can access.
+partitions it belongs to. An actor may access the resource when **any** of the resource's partitions is one the actor can access.
 
 Because access is inherited downward, "a partition the actor can access"
 includes any partition that is a descendant of one the actor was granted.

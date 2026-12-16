@@ -28,7 +28,6 @@
   <data name="Help_Composition_P1" xml:space="preserve"><value>What the article is built from: the source of a variation or pack, the components of a kit, or the limits of a container. It is set when the article is created and cannot be changed. Select a name to open that article.</value></data>
   <data name="Help_Partitions_Title" xml:space="preserve"><value>Partitions</value></data>
   <data name="Help_Partitions_P1" xml:space="preserve"><value>Partitions decide who can see and use the article. Access flows down the tree: access to a partition reaches its sub-partitions.</value></data>
-  <data name="Help_Partitions_P2" xml:space="preserve"><value>An article in no partition is visible to everyone who can read articles.</value></data>
   <data name="Help_PartitionsEdit_Title" xml:space="preserve"><value>Changing partitions</value></data>
   <data name="Help_PartitionsEdit_P1" xml:space="preserve"><value>Remove a partition with the button beside its name, or search to add one. Saving changes who can see the article.</value></data>
   <data name="Help_Physical_Title" xml:space="preserve"><value>Physical</value></data>
@@ -69,7 +68,6 @@
   <data name="Details_SelectOne" xml:space="preserve"><value>Select an article to see its details.</value></data>
   <data name="Details_NotAvailable" xml:space="preserve"><value>This article is not available. It does not exist, or it is in a partition you have no access to.</value></data>
   <data name="Details_NoAccess" xml:space="preserve"><value>You do not have access to this article.</value></data>
-  <data name="Article_Active" xml:space="preserve"><value>Active</value></data>
   <data name="Details_Deactivate" xml:space="preserve"><value>Deactivate</value></data>
   <data name="Details_Activate" xml:space="preserve"><value>Activate</value></data>
   <data name="Tab_General" xml:space="preserve"><value>General</value></data>
