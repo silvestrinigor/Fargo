@@ -1,5 +1,5 @@
 @* The items as a tree: the items in no container at the top, each container holding its items, which load the first
-   time it is opened. A search or a status filter shows a flat list of the matching items instead. *@
+   time it is opened. A search shows a flat list of the matching items instead. *@
 @using Fargo.Client.ErrorHandling
 @using Fargo.Web.Items
 @inject ItemService ItemApi
@@ -19,16 +19,6 @@
           EmptyText="@(IsFiltered ? T["Tree_NoMatch"] : T["Tree_Empty"])"
           NoMatchText="@T["Tree_NoMatch"]"
           ClearSearchText="@T["Tree_ClearSearch"]">
-    <Filters>
-        <FluentSelect TOption="string" Value="@(_status?.ToString() ?? string.Empty)" ValueChanged="StatusChangedAsync"
-                      Label="@T["Tree_StatusLabel"]" Width="200px">
-            <FluentOption Value="">@T["Status_All"]</FluentOption>
-            @foreach (var status in ItemStatuses.All)
-            {
-                <FluentOption Value="@status.ToString()">@ItemLabels.Status(T, status)</FluentOption>
-            }
-        </FluentSelect>
-    </Filters>
     <ChildContent>
         <FluentTreeView Class="fargo-tree" aria-label="@T["Tree_Title"]">
             @foreach (var item in _roots.Items)
@@ -56,7 +46,6 @@
     private readonly Dictionary<Guid, ItemArticle> _articles = [];
     private Level _roots = new();
     private string? _search;
-    private int? _status;
     private int _shownVersion = -1;
     private CancellationTokenSource _cts = new();
 
@@ -87,7 +76,7 @@
     /// <summary>Containers to open, such as the path to the selected item.</summary>
     [Parameter] public IReadOnlyList<Guid> OpenPath { get; set; } = [];
 
-    private bool IsFiltered => !string.IsNullOrWhiteSpace(_search) || _status is not null;
+    private bool IsFiltered => !string.IsNullOrWhiteSpace(_search);
 
     private string Summary => IsFiltered ? T.Plural(_roots.Total, "Tree_Matches") : T.Plural(_roots.Total, "Tree_RootCount");
 
@@ -204,7 +193,7 @@
 
         var query = container is { } guid
             ? new ItemQuery(ParentContainer: guid)
-            : new ItemQuery(_search, _status, RootsOnly: !IsFiltered);
+            : new ItemQuery(_search, RootsOnly: !IsFiltered);
 
         try
         {
@@ -288,13 +277,6 @@
     private async Task SearchAsync(string? value)
     {
         _search = value;
-
-        await ReloadAsync();
-    }
-
-    private async Task StatusChangedAsync(string? value)
-    {
-        _status = int.TryParse(value, out var status) ? status : null;
 
         await ReloadAsync();
     }

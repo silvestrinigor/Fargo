@@ -12,9 +12,8 @@
   <data name="Tree_Title" xml:space="preserve"><value>Items</value></data>
   <data name="Tree_SearchPlaceholder" xml:space="preserve"><value>Search by article external id</value></data>
   <data name="Tree_Empty" xml:space="preserve"><value>There are no items you can see yet.</value></data>
-  <data name="Tree_NoMatch" xml:space="preserve"><value>No item matches the search or the filter.</value></data>
+  <data name="Tree_NoMatch" xml:space="preserve"><value>No item matches the search.</value></data>
   <data name="Tree_ClearSearch" xml:space="preserve"><value>Clear search</value></data>
-  <data name="Tree_StatusLabel" xml:space="preserve"><value>Status</value></data>
   <data name="Tree_LoadMore" xml:space="preserve"><value>Load more</value></data>
   <data name="Tree_LoadMoreInside" xml:space="preserve"><value>Load more items...</value></data>
   <data name="Tree_Loading" xml:space="preserve"><value>Loading...</value></data>
@@ -24,7 +23,6 @@
   <data name="Tree_RootCount_Other" xml:space="preserve"><value>{0} items outside containers</value></data>
   <data name="Tree_Matches_One" xml:space="preserve"><value>{0} matching item</value></data>
   <data name="Tree_Matches_Other" xml:space="preserve"><value>{0} matching items</value></data>
-  <data name="Status_All" xml:space="preserve"><value>All statuses</value></data>
   <data name="Status_Active" xml:space="preserve"><value>Active</value></data>
   <data name="Status_Lost" xml:space="preserve"><value>Lost</value></data>
   <data name="Status_Consumed" xml:space="preserve"><value>Consumed</value></data>
@@ -166,7 +164,7 @@
   <data name="Assemble_Failed" xml:space="preserve"><value>The kit was not assembled: {0}</value></data>
   <data name="Help_Tree_Title" xml:space="preserve"><value>Items</value></data>
   <data name="Help_Tree_P1" xml:space="preserve"><value>An item is one physical unit of an article. A container holds the items inside it; open it to load them.</value></data>
-  <data name="Help_Tree_P2" xml:space="preserve"><value>The search matches the external id of the article. A search or status filter lists the matching items without their containers.</value></data>
+  <data name="Help_Tree_P2" xml:space="preserve"><value>The search matches the external id of the article. A search lists the matching items without their containers.</value></data>
   <data name="Help_General_Title" xml:space="preserve"><value>Item</value></data>
   <data name="Help_General_P1" xml:space="preserve"><value>An item is one unit of an article, tracked on its own: where it is, when it was produced and when it expires.</value></data>
   <data name="Help_General_P2" xml:space="preserve"><value>A lost item still exists but does not count as available stock. A consumed item was used up, for example a disassembled kit.</value></data>
