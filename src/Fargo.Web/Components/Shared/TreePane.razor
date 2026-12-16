@@ -26,13 +26,6 @@
         <div class="list-filters">@Filters</div>
     }
 
-    <div class="list-summary" aria-live="polite">
-        @if (!Loading && Error is null && Summary is not null)
-        {
-            <span>@Summary</span>
-        }
-    </div>
-
     <div class="list-body">
         @if (Loading && IsEmpty)
         {
@@ -56,6 +49,13 @@
         else
         {
             @ChildContent
+        }
+    </div>
+
+    <div class="list-summary" aria-live="polite">
+        @if (!Loading && Error is null && Summary is not null)
+        {
+            <span>@Summary</span>
         }
     </div>
 </div>
