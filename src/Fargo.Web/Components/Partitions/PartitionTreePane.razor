@@ -1,4 +1,4 @@
-﻿@* The partitions as a tree: each partition nested under its parent, with a search that keeps the path to each match. *@
+@* The partitions as a tree: each partition nested under its parent, with a search that keeps the path to each match. *@
 @inject IStringLocalizer<PartitionText> T
 
 <TreePane Title="@T["Tree_Title"]"
@@ -95,8 +95,9 @@
     private RenderFragment Node(PartitionItem partition) =>
         @<FluentTreeItem @key="partition.Guid"
                          Text="@partition.Name"
-                         Expanded="@IsOpen(partition.Guid)"
-                         ExpandedChanged="@(open => SetOpen(partition.Guid, open))"
+                         Class="@(partition.IsGlobal ? "fargo-tree-pinned" : null)"
+                         Expanded="@IsOpen(partition)"
+                         ExpandedChanged="@(open => SetOpen(partition, open))"
                          Selected="@(partition.Guid == SelectedGuid)"
                          SelectedChanged="@(selected => SelectedChangedAsync(partition.Guid, selected))">
             <FluentIcon Slot="start" Value="@(partition.IsGlobal ? (Icon)new FilledIcons.Size16.Globe() : new RegularIcons.Size16.Globe())"
@@ -107,18 +108,20 @@
             }
         </FluentTreeItem>;
 
-    // A search opens the path to each match; what the user opened stays open too.
-    private bool IsOpen(Guid guid) => _expanded.Contains(guid) || Filter.Open.Contains(guid);
+    // The global partition is always open and has no toggle: every other partition is below it. A search opens the
+    // path to each match; what the user opened stays open too.
+    private bool IsOpen(PartitionItem partition) =>
+        partition.IsGlobal || _expanded.Contains(partition.Guid) || Filter.Open.Contains(partition.Guid);
 
-    private void SetOpen(Guid guid, bool open)
+    private void SetOpen(PartitionItem partition, bool open)
     {
         if (open)
         {
-            _expanded.Add(guid);
+            _expanded.Add(partition.Guid);
         }
-        else
+        else if (!partition.IsGlobal)
         {
-            _expanded.Remove(guid);
+            _expanded.Remove(partition.Guid);
         }
     }
 

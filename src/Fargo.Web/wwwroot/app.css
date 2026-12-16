@@ -323,6 +323,22 @@ html body .fargo-tree fluent-tree-item:not([disabled])[selected]::part(positioni
     background: var(--neutral-fill-secondary-rest);
 }
 
+/* A pinned item (the global partition) is always open, so it has no expand/collapse toggle. Its icon takes the place
+   of the toggle, where the root arrows of the other trees are, and everything below it moves left by the same 20px,
+   so each child's arrow stays under its parent's icon. Fluent indents each level by 1em, and the font size grows by
+   20px per level, so 1em - 20px keeps the 20px step. */
+html body .fargo-tree fluent-tree-item.fargo-tree-pinned::part(expand-collapse-button) {
+    display: none;
+}
+
+html body .fargo-tree fluent-tree-item.fargo-tree-pinned::part(content-region) {
+    margin-inline-start: 12px;
+}
+
+html body .fargo-tree fluent-tree-item.fargo-tree-pinned fluent-tree-item {
+    --tree-item-nested-width: calc(1em - 20px);
+}
+
 /* A short state next to a tree row, such as "Inactive" or "Lost". Text, never color alone. */
 .fargo-tree-badge {
     flex-shrink: 0;
