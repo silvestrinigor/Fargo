@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -149,43 +149,32 @@
   <data name="Create_Failed" xml:space="preserve"><value>The entity was not created: {0}</value></data>
   <data name="Create_LoadGroupsFailed" xml:space="preserve"><value>The groups could not be loaded: {0}</value></data>
   <data name="Help_Tree_Title" xml:space="preserve"><value>Users and groups</value></data>
-  <data name="Help_Tree_P1" xml:space="preserve"><value>User groups collect users who share the same permissions and partition access. Groups can be nested; a group inherits what its parent groups grant.</value></data>
-  <data name="Help_Tree_P2" xml:space="preserve"><value>Each group shows its child groups first, then its users. A user who belongs to several groups appears under each of them, and users in no group you can see sit at the root next to the groups.</value></data>
-  <data name="Help_Tree_P3" xml:space="preserve"><value>The search matches nameids, names and descriptions, and opens the groups that lead to each match.</value></data>
+  <data name="Help_Tree_P1" xml:space="preserve"><value>User groups collect users with the same permissions and partition access, and can be nested. A user in several groups appears under each of them.</value></data>
+  <data name="Help_Tree_P2" xml:space="preserve"><value>The search matches nameids, names and descriptions.</value></data>
   <data name="Help_General_Title" xml:space="preserve"><value>User</value></data>
   <data name="Help_General_P1" xml:space="preserve"><value>A user is an account that signs in and acts. Its nameid is the name used to sign in; it is unique and stored in lower case.</value></data>
   <data name="Help_General_P2" xml:space="preserve"><value>An inactive user cannot sign in, and what it grants is ignored.</value></data>
   <data name="Help_Groups_Title" xml:space="preserve"><value>Group memberships</value></data>
-  <data name="Help_Groups_P1" xml:space="preserve"><value>A user gets the permissions and partition access of every active group it belongs to, and of their parent groups.</value></data>
-  <data name="Help_Groups_P2" xml:space="preserve"><value>Granting access to a group rather than to each user is the normal way to manage access.</value></data>
+  <data name="Help_Groups_P1" xml:space="preserve"><value>A user gets the permissions and partitions of every active group it belongs to, and of their parent groups. Granting access to groups is the normal way to manage it.</value></data>
   <data name="Help_Permissions_Title" xml:space="preserve"><value>Direct permissions</value></data>
-  <data name="Help_Permissions_P1" xml:space="preserve"><value>The permissions granted to this entity itself. Its groups can grant more; what it may do is the union of both.</value></data>
-  <data name="Help_Permissions_P2" xml:space="preserve"><value>A permission says what kind of action is allowed. Partition access says on which data.</value></data>
+  <data name="Help_Permissions_P1" xml:space="preserve"><value>Permissions granted to this entity itself, on top of those from its groups.</value></data>
   <data name="Help_Partitions_Title" xml:space="preserve"><value>Partitions</value></data>
-  <data name="Help_Partitions_P1" xml:space="preserve"><value>&quot;Partitions it belongs to&quot; decide who can see and change this entity: only actors with access to one of them.</value></data>
-  <data name="Help_Partitions_P2" xml:space="preserve"><value>&quot;Partitions it can reach&quot; decide which data it can act on. Access flows down: a partition gives access to everything below it.</value></data>
-  <data name="Help_Partitions_P3" xml:space="preserve"><value>You can only add or remove partitions you have access to yourself.</value></data>
+  <data name="Help_Partitions_P1" xml:space="preserve"><value>"Belongs to" decides who can see and change this entity. "Can reach" decides which data it can act on, including everything below.</value></data>
   <data name="Help_Password_Title" xml:space="preserve"><value>Password</value></data>
-  <data name="Help_Password_P1" xml:space="preserve"><value>The expiration says how long a password lasts. When it expires, the user must choose a new one at the next sign-in.</value></data>
-  <data name="Help_Password_P2" xml:space="preserve"><value>Passwords are never shown or stored in plain text.</value></data>
+  <data name="Help_Password_P1" xml:space="preserve"><value>The expiration says how long a password lasts. After it expires, the user chooses a new one at the next sign-in.</value></data>
   <data name="Help_PasswordReset_Title" xml:space="preserve"><value>Set a new password</value></data>
-  <data name="Help_PasswordReset_P1" xml:space="preserve"><value>Sets a new password for this user, for example when it forgot its own.</value></data>
-  <data name="Help_PasswordReset_P2" xml:space="preserve"><value>Give the password to the user over a safe channel; it cannot be read again.</value></data>
+  <data name="Help_PasswordReset_P1" xml:space="preserve"><value>Sets a new password, for example when the user forgot it. Give it over a safe channel; it cannot be read again.</value></data>
   <data name="Help_GroupGeneral_Title" xml:space="preserve"><value>User group</value></data>
   <data name="Help_GroupGeneral_P1" xml:space="preserve"><value>A group collects users that share permissions and partition access. Its nameid is unique and stored in lower case.</value></data>
   <data name="Help_GroupGeneral_P2" xml:space="preserve"><value>An inactive group grants nothing to its members until it is activated again.</value></data>
   <data name="Help_Hierarchy_Title" xml:space="preserve"><value>Group hierarchy</value></data>
-  <data name="Help_Hierarchy_P1" xml:space="preserve"><value>A group can have a parent group and inherits what its ancestors grant, so access can be built in layers.</value></data>
-  <data name="Help_Hierarchy_P2" xml:space="preserve"><value>A group cannot be its own parent or be placed below one of its descendants.</value></data>
+  <data name="Help_Hierarchy_P1" xml:space="preserve"><value>A group inherits what its parent groups grant. It cannot be its own parent or sit below one of its descendants.</value></data>
   <data name="Help_Members_Title" xml:space="preserve"><value>Members</value></data>
-  <data name="Help_Members_P1" xml:space="preserve"><value>The users you can see that belong to this group.</value></data>
-  <data name="Help_Members_P2" xml:space="preserve"><value>Membership is changed on each user, in its Groups topic.</value></data>
+  <data name="Help_Members_P1" xml:space="preserve"><value>The users you can see in this group. Change membership on each user, in its Groups topic.</value></data>
   <data name="Help_GroupPermissions_Title" xml:space="preserve"><value>Group permissions</value></data>
-  <data name="Help_GroupPermissions_P1" xml:space="preserve"><value>The permissions this group grants to its members and to the members of its child groups.</value></data>
-  <data name="Help_GroupPermissions_P2" xml:space="preserve"><value>The administrators group always keeps its permissions.</value></data>
+  <data name="Help_GroupPermissions_P1" xml:space="preserve"><value>Permissions this group grants to its members and to the members of its child groups. The administrators group always keeps its permissions.</value></data>
   <data name="Help_GroupPartitions_Title" xml:space="preserve"><value>Group partitions</value></data>
-  <data name="Help_GroupPartitions_P1" xml:space="preserve"><value>&quot;Partitions it belongs to&quot; decide who can see and change the group. &quot;Partitions it can reach&quot; are granted to its members.</value></data>
-  <data name="Help_GroupPartitions_P2" xml:space="preserve"><value>You can only add or remove partitions you have access to yourself.</value></data>
+  <data name="Help_GroupPartitions_P1" xml:space="preserve"><value>"Belongs to" decides who can see and change the group. "Can reach" is granted to its members.</value></data>
   <data name="Help_CreateUser_Title" xml:space="preserve"><value>New user</value></data>
   <data name="Help_CreateUser_P1" xml:space="preserve"><value>A user needs a nameid and an initial password. Groups and partitions are optional.</value></data>
   <data name="Help_CreateUser_P2" xml:space="preserve"><value>Permissions and partition access are set afterwards with Edit.</value></data>

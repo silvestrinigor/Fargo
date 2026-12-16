@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -11,17 +11,13 @@
   <data name="Reference_Hidden_Partition" xml:space="preserve"><value>Hidden partition</value></data>
   <data name="Reference_Unavailable" xml:space="preserve"><value>Name unavailable</value></data>
   <data name="Help_Restricted_Article_Title" xml:space="preserve"><value>Restricted article</value></data>
-  <data name="Help_Restricted_Article_P1" xml:space="preserve"><value>You cannot see this article. It is in a partition you have no access to, or it no longer exists.</value></data>
-  <data name="Help_Restricted_Article_P2" xml:space="preserve"><value>It still counts where it is used, for example as a kit component. Ask an administrator for access to its partition if you need it.</value></data>
+  <data name="Help_Restricted_Article_P1" xml:space="preserve"><value>You cannot see this article: it is in a partition you cannot access, or it no longer exists. Ask an administrator for access if you need it.</value></data>
   <data name="Help_Restricted_Partition_Title" xml:space="preserve"><value>Restricted partition</value></data>
-  <data name="Help_Restricted_Partition_P1" xml:space="preserve"><value>You cannot see this partition. It is outside the partitions you have access to, or it no longer exists.</value></data>
-  <data name="Help_Restricted_Partition_P2" xml:space="preserve"><value>It still applies to the entity. Ask an administrator for access to it if you need it.</value></data>
+  <data name="Help_Restricted_Partition_P1" xml:space="preserve"><value>You cannot see this partition: it is outside your access, or it no longer exists. Ask an administrator for access if you need it.</value></data>
   <data name="Help_Hidden_Article_Title" xml:space="preserve"><value>Hidden article</value></data>
-  <data name="Help_Hidden_Article_P1" xml:space="preserve"><value>You do not have the permission to read articles, so their names cannot be shown.</value></data>
-  <data name="Help_Hidden_Article_P2" xml:space="preserve"><value>Ask an administrator for that permission if you need to see them.</value></data>
+  <data name="Help_Hidden_Article_P1" xml:space="preserve"><value>You do not have permission to read articles, so their names cannot be shown. Ask an administrator if you need it.</value></data>
   <data name="Help_Hidden_Partition_Title" xml:space="preserve"><value>Hidden partition</value></data>
-  <data name="Help_Hidden_Partition_P1" xml:space="preserve"><value>You do not have the permission to read partitions, so their names cannot be shown.</value></data>
-  <data name="Help_Hidden_Partition_P2" xml:space="preserve"><value>Ask an administrator for that permission if you need to see them.</value></data>
+  <data name="Help_Hidden_Partition_P1" xml:space="preserve"><value>You do not have permission to read partitions, so their names cannot be shown. Ask an administrator if you need it.</value></data>
   <data name="Help_Unavailable_Title" xml:space="preserve"><value>Name unavailable</value></data>
   <data name="Help_Unavailable_P1" xml:space="preserve"><value>The name could not be read this time, for example because the server did not answer. Open the page again to retry.</value></data>
   <data name="Summary_Components" xml:space="preserve"><value>Restricted components: {0} of {1}.</value></data>
@@ -47,35 +43,26 @@
   <data name="Reference_Hidden_Item" xml:space="preserve"><value>Hidden item</value></data>
   <data name="Reference_Hidden_ServiceAccount" xml:space="preserve"><value>Hidden service account</value></data>
   <data name="Help_Restricted_User_Title" xml:space="preserve"><value>Restricted user</value></data>
-  <data name="Help_Restricted_User_P1" xml:space="preserve"><value>You cannot see this user. It is in a partition you have no access to, or it no longer exists.</value></data>
-  <data name="Help_Restricted_User_P2" xml:space="preserve"><value>It still counts where it is used. Ask an administrator for access to its partition if you need it.</value></data>
+  <data name="Help_Restricted_User_P1" xml:space="preserve"><value>You cannot see this user: it is in a partition you cannot access, or it no longer exists. Ask an administrator for access if you need it.</value></data>
   <data name="Help_Restricted_UserGroup_Title" xml:space="preserve"><value>Restricted user group</value></data>
-  <data name="Help_Restricted_UserGroup_P1" xml:space="preserve"><value>You cannot see this user group. It is in a partition you have no access to, or it no longer exists.</value></data>
-  <data name="Help_Restricted_UserGroup_P2" xml:space="preserve"><value>It still applies: its members keep what it grants. Ask an administrator for access to its partition if you need it.</value></data>
+  <data name="Help_Restricted_UserGroup_P1" xml:space="preserve"><value>You cannot see this user group: it is in a partition you cannot access, or it no longer exists. Its members still keep what it grants.</value></data>
   <data name="Help_Restricted_Item_Title" xml:space="preserve"><value>Restricted item</value></data>
-  <data name="Help_Restricted_Item_P1" xml:space="preserve"><value>You cannot see this item. It is in a partition you have no access to, or it no longer exists.</value></data>
-  <data name="Help_Restricted_Item_P2" xml:space="preserve"><value>It still counts where it is, for example inside a container. Ask an administrator for access to its partition if you need it.</value></data>
+  <data name="Help_Restricted_Item_P1" xml:space="preserve"><value>You cannot see this item: it is in a partition you cannot access, or it no longer exists. Ask an administrator for access if you need it.</value></data>
   <data name="Help_Restricted_ServiceAccount_Title" xml:space="preserve"><value>Restricted service account</value></data>
-  <data name="Help_Restricted_ServiceAccount_P1" xml:space="preserve"><value>You cannot see this service account. It is in a partition you have no access to, or it no longer exists.</value></data>
-  <data name="Help_Restricted_ServiceAccount_P2" xml:space="preserve"><value>Ask an administrator for access to its partition if you need it.</value></data>
+  <data name="Help_Restricted_ServiceAccount_P1" xml:space="preserve"><value>You cannot see this service account: it is in a partition you cannot access, or it no longer exists. Ask an administrator for access if you need it.</value></data>
   <data name="Help_Hidden_User_Title" xml:space="preserve"><value>Hidden user</value></data>
-  <data name="Help_Hidden_User_P1" xml:space="preserve"><value>You do not have the permission to read users, so their names cannot be shown.</value></data>
-  <data name="Help_Hidden_User_P2" xml:space="preserve"><value>Ask an administrator for that permission if you need to see them.</value></data>
+  <data name="Help_Hidden_User_P1" xml:space="preserve"><value>You do not have permission to read users, so their names cannot be shown. Ask an administrator if you need it.</value></data>
   <data name="Help_Hidden_UserGroup_Title" xml:space="preserve"><value>Hidden user group</value></data>
-  <data name="Help_Hidden_UserGroup_P1" xml:space="preserve"><value>You do not have the permission to read user groups, so their names cannot be shown.</value></data>
-  <data name="Help_Hidden_UserGroup_P2" xml:space="preserve"><value>Ask an administrator for that permission if you need to see them.</value></data>
+  <data name="Help_Hidden_UserGroup_P1" xml:space="preserve"><value>You do not have permission to read user groups, so their names cannot be shown. Ask an administrator if you need it.</value></data>
   <data name="Help_Hidden_Item_Title" xml:space="preserve"><value>Hidden item</value></data>
-  <data name="Help_Hidden_Item_P1" xml:space="preserve"><value>You do not have the permission to read items, so they cannot be shown.</value></data>
-  <data name="Help_Hidden_Item_P2" xml:space="preserve"><value>Ask an administrator for that permission if you need to see them.</value></data>
+  <data name="Help_Hidden_Item_P1" xml:space="preserve"><value>You do not have permission to read items, so they cannot be shown. Ask an administrator if you need it.</value></data>
   <data name="Help_Hidden_ServiceAccount_Title" xml:space="preserve"><value>Hidden service account</value></data>
-  <data name="Help_Hidden_ServiceAccount_P1" xml:space="preserve"><value>You do not have the permission to read service accounts, so their names cannot be shown.</value></data>
-  <data name="Help_Hidden_ServiceAccount_P2" xml:space="preserve"><value>Ask an administrator for that permission if you need to see them.</value></data>
+  <data name="Help_Hidden_ServiceAccount_P1" xml:space="preserve"><value>You do not have permission to read service accounts, so their names cannot be shown. Ask an administrator if you need it.</value></data>
   <data name="Summary_Groups" xml:space="preserve"><value>Restricted user groups: {0} of {1}.</value></data>
   <data name="Access_Partitions_Title" xml:space="preserve"><value>Partitions it belongs to</value></data>
   <data name="Access_Partitions_Empty" xml:space="preserve"><value>Not placed in any partition.</value></data>
   <data name="Access_Accesses_Title" xml:space="preserve"><value>Partitions it can reach</value></data>
   <data name="Access_Accesses_Empty" xml:space="preserve"><value>No partition access granted directly.</value></data>
   <data name="Help_RestrictedGroupNode_Title" xml:space="preserve"><value>Group you cannot see</value></data>
-  <data name="Help_RestrictedGroupNode_P1" xml:space="preserve"><value>These users belong to a group in a partition you have no access to. You can see the members, but not the group itself, so it is shown by its identifier only.</value></data>
-  <data name="Help_RestrictedGroupNode_P2" xml:space="preserve"><value>Ask an administrator for access to its partition if you need to see the group.</value></data>
+  <data name="Help_RestrictedGroupNode_P1" xml:space="preserve"><value>These users belong to a group in a partition you cannot access, so the group is shown by its identifier only. Ask an administrator for access to see it.</value></data>
 </root>

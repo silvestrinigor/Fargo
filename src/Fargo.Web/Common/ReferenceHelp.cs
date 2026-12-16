@@ -1,4 +1,4 @@
-﻿using Fargo.Web.Resources;
+using Fargo.Web.Resources;
 using Microsoft.Extensions.Localization;
 
 namespace Fargo.Web.Common;
@@ -34,8 +34,8 @@ public static class ReferenceHelp
 
     public static HelpTopic? Topic(EntityKind kind, ReferenceState state) => state switch
     {
-        ReferenceState.Restricted => HelpTopic.Localized<ReferenceText>($"Restricted_{kind}", 2),
-        ReferenceState.NoPermission => HelpTopic.Localized<ReferenceText>($"Hidden_{kind}", 2),
+        ReferenceState.Restricted => HelpTopic.Localized<ReferenceText>($"Restricted_{kind}", 1),
+        ReferenceState.NoPermission => HelpTopic.Localized<ReferenceText>($"Hidden_{kind}", 1),
         ReferenceState.Unavailable => HelpTopic.Localized<ReferenceText>("Unavailable", 1),
         _ => null
     };

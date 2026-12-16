@@ -12,17 +12,17 @@ namespace Fargo.Web.Items;
 /// </remarks>
 public static class ItemHelp
 {
-    public static readonly HelpTopic Tree = HelpTopic.Localized<ItemText>("Tree", 3);
+    public static readonly HelpTopic Tree = HelpTopic.Localized<ItemText>("Tree", 2);
 
     public static readonly HelpTopic General = HelpTopic.Localized<ItemText>("General", 2);
 
-    public static readonly HelpTopic Location = HelpTopic.Localized<ItemText>("Location", 2);
+    public static readonly HelpTopic Location = HelpTopic.Localized<ItemText>("Location", 1);
 
-    public static readonly HelpTopic Move = HelpTopic.Localized<ItemText>("Move", 2);
+    public static readonly HelpTopic Move = HelpTopic.Localized<ItemText>("Move", 1);
 
-    public static readonly HelpTopic Contents = HelpTopic.Localized<ItemText>("Contents", 2);
+    public static readonly HelpTopic Contents = HelpTopic.Localized<ItemText>("Contents", 1);
 
-    public static readonly HelpTopic Partitions = HelpTopic.Localized<ItemText>("Partitions", 2);
+    public static readonly HelpTopic Partitions = HelpTopic.Localized<ItemText>("Partitions", 1);
 
     public static readonly HelpTopic History = HelpTopic.Localized<ItemText>("History", 1);
 

@@ -11,15 +11,15 @@ namespace Fargo.Web.ServiceAccounts;
 /// </remarks>
 public static class ServiceAccountHelp
 {
-    public static readonly HelpTopic List = HelpTopic.Localized<ServiceAccountText>("List", 2);
+    public static readonly HelpTopic List = HelpTopic.Localized<ServiceAccountText>("List", 1);
 
     public static readonly HelpTopic General = HelpTopic.Localized<ServiceAccountText>("General", 2);
 
-    public static readonly HelpTopic Permissions = HelpTopic.Localized<ServiceAccountText>("Permissions", 2);
+    public static readonly HelpTopic Permissions = HelpTopic.Localized<ServiceAccountText>("Permissions", 1);
 
-    public static readonly HelpTopic Partitions = HelpTopic.Localized<ServiceAccountText>("Partitions", 2);
+    public static readonly HelpTopic Partitions = HelpTopic.Localized<ServiceAccountText>("Partitions", 1);
 
-    public static readonly HelpTopic Secret = HelpTopic.Localized<ServiceAccountText>("Secret", 2);
+    public static readonly HelpTopic Secret = HelpTopic.Localized<ServiceAccountText>("Secret", 1);
 
     public static readonly HelpTopic Create = HelpTopic.Localized<ServiceAccountText>("Create", 2);
 }

@@ -5,53 +5,38 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Help_List_Title" xml:space="preserve"><value>Articles</value></data>
-  <data name="Help_List_P1" xml:space="preserve"><value>An article is a product definition: what every unit of a product has in common. It is not a physical thing on a shelf; the physical units are its items or its stock.</value></data>
-  <data name="Help_List_P2" xml:space="preserve"><value>The search matches the name and the description. The icon before a name shows the type of the article, and &quot;Inactive&quot; marks an article that can no longer get new items or stock.</value></data>
-  <data name="Help_List_P3" xml:space="preserve"><value>You only see the articles of the partitions you can access.</value></data>
+  <data name="Help_List_P1" xml:space="preserve"><value>An article defines a product: what every unit of it has in common. The physical units are its items or its stock.</value></data>
+  <data name="Help_List_P2" xml:space="preserve"><value>The icon shows the article type. Inactive articles cannot get new items or stock.</value></data>
   <data name="Help_General_Title" xml:space="preserve"><value>General</value></data>
-  <data name="Help_General_P1" xml:space="preserve"><value>Type says how the article relates to others: Default is a plain product, Variation derives from another article, Pack holds a quantity of another article, Kit is made of several articles, and Container holds other items.</value></data>
-  <data name="Help_General_P2" xml:space="preserve"><value>Tracking says how stock is recorded. Entity: every unit is its own item, with its own location and history. Event: only quantities are recorded, as movements in and out of containers, which suits bulk goods. Type and tracking are chosen when the article is created and cannot change.</value></data>
-  <data name="Help_General_P3" xml:space="preserve"><value>The external id is the identifier another system uses for the article, such as a barcode or an ERP key. It is unique among articles.</value></data>
-  <data name="Help_General_P4" xml:space="preserve"><value>The unit value score, from 1 to 10, is the relative value of one unit. It is abstract: money or any criterion you choose, not a priority.</value></data>
+  <data name="Help_General_P1" xml:space="preserve"><value>Type says how the article relates to others: Default, Variation, Pack, Kit or Container. Tracking says how stock is recorded: per item (Entity) or as quantities (Event). Neither can change after creation.</value></data>
+  <data name="Help_General_P2" xml:space="preserve"><value>The external id is the identifier another system uses, such as a barcode or an ERP key. It is unique among articles.</value></data>
+  <data name="Help_General_P3" xml:space="preserve"><value>The unit value score, from 1 to 10, is the relative value of one unit, by any criterion you choose.</value></data>
   <data name="Help_Create_Title" xml:space="preserve"><value>Creating an article</value></data>
-  <data name="Help_Create_P1" xml:space="preserve"><value>Choose the type, then give the name and what the type is built from. The type, the tracking mode and the composition cannot be changed later.</value></data>
-  <data name="Help_Create_P2" xml:space="preserve"><value>Description, color, mass, dimensions, shelf life and the unit value score are added afterwards: open the article and select Edit.</value></data>
+  <data name="Help_Create_P1" xml:space="preserve"><value>Choose the type, then fill in the steps. The type, tracking mode and composition cannot be changed later.</value></data>
+  <data name="Help_Create_P2" xml:space="preserve"><value>Description, color, mass, dimensions, shelf life and the unit value score are added afterwards with Edit.</value></data>
   <data name="Help_Types_Title" xml:space="preserve"><value>Article types</value></data>
-  <data name="Help_Types_P1" xml:space="preserve"><value>Default: a plain product, for which you choose the tracking mode.</value></data>
-  <data name="Help_Types_P2" xml:space="preserve"><value>Variation: another version of an article, such as another finish. Pack: a fixed quantity of an article, such as a box of 100. Both are tracked like their source.</value></data>
-  <data name="Help_Types_P3" xml:space="preserve"><value>Kit: a set of articles in given quantities, all tracked the same way; the kit is tracked like them.</value></data>
-  <data name="Help_Types_P4" xml:space="preserve"><value>Container: holds other items, such as a bin or a pallet. It can limit the mass and volume inside and which articles are allowed. Containers are always entity-tracked.</value></data>
-  <data name="Help_Types_P5" xml:space="preserve"><value>Only active articles can be used as a source, a component or an allowed article.</value></data>
+  <data name="Help_Types_P1" xml:space="preserve"><value>Default: a plain product. Variation: another version of an article. Pack: a fixed quantity of an article. Kit: several articles in given quantities. Container: holds other items, such as a bin or a pallet.</value></data>
+  <data name="Help_Types_P2" xml:space="preserve"><value>Variations, packs and kits are tracked like their source. Containers are always entity-tracked. Only active articles can be a source or a component.</value></data>
   <data name="Help_Tracking_Title" xml:space="preserve"><value>Tracking</value></data>
-  <data name="Help_Tracking_P1" xml:space="preserve"><value>Entity: every physical unit is its own item, with its own location and movement history. Use it for goods you control one by one, such as serialized or valuable goods.</value></data>
-  <data name="Help_Tracking_P2" xml:space="preserve"><value>Event: no items are kept; stock is recorded as quantities moving in and out of containers. Use it for bulk or fungible goods, such as screws or sand, or volumes too high to track one by one.</value></data>
-  <data name="Help_Tracking_P3" xml:space="preserve"><value>The tracking mode cannot be changed after the article is created.</value></data>
+  <data name="Help_Tracking_P1" xml:space="preserve"><value>Entity: every unit is its own item, with its own location and history. Use it for serialized or valuable goods.</value></data>
+  <data name="Help_Tracking_P2" xml:space="preserve"><value>Event: only quantities moving in and out of containers are recorded. Use it for bulk goods, such as screws or sand.</value></data>
   <data name="Help_Color_Title" xml:space="preserve"><value>Color</value></data>
-  <data name="Help_Color_P1" xml:space="preserve"><value>The color of the product itself, as # and six hexadecimal digits. Pick it in the color selector or type the code.</value></data>
-  <data name="Help_Color_P2" xml:space="preserve"><value>It is article data, for example to tell variants apart; it does not change how the article works. Leave it empty for no color.</value></data>
+  <data name="Help_Color_P1" xml:space="preserve"><value>The color of the product itself, as # and six hexadecimal digits. It tells variants apart and does not change how the article works. Optional.</value></data>
   <data name="Help_PartitionsCreate_Title" xml:space="preserve"><value>Partitions of a new article</value></data>
-  <data name="Help_PartitionsCreate_P1" xml:space="preserve"><value>The partitions decide who can see and use the article. You can only choose partitions you have access to.</value></data>
-  <data name="Help_PartitionsCreate_P2" xml:space="preserve"><value>Leave the list empty to let Fargo choose: the article goes into the partitions granted to you directly (for a user, also through your groups), not the ones you reach below them.</value></data>
+  <data name="Help_PartitionsCreate_P1" xml:space="preserve"><value>Partitions decide who can see and use the article. Leave the list empty to use the partitions granted to you directly.</value></data>
   <data name="Help_Composition_Title" xml:space="preserve"><value>Composition</value></data>
-  <data name="Help_Composition_P1" xml:space="preserve"><value>A pack holds a fixed quantity of another article, for example a box of 100 bolts. A kit is made of several articles in given quantities. A variation derives from another article, such as another finish of the same product.</value></data>
-  <data name="Help_Composition_P2" xml:space="preserve"><value>A container is an article whose items can hold other items, such as a bin or a pallet. It can limit the mass and volume it holds and the articles allowed inside.</value></data>
-  <data name="Help_Composition_P3" xml:space="preserve"><value>The composition is set when the article is created and cannot be changed here. Select a name to open that article.</value></data>
+  <data name="Help_Composition_P1" xml:space="preserve"><value>What the article is built from: the source of a variation or pack, the components of a kit, or the limits of a container. It is set when the article is created and cannot be changed. Select a name to open that article.</value></data>
   <data name="Help_Partitions_Title" xml:space="preserve"><value>Partitions</value></data>
-  <data name="Help_Partitions_P1" xml:space="preserve"><value>A partition is a node in a tree that scopes data, such as a region, a warehouse or a department. The global partition is the root of the tree.</value></data>
-  <data name="Help_Partitions_P2" xml:space="preserve"><value>Entities such as articles and items belong to one or more partitions, and users, user groups and service accounts are given access to partitions. That access decides which entities they can see and change.</value></data>
-  <data name="Help_Partitions_P3" xml:space="preserve"><value>Access flows from a partition to everything below it, never up or sideways: access to &quot;Warehouse A&quot; reaches its sub-partitions, but not &quot;Warehouse B&quot; or the global partition.</value></data>
-  <data name="Help_Partitions_P4" xml:space="preserve"><value>An article that belongs to no partition is not restricted: everyone who can read articles sees it. Changing the partitions of an article changes who can see and use it.</value></data>
+  <data name="Help_Partitions_P1" xml:space="preserve"><value>Partitions decide who can see and use the article. Access flows down the tree: access to a partition reaches its sub-partitions.</value></data>
+  <data name="Help_Partitions_P2" xml:space="preserve"><value>An article in no partition is visible to everyone who can read articles.</value></data>
   <data name="Help_PartitionsEdit_Title" xml:space="preserve"><value>Changing partitions</value></data>
-  <data name="Help_PartitionsEdit_P1" xml:space="preserve"><value>Remove a partition with the button next to its name, or search for one to add. You can only add partitions you have access to.</value></data>
-  <data name="Help_PartitionsEdit_P2" xml:space="preserve"><value>Saving changes who can see and use the article: users without access to any of its partitions stop seeing it.</value></data>
+  <data name="Help_PartitionsEdit_P1" xml:space="preserve"><value>Remove a partition with the button beside its name, or search to add one. Saving changes who can see the article.</value></data>
   <data name="Help_Physical_Title" xml:space="preserve"><value>Physical</value></data>
-  <data name="Help_Physical_P1" xml:space="preserve"><value>Mass and lengths are a number and a unit, for example &quot;2.5 kg&quot; or &quot;10 cm&quot;. Mass units: mg, g, kg, t, oz, lb. Length units: mm, cm, m, in, ft.</value></data>
-  <data name="Help_Physical_P2" xml:space="preserve"><value>The volume of one unit is its three lengths multiplied; it is unknown while any length is missing. Containers use mass and volume to check what fits inside.</value></data>
-  <data name="Help_Physical_P3" xml:space="preserve"><value>The shelf life is how long a unit lasts. An item produced on a date expires on that date plus the shelf life. Without a shelf life, items never expire.</value></data>
+  <data name="Help_Physical_P1" xml:space="preserve"><value>Mass and lengths are a number and a unit, such as "2.5 kg" or "10 cm". Mass units: mg, g, kg, t, oz, lb. Length units: mm, cm, m, in, ft.</value></data>
+  <data name="Help_Physical_P2" xml:space="preserve"><value>The volume of one unit is its three lengths multiplied. The shelf life is how long a unit lasts; without it, items never expire.</value></data>
   <data name="Help_Stock_Title" xml:space="preserve"><value>Stock</value></data>
-  <data name="Help_Stock_P1" xml:space="preserve"><value>Active is the stock in use. Lost is the stock marked as lost, together with what is inside lost containers. Mass and volume are the totals of each, and stay empty when the article has no mass or no lengths.</value></data>
-  <data name="Help_Stock_P2" xml:space="preserve"><value>For an entity-tracked article the figures count its items. For an event-tracked article they are the balance of the quantities that came in and went out.</value></data>
-  <data name="Help_Stock_P3" xml:space="preserve"><value>Stock changes through stock and item operations, not by editing the article.</value></data>
+  <data name="Help_Stock_P1" xml:space="preserve"><value>Active is the stock in use. Lost is the stock marked as lost. Mass and volume are the totals of each.</value></data>
+  <data name="Help_Stock_P2" xml:space="preserve"><value>Stock changes through stock and item operations, not by editing the article.</value></data>
   <data name="ArticleType_Default" xml:space="preserve"><value>Default</value></data>
   <data name="ArticleType_Variation" xml:space="preserve"><value>Variation</value></data>
   <data name="ArticleType_Pack" xml:space="preserve"><value>Pack</value></data>

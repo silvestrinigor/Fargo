@@ -73,22 +73,17 @@
   <data name="Discard_Confirm" xml:space="preserve"><value>Discard changes</value></data>
   <data name="Discard_Keep" xml:space="preserve"><value>Keep editing</value></data>
   <data name="Help_List_Title" xml:space="preserve"><value>Partitions</value></data>
-  <data name="Help_List_P1" xml:space="preserve"><value>A partition is a node in a tree that scopes data. Articles, items and audit logs belong to partitions, and users, user groups and service accounts are given access to partitions.</value></data>
-  <data name="Help_List_P2" xml:space="preserve"><value>Each partition sits under its parent. The global partition is the root of the whole tree.</value></data>
-  <data name="Help_List_P3" xml:space="preserve"><value>You only see the partitions you can reach: those granted to you and everything below them. A partition whose parent you cannot reach shows at the top of the tree.</value></data>
+  <data name="Help_List_P1" xml:space="preserve"><value>A partition is a node in a tree that scopes data. Articles, items and users get access through partitions.</value></data>
+  <data name="Help_List_P2" xml:space="preserve"><value>You only see the partitions you can reach. The global partition is the root of the tree.</value></data>
   <data name="Help_General_Title" xml:space="preserve"><value>Identification</value></data>
-  <data name="Help_General_P1" xml:space="preserve"><value>The name identifies the partition for people, for example a region, a branch or a team. Names do not have to be unique; the path in the tree tells partitions with the same name apart.</value></data>
-  <data name="Help_General_P2" xml:space="preserve"><value>The description is optional free text about what the partition is for.</value></data>
+  <data name="Help_General_P1" xml:space="preserve"><value>The name does not have to be unique; the path in the tree tells equal names apart. The description is optional.</value></data>
   <data name="Help_Hierarchy_Title" xml:space="preserve"><value>Place in the hierarchy</value></data>
-  <data name="Help_Hierarchy_P1" xml:space="preserve"><value>Access flows from a parent to its children, never upwards: whoever can reach a partition can also reach every partition below it.</value></data>
-  <data name="Help_Hierarchy_P2" xml:space="preserve"><value>Access to a child does not give access to its parent or to the branches beside it.</value></data>
-  <data name="Help_Hierarchy_P3" xml:space="preserve"><value>A partition with child partitions cannot be deleted, and the global partition can be neither moved nor deleted.</value></data>
+  <data name="Help_Hierarchy_P1" xml:space="preserve"><value>Access flows from a parent to its children, never upwards or sideways.</value></data>
+  <data name="Help_Hierarchy_P2" xml:space="preserve"><value>A partition with children cannot be deleted. The global partition can be neither moved nor deleted.</value></data>
   <data name="Help_Parent_Title" xml:space="preserve"><value>Parent partition</value></data>
-  <data name="Help_Parent_P1" xml:space="preserve"><value>The parent decides where the partition sits, and so who can reach it: everyone with access to the parent, or to a partition above it, reaches this partition and everything below it.</value></data>
-  <data name="Help_Parent_P2" xml:space="preserve"><value>You can only choose a parent you can reach. A partition cannot be moved under itself or under one of the partitions below it.</value></data>
+  <data name="Help_Parent_P1" xml:space="preserve"><value>The parent decides where the partition sits and who can reach it. You can only choose a parent you can reach, not the partition itself or one below it.</value></data>
   <data name="Help_Create_Title" xml:space="preserve"><value>Creating a partition</value></data>
-  <data name="Help_Create_P1" xml:space="preserve"><value>Give the partition a name and choose where it sits in the tree. The parent defaults to the global partition when you can reach it.</value></data>
-  <data name="Help_Create_P2" xml:space="preserve"><value>The name, the description and the parent can be changed later with Edit.</value></data>
+  <data name="Help_Create_P1" xml:space="preserve"><value>Give the partition a name and choose where it sits. The name, description and parent can be changed later with Edit.</value></data>
   <data name="Tab_Entities" xml:space="preserve"><value>Entities</value></data>
   <data name="Entities_Intro" xml:space="preserve"><value>The entities placed directly in this partition. Those in its child partitions are listed under each child.</value></data>
   <data name="Entities_IntroGlobal" xml:space="preserve"><value>Every entity is placed in the global partition, so these lists hold every entity you can see.</value></data>
@@ -113,8 +108,6 @@
   <data name="Entities_Kind_User_Admin" xml:space="preserve"><value>Administrator</value></data>
   <data name="Entities_Kind_UserGroup_Admin" xml:space="preserve"><value>Administrators group</value></data>
   <data name="Help_Entities_Title" xml:space="preserve"><value>Entities in a partition</value></data>
-  <data name="Help_Entities_P1" xml:space="preserve"><value>Articles, items, users, user groups, service accounts and supply orders are placed in one or more partitions. This topic lists the ones placed directly in this partition.</value></data>
-  <data name="Help_Entities_P2" xml:space="preserve"><value>Entities placed in a child partition are not listed here; open the child to see them. Every entity is also in the global partition.</value></data>
-  <data name="Help_Entities_P4" xml:space="preserve"><value>An item is one physical unit of an article, so it is shown by the name of its article. The search matches the external id of the article, such as a barcode.</value></data>
-  <data name="Help_Entities_P3" xml:space="preserve"><value>You only see the kinds of entity you have permission to read.</value></data>
+  <data name="Help_Entities_P1" xml:space="preserve"><value>The entities placed directly in this partition. Those in a child partition are listed in the child.</value></data>
+  <data name="Help_Entities_P2" xml:space="preserve"><value>Items are shown by the name of their article. You only see the kinds of entity you have permission to read.</value></data>
 </root>

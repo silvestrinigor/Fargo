@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -165,24 +165,19 @@
   <data name="Assemble_LoadFailed" xml:space="preserve"><value>The components could not be loaded: {0}</value></data>
   <data name="Assemble_Failed" xml:space="preserve"><value>The kit was not assembled: {0}</value></data>
   <data name="Help_Tree_Title" xml:space="preserve"><value>Items</value></data>
-  <data name="Help_Tree_P1" xml:space="preserve"><value>An item is one physical unit of an article. Items without a container are at the top; a container holds the items inside it, which load when you open it.</value></data>
-  <data name="Help_Tree_P2" xml:space="preserve"><value>Each item is shown by its article and the first characters of its identifier, so items of the same article can be told apart.</value></data>
-  <data name="Help_Tree_P3" xml:space="preserve"><value>The search matches the external id of the article. A search or a status filter lists the matching items without their containers.</value></data>
+  <data name="Help_Tree_P1" xml:space="preserve"><value>An item is one physical unit of an article. A container holds the items inside it; open it to load them.</value></data>
+  <data name="Help_Tree_P2" xml:space="preserve"><value>The search matches the external id of the article. A search or status filter lists the matching items without their containers.</value></data>
   <data name="Help_General_Title" xml:space="preserve"><value>Item</value></data>
   <data name="Help_General_P1" xml:space="preserve"><value>An item is one unit of an article, tracked on its own: where it is, when it was produced and when it expires.</value></data>
   <data name="Help_General_P2" xml:space="preserve"><value>A lost item still exists but does not count as available stock. A consumed item was used up, for example a disassembled kit.</value></data>
   <data name="Help_Location_Title" xml:space="preserve"><value>Location</value></data>
-  <data name="Help_Location_P1" xml:space="preserve"><value>An item can be inside a container item, which can be inside another one. The path goes from the outermost container down.</value></data>
-  <data name="Help_Location_P2" xml:space="preserve"><value>Moving a container moves everything inside it.</value></data>
+  <data name="Help_Location_P1" xml:space="preserve"><value>The path goes from the outermost container down. Moving a container moves everything inside it.</value></data>
   <data name="Help_Move_Title" xml:space="preserve"><value>Moving an item</value></data>
-  <data name="Help_Move_P1" xml:space="preserve"><value>Choose a container and move the item into it. A container can limit the mass and volume it holds and the articles it accepts.</value></data>
-  <data name="Help_Move_P2" xml:space="preserve"><value>A fixed item cannot be moved, and an item cannot go inside itself or one of its own contents.</value></data>
+  <data name="Help_Move_P1" xml:space="preserve"><value>Choose a container to move the item into. A fixed item cannot be moved, and an item cannot go inside itself.</value></data>
   <data name="Help_Contents_Title" xml:space="preserve"><value>Contents</value></data>
-  <data name="Help_Contents_P1" xml:space="preserve"><value>What the container holds, counted per article, including what is inside containers within it.</value></data>
-  <data name="Help_Contents_P2" xml:space="preserve"><value>The capacity compares the mass and volume inside with the maximum the container article allows.</value></data>
+  <data name="Help_Contents_P1" xml:space="preserve"><value>What the container holds, counted per article. The capacity compares the mass and volume inside with the container's maximum.</value></data>
   <data name="Help_Partitions_Title" xml:space="preserve"><value>Partitions</value></data>
-  <data name="Help_Partitions_P1" xml:space="preserve"><value>The partitions decide who can see and change the item: only users with access to one of them.</value></data>
-  <data name="Help_Partitions_P2" xml:space="preserve"><value>You can only add or remove partitions you have access to yourself.</value></data>
+  <data name="Help_Partitions_P1" xml:space="preserve"><value>Partitions decide who can see and change the item.</value></data>
   <data name="Help_History_Title" xml:space="preserve"><value>Movements</value></data>
   <data name="Help_History_P1" xml:space="preserve"><value>Every time the item went into a container or was taken out, newest first.</value></data>
   <data name="Help_Create_Title" xml:space="preserve"><value>New item</value></data>
