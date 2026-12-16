@@ -1,7 +1,9 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject ThemeState Theme
 @* The layout of the account pages: the header, and no navigation rail, since they are about the user and not the data. *@
 
-<FluentDesignTheme Mode="DesignThemeModes.Dark" CustomColor="@AppTheme.AccentColor" StorageName="fargo-theme" />
+<FluentDesignTheme Mode="Theme.Mode" ModeChanged="OnModeChanged" CustomColor="@AppTheme.AccentColor" StorageName="fargo-theme" />
 
 <FluentLayout>
     <AppHeader />
@@ -20,3 +22,13 @@
 <FluentTooltipProvider />
 <FluentMessageBarProvider />
 <FluentMenuProvider />
+
+@code {
+    protected override void OnInitialized() => Theme.Changed += OnThemeChanged;
+
+    private void OnModeChanged(DesignThemeModes mode) => Theme.Set(mode);
+
+    private void OnThemeChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Theme.Changed -= OnThemeChanged;
+}

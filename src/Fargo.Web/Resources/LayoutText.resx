@@ -49,4 +49,8 @@
   <data name="Create_Option_Kit_Description" xml:space="preserve"><value>A kit item assembled from component items, which it then holds.</value></data>
   <data name="Create_Option_ServiceAccount" xml:space="preserve"><value>Service account</value></data>
   <data name="Create_Option_ServiceAccount_Description" xml:space="preserve"><value>An account for another system, with a client id and a secret.</value></data>
+  <data name="Header_Theme" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Header_ThemeSystem" xml:space="preserve"><value>Match system</value></data>
+  <data name="Header_ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="Header_ThemeDark" xml:space="preserve"><value>Dark</value></data>
 </root>

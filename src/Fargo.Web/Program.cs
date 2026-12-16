@@ -102,6 +102,8 @@ builder.Services.AddScoped<NameResolver>();
 
 builder.Services.AddScoped<CreatedEntities>();
 
+builder.Services.AddScoped<ThemeState>();
+
 builder.Services.AddScoped<ApiErrors>();
 
 builder.Services.AddScoped<ArticleService>();
