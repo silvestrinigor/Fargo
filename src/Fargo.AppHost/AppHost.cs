@@ -21,14 +21,14 @@ var redis = builder
 .WithLifetime(ContainerLifetime.Persistent);
 
 var migrator = builder
-.AddProject<Projects.Fargo_Migrator>("fargo-migration")
+.AddDotnetProject("fargo-migration", "../Fargo.Migrator/Fargo.Migrator.csproj")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
 .WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
 .WithReference(databaseFargo)
 .WaitFor(databaseFargo);
 
 var initializer = builder
-.AddProject<Projects.Fargo_Initializer>("fargo-initializer")
+.AddDotnetProject("fargo-initializer", "../Fargo.Initializer/Fargo.Initializer.csproj")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
 .WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
 .WithReference(databaseFargo)
@@ -38,7 +38,7 @@ var initializer = builder
 // Real-time push (SignalR). It does not wait for the broker: the hub serves
 // connections while the broker is down and its consumer retries until it is up.
 var realtime = builder
-.AddProject<Projects.Fargo_RealtimeHub>("fargo-realtime")
+.AddDotnetProject("fargo-realtime", "../Fargo.RealtimeHub/Fargo.RealtimeHub.csproj")
 .WithHttpHealthCheck("/health")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
 .WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
@@ -48,7 +48,7 @@ var realtime = builder
 .WaitForCompletion(migrator);
 
 var api = builder
-.AddProject<Projects.Fargo_RestApi>("fargo-api")
+.AddDotnetProject("fargo-api", "../Fargo.RestApi/Fargo.RestApi.csproj")
 .WithHttpHealthCheck("/health")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
 .WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
@@ -60,7 +60,7 @@ var api = builder
 
 // Blazor (Fluent UI) front end. Talks to the API and keeps sign-in sessions in Redis.
 _ = builder
-.AddProject<Projects.Fargo_Web>("fargo-web")
+.AddDotnetProject("fargo-web", "../Fargo.Web/Fargo.Web.csproj")
 .WithExternalHttpEndpoints()
 .WithHttpHealthCheck("/health")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
@@ -71,7 +71,7 @@ _ = builder
 .WaitFor(redis);
 
 _ = builder
-.AddProject<Projects.Fargo_OutboxRelay>("fargo-event-publisher")
+.AddDotnetProject("fargo-event-publisher", "../Fargo.OutboxRelay/Fargo.OutboxRelay.csproj")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
 .WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
 .WithReference(databaseFargo)
@@ -82,7 +82,7 @@ _ = builder
 
 // Inbound commands: applies the messages that trusted producers publish to the inbox queue, as the actor each message names.
 _ = builder
-.AddProject<Projects.Fargo_InboxWorker>("fargo-inbox-worker")
+.AddDotnetProject("fargo-inbox-worker", "../Fargo.InboxWorker/Fargo.InboxWorker.csproj")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
 .WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
 .WithReference(databaseFargo)
@@ -94,7 +94,7 @@ _ = builder
 // Housekeeping: deletes expired idempotency keys. Needs only the database, so it waits for neither the broker
 // nor the other services.
 _ = builder
-.AddProject<Projects.Fargo_Maintenance>("fargo-maintenance")
+.AddDotnetProject("fargo-maintenance", "../Fargo.Maintenance/Fargo.Maintenance.csproj")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
 .WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
 .WithReference(databaseFargo)
