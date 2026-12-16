@@ -716,3 +716,11 @@ html body .fargo-tree fluent-tree-item:not([disabled])[selected]::part(positioni
     overflow-wrap: anywhere;
     user-select: all;
 }
+
+/* A quiet lock at the end of a tree row, marking a reference the actor cannot see. */
+.fargo-tree-lock {
+    display: inline-flex;
+    margin-inline-start: 6px;
+    color: var(--fargo-text-muted);
+}
+

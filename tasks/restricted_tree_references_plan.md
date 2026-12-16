@@ -1,5 +1,17 @@
 # Plan: restricted references inside the tree and list views
 
+## Implementation status
+
+- **Users (done).** A user with no group sits at the root; a user in groups the
+  actor cannot see appears under one "Group you cannot see · <short id>"
+  placeholder per hidden group, and a user also in a visible group is shown
+  there too with a lock marker. A flat user list is shown when the actor cannot
+  read groups. See `UserTree`, `UserTreePane`, `UserTreeTests`.
+- **Items (pending).** Needs the `parentRestricted` API filter below before the
+  item tree can group items under the containers the actor cannot see. Until
+  then such an item is reachable only by link, and its Location tab already
+  shows the container as a locked reference.
+
 ## Problem
 
 Visibility follows partition access: an actor sees an entity only when it has

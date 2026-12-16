@@ -28,14 +28,40 @@
     </Tools>
     <ChildContent>
         <FluentTreeView Class="fargo-tree" aria-label="@T["Tree_Title"]">
-            @* Groups first, then the users that belong to no visible group, at the same root level. *@
-            @foreach (var root in Tree.Groups.Roots.Where(r => Filter.VisibleGroups.Contains(r.Guid)))
+            @if (!CanReadGroups)
             {
-                @GroupNode(root)
+                @* Without the permission to read groups there is no group dimension: a flat list of users. *@
+                @foreach (var user in Tree.AllUsers.Where(u => Filter.VisibleUsers.Contains(u.Guid)))
+                {
+                    @UserNode(user, Guid.Empty, restricted: false)
+                }
             }
-            @foreach (var user in Ungrouped)
+            else
             {
-                @UserNode(user, Guid.Empty)
+                @* Groups first, then the users that belong to no group, both at the root level. *@
+                @foreach (var root in Tree.Groups.Roots.Where(r => Filter.VisibleGroups.Contains(r.Guid)))
+                {
+                    @GroupNode(root)
+                }
+                @foreach (var user in Ungrouped)
+                {
+                    @UserNode(user, Guid.Empty, restricted: false)
+                }
+                @* One placeholder per group the actor cannot see, each holding its visible members. *@
+                @foreach (var group in RestrictedGroups)
+                {
+                    <FluentTreeItem @key="group.Guid"
+                                    Text="@T["Tree_RestrictedGroup", group.ShortId]"
+                                    Expanded="@IsOpen(group.Guid)"
+                                    ExpandedChanged="@(open => SetOpen(group.Guid, open))">
+                        <FluentIcon Slot="start" Value="@(new RegularIcons.Size16.LockClosed())" Color="Color.Custom" CustomColor="currentColor" />
+                        <span slot="end"><InfoButton Topic="UserHelp.RestrictedGroup" /></span>
+                        @foreach (var user in group.Users.Where(u => Filter.VisibleUsers.Contains(u.Guid)))
+                        {
+                            @UserNode(user, group.Guid, restricted: true)
+                        }
+                    </FluentTreeItem>
+                }
             }
         </FluentTreeView>
     </ChildContent>
@@ -51,6 +77,9 @@
     private Guid? _shownGroup;
 
     [Parameter, EditorRequired] public UserTree Tree { get; set; } = UserTree.Empty;
+
+    /// <summary>Whether the actor can read groups. When false, the tree is a flat list of users.</summary>
+    [Parameter] public bool CanReadGroups { get; set; } = true;
 
     [Parameter] public bool Loading { get; set; }
 
@@ -80,6 +109,10 @@
 
     private IReadOnlyList<UserListItem> Ungrouped => Tree.Ungrouped.Where(u => Filter.VisibleUsers.Contains(u.Guid)).ToList();
 
+    // A placeholder shows when at least one of its users survives the search filter.
+    private IReadOnlyList<RestrictedUserGroup> RestrictedGroups
+        => Tree.RestrictedGroups.Where(g => g.Users.Any(u => Filter.VisibleUsers.Contains(u.Guid))).ToList();
+
     private string Summary
         => Filter.IsSearch
             ? T.Plural(Filter.Matches, "Tree_Matches")
@@ -105,10 +138,15 @@
 
             if (SelectedUserGuid is { } userGuid && Tree.FindUser(userGuid) is { } user)
             {
-                // A user with no visible group sits at the root, so there is no path to open for it.
+                // Open the real groups that lead to it, and the placeholder of each group it is in that is hidden.
                 foreach (var g in user.Groups.Where(Tree.Groups.Contains))
                 {
                     OpenPathTo(g, includeSelf: true);
+                }
+
+                foreach (var g in user.Groups.Where(g => !Tree.Groups.Contains(g)))
+                {
+                    _expanded.Add(g);
                 }
             }
 
@@ -151,12 +189,13 @@
             }
             @foreach (var user in Tree.MembersOf(group.Guid).Where(u => Filter.VisibleUsers.Contains(u.Guid)))
             {
-                @UserNode(user, group.Guid)
+                @UserNode(user, group.Guid, restricted: false)
             }
         </FluentTreeItem>;
 
-    // The same user under two groups is two rows; both are selected together.
-    private RenderFragment UserNode(UserListItem user, Guid parent) =>
+    // The same user under two groups is two rows; both are selected together. A lock marks a row whose user is also in
+    // a group the actor cannot see, unless the row is already inside a restricted-group placeholder.
+    private RenderFragment UserNode(UserListItem user, Guid parent, bool restricted) =>
         @<FluentTreeItem @key="(parent, user.Guid)"
                          Text="@user.Nameid"
                          Selected="@(user.Guid == SelectedUserGuid)"
@@ -171,6 +210,12 @@
             @if (!user.IsActive)
             {
                 <span slot="end" class="fargo-tree-badge">@T["Badge_Inactive"]</span>
+            }
+            @if (!restricted && Tree.HasHiddenMembership(user))
+            {
+                <span slot="end" class="fargo-tree-lock" title="@T["Tree_HasHiddenGroups"]" aria-label="@T["Tree_HasHiddenGroups"]">
+                    <FluentIcon Value="@(new RegularIcons.Size16.LockClosed())" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
             }
         </FluentTreeItem>;
 
@@ -213,6 +258,11 @@
     private void ExpandAll()
     {
         foreach (var group in Tree.Groups.All)
+        {
+            _expanded.Add(group.Guid);
+        }
+
+        foreach (var group in Tree.RestrictedGroups)
         {
             _expanded.Add(group.Guid);
         }

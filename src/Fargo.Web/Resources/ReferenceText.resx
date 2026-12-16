@@ -75,4 +75,7 @@
   <data name="Access_Partitions_Empty" xml:space="preserve"><value>Not placed in any partition.</value></data>
   <data name="Access_Accesses_Title" xml:space="preserve"><value>Partitions it can reach</value></data>
   <data name="Access_Accesses_Empty" xml:space="preserve"><value>No partition access granted directly.</value></data>
+  <data name="Help_RestrictedGroupNode_Title" xml:space="preserve"><value>Group you cannot see</value></data>
+  <data name="Help_RestrictedGroupNode_P1" xml:space="preserve"><value>These users belong to a group in a partition you have no access to. You can see the members, but not the group itself, so it is shown by its identifier only.</value></data>
+  <data name="Help_RestrictedGroupNode_P2" xml:space="preserve"><value>Ask an administrator for access to its partition if you need to see the group.</value></data>
 </root>

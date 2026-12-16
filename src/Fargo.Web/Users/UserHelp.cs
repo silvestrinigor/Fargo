@@ -39,4 +39,7 @@ public static class UserHelp
     public static readonly HelpTopic CreateUser = HelpTopic.Localized<UserText>("CreateUser", 2);
 
     public static readonly HelpTopic CreateGroup = HelpTopic.Localized<UserText>("CreateGroup", 2);
+
+    /// <summary>Why users appear under a "Group you cannot see" placeholder. Shared with the reference texts.</summary>
+    public static readonly HelpTopic RestrictedGroup = HelpTopic.Localized<ReferenceText>("RestrictedGroupNode", 2);
 }

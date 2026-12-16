@@ -192,4 +192,6 @@
   <data name="Help_CreateGroup_Title" xml:space="preserve"><value>New user group</value></data>
   <data name="Help_CreateGroup_P1" xml:space="preserve"><value>A group needs a nameid. Choose a parent to inherit its access.</value></data>
   <data name="Help_CreateGroup_P2" xml:space="preserve"><value>Permissions and partition access are set afterwards with Edit.</value></data>
+  <data name="Tree_RestrictedGroup" xml:space="preserve"><value>Group you cannot see · {0}</value></data>
+  <data name="Tree_HasHiddenGroups" xml:space="preserve"><value>Also in one or more groups you cannot see</value></data>
 </root>

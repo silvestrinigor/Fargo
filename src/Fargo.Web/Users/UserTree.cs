@@ -15,6 +15,7 @@ public sealed class UserTree
     private readonly Dictionary<Guid, UserListItem> users;
     private readonly Dictionary<Guid, List<UserListItem>> members = [];
     private readonly List<UserListItem> ungrouped = [];
+    private readonly List<RestrictedUserGroup> restrictedGroups = [];
 
     public UserTree(IEnumerable<UserGroupListItem> groups, IEnumerable<UserListItem> users)
     {
@@ -22,21 +23,39 @@ public sealed class UserTree
         this.users = users.ToDictionary(u => u.Guid);
 
         var comparer = StringComparer.Create(CultureInfo.CurrentCulture, ignoreCase: true);
+        var restricted = new Dictionary<Guid, List<UserListItem>>();
 
         foreach (var user in this.users.Values.OrderBy(u => u.Nameid, comparer))
         {
-            var visible = user.Groups.Where(Groups.Contains).Distinct().ToList();
+            var memberships = user.Groups.Distinct().ToList();
 
-            if (visible.Count == 0)
+            if (memberships.Count == 0)
             {
                 ungrouped.Add(user);
+
+                continue;
             }
 
-            foreach (var group in visible)
+            foreach (var group in memberships.Where(Groups.Contains))
             {
                 (members.TryGetValue(group, out var list) ? list : members[group] = []).Add(user);
             }
+
+            // A membership whose group the actor cannot load: the user still belongs to it, so it is shown under a
+            // placeholder for that group, not treated as ungrouped.
+            foreach (var group in memberships.Where(g => !Groups.Contains(g)))
+            {
+                (restricted.TryGetValue(group, out var list) ? list : restricted[group] = []).Add(user);
+            }
         }
+
+        AllUsers = this.users.Values.OrderBy(u => u.Nameid, comparer).ToList();
+
+        // One placeholder per hidden group, ordered by short id so the labels sort stably.
+        restrictedGroups = restricted
+            .Select(e => new RestrictedUserGroup(e.Key, e.Value))
+            .OrderBy(g => g.ShortId, StringComparer.Ordinal)
+            .ToList();
     }
 
     public static UserTree Empty { get; } = new([], []);
@@ -49,12 +68,22 @@ public sealed class UserTree
 
     public bool IsEmpty => users.Count == 0 && Groups.Count == 0;
 
+    /// <summary>Users that belong to no group at all. They sit at the root next to the groups.</summary>
     public IReadOnlyList<UserListItem> Ungrouped => ungrouped;
+
+    /// <summary>Every user sorted by nameid, for the flat view when the actor cannot read groups.</summary>
+    public IReadOnlyList<UserListItem> AllUsers { get; }
+
+    /// <summary>One entry per group the actor cannot see that at least one visible user belongs to.</summary>
+    public IReadOnlyList<RestrictedUserGroup> RestrictedGroups => restrictedGroups;
 
     public UserListItem? FindUser(Guid guid) => users.GetValueOrDefault(guid);
 
     public IReadOnlyList<UserListItem> MembersOf(Guid groupGuid)
         => members.TryGetValue(groupGuid, out var list) ? list : [];
+
+    /// <summary>Whether a user belongs to at least one group the actor cannot see.</summary>
+    public bool HasHiddenMembership(UserListItem user) => user.Groups.Any(g => !Groups.Contains(g));
 
     /// <summary>
     /// What a search shows: the groups and users whose nameid, name or description contains it, the members of
@@ -129,3 +158,12 @@ public sealed record UserTreeFilter(
     IReadOnlySet<Guid> VisibleGroups,
     IReadOnlySet<Guid> VisibleUsers,
     IReadOnlySet<Guid> Open);
+
+/// <summary>
+/// A group the actor cannot see, standing for the users it holds. Named by its short id, since its real name cannot
+/// be read.
+/// </summary>
+public sealed record RestrictedUserGroup(Guid Guid, IReadOnlyList<UserListItem> Users)
+{
+    public string ShortId => Common.Identifiers.Short(Guid);
+}

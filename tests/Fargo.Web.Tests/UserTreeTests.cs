@@ -26,7 +26,7 @@ public class UserTreeTests
         [U(Bob, "bob", Night, Admins), U(Ana, "ana", Operators), U(Carl, "carl", Hidden)]);
 
     [Fact]
-    public void ShouldNestGroupsAndPutEachUserUnderItsGroups()
+    public void ShouldNestGroupsAndPutEachUserUnderItsVisibleGroups()
     {
         var tree = Tree();
 
@@ -38,8 +38,53 @@ public class UserTreeTests
     }
 
     [Fact]
-    public void AUserInNoVisibleGroup_ShouldBeUngrouped()
-        => Assert.Equal([Carl], Tree().Ungrouped.Select(u => u.Guid));
+    public void AUserWithNoMemberships_ShouldBeUngrouped()
+    {
+        var tree = new UserTree([G(Operators, "operators")], [U(Ana, "ana"), U(Bob, "bob", Operators)]);
+
+        Assert.Equal([Ana], tree.Ungrouped.Select(u => u.Guid));
+    }
+
+    [Fact]
+    public void AUserWhoseGroupsAreAllHidden_ShouldGoUnderAPlaceholderNotUngrouped()
+    {
+        // Carl is only in the Hidden group, which is not in the loaded set.
+        var tree = Tree();
+
+        Assert.DoesNotContain(Carl, tree.Ungrouped.Select(u => u.Guid));
+        Assert.Equal([Hidden], tree.RestrictedGroups.Select(g => g.Guid));
+        Assert.Equal([Carl], tree.RestrictedGroups.Single().Users.Select(u => u.Guid));
+    }
+
+    [Fact]
+    public void UsersInDifferentHiddenGroups_ShouldGetSeparatePlaceholders()
+    {
+        var other = Guid.NewGuid();
+        var tree = new UserTree([], [U(Ana, "ana", Hidden), U(Bob, "bob", other)]);
+
+        Assert.Equal(2, tree.RestrictedGroups.Count);
+        Assert.Equal([Ana], tree.RestrictedGroups.Single(g => g.Guid == Hidden).Users.Select(u => u.Guid));
+        Assert.Equal([Bob], tree.RestrictedGroups.Single(g => g.Guid == other).Users.Select(u => u.Guid));
+    }
+
+    [Fact]
+    public void UsersInTheSameHiddenGroup_ShouldShareOnePlaceholder()
+    {
+        var tree = new UserTree([], [U(Ana, "ana", Hidden), U(Bob, "bob", Hidden)]);
+
+        var placeholder = Assert.Single(tree.RestrictedGroups);
+        Assert.Equal([Ana, Bob], placeholder.Users.Select(u => u.Guid));
+    }
+
+    [Fact]
+    public void AUserInAVisibleAndAHiddenGroup_ShouldAppearUnderBothAndBeFlaggedHidden()
+    {
+        var tree = new UserTree([G(Operators, "operators")], [U(Ana, "ana", Operators, Hidden)]);
+
+        Assert.Equal([Ana], tree.MembersOf(Operators).Select(u => u.Guid));
+        Assert.Equal([Ana], tree.RestrictedGroups.Single(g => g.Guid == Hidden).Users.Select(u => u.Guid));
+        Assert.True(tree.HasHiddenMembership(tree.FindUser(Ana)!));
+    }
 
     [Fact]
     public void AGroupWhoseParentIsNotVisible_ShouldBeARoot()

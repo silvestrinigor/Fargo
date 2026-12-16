@@ -32,7 +32,7 @@ else
 {
     <div class="fargo-layout">
         <aside class="fargo-layout-list" aria-label="@T["Page_TreeLabel"]">
-            <UserTreePane Tree="_tree" Loading="_treeLoading" Error="@_treeError"
+            <UserTreePane Tree="_tree" CanReadGroups="_access.CanReadUserGroups" Loading="_treeLoading" Error="@_treeError"
                           SelectedUserGuid="UserGuid" SelectedGroupGuid="GroupGuid"
                           OnSelectUser="@(g => Navigation.NavigateTo($"/users/{g}"))"
                           OnSelectGroup="@(g => Navigation.NavigateTo($"/user-groups/{g}"))" />
