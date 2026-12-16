@@ -108,7 +108,8 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
             serviceAccounts.AsNoTracking(),
             childOfAnyOfThesePartitions);
 
-        if (guids is not null)
+        // The API binds a missing guids parameter to an empty array, so empty means "no filter".
+        if (guids is { Count: > 0 })
         {
             query = query.Where(a => guids.Contains(a.ActorGuid));
         }

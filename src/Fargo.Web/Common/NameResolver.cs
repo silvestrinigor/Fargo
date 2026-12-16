@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using Fargo.Client.ErrorHandling;
 using Fargo.Web.Authentication;
 
@@ -23,6 +23,8 @@ public sealed class NameResolver(CurrentUserApi api, UserAccessService access)
 {
     private const string ArticleKind = "article";
     private const string PartitionKind = "partition";
+    private const string UserKind = "user";
+    private const string UserGroupKind = "user-group";
 
     private readonly ConcurrentDictionary<(string Kind, Guid Guid), Task<ResolvedName>> names = new();
 
@@ -37,6 +39,54 @@ public sealed class NameResolver(CurrentUserApi api, UserAccessService access)
     /// </summary>
     public void ForgetPartition(Guid guid)
         => names.TryRemove((PartitionKind, guid), out _);
+
+    public void ForgetUser(Guid guid)
+        => names.TryRemove((UserKind, guid), out _);
+
+    public void ForgetUserGroup(Guid guid)
+        => names.TryRemove((UserGroupKind, guid), out _);
+
+    /// <summary>
+    /// The nameids of users. Without the permission to read users, none is read.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<Guid, ResolvedName>> UsersAsync(
+        IEnumerable<Guid> guids, CancellationToken cancellationToken = default)
+    {
+        var all = guids.Distinct().ToList();
+
+        if (!(await access.GetAsync(cancellationToken)).CanReadUsers)
+        {
+            return all.ToDictionary(g => g, _ => ResolvedName.NoPermission);
+        }
+
+        return await ResolveAsync(UserKind, all, async (guid, ct) =>
+        {
+            var client = await api.GetClientAsync();
+
+            return (await client.V1.Users[guid].GetAsync(cancellationToken: ct))?.Nameid;
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// The nameids of user groups. Without the permission to read user groups, none is read.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<Guid, ResolvedName>> UserGroupsAsync(
+        IEnumerable<Guid> guids, CancellationToken cancellationToken = default)
+    {
+        var all = guids.Distinct().ToList();
+
+        if (!(await access.GetAsync(cancellationToken)).CanReadUserGroups)
+        {
+            return all.ToDictionary(g => g, _ => ResolvedName.NoPermission);
+        }
+
+        return await ResolveAsync(UserGroupKind, all, async (guid, ct) =>
+        {
+            var client = await api.GetClientAsync();
+
+            return (await client.V1.UserGroups[guid].GetAsync(cancellationToken: ct))?.Nameid;
+        }, cancellationToken);
+    }
 
     public Task<IReadOnlyDictionary<Guid, ResolvedName>> ArticlesAsync(
         IEnumerable<Guid> guids, CancellationToken cancellationToken = default)

@@ -1,4 +1,4 @@
-using Fargo.Web.Resources;
+﻿using Fargo.Web.Resources;
 using Microsoft.Extensions.Localization;
 
 namespace Fargo.Web.Common;
@@ -9,7 +9,11 @@ namespace Fargo.Web.Common;
 public enum EntityKind
 {
     Article,
-    Partition
+    Partition,
+    User,
+    UserGroup,
+    Item,
+    ServiceAccount
 }
 
 /// <summary>

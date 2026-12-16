@@ -1,3 +1,4 @@
+using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using System.Linq.Expressions;
 
@@ -13,6 +14,9 @@ namespace Fargo.Application.Dtos.Items;
 /// <see langword="true"/> when the item sits, directly or nested, inside a container that is lost, so it does not
 /// count as stock even if its own status is active. Worked out from the current container tree, not stored.
 /// </param>
+/// <param name="IsContainer">
+/// <see langword="true"/> when the article of the item is a container, so other items can be placed inside it.
+/// </param>
 public sealed record ItemDto(
     Guid Guid,
     Guid ArticleGuid,
@@ -22,7 +26,8 @@ public sealed record ItemDto(
     ItemStatus Status = ItemStatus.Active,
     DateTimeOffset? ProducedAt = null,
     DateTimeOffset? ExpiresAt = null,
-    bool InsideLostContainer = false
+    bool InsideLostContainer = false,
+    bool IsContainer = false
 );
 
 public static class ItemDtoMappings
@@ -35,6 +40,8 @@ public static class ItemDtoMappings
         item.Partitions.Select(partition => partition.PartitionGuid).ToArray(),
         item.Status,
         item.ProducedAt,
-        item.ExpiresAt
+        item.ExpiresAt,
+        false,
+        item.Article.ArticleType == ArticleType.Container
     );
 }

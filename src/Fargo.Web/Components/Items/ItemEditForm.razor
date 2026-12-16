@@ -1,0 +1,46 @@
+@* Edits the partitions of an item in place. The other parts of an item change through their own actions. *@
+@using Fargo.Web.Items
+@inject IStringLocalizer<ItemText> T
+
+<TopicEditForm Model="Model" Topics="Topics" Title="@T["Edit_Title", Label]"
+               ActiveTab="@ItemTabs.Partitions" HasChanges="ItemEditModel.HasChanges(Original, Model)"
+               Saving="Saving" Error="@Error" OnSave="OnSave" OnCancel="OnCancel">
+    <Icon><ArticleTypeIcon Type="Article?.Type" /></Icon>
+    <Content Context="topic">
+        <section class="fargo-section">
+            <SectionHeader Title="@T["Section_Partitions"]" Help="ItemHelp.Partitions" />
+            <PartitionPicker Partitions="Model.Partitions" CanChange="CanChangePartitions" CanSearch="CanSearchPartitions"
+                             Search="PartitionSearch" Accessible="AccessiblePartitions" Disabled="Saving" EmptyText="@T["Partitions_None"]" />
+        </section>
+    </Content>
+</TopicEditForm>
+
+@code {
+    [Parameter, EditorRequired] public ItemDetails Item { get; set; } = default!;
+
+    [Parameter] public ItemArticle? Article { get; set; }
+
+    [Parameter, EditorRequired] public ItemEditModel Original { get; set; } = default!;
+
+    [Parameter, EditorRequired] public ItemEditModel Model { get; set; } = default!;
+
+    [Parameter] public bool CanChangePartitions { get; set; }
+
+    [Parameter] public bool CanSearchPartitions { get; set; }
+
+    [Parameter] public Func<string?, CancellationToken, Task<IReadOnlyList<NamedReference>>>? PartitionSearch { get; set; }
+
+    [Parameter] public IReadOnlySet<Guid>? AccessiblePartitions { get; set; }
+
+    [Parameter] public bool Saving { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public EventCallback OnSave { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private IReadOnlyList<TopicEditForm.Topic> Topics => [new(ItemTabs.Partitions, T["Tab_Partitions"], [])];
+
+    private string Label => T["Item_Label", Article?.Name ?? T["Picker_RestrictedArticle"], Item.ShortId];
+}

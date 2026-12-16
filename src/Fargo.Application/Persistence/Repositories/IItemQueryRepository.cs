@@ -48,6 +48,8 @@ public interface IItemQueryRepository
         ItemStatus? status = null,
         DateTimeOffset? expiresBefore = null,
         IReadOnlyCollection<Guid>? guids = null,
+        Guid? parentContainer = null,
+        bool? rootsOnly = null,
         CancellationToken cancellationToken = default
     );
 

@@ -9,6 +9,8 @@ using Fargo.Core.Entities.Items;
 
 namespace Fargo.Application.Queries.Items;
 
+/// <param name="ParentContainer">Only items placed directly inside this container. It wins over <paramref name="RootsOnly"/>.</param>
+/// <param name="RootsOnly">When <see langword="true"/>, only items that are in no container.</param>
 public sealed record ItemsQuery(
     Pagination WithPagination,
     IReadOnlyCollection<Guid>? ChildOfAnyOfThesePartitions = null,
@@ -16,7 +18,9 @@ public sealed record ItemsQuery(
     string? Search = null,
     ItemStatus? Status = null,
     DateTimeOffset? ExpiresBefore = null,
-    IReadOnlyCollection<Guid>? Guids = null
+    IReadOnlyCollection<Guid>? Guids = null,
+    Guid? ParentContainer = null,
+    bool? RootsOnly = null
 ) : IQuery<PagedResult<ItemSummaryDto>>;
 
 public sealed class ItemsQueryHandler(
@@ -49,6 +53,8 @@ public sealed class ItemsQueryHandler(
             query.Status,
             query.ExpiresBefore,
             query.Guids,
+            query.ParentContainer,
+            query.RootsOnly,
             cancellationToken
         );
 

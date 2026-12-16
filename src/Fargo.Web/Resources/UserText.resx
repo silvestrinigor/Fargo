@@ -1,0 +1,195 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Users - Fargo</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>You do not have permission to read users or user groups.</value></data>
+  <data name="Page_TreeLabel" xml:space="preserve"><value>Users and user groups</value></data>
+  <data name="Page_DetailsLabel" xml:space="preserve"><value>Details</value></data>
+  <data name="Tree_Title" xml:space="preserve"><value>Users and groups</value></data>
+  <data name="Tree_SearchPlaceholder" xml:space="preserve"><value>Search users and groups</value></data>
+  <data name="Tree_Empty" xml:space="preserve"><value>There are no users or user groups you can see yet.</value></data>
+  <data name="Tree_NoMatch" xml:space="preserve"><value>No user or group matches the search.</value></data>
+  <data name="Tree_ClearSearch" xml:space="preserve"><value>Clear search</value></data>
+  <data name="Tree_ExpandAll" xml:space="preserve"><value>Expand all</value></data>
+  <data name="Tree_CollapseAll" xml:space="preserve"><value>Collapse all</value></data>
+  <data name="Tree_Count" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="Tree_GroupCount_One" xml:space="preserve"><value>{0} group</value></data>
+  <data name="Tree_GroupCount_Other" xml:space="preserve"><value>{0} groups</value></data>
+  <data name="Tree_UserCount_One" xml:space="preserve"><value>{0} user</value></data>
+  <data name="Tree_UserCount_Other" xml:space="preserve"><value>{0} users</value></data>
+  <data name="Tree_Matches_One" xml:space="preserve"><value>{0} match</value></data>
+  <data name="Tree_Matches_Other" xml:space="preserve"><value>{0} matches</value></data>
+  <data name="Badge_Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Badge_Administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Badge_AdminGroup" xml:space="preserve"><value>Administrators group</value></data>
+  <data name="Details_SelectOne" xml:space="preserve"><value>Select a user or a group to see its details.</value></data>
+  <data name="Details_NothingYet" xml:space="preserve"><value>There is nothing to show yet. Create a user or a group with New.</value></data>
+  <data name="Details_UserNotAvailable" xml:space="preserve"><value>This user is not available. It does not exist, or it is in a partition you have no access to.</value></data>
+  <data name="Details_GroupNotAvailable" xml:space="preserve"><value>This user group is not available. It does not exist, or it is in a partition you have no access to.</value></data>
+  <data name="Details_NoAccess" xml:space="preserve"><value>You do not have permission to see this.</value></data>
+  <data name="Action_Activate" xml:space="preserve"><value>Activate</value></data>
+  <data name="Action_Deactivate" xml:space="preserve"><value>Deactivate</value></data>
+  <data name="Action_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Action_NewChildGroup" xml:space="preserve"><value>New child group</value></data>
+  <data name="Action_Failed" xml:space="preserve"><value>The action failed: {0}</value></data>
+  <data name="User_AdminProtected" xml:space="preserve"><value>The administrator cannot be deactivated or deleted, so the system can always be administered.</value></data>
+  <data name="Group_AdminProtected" xml:space="preserve"><value>The administrators group cannot be deactivated or deleted, so the system can always be administered.</value></data>
+  <data name="Group_DeleteHasChildren" xml:space="preserve"><value>A group with child groups cannot be deleted. Move or delete its children first.</value></data>
+  <data name="Group_NoParent" xml:space="preserve"><value>None: this group is at the top of the hierarchy.</value></data>
+  <data name="Group_NoParentOption" xml:space="preserve"><value>No parent (top of the hierarchy)</value></data>
+  <data name="Group_NoMembers" xml:space="preserve"><value>No user you can see is a member of this group.</value></data>
+  <data name="Group_MemberCount_One" xml:space="preserve"><value>{0} member you can see</value></data>
+  <data name="Group_MemberCount_Other" xml:space="preserve"><value>{0} members you can see</value></data>
+  <data name="Group_MembersHint" xml:space="preserve"><value>Membership is changed on each user, in its Groups topic.</value></data>
+  <data name="User_NoGroups" xml:space="preserve"><value>Not a member of any group.</value></data>
+  <data name="Tab_General" xml:space="preserve"><value>General</value></data>
+  <data name="Tab_Groups" xml:space="preserve"><value>Groups</value></data>
+  <data name="Tab_Permissions" xml:space="preserve"><value>Permissions</value></data>
+  <data name="Tab_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Tab_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Tab_Hierarchy" xml:space="preserve"><value>Hierarchy</value></data>
+  <data name="Tab_Members" xml:space="preserve"><value>Members</value></data>
+  <data name="Section_Identification" xml:space="preserve"><value>Identification</value></data>
+  <data name="Section_Groups" xml:space="preserve"><value>Group memberships</value></data>
+  <data name="Section_Permissions" xml:space="preserve"><value>Direct permissions</value></data>
+  <data name="Section_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Section_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Section_PasswordExpiration" xml:space="preserve"><value>Password expiration</value></data>
+  <data name="Section_PasswordReset" xml:space="preserve"><value>Set a new password</value></data>
+  <data name="Section_Hierarchy" xml:space="preserve"><value>Place in the hierarchy</value></data>
+  <data name="Section_Members" xml:space="preserve"><value>Members</value></data>
+  <data name="Field_Nameid" xml:space="preserve"><value>Nameid</value></data>
+  <data name="Field_FirstName" xml:space="preserve"><value>First name</value></data>
+  <data name="Field_LastName" xml:space="preserve"><value>Last name</value></data>
+  <data name="Field_FirstNameOptional" xml:space="preserve"><value>First name (optional)</value></data>
+  <data name="Field_LastNameOptional" xml:space="preserve"><value>Last name (optional)</value></data>
+  <data name="Field_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Field_DescriptionOptional" xml:space="preserve"><value>Description (optional)</value></data>
+  <data name="Field_State" xml:space="preserve"><value>State</value></data>
+  <data name="Field_Identifier" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Field_Path" xml:space="preserve"><value>Path</value></data>
+  <data name="Field_Parent" xml:space="preserve"><value>Parent group</value></data>
+  <data name="Field_ChildGroups" xml:space="preserve"><value>Child groups</value></data>
+  <data name="Field_PasswordExpiration" xml:space="preserve"><value>A new password lasts</value></data>
+  <data name="Field_PasswordChangeAt" xml:space="preserve"><value>The current password expires</value></data>
+  <data name="State_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="State_Inactive" xml:space="preserve"><value>Inactive: cannot act, and what it grants is ignored</value></data>
+  <data name="Password_Days_One" xml:space="preserve"><value>{0} day</value></data>
+  <data name="Password_Days_Other" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Password_NoExpiration" xml:space="preserve"><value>Passwords do not expire</value></data>
+  <data name="Password_NoChangeRequired" xml:space="preserve"><value>Not set</value></data>
+  <data name="Password_ExpirationHint" xml:space="preserve"><value>How many days a password lasts before the user must change it.</value></data>
+  <data name="Password_ExpirationDaysLabel" xml:space="preserve"><value>Days</value></data>
+  <data name="Password_SetExpiration" xml:space="preserve"><value>Set expiration</value></data>
+  <data name="Password_RemoveExpiration" xml:space="preserve"><value>Remove expiration</value></data>
+  <data name="Password_ExpirationSet" xml:space="preserve"><value>Password expiration saved.</value></data>
+  <data name="Password_ExpirationRemoved" xml:space="preserve"><value>Passwords of this user no longer expire.</value></data>
+  <data name="Password_NewLabel" xml:space="preserve"><value>New password</value></data>
+  <data name="Password_Reset" xml:space="preserve"><value>Set password</value></data>
+  <data name="Password_ResetHint" xml:space="preserve"><value>At least 9 characters. Give it to the user over a safe channel; it is not shown again.</value></data>
+  <data name="Password_ResetDone" xml:space="preserve"><value>The new password is set.</value></data>
+  <data name="Password_NoPermission" xml:space="preserve"><value>You do not have permission to change the passwords of other users.</value></data>
+  <data name="Edit_UserTitle" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="Edit_GroupTitle" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="Edit_NoPermissionFields" xml:space="preserve"><value>You do not have permission to change these fields.</value></data>
+  <data name="Edit_NoPermissionGroups" xml:space="preserve"><value>You do not have permission to change the groups of users.</value></data>
+  <data name="Edit_GroupsLabel" xml:space="preserve"><value>Choose the groups this user belongs to</value></data>
+  <data name="Edit_HiddenGroupsStay_One" xml:space="preserve"><value>{0} membership in a group you cannot see stays as it is.</value></data>
+  <data name="Edit_HiddenGroupsStay_Other" xml:space="preserve"><value>{0} memberships in groups you cannot see stay as they are.</value></data>
+  <data name="Edit_MoveHint" xml:space="preserve"><value>Choose the new parent group. The group and everything below it move together and inherit from the new parent.</value></data>
+  <data name="Edit_NoPermissionMove" xml:space="preserve"><value>You do not have permission to move user groups.</value></data>
+  <data name="Edit_ParentHidden" xml:space="preserve"><value>The current parent is a group you cannot see.</value></data>
+  <data name="Save_Failed" xml:space="preserve"><value>The changes were not saved: {0}</value></data>
+  <data name="Notice_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Notice_Activated" xml:space="preserve"><value>Activated.</value></data>
+  <data name="Notice_Deactivated" xml:space="preserve"><value>Deactivated.</value></data>
+  <data name="Notice_UserDeleted" xml:space="preserve"><value>User deleted.</value></data>
+  <data name="Notice_GroupDeleted" xml:space="preserve"><value>User group deleted.</value></data>
+  <data name="Notice_UserCreated" xml:space="preserve"><value>User created.</value></data>
+  <data name="Notice_GroupCreated" xml:space="preserve"><value>User group created.</value></data>
+  <data name="Discard_Title" xml:space="preserve"><value>Discard the changes?</value></data>
+  <data name="Discard_Message" xml:space="preserve"><value>The changes you made are not saved.</value></data>
+  <data name="Discard_Confirm" xml:space="preserve"><value>Discard</value></data>
+  <data name="Discard_Keep" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="Activate_UserTitle" xml:space="preserve"><value>Activate {0}?</value></data>
+  <data name="Activate_UserMessage" xml:space="preserve"><value>The user can sign in and act again, with everything granted to it.</value></data>
+  <data name="Deactivate_UserTitle" xml:space="preserve"><value>Deactivate {0}?</value></data>
+  <data name="Deactivate_UserMessage" xml:space="preserve"><value>The user can no longer sign in, and what it grants is ignored. You can activate it again later.</value></data>
+  <data name="Activate_GroupTitle" xml:space="preserve"><value>Activate {0}?</value></data>
+  <data name="Activate_GroupMessage" xml:space="preserve"><value>Its members get what the group grants again.</value></data>
+  <data name="Deactivate_GroupTitle" xml:space="preserve"><value>Deactivate {0}?</value></data>
+  <data name="Deactivate_GroupMessage" xml:space="preserve"><value>Its members no longer get what the group grants. You can activate it again later.</value></data>
+  <data name="Delete_UserTitle" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="Delete_UserMessage" xml:space="preserve"><value>The user is removed for good. To keep its history and only stop it from signing in, deactivate it instead.</value></data>
+  <data name="Delete_GroupTitle" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="Delete_GroupMessage" xml:space="preserve"><value>The group is removed for good, and its members lose what it granted.</value></data>
+  <data name="Picker_SearchPlaceholder" xml:space="preserve"><value>Search groups</value></data>
+  <data name="Picker_NoMatch" xml:space="preserve"><value>No group matches the search.</value></data>
+  <data name="Picker_More" xml:space="preserve"><value>Showing {0} of {1} groups. Search to narrow the list.</value></data>
+  <data name="Create_UserTitle" xml:space="preserve"><value>New user</value></data>
+  <data name="Create_GroupTitle" xml:space="preserve"><value>New user group</value></data>
+  <data name="Create_StepsLabel" xml:space="preserve"><value>Steps</value></data>
+  <data name="Create_Step_Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Create_Step_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Create_Step_Groups" xml:space="preserve"><value>Groups</value></data>
+  <data name="Create_Step_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Create_NameidHint" xml:space="preserve"><value>The name used to sign in. It is stored in lower case.</value></data>
+  <data name="Create_PasswordLabel" xml:space="preserve"><value>Initial password</value></data>
+  <data name="Create_ExpirationLabel" xml:space="preserve"><value>Password expires after (days, optional)</value></data>
+  <data name="Create_PasswordHint" xml:space="preserve"><value>At least 9 characters. Give it to the user over a safe channel.</value></data>
+  <data name="Create_GroupsLabel" xml:space="preserve"><value>Choose the groups the user belongs to</value></data>
+  <data name="Create_GroupsHint" xml:space="preserve"><value>The user gets the permissions and partition access of each group.</value></data>
+  <data name="Create_NoPartitions" xml:space="preserve"><value>Not placed in any partition.</value></data>
+  <data name="Create_EditLaterHint" xml:space="preserve"><value>Permissions and partition access are set afterwards with Edit.</value></data>
+  <data name="Create_GroupEditLaterHint" xml:space="preserve"><value>Permissions and partition access are set afterwards with Edit.</value></data>
+  <data name="Create_NoPermissionParent" xml:space="preserve"><value>You do not have permission to choose a parent group; the group is created at the top.</value></data>
+  <data name="Create_Failed" xml:space="preserve"><value>The entity was not created: {0}</value></data>
+  <data name="Create_LoadGroupsFailed" xml:space="preserve"><value>The groups could not be loaded: {0}</value></data>
+  <data name="Help_Tree_Title" xml:space="preserve"><value>Users and groups</value></data>
+  <data name="Help_Tree_P1" xml:space="preserve"><value>User groups collect users who share the same permissions and partition access. Groups can be nested; a group inherits what its parent groups grant.</value></data>
+  <data name="Help_Tree_P2" xml:space="preserve"><value>Each group shows its child groups first, then its users. A user who belongs to several groups appears under each of them, and users in no group you can see sit at the root next to the groups.</value></data>
+  <data name="Help_Tree_P3" xml:space="preserve"><value>The search matches nameids, names and descriptions, and opens the groups that lead to each match.</value></data>
+  <data name="Help_General_Title" xml:space="preserve"><value>User</value></data>
+  <data name="Help_General_P1" xml:space="preserve"><value>A user is an account that signs in and acts. Its nameid is the name used to sign in; it is unique and stored in lower case.</value></data>
+  <data name="Help_General_P2" xml:space="preserve"><value>An inactive user cannot sign in, and what it grants is ignored.</value></data>
+  <data name="Help_Groups_Title" xml:space="preserve"><value>Group memberships</value></data>
+  <data name="Help_Groups_P1" xml:space="preserve"><value>A user gets the permissions and partition access of every active group it belongs to, and of their parent groups.</value></data>
+  <data name="Help_Groups_P2" xml:space="preserve"><value>Granting access to a group rather than to each user is the normal way to manage access.</value></data>
+  <data name="Help_Permissions_Title" xml:space="preserve"><value>Direct permissions</value></data>
+  <data name="Help_Permissions_P1" xml:space="preserve"><value>The permissions granted to this entity itself. Its groups can grant more; what it may do is the union of both.</value></data>
+  <data name="Help_Permissions_P2" xml:space="preserve"><value>A permission says what kind of action is allowed. Partition access says on which data.</value></data>
+  <data name="Help_Partitions_Title" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Help_Partitions_P1" xml:space="preserve"><value>&quot;Partitions it belongs to&quot; decide who can see and change this entity: only actors with access to one of them.</value></data>
+  <data name="Help_Partitions_P2" xml:space="preserve"><value>&quot;Partitions it can reach&quot; decide which data it can act on. Access flows down: a partition gives access to everything below it.</value></data>
+  <data name="Help_Partitions_P3" xml:space="preserve"><value>You can only add or remove partitions you have access to yourself.</value></data>
+  <data name="Help_Password_Title" xml:space="preserve"><value>Password</value></data>
+  <data name="Help_Password_P1" xml:space="preserve"><value>The expiration says how long a password lasts. When it expires, the user must choose a new one at the next sign-in.</value></data>
+  <data name="Help_Password_P2" xml:space="preserve"><value>Passwords are never shown or stored in plain text.</value></data>
+  <data name="Help_PasswordReset_Title" xml:space="preserve"><value>Set a new password</value></data>
+  <data name="Help_PasswordReset_P1" xml:space="preserve"><value>Sets a new password for this user, for example when it forgot its own.</value></data>
+  <data name="Help_PasswordReset_P2" xml:space="preserve"><value>Give the password to the user over a safe channel; it cannot be read again.</value></data>
+  <data name="Help_GroupGeneral_Title" xml:space="preserve"><value>User group</value></data>
+  <data name="Help_GroupGeneral_P1" xml:space="preserve"><value>A group collects users that share permissions and partition access. Its nameid is unique and stored in lower case.</value></data>
+  <data name="Help_GroupGeneral_P2" xml:space="preserve"><value>An inactive group grants nothing to its members until it is activated again.</value></data>
+  <data name="Help_Hierarchy_Title" xml:space="preserve"><value>Group hierarchy</value></data>
+  <data name="Help_Hierarchy_P1" xml:space="preserve"><value>A group can have a parent group and inherits what its ancestors grant, so access can be built in layers.</value></data>
+  <data name="Help_Hierarchy_P2" xml:space="preserve"><value>A group cannot be its own parent or be placed below one of its descendants.</value></data>
+  <data name="Help_Members_Title" xml:space="preserve"><value>Members</value></data>
+  <data name="Help_Members_P1" xml:space="preserve"><value>The users you can see that belong to this group.</value></data>
+  <data name="Help_Members_P2" xml:space="preserve"><value>Membership is changed on each user, in its Groups topic.</value></data>
+  <data name="Help_GroupPermissions_Title" xml:space="preserve"><value>Group permissions</value></data>
+  <data name="Help_GroupPermissions_P1" xml:space="preserve"><value>The permissions this group grants to its members and to the members of its child groups.</value></data>
+  <data name="Help_GroupPermissions_P2" xml:space="preserve"><value>The administrators group always keeps its permissions.</value></data>
+  <data name="Help_GroupPartitions_Title" xml:space="preserve"><value>Group partitions</value></data>
+  <data name="Help_GroupPartitions_P1" xml:space="preserve"><value>&quot;Partitions it belongs to&quot; decide who can see and change the group. &quot;Partitions it can reach&quot; are granted to its members.</value></data>
+  <data name="Help_GroupPartitions_P2" xml:space="preserve"><value>You can only add or remove partitions you have access to yourself.</value></data>
+  <data name="Help_CreateUser_Title" xml:space="preserve"><value>New user</value></data>
+  <data name="Help_CreateUser_P1" xml:space="preserve"><value>A user needs a nameid and an initial password. Groups and partitions are optional.</value></data>
+  <data name="Help_CreateUser_P2" xml:space="preserve"><value>Permissions and partition access are set afterwards with Edit.</value></data>
+  <data name="Help_CreateGroup_Title" xml:space="preserve"><value>New user group</value></data>
+  <data name="Help_CreateGroup_P1" xml:space="preserve"><value>A group needs a nameid. Choose a parent to inherit its access.</value></data>
+  <data name="Help_CreateGroup_P2" xml:space="preserve"><value>Permissions and partition access are set afterwards with Edit.</value></data>
+</root>

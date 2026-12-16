@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -36,4 +36,17 @@
   <data name="Create_Option_Partition" xml:space="preserve"><value>Partition</value></data>
   <data name="Create_Option_Partition_Description" xml:space="preserve"><value>A node of the hierarchy that decides who can see and change the data in it.</value></data>
   <data name="Nav_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>Users</value></data>
+  <data name="Nav_Items" xml:space="preserve"><value>Items</value></data>
+  <data name="Nav_ServiceAccounts" xml:space="preserve"><value>Service accounts</value></data>
+  <data name="Create_Option_User" xml:space="preserve"><value>User</value></data>
+  <data name="Create_Option_User_Description" xml:space="preserve"><value>An account that signs in and acts, with its own permissions and groups.</value></data>
+  <data name="Create_Option_UserGroup" xml:space="preserve"><value>User group</value></data>
+  <data name="Create_Option_UserGroup_Description" xml:space="preserve"><value>A set of users that share permissions and partition access.</value></data>
+  <data name="Create_Option_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Create_Option_Item_Description" xml:space="preserve"><value>One physical unit of an article, placed in a container or on its own.</value></data>
+  <data name="Create_Option_Kit" xml:space="preserve"><value>Assembled kit</value></data>
+  <data name="Create_Option_Kit_Description" xml:space="preserve"><value>A kit item assembled from component items, which it then holds.</value></data>
+  <data name="Create_Option_ServiceAccount" xml:space="preserve"><value>Service account</value></data>
+  <data name="Create_Option_ServiceAccount_Description" xml:space="preserve"><value>An account for another system, with a client id and a secret.</value></data>
 </root>

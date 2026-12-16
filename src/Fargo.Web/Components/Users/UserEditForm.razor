@@ -1,0 +1,135 @@
+@* Edits a user in place, one topic per save: General (PATCH), Groups, Permissions and Partitions (one PUT each). *@
+@using Fargo.Web.Users
+@inject IStringLocalizer<UserText> T
+
+<TopicEditForm Model="Model" Topics="Topics" Title="@T["Edit_UserTitle", User.Nameid]"
+               ActiveTab="@ActiveTab" ActiveTabChanged="ActiveTabChanged" HasChanges="HasChanges"
+               Saving="Saving" Error="@Error" ServerErrors="ServerErrors" OnSave="OnSave" OnCancel="OnCancel">
+    <Icon><FluentIcon Value="@(new RegularIcons.Size24.Person())" Color="Color.Custom" CustomColor="currentColor" /></Icon>
+    <Content Context="topic">
+        @switch (topic)
+        {
+            case UserTabs.General:
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Identification"]" Help="UserHelp.General" />
+                    @if (!CanEditFields)
+                    {
+                        <p class="fargo-hint">@T["Edit_NoPermissionFields"]</p>
+                    }
+                    <div class="fargo-fields">
+                        <div class="fargo-field wide">
+                            <FluentTextField @bind-Value="Model.Nameid" Label="@T["Field_Nameid"]" Required="true" Immediate="true"
+                                             Disabled="@(!CanEditFields || Saving)" Maxlength="100" />
+                            <ValidationMessage For="() => Model.Nameid" />
+                        </div>
+                        <div class="fargo-field">
+                            <FluentTextField @bind-Value="Model.FirstName" Label="@T["Field_FirstName"]" Immediate="true"
+                                             Disabled="@(!CanEditFields || Saving)" Maxlength="50" />
+                            <ValidationMessage For="() => Model.FirstName" />
+                        </div>
+                        <div class="fargo-field">
+                            <FluentTextField @bind-Value="Model.LastName" Label="@T["Field_LastName"]" Immediate="true"
+                                             Disabled="@(!CanEditFields || Saving)" Maxlength="100" />
+                            <ValidationMessage For="() => Model.LastName" />
+                        </div>
+                        <div class="fargo-field wide">
+                            <FluentTextArea @bind-Value="Model.Description" Label="@T["Field_Description"]" Immediate="true" Rows="3"
+                                            Disabled="@(!CanEditFields || Saving)" Maxlength="500" Resize="TextAreaResize.Vertical" />
+                            <ValidationMessage For="() => Model.Description" />
+                        </div>
+                    </div>
+                </section>
+                break;
+
+            case UserTabs.Groups:
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Groups"]" Help="UserHelp.Groups" />
+                    @if (!CanChangeGroups)
+                    {
+                        <p class="fargo-hint">@T["Edit_NoPermissionGroups"]</p>
+                    }
+                    @if (HiddenGroups.Count > 0)
+                    {
+                        <p class="fargo-hint">@T.Plural(HiddenGroups.Count, "Edit_HiddenGroupsStay")</p>
+                    }
+                    <UserGroupPicker Groups="Tree.Groups" Multiple="true" Selected="Model.Groups.Select(g => g.Guid).ToList()"
+                                     Disabled="@(!CanChangeGroups || Saving)" OnToggle="ToggleGroup" Label="@T["Edit_GroupsLabel"]" />
+                </section>
+                break;
+
+            case UserTabs.Permissions:
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Permissions"]" Help="UserHelp.Permissions" />
+                    <PermissionEditor Selected="Model.Access.Permissions" CanChange="CanChangePermissions" Disabled="Saving" />
+                </section>
+                break;
+
+            case UserTabs.Partitions:
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Partitions"]" Help="UserHelp.Partitions" />
+                    <ActorPartitions Model="Model.Access" CanChange="CanChangePartitions" CanSearch="CanSearchPartitions"
+                                     Search="PartitionSearch" Accessible="AccessiblePartitions" Disabled="Saving" />
+                </section>
+                break;
+        }
+    </Content>
+</TopicEditForm>
+
+@code {
+    [Parameter, EditorRequired] public UserDetails User { get; set; } = default!;
+
+    [Parameter, EditorRequired] public UserTree Tree { get; set; } = UserTree.Empty;
+
+    [Parameter, EditorRequired] public UserEditModel Original { get; set; } = default!;
+
+    [Parameter, EditorRequired] public UserEditModel Model { get; set; } = default!;
+
+    [Parameter] public bool CanEditFields { get; set; }
+
+    [Parameter] public bool CanChangeGroups { get; set; }
+
+    [Parameter] public bool CanChangePermissions { get; set; }
+
+    [Parameter] public bool CanChangePartitions { get; set; }
+
+    [Parameter] public bool CanSearchPartitions { get; set; }
+
+    [Parameter] public Func<string?, CancellationToken, Task<IReadOnlyList<NamedReference>>>? PartitionSearch { get; set; }
+
+    [Parameter] public IReadOnlySet<Guid>? AccessiblePartitions { get; set; }
+
+    [Parameter] public string ActiveTab { get; set; } = UserTabs.General;
+
+    [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    [Parameter] public bool Saving { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public IReadOnlyDictionary<string, IReadOnlyList<string>>? ServerErrors { get; set; }
+
+    [Parameter] public EventCallback OnSave { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private IReadOnlyList<TopicEditForm.Topic> Topics =>
+    [
+        new(UserTabs.General, T["Tab_General"], [nameof(UserEditModel.Nameid), nameof(UserEditModel.FirstName), nameof(UserEditModel.LastName), nameof(UserEditModel.Description)]),
+        new(UserTabs.Groups, T["Tab_Groups"], [nameof(UserEditModel.Groups)]),
+        new(UserTabs.Permissions, T["Tab_Permissions"], []),
+        new(UserTabs.Partitions, T["Tab_Partitions"], [])
+    ];
+
+    private bool HasChanges => UserChangesBuilder.Build(Original, Model, ActiveTab).HasChanges;
+
+    // Memberships in groups the signed-in user cannot see are kept: the picker cannot show them to remove.
+    private IReadOnlyList<NamedReference> HiddenGroups => Model.Groups.Where(g => !Tree.Groups.Contains(g.Guid)).ToList();
+
+    private void ToggleGroup(Guid guid)
+    {
+        if (Model.Groups.RemoveAll(g => g.Guid == guid) == 0 && Tree.Groups.Find(guid) is { } group)
+        {
+            Model.Groups.Add(new NamedReference(group.Guid, group.Nameid));
+        }
+    }
+}

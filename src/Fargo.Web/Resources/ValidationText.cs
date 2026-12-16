@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Resources;
 using Fargo.Web.Localization;
 
@@ -63,5 +63,24 @@ public static class ValidationText
 
     public static string NewPasswordRequired => Get(nameof(NewPasswordRequired));
 
+    public static string NameidRequired => Get(nameof(NameidRequired));
+
+    public static string NameidFormat => Get(nameof(NameidFormat));
+
+    public static string FirstNameTooLong => Get(nameof(FirstNameTooLong));
+
+    public static string LastNameTooLong => Get(nameof(LastNameTooLong));
+
+    public static string NameCannotBeCleared => Get(nameof(NameCannotBeCleared));
+
+    public static string UserPasswordLength => Get(nameof(UserPasswordLength));
+
+    public static string PasswordExpirationRange => Get(nameof(PasswordExpirationRange));
+
+    public static string ArticleRequired => Get(nameof(ArticleRequired));
+
+    public static string KitArticleRequired => Get(nameof(KitArticleRequired));
+
+    public static string KitItemsRequired => Get(nameof(KitItemsRequired));
     public static string ParentPartitionRequired => Get(nameof(ParentPartitionRequired));
 }

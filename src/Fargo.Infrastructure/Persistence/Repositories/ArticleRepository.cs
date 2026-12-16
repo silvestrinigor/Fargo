@@ -123,7 +123,8 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
 
         articleQueryFiltered = ApplySearch(articleQueryFiltered, search);
 
-        if (guids is not null)
+        // The API binds a missing guids parameter to an empty array, so empty means "no filter".
+        if (guids is { Count: > 0 })
         {
             articleQueryFiltered = articleQueryFiltered.Where(a => guids.Contains(a.Guid));
         }

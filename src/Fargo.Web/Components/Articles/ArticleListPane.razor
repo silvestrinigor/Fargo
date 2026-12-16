@@ -1,83 +1,44 @@
-@using Fargo.Web.Articles
+﻿@using Fargo.Web.Articles
 @inject IStringLocalizer<ArticleText> T
 
-<div class="list-pane">
-    <div class="list-header">
-        <span class="list-title">@T["List_Title"]</span>
-        <InfoButton Topic="ArticleHelp.List" />
-    </div>
-
-    <FluentSearch Value="@Search"
-                  ValueChanged="SearchChanged"
-                  Immediate="true"
-                  ImmediateDelay="300"
-                  Placeholder="@T["List_SearchPlaceholder"]"
-                  Style="width: 100%;" />
-
-    <div class="list-summary" aria-live="polite">
-        @if (!Loading && Error is null)
+<TreePane Title="@T["List_Title"]"
+          Help="ArticleHelp.List"
+          Search="@Search"
+          SearchChanged="SearchChanged"
+          SearchDelay="300"
+          SearchPlaceholder="@T["List_SearchPlaceholder"]"
+          Summary="@T.Plural(Total, "List_Count")"
+          Loading="Loading"
+          Error="@Error"
+          IsEmpty="@(Items.Count == 0)"
+          EmptyText="@T["List_Empty"]"
+          NoMatchText="@T["List_NoMatch"]"
+          ClearSearchText="@T["List_ClearSearch"]">
+    <FluentTreeView Class="fargo-tree" aria-label="@T["List_Title"]">
+        @foreach (var item in Items)
         {
-            <span>@T.Plural(Total, "List_Count")</span>
-        }
-    </div>
-
-    <div class="list-body">
-        @if (Loading && Items.Count == 0)
-        {
-            <div class="list-center"><FluentProgressRing /></div>
-        }
-        else if (Error is not null)
-        {
-            <StatusMessage Kind="StatusMessage.StatusKind.Error">@Error</StatusMessage>
-        }
-        else if (Items.Count == 0)
-        {
-            <StatusMessage>@(HasSearch ? T["List_NoMatch"] : T["List_Empty"])</StatusMessage>
-            @if (HasSearch)
-            {
-                <div class="list-more">
-                    <FluentButton Appearance="Appearance.Outline" OnClick="() => SearchChanged.InvokeAsync(null)">
-                        @T["List_ClearSearch"]
-                    </FluentButton>
-                </div>
-            }
-        }
-        else
-        {
-            <ul class="article-list" aria-label="@T["List_Title"]">
-                @foreach (var item in Items)
+            <FluentTreeItem @key="item.Guid"
+                            Text="@item.Name"
+                            Selected="@(item.Guid == SelectedGuid)"
+                            SelectedChanged="@(selected => SelectedChangedAsync(item.Guid, selected))">
+                <span slot="start"><ArticleTypeIcon Type="item.Type" /></span>
+                @if (!item.IsActive)
                 {
-                    <li>
-                        <button type="button"
-                                class="article-row @(item.Guid == SelectedGuid ? "selected" : null)"
-                                aria-current="@(item.Guid == SelectedGuid ? "true" : null)"
-                                @onclick="() => OnSelect.InvokeAsync(item.Guid)">
-                            <ArticleTypeIcon Type="item.Type" />
-                            <span class="article-name">@item.Name</span>
-                            @if (!item.IsActive)
-                            {
-                                <span class="article-inactive">@T["Article_Inactive"]</span>
-                            }
-                        </button>
-                    </li>
+                    <span slot="end" class="fargo-tree-badge">@T["Article_Inactive"]</span>
                 }
-            </ul>
-
-            @if (HasNextPage)
-            {
-                <div class="list-more">
-                    <FluentButton Appearance="Appearance.Outline"
-                                  Loading="LoadingMore"
-                                  Disabled="LoadingMore"
-                                  OnClick="OnLoadMore">
-                        @T["List_LoadMore"]
-                    </FluentButton>
-                </div>
-            }
+            </FluentTreeItem>
         }
-    </div>
-</div>
+    </FluentTreeView>
 
+    @if (HasNextPage)
+    {
+        <div class="fargo-list-more">
+            <FluentButton Appearance="Appearance.Outline" Loading="LoadingMore" Disabled="LoadingMore" OnClick="OnLoadMore">
+                @T["List_LoadMore"]
+            </FluentButton>
+        </div>
+    }
+</TreePane>
 @code {
     [Parameter] public IReadOnlyList<ArticleListItem> Items { get; set; } = [];
 
@@ -101,5 +62,11 @@
 
     [Parameter] public EventCallback OnLoadMore { get; set; }
 
-    private bool HasSearch => !string.IsNullOrWhiteSpace(Search);
+    private async Task SelectedChangedAsync(Guid guid, bool selected)
+    {
+        if (selected && guid != SelectedGuid)
+        {
+            await OnSelect.InvokeAsync(guid);
+        }
+    }
 }

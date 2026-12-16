@@ -1,0 +1,470 @@
+@page "/items"
+@page "/items/{ItemGuid:guid}"
+@attribute [Authorize]
+@implements IDisposable
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Articles
+@using Fargo.Web.Items
+@using Fargo.Web.Components.Items
+@inject ItemService ItemApi
+@inject PartitionService PartitionApi
+@inject UserAccessService Access
+@inject NavigationManager Navigation
+@inject IDialogService Dialogs
+@inject CreatedEntities Created
+@inject ApiErrors Errors
+@inject IStringLocalizer<ItemText> T
+@inject IStringLocalizer<CommonText> C
+
+<PageTitle>@T["Page_Title"]</PageTitle>
+
+@if (!_checked)
+{
+    <div class="fargo-center"><FluentProgressRing /></div>
+}
+else if (!_access.CanReadItems)
+{
+    <StatusMessage Kind="StatusMessage.StatusKind.Warning">@(_accessError ?? T["Page_NoPermission"])</StatusMessage>
+}
+else
+{
+    <div class="fargo-layout">
+        <aside class="fargo-layout-list" aria-label="@T["Page_TreeLabel"]">
+            <ItemTreePane SelectedGuid="ItemGuid" Version="_treeVersion" OpenPath="_openPath"
+                          OnSelect="@(g => Navigation.NavigateTo($"/items/{g}"))" />
+        </aside>
+
+        <section class="fargo-layout-details" aria-label="@T["Page_DetailsLabel"]">
+            @if (_item is not null && _edit is not null && _original is not null)
+            {
+                <ItemEditForm Item="_item" Article="_article" Original="_original" Model="_edit"
+                              CanChangePartitions="_access.CanChangeItemPartitions" CanSearchPartitions="_access.CanReadPartitions"
+                              PartitionSearch="SearchPartitionsAsync" AccessiblePartitions="_access.Partitions"
+                              Saving="_saving" Error="@_editError" OnSave="SaveAsync" OnCancel="CancelEditAsync" />
+            }
+            else
+            {
+                <DetailsStatus State="_detailsState" Notice="@_notice" Error="@_detailsError"
+                               EmptyText="@T["Details_SelectOne"]" NotFoundText="@T["Details_NotAvailable"]" ForbiddenText="@T["Details_NoAccess"]">
+                    @if (_item is not null)
+                    {
+                        <ItemDetailsPane Item="_item" Article="_article" @bind-ActiveTab="_tab" Notice="@_notice" Busy="_busy"
+                                         CanEdit="_access.CanChangeItemPartitions" OnEdit="StartEdit"
+                                         CanMarkLost="_access.CanMarkItemsLost" CanFix="_access.CanFixItems" CanMove="_access.CanMoveItems"
+                                         CanAssemble="_access.CanAssembleKits" CanDelete="_access.CanDeleteItems"
+                                         OnAction="RunActionAsync" OnMove="MoveAsync" />
+                    }
+                </DetailsStatus>
+            }
+        </section>
+    </div>
+
+    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+}
+
+@code {
+    private bool _checked;
+    private UserAccess _access = UserAccess.None;
+    private string? _accessError;
+
+    private int _treeVersion;
+    private IReadOnlyList<Guid> _openPath = [];
+
+    private Guid? _shownGuid;
+    private DetailsState _detailsState = DetailsState.Empty;
+    private ItemDetails? _item;
+    private ItemArticle? _article;
+    private string? _detailsError;
+    private CancellationTokenSource? _detailsCts;
+
+    private ItemEditModel? _original;
+    private ItemEditModel? _edit;
+    private bool _saving;
+    private bool _busy;
+    private string? _editError;
+    private string? _notice;
+    private string? _pendingNotice;
+    private string _tab = ItemTabs.General;
+
+    [Parameter] public Guid? ItemGuid { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The app is prerendered once before it turns interactive; loading then would call the API twice.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            _access = await Access.GetAsync();
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _accessError = message;
+        }
+
+        _checked = true;
+
+        Created.Created += OnEntityCreatedAsync;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!RendererInfo.IsInteractive || !_access.CanReadItems)
+        {
+            return;
+        }
+
+        if (ItemGuid != _shownGuid)
+        {
+            CloseEdit();
+            _notice = _pendingNotice;
+            _pendingNotice = null;
+
+            await LoadDetailsAsync();
+        }
+    }
+
+    private bool IsDirty => _edit is not null && _original is not null && ItemEditModel.HasChanges(_original, _edit);
+
+    private void StartEdit()
+    {
+        if (_item is null)
+        {
+            return;
+        }
+
+        _notice = null;
+        _editError = null;
+        _original = ItemEditModel.From(_item);
+        _edit = _original.Copy();
+    }
+
+    private void CloseEdit()
+    {
+        _original = null;
+        _edit = null;
+        _editError = null;
+        _saving = false;
+    }
+
+    private async Task CancelEditAsync()
+    {
+        if (!IsDirty || await ConfirmDiscardAsync())
+        {
+            CloseEdit();
+        }
+    }
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (IsDirty && !await ConfirmDiscardAsync())
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    private async Task<bool> ConfirmDiscardAsync()
+    {
+        var dialog = await Dialogs.ShowConfirmationAsync(T["Discard_Message"], T["Discard_Confirm"], T["Discard_Keep"], T["Discard_Title"]);
+
+        return !(await dialog.Result).Cancelled;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_edit is not { } edited || _original is null || _item is not { } item || _saving)
+        {
+            return;
+        }
+
+        var (add, remove) = ItemEditModel.Changes(_original, edited);
+
+        if (add.Count + remove.Count == 0)
+        {
+            return;
+        }
+
+        _saving = true;
+        _editError = null;
+
+        try
+        {
+            await ItemApi.SetPartitionsAsync(item.Guid, add, remove);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            if (ReferenceEquals(_edit, edited))
+            {
+                _editError = T["Save_Failed", message];
+                _saving = false;
+            }
+
+            return;
+        }
+
+        if (!ReferenceEquals(_edit, edited))
+        {
+            return;
+        }
+
+        CloseEdit();
+        _notice = T["Notice_Saved"];
+
+        await LoadDetailsAsync();
+    }
+
+    private Task RunActionAsync(ItemDetailsPane.ItemAction action)
+    {
+        if (_item is not { } item)
+        {
+            return Task.CompletedTask;
+        }
+
+        var label = T["Item_Label", _article?.Name ?? T["Picker_RestrictedArticle"], item.ShortId].Value;
+
+        return action switch
+        {
+            ItemDetailsPane.ItemAction.ToggleLost => ConfirmAndRunAsync(
+                item.IsLost ? T["Found_Title", label] : T["Lost_Title", label],
+                item.IsLost ? T["Found_Message"] : T["Lost_Message"],
+                item.IsLost ? T["Action_MarkFound"] : T["Action_MarkLost"],
+                () => ItemApi.SetLostAsync(item.Guid, !item.IsLost),
+                item.IsLost ? T["Notice_Found"] : T["Notice_Lost"]),
+            ItemDetailsPane.ItemAction.ToggleFixed => ConfirmAndRunAsync(
+                item.IsFixed ? T["Unfix_Title", label] : T["Fix_Title", label],
+                item.IsFixed ? T["Unfix_Message"] : T["Fix_Message"],
+                item.IsFixed ? T["Action_Unfix"] : T["Action_Fix"],
+                () => ItemApi.SetFixedAsync(item.Guid, !item.IsFixed),
+                item.IsFixed ? T["Notice_Unfixed"] : T["Notice_Fixed"]),
+            ItemDetailsPane.ItemAction.Disassemble => ConfirmAndRunAsync(
+                T["Disassemble_Title", label], T["Disassemble_Message"], T["Action_Disassemble"],
+                () => ItemApi.DisassembleAsync(item.Guid), T["Notice_Disassembled"]),
+            ItemDetailsPane.ItemAction.RemoveFromContainer => ConfirmAndRunAsync(
+                T["Remove_Title", label], T["Remove_Message"], T["Move_Remove"],
+                () => ItemApi.RemoveFromContainerAsync(item.Guid), T["Notice_Removed"]),
+            ItemDetailsPane.ItemAction.Delete => ConfirmAndRunAsync(
+                T["Delete_Title", label], T["Delete_Message"], T["Action_Delete"],
+                () => ItemApi.DeleteAsync(item.Guid), T["Notice_Deleted"],
+                after: item.ParentGuid is { } parent ? $"/items/{parent}" : "/items"),
+            _ => Task.CompletedTask
+        };
+    }
+
+    private async Task MoveAsync((Guid Container, bool EnforceLimits) move)
+    {
+        if (_item is not { } item || _busy)
+        {
+            return;
+        }
+
+        await SendAsync(() => ItemApi.MoveAsync(item.Guid, move.Container, move.EnforceLimits), T["Notice_Moved"], after: null);
+    }
+
+    private async Task ConfirmAndRunAsync(string title, string message, string confirm, Func<Task> action, string done, string? after = null)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        var dialog = await Dialogs.ShowConfirmationAsync(message, confirm, C["Action_Cancel"], title);
+
+        if ((await dialog.Result).Cancelled)
+        {
+            return;
+        }
+
+        await SendAsync(action, done, after);
+    }
+
+    // Sends one action, then reloads the tree and either the details or, after a delete, the place the item was in.
+    private async Task SendAsync(Func<Task> action, string done, string? after)
+    {
+        _busy = true;
+        _notice = null;
+
+        try
+        {
+            await action();
+        }
+        catch (Exception ex) when (IsHandled(ex, out var error))
+        {
+            _notice = T["Action_Failed", error];
+            _busy = false;
+
+            return;
+        }
+
+        _busy = false;
+        _treeVersion++;
+
+        if (after is null)
+        {
+            _notice = done;
+            await LoadDetailsAsync();
+        }
+        else
+        {
+            _pendingNotice = done;
+            Navigation.NavigateTo(after);
+        }
+    }
+
+    private async Task<IReadOnlyList<NamedReference>> SearchPartitionsAsync(string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var found = await PartitionApi.SearchAsync(text, 20, cancellationToken);
+
+            return found.Where(p => _access.Partitions.Contains(p.Guid)).Take(8).ToList();
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+            return [];
+        }
+    }
+
+    private async Task LoadDetailsAsync()
+    {
+        _detailsCts?.Cancel();
+
+        _shownGuid = ItemGuid;
+        _item = null;
+        _article = null;
+        _detailsError = null;
+
+        if (ItemGuid is not { } guid)
+        {
+            _detailsState = DetailsState.Empty;
+
+            return;
+        }
+
+        var cts = _detailsCts = new CancellationTokenSource();
+
+        _detailsState = DetailsState.Loading;
+
+        try
+        {
+            var item = await ItemApi.GetAsync(guid, cts.Token);
+
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _item = item;
+            _detailsState = item is null ? DetailsState.NotFound : DetailsState.Ready;
+
+            if (item is not null)
+            {
+                _ = LoadSecondaryAsync(item, cts.Token);
+            }
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+        }
+        catch (ForbiddenApiException)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _detailsState = DetailsState.Forbidden;
+            }
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _detailsError = message;
+                _detailsState = DetailsState.Error;
+            }
+        }
+    }
+
+    // The article, the partition names and the container path load after the item, each on its own.
+    private async Task LoadSecondaryAsync(ItemDetails item, CancellationToken token)
+    {
+        var articleTask = ItemApi.ArticlesAsync([item.ArticleGuid], token);
+        var namesTask = ItemApi.ResolvePartitionNamesAsync(item, token);
+        var pathTask = item.ParentGuid is null ? Task.FromResult<IReadOnlyList<ItemListItem>>([]) : ItemApi.GetContainerPathAsync(item.Guid, token);
+
+        try
+        {
+            _article = (await articleTask).GetValueOrDefault(item.ArticleGuid);
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+        }
+
+        try
+        {
+            var named = await namesTask;
+
+            if (!token.IsCancellationRequested && ReferenceEquals(_item, item))
+            {
+                _item = named;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+        }
+
+        try
+        {
+            // The tree opens the containers that lead to the item, so it is in sight.
+            var path = await pathTask;
+
+            if (!token.IsCancellationRequested)
+            {
+                _openPath = path.Select(p => p.Guid).ToList();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+        }
+    }
+
+    private bool IsHandled(Exception exception, out string message)
+    {
+        message = Errors.Message(exception);
+
+        if (CurrentUserApi.IsSessionExpired(exception))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return true;
+        }
+
+        return exception is FargoApiException or HttpRequestException;
+    }
+
+    private Task OnEntityCreatedAsync(string kind, Guid guid)
+    {
+        if (kind != CreatedKinds.Item)
+        {
+            return Task.CompletedTask;
+        }
+
+        _pendingNotice = T["Notice_Created"];
+
+        return InvokeAsync(() =>
+        {
+            _treeVersion++;
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        Created.Created -= OnEntityCreatedAsync;
+
+        _detailsCts?.Cancel();
+        _detailsCts?.Dispose();
+    }
+}

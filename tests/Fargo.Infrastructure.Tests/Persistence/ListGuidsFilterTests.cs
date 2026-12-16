@@ -16,7 +16,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Fargo.Infrastructure.Tests.Persistence;
 
 /// <summary>
-/// Every list can be restricted to some guids: null applies no filter and an empty collection matches nothing.
+/// Every list can be restricted to some guids: null and an empty collection apply no filter,
+/// because the API binds a missing query parameter to an empty array.
 /// </summary>
 public class ListGuidsFilterTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {
@@ -124,11 +125,12 @@ public class ListGuidsFilterTests(PostgresFixture postgres) : IClassFixture<Post
 
         Assert.Equal([wanted], await list(context, [wanted]));
 
-        Assert.Empty(await list(context, []));
+        foreach (var noFilter in new IReadOnlyCollection<Guid>?[] { null, [] })
+        {
+            var unfiltered = (await list(context, noFilter)).ToList();
 
-        var unfiltered = (await list(context, null)).ToList();
-
-        Assert.Contains(wanted, unfiltered);
-        Assert.Contains(other, unfiltered);
+            Assert.Contains(wanted, unfiltered);
+            Assert.Contains(other, unfiltered);
+        }
     }
 }

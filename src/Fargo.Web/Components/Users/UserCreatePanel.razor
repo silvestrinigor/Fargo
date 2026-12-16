@@ -1,0 +1,335 @@
+@* Creates a user inside the create dialog, step by step: the account, the initial password, then the groups and
+   partitions when the signed-in user may set them. Next checks the open step; Create checks them all. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Users
+@inject UserService UserApi
+@inject PartitionService PartitionApi
+@inject UserAccessService Access
+@inject CreatedEntities Created
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<UserText> T
+@inject IStringLocalizer<CommonText> C
+@implements IDisposable
+
+<div class="fargo-create">
+    <header class="fargo-pane-header">
+        <FluentIcon Value="@(new RegularIcons.Size24.PersonAdd())" Color="Color.Custom" CustomColor="currentColor" />
+        <h1>@T["Create_UserTitle"]</h1>
+        <InfoButton Topic="UserHelp.CreateUser" />
+    </header>
+
+    @if (_access is null)
+    {
+        <div class="fargo-center"><FluentProgressRing /></div>
+    }
+    else
+    {
+        <WizardSteps Titles="Steps.Select(StepTitle).ToList()" Current="_index" Label="@T["Create_StepsLabel"]" />
+
+        <EditForm EditContext="_editContext" OnSubmit="SubmitAsync" class="fargo-create-body">
+            <DataAnnotationsValidator />
+
+            <div class="fargo-create-scroll">
+                @if (_formErrors.Count > 0)
+                {
+                    <StatusMessage Kind="StatusMessage.StatusKind.Error">
+                        @foreach (var error in _formErrors)
+                        {
+                            <div>@error</div>
+                        }
+                    </StatusMessage>
+                }
+
+                @switch (Current)
+                {
+                    case Step.Account:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Section_Identification"]" Help="UserHelp.General" />
+                            <div class="fargo-fields">
+                                <div class="fargo-field wide">
+                                    <FluentTextField @bind-Value="_model.Nameid" Label="@T["Field_Nameid"]" Required="true" Immediate="true"
+                                                     Disabled="_saving" Autofocus="true" Maxlength="100" autocomplete="off" />
+                                    <ValidationMessage For="() => _model.Nameid" />
+                                    <span class="fargo-hint">@T["Create_NameidHint"]</span>
+                                </div>
+                                <div class="fargo-field">
+                                    <FluentTextField @bind-Value="_model.FirstName" Label="@T["Field_FirstNameOptional"]" Immediate="true"
+                                                     Disabled="_saving" Maxlength="50" />
+                                    <ValidationMessage For="() => _model.FirstName" />
+                                </div>
+                                <div class="fargo-field">
+                                    <FluentTextField @bind-Value="_model.LastName" Label="@T["Field_LastNameOptional"]" Immediate="true"
+                                                     Disabled="_saving" Maxlength="100" />
+                                    <ValidationMessage For="() => _model.LastName" />
+                                </div>
+                                <div class="fargo-field wide">
+                                    <FluentTextArea @bind-Value="_model.Description" Label="@T["Field_DescriptionOptional"]" Immediate="true" Rows="2"
+                                                    Disabled="_saving" Maxlength="500" Resize="TextAreaResize.Vertical" />
+                                    <ValidationMessage For="() => _model.Description" />
+                                </div>
+                            </div>
+                        </section>
+                        break;
+
+                    case Step.Password:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Section_Password"]" Help="UserHelp.Password" />
+                            <div class="fargo-fields">
+                                <div class="fargo-field">
+                                    <FluentTextField @bind-Value="_model.Password" TextFieldType="TextFieldType.Password" Label="@T["Create_PasswordLabel"]"
+                                                     Required="true" Immediate="true" Disabled="_saving" Maxlength="512" autocomplete="new-password" />
+                                    <ValidationMessage For="() => _model.Password" />
+                                </div>
+                                <div class="fargo-field">
+                                    <FluentNumberField TValue="int?" @bind-Value="_model.PasswordExpirationDays" Label="@T["Create_ExpirationLabel"]"
+                                                       Min="1" Max="3650" Immediate="true" Disabled="_saving" />
+                                    <ValidationMessage For="() => _model.PasswordExpirationDays" />
+                                </div>
+                            </div>
+                            <p class="fargo-hint">@T["Create_PasswordHint"]</p>
+                        </section>
+                        break;
+
+                    case Step.Groups:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Section_Groups"]" Help="UserHelp.Groups" />
+                            @if (_groupsError is not null)
+                            {
+                                <StatusMessage Kind="StatusMessage.StatusKind.Error">@_groupsError</StatusMessage>
+                            }
+                            else if (_groups is null)
+                            {
+                                <div class="fargo-center"><FluentProgressRing /></div>
+                            }
+                            else
+                            {
+                                <UserGroupPicker Groups="_groups" Multiple="true" Selected="_model.Groups.Select(g => g.Guid).ToList()"
+                                                 Disabled="_saving" OnToggle="ToggleGroup" Label="@T["Create_GroupsLabel"]" />
+                            }
+                            <p class="fargo-hint">@T["Create_GroupsHint"]</p>
+                        </section>
+                        break;
+
+                    case Step.Partitions:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Section_Partitions"]" Help="UserHelp.Partitions" />
+                            <PartitionPicker Partitions="_model.Partitions" CanChange="true" CanSearch="_access.CanReadPartitions"
+                                             Search="SearchPartitionsAsync" Disabled="_saving" EmptyText="@T["Create_NoPartitions"]"
+                                             OnChanged="TrackInput" />
+                            <p class="fargo-hint">@T["Create_EditLaterHint"]</p>
+                        </section>
+                        break;
+                }
+            </div>
+
+            <div class="fargo-create-actions">
+                @if (_index > 0)
+                {
+                    <FluentButton Appearance="Appearance.Outline" Disabled="_saving" OnClick="Back">@C["Action_Back"]</FluentButton>
+                }
+                @if (_index < Steps.Count - 1)
+                {
+                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Disabled="_saving">@C["Action_Next"]</FluentButton>
+                }
+                else
+                {
+                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Loading="_saving" Disabled="_saving">@C["Action_Create"]</FluentButton>
+                }
+                <FluentButton Class="cancel" Appearance="Appearance.Outline" Disabled="_saving" OnClick="() => Session.Cancel()">@C["Action_Cancel"]</FluentButton>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private enum Step { Account, Password, Groups, Partitions }
+
+    private static readonly Dictionary<Step, string[]> StepFields = new()
+    {
+        [Step.Account] = [nameof(UserCreateModel.Nameid), nameof(UserCreateModel.FirstName), nameof(UserCreateModel.LastName), nameof(UserCreateModel.Description)],
+        [Step.Password] = [nameof(UserCreateModel.Password), nameof(UserCreateModel.PasswordExpirationDays)],
+        [Step.Groups] = [],
+        [Step.Partitions] = []
+    };
+
+    private readonly UserCreateModel _model = new();
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _messages = default!;
+    private UserAccess? _access;
+    private Hierarchy<UserGroupListItem>? _groups;
+    private string? _groupsError;
+    private List<string> _formErrors = [];
+    private int _index;
+    private bool _saving;
+
+    [Parameter, EditorRequired] public CreateSession Session { get; set; } = default!;
+
+    private List<Step> Steps
+    {
+        get
+        {
+            var steps = new List<Step> { Step.Account, Step.Password };
+
+            // The API checks these permissions when the request sets groups or partitions.
+            if (_access is { CanReadUserGroups: true, CanChangeUserGroupMembers: true })
+            {
+                steps.Add(Step.Groups);
+            }
+
+            if (_access?.CanChangeUserPartitions == true)
+            {
+                steps.Add(Step.Partitions);
+            }
+
+            return steps;
+        }
+    }
+
+    private Step Current => Steps[Math.Min(_index, Steps.Count - 1)];
+
+    private string StepTitle(Step step) => T[$"Create_Step_{step}"];
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+        _messages = new ValidationMessageStore(_editContext);
+        _editContext.OnFieldChanged += OnFieldChanged;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _access = await Access.GetAsync();
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+
+        if (Steps.Contains(Step.Groups))
+        {
+            try
+            {
+                var groups = await UserApi.GetAllGroupsAsync();
+
+                _groups = new Hierarchy<UserGroupListItem>(groups, g => g.Guid, g => g.ParentGuid, g => g.Nameid);
+            }
+            catch (Exception ex) when (ex is FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+            {
+                _groupsError = Errors.Message(ex);
+            }
+        }
+    }
+
+    private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        _messages.Clear(e.FieldIdentifier);
+        TrackInput();
+    }
+
+    private void TrackInput() => Session.HasInput = _model.HasInput;
+
+    private void ToggleGroup(Guid guid)
+    {
+        if (_model.Groups.RemoveAll(g => g.Guid == guid) == 0 && _groups?.Find(guid) is { } group)
+        {
+            _model.Groups.Add(new NamedReference(group.Guid, group.Nameid));
+        }
+
+        TrackInput();
+    }
+
+    private void Back()
+    {
+        _formErrors = [];
+        _index = Math.Max(0, _index - 1);
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_index < Steps.Count - 1)
+        {
+            if (StepValidation.Validate(_editContext, _messages, _model, StepFields[Current]))
+            {
+                _index++;
+            }
+
+            return;
+        }
+
+        // Create checks every step and opens the first one with an error.
+        for (var i = 0; i < Steps.Count; i++)
+        {
+            if (!StepValidation.Validate(_editContext, _messages, _model, StepFields[Steps[i]]))
+            {
+                _index = i;
+
+                return;
+            }
+        }
+
+        await CreateAsync();
+    }
+
+    private async Task CreateAsync()
+    {
+        if (_saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _formErrors = [];
+
+        Guid guid;
+
+        try
+        {
+            guid = await UserApi.CreateUserAsync(_model);
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            var unmatched = ServerValidation.Apply(_editContext, _messages, _model, Errors.FieldErrors(ex));
+
+            _formErrors = [T["Create_Failed", Errors.Message(ex)], .. unmatched];
+            _saving = false;
+
+            // Open the first step with a field the API refused.
+            var refused = Steps.FindIndex(s => StepFields[s].Any(f => _editContext.GetValidationMessages(new FieldIdentifier(_model, f)).Any()));
+            _index = refused >= 0 ? refused : _index;
+
+            return;
+        }
+
+        await Created.NotifyAsync(CreatedKinds.User, guid);
+
+        await Session.Created($"/users/{guid}");
+    }
+
+    // Only partitions the signed-in user can access may be added; the API would refuse the others.
+    private async Task<IReadOnlyList<NamedReference>> SearchPartitionsAsync(string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var found = await PartitionApi.SearchAsync(text, 20, cancellationToken);
+
+            return found.Where(p => _access!.Partitions.Contains(p.Guid)).Take(8).ToList();
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+            return [];
+        }
+    }
+
+    public void Dispose() => _editContext.OnFieldChanged -= OnFieldChanged;
+}

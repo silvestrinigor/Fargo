@@ -508,6 +508,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         ItemStatus? status = null,
         DateTimeOffset? expiresBefore = null,
         IReadOnlyCollection<Guid>? guids = null,
+        Guid? parentContainer = null,
+        bool? rootsOnly = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -516,9 +518,20 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
         queryFiltered = ApplySearch(queryFiltered, search);
 
-        if (guids is not null)
+        // The API binds a missing guids parameter to an empty array, so empty means "no filter".
+        if (guids is { Count: > 0 })
         {
             queryFiltered = queryFiltered.Where(i => guids.Contains(i.Guid));
+        }
+
+        // A given container wins over the roots-only flag.
+        if (parentContainer is { } containerGuid)
+        {
+            queryFiltered = queryFiltered.Where(i => i.ParentItemContainerGuid == containerGuid);
+        }
+        else if (rootsOnly == true)
+        {
+            queryFiltered = queryFiltered.Where(i => i.ParentItemContainerGuid == null);
         }
 
         // Lost items, and items inside a lost container, are hidden unless a status is asked for explicitly. An

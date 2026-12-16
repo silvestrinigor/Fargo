@@ -25,6 +25,12 @@
     margin-inline-start: auto;
 }
 
+.list-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .list-summary {
     min-height: 20px;
     font-size: 12px;
@@ -47,8 +53,4 @@
     display: flex;
     justify-content: center;
     padding: 12px;
-}
-
-::deep .partition-tree {
-    width: 100%;
 }

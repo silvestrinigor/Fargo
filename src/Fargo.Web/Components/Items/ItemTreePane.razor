@@ -1,0 +1,307 @@
+@* The items as a tree: the items in no container at the top, each container holding its items, which load the first
+   time it is opened. A search or a status filter shows a flat list of the matching items instead. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Items
+@inject ItemService ItemApi
+@inject IStringLocalizer<ItemText> T
+@implements IDisposable
+
+<TreePane Title="@T["Tree_Title"]"
+          Help="ItemHelp.Tree"
+          Search="@_search"
+          SearchChanged="SearchAsync"
+          SearchDelay="300"
+          SearchPlaceholder="@T["Tree_SearchPlaceholder"]"
+          Summary="@Summary"
+          Loading="_roots.Loading"
+          Error="@_roots.Error"
+          IsEmpty="@(_roots.Items.Count == 0)"
+          EmptyText="@(IsFiltered ? T["Tree_NoMatch"] : T["Tree_Empty"])"
+          NoMatchText="@T["Tree_NoMatch"]"
+          ClearSearchText="@T["Tree_ClearSearch"]">
+    <Filters>
+        <FluentSelect TOption="string" Value="@(_status?.ToString() ?? string.Empty)" ValueChanged="StatusChangedAsync"
+                      Label="@T["Tree_StatusLabel"]" Width="200px">
+            <FluentOption Value="">@T["Status_All"]</FluentOption>
+            @foreach (var status in ItemStatuses.All)
+            {
+                <FluentOption Value="@status.ToString()">@ItemLabels.Status(T, status)</FluentOption>
+            }
+        </FluentSelect>
+    </Filters>
+    <ChildContent>
+        <FluentTreeView Class="fargo-tree" aria-label="@T["Tree_Title"]">
+            @foreach (var item in _roots.Items)
+            {
+                @Node(item)
+            }
+        </FluentTreeView>
+        @if (_roots.HasNext)
+        {
+            <div class="fargo-list-more">
+                <FluentButton Appearance="Appearance.Outline" Loading="_roots.Loading" Disabled="_roots.Loading" OnClick="() => LoadMoreAsync(null)">
+                    @T["Tree_LoadMore"]
+                </FluentButton>
+            </div>
+        }
+    </ChildContent>
+</TreePane>
+
+@code {
+    private const int PageSize = 50;
+
+    // The children of each opened container, by container. The roots are kept apart.
+    private readonly Dictionary<Guid, Level> _children = [];
+    private readonly HashSet<Guid> _expanded = [];
+    private readonly Dictionary<Guid, ItemArticle> _articles = [];
+    private Level _roots = new();
+    private string? _search;
+    private int? _status;
+    private int _shownVersion = -1;
+    private CancellationTokenSource _cts = new();
+
+    private sealed class Level
+    {
+        public List<ItemListItem> Items { get; } = [];
+
+        public int Page { get; set; }
+
+        public int Total { get; set; }
+
+        public bool HasNext { get; set; }
+
+        public bool Loading { get; set; }
+
+        public bool Loaded { get; set; }
+
+        public string? Error { get; set; }
+    }
+
+    [Parameter] public Guid? SelectedGuid { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnSelect { get; set; }
+
+    /// <summary>Raise it to reload the tree after a change, such as a create, a move or a delete. Open containers stay open.</summary>
+    [Parameter] public int Version { get; set; }
+
+    /// <summary>Containers to open, such as the path to the selected item.</summary>
+    [Parameter] public IReadOnlyList<Guid> OpenPath { get; set; } = [];
+
+    private bool IsFiltered => !string.IsNullOrWhiteSpace(_search) || _status is not null;
+
+    private string Summary => IsFiltered ? T.Plural(_roots.Total, "Tree_Matches") : T.Plural(_roots.Total, "Tree_RootCount");
+
+    protected override async Task OnParametersSetAsync()
+    {
+        foreach (var guid in OpenPath)
+        {
+            if (_expanded.Add(guid) && !IsFiltered && _children.ContainsKey(guid) is false)
+            {
+                _ = LoadChildrenInBackgroundAsync(guid);
+            }
+        }
+
+        if (_shownVersion != Version)
+        {
+            _shownVersion = Version;
+            await ReloadAsync();
+        }
+    }
+
+    private RenderFragment Node(ItemListItem item) =>
+        @<FluentTreeItem @key="item.Guid"
+                         Expanded="@(item.IsContainer && !IsFiltered && _expanded.Contains(item.Guid))"
+                         ExpandedChanged="@(open => ExpandedChangedAsync(item, open))"
+                         Selected="@(item.Guid == SelectedGuid)"
+                         SelectedChanged="@(selected => SelectAsync(item.Guid, selected))">
+            <span slot="start"><ArticleTypeIcon Type="@Article(item)?.Type" /></span>
+            <ItemLabel ItemGuid="item.Guid" Article="Article(item)" ShowIcon="false" />
+            @Badges(item)
+            @if (item.IsContainer && !IsFiltered)
+            {
+                @if (_children.TryGetValue(item.Guid, out var level) && level.Loaded)
+                {
+                    @foreach (var child in level.Items)
+                    {
+                        @Node(child)
+                    }
+                    @if (level.Items.Count == 0)
+                    {
+                        <FluentTreeItem Disabled="true" Text="@T["Tree_ContainerEmpty"]" />
+                    }
+                    @if (level.HasNext)
+                    {
+                        <FluentTreeItem Text="@T["Tree_LoadMoreInside"]" SelectedChanged="@(s => s ? LoadMoreAsync(item.Guid) : Task.CompletedTask)" />
+                    }
+                }
+                else
+                {
+                    @* A placeholder child, so the container shows that it can be opened before its items are loaded. *@
+                    <FluentTreeItem Disabled="true" Text="@(_children.GetValueOrDefault(item.Guid)?.Error ?? T["Tree_Loading"])" />
+                }
+            }
+        </FluentTreeItem>;
+
+    private RenderFragment Badges(ItemListItem item) => __builder =>
+    {
+        if (item.Status != ItemStatuses.Active)
+        {
+            <span slot="end" class="fargo-tree-badge">@ItemLabels.Status(T, item.Status)</span>
+        }
+
+        if (item.IsFixed)
+        {
+            <span slot="end" class="fargo-tree-badge">@T["Badge_Fixed"]</span>
+        }
+
+        if (item.IsExpired(DateTimeOffset.UtcNow))
+        {
+            <span slot="end" class="fargo-tree-badge">@T["Badge_Expired"]</span>
+        }
+    };
+
+    private ItemArticle? Article(ItemListItem item) => _articles.GetValueOrDefault(item.ArticleGuid);
+
+    private async Task ReloadAsync()
+    {
+        _cts.Cancel();
+        _cts = new CancellationTokenSource();
+
+        var token = _cts.Token;
+        var open = IsFiltered ? [] : _expanded.ToList();
+
+        _children.Clear();
+        _roots = new Level();
+
+        await LoadLevelAsync(null, _roots, 1, token);
+
+        // Open containers stay open after a reload, and show their items again.
+        await Task.WhenAll(open.Select(guid => LoadChildrenAsync(guid, token)));
+    }
+
+    private async Task LoadChildrenInBackgroundAsync(Guid container)
+    {
+        await LoadChildrenAsync(container, _cts.Token);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private Task LoadChildrenAsync(Guid container, CancellationToken token)
+    {
+        if (_children.ContainsKey(container))
+        {
+            return Task.CompletedTask;
+        }
+
+        var level = _children[container] = new Level();
+
+        return LoadLevelAsync(container, level, 1, token);
+    }
+
+    private async Task LoadLevelAsync(Guid? container, Level level, int page, CancellationToken token)
+    {
+        level.Loading = true;
+        level.Error = null;
+
+        var query = container is { } guid
+            ? new ItemQuery(ParentContainer: guid)
+            : new ItemQuery(_search, _status, RootsOnly: !IsFiltered);
+
+        try
+        {
+            var result = await ItemApi.GetPageAsync(query, page, PageSize, token);
+
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            level.Items.AddRange(result.Items.Where(i => level.Items.All(e => e.Guid != i.Guid)));
+            level.Page = page;
+            level.Total = result.TotalCount;
+            level.HasNext = result.HasNextPage;
+            level.Loaded = true;
+
+            await LoadArticlesAsync(result.Items, token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex) when (ex is HttpRequestException or FargoApiException and not UnauthorizedApiException)
+        {
+            level.Error = T["Tree_LoadFailed"];
+        }
+        finally
+        {
+            level.Loading = false;
+        }
+    }
+
+    private async Task LoadArticlesAsync(IEnumerable<ItemListItem> items, CancellationToken token)
+    {
+        var missing = items.Select(i => i.ArticleGuid).Where(g => !_articles.ContainsKey(g)).Distinct().ToList();
+
+        if (missing.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var (guid, article) in await ItemApi.ArticlesAsync(missing, token))
+        {
+            _articles[guid] = article;
+        }
+    }
+
+    private async Task LoadMoreAsync(Guid? container)
+    {
+        var level = container is { } guid ? _children.GetValueOrDefault(guid) : _roots;
+
+        if (level is null || level.Loading)
+        {
+            return;
+        }
+
+        await LoadLevelAsync(container, level, level.Page + 1, _cts.Token);
+    }
+
+    private async Task ExpandedChangedAsync(ItemListItem item, bool open)
+    {
+        if (!open)
+        {
+            _expanded.Remove(item.Guid);
+
+            return;
+        }
+
+        _expanded.Add(item.Guid);
+
+        await LoadChildrenAsync(item.Guid, _cts.Token);
+    }
+
+    private async Task SelectAsync(Guid guid, bool selected)
+    {
+        if (selected && guid != SelectedGuid)
+        {
+            await OnSelect.InvokeAsync(guid);
+        }
+    }
+
+    private async Task SearchAsync(string? value)
+    {
+        _search = value;
+
+        await ReloadAsync();
+    }
+
+    private async Task StatusChangedAsync(string? value)
+    {
+        _status = int.TryParse(value, out var status) ? status : null;
+
+        await ReloadAsync();
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

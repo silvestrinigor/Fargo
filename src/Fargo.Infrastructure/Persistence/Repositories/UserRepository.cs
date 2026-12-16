@@ -84,7 +84,8 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
 
         queryFiltered = ApplySearch(queryFiltered, search);
 
-        if (guids is not null)
+        // The API binds a missing guids parameter to an empty array, so empty means "no filter".
+        if (guids is { Count: > 0 })
         {
             queryFiltered = queryFiltered.Where(u => guids.Contains(u.ActorGuid));
         }

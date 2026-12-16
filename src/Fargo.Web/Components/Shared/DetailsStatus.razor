@@ -1,0 +1,49 @@
+@* The details pane of an entity page around its content: the empty, loading, not found, no access and error states,
+   and a notice such as "User saved." that stays in sight after the entity is gone. *@
+@using Fargo.Web.Articles
+
+<div class="fargo-pane">
+    @if (Notice is not null && State != DetailsState.Ready)
+    {
+        <StatusMessage>@Notice</StatusMessage>
+    }
+
+    @switch (State)
+    {
+        case DetailsState.Empty:
+            <StatusMessage>@EmptyText</StatusMessage>
+            break;
+        case DetailsState.Loading:
+            <div class="fargo-center"><FluentProgressRing /></div>
+            break;
+        case DetailsState.NotFound:
+            <StatusMessage Kind="StatusMessage.StatusKind.Warning">@NotFoundText</StatusMessage>
+            break;
+        case DetailsState.Forbidden:
+            <StatusMessage Kind="StatusMessage.StatusKind.Warning">@ForbiddenText</StatusMessage>
+            break;
+        case DetailsState.Error:
+            <StatusMessage Kind="StatusMessage.StatusKind.Error">@Error</StatusMessage>
+            break;
+        default:
+            @ChildContent
+            break;
+    }
+</div>
+
+@code {
+    [Parameter] public DetailsState State { get; set; }
+
+    [Parameter] public string? EmptyText { get; set; }
+
+    [Parameter] public string? NotFoundText { get; set; }
+
+    [Parameter] public string? ForbiddenText { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Notice { get; set; }
+
+    /// <summary>The details, shown in the ready state. It shows <see cref="Notice"/> itself, under its header.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

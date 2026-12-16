@@ -60,7 +60,7 @@ namespace Fargo.Client.V1.Items
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ItemsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/items{?childOfAnyOfThesePartitions*,expiresBefore*,guids*,limit*,page*,search*,sort*,status*}", pathParameters)
+        public ItemsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/items{?childOfAnyOfThesePartitions*,expiresBefore*,guids*,limit*,page*,parentContainer*,rootsOnly*,search*,sort*,status*}", pathParameters)
         {
         }
         /// <summary>
@@ -68,7 +68,7 @@ namespace Fargo.Client.V1.Items
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ItemsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/items{?childOfAnyOfThesePartitions*,expiresBefore*,guids*,limit*,page*,search*,sort*,status*}", rawUrl)
+        public ItemsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/items{?childOfAnyOfThesePartitions*,expiresBefore*,guids*,limit*,page*,parentContainer*,rootsOnly*,search*,sort*,status*}", rawUrl)
         {
         }
         /// <summary>
@@ -232,6 +232,14 @@ namespace Fargo.Client.V1.Items
             #pragma warning disable CS1591
             [QueryParameter("page")]
             public int? Page { get; set; }
+            #pragma warning restore CS1591
+            #pragma warning disable CS1591
+            [QueryParameter("parentContainer")]
+            public Guid? ParentContainer { get; set; }
+            #pragma warning restore CS1591
+            #pragma warning disable CS1591
+            [QueryParameter("rootsOnly")]
+            public bool? RootsOnly { get; set; }
             #pragma warning restore CS1591
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

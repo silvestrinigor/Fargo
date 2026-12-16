@@ -1,0 +1,402 @@
+using System.Globalization;
+using Fargo.Client.ErrorHandling;
+using Fargo.Client.Models;
+using Fargo.Web.Authentication;
+using Fargo.Web.Common;
+
+namespace Fargo.Web.Users;
+
+/// <summary>
+/// Reads and changes users and user groups for the signed-in user and hides the generated client types from the
+/// components.
+/// </summary>
+/// <remarks>
+/// API errors propagate as <see cref="FargoApiException"/>. After a change it forgets the cached name, and after a
+/// change that can alter what someone may do (groups, permissions, partitions, activation, parent) it drops the cached
+/// access of the session, since the signed-in user may be the one changed.
+/// </remarks>
+public sealed class UserService(CurrentUserApi api, NameResolver nameResolver, UserAccessService access)
+{
+    /// <summary>The largest page the API returns.</summary>
+    public const int PageSize = 1000;
+
+    /// <summary>
+    /// Every user the signed-in user can see, read page by page.
+    /// </summary>
+    public async Task<IReadOnlyList<UserListItem>> GetAllUsersAsync(CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+        var result = new List<UserListItem>();
+
+        for (var page = 1; ; page++)
+        {
+            var current = page;
+
+            var response = await client.V1.Users.GetAsync(request =>
+            {
+                request.QueryParameters.Page = current;
+                request.QueryParameters.Limit = PageSize;
+            }, cancellationToken);
+
+            result.AddRange((response?.Items ?? [])
+                .Where(u => u.Guid.HasValue)
+                .Select(u => new UserListItem(
+                    u.Guid!.Value,
+                    u.Nameid ?? string.Empty,
+                    Blank(u.FirstName),
+                    Blank(u.LastName),
+                    u.IsActive ?? true,
+                    u.IsAdmin ?? false,
+                    Guids(u.UserGroups))));
+
+            if (response?.HasNextPage != true)
+            {
+                return result;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Every user group the signed-in user can see, read page by page.
+    /// </summary>
+    public async Task<IReadOnlyList<UserGroupListItem>> GetAllGroupsAsync(CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+        var result = new List<UserGroupListItem>();
+
+        for (var page = 1; ; page++)
+        {
+            var current = page;
+
+            var response = await client.V1.UserGroups.GetAsync(request =>
+            {
+                request.QueryParameters.Page = current;
+                request.QueryParameters.Limit = PageSize;
+            }, cancellationToken);
+
+            result.AddRange((response?.Items ?? [])
+                .Where(g => g.Guid.HasValue)
+                .Select(g => new UserGroupListItem(
+                    g.Guid!.Value,
+                    g.Nameid ?? string.Empty,
+                    Blank(g.Description),
+                    g.IsActive ?? true,
+                    g.IsAdminUserGroup ?? false,
+                    g.ParentUserGroup)));
+
+            if (response?.HasNextPage != true)
+            {
+                return result;
+            }
+        }
+    }
+
+    /// <returns><see langword="null"/> when the user does not exist or the signed-in user cannot see it.</returns>
+    /// <remarks>Groups and partitions carry no name yet; fill them in with <see cref="ResolveNamesAsync(UserDetails, CancellationToken)"/>.</remarks>
+    public async Task<UserDetails?> GetUserAsync(Guid userGuid, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        UserDto? dto;
+
+        try
+        {
+            dto = await client.V1.Users[userGuid].GetAsync(cancellationToken: cancellationToken);
+        }
+        catch (NotFoundApiException)
+        {
+            return null;
+        }
+
+        return dto is null
+            ? null
+            : new UserDetails(
+                userGuid,
+                dto.Nameid ?? string.Empty,
+                Blank(dto.FirstName),
+                Blank(dto.LastName),
+                Blank(dto.Description),
+                dto.IsActive ?? true,
+                dto.IsAdmin ?? false,
+                Blank(dto.Authentication?.DefaultPasswordExpirationPeriod),
+                dto.Authentication?.RequirePasswordChangeAt,
+                References(dto.UserGroups),
+                Access(dto.Permissions, dto.Partitions, dto.PartitionAccesses));
+    }
+
+    /// <returns><see langword="null"/> when the group does not exist or the signed-in user cannot see it.</returns>
+    public async Task<UserGroupDetails?> GetGroupAsync(Guid groupGuid, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        UserGroupDto? dto;
+
+        try
+        {
+            dto = await client.V1.UserGroups[groupGuid].GetAsync(cancellationToken: cancellationToken);
+        }
+        catch (NotFoundApiException)
+        {
+            return null;
+        }
+
+        return dto is null
+            ? null
+            : new UserGroupDetails(
+                groupGuid,
+                dto.Nameid ?? string.Empty,
+                Blank(dto.Description),
+                dto.IsActive ?? true,
+                dto.IsAdminUserGroup ?? false,
+                dto.ParentUserGroup,
+                Access(dto.Permissions, dto.Partitions, dto.PartitionAccesses));
+    }
+
+    /// <summary>
+    /// A copy of <paramref name="user"/> with the names of its groups and partitions.
+    /// </summary>
+    public async Task<UserDetails> ResolveNamesAsync(UserDetails user, CancellationToken cancellationToken = default)
+    {
+        var groupsTask = nameResolver.UserGroupsAsync(user.Groups.Select(g => g.Guid), cancellationToken);
+        var accessTask = ResolveAsync(user.Access, cancellationToken);
+
+        return user with { Groups = Named(user.Groups, await groupsTask), Access = await accessTask };
+    }
+
+    public async Task<UserGroupDetails> ResolveNamesAsync(UserGroupDetails group, CancellationToken cancellationToken = default)
+        => group with { Access = await ResolveAsync(group.Access, cancellationToken) };
+
+    public async Task<Guid> CreateUserAsync(UserCreateModel model, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var guid = await client.V1.Users.PostAsync(
+            new UserCreateDto
+            {
+                Nameid = model.Nameid.Trim(),
+                FirstName = Blank(model.FirstName?.Trim()),
+                LastName = Blank(model.LastName?.Trim()),
+                Description = Blank(model.Description?.Trim()),
+                Authentication = new UserAuthenticationCreateDto
+                {
+                    Password = model.Password,
+                    DefaultPasswordExpirationPeriod = model.PasswordExpirationDays is { } days ? DurationText(days) : null
+                },
+                UserGroupsToAdd = model.Groups.Select(g => (Guid?)g.Guid).ToList(),
+                PartitionsToAdd = model.Partitions.Select(p => (Guid?)p.Guid).ToList()
+            },
+            cancellationToken: cancellationToken);
+
+        return guid ?? throw new InvalidOperationException("The API created the user without returning its identifier.");
+    }
+
+    public async Task<Guid> CreateGroupAsync(UserGroupCreateModel model, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var guid = await client.V1.UserGroups.PostAsync(
+            new UserGroupCreateDto
+            {
+                Nameid = model.Nameid.Trim(),
+                Description = Blank(model.Description?.Trim()),
+                ParentUserGroup = model.ParentGuid,
+                PartitionsToAdd = model.Partitions.Select(p => (Guid?)p.Guid).ToList()
+            },
+            cancellationToken: cancellationToken);
+
+        return guid ?? throw new InvalidOperationException("The API created the user group without returning its identifier.");
+    }
+
+    /// <summary>
+    /// Sends the changes of one topic. Each topic is one request, so the save either succeeds or changes nothing.
+    /// </summary>
+    public async Task SaveUserAsync(Guid userGuid, UserChanges changes, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+        var user = client.V1.Users[userGuid];
+
+        try
+        {
+            if (changes.Fields is { } fields)
+            {
+                await user.PatchAsync(fields, cancellationToken: cancellationToken);
+            }
+
+            if (changes.Groups is { } groups)
+            {
+                await user.UserGroups.PutAsync(groups, cancellationToken: cancellationToken);
+            }
+
+            if (changes.Permissions is { } permissions)
+            {
+                await user.Permissions.PutAsync(permissions, cancellationToken: cancellationToken);
+            }
+
+            if (changes.Partitions is { } partitions)
+            {
+                await user.Partitions.PutAsync(partitions, cancellationToken: cancellationToken);
+            }
+        }
+        finally
+        {
+            nameResolver.ForgetUser(userGuid);
+
+            if (changes.Fields is null)
+            {
+                await access.InvalidateAsync();
+            }
+        }
+    }
+
+    public async Task SaveGroupAsync(Guid groupGuid, UserGroupChanges changes, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+        var group = client.V1.UserGroups[groupGuid];
+
+        try
+        {
+            if (changes.Fields is { } fields)
+            {
+                await group.PatchAsync(fields, cancellationToken: cancellationToken);
+            }
+
+            if (changes.NewParentGuid is { } parent)
+            {
+                await group.Parent.PutAsync(new ParentUserGroupDto { ParentUserGroupGuid = parent }, cancellationToken: cancellationToken);
+            }
+            else if (changes.RemoveParent)
+            {
+                await group.Parent.DeleteAsync(cancellationToken: cancellationToken);
+            }
+
+            if (changes.Permissions is { } permissions)
+            {
+                await group.Permissions.PutAsync(permissions, cancellationToken: cancellationToken);
+            }
+
+            if (changes.Partitions is { } partitions)
+            {
+                await group.Partitions.PutAsync(partitions, cancellationToken: cancellationToken);
+            }
+        }
+        finally
+        {
+            nameResolver.ForgetUserGroup(groupGuid);
+
+            if (changes.Fields is null)
+            {
+                await access.InvalidateAsync();
+            }
+        }
+    }
+
+    public async Task SetUserActiveAsync(Guid userGuid, bool isActive, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        await client.V1.Users[userGuid].IsActive.PutAsync(new ActiveStateDto { IsActive = isActive }, cancellationToken: cancellationToken);
+
+        await access.InvalidateAsync();
+    }
+
+    public async Task SetGroupActiveAsync(Guid groupGuid, bool isActive, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        await client.V1.UserGroups[groupGuid].IsActive.PutAsync(new ActiveStateDto { IsActive = isActive }, cancellationToken: cancellationToken);
+
+        await access.InvalidateAsync();
+    }
+
+    public async Task DeleteUserAsync(Guid userGuid, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        await client.V1.Users[userGuid].DeleteAsync(cancellationToken: cancellationToken);
+
+        nameResolver.ForgetUser(userGuid);
+    }
+
+    public async Task DeleteGroupAsync(Guid groupGuid, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        await client.V1.UserGroups[groupGuid].DeleteAsync(cancellationToken: cancellationToken);
+
+        nameResolver.ForgetUserGroup(groupGuid);
+
+        await access.InvalidateAsync();
+    }
+
+    /// <summary>
+    /// Sets a new password for another user. The password is sent once and not kept.
+    /// </summary>
+    public async Task ResetPasswordAsync(Guid userGuid, string password, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        await client.V1.Users[userGuid].Password.PutAsync(new PasswordResetDto { Password = password }, cancellationToken: cancellationToken);
+    }
+
+    /// <summary>
+    /// Sets how many days a password lasts, or removes the expiration when <paramref name="days"/> is <see langword="null"/>.
+    /// </summary>
+    public async Task SetPasswordExpirationAsync(Guid userGuid, int? days, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+        var expiration = client.V1.Users[userGuid].PasswordExpiration;
+
+        if (days is { } value)
+        {
+            await expiration.PutAsync(new PasswordExpirationDto { ExpirationPeriod = DurationText(value) }, cancellationToken: cancellationToken);
+        }
+        else
+        {
+            await expiration.DeleteAsync(cancellationToken: cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Reads the API's <c>TimeSpan</c> text (<c>d.hh:mm:ss</c>) as whole days.
+    /// </summary>
+    public static int? Days(string? duration)
+        => TimeSpan.TryParse(duration, CultureInfo.InvariantCulture, out var span) ? (int)Math.Round(span.TotalDays) : null;
+
+    private static string DurationText(int days) => TimeSpan.FromDays(days).ToString("c", CultureInfo.InvariantCulture);
+
+    private async Task<ActorAccessModel> ResolveAsync(ActorAccessModel model, CancellationToken cancellationToken)
+    {
+        var names = await nameResolver.PartitionsAsync(
+            model.Partitions.Concat(model.PartitionAccesses).Select(p => p.Guid), cancellationToken);
+
+        return new ActorAccessModel
+        {
+            Permissions = [.. model.Permissions],
+            Partitions = Named(model.Partitions, names),
+            PartitionAccesses = Named(model.PartitionAccesses, names)
+        };
+    }
+
+    internal static ActorAccessModel Access(IEnumerable<int?>? permissions, IEnumerable<Guid?>? partitions, IEnumerable<Guid?>? accesses)
+        => new()
+        {
+            Permissions = (permissions ?? []).Where(p => p.HasValue).Select(p => p!.Value).ToHashSet(),
+            Partitions = References(partitions),
+            PartitionAccesses = References(accesses)
+        };
+
+    internal static List<NamedReference> Named(IEnumerable<NamedReference> references, IReadOnlyDictionary<Guid, ResolvedName> names)
+        => references
+            .Select(r => names.GetValueOrDefault(r.Guid) is { } name
+                ? r with { Name = name.Name, State = name.State }
+                : r with { State = ReferenceState.Unavailable })
+            .ToList();
+
+    private static List<NamedReference> References(IEnumerable<Guid?>? guids)
+        => Guids(guids).Select(g => new NamedReference(g, null)).ToList();
+
+    private static List<Guid> Guids(IEnumerable<Guid?>? guids)
+        => (guids ?? []).Where(g => g.HasValue).Select(g => g!.Value).Distinct().ToList();
+
+    private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text;
+}

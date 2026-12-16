@@ -1,0 +1,259 @@
+@* Creates one item inside the create dialog, step by step: its article, where it is, when it was produced, and its
+   partitions. One item per request. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Articles
+@using Fargo.Web.Items
+@inject ItemService ItemApi
+@inject PartitionService PartitionApi
+@inject UserAccessService Access
+@inject CreatedEntities Created
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<ItemText> T
+@inject IStringLocalizer<ArticleText> A
+@inject IStringLocalizer<CommonText> C
+@implements IDisposable
+
+<div class="fargo-create">
+    <header class="fargo-pane-header">
+        <FluentIcon Value="@(new RegularIcons.Size24.BoxMultiple())" Color="Color.Custom" CustomColor="currentColor" />
+        <h1>@T["Create_Title"]</h1>
+        <InfoButton Topic="ItemHelp.Create" />
+    </header>
+
+    @if (_access is null)
+    {
+        <div class="fargo-center"><FluentProgressRing /></div>
+    }
+    else
+    {
+        <WizardSteps Titles="StepTitles" Current="_index" Label="@T["Create_StepsLabel"]" />
+
+        <EditForm EditContext="_editContext" OnSubmit="SubmitAsync" class="fargo-create-body">
+            <DataAnnotationsValidator />
+
+            <div class="fargo-create-scroll">
+                @if (_formErrors.Count > 0)
+                {
+                    <StatusMessage Kind="StatusMessage.StatusKind.Error">
+                        @foreach (var error in _formErrors)
+                        {
+                            <div>@error</div>
+                        }
+                    </StatusMessage>
+                }
+
+                @switch (Current)
+                {
+                    case Step.Article:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Create_ChooseArticle"]" Help="ItemHelp.General" />
+                            @if (_model.Article is { } chosen)
+                            {
+                                <p class="fargo-hint">@T["Create_ChosenArticle", chosen.Name]</p>
+                            }
+                            <ArticleSelectList Selected="@(_model.Article is { } a ? [a.Guid] : [])" Unavailable="ArticleReason"
+                                               Disabled="_saving" OnToggle="ChooseArticle" />
+                            <ValidationMessage For="() => _model.Article" />
+                        </section>
+                        break;
+
+                    case Step.Location:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Create_WhereIsIt"]" Help="ItemHelp.Location" />
+                            <ContainerPicker Value="_model.Container" ValueChanged="ChooseContainer" NoneText="@T["Create_NoContainer"]" Disabled="_saving" />
+                        </section>
+                        break;
+
+                    case Step.Details:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Create_Production"]" />
+                            <FluentCheckbox @bind-Value="_model.ProducedNow" Label="@T["Create_ProducedNow"]" Disabled="_saving" />
+                            @if (!_model.ProducedNow)
+                            {
+                                <div class="fargo-field">
+                                    <FluentDatePicker @bind-Value="_model.ProducedOn" Label="@T["Create_ProducedOn"]" Disabled="_saving" />
+                                </div>
+                            }
+                            <p class="fargo-hint">@T["Create_ProductionHint"]</p>
+                        </section>
+                        break;
+
+                    case Step.Partitions:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Section_Partitions"]" Help="ItemHelp.Partitions" />
+                            <PartitionPicker Partitions="_model.Partitions" CanChange="true" CanSearch="_access.CanReadPartitions"
+                                             Search="SearchPartitionsAsync" Disabled="_saving" EmptyText="@T["Create_PartitionsDefault"]"
+                                             OnChanged="TrackInput" />
+                        </section>
+                        break;
+                }
+            </div>
+
+            <div class="fargo-create-actions">
+                @if (_index > 0)
+                {
+                    <FluentButton Appearance="Appearance.Outline" Disabled="_saving" OnClick="() => _index--">@C["Action_Back"]</FluentButton>
+                }
+                @if (_index < Steps.Count - 1)
+                {
+                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Disabled="_saving">@C["Action_Next"]</FluentButton>
+                }
+                else
+                {
+                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Loading="_saving" Disabled="_saving">@C["Action_Create"]</FluentButton>
+                }
+                <FluentButton Class="cancel" Appearance="Appearance.Outline" Disabled="_saving" OnClick="() => Session.Cancel()">@C["Action_Cancel"]</FluentButton>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private enum Step { Article, Location, Details, Partitions }
+
+    private const int KitType = 4;
+    private const int EventTracking = 2;
+
+    private readonly ItemCreateModel _model = new();
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _messages = default!;
+    private UserAccess? _access;
+    private List<string> _formErrors = [];
+    private int _index;
+    private bool _saving;
+
+    [Parameter, EditorRequired] public CreateSession Session { get; set; } = default!;
+
+    private List<Step> Steps
+        => _access?.CanChangeItemPartitions == true
+            ? [Step.Article, Step.Location, Step.Details, Step.Partitions]
+            : [Step.Article, Step.Location, Step.Details];
+
+    private List<string> StepTitles => Steps.Select(s => T["Create_Step_" + s].Value).ToList();
+
+    private Step Current => Steps[Math.Min(_index, Steps.Count - 1)];
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+        _messages = new ValidationMessageStore(_editContext);
+        _editContext.OnFieldChanged += OnFieldChanged;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _access = await Access.GetAsync();
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+        }
+    }
+
+    // Items of these articles cannot be created one by one; the API would refuse them.
+    private string? ArticleReason(ArticleListItem article) => article switch
+    {
+        { IsActive: false } => A["Article_Inactive"].Value,
+        { Type: KitType } => T["Create_KitIsAssembled"].Value,
+        { TrackingMode: EventTracking } => T["Create_EventTracked"].Value,
+        _ => null
+    };
+
+    private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        _messages.Clear(e.FieldIdentifier);
+        TrackInput();
+    }
+
+    private void TrackInput() => Session.HasInput = _model.HasInput;
+
+    private void ChooseArticle(ArticlePick pick)
+    {
+        _model.Article = _model.Article?.Guid == pick.Guid ? null : pick;
+        _editContext.NotifyFieldChanged(new FieldIdentifier(_model, nameof(ItemCreateModel.Article)));
+    }
+
+    private void ChooseContainer(ContainerChoice? choice)
+    {
+        _model.Container = choice;
+        TrackInput();
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (Current == Step.Article && !StepValidation.Validate(_editContext, _messages, _model, [nameof(ItemCreateModel.Article)]))
+        {
+            return;
+        }
+
+        if (_index < Steps.Count - 1)
+        {
+            _index++;
+
+            return;
+        }
+
+        if (!StepValidation.Validate(_editContext, _messages, _model, [nameof(ItemCreateModel.Article)]))
+        {
+            _index = 0;
+
+            return;
+        }
+
+        await CreateAsync();
+    }
+
+    private async Task CreateAsync()
+    {
+        if (_saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _formErrors = [];
+
+        Guid guid;
+
+        try
+        {
+            guid = await ItemApi.CreateAsync(_model);
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            _formErrors = [T["Create_Failed", Errors.Message(ex)], .. Errors.FieldErrors(ex).SelectMany(e => e.Value)];
+            _saving = false;
+
+            return;
+        }
+
+        await Created.NotifyAsync(CreatedKinds.Item, guid);
+
+        await Session.Created($"/items/{guid}");
+    }
+
+    private async Task<IReadOnlyList<NamedReference>> SearchPartitionsAsync(string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var found = await PartitionApi.SearchAsync(text, 20, cancellationToken);
+
+            return found.Where(p => _access!.Partitions.Contains(p.Guid)).Take(8).ToList();
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+            return [];
+        }
+    }
+
+    public void Dispose() => _editContext.OnFieldChanged -= OnFieldChanged;
+}

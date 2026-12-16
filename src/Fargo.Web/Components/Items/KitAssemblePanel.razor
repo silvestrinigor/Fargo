@@ -1,0 +1,352 @@
+@* Assembles a kit item inside the create dialog: the kit article, then the component items, which go inside the new
+   kit item, then its partitions. The API checks that the items match the components of the kit. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Articles
+@using Fargo.Web.Items
+@inject ItemService ItemApi
+@inject ArticleService ArticleApi
+@inject PartitionService PartitionApi
+@inject UserAccessService Access
+@inject CreatedEntities Created
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<ItemText> T
+@inject IStringLocalizer<ArticleText> A
+@inject IStringLocalizer<CommonText> C
+@implements IDisposable
+
+<div class="fargo-create">
+    <header class="fargo-pane-header">
+        <FluentIcon Value="@(new RegularIcons.Size24.BoxToolbox())" Color="Color.Custom" CustomColor="currentColor" />
+        <h1>@T["Assemble_Title"]</h1>
+        <InfoButton Topic="ItemHelp.Assemble" />
+    </header>
+
+    @if (_access is null)
+    {
+        <div class="fargo-center"><FluentProgressRing /></div>
+    }
+    else
+    {
+        <WizardSteps Titles="StepTitles" Current="_index" Label="@T["Create_StepsLabel"]" />
+
+        <EditForm EditContext="_editContext" OnSubmit="SubmitAsync" class="fargo-create-body">
+            <div class="fargo-create-scroll">
+                @if (_formErrors.Count > 0)
+                {
+                    <StatusMessage Kind="StatusMessage.StatusKind.Error">
+                        @foreach (var error in _formErrors)
+                        {
+                            <div>@error</div>
+                        }
+                    </StatusMessage>
+                }
+
+                @switch (Current)
+                {
+                    case Step.Kit:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Assemble_ChooseKit"]" Help="ItemHelp.Assemble" />
+                            <ArticleSelectList Selected="@(_model.Kit is { } k ? [k.Guid] : [])" Unavailable="KitReason"
+                                               Disabled="_saving" OnToggle="ChooseKitAsync" />
+                            <ValidationMessage For="() => _model.Kit" />
+                        </section>
+                        break;
+
+                    case Step.Components:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Assemble_ChooseItems"]" />
+                            @if (_componentsError is not null)
+                            {
+                                <StatusMessage Kind="StatusMessage.StatusKind.Error">@_componentsError</StatusMessage>
+                            }
+                            else if (_components is null)
+                            {
+                                <FluentProgressRing Width="20px" />
+                            }
+                            else
+                            {
+                                @foreach (var component in _components)
+                                {
+                                    <div class="component">
+                                        <h3>@T["Assemble_Component", component.Name, component.Quantity ?? "1"]</h3>
+                                        @if (component.Items.Count == 0)
+                                        {
+                                            <p class="fargo-hint">@(component.Searchable ? T["Assemble_NoItems"] : T["Assemble_NotSearchable"])</p>
+                                        }
+                                        else
+                                        {
+                                            <ul class="fargo-options">
+                                                @foreach (var item in component.Items)
+                                                {
+                                                    var label = T["Item_Label", component.Name, item.ShortId].Value;
+                                                    var selected = _model.Components.Any(c => c.Guid == item.Guid);
+
+                                                    <li>
+                                                        <button type="button" class="fargo-option @(selected ? "selected" : null)" disabled="@_saving"
+                                                                aria-pressed="@(selected ? "true" : "false")" @onclick="() => ToggleItem(item.Guid, label)">
+                                                            <span class="fargo-option-mark">
+                                                                @if (selected)
+                                                                {
+                                                                    <FluentIcon Value="@(new RegularIcons.Size16.Checkmark())" Color="Color.Custom" CustomColor="currentColor" />
+                                                                }
+                                                            </span>
+                                                            <span class="fargo-option-name">@label</span>
+                                                            @if (item.ParentGuid is not null)
+                                                            {
+                                                                <span class="fargo-option-meta">@T["Assemble_InContainer"]</span>
+                                                            }
+                                                        </button>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        }
+                                    </div>
+                                }
+                            }
+                            <ValidationMessage For="() => _model.Components" />
+                        </section>
+                        break;
+
+                    case Step.Partitions:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Section_Partitions"]" Help="ItemHelp.Partitions" />
+                            <PartitionPicker Partitions="_model.Partitions" CanChange="true" CanSearch="_access.CanReadPartitions"
+                                             Search="SearchPartitionsAsync" Disabled="_saving" EmptyText="@T["Create_PartitionsDefault"]"
+                                             OnChanged="TrackInput" />
+                        </section>
+                        break;
+                }
+            </div>
+
+            <div class="fargo-create-actions">
+                @if (_index > 0)
+                {
+                    <FluentButton Appearance="Appearance.Outline" Disabled="_saving" OnClick="() => _index--">@C["Action_Back"]</FluentButton>
+                }
+                @if (_index < Steps.Count - 1)
+                {
+                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Disabled="_saving">@C["Action_Next"]</FluentButton>
+                }
+                else
+                {
+                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Loading="_saving" Disabled="_saving">@T["Assemble_Button"]</FluentButton>
+                }
+                <FluentButton Class="cancel" Appearance="Appearance.Outline" Disabled="_saving" OnClick="() => Session.Cancel()">@C["Action_Cancel"]</FluentButton>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private enum Step { Kit, Components, Partitions }
+
+    private const int KitType = 4;
+    private const int ItemsPerComponent = 50;
+
+    private sealed record Component(Guid ArticleGuid, string Name, string? Quantity, bool Searchable, IReadOnlyList<ItemListItem> Items);
+
+    private readonly KitAssembleModel _model = new();
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _messages = default!;
+    private UserAccess? _access;
+    private IReadOnlyList<Component>? _components;
+    private string? _componentsError;
+    private List<string> _formErrors = [];
+    private int _index;
+    private bool _saving;
+    private CancellationTokenSource _cts = new();
+
+    [Parameter, EditorRequired] public CreateSession Session { get; set; } = default!;
+
+    private List<Step> Steps
+        => _access?.CanChangeItemPartitions == true ? [Step.Kit, Step.Components, Step.Partitions] : [Step.Kit, Step.Components];
+
+    private List<string> StepTitles => Steps.Select(s => T["Assemble_Step_" + s].Value).ToList();
+
+    private Step Current => Steps[Math.Min(_index, Steps.Count - 1)];
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+        _messages = new ValidationMessageStore(_editContext);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _access = await Access.GetAsync();
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+        }
+    }
+
+    private string? KitReason(ArticleListItem article) => article switch
+    {
+        { IsActive: false } => A["Article_Inactive"].Value,
+        { Type: not KitType } => T["Assemble_NotAKit"].Value,
+        _ => null
+    };
+
+    private void TrackInput() => Session.HasInput = _model.HasInput;
+
+    private async Task ChooseKitAsync(ArticlePick pick)
+    {
+        _model.Kit = _model.Kit?.Guid == pick.Guid ? null : pick;
+        _model.Components.Clear();
+        _components = null;
+        _messages.Clear();
+        TrackInput();
+
+        if (_model.Kit is not null)
+        {
+            await LoadComponentsAsync(pick.Guid);
+        }
+    }
+
+    private void ToggleItem(Guid guid, string label)
+    {
+        if (_model.Components.RemoveAll(c => c.Guid == guid) == 0)
+        {
+            _model.Components.Add(new ContainerChoice(guid, label));
+        }
+
+        _messages.Clear(new FieldIdentifier(_model, nameof(KitAssembleModel.Components)));
+        TrackInput();
+    }
+
+    // The API lists items only by the external id of their article, so the items of a component without one cannot
+    // be offered here.
+    private async Task LoadComponentsAsync(Guid kitGuid)
+    {
+        _cts.Cancel();
+        _cts = new CancellationTokenSource();
+
+        var token = _cts.Token;
+
+        _componentsError = null;
+
+        try
+        {
+            var kit = await ArticleApi.GetAsync(kitGuid, token);
+            var components = new List<Component>();
+
+            foreach (var line in kit?.KitComponents ?? [])
+            {
+                var article = await ArticleApi.GetAsync(line.Guid, token);
+
+                if (article is null)
+                {
+                    components.Add(new Component(line.Guid, T["Picker_RestrictedArticle"], line.Quantity, false, []));
+
+                    continue;
+                }
+
+                IReadOnlyList<ItemListItem> items = [];
+
+                if (!string.IsNullOrWhiteSpace(article.ExternalId))
+                {
+                    var page = await ItemApi.GetPageAsync(new ItemQuery(article.ExternalId, ItemStatuses.Active), 1, ItemsPerComponent, token);
+
+                    items = page.Items.Where(i => i.ArticleGuid == line.Guid).ToList();
+                }
+
+                components.Add(new Component(line.Guid, article.Name, line.Quantity, !string.IsNullOrWhiteSpace(article.ExternalId), items));
+            }
+
+            if (!token.IsCancellationRequested)
+            {
+                _components = components;
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+            _componentsError = T["Assemble_LoadFailed", Errors.Message(ex)];
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        var fields = Current switch
+        {
+            Step.Kit => new[] { nameof(KitAssembleModel.Kit) },
+            Step.Components => [nameof(KitAssembleModel.Components)],
+            _ => []
+        };
+
+        if (!StepValidation.Validate(_editContext, _messages, _model, fields))
+        {
+            return;
+        }
+
+        if (_index < Steps.Count - 1)
+        {
+            _index++;
+
+            return;
+        }
+
+        await AssembleAsync();
+    }
+
+    private async Task AssembleAsync()
+    {
+        if (_saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _formErrors = [];
+
+        Guid guid;
+
+        try
+        {
+            guid = await ItemApi.AssembleAsync(_model);
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            _formErrors = [T["Assemble_Failed", Errors.Message(ex)], .. Errors.FieldErrors(ex).SelectMany(e => e.Value)];
+            _saving = false;
+
+            return;
+        }
+
+        await Created.NotifyAsync(CreatedKinds.Item, guid);
+
+        await Session.Created($"/items/{guid}");
+    }
+
+    private async Task<IReadOnlyList<NamedReference>> SearchPartitionsAsync(string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var found = await PartitionApi.SearchAsync(text, 20, cancellationToken);
+
+            return found.Where(p => _access!.Partitions.Contains(p.Guid)).Take(8).ToList();
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+            return [];
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

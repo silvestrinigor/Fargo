@@ -165,7 +165,8 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
                 name.Name,
                 name.State,
                 ItemStatus: i.Status,
-                ExpiresAt: i.ExpiresAt);
+                ExpiresAt: i.ExpiresAt,
+                Href: $"/items/{i.Guid}");
         })];
     }
 
@@ -187,7 +188,8 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
                 ReferenceState.Available,
                 Blank(string.Join(" ", new[] { u.FirstName, u.LastName }.Where(n => !string.IsNullOrWhiteSpace(n)))),
                 Inactive: u.IsActive == false,
-                Admin: u.IsAdmin == true))];
+                Admin: u.IsAdmin == true,
+                Href: $"/users/{u.Guid}"))];
     }
 
     private static async Task<IReadOnlyList<PartitionEntityRow>> UserGroupsAsync(
@@ -208,7 +210,8 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
                 ReferenceState.Available,
                 Blank(g.Description),
                 Inactive: g.IsActive == false,
-                Admin: g.IsAdminUserGroup == true))];
+                Admin: g.IsAdminUserGroup == true,
+                Href: $"/user-groups/{g.Guid}"))];
     }
 
     private static async Task<IReadOnlyList<PartitionEntityRow>> ServiceAccountsAsync(
@@ -228,7 +231,8 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
                 s.ClientId,
                 ReferenceState.Available,
                 Blank(s.Description),
-                Inactive: s.IsActive == false))];
+                Inactive: s.IsActive == false,
+                Href: $"/service-accounts/{s.Guid}"))];
     }
 
     private static async Task<IReadOnlyList<PartitionEntityRow>> SupplyOrdersAsync(

@@ -1,0 +1,229 @@
+@* Picks a container item by browsing: the containers at the top first, then the containers inside the one opened, with
+   a path back up. A search by article external id lists matching containers anywhere. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Items
+@inject ItemService ItemApi
+@inject IStringLocalizer<ItemText> T
+@implements IDisposable
+
+<div class="container-picker">
+    <div class="picked" aria-live="polite">
+        <span class="fargo-muted">@T["Picker_Chosen"]</span>
+        @if (Value is { } chosen)
+        {
+            <FluentIcon Value="@(new RegularIcons.Size16.Archive())" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+            <strong>@chosen.Label</strong>
+            @if (AllowNone && !Disabled)
+            {
+                <FluentButton Appearance="Appearance.Stealth" OnClick="() => ValueChanged.InvokeAsync(null)">@T["Picker_Clear"]</FluentButton>
+            }
+        }
+        else
+        {
+            <span>@(NoneText ?? T["Picker_None"])</span>
+        }
+    </div>
+
+    @if (!Disabled)
+    {
+        <FluentSearch Value="@_search" ValueChanged="SearchAsync" Immediate="true" ImmediateDelay="300"
+                      Placeholder="@T["Picker_SearchPlaceholder"]" aria-label="@T["Picker_SearchPlaceholder"]" Style="width: 100%;" />
+
+        @if (string.IsNullOrWhiteSpace(_search))
+        {
+            <ol class="fargo-path" aria-label="@T["Picker_PathLabel"]">
+                <li><button type="button" class="link-button" @onclick="() => OpenAsync(-1)">@T["Picker_Top"]</button></li>
+                @for (var i = 0; i < _path.Count; i++)
+                {
+                    var index = i;
+
+                    <li><button type="button" class="link-button" @onclick="() => OpenAsync(index)">@_path[index].Label</button></li>
+                }
+            </ol>
+        }
+
+        @if (_loading && _containers.Count == 0)
+        {
+            <FluentProgressRing Width="20px" />
+        }
+        else if (_error is not null)
+        {
+            <StatusMessage Kind="StatusMessage.StatusKind.Error">@_error</StatusMessage>
+        }
+        else
+        {
+            <ul class="fargo-options">
+                @if (_path.Count > 0 && string.IsNullOrWhiteSpace(_search) && !IsExcluded(_path[^1].Guid))
+                {
+                    <li>
+                        <button type="button" class="fargo-option" @onclick="() => ChooseAsync(_path[^1])">
+                            <span class="fargo-option-mark"><FluentIcon Value="@(new RegularIcons.Size16.ArrowDownLeft())" Color="Color.Custom" CustomColor="currentColor" /></span>
+                            <span class="fargo-option-name">@T["Picker_PutHere", _path[^1].Label]</span>
+                        </button>
+                    </li>
+                }
+                @foreach (var container in _containers)
+                {
+                    var label = Label(container);
+                    var excluded = IsExcluded(container.Guid);
+
+                    <li class="option-row">
+                        <button type="button" class="fargo-option @(Value?.Guid == container.Guid ? "selected" : null)"
+                                disabled="@excluded" title="@(excluded ? T["Picker_Excluded"].Value : null)"
+                                @onclick="() => ChooseAsync(new ContainerChoice(container.Guid, label))">
+                            <span class="fargo-option-mark">
+                                @if (Value?.Guid == container.Guid)
+                                {
+                                    <FluentIcon Value="@(new RegularIcons.Size16.Checkmark())" Color="Color.Custom" CustomColor="currentColor" />
+                                }
+                            </span>
+                            <ArticleTypeIcon Type="@_articles.GetValueOrDefault(container.ArticleGuid)?.Type" />
+                            <span class="fargo-option-name">@label</span>
+                        </button>
+                        @if (string.IsNullOrWhiteSpace(_search) && !excluded)
+                        {
+                            <FluentButton Appearance="Appearance.Stealth" Title="@T["Picker_Open", label]" aria-label="@T["Picker_Open", label]"
+                                          OnClick="() => OpenAsync(new ContainerChoice(container.Guid, label))">
+                                <FluentIcon Value="@(new RegularIcons.Size16.ChevronRight())" Color="Color.Custom" CustomColor="currentColor" />
+                            </FluentButton>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (_containers.Count == 0)
+            {
+                <p class="fargo-hint">@T["Picker_NoContainers"]</p>
+            }
+            @if (_hasNext)
+            {
+                <FluentButton Appearance="Appearance.Outline" Loading="_loading" Disabled="_loading" OnClick="LoadMoreAsync">@T["Picker_LoadMore"]</FluentButton>
+            }
+        }
+    }
+</div>
+
+@code {
+    private const int PageSize = 100;
+
+    private readonly List<ContainerChoice> _path = [];
+    private readonly List<ItemListItem> _containers = [];
+    private readonly Dictionary<Guid, ItemArticle> _articles = [];
+    private string? _search;
+    private int _page;
+    private bool _hasNext;
+    private bool _loading;
+    private string? _error;
+    private CancellationTokenSource _cts = new();
+
+    [Parameter] public ContainerChoice? Value { get; set; }
+
+    [Parameter] public EventCallback<ContainerChoice?> ValueChanged { get; set; }
+
+    /// <summary>Items that cannot be chosen or opened, such as the item being moved.</summary>
+    [Parameter] public IReadOnlySet<Guid>? Exclude { get; set; }
+
+    /// <summary>Whether "no container" is a valid choice, shown with <see cref="NoneText"/>.</summary>
+    [Parameter] public bool AllowNone { get; set; } = true;
+
+    [Parameter] public string? NoneText { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    protected override Task OnInitializedAsync() => LoadAsync(reset: true);
+
+    private bool IsExcluded(Guid guid) => Exclude?.Contains(guid) == true;
+
+    private string Label(ItemListItem item)
+        => _articles.GetValueOrDefault(item.ArticleGuid) is { State: ReferenceState.Available, Name: { } name }
+            ? T["Item_Label", name, item.ShortId]
+            : T["Item_Label", T["Picker_RestrictedArticle"], item.ShortId];
+
+    private Task ChooseAsync(ContainerChoice choice) => ValueChanged.InvokeAsync(choice);
+
+    private async Task OpenAsync(ContainerChoice container)
+    {
+        _path.Add(container);
+
+        await LoadAsync(reset: true);
+    }
+
+    private async Task OpenAsync(int index)
+    {
+        _path.RemoveRange(index + 1, _path.Count - index - 1);
+
+        await LoadAsync(reset: true);
+    }
+
+    private async Task SearchAsync(string? value)
+    {
+        _search = value;
+
+        await LoadAsync(reset: true);
+    }
+
+    private Task LoadMoreAsync() => LoadAsync(reset: false);
+
+    // The API has no filter for containers, so each page keeps only the container items.
+    private async Task LoadAsync(bool reset)
+    {
+        if (reset)
+        {
+            _cts.Cancel();
+            _cts = new CancellationTokenSource();
+            _containers.Clear();
+            _page = 0;
+        }
+
+        var token = _cts.Token;
+
+        _loading = true;
+        _error = null;
+
+        var query = !string.IsNullOrWhiteSpace(_search)
+            ? new ItemQuery(_search, ItemStatuses.Active)
+            : _path.Count > 0
+                ? new ItemQuery(ParentContainer: _path[^1].Guid)
+                : new ItemQuery(RootsOnly: true);
+
+        try
+        {
+            var result = await ItemApi.GetPageAsync(query, _page + 1, PageSize, token);
+
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            var containers = result.Items.Where(i => i.IsContainer).ToList();
+
+            foreach (var (guid, article) in await ItemApi.ArticlesAsync(containers.Select(c => c.ArticleGuid), token))
+            {
+                _articles[guid] = article;
+            }
+
+            _containers.AddRange(containers);
+            _page++;
+            _hasNext = result.HasNextPage;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex) when (ex is HttpRequestException or FargoApiException and not UnauthorizedApiException)
+        {
+            _error = T["Picker_LoadFailed"];
+        }
+        finally
+        {
+            if (!token.IsCancellationRequested)
+            {
+                _loading = false;
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

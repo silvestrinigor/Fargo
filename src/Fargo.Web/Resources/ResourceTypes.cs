@@ -1,4 +1,4 @@
-namespace Fargo.Web.Resources;
+﻿namespace Fargo.Web.Resources;
 
 // Marker types for the resource files next to them: IStringLocalizer<ArticleText> reads Resources/ArticleText.resx
 // (and ArticleText.{culture}.resx once translations exist). One file per area keeps each reviewable. Keys are
@@ -26,3 +26,15 @@ public sealed class AccountText;
 
 /// <summary>The partitions tree, details, edit form, create form and their help texts.</summary>
 public sealed class PartitionText;
+
+/// <summary>The labels of the permissions and the permission editor.</summary>
+public sealed class PermissionText;
+
+/// <summary>The users and user groups page, their forms and their help texts.</summary>
+public sealed class UserText;
+
+/// <summary>The items page, its forms and its help texts.</summary>
+public sealed class ItemText;
+
+/// <summary>The service accounts page, its forms and its help texts.</summary>
+public sealed class ServiceAccountText;

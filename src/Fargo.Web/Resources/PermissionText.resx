@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Editor_Label" xml:space="preserve"><value>Permissions</value></data>
+  <data name="Editor_None" xml:space="preserve"><value>No permission granted directly.</value></data>
+  <data name="Editor_Count_One" xml:space="preserve"><value>{0} permission granted directly</value></data>
+  <data name="Editor_Count_Other" xml:space="preserve"><value>{0} permissions granted directly</value></data>
+  <data name="Editor_NoPermissionToChange" xml:space="preserve"><value>You do not have permission to change the permissions.</value></data>
+  <data name="Editor_SelectAll" xml:space="preserve"><value>Select all in {0}</value></data>
+  <data name="Editor_ClearAll" xml:space="preserve"><value>Clear all in {0}</value></data>
+  <data name="Editor_GroupCount" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Group_Articles" xml:space="preserve"><value>Articles</value></data>
+  <data name="Group_Items" xml:space="preserve"><value>Items</value></data>
+  <data name="Group_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Group_Users" xml:space="preserve"><value>Users</value></data>
+  <data name="Group_UserGroups" xml:space="preserve"><value>User groups</value></data>
+  <data name="Group_ServiceAccounts" xml:space="preserve"><value>Service accounts</value></data>
+  <data name="Group_SupplyOrders" xml:space="preserve"><value>Supply orders</value></data>
+  <data name="Group_System" xml:space="preserve"><value>Audit and settings</value></data>
+  <data name="Permission_Unknown" xml:space="preserve"><value>Unknown permission</value></data>
+  <data name="Permission_ReadArticle" xml:space="preserve"><value>Read articles</value></data>
+  <data name="Permission_CreateArticle" xml:space="preserve"><value>Create articles</value></data>
+  <data name="Permission_EditArticle" xml:space="preserve"><value>Edit articles</value></data>
+  <data name="Permission_ActivateArticle" xml:space="preserve"><value>Activate and deactivate articles</value></data>
+  <data name="Permission_ChangeArticlePartitions" xml:space="preserve"><value>Change the partitions of articles</value></data>
+  <data name="Permission_DeleteArticle" xml:space="preserve"><value>Delete articles</value></data>
+  <data name="Permission_AssembleArticle" xml:space="preserve"><value>Assemble and disassemble kits</value></data>
+  <data name="Permission_ReadArticleEvents" xml:space="preserve"><value>Read the history of articles</value></data>
+  <data name="Permission_ReadItem" xml:space="preserve"><value>Read items</value></data>
+  <data name="Permission_CreateItem" xml:space="preserve"><value>Create items</value></data>
+  <data name="Permission_EditItem" xml:space="preserve"><value>Edit items</value></data>
+  <data name="Permission_MoveItem" xml:space="preserve"><value>Move items between containers</value></data>
+  <data name="Permission_MarkItemLost" xml:space="preserve"><value>Mark items as lost or found</value></data>
+  <data name="Permission_FixItem" xml:space="preserve"><value>Fix and unfix items</value></data>
+  <data name="Permission_ChangeItemPartitions" xml:space="preserve"><value>Change the partitions of items</value></data>
+  <data name="Permission_DeleteItem" xml:space="preserve"><value>Delete items</value></data>
+  <data name="Permission_ReadItemEvents" xml:space="preserve"><value>Read the history of items</value></data>
+  <data name="Permission_ReadPartition" xml:space="preserve"><value>Read partitions</value></data>
+  <data name="Permission_CreatePartition" xml:space="preserve"><value>Create partitions</value></data>
+  <data name="Permission_EditPartition" xml:space="preserve"><value>Edit partitions</value></data>
+  <data name="Permission_ChangePartitionParent" xml:space="preserve"><value>Move partitions</value></data>
+  <data name="Permission_DeletePartition" xml:space="preserve"><value>Delete partitions</value></data>
+  <data name="Permission_ReadPartitionEvents" xml:space="preserve"><value>Read the history of partitions</value></data>
+  <data name="Permission_ReadUser" xml:space="preserve"><value>Read users</value></data>
+  <data name="Permission_CreateUser" xml:space="preserve"><value>Create users</value></data>
+  <data name="Permission_EditUser" xml:space="preserve"><value>Edit users</value></data>
+  <data name="Permission_ActivateUser" xml:space="preserve"><value>Activate and deactivate users</value></data>
+  <data name="Permission_ChangeAnotherUserPassword" xml:space="preserve"><value>Change the passwords of other users</value></data>
+  <data name="Permission_ChangeUserGroupMembers" xml:space="preserve"><value>Change the groups of users</value></data>
+  <data name="Permission_ChangeUserPermissions" xml:space="preserve"><value>Change the permissions of users</value></data>
+  <data name="Permission_ChangeUserPartitions" xml:space="preserve"><value>Change the partitions of users</value></data>
+  <data name="Permission_DeleteUser" xml:space="preserve"><value>Delete users</value></data>
+  <data name="Permission_ReadUserEvents" xml:space="preserve"><value>Read the history of users</value></data>
+  <data name="Permission_ReadUserGroup" xml:space="preserve"><value>Read user groups</value></data>
+  <data name="Permission_CreateUserGroup" xml:space="preserve"><value>Create user groups</value></data>
+  <data name="Permission_EditUserGroup" xml:space="preserve"><value>Edit user groups</value></data>
+  <data name="Permission_ActivateUserGroup" xml:space="preserve"><value>Activate and deactivate user groups</value></data>
+  <data name="Permission_ChangeUserGroupParent" xml:space="preserve"><value>Move user groups</value></data>
+  <data name="Permission_ChangeUserGroupPermissions" xml:space="preserve"><value>Change the permissions of user groups</value></data>
+  <data name="Permission_ChangeUserGroupPartitions" xml:space="preserve"><value>Change the partitions of user groups</value></data>
+  <data name="Permission_DeleteUserGroup" xml:space="preserve"><value>Delete user groups</value></data>
+  <data name="Permission_ReadUserGroupEvents" xml:space="preserve"><value>Read the history of user groups</value></data>
+  <data name="Permission_ReadServiceAccount" xml:space="preserve"><value>Read service accounts</value></data>
+  <data name="Permission_CreateServiceAccount" xml:space="preserve"><value>Create service accounts</value></data>
+  <data name="Permission_EditServiceAccount" xml:space="preserve"><value>Edit service accounts</value></data>
+  <data name="Permission_ActivateServiceAccount" xml:space="preserve"><value>Activate and deactivate service accounts</value></data>
+  <data name="Permission_RotateServiceAccountSecret" xml:space="preserve"><value>Rotate the secrets of service accounts</value></data>
+  <data name="Permission_ChangeServiceAccountPermissions" xml:space="preserve"><value>Change the permissions of service accounts</value></data>
+  <data name="Permission_ChangeServiceAccountPartitions" xml:space="preserve"><value>Change the partitions of service accounts</value></data>
+  <data name="Permission_DeleteServiceAccount" xml:space="preserve"><value>Delete service accounts</value></data>
+  <data name="Permission_ReadServiceAccountEvents" xml:space="preserve"><value>Read the history of service accounts</value></data>
+  <data name="Permission_ReadSupplyOrders" xml:space="preserve"><value>Read supply orders</value></data>
+  <data name="Permission_CreateSupplyOrder" xml:space="preserve"><value>Create supply orders</value></data>
+  <data name="Permission_EditSupplyOrder" xml:space="preserve"><value>Edit supply orders</value></data>
+  <data name="Permission_PlaceSupplyOrder" xml:space="preserve"><value>Place supply orders</value></data>
+  <data name="Permission_ReceiveSupplyOrder" xml:space="preserve"><value>Receive supply orders</value></data>
+  <data name="Permission_CancelSupplyOrder" xml:space="preserve"><value>Cancel supply orders</value></data>
+  <data name="Permission_CloseSupplyOrder" xml:space="preserve"><value>Close supply orders</value></data>
+  <data name="Permission_ReadAuditLogs" xml:space="preserve"><value>Read the audit log</value></data>
+  <data name="Permission_ReadSettings" xml:space="preserve"><value>Read the settings</value></data>
+  <data name="Permission_EditSettings" xml:space="preserve"><value>Edit the settings</value></data>
+</root>

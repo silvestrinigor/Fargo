@@ -1,4 +1,4 @@
-﻿using Fargo.Core.Entities.Actors.Users;
+using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Informations;
 using System.Linq.Expressions;
 using Fargo.Core.Common;
@@ -6,8 +6,8 @@ using Fargo.Core.Common;
 namespace Fargo.Application.Dtos.Users;
 
 /// <summary>
-/// What a user list returns: the user's own columns, without the authentication settings, permissions, partitions,
-/// partition accesses and user groups. <see cref="UserDto"/>, from the get-by-guid query, has the rest.
+/// What a user list returns: the user's own columns and the groups it belongs to, without the authentication
+/// settings, permissions, partitions and partition accesses. <see cref="UserDto"/>, from the get-by-guid query, has the rest.
 /// </summary>
 public sealed record UserSummaryDto(
     Guid Guid,
@@ -16,14 +16,15 @@ public sealed record UserSummaryDto(
     LastName? LastName,
     Description Description,
     bool IsActive,
-    bool IsAdmin
+    bool IsAdmin,
+    IReadOnlyCollection<Guid> UserGroups
 );
 
 public static class UserSummaryDtoMappings
 {
     /// <summary>
-    /// Expression tree, so the query provider can translate it to SQL. It reads only the user and its actor row, not the
-    /// collections.
+    /// Expression tree, so the query provider can translate it to SQL. It reads the user, its actor row and its
+    /// user group memberships, not the permissions or partitions.
     /// </summary>
     public static readonly Expression<Func<User, UserSummaryDto>> Projection = user => new UserSummaryDto(
         user.ActorGuid,
@@ -32,6 +33,7 @@ public static class UserSummaryDtoMappings
         user.LastName,
         user.Actor.Description,
         user.Actor.IsActive,
-        user.ActorGuid == FargoCoreWellKnowGuids.AdminUserGuid
+        user.ActorGuid == FargoCoreWellKnowGuids.AdminUserGuid,
+        user.UserGroupMemberships.Select(group => group.UserGroupGuid).ToArray()
     );
 }

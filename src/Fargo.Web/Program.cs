@@ -5,6 +5,9 @@ using Fargo.ServiceDefaults;
 using Fargo.Web.Account;
 using Fargo.Web.Articles;
 using Fargo.Web.Partitions;
+using Fargo.Web.Users;
+using Fargo.Web.Items;
+using Fargo.Web.ServiceAccounts;
 using Fargo.Web.Authentication;
 using Fargo.Web.Common;
 using Fargo.Web.Components;
@@ -106,6 +109,12 @@ builder.Services.AddScoped<ArticleService>();
 builder.Services.AddScoped<PartitionService>();
 
 builder.Services.AddScoped<PartitionEntitiesService>();
+
+builder.Services.AddScoped<UserService>();
+
+builder.Services.AddScoped<ItemService>();
+
+builder.Services.AddScoped<ServiceAccountService>();
 
 builder.Services.AddScoped<CreateDialogLauncher>();
 

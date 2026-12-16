@@ -1,0 +1,479 @@
+@* The details of one item in topics. The item shows first; its container path, contents and history load on their own
+   and each updates its own topic. Actions with their own endpoint are buttons with a confirmation in the page. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Items
+@inject ItemService ItemApi
+@inject IStringLocalizer<ItemText> T
+@inject IStringLocalizer<CommonText> C
+@implements IDisposable
+
+<header class="fargo-pane-header">
+    <ArticleTypeIcon Type="Article?.Type" />
+    <h1><ItemLabel ItemGuid="Item.Guid" Article="Article" ShowIcon="false" /></h1>
+    @if (Item.Status != ItemStatuses.Active)
+    {
+        <span class="fargo-badge">@ItemLabels.Status(T, Item.Status)</span>
+    }
+    @if (Item.InsideLostContainer)
+    {
+        <span class="fargo-badge">@T["Badge_InsideLost"]</span>
+    }
+    @if (Item.IsFixed)
+    {
+        <span class="fargo-badge">@T["Badge_Fixed"]</span>
+    }
+    @if (Item.ExpiresAt is { } expires && expires <= DateTimeOffset.UtcNow)
+    {
+        <span class="fargo-badge">@T["Badge_Expired"]</span>
+    }
+    <span class="fargo-actions">
+        @if (CanEdit)
+        {
+            <FluentButton Appearance="Appearance.Outline" OnClick="OnEdit">
+                <FluentIcon Value="@(new RegularIcons.Size16.Edit())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @C["Action_Edit"]
+            </FluentButton>
+        }
+        @if (CanMarkLost && Item.Status != ItemStatuses.Consumed)
+        {
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="() => OnAction.InvokeAsync(ItemAction.ToggleLost)">
+                <FluentIcon Value="@(Item.IsLost ? (Icon)new RegularIcons.Size16.LocationArrow() : new RegularIcons.Size16.LocationOff())"
+                            Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @(Item.IsLost ? T["Action_MarkFound"] : T["Action_MarkLost"])
+            </FluentButton>
+        }
+        @if (CanFix)
+        {
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="() => OnAction.InvokeAsync(ItemAction.ToggleFixed)">
+                <FluentIcon Value="@(Item.IsFixed ? (Icon)new RegularIcons.Size16.LockOpen() : new RegularIcons.Size16.LockClosed())"
+                            Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @(Item.IsFixed ? T["Action_Unfix"] : T["Action_Fix"])
+            </FluentButton>
+        }
+        @if (CanAssemble && Article?.Type == KitType && Item.Status == ItemStatuses.Active)
+        {
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="() => OnAction.InvokeAsync(ItemAction.Disassemble)">
+                <FluentIcon Value="@(new RegularIcons.Size16.ArrowUndo())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @T["Action_Disassemble"]
+            </FluentButton>
+        }
+        @if (CanDelete)
+        {
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="() => OnAction.InvokeAsync(ItemAction.Delete)">
+                <FluentIcon Value="@(new RegularIcons.Size16.Delete())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @T["Action_Delete"]
+            </FluentButton>
+        }
+    </span>
+</header>
+
+@if (Notice is not null)
+{
+    <StatusMessage>@Notice</StatusMessage>
+}
+
+<FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="TabChangedAsync">
+    <FluentTab Id="@ItemTabs.General" Label="@T["Tab_General"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Item"]" Help="ItemHelp.General" />
+                <dl class="fargo-dl">
+                    <dt>@T["Field_Article"]</dt>
+                    <dd>
+                        @if (Article is { State: ReferenceState.Available } article)
+                        {
+                            <a href="/articles/@article.Guid">@article.Name</a>
+                        }
+                        else
+                        {
+                            <EntityReference Kind="EntityKind.Article" State="@(Article?.State ?? ReferenceState.Loading)" />
+                        }
+                    </dd>
+                    <dt>@T["Field_Status"]</dt><dd>@ItemLabels.Status(T, Item.Status)</dd>
+                    <dt>@T["Field_Container"]</dt>
+                    <dd>@ContainerText()</dd>
+                    <dt>@T["Field_IsContainer"]</dt><dd>@(Item.IsContainer ? T["Value_Yes"] : T["Value_No"])</dd>
+                    <dt>@T["Field_Fixed"]</dt><dd>@(Item.IsFixed ? T["Fixed_Yes"] : T["Value_No"])</dd>
+                    <dt>@T["Field_ProducedAt"]</dt><dd>@(Item.ProducedAt?.ToLocalTime().ToString("g") ?? C["Value_None"])</dd>
+                    <dt>@T["Field_ExpiresAt"]</dt><dd>@(Item.ExpiresAt?.ToLocalTime().ToString("g") ?? T["Expires_Never"])</dd>
+                    <dt>@T["Field_Identifier"]</dt><dd class="fargo-mono">@Identifiers.Display(Item.Guid)</dd>
+                </dl>
+            </section>
+        </div>
+    </FluentTab>
+    <FluentTab Id="@ItemTabs.Location" Label="@T["Tab_Location"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Location"]" Help="ItemHelp.Location" />
+                @if (_pathError is not null)
+                {
+                    <StatusMessage Kind="StatusMessage.StatusKind.Error">@_pathError</StatusMessage>
+                }
+                else if (_path is null)
+                {
+                    <FluentProgressRing Width="20px" />
+                }
+                else if (_path.Count == 0)
+                {
+                    <p class="fargo-muted">@T["Location_None"]</p>
+                }
+                else
+                {
+                    <ol class="fargo-path" aria-label="@T["Field_Container"]">
+                        @foreach (var container in _path)
+                        {
+                            <li><ItemLabel ItemGuid="container.Guid" Article="@_articles.GetValueOrDefault(container.ArticleGuid)" Href="@($"/items/{container.Guid}")" /></li>
+                        }
+                    </ol>
+                }
+            </section>
+
+            @if (CanMove && Item.Status == ItemStatuses.Active)
+            {
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Move"]" Help="ItemHelp.Move" />
+                    @if (Item.IsFixed)
+                    {
+                        <p class="fargo-hint">@T["Move_Fixed"]</p>
+                    }
+                    else
+                    {
+                        <ContainerPicker @key="Item.Guid" Value="_target" ValueChanged="v => _target = v" AllowNone="false"
+                                         NoneText="@T["Move_ChooseContainer"]" Exclude="_excluded" Disabled="Busy" />
+                        <FluentCheckbox @bind-Value="_enforceLimits" Label="@T["Move_EnforceLimits"]" Disabled="Busy" />
+                        <div class="fargo-inline">
+                            <FluentButton Appearance="Appearance.Accent" Loading="Busy" Disabled="@(Busy || _target is null || _target.Guid == Item.ParentGuid)"
+                                          OnClick="MoveAsync">
+                                @T["Move_Button"]
+                            </FluentButton>
+                            @if (Item.ParentGuid is not null)
+                            {
+                                <FluentButton Appearance="Appearance.Outline" Disabled="Busy" OnClick="() => OnAction.InvokeAsync(ItemAction.RemoveFromContainer)">
+                                    @T["Move_Remove"]
+                                </FluentButton>
+                            }
+                        </div>
+                    }
+                </section>
+            }
+        </div>
+    </FluentTab>
+    @if (Item.IsContainer)
+    {
+        <FluentTab Id="@ItemTabs.Contents" Label="@T["Tab_Contents"]">
+            <div class="fargo-tab-content">
+                @if (ActiveTab == ItemTabs.Contents)
+                {
+                    <section class="fargo-section">
+                        <SectionHeader Title="@T["Section_Usage"]" Help="ItemHelp.Contents" />
+                        @if (_contentsError is not null)
+                        {
+                            <StatusMessage Kind="StatusMessage.StatusKind.Error">@_contentsError</StatusMessage>
+                        }
+                        else if (!_contentsLoaded)
+                        {
+                            <FluentProgressRing Width="20px" />
+                        }
+                        else if (_usage is { } usage)
+                        {
+                            <dl class="fargo-dl">
+                                <dt>@T["Usage_Mass"]</dt><dd>@UsageText(usage.MassUsed, usage.MassMaximum, usage.MassPercent)</dd>
+                                <dt>@T["Usage_Volume"]</dt><dd>@UsageText(usage.VolumeUsed, usage.VolumeMaximum, usage.VolumePercent)</dd>
+                            </dl>
+                            @if (usage.HasItemsWithoutMass || usage.HasItemsWithoutVolume)
+                            {
+                                <p class="fargo-hint">@T["Usage_Incomplete"]</p>
+                            }
+                        }
+                    </section>
+
+                    <section class="fargo-section">
+                        <SectionHeader Title="@T["Section_Inventory"]" />
+                        @if (_contentsLoaded && _inventory.Count == 0)
+                        {
+                            <p class="fargo-muted">@T["Inventory_Empty"]</p>
+                        }
+                        else if (_contentsLoaded)
+                        {
+                            <ul class="fargo-ref-list">
+                                @foreach (var line in _inventory)
+                                {
+                                    var article = _articles.GetValueOrDefault(line.ArticleGuid);
+
+                                    <li class="inventory-line">
+                                        <ArticleTypeIcon Type="article?.Type" />
+                                        @if (article is { State: ReferenceState.Available })
+                                        {
+                                            <a href="/articles/@line.ArticleGuid">@article.Name</a>
+                                        }
+                                        else
+                                        {
+                                            <EntityReference Kind="EntityKind.Article" State="@(article?.State ?? ReferenceState.Loading)" />
+                                        }
+                                        <span class="fargo-muted">@line.Count.ToString("0.###")</span>
+                                    </li>
+                                }
+                            </ul>
+                            <p class="fargo-hint">@T["Inventory_Hint"]</p>
+                        }
+                    </section>
+                }
+            </div>
+        </FluentTab>
+    }
+    <FluentTab Id="@ItemTabs.Partitions" Label="@T["Tab_Partitions"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Partitions"]" Help="ItemHelp.Partitions" />
+                <PartitionList Partitions="Item.Partitions" EmptyText="@T["Partitions_None"]" />
+            </section>
+        </div>
+    </FluentTab>
+    <FluentTab Id="@ItemTabs.History" Label="@T["Tab_History"]">
+        <div class="fargo-tab-content">
+            @if (ActiveTab == ItemTabs.History)
+            {
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Movements"]" Help="ItemHelp.History" />
+                    @if (_historyError is not null)
+                    {
+                        <StatusMessage Kind="StatusMessage.StatusKind.Error">@_historyError</StatusMessage>
+                    }
+                    else if (_movements is null)
+                    {
+                        <FluentProgressRing Width="20px" />
+                    }
+                    else if (_movements.Count == 0)
+                    {
+                        <p class="fargo-muted">@T["History_Empty"]</p>
+                    }
+                    else
+                    {
+                        <ol class="fargo-ref-list">
+                            @foreach (var move in _movements)
+                            {
+                                <li>
+                                    <span class="fargo-muted">@(move.OccurredAt?.ToLocalTime().ToString("g"))</span>
+                                    @if (move.ContainerGuid is { } container)
+                                    {
+                                        <span>@T["History_MovedInto"]</span>
+                                        <a href="/items/@container">@T["History_Container", Identifiers.Short(container)]</a>
+                                    }
+                                    else
+                                    {
+                                        <span>@T["History_TakenOut"]</span>
+                                    }
+                                </li>
+                            }
+                        </ol>
+                    }
+                </section>
+            }
+        </div>
+    </FluentTab>
+</FluentTabs>
+
+@code {
+    private const int KitType = 4;
+
+    private readonly Dictionary<Guid, ItemArticle> _articles = [];
+    private CancellationTokenSource _cts = new();
+    private Guid _shownItem;
+    private ItemDetails? _shownDetails;
+    private IReadOnlyList<ItemListItem>? _path;
+    private string? _pathError;
+    private bool _contentsLoaded;
+    private bool _contentsLoading;
+    private string? _contentsError;
+    private ContainerUsage? _usage;
+    private IReadOnlyList<ContainerInventoryLine> _inventory = [];
+    private IReadOnlyList<ItemMovement>? _movements;
+    private string? _historyError;
+    private ContainerChoice? _target;
+    private bool _enforceLimits;
+    private IReadOnlySet<Guid> _excluded = new HashSet<Guid>();
+
+    /// <summary>An action of the item with its own endpoint, which the page confirms and sends.</summary>
+    public enum ItemAction { ToggleLost, ToggleFixed, Disassemble, Delete, RemoveFromContainer }
+
+    [Parameter, EditorRequired] public ItemDetails Item { get; set; } = default!;
+
+    [Parameter] public ItemArticle? Article { get; set; }
+
+    [Parameter] public string ActiveTab { get; set; } = ItemTabs.General;
+
+    [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public EventCallback OnEdit { get; set; }
+
+    [Parameter] public bool CanMarkLost { get; set; }
+
+    [Parameter] public bool CanFix { get; set; }
+
+    [Parameter] public bool CanMove { get; set; }
+
+    [Parameter] public bool CanAssemble { get; set; }
+
+    [Parameter] public bool CanDelete { get; set; }
+
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public EventCallback<ItemAction> OnAction { get; set; }
+
+    /// <summary>Moves the item into a container; the flag enforces its maximum mass and volume.</summary>
+    [Parameter] public EventCallback<(Guid Container, bool EnforceLimits)> OnMove { get; set; }
+
+    [Parameter] public string? Notice { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // A new item, or the same item after a change: read its path and open topic again.
+        if (_shownItem == Item.Guid && ReferenceEquals(_shownDetails, Item))
+        {
+            return;
+        }
+
+        var sameItem = _shownItem == Item.Guid;
+
+        _shownItem = Item.Guid;
+        _shownDetails = Item;
+        _cts.Cancel();
+        _cts = new CancellationTokenSource();
+        _path = null;
+        _pathError = null;
+        _contentsLoaded = false;
+        _movements = null;
+        _excluded = new HashSet<Guid> { Item.Guid };
+
+        if (!sameItem)
+        {
+            _target = null;
+        }
+
+        var token = _cts.Token;
+
+        await LoadPathAsync(token);
+        await LoadOpenTabAsync(token);
+    }
+
+    private string ContainerText()
+        => _path switch
+        {
+            null when Item.ParentGuid is not null => T["Loading"],
+            { Count: > 0 } path when _articles.GetValueOrDefault(path[^1].ArticleGuid) is { State: ReferenceState.Available, Name: { } name }
+                => T["Item_Label", name, path[^1].ShortId],
+            { Count: > 0 } path => T["History_Container", path[^1].ShortId],
+            _ => T["Location_None"]
+        };
+
+    private string UsageText(string? used, string? maximum, double? percent)
+        => maximum is null
+            ? T["Usage_NoMaximum", used ?? "0"]
+            : T["Usage_OfMaximum", used ?? "0", maximum, (percent ?? 0).ToString("0.#")];
+
+    private async Task TabChangedAsync(string tab)
+    {
+        await ActiveTabChanged.InvokeAsync(tab);
+
+        ActiveTab = tab;
+
+        await LoadOpenTabAsync(_cts.Token);
+    }
+
+    private Task MoveAsync()
+        => _target is { } target ? OnMove.InvokeAsync((target.Guid, _enforceLimits)) : Task.CompletedTask;
+
+    private async Task LoadPathAsync(CancellationToken token)
+    {
+        try
+        {
+            var path = Item.ParentGuid is null ? [] : await ItemApi.GetContainerPathAsync(Item.Guid, token);
+
+            await AddArticlesAsync(path.Select(p => p.ArticleGuid), token);
+
+            if (!token.IsCancellationRequested)
+            {
+                _path = path;
+            }
+        }
+        catch (Exception ex) when (IsQuiet(ex, token))
+        {
+            _pathError = token.IsCancellationRequested ? null : T["Location_LoadFailed"].Value;
+        }
+    }
+
+    private async Task LoadOpenTabAsync(CancellationToken token)
+    {
+        if (ActiveTab == ItemTabs.Contents && Item.IsContainer && !_contentsLoaded && !_contentsLoading)
+        {
+            _contentsLoading = true;
+            _contentsError = null;
+
+            try
+            {
+                var usageTask = ItemApi.GetUsageAsync(Item.Guid, token);
+                var inventoryTask = ItemApi.GetInventoryAsync(Item.Guid, token);
+
+                _usage = await usageTask;
+                _inventory = await inventoryTask;
+
+                await AddArticlesAsync(_inventory.Select(l => l.ArticleGuid), token);
+
+                _contentsLoaded = !token.IsCancellationRequested;
+            }
+            catch (Exception ex) when (IsQuiet(ex, token))
+            {
+                _contentsError = token.IsCancellationRequested ? null : T["Contents_LoadFailed"].Value;
+            }
+            finally
+            {
+                _contentsLoading = false;
+            }
+        }
+
+        if (ActiveTab == ItemTabs.History && _movements is null)
+        {
+            _historyError = null;
+
+            try
+            {
+                var movements = await ItemApi.GetMovementsAsync(Item.Guid, token);
+
+                if (!token.IsCancellationRequested)
+                {
+                    _movements = movements;
+                }
+            }
+            catch (Exception ex) when (IsQuiet(ex, token))
+            {
+                _historyError = token.IsCancellationRequested ? null : T["History_LoadFailed"].Value;
+            }
+        }
+    }
+
+    private async Task AddArticlesAsync(IEnumerable<Guid> guids, CancellationToken token)
+    {
+        var missing = guids.Where(g => !_articles.ContainsKey(g)).Distinct().ToList();
+
+        if (missing.Count > 0)
+        {
+            foreach (var (guid, article) in await ItemApi.ArticlesAsync(missing, token))
+            {
+                _articles[guid] = article;
+            }
+        }
+    }
+
+    // A failed secondary read shows in its own topic and never hides the item.
+    private static bool IsQuiet(Exception ex, CancellationToken token)
+        => ex is OperationCanceledException && token.IsCancellationRequested
+            || ex is HttpRequestException or FargoApiException and not UnauthorizedApiException;
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

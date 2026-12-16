@@ -21,6 +21,8 @@ public static class ItemTools
         [Description("Sort field, optionally prefixed with '-' for descending (e.g. -guid). Fields: guid, article, parentcontainer, isfixed, expiresat.")] string? sort = null,
         [Description("Only return items with this status id: 1 active, 2 lost. A lost item keeps its container but does not count as stock. Lost items are hidden unless you pass status 2.")] int? status = null,
         [Description("Only return items that expire at or before this instant (ISO 8601 UTC): use the current time for the items that already expired, or a later one for those that expire soon. An item without a production date, or whose article has no shelf life, never expires. Sort by expiresat to see the first to expire.")] DateTimeOffset? expiresBefore = null,
+        [Description("Only return items placed directly inside this container item GUID. It wins over rootsOnly.")] Guid? parentContainer = null,
+        [Description("When true, only return items that are in no container.")] bool? rootsOnly = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
@@ -61,6 +63,16 @@ public static class ItemTools
             if (expiresBefore.HasValue)
             {
                 request.QueryParameters.ExpiresBefore = expiresBefore.Value;
+            }
+
+            if (parentContainer.HasValue)
+            {
+                request.QueryParameters.ParentContainer = parentContainer.Value;
+            }
+
+            if (rootsOnly.HasValue)
+            {
+                request.QueryParameters.RootsOnly = rootsOnly.Value;
             }
         }, cancellationToken);
 

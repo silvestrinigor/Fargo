@@ -2030,6 +2030,21 @@
                 "format": "uuid"
               }
             }
+          },
+          {
+            "name": "parentContainer",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "rootsOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -13253,6 +13268,11 @@
             "type": "boolean",
             "description": "`true` when the item sits, directly or nested, inside a container that is lost, so it does not\r\n        count as stock even if its own status is active. Worked out from the current container tree, not stored.",
             "default": false
+          },
+          "isContainer": {
+            "type": "boolean",
+            "description": "`true` when the article of the item is a container, so other items can be placed inside it.",
+            "default": false
           }
         }
       },
@@ -13429,7 +13449,8 @@
           "isFixed",
           "status",
           "producedAt",
-          "expiresAt"
+          "expiresAt",
+          "isContainer"
         ],
         "type": "object",
         "properties": {
@@ -13470,9 +13491,13 @@
             ],
             "description": "`null` when the item does not expire: it has no production date or its article has no shelf life.",
             "format": "date-time"
+          },
+          "isContainer": {
+            "type": "boolean",
+            "description": "`true` when the article of the item is a container, so other items can be placed inside it."
           }
         },
-        "description": "What an item list returns: the item's own columns, without its partitions and the lost-container flag.\r\nItemDto, from the get-by-guid query, has the rest."
+        "description": "What an item list returns: the item's own columns and whether it is a container, without its partitions and the\r\nlost-container flag.\r\nItemDto, from the get-by-guid query, has the rest."
       },
       "LastName": {
         "maxLength": 100,
@@ -16280,7 +16305,8 @@
           "lastName",
           "description",
           "isActive",
-          "isAdmin"
+          "isAdmin",
+          "userGroups"
         ],
         "type": "object",
         "properties": {
@@ -16315,9 +16341,16 @@
           },
           "isAdmin": {
             "type": "boolean"
+          },
+          "userGroups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
-        "description": "What a user list returns: the user's own columns, without the authentication settings, permissions, partitions,\r\npartition accesses and user groups. UserDto, from the get-by-guid query, has the rest."
+        "description": "What a user list returns: the user's own columns and the groups it belongs to, without the authentication\r\nsettings, permissions, partitions and partition accesses. UserDto, from the get-by-guid query, has the rest."
       },
       "UserUpdateDto": {
         "type": "object",

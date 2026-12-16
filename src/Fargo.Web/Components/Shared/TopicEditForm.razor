@@ -1,0 +1,153 @@
+@* The edit form of an entity split into topics. A save covers the open topic only, so while it has changes the other
+   topics are closed. A topic with validation errors says so in its label, and a refused save opens the first one.
+   The page owns the model, the open topic and the save. *@
+@inject IStringLocalizer<CommonText> C
+@implements IDisposable
+
+<div class="fargo-edit-form">
+<EditForm EditContext="_editContext" OnValidSubmit="OnSave" OnInvalidSubmit="ShowFirstTabWithErrors">
+    <DataAnnotationsValidator />
+
+    <header class="fargo-pane-header">
+        @Icon
+        <h1>@Title</h1>
+    </header>
+
+    @if (FormErrors.Any())
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Error">
+            @foreach (var error in FormErrors)
+            {
+                <div>@error</div>
+            }
+        </StatusMessage>
+    }
+
+    <FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged">
+        @foreach (var topic in Topics)
+        {
+            <FluentTab Id="@topic.Id" Label="@TabLabel(topic)" Disabled="@(topic.Id != ActiveTab && HasChanges)">
+                <div class="fargo-tab-content">
+                    @if (topic.Id == ActiveTab)
+                    {
+                        @Content(topic.Id)
+                    }
+                </div>
+            </FluentTab>
+        }
+    </FluentTabs>
+
+    @if (HasChanges)
+    {
+        <p class="fargo-hint">@C["Edit_OneTopic"]</p>
+    }
+    <div class="fargo-edit-actions">
+        <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Loading="Saving" Disabled="@(Saving || !HasChanges)">
+            @C["Action_Save"]
+        </FluentButton>
+        <FluentButton Appearance="Appearance.Outline" Disabled="Saving" OnClick="OnCancel">
+            @C["Action_Cancel"]
+        </FluentButton>
+    </div>
+</EditForm>
+</div>
+
+@code {
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _serverMessages = default!;
+    private object? _boundModel;
+    private IReadOnlyDictionary<string, IReadOnlyList<string>>? _appliedServerErrors;
+    private List<string> _unmatchedServerErrors = [];
+
+    /// <summary>One topic of the form: its id, its label and the model fields it holds.</summary>
+    public sealed record Topic(string Id, string Label, IReadOnlyList<string> Fields);
+
+    [Parameter, EditorRequired] public object Model { get; set; } = default!;
+
+    [Parameter, EditorRequired] public IReadOnlyList<Topic> Topics { get; set; } = [];
+
+    /// <summary>The fields of a topic, rendered only while it is open.</summary>
+    [Parameter, EditorRequired] public RenderFragment<string> Content { get; set; } = default!;
+
+    [Parameter] public string Title { get; set; } = string.Empty;
+
+    [Parameter] public RenderFragment? Icon { get; set; }
+
+    [Parameter] public string ActiveTab { get; set; } = string.Empty;
+
+    [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    /// <summary>The open topic has changes to save.</summary>
+    [Parameter] public bool HasChanges { get; set; }
+
+    [Parameter] public bool Saving { get; set; }
+
+    /// <summary>A message for the whole form, such as a failed save.</summary>
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>Validation errors from the API, keyed by field name as the API writes it.</summary>
+    [Parameter] public IReadOnlyDictionary<string, IReadOnlyList<string>>? ServerErrors { get; set; }
+
+    /// <summary>API field names whose model property is named differently.</summary>
+    [Parameter] public IReadOnlyDictionary<string, string>? ServerAliases { get; set; }
+
+    [Parameter] public EventCallback OnSave { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_boundModel, Model))
+        {
+            if (_editContext is not null)
+            {
+                _editContext.OnFieldChanged -= ClearServerMessage;
+            }
+
+            _boundModel = Model;
+            _editContext = new EditContext(Model);
+            _serverMessages = new ValidationMessageStore(_editContext);
+            _editContext.OnFieldChanged += ClearServerMessage;
+            _appliedServerErrors = null;
+        }
+
+        if (!ReferenceEquals(_appliedServerErrors, ServerErrors))
+        {
+            _appliedServerErrors = ServerErrors;
+            _unmatchedServerErrors = ServerValidation.Apply(_editContext, _serverMessages, Model, ServerErrors, ServerAliases);
+            _ = ShowFirstTabWithErrors();
+        }
+    }
+
+    private IEnumerable<string> FormErrors
+        => (string.IsNullOrWhiteSpace(Error) ? [] : new[] { Error })
+            .Concat(_unmatchedServerErrors.Where(m => m != Error));
+
+    private bool TabHasErrors(Topic topic)
+        => topic.Fields.Any(field => _editContext.GetValidationMessages(new FieldIdentifier(Model, field)).Any());
+
+    private string TabLabel(Topic topic) => TabHasErrors(topic) ? C["Edit_TabWithErrors", topic.Label] : topic.Label;
+
+    private async Task ShowFirstTabWithErrors()
+    {
+        if (Topics.FirstOrDefault(t => t.Id == ActiveTab) is { } open && TabHasErrors(open))
+        {
+            return;
+        }
+
+        if (Topics.FirstOrDefault(TabHasErrors) is { } topic)
+        {
+            await ActiveTabChanged.InvokeAsync(topic.Id);
+        }
+    }
+
+    private void ClearServerMessage(object? sender, FieldChangedEventArgs e) => _serverMessages.Clear(e.FieldIdentifier);
+
+    public void Dispose()
+    {
+        if (_editContext is not null)
+        {
+            _editContext.OnFieldChanged -= ClearServerMessage;
+        }
+    }
+}

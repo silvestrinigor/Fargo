@@ -1,0 +1,107 @@
+using Fargo.Web.Common;
+
+namespace Fargo.Web.Users;
+
+/// <summary>
+/// One user as the tree shows it.
+/// </summary>
+/// <param name="Groups">The groups the user is a member of, including ones the signed-in user cannot see.</param>
+public sealed record UserListItem(
+    Guid Guid,
+    string Nameid,
+    string? FirstName,
+    string? LastName,
+    bool IsActive,
+    bool IsAdmin,
+    IReadOnlyList<Guid> Groups)
+{
+    /// <summary>The first and last name, or <see langword="null"/> when neither is set.</summary>
+    public string? FullName => UserNames.Full(FirstName, LastName);
+}
+
+/// <summary>
+/// One user group as the tree shows it.
+/// </summary>
+/// <param name="ParentGuid">The parent group, which may be one the signed-in user cannot see.</param>
+public sealed record UserGroupListItem(
+    Guid Guid,
+    string Nameid,
+    string? Description,
+    bool IsActive,
+    bool IsAdmin,
+    Guid? ParentGuid);
+
+/// <param name="PasswordExpiration">How long a new password lasts, in the API's <c>TimeSpan</c> text, or none.</param>
+/// <param name="RequirePasswordChangeAt">When the current password expires, or <see langword="null"/> when it does not.</param>
+public sealed record UserDetails(
+    Guid Guid,
+    string Nameid,
+    string? FirstName,
+    string? LastName,
+    string? Description,
+    bool IsActive,
+    bool IsAdmin,
+    string? PasswordExpiration,
+    DateTimeOffset? RequirePasswordChangeAt,
+    IReadOnlyList<NamedReference> Groups,
+    ActorAccessModel Access)
+{
+    public string? FullName => UserNames.Full(FirstName, LastName);
+}
+
+public sealed record UserGroupDetails(
+    Guid Guid,
+    string Nameid,
+    string? Description,
+    bool IsActive,
+    bool IsAdmin,
+    Guid? ParentGuid,
+    ActorAccessModel Access);
+
+/// <summary>
+/// The topics of the user details and of its edit form.
+/// </summary>
+public static class UserTabs
+{
+    public const string General = "general";
+
+    public const string Groups = "groups";
+
+    public const string Permissions = "permissions";
+
+    public const string Partitions = "partitions";
+
+    public const string Password = "password";
+
+    /// <summary>The topics the edit form has; Password is changed by its own actions.</summary>
+    public static readonly IReadOnlyList<string> Editable = [General, Groups, Permissions, Partitions];
+}
+
+/// <summary>
+/// The topics of the user group details and of its edit form.
+/// </summary>
+public static class UserGroupTabs
+{
+    public const string General = "general";
+
+    public const string Hierarchy = "hierarchy";
+
+    public const string Members = "members";
+
+    public const string Permissions = "permissions";
+
+    public const string Partitions = "partitions";
+
+    /// <summary>The topics the edit form has; Members is edited on each user.</summary>
+    public static readonly IReadOnlyList<string> Editable = [General, Hierarchy, Permissions, Partitions];
+}
+
+internal static class UserNames
+{
+    public static string? Full(string? first, string? last)
+    {
+        var parts = new[] { first, last }.Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
+
+        return parts.Count == 0 ? null : string.Join(" ", parts);
+    }
+}

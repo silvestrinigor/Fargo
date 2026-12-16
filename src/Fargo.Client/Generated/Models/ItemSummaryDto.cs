@@ -8,7 +8,7 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// What an item list returns: the item&apos;s own columns, without its partitions and the lost-container flag.ItemDto, from the get-by-guid query, has the rest.
+    /// What an item list returns: the item&apos;s own columns and whether it is a container, without its partitions and thelost-container flag.ItemDto, from the get-by-guid query, has the rest.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ItemSummaryDto : IAdditionalDataHolder, IParsable
@@ -21,6 +21,8 @@ namespace Fargo.Client.Models
         public DateTimeOffset? ExpiresAt { get; set; }
         /// <summary>The guid property</summary>
         public Guid? Guid { get; set; }
+        /// <summary>`true` when the article of the item is a container, so other items can be placed inside it.</summary>
+        public bool? IsContainer { get; set; }
         /// <summary>The isFixed property</summary>
         public bool? IsFixed { get; set; }
         /// <summary>The parentContainerGuid property</summary>
@@ -58,6 +60,7 @@ namespace Fargo.Client.Models
                 { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
                 { "expiresAt", n => { ExpiresAt = n.GetDateTimeOffsetValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
+                { "isContainer", n => { IsContainer = n.GetBoolValue(); } },
                 { "isFixed", n => { IsFixed = n.GetBoolValue(); } },
                 { "parentContainerGuid", n => { ParentContainerGuid = n.GetGuidValue(); } },
                 { "producedAt", n => { ProducedAt = n.GetDateTimeOffsetValue(); } },
@@ -74,6 +77,7 @@ namespace Fargo.Client.Models
             writer.WriteGuidValue("articleGuid", ArticleGuid);
             writer.WriteDateTimeOffsetValue("expiresAt", ExpiresAt);
             writer.WriteGuidValue("guid", Guid);
+            writer.WriteBoolValue("isContainer", IsContainer);
             writer.WriteBoolValue("isFixed", IsFixed);
             writer.WriteGuidValue("parentContainerGuid", ParentContainerGuid);
             writer.WriteDateTimeOffsetValue("producedAt", ProducedAt);

@@ -24,6 +24,30 @@
                 @T["Nav_Partitions"]
             </FluentNavLink>
         }
+        @if (_canReadUsers)
+        {
+            <FluentNavLink Href="/users"
+                           Match="NavLinkMatch.Prefix"
+                           Icon="@(new RegularIcons.Size20.People())">
+                @T["Nav_Users"]
+            </FluentNavLink>
+        }
+        @if (_canReadItems)
+        {
+            <FluentNavLink Href="/items"
+                           Match="NavLinkMatch.Prefix"
+                           Icon="@(new RegularIcons.Size20.BoxMultiple())">
+                @T["Nav_Items"]
+            </FluentNavLink>
+        }
+        @if (_canReadServiceAccounts)
+        {
+            <FluentNavLink Href="/service-accounts"
+                           Match="NavLinkMatch.Prefix"
+                           Icon="@(new RegularIcons.Size20.Bot())">
+                @T["Nav_ServiceAccounts"]
+            </FluentNavLink>
+        }
     </FluentNavMenu>
 
     <CreateMenu />
@@ -32,6 +56,9 @@
 @code {
     private bool _canReadArticles;
     private bool _canReadPartitions;
+    private bool _canReadUsers;
+    private bool _canReadItems;
+    private bool _canReadServiceAccounts;
 
     protected override async Task OnInitializedAsync()
     {
@@ -41,12 +68,18 @@
 
             _canReadArticles = access.CanReadArticles;
             _canReadPartitions = access.CanReadPartitions;
+            _canReadUsers = access.CanReadUsers || access.CanReadUserGroups;
+            _canReadItems = access.CanReadItems;
+            _canReadServiceAccounts = access.CanReadServiceAccounts;
         }
         catch (Exception)
         {
             // Without a session or an answer from the API, offer nothing extra: the API enforces access anyway.
             _canReadArticles = false;
             _canReadPartitions = false;
+            _canReadUsers = false;
+            _canReadItems = false;
+            _canReadServiceAccounts = false;
         }
     }
 }
