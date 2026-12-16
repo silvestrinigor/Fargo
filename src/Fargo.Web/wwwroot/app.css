@@ -1,4 +1,4 @@
-﻿/* ----- Grayscale design tokens (no chromatic color) ----- */
+/* ----- Grayscale design tokens (no chromatic color) ----- */
 
 :root,
 [data-theme="dark"] {
@@ -724,3 +724,15 @@ html body .fargo-tree fluent-tree-item:not([disabled])[selected]::part(positioni
     color: var(--fargo-text-muted);
 }
 
+/* The "New" button fills the rail; center its icon and label, which the button's start/content/end slots otherwise
+   leave slightly off-center. The content part is reached through ::part, exposed by the Fluent button. */
+html body .create-menu fluent-button::part(control) {
+    justify-content: center;
+    align-items: center;
+}
+
+html body .create-menu fluent-button::part(content) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
