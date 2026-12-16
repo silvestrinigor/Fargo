@@ -18,7 +18,7 @@
 
 @if (!_checked)
 {
-    <div class="partitions-center"><FluentProgressRing /></div>
+    <div class="fargo-center"><FluentProgressRing /></div>
 }
 else if (!_canRead)
 {
@@ -26,8 +26,8 @@ else if (!_canRead)
 }
 else
 {
-    <div class="partitions-layout">
-        <aside class="partitions-tree" aria-label="@T["Page_TreeLabel"]">
+    <div class="fargo-layout">
+        <aside class="fargo-layout-list" aria-label="@T["Page_TreeLabel"]">
             <PartitionTreePane Tree="_tree"
                                Loading="_treeLoading"
                                Error="@_treeError"
@@ -35,7 +35,7 @@ else
                                OnSelect="Select" />
         </aside>
 
-        <section class="partitions-details" aria-label="@T["Page_DetailsLabel"]">
+        <section class="fargo-layout-details" aria-label="@T["Page_DetailsLabel"]">
             @if (_editModel is not null && _editOriginal is not null && _partition is not null)
             {
                 <PartitionEditForm Partition="_partition"

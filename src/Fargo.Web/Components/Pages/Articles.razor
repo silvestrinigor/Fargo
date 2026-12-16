@@ -18,7 +18,7 @@
 
 @if (!_checked)
 {
-    <div class="articles-center"><FluentProgressRing /></div>
+    <div class="fargo-center"><FluentProgressRing /></div>
 }
 else if (!_canRead)
 {
@@ -26,8 +26,8 @@ else if (!_canRead)
 }
 else
 {
-    <div class="articles-layout">
-        <aside class="articles-list" aria-label="@T["Page_ListLabel"]">
+    <div class="fargo-layout">
+        <aside class="fargo-layout-list" aria-label="@T["Page_ListLabel"]">
             <ArticleListPane Items="_items"
                              Search="@_search"
                              SearchChanged="SearchChangedAsync"
@@ -41,7 +41,7 @@ else
                              OnLoadMore="LoadMoreAsync" />
         </aside>
 
-        <section class="articles-details" aria-label="@T["Page_DetailsLabel"]">
+        <section class="fargo-layout-details" aria-label="@T["Page_DetailsLabel"]">
             @if (_editModel is not null && _editOriginal is not null && _details is not null)
             {
                 <ArticleEditForm Details="_details"

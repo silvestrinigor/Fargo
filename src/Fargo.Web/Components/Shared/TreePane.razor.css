@@ -8,6 +8,7 @@
 
 .list-header {
     display: flex;
+    min-height: 32px;
     align-items: center;
     gap: 4px;
 }
