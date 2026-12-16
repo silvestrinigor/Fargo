@@ -79,7 +79,7 @@ public class ItemSetFixedCommandHandlerTests
 
         Assert.True(tool.IsFixed);
         Assert.Equal(box.Guid, tool.ParentItemContainerGuid);
-        itemHistoryRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+        itemHistoryRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e != null &&
             e.ItemGuid == tool.Guid
             && e.ItemEventType == ItemEventType.Fixed
             && e.ActorGuid == currentActor.Guid
@@ -108,7 +108,7 @@ public class ItemSetFixedCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemSetFixedCommand(tool.Guid, false));
 
         Assert.False(tool.IsFixed);
-        itemHistoryRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+        itemHistoryRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e != null &&
             e.ItemGuid == tool.Guid && e.ItemEventType == ItemEventType.Unfixed));
     }
 

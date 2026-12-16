@@ -335,7 +335,7 @@ public class ArticleCreateCommandHandlerTests
             new Name("Floor"), MaxMass: Mass.FromKilograms(500), MaxVolume: Volume.FromCubicMeters(12))));
 
         articleRepository.Received(1).Add(Arg.Is<Article>(a =>
-            a!.Container!.MaxMass == Mass.FromKilograms(500) && a.Container.MaxVolume == Volume.FromCubicMeters(12)));
+            a!.Container!.MaxMass!.Value.Kilograms == 500 && a.Container.MaxVolume!.Value.CubicMeters == 12));
     }
 
     [Fact]

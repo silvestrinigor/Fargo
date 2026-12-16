@@ -66,7 +66,7 @@ public class ItemCreateCommandHandlerTests
         var result = await CreateHandler().HandleAsync(
             new ItemCreateCommand(new ItemCreateDto(article.Guid)));
 
-        itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.Guid == result && i.ArticleGuid == article.Guid));
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i != null && i!.Guid == result && i.ArticleGuid == article.Guid));
         var events = itemEventRepository.AddedEvents();
         var created = Assert.Single(events);
         Assert.Equal(ItemEventType.Created, created.ItemEventType);
@@ -90,7 +90,7 @@ public class ItemCreateCommandHandlerTests
         await CreateHandler().HandleAsync(
             new ItemCreateCommand(new ItemCreateDto(article.Guid, ParentItemContainerGuid: parentContainer.Guid)));
 
-        itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.ParentItemContainerGuid == parentContainer.Guid));
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i != null && i!.ParentItemContainerGuid == parentContainer.Guid));
         AssertCreatedInside(parentContainer, article);
     }
 
@@ -254,7 +254,7 @@ public class ItemCreateCommandHandlerTests
         await CreateHandler().HandleAsync(
             new ItemCreateCommand(new ItemCreateDto(article.Guid, ParentItemContainerGuid: parentContainer.Guid)));
 
-        itemRepository.Received(1).Add(Arg.Is<Item>(i => i!.ParentItemContainerGuid == parentContainer.Guid));
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i != null && i!.ParentItemContainerGuid == parentContainer.Guid));
         AssertCreatedInside(parentContainer, article);
     }
 
@@ -357,7 +357,7 @@ public class ItemCreateCommandHandlerTests
 
         await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid, ProducedAt: producedAt)));
 
-        itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == producedAt && i.ExpiresAt == producedAt.AddDays(7)));
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i != null && i.ProducedAt == producedAt && i.ExpiresAt == producedAt.AddDays(7)));
         Assert.Contains(itemEventRepository.AddedEvents(), e => e.ItemEventType == ItemEventType.Created);
     }
 
@@ -371,7 +371,7 @@ public class ItemCreateCommandHandlerTests
 
         await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid)));
 
-        itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == null && i.ExpiresAt == null));
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i != null && i.ProducedAt == null && i.ExpiresAt == null));
     }
 
     [Fact]
@@ -404,7 +404,7 @@ public class ItemCreateCommandHandlerTests
         await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid, ProducedNow: true)));
 
         var after = DateTimeOffset.UtcNow;
-        itemRepository.Received(1).Add(Arg.Is<Item>(i =>
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i != null &&
             i.ProducedAt >= before && i.ProducedAt <= after && i.ExpiresAt == i.ProducedAt!.Value.AddDays(7)));
 
     }
@@ -433,6 +433,6 @@ public class ItemCreateCommandHandlerTests
 
         await CreateHandler().HandleAsync(new ItemCreateCommand(new ItemCreateDto(article.Guid, ProducedNow: false)));
 
-        itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ProducedAt == null));
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i != null && i.ProducedAt == null));
     }
 }

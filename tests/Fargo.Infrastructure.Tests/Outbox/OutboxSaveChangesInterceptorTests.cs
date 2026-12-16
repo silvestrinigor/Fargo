@@ -107,7 +107,7 @@ public class OutboxSaveChangesInterceptorTests
             Assert.Equal(article.Guid, message.EntityGuid);
             Assert.Equal([FargoCoreWellKnowGuids.GlobalPartitionGuid], message.PartitionGuids);
             Assert.Equal(["name"], message.Data!.Select(p => p.Key));
-            Assert.Equal("Widget", message.Data["name"]!.GetValue<string>());
+            Assert.Equal("Widget", message.Data!["name"]!.GetValue<string>());
         }
     }
 

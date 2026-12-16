@@ -33,7 +33,7 @@ public class IntegrationEventHubNotifierTests
             .Returns(targetedClients);
         targetedClients
             .When(client => client.EntityChanged(Arg.Any<EntityChangedNotification>()))
-            .Do(call => deliveries.Add((targetedIds!, call.Arg<EntityChangedNotification>())));
+            .Do(call => deliveries.Add((targetedIds!, call.Arg<EntityChangedNotification>()!)));
     }
 
     private IntegrationEventHubNotifier CreateNotifier()

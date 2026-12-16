@@ -40,14 +40,14 @@ public class ItemExpireBatchCommandHandlerTests
         Assert.Equal(2, count);
         Assert.Equal(clock.GetUtcNow(), first.ExpiredNotifiedAt);
         Assert.Equal(clock.GetUtcNow(), second.ExpiredNotifiedAt);
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e != null &&
             e.ItemGuid == first.Guid
             && e.ItemEventType == ItemEventType.Expired
             && e.OccurredAt == first.ExpiresAt
             && e.ActorGuid == FargoCoreWellKnowGuids.SystemActorGuid
             && e.ExpiredWhileLost == false
             && e.ExpiredInsideLostContainer == false));
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ItemGuid == second.Guid && e.OccurredAt == second.ExpiresAt));
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e != null && e.ItemGuid == second.Guid && e.OccurredAt == second.ExpiresAt));
     }
 
     [Fact]

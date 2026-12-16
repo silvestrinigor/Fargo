@@ -114,7 +114,7 @@ public class UserSetActiveCommandHandlerTests
 
         await CreateHandler().HandleAsync(new UserSetActiveCommand(user.ActorGuid, false));
 
-        userEventRepository.Received(1).Add(Arg.Is<UserEvent>(e =>
+        userEventRepository.Received(1).Add(Arg.Is<UserEvent>(e => e != null &&
             e.UserGuid == user.ActorGuid
             && e.UserEventType == UserEventType.Deactivated
             && e.ActorGuid == currentActor.Guid));

@@ -77,7 +77,7 @@ public class StockCommandHandlerTests
 
         var result = await Add(article, container, 120);
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.Guid == result
             && e.StockEventType == StockEventType.StockAdded
             && e.ContainerGuid == container.Guid
@@ -94,7 +94,7 @@ public class StockCommandHandlerTests
 
         var result = await RemoveHandler().HandleAsync(new StockRemoveCommand(new StockDecreaseDto(article.Guid, container.Guid, Qty(7))));
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.Guid == result
             && e.StockEventType == StockEventType.StockRemoved
             && e.ContainerGuid == container.Guid
@@ -110,9 +110,9 @@ public class StockCommandHandlerTests
 
         var result = await MoveHandler().HandleAsync(new StockMoveCommand(new StockMoveDto(article.Guid, from.Guid, to.Guid, Qty(50))));
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.StockEventType == StockEventType.StockMovedTo && e.ContainerGuid == from.Guid && e.CorrelationGuid == result));
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.StockEventType == StockEventType.StockMovedFrom && e.ContainerGuid == to.Guid && e.CorrelationGuid == result));
     }
 
@@ -199,7 +199,7 @@ public class StockCommandHandlerTests
 
         await Add(article, container, 1);
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e.OccurredAt == clock.GetUtcNow()));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null && e.OccurredAt == clock.GetUtcNow()));
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public class StockCommandHandlerTests
 
         await Add(article, container, 1, backdated);
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e.OccurredAt == backdated));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null && e.OccurredAt == backdated));
     }
 
     [Fact]
@@ -222,7 +222,7 @@ public class StockCommandHandlerTests
 
         await Add(article, container, 1);
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e.ActorGuid == currentActor.Guid));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null && e.ActorGuid == currentActor.Guid));
     }
 
     [Fact]
@@ -259,7 +259,7 @@ public class StockCommandHandlerTests
 
         await Add(article, container, 1, horizon);
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e.OccurredAt == horizon));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null && e.OccurredAt == horizon));
     }
 
     [Fact]
@@ -333,9 +333,9 @@ public class StockCommandHandlerTests
         await LostHandler().HandleAsync(new StockMarkLostCommand(new StockDecreaseDto(article.Guid, container.Guid, Qty(4))));
         await FoundHandler().HandleAsync(new StockMarkFoundCommand(new StockIncreaseDto(article.Guid, container.Guid, Qty(2))));
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.StockEventType == StockEventType.StockLost && e.ContainerGuid == container.Guid && e.StockEffect == StockEffect.Decrease));
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.StockEventType == StockEventType.StockFound && e.ContainerGuid == container.Guid && e.StockEffect == StockEffect.Increase));
     }
 

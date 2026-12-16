@@ -284,9 +284,9 @@ public class KitAssemblyCommandHandlerTests
 
         await DisassembleHandler().HandleAsync(new ItemDisassembleCommand(new ItemDisassembleDto(kitItem.Guid)));
 
-        itemRepository.Received(2).Add(Arg.Is<Item>(i => i.ArticleGuid == screw.Guid && i.ParentItemContainerGuid == container.Guid));
+        itemRepository.Received(2).Add(Arg.Is<Item>(i => i != null && i.ArticleGuid == screw.Guid && i.ParentItemContainerGuid == container.Guid));
 
-        itemRepository.Received(1).Add(Arg.Is<Item>(i => i.ArticleGuid == plate.Guid && i.ParentItemContainerGuid == container.Guid));
+        itemRepository.Received(1).Add(Arg.Is<Item>(i => i != null && i.ArticleGuid == plate.Guid && i.ParentItemContainerGuid == container.Guid));
 
         itemRepository.Received(1).Remove(kitItem);
 
@@ -333,13 +333,13 @@ public class KitAssemblyCommandHandlerTests
         var correlation = await AssembleStockHandler().HandleAsync(new StockAssembleCommand(new StockAssemblyDto(
             kit.Guid, container.Guid, 3.Amount())));
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.ArticleGuid == screw.Guid && e.StockEventType == StockEventType.StockConsumed && e.Quantity.Amount == 6
             && e.ContainerGuid == container.Guid && e.CorrelationGuid == correlation));
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.ArticleGuid == plate.Guid && e.StockEventType == StockEventType.StockConsumed && e.Quantity.Amount == 3
             && e.CorrelationGuid == correlation));
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.ArticleGuid == kit.Guid && e.StockEventType == StockEventType.StockProduced
             && e.Quantity.Amount == 3 && e.ContainerGuid == container.Guid && e.CorrelationGuid == correlation));
     }
@@ -367,13 +367,13 @@ public class KitAssemblyCommandHandlerTests
         var correlation = await DisassembleStockHandler().HandleAsync(new StockDisassembleCommand(new StockAssemblyDto(
             kit.Guid, container.Guid, 2.Amount())));
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.ArticleGuid == kit.Guid && e.StockEventType == StockEventType.StockConsumed && e.Quantity.Amount == 2
             && e.CorrelationGuid == correlation));
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.ArticleGuid == screw.Guid && e.StockEventType == StockEventType.StockProduced && e.Quantity.Amount == 4
             && e.CorrelationGuid == correlation));
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.ArticleGuid == plate.Guid && e.StockEventType == StockEventType.StockProduced && e.Quantity.Amount == 2
             && e.CorrelationGuid == correlation));
     }

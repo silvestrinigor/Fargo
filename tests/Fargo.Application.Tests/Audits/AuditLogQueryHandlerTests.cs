@@ -59,7 +59,7 @@ public class AuditLogQueryHandlerTests
 
         await auditLogQueryRepository.Received(1).GetManyInfoAsync(
             Arg.Any<Pagination>(),
-            Arg.Is<AuditLogAccessScope>(s => s.SelfActorGuid == currentActor.Guid),
+            Arg.Is<AuditLogAccessScope>(s => s != null && s.SelfActorGuid == currentActor.Guid),
             Arg.Any<Guid?>(),
             Arg.Any<ActorType?>(),
             Arg.Any<AuditLogType?>(),

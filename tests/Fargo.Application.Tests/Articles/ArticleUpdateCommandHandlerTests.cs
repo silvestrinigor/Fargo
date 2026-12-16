@@ -162,7 +162,7 @@ public class ArticleUpdateCommandHandlerTests
             article.Guid,
             new ArticleUpdateDto(Name: new Name("Renamed"), UnitValueScore: new UnitValueScore(4), RemoveShelfLife: true)));
 
-        articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e =>
+        articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e => e != null &&
             e!.ArticleGuid == article.Guid
             && e.ArticleEventType == ArticleEventType.Edited
             && e.ActorGuid == currentActor.Guid
@@ -188,7 +188,7 @@ public class ArticleUpdateCommandHandlerTests
             article.Guid, new ArticleUpdateDto(Color: System.Drawing.Color.FromArgb(0x1A, 0x2B, 0x3C))));
 
         Assert.Equal(System.Drawing.Color.FromArgb(0x1A, 0x2B, 0x3C).ToArgb(), article.Color!.Value.ToArgb());
-        articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e => e.ChangedFields.SequenceEqual(new[] { "color" })));
+        articleEventRepository.Received(1).Add(Arg.Is<ArticleEvent>(e => e != null && e.ChangedFields.SequenceEqual(new[] { "color" })));
 
         await CreateHandler().HandleAsync(new ArticleUpdateCommand(
             article.Guid, new ArticleUpdateDto(Color: System.Drawing.Color.Red, RemoveColor: true)));
