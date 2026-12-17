@@ -1,0 +1,157 @@
+@inject NameResolver Names
+@inject IStringLocalizer<ItemText> T
+@inject IStringLocalizer<HistoryText> H
+@* The stock events of a container, newest first: the event type, the article, the signed quantity, when it happened
+   and who caused it. Loaded lazily, only when its topic is open. *@
+
+@if (_error)
+{
+    <StatusMessage Kind="StatusMessage.StatusKind.Error">@H["Error"]</StatusMessage>
+}
+else if (_loading)
+{
+    <FluentProgressRing Width="20px" />
+}
+else if (_entries.Count == 0)
+{
+    <p class="fargo-muted">@T["StockEvents_Empty"]</p>
+}
+else
+{
+    <ol class="fargo-ref-list">
+        @foreach (var entry in _entries)
+        {
+            <li class="stock-event">
+                <span class="stock-event-type">@Label(entry.EventType)</span>
+                <span class="stock-event-article">
+                    @if (_articles.TryGetValue(entry.ArticleGuid, out var name) && name is { State: ReferenceState.Available, Name: { } n })
+                    {
+                        <a href="/articles/@entry.ArticleGuid">@n</a>
+                    }
+                    else
+                    {
+                        <EntityReference Kind="EntityKind.Article" State="@(_articles.GetValueOrDefault(entry.ArticleGuid)?.State ?? ReferenceState.Loading)" />
+                    }
+                </span>
+                <span class="stock-event-quantity">@Quantity(entry)</span>
+                <span class="fargo-muted">@When(entry) @H["By", Actor(entry)]</span>
+            </li>
+        }
+    </ol>
+
+    @if (_hasNext)
+    {
+        <FluentButton Appearance="Appearance.Outline" Loading="_loadingMore" Disabled="_loadingMore" OnClick="LoadMoreAsync">
+            @H["LoadMore"]
+        </FluentButton>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public Func<int, Task<StockEventPage>> LoadPage { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Func<int, string> Label { get; set; } = default!;
+
+    private readonly List<StockEventEntry> _entries = [];
+    private readonly Dictionary<Guid, ResolvedName> _articles = [];
+    private readonly Dictionary<Guid, ResolvedName> _actors = [];
+    private bool _loading = true;
+    private bool _loadingMore;
+    private bool _hasNext;
+    private bool _error;
+    private int _page = 1;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync(first: true);
+
+    private async Task LoadMoreAsync() => await LoadAsync(first: false);
+
+    private async Task LoadAsync(bool first)
+    {
+        if (first)
+        {
+            _loading = true;
+        }
+        else
+        {
+            _loadingMore = true;
+        }
+
+        try
+        {
+            var page = await LoadPage(first ? _page : _page + 1);
+
+            if (!first)
+            {
+                _page++;
+            }
+
+            _entries.AddRange(page.Entries);
+            _hasNext = page.HasNextPage;
+
+            await ResolveAsync(page.Entries);
+        }
+        catch (Exception)
+        {
+            _error = true;
+        }
+        finally
+        {
+            _loading = false;
+            _loadingMore = false;
+        }
+    }
+
+    private async Task ResolveAsync(IReadOnlyList<StockEventEntry> entries)
+    {
+        var articleGuids = entries.Select(e => e.ArticleGuid).Where(g => !_articles.ContainsKey(g)).Distinct().ToList();
+
+        if (articleGuids.Count > 0)
+        {
+            foreach (var (guid, name) in await Names.ArticlesAsync(articleGuids))
+            {
+                _articles[guid] = name;
+            }
+        }
+
+        var actorGuids = entries
+            .Select(e => e.ActorGuid)
+            .OfType<Guid>()
+            .Where(g => g != WellKnownActors.System && !_actors.ContainsKey(g))
+            .Distinct()
+            .ToList();
+
+        if (actorGuids.Count > 0)
+        {
+            foreach (var (guid, name) in await Names.ActorsAsync(actorGuids))
+            {
+                _actors[guid] = name;
+            }
+        }
+    }
+
+    private string Quantity(StockEventEntry entry)
+    {
+        var sign = entry.StockEffect > 0 ? "+" : entry.StockEffect < 0 ? "\u2212" : string.Empty;
+
+        return sign + entry.Quantity.ToString("0.###");
+    }
+
+    private string When(StockEventEntry entry) => entry.OccurredAt?.ToLocalTime().ToString("g") ?? string.Empty;
+
+    private string Actor(StockEventEntry entry)
+    {
+        if (entry.ActorGuid is not { } guid)
+        {
+            return H["Actor_Unknown"];
+        }
+
+        if (guid == WellKnownActors.System)
+        {
+            return H["Actor_System"];
+        }
+
+        return _actors.TryGetValue(guid, out var name) && name is { State: ReferenceState.Available, Name: { } n }
+            ? n
+            : H["Actor_Unknown"];
+    }
+}

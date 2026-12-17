@@ -20,11 +20,13 @@ public static class ItemHelp
 
     public static readonly HelpTopic Move = HelpTopic.Localized<ItemText>("Move", 1);
 
-    public static readonly HelpTopic Contents = HelpTopic.Localized<ItemText>("Contents", 1);
+    public static readonly HelpTopic Contents = HelpTopic.Localized<ItemText>("Contents", 2);
 
     public static readonly HelpTopic Partitions = HelpTopic.Localized<ItemText>("Partitions", 1);
 
     public static readonly HelpTopic History = HelpTopic.Localized<ItemText>("History", 1);
+
+    public static readonly HelpTopic StockEvents = HelpTopic.Localized<ItemText>("StockEvents", 2);
 
     public static readonly HelpTopic Create = HelpTopic.Localized<ItemText>("Create", 2);
 

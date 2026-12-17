@@ -84,4 +84,14 @@ public static class ValidationText
     public static string KitItemsRequired => Get(nameof(KitItemsRequired));
     public static string ContainerRequired => Get(nameof(ContainerRequired));
     public static string ParentPartitionRequired => Get(nameof(ParentPartitionRequired));
+
+    public static string StockEventArticleRequired => Get(nameof(StockEventArticleRequired));
+
+    public static string StockEventArticleNotEventTracked => Get(nameof(StockEventArticleNotEventTracked));
+
+    public static string StockEventQuantityPositive => Get(nameof(StockEventQuantityPositive));
+
+    public static string StockEventDestinationRequired => Get(nameof(StockEventDestinationRequired));
+
+    public static string StockEventDateRequired => Get(nameof(StockEventDateRequired));
 }

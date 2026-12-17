@@ -117,6 +117,8 @@ builder.Services.AddScoped<UserService>();
 
 builder.Services.AddScoped<ItemService>();
 
+builder.Services.AddScoped<StockEventService>();
+
 builder.Services.AddScoped<ServiceAccountService>();
 
 builder.Services.AddScoped<CreateDialogLauncher>();

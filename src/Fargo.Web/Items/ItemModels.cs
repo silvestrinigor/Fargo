@@ -81,6 +81,7 @@ public sealed record ContainerInventoryLine(Guid ArticleGuid, double Count);
 /// The mass and volume a container holds and can hold. The measures keep the API text, such as "2.5 kg".
 /// </summary>
 /// <param name="MassPercent">The share of the maximum mass in use, or <see langword="null"/> without a maximum.</param>
+/// <param name="MassLost">The mass of what is lost inside. It takes no capacity, so it is not part of the used mass.</param>
 public sealed record ContainerUsage(
     string? MassUsed,
     string? MassMaximum,
@@ -89,7 +90,9 @@ public sealed record ContainerUsage(
     string? VolumeMaximum,
     double? VolumePercent,
     bool HasItemsWithoutMass,
-    bool HasItemsWithoutVolume);
+    bool HasItemsWithoutVolume,
+    string? MassLost = null,
+    string? VolumeLost = null);
 
 /// <summary>
 /// The topics of the item details and of its edit form.
@@ -101,6 +104,8 @@ public static class ItemTabs
     public const string Location = "location";
 
     public const string Contents = "contents";
+
+    public const string StockEvents = "stock-events";
 
     public const string Partitions = "partitions";
 

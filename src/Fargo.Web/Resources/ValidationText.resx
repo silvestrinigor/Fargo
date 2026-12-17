@@ -44,4 +44,9 @@
   <data name="KitArticleRequired" xml:space="preserve"><value>Choose the kit article.</value></data>
   <data name="KitItemsRequired" xml:space="preserve"><value>Choose at least one component item.</value></data>
   <data name="ContainerRequired" xml:space="preserve"><value>Choose the container holding the stock.</value></data>
+  <data name="StockEventArticleRequired" xml:space="preserve"><value>Choose an article.</value></data>
+  <data name="StockEventArticleNotEventTracked" xml:space="preserve"><value>Choose an event-tracked article.</value></data>
+  <data name="StockEventQuantityPositive" xml:space="preserve"><value>Enter a quantity greater than zero.</value></data>
+  <data name="StockEventDestinationRequired" xml:space="preserve"><value>Choose a destination container.</value></data>
+  <data name="StockEventDateRequired" xml:space="preserve"><value>Choose a date.</value></data>
 </root>

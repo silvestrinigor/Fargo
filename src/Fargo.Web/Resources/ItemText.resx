@@ -95,6 +95,20 @@
   <data name="Usage_Incomplete" xml:space="preserve"><value>Some items inside have no mass or volume, so the real use can be higher.</value></data>
   <data name="Inventory_Empty" xml:space="preserve"><value>The container is empty.</value></data>
   <data name="Inventory_Hint" xml:space="preserve"><value>Counts include the items inside containers within this one.</value></data>
+  <data name="Usage_Lost" xml:space="preserve"><value>Lost: {0}, not counted in the capacity</value></data>
+  <data name="Usage_Direct" xml:space="preserve"><value>The capacity counts what is directly inside this container. The list below counts every level.</value></data>
+  <data name="Band_None" xml:space="preserve"><value>Under 50% of the maximum</value></data>
+  <data name="Band_Half" xml:space="preserve"><value>50% of the maximum or more</value></data>
+  <data name="Band_High" xml:space="preserve"><value>High: 80% of the maximum or more</value></data>
+  <data name="Band_Critical" xml:space="preserve"><value>Critical: 90% of the maximum or more</value></data>
+  <data name="Band_Reached" xml:space="preserve"><value>Full: the maximum is reached</value></data>
+  <data name="Band_Exceeded" xml:space="preserve"><value>Over capacity: above the maximum</value></data>
+  <data name="Band_Unknown" xml:space="preserve"><value>Unknown level</value></data>
+  <data name="Inventory_Items_One" xml:space="preserve"><value>1 item</value></data>
+  <data name="Inventory_Items_Other" xml:space="preserve"><value>{0} items</value></data>
+  <data name="Inventory_Quantity" xml:space="preserve"><value>{0} in stock</value></data>
+  <data name="Inventory_ShowMore" xml:space="preserve"><value>Show {0} more</value></data>
+  <data name="Section_StockMovements" xml:space="preserve"><value>Stock movements</value></data>
   <data name="Contents_LoadFailed" xml:space="preserve"><value>The contents could not be loaded.</value></data>
   <data name="Partitions_None" xml:space="preserve"><value>Not placed in any partition.</value></data>
   <data name="History_Empty" xml:space="preserve"><value>The item has not been moved.</value></data>
@@ -195,6 +209,7 @@
   <data name="Help_Move_P1" xml:space="preserve"><value>Choose a container to move the item into. A fixed item cannot be moved, and an item cannot go inside itself.</value></data>
   <data name="Help_Contents_Title" xml:space="preserve"><value>Contents</value></data>
   <data name="Help_Contents_P1" xml:space="preserve"><value>What the container holds, counted per article. The capacity compares the mass and volume inside with the container's maximum.</value></data>
+  <data name="Help_Contents_P2" xml:space="preserve"><value>Each bar is the share of the maximum in use; a striped bar means the container is over its maximum. Lost items take no capacity, so they appear as their own line. Stock movements list what was added, removed, moved, lost or found in this container, newest first.</value></data>
   <data name="Help_Partitions_Title" xml:space="preserve"><value>Partitions</value></data>
   <data name="Help_Partitions_P1" xml:space="preserve"><value>Partitions decide who can see and change the item.</value></data>
   <data name="Help_History_Title" xml:space="preserve"><value>Movements</value></data>
@@ -205,4 +220,40 @@
   <data name="Help_Assemble_Title" xml:space="preserve"><value>Assemble a kit</value></data>
   <data name="Help_Assemble_P1" xml:space="preserve"><value>A kit item is built from items of its component articles, which go inside it.</value></data>
   <data name="Help_Assemble_P2" xml:space="preserve"><value>Disassembling the kit later consumes it and frees the components.</value></data>
+  <data name="Tab_StockEvents" xml:space="preserve"><value>Stock events</value></data>
+  <data name="Section_StockEvents" xml:space="preserve"><value>Stock events</value></data>
+  <data name="StockEvents_Empty" xml:space="preserve"><value>No stock events.</value></data>
+  <data name="Action_RecordStock" xml:space="preserve"><value>Record stock event</value></data>
+  <data name="StockEvent_Title" xml:space="preserve"><value>Record stock event</value></data>
+  <data name="StockEvent_Kind" xml:space="preserve"><value>Event</value></data>
+  <data name="StockEvent_Article" xml:space="preserve"><value>Article</value></data>
+  <data name="StockEvent_Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="StockEvent_Now" xml:space="preserve"><value>Now</value></data>
+  <data name="StockEvent_OnDate" xml:space="preserve"><value>On date</value></data>
+  <data name="StockEvent_Destination" xml:space="preserve"><value>Destination container</value></data>
+  <data name="StockEvent_ChooseDestination" xml:space="preserve"><value>Choose a container</value></data>
+  <data name="StockEvent_EnforceLimits" xml:space="preserve"><value>Reject if it exceeds the container's limits</value></data>
+  <data name="StockEvent_Record" xml:space="preserve"><value>Record</value></data>
+  <data name="StockEvent_Recorded" xml:space="preserve"><value>{0} recorded.</value></data>
+  <data name="StockEvent_Failed" xml:space="preserve"><value>Could not record the event: {0}</value></data>
+  <data name="StockEvent_NotEventTracked" xml:space="preserve"><value>Not an event-tracked article.</value></data>
+  <data name="StockEvent_EventTrackedHint" xml:space="preserve"><value>Stock events apply to event-tracked articles, whose stock is a quantity in the container rather than individual items.</value></data>
+  <data name="StockKind_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="StockKind_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="StockKind_Move" xml:space="preserve"><value>Move</value></data>
+  <data name="StockKind_Lost" xml:space="preserve"><value>Mark lost</value></data>
+  <data name="StockKind_Found" xml:space="preserve"><value>Mark found</value></data>
+  <data name="StockType_Added" xml:space="preserve"><value>Added</value></data>
+  <data name="StockType_Removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="StockType_MovedTo" xml:space="preserve"><value>Moved out</value></data>
+  <data name="StockType_MovedFrom" xml:space="preserve"><value>Moved in</value></data>
+  <data name="StockType_Lost" xml:space="preserve"><value>Lost</value></data>
+  <data name="StockType_Found" xml:space="preserve"><value>Found</value></data>
+  <data name="StockType_Consumed" xml:space="preserve"><value>Consumed</value></data>
+  <data name="StockType_Produced" xml:space="preserve"><value>Produced</value></data>
+  <data name="StockType_OpeningBalance" xml:space="preserve"><value>Opening balance</value></data>
+  <data name="StockType_Unknown" xml:space="preserve"><value>Stock event</value></data>
+  <data name="Help_StockEvents_Title" xml:space="preserve"><value>Stock events</value></data>
+  <data name="Help_StockEvents_P1" xml:space="preserve"><value>Event-tracked articles do not have individual items. Their stock is a quantity held in a container and changed by stock events: added, removed, moved, lost or found.</value></data>
+  <data name="Help_StockEvents_P2" xml:space="preserve"><value>Events are a permanent record: they are never edited or deleted. A move shows as two events, one leaving the origin and one entering the destination.</value></data>
 </root>

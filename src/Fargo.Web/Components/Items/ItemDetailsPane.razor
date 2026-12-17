@@ -3,6 +3,7 @@
 @using Fargo.Client.ErrorHandling
 @using Fargo.Web.Items
 @inject ItemService ItemApi
+@inject StockEventService StockApi
 @inject IStringLocalizer<ItemText> T
 @inject IStringLocalizer<CommonText> C
 @implements IDisposable
@@ -55,6 +56,13 @@
             <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="() => OnAction.InvokeAsync(ItemAction.Disassemble)">
                 <FluentIcon Value="@(new RegularIcons.Size16.ArrowUndo())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
                 @T["Action_Disassemble"]
+            </FluentButton>
+        }
+        @if (CanRecordStock && Item.IsContainer && Item.Status == ItemStatuses.Active)
+        {
+            <FluentButton Appearance="Appearance.Outline" Disabled="Busy" OnClick="() => OnRecordStock.InvokeAsync()">
+                <FluentIcon Value="@(new RegularIcons.Size16.Add())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @T["Action_RecordStock"]
             </FluentButton>
         }
         @if (CanDelete)
@@ -172,61 +180,19 @@
             <div class="fargo-tab-content">
                 @if (ActiveTab == ItemTabs.Contents)
                 {
-                    <section class="fargo-section">
-                        <SectionHeader Title="@T["Section_Usage"]" Help="ItemHelp.Contents" />
-                        @if (_contentsError is not null)
-                        {
-                            <StatusMessage Kind="StatusMessage.StatusKind.Error">@_contentsError</StatusMessage>
-                        }
-                        else if (!_contentsLoaded)
-                        {
-                            <FluentProgressRing Width="20px" />
-                        }
-                        else if (_usage is { } usage)
-                        {
-                            <dl class="fargo-dl">
-                                <dt>@T["Usage_Mass"]</dt><dd>@UsageText(usage.MassUsed, usage.MassMaximum, usage.MassPercent)</dd>
-                                <dt>@T["Usage_Volume"]</dt><dd>@UsageText(usage.VolumeUsed, usage.VolumeMaximum, usage.VolumePercent)</dd>
-                            </dl>
-                            @if (usage.HasItemsWithoutMass || usage.HasItemsWithoutVolume)
-                            {
-                                <p class="fargo-hint">@T["Usage_Incomplete"]</p>
-                            }
-                        }
-                    </section>
+                    <ContainerStock Loaded="_contentsLoaded" Error="@_contentsError" Usage="_usage"
+                                    Inventory="_inventory" Articles="_articles" />
 
-                    <section class="fargo-section">
-                        <SectionHeader Title="@T["Section_Inventory"]" />
-                        @if (_contentsLoaded && _inventory.Count == 0)
-                        {
-                            <p class="fargo-muted">@T["Inventory_Empty"]</p>
-                        }
-                        else if (_contentsLoaded)
-                        {
-                            <ul class="fargo-ref-list">
-                                @foreach (var line in _inventory)
-                                {
-                                    var article = _articles.GetValueOrDefault(line.ArticleGuid);
-
-                                    <li class="inventory-line">
-                                        <ArticleTypeIcon Type="article?.Type" />
-                                        @if (article is { State: ReferenceState.Available })
-                                        {
-                                            <a href="/articles/@line.ArticleGuid">@article.Name</a>
-                                        }
-                                        else
-                                        {
-                                            <EntityReference Kind="EntityKind.Article" State="@(article?.State ?? ReferenceState.Loading)" />
-                                        }
-                                        <span class="fargo-muted">@line.Count.ToString("0.###")</span>
-                                    </li>
-                                }
-                            </ul>
-                            <p class="fargo-hint">@T["Inventory_Hint"]</p>
-                        }
-                    </section>
-                }
-            </div>
+                    @if (CanReadStockEvents)
+                    {
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Section_StockMovements"]" Help="ItemHelp.StockEvents" />
+                            <StockEventsList @key="Item.Guid"
+                                             LoadPage="@(page => StockApi.ListAsync(Item.Guid, page, MovementPageSize))"
+                                             Label="@(value => StockEventLabels.EventType(T, value))" />
+                        </section>
+                    }
+                }            </div>
         </FluentTab>
     }
     <FluentTab Id="@ItemTabs.Partitions" Label="@T["Tab_Partitions"]">
@@ -237,6 +203,22 @@
             </section>
         </div>
     </FluentTab>
+    @if (CanReadStockEvents && Item.IsContainer)
+    {
+        <FluentTab Id="@ItemTabs.StockEvents" Label="@T["Tab_StockEvents"]">
+            <div class="fargo-tab-content">
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_StockEvents"]" Help="ItemHelp.StockEvents" />
+                    @if (ActiveTab == ItemTabs.StockEvents)
+                    {
+                        <StockEventsList @key="Item.Guid"
+                                         LoadPage="@(page => StockApi.ListAsync(Item.Guid, page, StockPageSize))"
+                                         Label="@(value => StockEventLabels.EventType(T, value))" />
+                    }
+                </section>
+            </div>
+        </FluentTab>
+    }
     @if (CanReadHistory)
     {
         <FluentTab Id="@ItemTabs.History" Label="@T["Tab_History"]">
@@ -258,6 +240,8 @@
 @code {
     private const int PackType = 3;
     private const int KitType = 4;
+
+    private const int MovementPageSize = 20;
 
     private readonly Dictionary<Guid, ItemArticle> _articles = [];
     private CancellationTokenSource _cts = new();
@@ -288,7 +272,17 @@
     /// <summary>Whether the user may read the item's history, which shows the History topic.</summary>
     [Parameter] public bool CanReadHistory { get; set; }
 
+    /// <summary>Whether the user may read the container's stock events, which shows the Stock events topic.</summary>
+    [Parameter] public bool CanReadStockEvents { get; set; }
+
+    /// <summary>Whether the user may record a stock event, which shows the Record stock event action.</summary>
+    [Parameter] public bool CanRecordStock { get; set; }
+
+    [Parameter] public EventCallback OnRecordStock { get; set; }
+
     private const int HistoryPageSize = 50;
+
+    private const int StockPageSize = 50;
 
     [Parameter] public bool CanEdit { get; set; }
 
@@ -353,11 +347,6 @@
             { Count: > 0 } path => T["History_Container", path[^1].ShortId],
             _ => T["Location_None"]
         };
-
-    private string UsageText(string? used, string? maximum, double? percent)
-        => maximum is null
-            ? T["Usage_NoMaximum", used ?? "0"]
-            : T["Usage_OfMaximum", used ?? "0", maximum, (percent ?? 0).ToString("0.#")];
 
     private async Task TabChangedAsync(string tab)
     {

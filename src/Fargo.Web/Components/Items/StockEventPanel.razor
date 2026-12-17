@@ -1,0 +1,170 @@
+@* Records a stock event against a container for an event-tracked article: add, remove, move, mark lost or found.
+   Shown as a dialog from the container item's details. *@
+@implements IDialogContentComponent<StockEventDialogInput>
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Articles
+@inject StockEventService StockApi
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<ItemText> T
+@inject IStringLocalizer<ArticleText> A
+@inject IStringLocalizer<CommonText> C
+
+<EditForm EditContext="_editContext" OnValidSubmit="RecordAsync" class="stock-event-form">
+    <DataAnnotationsValidator />
+
+    @if (_error is not null)
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Error">@_error</StatusMessage>
+    }
+
+    <section class="fargo-section">
+        <FluentRadioGroup Value="_model.Kind" ValueChanged="OnKindChanged" TValue="StockEventKind"
+                          Label="@T["StockEvent_Kind"]" Disabled="_saving" Orientation="Orientation.Horizontal">
+            @foreach (var kind in Content.AllowedKinds)
+            {
+                <FluentRadio Value="kind">@StockEventLabels.Kind(T, kind)</FluentRadio>
+            }
+        </FluentRadioGroup>
+    </section>
+
+    <section class="fargo-section">
+        <SectionHeader Title="@T["StockEvent_Article"]" />
+        <p class="fargo-hint">@T["StockEvent_EventTrackedHint"]</p>
+        @if (_model.Article is { } chosen)
+        {
+            <p class="fargo-hint">@T["Create_ChosenArticle", chosen.Name]</p>
+        }
+        <ArticleSelectList Selected="@(_model.Article is { } a ? [a.Guid] : [])" Unavailable="ArticleReason"
+                           Disabled="_saving" OnToggle="ChooseArticle" />
+        <ValidationMessage For="() => _model.Article" />
+    </section>
+
+    <section class="fargo-section">
+        <div class="fargo-field">
+            <FluentNumberField @bind-Value="_model.Quantity" Label="@T["StockEvent_Quantity"]" Min="0" Step="0.001"
+                               Disabled="_saving" />
+            <ValidationMessage For="() => _model.Quantity" />
+        </div>
+
+        @if (_model.NeedsDestination)
+        {
+            <div class="fargo-field">
+                <label>@T["StockEvent_Destination"]</label>
+                <ContainerPicker Value="_model.Destination" ValueChanged="v => _model.Destination = v" AllowNone="false"
+                                 NoneText="@T["StockEvent_ChooseDestination"]" Exclude="_excluded" Disabled="_saving" />
+                <ValidationMessage For="() => _model.Destination" />
+            </div>
+        }
+
+        <FluentCheckbox @bind-Value="_model.OccurredNow" Label="@T["StockEvent_Now"]" Disabled="_saving" />
+        @if (!_model.OccurredNow)
+        {
+            <div class="fargo-field">
+                <FluentDatePicker @bind-Value="_model.OccurredOn" Label="@T["StockEvent_OnDate"]" Disabled="_saving" />
+                <ValidationMessage For="() => _model.OccurredOn" />
+            </div>
+        }
+
+        @if (_model.AllowsEnforce)
+        {
+            <FluentCheckbox @bind-Value="_model.EnforceLimits" Label="@T["StockEvent_EnforceLimits"]" Disabled="_saving" />
+        }
+    </section>
+
+    <div class="stock-event-actions">
+        <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Loading="_saving" Disabled="_saving">
+            @T["StockEvent_Record"]
+        </FluentButton>
+        <FluentButton Appearance="Appearance.Outline" Disabled="_saving" OnClick="CancelAsync">@C["Action_Cancel"]</FluentButton>
+    </div>
+</EditForm>
+
+@code {
+    private const int EventTracking = 2;
+    private const int KitType = 4;
+
+    private readonly StockEventRecord _model = new();
+    private EditContext _editContext = default!;
+    private IReadOnlySet<Guid> _excluded = new HashSet<Guid>();
+    private bool _saving;
+    private string? _error;
+
+    [Parameter] public StockEventDialogInput Content { get; set; } = default!;
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+        _excluded = new HashSet<Guid> { Content.ContainerGuid };
+
+        if (Content.AllowedKinds.Count > 0)
+        {
+            _model.Kind = Content.AllowedKinds[0];
+        }
+    }
+
+    private void OnKindChanged(StockEventKind kind)
+    {
+        _model.Kind = kind;
+
+        if (!_model.AllowsEnforce)
+        {
+            _model.EnforceLimits = false;
+        }
+
+        if (!_model.NeedsDestination)
+        {
+            _model.Destination = null;
+        }
+    }
+
+    // Only active, event-tracked articles have stock events; the rest are shown disabled with the reason.
+    private string? ArticleReason(ArticleListItem article) => article switch
+    {
+        { IsActive: false } => A["Article_Inactive"].Value,
+        { Type: KitType } => T["StockEvent_NotEventTracked"].Value,
+        { TrackingMode: not EventTracking } => T["StockEvent_NotEventTracked"].Value,
+        _ => null
+    };
+
+    private void ChooseArticle(ArticlePick pick)
+    {
+        _model.Article = _model.Article?.Guid == pick.Guid ? null : pick;
+        _editContext.NotifyFieldChanged(new FieldIdentifier(_model, nameof(StockEventRecord.Article)));
+    }
+
+    private async Task RecordAsync()
+    {
+        if (_saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+
+        try
+        {
+            await StockApi.RecordAsync(Content.ContainerGuid, _model);
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            _error = T["StockEvent_Failed", Errors.Message(ex)];
+            _saving = false;
+
+            return;
+        }
+
+        await Dialog.CloseAsync(_model.Kind);
+    }
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+}
