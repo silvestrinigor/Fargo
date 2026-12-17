@@ -1,2 +1,0 @@
-for some reason, when requesting to create a article informing the mass or lenght values, the request take more than 2 seconds.
-probaly some issue related with value conversions or the database mass in grams, lenght in millimeters it was implemented.
