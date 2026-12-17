@@ -4,6 +4,7 @@ using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Events;
 using Fargo.Core.Identity.Credentials;
 using Fargo.Core.Informations;
 using Microsoft.Extensions.Logging;
@@ -18,13 +19,17 @@ public sealed record InitializeSystemCommand(
     Description UserGroupAdministratorsDescription,
     Name GlobalPartitionName,
     Description GlobalPartitionDescription
-) : ICommand;
+) : ICommand, ISystemOnlyCommand;
 
 public sealed class InitializeSystemCommandHandler(
     IUserRepository userRepository,
     IUserGroupRepository userGroupRepository,
     IPartitionRepository partitionRepository,
+    IPartitionEventRepository partitionEventRepository,
+    IUserGroupEventRepository userGroupEventRepository,
+    IUserEventRepository userEventRepository,
     IPasswordHasher passwordHasher,
+    TimeProvider timeProvider,
     ILogger<InitializeSystemCommandHandler> logger
 ) : ICommandHandler<InitializeSystemCommand>
 {
@@ -32,6 +37,8 @@ public sealed class InitializeSystemCommandHandler(
         InitializeSystemCommand command,
         CancellationToken cancellationToken = default)
     {
+        var now = timeProvider.GetUtcNow();
+
         var anyUser = await userRepository.AnyAsync(cancellationToken);
 
         if (anyUser)
@@ -52,6 +59,9 @@ public sealed class InitializeSystemCommandHandler(
             globalPartition.Description = command.GlobalPartitionDescription;
 
             partitionRepository.Add(globalPartition);
+
+            partitionEventRepository.Add(
+                PartitionEvent.NewCreatedEvent(globalPartition, now, FargoCoreWellKnowGuids.SystemActorGuid));
 
             globalPartitionCreated = true;
         }
@@ -75,6 +85,9 @@ public sealed class InitializeSystemCommandHandler(
 
             userGroupRepository.Add(administratorsGroup);
 
+            userGroupEventRepository.Add(
+                UserGroupEvent.NewCreatedEvent(administratorsGroup, now, FargoCoreWellKnowGuids.SystemActorGuid));
+
             administratorsGroupCreated = true;
         }
 
@@ -93,6 +106,8 @@ public sealed class InitializeSystemCommandHandler(
         }
 
         userRepository.Add(admin);
+
+        userEventRepository.Add(UserEvent.NewCreatedEvent(adminActor, now, FargoCoreWellKnowGuids.SystemActorGuid));
 
         logger.InitializeSystemCompleted(globalPartitionCreated, administratorsGroupCreated, adminUserCreated: true);
     }

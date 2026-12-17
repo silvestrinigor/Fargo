@@ -24,7 +24,7 @@ namespace Fargo.Application.Commands.Items;
 /// </para>
 /// </remarks>
 public sealed record RecalculateContainerMetricsCommand(int BatchSize)
-    : ICommand<int>, ITransactionalCommand, INonAuditedCommand;
+    : ICommand<int>, ITransactionalCommand, INonAuditedCommand, ISystemOnlyCommand;
 
 public sealed class RecalculateContainerMetricsCommandHandler(
     IContainerMetricsRepository metricsRepository,

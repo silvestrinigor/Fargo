@@ -1926,6 +1926,11 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (byte)2,
                             Name = "Service"
+                        },
+                        new
+                        {
+                            Id = (byte)3,
+                            Name = "System"
                         });
                 });
 

@@ -14,6 +14,8 @@ builder.Services.AddFargoApplication();
 
 builder.Services.AddFargoInfrastructure(builder.Configuration);
 
+builder.Services.AddFargoSystemActor();
+
 builder.Services.AddHostedService<FargoInitializerService>();
 
 builder.Services.AddOpenTelemetry().WithTracing(t => t.AddSource(FargoInitializerService.ActivitySourceName));

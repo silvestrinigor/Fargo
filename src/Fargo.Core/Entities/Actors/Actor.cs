@@ -42,6 +42,8 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
 
     private bool IsAdminActor => Guid == FargoCoreWellKnowGuids.AdminUserGuid;
 
+    private bool IsSystemActor => Guid == FargoCoreWellKnowGuids.SystemActorGuid;
+
     /// <summary>
     /// Permissions granted directly to the actor; those inherited from user groups are not included.
     /// </summary>
@@ -126,11 +128,33 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         return actor;
     }
 
+    /// <summary>
+    /// Creates the built-in System actor: the application itself, for its native background services. It has a fixed
+    /// identifier, no satellite, no permissions and no partitions, cannot sign in, and cannot be edited or deleted.
+    /// Seeded once by the database migration.
+    /// </summary>
+    public static Actor NewSystemActor(Nameid nameid)
+        => new(ActorType.System, FargoCoreWellKnowGuids.SystemActorGuid, nameid);
+
+    /// <exception cref="FargoCoreException">The actor is the built-in System actor.</exception>
+    private void ThrowIfSystemActor(string action)
+    {
+        if (IsSystemActor)
+        {
+            throw new FargoCoreException(
+                FargoErrorCodes.ActorSystemCannotBeModified,
+                $"The built-in System actor cannot be {action}.",
+                FargoErrorType.InvalidOperation);
+        }
+    }
+
     public void Activate() => IsActive = true;
 
     /// <exception cref="FargoCoreException">The actor is the built-in administrator.</exception>
     public void Deactivate()
     {
+        ThrowIfSystemActor("deactivated");
+
         if (IsAdminActor)
         {
             throw new FargoCoreException(
@@ -147,6 +171,8 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </summary>
     public void AddPermission(ActionType action)
     {
+        ThrowIfSystemActor("granted a permission");
+
         if (permissionGrants.All(grant => grant.ActionType != action))
         {
             permissionGrants.Add(new ActorPermission(this, action));
@@ -173,6 +199,8 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     public void AddPartition(Partition partition)
     {
         ArgumentNullException.ThrowIfNull(partition);
+
+        ThrowIfSystemActor("given a partition");
 
         if (IsAdminActor && !partition.IsGlobalPartition)
         {
@@ -212,6 +240,8 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     public void AddPartitionAccess(Partition partition)
     {
         ArgumentNullException.ThrowIfNull(partition);
+
+        ThrowIfSystemActor("given partition access");
 
         if (partitionAccesses.Any(x => x.PartitionGuid == partition.Guid))
         {

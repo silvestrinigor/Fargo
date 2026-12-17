@@ -55,6 +55,8 @@ public static class FargoErrorCodes
     public const string ActorChangeConflicting = "Actor.ChangeConflicting";
     public const string ActorUserGroupChangeEmpty = "Actor.UserGroupChangeEmpty";
     public const string ActorPartitionChangeEmpty = "Actor.PartitionChangeEmpty";
+    public const string ActorSystemCannotBeModified = "Actor.SystemCannotBeModified";
+    public const string ActorNotSystem = "Actor.NotSystem";
     public const string EntityNotFound = "Entity.NotFound";
     public const string IdentityInvalidCredentials = "Identity.InvalidCredentials";
     public const string IdentityPasswordChangeRequired = "Identity.PasswordChangeRequired";
@@ -235,6 +237,8 @@ public static class FargoErrorCodes
         new(ActorChangeConflicting, "A user group or partition cannot be added and removed in the same request.", []),
         new(ActorUserGroupChangeEmpty, "A user group change must add or remove at least one user group.", []),
         new(ActorPartitionChangeEmpty, "A partition change must add or remove at least one partition.", []),
+        new(ActorSystemCannotBeModified, "The built-in System actor cannot be modified or deleted.", []),
+        new(ActorNotSystem, "The operation can only be performed by the built-in System actor.", []),
         new(EntityNotFound, "An entity does not exist or the caller cannot see it.", ["entityType"]),
         new(IdentityInvalidCredentials, "The user name or password is wrong.", []),
         new(IdentityPasswordChangeRequired, "The user must change the password before signing in.", []),

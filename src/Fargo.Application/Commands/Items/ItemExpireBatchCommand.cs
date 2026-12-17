@@ -20,7 +20,7 @@ namespace Fargo.Application.Commands.Items;
 /// commit, and a failure reports none of them.
 /// </para>
 /// </remarks>
-public sealed record ItemExpireBatchCommand(int BatchSize) : ICommand<int>, ITransactionalCommand, INonAuditedCommand;
+public sealed record ItemExpireBatchCommand(int BatchSize) : ICommand<int>, ITransactionalCommand, INonAuditedCommand, ISystemOnlyCommand;
 
 public sealed class ItemExpireBatchCommandHandler(
     IItemRepository itemRepository,

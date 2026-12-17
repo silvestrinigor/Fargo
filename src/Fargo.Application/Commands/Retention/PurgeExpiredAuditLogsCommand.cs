@@ -13,7 +13,7 @@ namespace Fargo.Application.Commands.Retention;
 /// <remarks>
 /// Not audited itself. Changing the retention is audited, and that audit log is subject to the same retention later.
 /// </remarks>
-public sealed record PurgeExpiredAuditLogsCommand(int BatchSize) : ICommand<RetentionResultDto>, INonAuditedCommand;
+public sealed record PurgeExpiredAuditLogsCommand(int BatchSize) : ICommand<RetentionResultDto>, INonAuditedCommand, ISystemOnlyCommand;
 
 public sealed class PurgeExpiredAuditLogsCommandHandler(
     ISettingRepository settingRepository,

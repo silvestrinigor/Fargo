@@ -16,7 +16,7 @@ namespace Fargo.Application.Commands.Retention;
 /// event can land behind the cutoff while, or after, the article is compacted.
 /// </remarks>
 public sealed record CompactArticleStockCommand(Guid ArticleGuid, DateTimeOffset Cutoff, TimeSpan Retention)
-    : ICommand<ArticleStockCompactionDto>, ITransactionalCommand, INonAuditedCommand;
+    : ICommand<ArticleStockCompactionDto>, ITransactionalCommand, INonAuditedCommand, ISystemOnlyCommand;
 
 public sealed class CompactArticleStockCommandHandler(
     IItemStockHistoryRepository stockHistoryRepository,

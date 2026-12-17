@@ -11,7 +11,7 @@ namespace Fargo.Application.Commands.Items;
 /// A system command, exempt from audit. A change that commits while a batch is calculated marks its container again,
 /// so the regular recalculation settles it.
 /// </remarks>
-public sealed record ReconcileContainerMetricsCommand(int BatchSize) : ICommand<int>, INonAuditedCommand;
+public sealed record ReconcileContainerMetricsCommand(int BatchSize) : ICommand<int>, INonAuditedCommand, ISystemOnlyCommand;
 
 public sealed class ReconcileContainerMetricsCommandHandler(
     IContainerMetricsRepository metricsRepository,

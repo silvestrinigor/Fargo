@@ -21,6 +21,13 @@ public static class SecurityServiceCollectionExtensions
         .AddFargoSecurity()
         .AddFargoRequestContext();
 
+        /// <summary>
+        /// Registers the System actor as the current actor, for native background-service hosts that have no HTTP
+        /// request or signed-in user (initialization, maintenance, the outbox relay).
+        /// </summary>
+        public IServiceCollection AddFargoSystemActor() => services
+        .AddScoped<ICurrentActor, SystemCurrentActor>();
+
         private IServiceCollection AddFargoJwtOptions(IConfiguration configuration)
         {
             services.ConfigureOptions<JwtBearerOptionsSetup>();

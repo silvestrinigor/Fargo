@@ -12,6 +12,8 @@ builder.Services.AddFargoApplication();
 
 builder.Services.AddFargoInfrastructure(builder.Configuration);
 
+builder.Services.AddFargoSystemActor();
+
 // The broker health check is disabled on purpose: while the broker is down,
 // events wait in the outbox and the service keeps retrying with backoff.
 builder.AddRabbitMQClient("fargo-rabbitmq", settings => settings.DisableHealthChecks = true);

@@ -1,5 +1,6 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Commands.Outbox;
+using Fargo.Application.Common.Actors;
 using Fargo.Application.Decorators;
 using Fargo.Application.DependencyInjection;
 using Fargo.Application.Dtos.Outbox;
@@ -8,6 +9,8 @@ using Fargo.Application.Persistence;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Application.Tests.Common;
 using Fargo.Core.Audits;
+using Fargo.Core.Common;
+using Fargo.Core.Entities.Actors;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -59,6 +62,8 @@ public class OutboxCommandPipelineTests
 
         services.AddSingleton(TimeProvider.System);
 
+        services.AddSingleton<ICurrentActor>(new TestCurrentActor { Guid = FargoCoreWellKnowGuids.SystemActorGuid, ActorType = ActorType.System });
+
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
 
         services.AddFargoOutboxApplication();
@@ -96,6 +101,8 @@ public class OutboxCommandPipelineTests
         services.AddSingleton(Substitute.For<IEventPublisher>());
 
         services.AddSingleton(TimeProvider.System);
+
+        services.AddSingleton<ICurrentActor>(new TestCurrentActor { Guid = FargoCoreWellKnowGuids.SystemActorGuid, ActorType = ActorType.System });
 
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
 

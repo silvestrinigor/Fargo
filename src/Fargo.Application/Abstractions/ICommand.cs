@@ -39,6 +39,17 @@ public interface IIdempotentCommand : ICommand
 /// </summary>
 public interface INonAuditedCommand : ICommand;
 
+/// <summary>
+/// Restricts a command to the built-in System actor: the native Fargo services (initialization, maintenance, the
+/// outbox relay) that run as the System actor.
+/// </summary>
+/// <remarks>
+/// The registration layer detects this marker and adds the system-only decorator, which rejects any caller that is
+/// not the System actor. Such commands authorize by identity, not by permission, because the System actor holds no
+/// permissions.
+/// </remarks>
+public interface ISystemOnlyCommand : ICommand;
+
 public interface ICommandHandler<in TCommand>
     where TCommand : ICommand
 {

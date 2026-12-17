@@ -30,16 +30,18 @@ public static class HandlerRegistrationExtensions
         services.TryAddScoped<THandler>();
         services.AddScoped<ICommandHandler<TCommand>>(sp =>
             new LoggingCommandHandlerDecorator<TCommand>(
-                BuildUnitOfWorkDecorator(
-                    BuildIdempotencyDecorator(
-                        new AuditCommandHandlerDecorator<TCommand>(
-                            sp.GetRequiredService<THandler>(),
-                            sp.GetService<ICurrentActor>(),
-                            sp.GetRequiredService<IAuditLogRepository>(),
-                            sp.GetRequiredService<TimeProvider>(),
-                            sp.GetService<IRequestContext>()),
-                        sp),
-                    sp.GetRequiredService<IUnitOfWork>()),
+                BuildSystemOnlyDecorator(
+                    BuildUnitOfWorkDecorator(
+                        BuildIdempotencyDecorator(
+                            new AuditCommandHandlerDecorator<TCommand>(
+                                sp.GetRequiredService<THandler>(),
+                                sp.GetService<ICurrentActor>(),
+                                sp.GetRequiredService<IAuditLogRepository>(),
+                                sp.GetRequiredService<TimeProvider>(),
+                                sp.GetService<IRequestContext>()),
+                            sp),
+                        sp.GetRequiredService<IUnitOfWork>()),
+                    sp),
                 sp.GetService<ICurrentActor>(),
                 sp.GetRequiredService<ILogger<TCommand>>()));
 
@@ -53,16 +55,18 @@ public static class HandlerRegistrationExtensions
         services.TryAddScoped<THandler>();
         services.AddScoped<ICommandHandler<TCommand, TResponse>>(sp =>
             new LoggingCommandHandlerDecorator<TCommand, TResponse>(
-                BuildUnitOfWorkDecorator(
-                    BuildIdempotencyDecorator(
-                        new AuditCommandHandlerDecorator<TCommand, TResponse>(
-                            sp.GetRequiredService<THandler>(),
-                            sp.GetService<ICurrentActor>(),
-                            sp.GetRequiredService<IAuditLogRepository>(),
-                            sp.GetRequiredService<TimeProvider>(),
-                            sp.GetService<IRequestContext>()),
-                        sp),
-                    sp.GetRequiredService<IUnitOfWork>()),
+                BuildSystemOnlyDecorator(
+                    BuildUnitOfWorkDecorator(
+                        BuildIdempotencyDecorator(
+                            new AuditCommandHandlerDecorator<TCommand, TResponse>(
+                                sp.GetRequiredService<THandler>(),
+                                sp.GetService<ICurrentActor>(),
+                                sp.GetRequiredService<IAuditLogRepository>(),
+                                sp.GetRequiredService<TimeProvider>(),
+                                sp.GetService<IRequestContext>()),
+                            sp),
+                        sp.GetRequiredService<IUnitOfWork>()),
+                    sp),
                 sp.GetService<ICurrentActor>(),
                 sp.GetRequiredService<ILogger<TCommand>>()));
 
@@ -82,6 +86,21 @@ public static class HandlerRegistrationExtensions
 
         return services;
     }
+
+    // Adds the system-only decorator for a command marked ISystemOnlyCommand, from the command type itself.
+    private static ICommandHandler<TCommand> BuildSystemOnlyDecorator<TCommand>(
+        ICommandHandler<TCommand> handler, IServiceProvider services)
+        where TCommand : ICommand
+        => typeof(ISystemOnlyCommand).IsAssignableFrom(typeof(TCommand))
+            ? new SystemOnlyCommandHandlerDecorator<TCommand>(handler, services.GetService<ICurrentActor>())
+            : handler;
+
+    private static ICommandHandler<TCommand, TResponse> BuildSystemOnlyDecorator<TCommand, TResponse>(
+        ICommandHandler<TCommand, TResponse> handler, IServiceProvider services)
+        where TCommand : ICommand<TResponse>
+        => typeof(ISystemOnlyCommand).IsAssignableFrom(typeof(TCommand))
+            ? new SystemOnlyCommandHandlerDecorator<TCommand, TResponse>(handler, services.GetService<ICurrentActor>())
+            : handler;
 
     // Adds the idempotency decorator for a command marked IIdempotentCommand, from the command type itself.
     private static ICommandHandler<TCommand> BuildIdempotencyDecorator<TCommand>(

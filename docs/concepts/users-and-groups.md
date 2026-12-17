@@ -28,6 +28,22 @@ To keep the system always-administrable, certain operations on it are blocked �
 it cannot be deactivated, cannot be removed from the administrators group, and
 cannot have its global access revoked.
 
+### The built-in System actor
+
+Fargo's native background services — system initialization, maintenance, and the
+outbox relay — act as a well-known **System actor** rather than as any person.
+It has a fixed identifier, is seeded by the database migration, and is neither a
+user nor a service account: it cannot sign in, holds no permissions and no
+partition access, and cannot be edited or deleted.
+
+Because it has no permissions, the System actor can never pass a normal
+permission check. The operations it performs are the native service commands
+(for example initialization and the retention jobs), which authorize by
+identity — they run only for the System actor. The base entities created during
+initialization (the global partition, the administrators group and the
+administrator user) record their creation events as the System actor, and so do
+other records that no signed-in actor caused.
+
 ## User groups
 
 A **user group** collects users that should share the same permissions and

@@ -10,7 +10,7 @@ namespace Fargo.Application.Commands.Idempotency;
 /// holds locks for long. Returns how many it deleted.
 /// </summary>
 public sealed record PurgeExpiredIdempotencyKeysCommand(DateTimeOffset Now, int BatchSize = 1000)
-    : ICommand<int>, INonAuditedCommand;
+    : ICommand<int>, INonAuditedCommand, ISystemOnlyCommand;
 
 public sealed class PurgeExpiredIdempotencyKeysCommandHandler(
     IIdempotencyRecordRepository repository,

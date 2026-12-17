@@ -11,7 +11,7 @@ namespace Fargo.Application.Commands.Outbox;
 /// concurrent relays never publish the same row.
 /// </remarks>
 public sealed record PublishOutboxBatchCommand(int BatchSize)
-    : ICommand<OutboxBatchResultDto>, ITransactionalCommand, INonAuditedCommand;
+    : ICommand<OutboxBatchResultDto>, ITransactionalCommand, INonAuditedCommand, ISystemOnlyCommand;
 
 /// <remarks>
 /// Messages are published one at a time and stop at the first failure, which is recorded on the row;

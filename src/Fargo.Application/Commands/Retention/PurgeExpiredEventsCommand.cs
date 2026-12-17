@@ -15,7 +15,7 @@ namespace Fargo.Application.Commands.Retention;
 /// Stock events of event-tracked articles are not deleted here: deleting them would change the stock. Each listed
 /// article is compacted by its own <see cref="CompactArticleStockCommand"/>.
 /// </remarks>
-public sealed record PurgeExpiredEventsCommand(int BatchSize) : ICommand<EventRetentionRunDto>, INonAuditedCommand;
+public sealed record PurgeExpiredEventsCommand(int BatchSize) : ICommand<EventRetentionRunDto>, INonAuditedCommand, ISystemOnlyCommand;
 
 public sealed class PurgeExpiredEventsCommandHandler(
     ISettingRepository settingRepository,

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Fargo.Application.Commands.Outbox;
 
-public sealed record PurgeProcessedOutboxCommand(DateTimeOffset Cutoff) : ICommand<int>, INonAuditedCommand;
+public sealed record PurgeProcessedOutboxCommand(DateTimeOffset Cutoff) : ICommand<int>, INonAuditedCommand, ISystemOnlyCommand;
 
 public sealed class PurgeProcessedOutboxCommandHandler(
     IOutboxRepository repository,

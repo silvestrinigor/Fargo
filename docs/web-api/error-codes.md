@@ -67,6 +67,8 @@ Example:
 | `Actor.ChangeConflicting` | A user group or partition cannot be added and removed in the same request. | - |
 | `Actor.UserGroupChangeEmpty` | A user group change must add or remove at least one user group. | - |
 | `Actor.PartitionChangeEmpty` | A partition change must add or remove at least one partition. | - |
+| `Actor.SystemCannotBeModified` | The built-in System actor cannot be modified or deleted. | - |
+| `Actor.NotSystem` | The operation can only be performed by the built-in System actor. | - |
 | `Entity.NotFound` | An entity does not exist or the caller cannot see it. | `entityType` |
 | `Identity.InvalidCredentials` | The user name or password is wrong. | - |
 | `Identity.PasswordChangeRequired` | The user must change the password before signing in. | - |

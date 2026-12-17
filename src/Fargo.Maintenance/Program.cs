@@ -12,6 +12,8 @@ builder.Services.AddFargoApplication();
 
 builder.Services.AddFargoInfrastructure(builder.Configuration);
 
+builder.Services.AddFargoSystemActor();
+
 builder.Services
 .AddOptions<IdempotencyKeyPurgeOptions>()
 .Bind(builder.Configuration.GetSection(IdempotencyKeyPurgeOptions.SectionName))
