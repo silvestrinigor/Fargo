@@ -67,6 +67,12 @@ public sealed class ArticleCreateModel : IValidatableObject
     /// <summary>How many units of <see cref="Source"/> one pack holds.</summary>
     public double? PackQuantity { get; set; }
 
+    /// <summary>
+    /// The <c>ArticleTrackingMode</c> number of a pack when it differs from its source; <see langword="null"/> makes
+    /// the pack follow the source. Only an entity-tracked pack of an event-tracked source is allowed.
+    /// </summary>
+    public int? PackTrackingMode { get; set; }
+
     public List<KitLine> KitComponents { get; set; } = [];
 
     [Measure(MeasureKind.Mass)]
@@ -86,7 +92,7 @@ public sealed class ArticleCreateModel : IValidatableObject
     public bool HasInput
         => !string.IsNullOrWhiteSpace(Name) || !string.IsNullOrWhiteSpace(ExternalId)
             || Type != DefaultType || TrackingMode != EntityTracking || Source is not null
-            || PackQuantity is not null || KitComponents.Count > 0 || AllowedArticles.Count > 0
+            || PackQuantity is not null || PackTrackingMode is not null || KitComponents.Count > 0 || AllowedArticles.Count > 0
             || !string.IsNullOrWhiteSpace(MaxMass) || !string.IsNullOrWhiteSpace(MaxVolume)
             || Partitions.Count > 0;
 
@@ -178,6 +184,7 @@ public static class ArticleCreateRequestBuilder
                 ExternalId = externalId,
                 FromArticleGuid = model.Source?.Guid,
                 Quantity = new Scalar { Double = model.PackQuantity },
+                TrackingMode = model.PackTrackingMode,
                 PartitionsToAdd = partitions
             },
             ArticleCreateModel.KitType => new ArticleCreateKitDto

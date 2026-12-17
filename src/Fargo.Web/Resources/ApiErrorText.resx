@@ -65,6 +65,7 @@
   <data name="ApiError_Article_ContainerMaxQuantityNotEntityTracked" xml:space="preserve"><value>A maximum quantity is only allowed for an entity-tracked allowed article.</value></data>
   <data name="ApiError_Article_KitContainsItself" xml:space="preserve"><value>A kit cannot contain itself.</value></data>
   <data name="ApiError_Article_PackReferencesItself" xml:space="preserve"><value>A pack cannot be made of itself.</value></data>
+  <data name="ApiError_Article_PackTrackingModeNotAllowed" xml:space="preserve"><value>A pack can only be tracked differently from its source to make an entity-tracked pack of an event-tracked source.</value></data>
   <data name="ApiError_Article_HasItems" xml:space="preserve"><value>The article has items, so it cannot be deleted.</value></data>
   <data name="ApiError_Article_IsDependency" xml:space="preserve"><value>Another article is built from this one, so it cannot be deleted.</value></data>
   <data name="ApiError_Article_ExternalIdInUse" xml:space="preserve"><value>The external id &quot;{externalId}&quot; is already used by another article.</value></data>
@@ -122,6 +123,8 @@
   <data name="ApiError_Assembly_DifferentContainers" xml:space="preserve"><value>All component items must be directly inside the same container.</value></data>
   <data name="ApiError_Assembly_ContainerNotEmpty" xml:space="preserve"><value>A container item that still has contents cannot be consumed.</value></data>
   <data name="ApiError_Assembly_ComponentCountMismatch" xml:space="preserve"><value>The number of items given for a component is not the number the kit needs.</value></data>
+  <data name="ApiError_Assembly_StockContainerRequired" xml:space="preserve"><value>Converting event stock into a pack item needs the container the stock is in.</value></data>
+  <data name="ApiError_Assembly_RestoreItemMismatch" xml:space="preserve"><value>The item to restore is not a consumed pack item of this article.</value></data>
   <data name="ApiError_Stock_QuantityNotPositive" xml:space="preserve"><value>The quantity must be greater than zero.</value></data>
   <data name="ApiError_Stock_HorizonCannotMoveBack" xml:space="preserve"><value>The stock history horizon of an article cannot move back.</value></data>
   <data name="ApiError_Stock_CompactedEventCountNegative" xml:space="preserve"><value>The number of compacted events cannot be negative.</value></data>

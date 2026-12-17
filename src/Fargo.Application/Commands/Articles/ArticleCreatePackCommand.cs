@@ -11,7 +11,8 @@ namespace Fargo.Application.Commands.Articles;
 public sealed record ArticleCreatePackCommand(ArticleCreatePackDto Create) : ICommand<Guid>;
 
 /// <remarks>
-/// Creates a pack of another article; the pack is tracked like its source.
+/// Creates a pack of another article. The pack follows its source's tracking mode unless the request asks for an
+/// entity-tracked pack of an event-tracked source.
 /// </remarks>
 public sealed class ArticleCreatePackCommandHandler(
     ArticleService articleService,
@@ -33,7 +34,7 @@ public sealed class ArticleCreatePackCommandHandler(
 
         var fromArticle = await ArticleCreateHelper.ResolveSourceAsync(create.FromArticleGuid, articleRepository, actor, cancellationToken);
 
-        var article = Article.NewArticlePack(create.Name, fromArticle, create.Quantity);
+        var article = Article.NewArticlePack(create.Name, fromArticle, create.Quantity, create.TrackingMode);
 
         await ArticleCreateHelper.ApplyCommonAndPersistAsync(
             article, create, articleService, articleRepository, partitionRepository, articleEventRepository, actor, timeProvider, cancellationToken);

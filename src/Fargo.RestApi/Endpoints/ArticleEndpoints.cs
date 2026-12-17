@@ -58,7 +58,7 @@ public static class ArticleEndpoints
         group.MapPost("/pack", CreatePackArticleAsync)
             .WithName("CreatePackArticle")
             .WithSummary("Creates a pack article")
-            .WithDescription("Creates a pack: quantity units of another article (fromArticleGuid), tracked like its source. Returns the generated identifier.")
+            .WithDescription("Creates a pack: quantity units of another article (fromArticleGuid). The pack follows its source's tracking mode unless trackingMode is given; the only other value allowed is an entity-tracked pack of an event-tracked source, which converts bulk event stock into a countable pack item. Returns the generated identifier.")
             .Produces<Guid>(StatusCodes.Status201Created);
 
         group.MapPost("/kit", CreateKitArticleAsync)

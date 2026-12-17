@@ -48,7 +48,7 @@ namespace Fargo.Client.Models
 #else
         public string LastName { get; set; }
 #endif
-        /// <summary>A case-insensitive identifier of 3 to 100 characters, stored in lower case. It may contain onlyletters, digits, &apos;.&apos;, &apos;_&apos; and &apos;-&apos;, must start and end with a letter or digit, and cannotcontain consecutive special characters.</summary>
+        /// <summary>An identifier of 3 to 100 characters. It keeps the casing it was given, but comparisons are case-insensitive. It may contain onlyletters, digits, &apos;.&apos;, &apos;_&apos; and &apos;-&apos;, must start and end with a letter or digit, and cannotcontain consecutive special characters.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Nameid { get; set; }

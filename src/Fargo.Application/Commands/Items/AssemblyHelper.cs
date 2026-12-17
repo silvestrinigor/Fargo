@@ -22,7 +22,8 @@ internal static class AssemblyHelper
 {
     /// <summary>
     /// The components of a kit, or the single source article of a pack, with their quantity per unit. Every component
-    /// must have the tracking mode of the kit, which Fargo enforces for new articles but not for older data.
+    /// must share the article's tracking mode, except a cross-mode pack (see <see cref="IsCrossModePack"/>). Fargo
+    /// enforces this for new articles but not for older data.
     /// </summary>
     public static async Task<IReadOnlyList<AssemblyComponent>> ResolveComponentsAsync(
         Article article,
@@ -47,7 +48,14 @@ internal static class AssemblyHelper
 
             actor.ThrowIfAccessDenied(component);
 
-            if (component.TrackingMode != article.TrackingMode)
+            // A component normally shares the article's tracking mode. The one allowed difference is a cross-mode
+            // pack: an entity-tracked pack whose source is event-tracked, which converts bulk event stock into a
+            // countable pack item. Kits must stay single-mode.
+            var crossModePack = article.ArticleType == ArticleType.Pack
+                && article.TrackingMode == ArticleTrackingMode.Entity
+                && component.TrackingMode == ArticleTrackingMode.Event;
+
+            if (component.TrackingMode != article.TrackingMode && !crossModePack)
             {
                 throw new FargoApplicationException(
                     FargoErrorCodes.ArticleKitComponentsTrackedDifferently,
@@ -55,7 +63,9 @@ internal static class AssemblyHelper
                     FargoErrorType.InvalidOperation);
             }
 
-            if (article.TrackingMode == ArticleTrackingMode.Entity && quantity % 1 != 0)
+            // Whole units are required by an entity-tracked component, counted as individual items. An event-tracked
+            // component, including a cross-mode pack's source, can be a fractional quantity.
+            if (component.TrackingMode == ArticleTrackingMode.Entity && quantity % 1 != 0)
             {
                 throw new FargoApplicationException(
                     FargoErrorCodes.AssemblyComponentQuantityNotWhole,
@@ -68,6 +78,16 @@ internal static class AssemblyHelper
 
         return components;
     }
+
+    /// <summary>
+    /// Whether this is a cross-mode pack: an entity-tracked pack built from a single event-tracked source. Such a pack
+    /// converts between a pack item and bulk event stock instead of between items.
+    /// </summary>
+    public static bool IsCrossModePack(Article article, IReadOnlyList<AssemblyComponent> components)
+        => article.ArticleType == ArticleType.Pack
+            && article.TrackingMode == ArticleTrackingMode.Entity
+            && components.Count == 1
+            && components[0].Article.TrackingMode == ArticleTrackingMode.Event;
 
     public static void ThrowIfComponentInactive(IEnumerable<AssemblyComponent> components)
     {

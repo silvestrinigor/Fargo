@@ -108,6 +108,16 @@
                         </section>
                         break;
 
+                    case Step.Container:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Assemble_ChooseContainer"]" Help="ItemHelp.Assemble" />
+                            <p class="fargo-hint">@T["Assemble_ContainerHint"]</p>
+                            <ContainerPicker Value="_model.Container" ValueChanged="ChooseContainer" AllowNone="false"
+                                             Disabled="_saving" />
+                            <ValidationMessage For="() => _model.Container" />
+                        </section>
+                        break;
+
                     case Step.Partitions:
                         <section class="fargo-section">
                             <SectionHeader Title="@T["Section_Partitions"]" Help="ItemHelp.Partitions" />
@@ -139,9 +149,12 @@
 </div>
 
 @code {
-    private enum Step { Kit, Components, Partitions }
+    private enum Step { Kit, Components, Container, Partitions }
 
     private const int KitType = 4;
+    private const int PackType = 3;
+    private const int EntityTracking = 1;
+    private const int EventTracking = 2;
     private const int ItemsPerComponent = 50;
 
     private sealed record Component(Guid ArticleGuid, string Name, string? Quantity, bool Searchable, IReadOnlyList<ItemListItem> Items);
@@ -160,7 +173,14 @@
     [Parameter, EditorRequired] public CreateSession Session { get; set; } = default!;
 
     private List<Step> Steps
-        => _access?.CanChangeItemPartitions == true ? [Step.Kit, Step.Components, Step.Partitions] : [Step.Kit, Step.Components];
+    {
+        get
+        {
+            var middle = _model.CrossMode ? Step.Container : Step.Components;
+
+            return _access?.CanChangeItemPartitions == true ? [Step.Kit, middle, Step.Partitions] : [Step.Kit, middle];
+        }
+    }
 
     private List<string> StepTitles => Steps.Select(s => T["Assemble_Step_" + s].Value).ToList();
 
@@ -187,8 +207,10 @@
     private string? KitReason(ArticleListItem article) => article switch
     {
         { IsActive: false } => A["Article_Inactive"].Value,
-        { Type: not KitType } => T["Assemble_NotAKit"].Value,
-        _ => null
+        { Type: KitType } => null,
+        { Type: PackType, TrackingMode: EntityTracking } => null,
+        { Type: PackType } => T["Assemble_PackEventTracked"].Value,
+        _ => T["Assemble_NotAKit"].Value
     };
 
     private void TrackInput() => Session.HasInput = _model.HasInput;
@@ -197,6 +219,9 @@
     {
         _model.Kit = _model.Kit?.Guid == pick.Guid ? null : pick;
         _model.Components.Clear();
+        _model.Container = null;
+        _model.RestoreItemGuid = null;
+        _model.CrossMode = false;
         _components = null;
         _messages.Clear();
         TrackInput();
@@ -205,6 +230,13 @@
         {
             await LoadComponentsAsync(pick.Guid);
         }
+    }
+
+    private void ChooseContainer(ContainerChoice? choice)
+    {
+        _model.Container = choice;
+        _messages.Clear(new FieldIdentifier(_model, nameof(KitAssembleModel.Container)));
+        TrackInput();
     }
 
     private void ToggleItem(Guid guid, string label)
@@ -219,7 +251,8 @@
     }
 
     // The API lists items only by the external id of their article, so the items of a component without one cannot
-    // be offered here.
+    // be offered here. A pack's single component is its source article; an entity-tracked pack of an event-tracked
+    // source is assembled from stock in a container instead, which is detected here.
     private async Task LoadComponentsAsync(Guid kitGuid)
     {
         _cts.Cancel();
@@ -231,30 +264,37 @@
 
         try
         {
-            var kit = await ArticleApi.GetAsync(kitGuid, token);
+            var article = await ArticleApi.GetAsync(kitGuid, token);
             var components = new List<Component>();
 
-            foreach (var line in kit?.KitComponents ?? [])
+            if (article?.Type == PackType)
             {
-                var article = await ArticleApi.GetAsync(line.Guid, token);
+                var packOf = article.PackOf;
+                var source = packOf is null ? null : await ArticleApi.GetAsync(packOf.Guid, token);
 
-                if (article is null)
+                if (article.TrackingMode == EntityTracking && source?.TrackingMode == EventTracking)
                 {
-                    components.Add(new Component(line.Guid, T["Picker_RestrictedArticle"], line.Quantity, false, []));
-
-                    continue;
+                    _model.CrossMode = true;
                 }
-
-                IReadOnlyList<ItemListItem> items = [];
-
-                if (!string.IsNullOrWhiteSpace(article.ExternalId))
+                else if (source is not null)
                 {
-                    var page = await ItemApi.GetPageAsync(new ItemQuery(article.ExternalId, ItemStatuses.Active), 1, ItemsPerComponent, token);
-
-                    items = page.Items.Where(i => i.ArticleGuid == line.Guid).ToList();
+                    components.Add(await ComponentAsync(source.Guid, source.Name, source.ExternalId, packOf?.Quantity, token));
                 }
+                else if (packOf is not null)
+                {
+                    components.Add(new Component(packOf.Guid, T["Picker_RestrictedArticle"], packOf.Quantity, false, []));
+                }
+            }
+            else
+            {
+                foreach (var line in article?.KitComponents ?? [])
+                {
+                    var componentArticle = await ArticleApi.GetAsync(line.Guid, token);
 
-                components.Add(new Component(line.Guid, article.Name, line.Quantity, !string.IsNullOrWhiteSpace(article.ExternalId), items));
+                    components.Add(componentArticle is null
+                        ? new Component(line.Guid, T["Picker_RestrictedArticle"], line.Quantity, false, [])
+                        : await ComponentAsync(componentArticle.Guid, componentArticle.Name, componentArticle.ExternalId, line.Quantity, token));
+                }
             }
 
             if (!token.IsCancellationRequested)
@@ -271,12 +311,27 @@
         }
     }
 
+    private async Task<Component> ComponentAsync(Guid articleGuid, string name, string? externalId, string? quantity, CancellationToken token)
+    {
+        IReadOnlyList<ItemListItem> items = [];
+
+        if (!string.IsNullOrWhiteSpace(externalId))
+        {
+            var page = await ItemApi.GetPageAsync(new ItemQuery(externalId, ItemStatuses.Active), 1, ItemsPerComponent, token);
+
+            items = page.Items.Where(i => i.ArticleGuid == articleGuid).ToList();
+        }
+
+        return new Component(articleGuid, name, quantity, !string.IsNullOrWhiteSpace(externalId), items);
+    }
+
     private async Task SubmitAsync()
     {
         var fields = Current switch
         {
             Step.Kit => new[] { nameof(KitAssembleModel.Kit) },
             Step.Components => [nameof(KitAssembleModel.Components)],
+            Step.Container => [nameof(KitAssembleModel.Container)],
             _ => []
         };
 

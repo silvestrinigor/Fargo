@@ -8,7 +8,7 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// Creates a pack: a number of units of one other article. The pack is tracked like its source.
+    /// Creates a pack: a number of units of one other article.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ArticleCreatePackDto : IAdditionalDataHolder, IParsable
@@ -89,6 +89,8 @@ namespace Fargo.Client.Models
 #else
         public string ShelfLife { get; set; }
 #endif
+        /// <summary>The tracking mode of the pack. Leave `null` to track it like its source. The only other valueallowed is an entity-tracked pack of an event-tracked source, which converts bulk event stock into a countablepack item.</summary>
+        public int? TrackingMode { get; set; }
         /// <summary>The unitValueScore property</summary>
         public int? UnitValueScore { get; set; }
         /// <summary>
@@ -126,6 +128,7 @@ namespace Fargo.Client.Models
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "quantity", n => { Quantity = n.GetObjectValue<global::Fargo.Client.Models.Scalar>(global::Fargo.Client.Models.Scalar.CreateFromDiscriminatorValue); } },
                 { "shelfLife", n => { ShelfLife = n.GetStringValue(); } },
+                { "trackingMode", n => { TrackingMode = n.GetIntValue(); } },
                 { "unitValueScore", n => { UnitValueScore = n.GetIntValue(); } },
             };
         }
@@ -146,6 +149,7 @@ namespace Fargo.Client.Models
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);
             writer.WriteObjectValue<global::Fargo.Client.Models.Scalar>("quantity", Quantity);
             writer.WriteStringValue("shelfLife", ShelfLife);
+            writer.WriteIntValue("trackingMode", TrackingMode);
             writer.WriteIntValue("unitValueScore", UnitValueScore);
             writer.WriteAdditionalData(AdditionalData);
         }

@@ -232,20 +232,34 @@ public sealed class ItemService(CurrentUserApi api, NameResolver nameResolver, U
     }
 
     /// <summary>
-    /// Assembles a kit item from component items, which go inside it. One request.
+    /// Assembles a kit or pack item. One request.
     /// </summary>
+    /// <remarks>
+    /// A normal kit or pack takes component items, which go inside the new item. A cross-mode pack (an entity-tracked
+    /// pack of an event-tracked source) instead consumes event stock from <see cref="KitAssembleModel.Container"/> and
+    /// sends no component items.
+    /// </remarks>
     public async Task<Guid> AssembleAsync(KitAssembleModel model, CancellationToken cancellationToken = default)
     {
         var client = await api.GetClientAsync();
 
-        var guid = await client.V1.Items.Assemble.PostAsync(
-            new ItemAssembleDto
+        var dto = model.CrossMode
+            ? new ItemAssembleDto
+            {
+                KitArticleGuid = model.Kit!.Guid,
+                ComponentItemGuids = null,
+                ContainerGuid = model.Container?.Guid,
+                RestoreItemGuid = model.RestoreItemGuid,
+                PartitionsToAdd = model.Partitions.Select(p => (Guid?)p.Guid).ToList()
+            }
+            : new ItemAssembleDto
             {
                 KitArticleGuid = model.Kit!.Guid,
                 ComponentItemGuids = model.Components.Select(c => (Guid?)c.Guid).ToList(),
                 PartitionsToAdd = model.Partitions.Select(p => (Guid?)p.Guid).ToList()
-            },
-            cancellationToken: cancellationToken);
+            };
+
+        var guid = await client.V1.Items.Assemble.PostAsync(dto, cancellationToken: cancellationToken);
 
         return guid ?? throw new InvalidOperationException("The API assembled the kit without returning its identifier.");
     }

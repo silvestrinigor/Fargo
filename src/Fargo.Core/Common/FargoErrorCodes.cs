@@ -79,6 +79,7 @@ public static class FargoErrorCodes
     public const string ArticleContainerMaxQuantityNotEntityTracked = "Article.ContainerMaxQuantityNotEntityTracked";
     public const string ArticleKitContainsItself = "Article.KitContainsItself";
     public const string ArticlePackReferencesItself = "Article.PackReferencesItself";
+    public const string ArticlePackTrackingModeNotAllowed = "Article.PackTrackingModeNotAllowed";
     public const string ArticleHasItems = "Article.HasItems";
     public const string ArticleIsDependency = "Article.IsDependency";
     public const string ArticleExternalIdInUse = "Article.ExternalIdInUse";
@@ -144,6 +145,8 @@ public static class FargoErrorCodes
     public const string AssemblyDifferentContainers = "Assembly.DifferentContainers";
     public const string AssemblyContainerNotEmpty = "Assembly.ContainerNotEmpty";
     public const string AssemblyComponentCountMismatch = "Assembly.ComponentCountMismatch";
+    public const string AssemblyStockContainerRequired = "Assembly.StockContainerRequired";
+    public const string AssemblyRestoreItemMismatch = "Assembly.RestoreItemMismatch";
 
     // Stock.
     public const string StockQuantityNotPositive = "Stock.QuantityNotPositive";
@@ -254,6 +257,7 @@ public static class FargoErrorCodes
         new(ArticleContainerMaxQuantityNotEntityTracked, "A maximum quantity is only allowed for an entity-tracked allowed article.", []),
         new(ArticleKitContainsItself, "A kit cannot contain itself.", []),
         new(ArticlePackReferencesItself, "A pack cannot be made of itself.", []),
+        new(ArticlePackTrackingModeNotAllowed, "A pack can only be tracked differently from its source to make an entity-tracked pack of an event-tracked source.", []),
         new(ArticleHasItems, "The article has items, so it cannot be deleted.", []),
         new(ArticleIsDependency, "Another article is built from this one, so it cannot be deleted.", []),
         new(ArticleExternalIdInUse, "The external id is already used by another article.", ["externalId"]),
@@ -315,6 +319,8 @@ public static class FargoErrorCodes
         new(AssemblyDifferentContainers, "All component items must be directly inside the same container.", []),
         new(AssemblyContainerNotEmpty, "A container item that still has contents cannot be consumed.", []),
         new(AssemblyComponentCountMismatch, "The number of items given for a component is not the number the kit needs.", ["needed", "given"]),
+        new(AssemblyStockContainerRequired, "Converting event stock into a pack item needs the container the stock is in.", []),
+        new(AssemblyRestoreItemMismatch, "The item to restore is not a consumed pack item of this article.", []),
 
         new(StockQuantityNotPositive, "The quantity must be greater than zero.", []),
         new(StockHorizonCannotMoveBack, "The stock history horizon of an article cannot move back.", []),

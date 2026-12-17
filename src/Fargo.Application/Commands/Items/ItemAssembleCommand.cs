@@ -1,4 +1,5 @@
 using Fargo.Application.Abstractions;
+using Fargo.Application.Commands.Stock;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Items;
@@ -9,6 +10,7 @@ using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Events;
 using Fargo.Application.Exceptions.Items;
+using UnitsNet;
 
 namespace Fargo.Application.Commands.Items;
 
@@ -19,9 +21,11 @@ public sealed record ItemAssembleCommand(ItemAssembleDto Assemble, Guid? Idempot
     : ICommand<Guid>, IIdempotentCommand, ITransactionalCommand;
 
 /// <remarks>
-/// Builds one entity-tracked kit or pack item from the component items named in the request, all directly inside one
-/// container, and returns the guid of the new kit item. The components are consumed into the kit item and the kit item
-/// is created in that same container. Event-tracked kits are assembled through the item events endpoint instead.
+/// Builds one entity-tracked kit or pack item. For a normal kit or pack it consumes the component items named in the
+/// request, all directly inside one container, and creates the kit item in that same container. For a cross-mode pack
+/// (an entity-tracked pack of an event-tracked source) it instead consumes the pack's worth of source stock from a
+/// container and produces one pack item there, optionally restoring a consumed pack item. Returns the pack item guid.
+/// Event-tracked kits are assembled through the item events endpoint instead.
 /// </remarks>
 public sealed class ItemAssembleCommandHandler(
     ItemService itemService,
@@ -65,6 +69,11 @@ public sealed class ItemAssembleCommandHandler(
         }
 
         var components = await AssemblyHelper.ResolveComponentsAsync(article, articleRepository, actor, cancellationToken);
+
+        if (AssemblyHelper.IsCrossModePack(article, components))
+        {
+            return await AssembleCrossModePackAsync(assemble, article, components[0], actor, now, cancellationToken);
+        }
 
         var (container, picks) = await ResolveComponentItemsAsync(assemble, components, actor, cancellationToken);
 
@@ -114,6 +123,104 @@ public sealed class ItemAssembleCommandHandler(
         }
 
         return kitItem.Guid;
+    }
+
+    /// <summary>
+    /// Converts event-tracked source stock into one entity-tracked pack item: consumes the pack's worth of source
+    /// stock from the container and produces, or restores, one pack item there, all under one correlation.
+    /// </summary>
+    private async Task<Guid> AssembleCrossModePackAsync(
+        ItemAssembleDto assemble,
+        Article article,
+        AssemblyComponent source,
+        ResolvedActor actor,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        if (assemble.ContainerGuid is not { } containerGuid)
+        {
+            throw new FargoApplicationException(
+                FargoErrorCodes.AssemblyStockContainerRequired,
+                "Converting event stock into a pack item needs the container the stock is in.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        var container = await AssemblyHelper.ResolveContainerAsync(containerGuid, itemRepository, actor, cancellationToken);
+
+        var partitions = await ResolvePartitionsAsync(assemble.PartitionsToAdd, actor, cancellationToken);
+
+        // The source stock to consume for one pack: the pack holds this many units of its source article.
+        var unitsPerPack = source.Quantity;
+
+        await StockAssembly.RequireAvailableAsync(itemRepository, source.Article.Guid, container.Guid, unitsPerPack, cancellationToken);
+
+        var correlationGuid = Guid.NewGuid();
+
+        Item packItem;
+
+        if (assemble.RestoreItemGuid is { } restoreGuid)
+        {
+            var existing = await itemRepository.GetByGuidAsync(restoreGuid, cancellationToken);
+
+            EntityNotFoundFargoApplicationException.ThrowIfNull(existing, restoreGuid);
+
+            actor.ThrowIfAccessDenied(existing);
+
+            if (existing.ArticleGuid != article.Guid || existing.Status != ItemStatus.Consumed)
+            {
+                throw new FargoApplicationException(
+                    FargoErrorCodes.AssemblyRestoreItemMismatch,
+                    $"Item '{restoreGuid}' is not a consumed pack item of article '{article.Guid}'.",
+                    FargoErrorType.InvalidOperation);
+            }
+
+            await itemService.ValidateAllowedInContainerAsync(container, existing, cancellationToken);
+
+            existing.Restore(container);
+
+            foreach (var partition in partitions)
+            {
+                existing.AddPartition(partition);
+            }
+
+            itemEventRepository.Add(ItemEvent.NewRestoredEvent(existing, now, actor.Guid, correlationGuid));
+
+            packItem = existing;
+        }
+        else
+        {
+            packItem = Item.CreateItem(article, assemble.ProducedAt);
+
+            await itemService.ValidateAllowedInContainerAsync(container, packItem, cancellationToken);
+
+            packItem.PlaceInsideContainer(container);
+
+            foreach (var partition in partitions)
+            {
+                packItem.AddPartition(partition);
+            }
+
+            itemRepository.Add(packItem);
+
+            itemEventRepository.Add(ItemEvent.NewCreatedEvent(packItem, now, actor.Guid, correlationGuid));
+        }
+
+        await AssemblyHelper.ValidateCapacityAsync(
+            itemService,
+            itemRepository,
+            container,
+            AssemblyHelper.NetMass(ItemService.MassOf(article, 1), ItemService.MassOf(source.Article, unitsPerPack)),
+            AssemblyHelper.NetVolume(ItemService.VolumeOf(article, 1), ItemService.VolumeOf(source.Article, unitsPerPack)),
+            assemble.EnforceMaxMass,
+            assemble.EnforceMaxVolume,
+            cancellationToken);
+
+        stockEventRepository.Add(StockEvent.NewStockConsumedEvent(
+            source.Article, container, Scalar.FromAmount(unitsPerPack), correlationGuid, now, actor.Guid));
+
+        stockEventRepository.Add(StockEvent.NewItemStockProducedEvent(packItem, container.Guid, correlationGuid, now, actor.Guid));
+
+        return packItem.Guid;
     }
 
     private async Task<(Item Container, IReadOnlyList<Item> Picks)> ResolveComponentItemsAsync(

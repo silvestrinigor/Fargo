@@ -8,7 +8,7 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// Takes one kit or pack item apart. Its components, restored or new, are placed in the container the kit item was in,and the kit item is deleted.
+    /// Takes one kit or pack item apart, in the container it sits in. For a normal entity-tracked kit or pack itscomponents, restored or new, are placed in that container and the kit item is deleted. For a cross-mode pack (anentity-tracked pack of an event-tracked source) the pack&apos;s worth of source stock is produced in that container andthe pack item becomes a consumed item that a later assembly can restore.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ItemDisassembleDto : IAdditionalDataHolder, IParsable

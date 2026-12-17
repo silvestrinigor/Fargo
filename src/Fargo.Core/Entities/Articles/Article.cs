@@ -116,13 +116,35 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         TrackingMode = variationFromArticle.TrackingMode;
     }
 
-    private Article(Article packFromArticle, Scalar quantity)
+    private Article(Article packFromArticle, Scalar quantity, ArticleTrackingMode? trackingMode)
     : this()
     {
         Pack = new ArticlePack(this, packFromArticle, quantity);
         ArticleType = ArticleType.Pack;
 
-        TrackingMode = packFromArticle.TrackingMode;
+        var mode = trackingMode ?? packFromArticle.TrackingMode;
+
+        if (!Enum.IsDefined(mode))
+        {
+            throw new ArticleTrackingModeInvalidFargoCoreException(mode);
+        }
+
+        // A pack normally shares its source's tracking mode. The only allowed difference is an entity-tracked pack of
+        // an event-tracked source, which turns bulk event stock into a countable pack item. The reverse, an
+        // event-tracked pack of an entity-tracked source, is not allowed.
+        var sameMode = mode == packFromArticle.TrackingMode;
+        var entityPackOfEventSource = packFromArticle.TrackingMode == ArticleTrackingMode.Event
+            && mode == ArticleTrackingMode.Entity;
+
+        if (!sameMode && !entityPackOfEventSource)
+        {
+            throw new FargoCoreException(
+                FargoErrorCodes.ArticlePackTrackingModeNotAllowed,
+                $"A {mode}-tracked pack of a {packFromArticle.TrackingMode}-tracked source is not allowed.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        TrackingMode = mode;
     }
 
     private Article(IReadOnlyCollection<(Article Article, Scalar Quantity)> components)
@@ -202,11 +224,14 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     }
 
     /// <summary>
-    /// The pack is tracked the same way as <paramref name="fromArticle"/>.
+    /// A pack normally shares the tracking mode of <paramref name="fromArticle"/>. Pass <paramref name="trackingMode"/>
+    /// to make an entity-tracked pack of an event-tracked source, which converts bulk event stock into a countable
+    /// pack item; the reverse is rejected. When <see langword="null"/> the pack follows its source.
     /// </summary>
-    public static Article NewArticlePack(Name name, Article fromArticle, Scalar quantity)
+    /// <exception cref="FargoCoreException">The tracking mode combination is not allowed.</exception>
+    public static Article NewArticlePack(Name name, Article fromArticle, Scalar quantity, ArticleTrackingMode? trackingMode = null)
     {
-        var articlePack = new Article(fromArticle, quantity)
+        var articlePack = new Article(fromArticle, quantity, trackingMode)
         {
             Name = name,
         };

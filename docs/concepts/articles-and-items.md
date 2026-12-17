@@ -120,9 +120,11 @@ An item knows which article it instantiates and where it currently lives.
 Not every kind of stock is best represented as individually numbered units.
 Each article therefore chooses a **tracking mode** that decides how its stock is
 recorded. The mode is chosen when the article is created and is fixed for the
-article's lifetime. (Container articles are always entity-tracked. A variation,
-pack, or kit takes the mode of the article it is built from — a kit's components
-must all share one mode — so you do not set the mode for these types.)
+article's lifetime. (Container articles are always entity-tracked. A variation
+or kit takes the mode of the article it is built from — a kit's components must
+all share one mode — so you do not set the mode for these types. A pack also
+follows its source by default, with one exception described in
+[Converting bulk stock into packs](#converting-bulk-stock-into-packs).)
 
 ### Entity tracking (the default)
 
@@ -436,6 +438,31 @@ you call them depends on the kit's tracking mode.
   article is inactive. Assembly and disassembly leave no separate record: their
   history is the `StockConsumed` and `StockProduced` events (and, for
   entity-tracked kits, the `Consumed`/`Restored` item events) they write.
+
+### Converting bulk stock into packs
+
+A pack normally shares its source's tracking mode, with one exception: a pack may
+be **entity-tracked even though its source is event-tracked**. Create it with
+`POST /v1/articles/pack` (CLI: `fargo article create pack --tracking-mode entity`)
+giving a `trackingMode` of entity for an event-tracked source. The reverse, an
+event-tracked pack of an entity-tracked source, is rejected. Such a pack turns
+bulk event stock into a countable pack item, for example a pallet of 10 000
+loose units handled as one entity-tracked pack.
+
+Because the pack item is entity-tracked, both directions use the item endpoints:
+
+- **Assemble** (`POST /v1/items/assemble`) builds one pack item. Instead of
+  `componentItemGuids`, give the `containerGuid` holding the source's event stock;
+  the pack's worth of that stock (the pack `quantity`) is consumed as a
+  `StockConsumed` event and one pack item is produced in that container. Give
+  `restoreItemGuid` to bring back a pack item that an earlier disassembly left
+  consumed, rather than create a new one.
+- **Disassemble** (`POST /v1/items/disassemble`) takes one pack item apart in the
+  container it sits in: the pack's worth of source stock is produced there as a
+  `StockProduced` event, and the pack item becomes a `Consumed` item that a later
+  assembly can restore. The call returns an empty list, since event stock has no
+  item guids.
+
 ## Movement and history
 
 Whenever an item changes containers, the move is recorded. Fargo keeps a

@@ -89,6 +89,7 @@ Example:
 | `Article.ContainerMaxQuantityNotEntityTracked` | A maximum quantity is only allowed for an entity-tracked allowed article. | - |
 | `Article.KitContainsItself` | A kit cannot contain itself. | - |
 | `Article.PackReferencesItself` | A pack cannot be made of itself. | - |
+| `Article.PackTrackingModeNotAllowed` | A pack can only be tracked differently from its source to make an entity-tracked pack of an event-tracked source. | - |
 | `Article.HasItems` | The article has items, so it cannot be deleted. | - |
 | `Article.IsDependency` | Another article is built from this one, so it cannot be deleted. | - |
 | `Article.ExternalIdInUse` | The external id is already used by another article. | `externalId` |
@@ -146,6 +147,8 @@ Example:
 | `Assembly.DifferentContainers` | All component items must be directly inside the same container. | - |
 | `Assembly.ContainerNotEmpty` | A container item that still has contents cannot be consumed. | - |
 | `Assembly.ComponentCountMismatch` | The number of items given for a component is not the number the kit needs. | `needed`, `given` |
+| `Assembly.StockContainerRequired` | Converting event stock into a pack item needs the container the stock is in. | - |
+| `Assembly.RestoreItemMismatch` | The item to restore is not a consumed pack item of this article. | - |
 | `Stock.QuantityNotPositive` | The quantity must be greater than zero. | - |
 | `Stock.HorizonCannotMoveBack` | The stock history horizon of an article cannot move back. | - |
 | `Stock.CompactedEventCountNegative` | The number of compacted events cannot be negative. | - |

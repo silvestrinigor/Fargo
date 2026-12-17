@@ -264,8 +264,35 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     }
 
     /// <summary>
-    /// Restores a consumed component into <paramref name="container"/> while its kit is disassembled: its status
-    /// becomes <see cref="ItemStatus.Active"/> again and it enters the container.
+    /// Consumes the item into event-tracked stock when its cross-mode pack is disassembled: its status becomes
+    /// <see cref="ItemStatus.Consumed"/> and it leaves its container. Unlike <see cref="Consume"/> it has no parent
+    /// kit item; it counts as no stock and cannot change until a later assembly restores it with <see cref="Restore"/>.
+    /// </summary>
+    /// <exception cref="FargoCoreException">The item is not active or is fixed.</exception>
+    public void ConsumeIntoStock()
+    {
+        if (Status != ItemStatus.Active)
+        {
+            throw new ItemNotActiveFargoCoreException(Guid, Status);
+        }
+
+        if (IsFixed)
+        {
+            throw new FargoCoreException(
+                FargoErrorCodes.ItemFixedCannotBeConsumed,
+                $"The fixed item {Guid} cannot be consumed.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        ParentItemContainer = null;
+        ParentItemContainerGuid = null;
+        Status = ItemStatus.Consumed;
+    }
+
+    /// <summary>
+    /// Restores a consumed item into <paramref name="container"/>: its status becomes <see cref="ItemStatus.Active"/>
+    /// again and it enters the container. Used when a kit is disassembled and when a cross-mode pack item is assembled
+    /// again from event stock.
     /// </summary>
     /// <exception cref="FargoCoreException">The item is not consumed, or the destination is not a container item.</exception>
     public void Restore(Item container)

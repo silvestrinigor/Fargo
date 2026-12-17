@@ -151,10 +151,14 @@
   <data name="Assemble_Title" xml:space="preserve"><value>Assemble a kit</value></data>
   <data name="Assemble_Step_Kit" xml:space="preserve"><value>Kit</value></data>
   <data name="Assemble_Step_Components" xml:space="preserve"><value>Components</value></data>
+  <data name="Assemble_Step_Container" xml:space="preserve"><value>Container</value></data>
   <data name="Assemble_Step_Partitions" xml:space="preserve"><value>Partitions</value></data>
   <data name="Assemble_ChooseKit" xml:space="preserve"><value>Which kit is it?</value></data>
-  <data name="Assemble_NotAKit" xml:space="preserve"><value>Not a kit article.</value></data>
+  <data name="Assemble_NotAKit" xml:space="preserve"><value>Not a kit or pack article.</value></data>
+  <data name="Assemble_PackEventTracked" xml:space="preserve"><value>An event-tracked pack is not assembled from items.</value></data>
   <data name="Assemble_ChooseItems" xml:space="preserve"><value>Choose the component items</value></data>
+  <data name="Assemble_ChooseContainer" xml:space="preserve"><value>Which container holds the stock?</value></data>
+  <data name="Assemble_ContainerHint" xml:space="preserve"><value>Choose the container holding the source stock. One pack item is created there, using up the pack's units of source stock from it.</value></data>
   <data name="Assemble_Component" xml:space="preserve"><value>{0} (quantity {1})</value></data>
   <data name="Assemble_NoItems" xml:space="preserve"><value>No active item of this article you can see.</value></data>
   <data name="Assemble_NotSearchable" xml:space="preserve"><value>This article has no external id, so its items cannot be listed here.</value></data>

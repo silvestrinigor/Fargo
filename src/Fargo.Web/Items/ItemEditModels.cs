@@ -33,6 +33,11 @@ public sealed class ItemCreateModel
 /// <summary>
 /// What an assembled kit needs: the kit article and the component items, which go inside the new kit item.
 /// </summary>
+/// <remarks>
+/// A cross-mode pack (an entity-tracked pack of an event-tracked source) is assembled differently: instead of
+/// component items it consumes event stock from a chosen container. <see cref="CrossMode"/> is set by the panel and
+/// decides which shape is sent.
+/// </remarks>
 public sealed class KitAssembleModel
 {
     [Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.KitArticleRequired))]
@@ -41,9 +46,19 @@ public sealed class KitAssembleModel
     [MinLength(1, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.KitItemsRequired))]
     public List<ContainerChoice> Components { get; init; } = [];
 
+    /// <summary>Whether the chosen pack converts event stock into a pack item, instead of taking component items.</summary>
+    public bool CrossMode { get; set; }
+
+    /// <summary>The container holding the source event stock and where the new pack item is placed. Cross-mode only.</summary>
+    [Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.ContainerRequired))]
+    public ContainerChoice? Container { get; set; }
+
+    /// <summary>A consumed pack item to restore instead of creating a new one. Cross-mode only; unset creates a new item.</summary>
+    public Guid? RestoreItemGuid { get; set; }
+
     public List<NamedReference> Partitions { get; init; } = [];
 
-    public bool HasInput => Kit is not null || Components.Count > 0 || Partitions.Count > 0;
+    public bool HasInput => Kit is not null || Components.Count > 0 || Container is not null || Partitions.Count > 0;
 }
 
 /// <summary>

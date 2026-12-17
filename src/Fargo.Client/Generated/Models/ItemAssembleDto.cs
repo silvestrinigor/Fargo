@@ -8,14 +8,14 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// Builds one kit or pack item from its component items. The components must all sit directly inside one container, andthe kit item is created in that same container.
+    /// Builds one kit or pack item. For a normal entity-tracked kit or pack, give the component items inIReadOnlyCollection&amp;lt;Guid&amp;gt;? ItemAssembleDto.ComponentItemGuids; they must all sit directly inside one container, and the kit item is created inthat same container. For a cross-mode pack (an entity-tracked pack of an event-tracked source) leave the componentitems empty and give Guid? ItemAssembleDto.ContainerGuid instead: the pack&apos;s worth of source stock is consumed from thatcontainer and one pack item is produced there.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ItemAssembleDto : IAdditionalDataHolder, IParsable
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The component items to consume, exactly the set the kit definition requires: for each component article, as manyitems as the kit needs, with no duplicates and nothing extra. All must be active and directly inside one container.</summary>
+        /// <summary>The component items to consume, exactly the set the kit definition requires: for each component article, as manyitems as the kit needs, with no duplicates and nothing extra. All must be active and directly inside one container.Leave empty for a cross-mode pack.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<Guid?>? ComponentItemGuids { get; set; }
@@ -23,6 +23,8 @@ namespace Fargo.Client.Models
 #else
         public List<Guid?> ComponentItemGuids { get; set; }
 #endif
+        /// <summary>The container holding the event-tracked source stock, where the new pack item is placed. Required for a cross-modepack and ignored otherwise.</summary>
+        public Guid? ContainerGuid { get; set; }
         /// <summary>Reject the assembly when the container would exceed its maximum mass. Off by default.</summary>
         public bool? EnforceMaxMass { get; set; }
         /// <summary>Reject the assembly when the container would exceed its maximum volume. Off by default.</summary>
@@ -37,8 +39,10 @@ namespace Fargo.Client.Models
 #else
         public List<Guid?> PartitionsToAdd { get; set; }
 #endif
-        /// <summary>When the kit item was produced. Its expiry is this instant plus the shelf life of the kit article. Without it thekit item does not expire.</summary>
+        /// <summary>When the kit item was produced. Its expiry is this instant plus the shelf life of the kit article. Without it thekit item does not expire. Ignored when a pack item is restored.</summary>
         public DateTimeOffset? ProducedAt { get; set; }
+        /// <summary>For a cross-mode pack, a consumed pack item of this article to restore instead of creating a new one. Leave`null` to create a new pack item.</summary>
+        public Guid? RestoreItemGuid { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemAssembleDto"/> and sets the default values.
         /// </summary>
@@ -67,11 +71,13 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "componentItemGuids", n => { ComponentItemGuids = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
+                { "containerGuid", n => { ContainerGuid = n.GetGuidValue(); } },
                 { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
                 { "enforceMaxVolume", n => { EnforceMaxVolume = n.GetBoolValue(); } },
                 { "kitArticleGuid", n => { KitArticleGuid = n.GetGuidValue(); } },
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "producedAt", n => { ProducedAt = n.GetDateTimeOffsetValue(); } },
+                { "restoreItemGuid", n => { RestoreItemGuid = n.GetGuidValue(); } },
             };
         }
         /// <summary>
@@ -82,11 +88,13 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfPrimitiveValues<Guid?>("componentItemGuids", ComponentItemGuids);
+            writer.WriteGuidValue("containerGuid", ContainerGuid);
             writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
             writer.WriteBoolValue("enforceMaxVolume", EnforceMaxVolume);
             writer.WriteGuidValue("kitArticleGuid", KitArticleGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);
             writer.WriteDateTimeOffsetValue("producedAt", ProducedAt);
+            writer.WriteGuidValue("restoreItemGuid", RestoreItemGuid);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

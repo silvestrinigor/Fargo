@@ -397,6 +397,16 @@
             "in": "query",
             "name": "search",
             "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "guids",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "collectionFormat": "multi"
           }
         ],
         "responses": {
@@ -575,7 +585,7 @@
           "Articles"
         ],
         "summary": "Creates a pack article",
-        "description": "Creates a pack: quantity units of another article (fromArticleGuid), tracked like its source. Returns the generated identifier.",
+        "description": "Creates a pack: quantity units of another article (fromArticleGuid). The pack follows its source's tracking mode unless trackingMode is given; the only other value allowed is an entity-tracked pack of an event-tracked source, which converts bulk event stock into a countable pack item. Returns the generated identifier.",
         "operationId": "CreatePackArticle",
         "consumes": [
           "application/json"
@@ -1517,6 +1527,27 @@
             "name": "expiresBefore",
             "type": "string",
             "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "guids",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "in": "query",
+            "name": "parentContainer",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "rootsOnly",
+            "type": "boolean"
           }
         ],
         "responses": {
@@ -1647,7 +1678,7 @@
           "Items"
         ],
         "summary": "Assembles a kit or pack item",
-        "description": "Builds one entity-tracked kit or pack item from its component items. Give componentItemGuids: exactly the set the kit definition requires, with, for each component article, as many items as the kit needs, no duplicates and nothing extra. Every component must be active and sit directly inside one and the same container; the new kit item is created in that container. Each component is consumed into the kit item, where it counts as no stock and cannot change until the kit is disassembled. A component that is itself a container must be empty. producedAt (never in the future) and partitionsToAdd apply to the new kit item. Returns the identifier of the new kit item. An event-tracked kit is assembled through POST /article-item-events with eventType Assembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the kit replaces its components, off by default.",
+        "description": "Builds one entity-tracked kit or pack item. For a normal kit or pack give componentItemGuids: exactly the set the kit definition requires, with, for each component article, as many items as the kit needs, no duplicates and nothing extra. Every component must be active and sit directly inside one and the same container; the new kit item is created in that container. Each component is consumed into the kit item, where it counts as no stock and cannot change until the kit is disassembled. A component that is itself a container must be empty. For a cross-mode pack (an entity-tracked pack of an event-tracked source) leave componentItemGuids empty and give containerGuid instead: the pack's worth of source stock is consumed from that container and one pack item is produced there; give restoreItemGuid to restore a consumed pack item of this article rather than create a new one. producedAt (never in the future) and partitionsToAdd apply to the new kit item. Returns the identifier of the new or restored pack item. An event-tracked kit is assembled through POST /article-item-events with eventType Assembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the kit replaces its components, off by default.",
         "operationId": "AssembleItem",
         "consumes": [
           "application/json"
@@ -1737,7 +1768,7 @@
           "Items"
         ],
         "summary": "Disassembles a kit or pack item",
-        "description": "Takes one active entity-tracked kit or pack item apart, in the container it sits in. A kit item that Fargo assembled gets its consumed component items back, active again in that container; any other kit item (for example one received as a finished kit) gets new component items, so the component articles must be active. The kit item is then deleted. Returns the identifiers of the restored or created component items. An event-tracked kit is disassembled through POST /article-item-events with eventType Disassembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the components replace the kit, off by default.",
+        "description": "Takes one active entity-tracked kit or pack item apart, in the container it sits in. For a normal kit or pack: a kit item that Fargo assembled gets its consumed component items back, active again in that container; any other kit item (for example one received as a finished kit) gets new component items, so the component articles must be active; the kit item is then deleted, and the identifiers of the restored or created component items are returned. For a cross-mode pack (an entity-tracked pack of an event-tracked source) the pack's worth of source stock is produced in that container and the pack item becomes a consumed item a later assembly can restore; an empty list is returned, since event stock has no item guids. An event-tracked kit is disassembled through POST /article-item-events with eventType Disassembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the components replace the kit, off by default.",
         "operationId": "DisassembleItem",
         "consumes": [
           "application/json"
@@ -3736,6 +3767,16 @@
             "in": "query",
             "name": "search",
             "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "guids",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "collectionFormat": "multi"
           }
         ],
         "responses": {
@@ -4581,6 +4622,16 @@
             "in": "query",
             "name": "search",
             "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "guids",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "collectionFormat": "multi"
           }
         ],
         "responses": {
@@ -5380,6 +5431,107 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          }
+        }
+      }
+    },
+    "/v1/partitions/{partitionGuid}/entities": {
+      "get": {
+        "tags": [
+          "Partitions"
+        ],
+        "summary": "Gets the entities placed in a partition",
+        "description": "Retrieves one paginated list of the entities of every kind placed directly in the partition: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.",
+        "operationId": "GetPartitionEntities",
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partitionGuid",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "types",
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/EntityType"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PagedResultOfPartitionEntityDto"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
             }
           }
         }
@@ -7099,6 +7251,61 @@
         }
       }
     },
+    "/v1/metadata/error-codes": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Gets the error codes",
+        "description": "Lists the codes the API reports in the errorCode extension of an error response, with what each means and the names of the values it reports in the parameters extension. Codes are stable: a client words an error by its code and falls back to the errorType and the status for a code it does not know.",
+        "operationId": "GetErrorCodes",
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ErrorCodeDto"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/metadata/mass-units": {
       "get": {
         "tags": [
@@ -7478,6 +7685,16 @@
             "type": "integer",
             "format": "int32",
             "pattern": "^-?(?:0|[1-9]\\d*)$"
+          },
+          {
+            "in": "query",
+            "name": "guids",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "collectionFormat": "multi"
           }
         ],
         "responses": {
@@ -7976,6 +8193,16 @@
             "in": "query",
             "name": "search",
             "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "guids",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "collectionFormat": "multi"
           }
         ],
         "responses": {
@@ -8882,7 +9109,7 @@
     },
     "ArticleCreatePackDto": {
       "type": "object",
-      "description": "Creates a pack: a number of units of one other article. The pack is tracked like its source.",
+      "description": "Creates a pack: a number of units of one other article.",
       "required": [
         "name",
         "fromArticleGuid",
@@ -8942,6 +9169,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "x-nullable": true
+        },
+        "trackingMode": {
+          "type": "integer",
+          "description": "The tracking mode of the pack. Leave `null` to track it like its source. The only other value\r\nallowed is an entity-tracked pack of an event-tracked source, which converts bulk event stock into a countable\r\npack item.",
           "x-nullable": true
         }
       }
@@ -9502,6 +9734,33 @@
       "description": "A free text of at most int Description.MaxLength characters; unlike Name, it may be empty.",
       "maxLength": 500
     },
+    "EntityType": {
+      "type": "integer"
+    },
+    "ErrorCodeDto": {
+      "type": "object",
+      "description": "An error code the API reports in the `errorCode` extension of an error response.",
+      "required": [
+        "code",
+        "description",
+        "parameters"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "array",
+          "description": "The names of the values the error reports in the `parameters` extension.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "EventType": {
       "type": "integer"
     },
@@ -9673,10 +9932,9 @@
     },
     "ItemAssembleDto": {
       "type": "object",
-      "description": "Builds one kit or pack item from its component items. The components must all sit directly inside one container, and\r\nthe kit item is created in that same container.",
+      "description": "Builds one kit or pack item. For a normal entity-tracked kit or pack, give the component items in\r\nIReadOnlyCollection&lt;Guid&gt;? ItemAssembleDto.ComponentItemGuids; they must all sit directly inside one container, and the kit item is created in\r\nthat same container. For a cross-mode pack (an entity-tracked pack of an event-tracked source) leave the component\r\nitems empty and give Guid? ItemAssembleDto.ContainerGuid instead: the pack's worth of source stock is consumed from that\r\ncontainer and one pack item is produced there.",
       "required": [
-        "kitArticleGuid",
-        "componentItemGuids"
+        "kitArticleGuid"
       ],
       "properties": {
         "kitArticleGuid": {
@@ -9686,15 +9944,28 @@
         },
         "componentItemGuids": {
           "type": "array",
-          "description": "The component items to consume, exactly the set the kit definition requires: for each component article, as many\r\nitems as the kit needs, with no duplicates and nothing extra. All must be active and directly inside one container.",
+          "description": "The component items to consume, exactly the set the kit definition requires: for each component article, as many\r\nitems as the kit needs, with no duplicates and nothing extra. All must be active and directly inside one container.\r\nLeave empty for a cross-mode pack.",
           "items": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "x-nullable": true
+        },
+        "containerGuid": {
+          "type": "string",
+          "description": "The container holding the event-tracked source stock, where the new pack item is placed. Required for a cross-mode\r\npack and ignored otherwise.",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "restoreItemGuid": {
+          "type": "string",
+          "description": "For a cross-mode pack, a consumed pack item of this article to restore instead of creating a new one. Leave\r\n`null` to create a new pack item.",
+          "format": "uuid",
+          "x-nullable": true
         },
         "producedAt": {
           "type": "string",
-          "description": "When the kit item was produced. Its expiry is this instant plus the shelf life of the kit article. Without it the\r\nkit item does not expire.",
+          "description": "When the kit item was produced. Its expiry is this instant plus the shelf life of the kit article. Without it the\r\nkit item does not expire. Ignored when a pack item is restored.",
           "format": "date-time",
           "x-nullable": true
         },
@@ -9751,10 +10022,11 @@
         },
         "maximum": {
           "type": "string",
-          "description": "A number and a unit, written as text, for example \"2.5 kg\". Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.",
+          "description": "`null` when the container has no maximum mass.",
           "x-nullable": true
         },
         "utilizationPercentage": {
+          "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
           "format": "double",
           "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
           "x-nullable": true
@@ -9814,10 +10086,11 @@
         },
         "maximum": {
           "type": "string",
-          "description": "A number and a unit, written as text, for example \"1.5 m3\". Units: mm3, cm3, m3, in3, ft3. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/volume-units.",
+          "description": "`null` when the container has no maximum volume.",
           "x-nullable": true
         },
         "utilizationPercentage": {
+          "description": "Above 100 when the container is over its maximum. `null` without a maximum.",
           "format": "double",
           "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
           "x-nullable": true
@@ -9875,7 +10148,7 @@
     },
     "ItemDisassembleDto": {
       "type": "object",
-      "description": "Takes one kit or pack item apart. Its components, restored or new, are placed in the container the kit item was in,\r\nand the kit item is deleted.",
+      "description": "Takes one kit or pack item apart, in the container it sits in. For a normal entity-tracked kit or pack its\r\ncomponents, restored or new, are placed in that container and the kit item is deleted. For a cross-mode pack (an\r\nentity-tracked pack of an event-tracked source) the pack's worth of source stock is produced in that container and\r\nthe pack item becomes a consumed item that a later assembly can restore.",
       "required": [
         "kitItemGuid"
       ],
@@ -9948,6 +10221,11 @@
         "insideLostContainer": {
           "type": "boolean",
           "description": "`true` when the item sits, directly or nested, inside a container that is lost, so it does not\r\n        count as stock even if its own status is active. Worked out from the current container tree, not stored.",
+          "default": false
+        },
+        "isContainer": {
+          "type": "boolean",
+          "description": "`true` when the article of the item is a container, so other items can be placed inside it.",
           "default": false
         }
       }
@@ -10103,7 +10381,7 @@
     },
     "ItemSummaryDto": {
       "type": "object",
-      "description": "What an item list returns: the item's own columns, without its partitions and the lost-container flag.\r\nItemDto, from the get-by-guid query, has the rest.",
+      "description": "What an item list returns: the item's own columns and whether it is a container, without its partitions and the\r\nlost-container flag.\r\nItemDto, from the get-by-guid query, has the rest.",
       "required": [
         "guid",
         "articleGuid",
@@ -10111,7 +10389,8 @@
         "isFixed",
         "status",
         "producedAt",
-        "expiresAt"
+        "expiresAt",
+        "isContainer"
       ],
       "properties": {
         "guid": {
@@ -10144,6 +10423,10 @@
           "description": "`null` when the item does not expire: it has no production date or its article has no shelf life.",
           "format": "date-time",
           "x-nullable": true
+        },
+        "isContainer": {
+          "type": "boolean",
+          "description": "`true` when the article of the item is a container, so other items can be placed inside it."
         }
       }
     },
@@ -10181,7 +10464,7 @@
     },
     "Nameid": {
       "type": "string",
-      "description": "A case-insensitive identifier of 3 to 100 characters, stored in lower case. It may contain only\r\nletters, digits, '.', '_' and '-', must start and end with a letter or digit, and cannot\r\ncontain consecutive special characters.",
+      "description": "An identifier of 3 to 100 characters. It keeps the casing it was given, but comparisons are case-insensitive. It may contain only\r\nletters, digits, '.', '_' and '-', must start and end with a letter or digit, and cannot\r\ncontain consecutive special characters.",
       "maxLength": 100,
       "minLength": 3,
       "pattern": "^[a-z0-9][a-z0-9._-]*[a-z0-9]$"
@@ -10439,6 +10722,54 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/PartitionDto"
+          }
+        },
+        "totalCount": {
+          "description": "Matches across all pages, ignoring pagination.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "page": {
+          "description": "1-based.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "limit": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "totalPages": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "hasNextPage": {
+          "type": "boolean"
+        },
+        "hasPreviousPage": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PagedResultOfPartitionEntityDto": {
+      "type": "object",
+      "required": [
+        "items",
+        "totalCount",
+        "page",
+        "limit"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PartitionEntityDto"
           }
         },
         "totalCount": {
@@ -10981,6 +11312,23 @@
         }
       }
     },
+    "PartitionEntityDto": {
+      "type": "object",
+      "description": "One entity placed in a partition. It identifies the entity and its kind only; read the details from the endpoint of\r\nthat kind, filtering by Guid PartitionEntityDto.Guid. A user and a service account are both an EntityType.Actor.",
+      "required": [
+        "guid",
+        "entityType"
+      ],
+      "properties": {
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "entityType": {
+          "$ref": "#/definitions/EntityType"
+        }
+      }
+    },
     "PartitionEventDto": {
       "type": "object",
       "required": [
@@ -11171,6 +11519,44 @@
         },
         "instance": {
           "type": "string",
+          "x-nullable": true
+        },
+        "traceId": {
+          "type": "string",
+          "description": "Identifies the request in the server logs."
+        },
+        "errorType": {
+          "type": "integer",
+          "description": "The coarse kind of error (FargoErrorType), when the error has one.",
+          "x-nullable": true
+        },
+        "errorCode": {
+          "type": "string",
+          "description": "A stable code a client words the error by, listed by GET /v1/metadata/error-codes. A client falls back to errorType and the status for a code it does not know."
+        },
+        "parameters": {
+          "type": "object",
+          "description": "The values the error reports with its code, by name.",
+          "x-nullable": true
+        },
+        "errorDetails": {
+          "type": "array",
+          "description": "For an invalid request body, one entry per invalid field.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "description": "The field, as a JSON path below the body, such as dimension.lengthX."
+              },
+              "code": {
+                "type": "string"
+              },
+              "parameters": {
+                "type": "object"
+              }
+            }
+          },
           "x-nullable": true
         }
       }
@@ -12394,7 +12780,7 @@
     },
     "UserSummaryDto": {
       "type": "object",
-      "description": "What a user list returns: the user's own columns, without the authentication settings, permissions, partitions,\r\npartition accesses and user groups. UserDto, from the get-by-guid query, has the rest.",
+      "description": "What a user list returns: the user's own columns and the groups it belongs to, without the authentication\r\nsettings, permissions, partitions and partition accesses. UserDto, from the get-by-guid query, has the rest.",
       "required": [
         "guid",
         "nameid",
@@ -12402,7 +12788,8 @@
         "lastName",
         "description",
         "isActive",
-        "isAdmin"
+        "isAdmin",
+        "userGroups"
       ],
       "properties": {
         "guid": {
@@ -12432,6 +12819,13 @@
         },
         "isAdmin": {
           "type": "boolean"
+        },
+        "userGroups": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       }
     },

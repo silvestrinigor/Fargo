@@ -268,13 +268,14 @@ public static class ArticleTools
     }
 
     [McpServerTool(Name = "fargo_articles_create_pack")]
-    [Description("Create a pack article: a number of units of one other article. The pack is tracked like its source. Returns the GUID of the created article.")]
+    [Description("Create a pack article: a number of units of one other article. The pack follows its source's tracking mode unless trackingMode is given; the only other value allowed is an entity-tracked pack of an event-tracked source, which converts bulk event stock into a countable pack item. Returns the GUID of the created article.")]
     public static async Task<Guid?> CreateArticlePackAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The name of the article.")] string name,
         [Description("GUID of the source article this pack is composed of.")] Guid fromArticleGuid,
         [Description("How many units of the source article one pack holds.")] double quantity,
+        [Description("Optional id of the tracking mode (see fargo_metadata_get, catalog 'article-tracking-modes'). Omit to follow the source. The only other value allowed is Entity for a pack of an Event-tracked source.")] int? trackingMode = null,
         [Description("An optional description of the article.")] string? description = null,
         [Description("Optional shelf life as an ISO-8601 duration, e.g. 'P30D'.")] string? shelfLife = null,
         [Description("Optional relative value of one unit, from 1 to 10. It is abstract (money or any criterion the user chooses), not a priority.")] int? unitValueScore = null,
@@ -295,6 +296,7 @@ public static class ArticleTools
             Description = description,
             FromArticleGuid = fromArticleGuid,
             Quantity = new Scalar { Double = quantity },
+            TrackingMode = trackingMode,
             ShelfLife = shelfLife,
             UnitValueScore = unitValueScore,
             Color = color,

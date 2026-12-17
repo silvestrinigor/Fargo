@@ -146,6 +146,9 @@
   <data name="Create_TrackingEvent" xml:space="preserve"><value>Event: quantities recorded as movements</value></data>
   <data name="Create_TrackingFixed" xml:space="preserve"><value>The tracking mode cannot be changed after the article is created.</value></data>
   <data name="Create_ContainerTracking" xml:space="preserve"><value>Containers are always entity-tracked.</value></data>
+  <data name="Create_PackTrackingSame" xml:space="preserve"><value>Same as source (event-tracked)</value></data>
+  <data name="Create_PackTrackingEntity" xml:space="preserve"><value>Entity-tracked (count packs as items)</value></data>
+  <data name="Create_PackTrackingHint" xml:space="preserve"><value>Entity tracking turns bulk event stock from the source into countable pack items, one item per pack. Leave it as the source to keep tracking quantities as movements.</value></data>
   <data name="Create_Capacity" xml:space="preserve"><value>Capacity (optional)</value></data>
   <data name="Create_CapacityHint" xml:space="preserve"><value>Leave empty for no limit. Mass units: {0}. Volume units: {1}.</value></data>
   <data name="Create_AllowedOptional" xml:space="preserve"><value>Allowed articles (optional)</value></data>

@@ -770,7 +770,7 @@
           "Articles"
         ],
         "summary": "Creates a pack article",
-        "description": "Creates a pack: quantity units of another article (fromArticleGuid), tracked like its source. Returns the generated identifier.",
+        "description": "Creates a pack: quantity units of another article (fromArticleGuid). The pack follows its source's tracking mode unless trackingMode is given; the only other value allowed is an entity-tracked pack of an event-tracked source, which converts bulk event stock into a countable pack item. Returns the generated identifier.",
         "operationId": "CreatePackArticle",
         "requestBody": {
           "content": {
@@ -2228,7 +2228,7 @@
           "Items"
         ],
         "summary": "Assembles a kit or pack item",
-        "description": "Builds one entity-tracked kit or pack item from its component items. Give componentItemGuids: exactly the set the kit definition requires, with, for each component article, as many items as the kit needs, no duplicates and nothing extra. Every component must be active and sit directly inside one and the same container; the new kit item is created in that container. Each component is consumed into the kit item, where it counts as no stock and cannot change until the kit is disassembled. A component that is itself a container must be empty. producedAt (never in the future) and partitionsToAdd apply to the new kit item. Returns the identifier of the new kit item. An event-tracked kit is assembled through POST /article-item-events with eventType Assembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the kit replaces its components, off by default.",
+        "description": "Builds one entity-tracked kit or pack item. For a normal kit or pack give componentItemGuids: exactly the set the kit definition requires, with, for each component article, as many items as the kit needs, no duplicates and nothing extra. Every component must be active and sit directly inside one and the same container; the new kit item is created in that container. Each component is consumed into the kit item, where it counts as no stock and cannot change until the kit is disassembled. A component that is itself a container must be empty. For a cross-mode pack (an entity-tracked pack of an event-tracked source) leave componentItemGuids empty and give containerGuid instead: the pack's worth of source stock is consumed from that container and one pack item is produced there; give restoreItemGuid to restore a consumed pack item of this article rather than create a new one. producedAt (never in the future) and partitionsToAdd apply to the new kit item. Returns the identifier of the new or restored pack item. An event-tracked kit is assembled through POST /article-item-events with eventType Assembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of assembling again. Use a new key for a different request. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the kit replaces its components, off by default.",
         "operationId": "AssembleItem",
         "parameters": [
           {
@@ -2351,7 +2351,7 @@
           "Items"
         ],
         "summary": "Disassembles a kit or pack item",
-        "description": "Takes one active entity-tracked kit or pack item apart, in the container it sits in. A kit item that Fargo assembled gets its consumed component items back, active again in that container; any other kit item (for example one received as a finished kit) gets new component items, so the component articles must be active. The kit item is then deleted. Returns the identifiers of the restored or created component items. An event-tracked kit is disassembled through POST /article-item-events with eventType Disassembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the components replace the kit, off by default.",
+        "description": "Takes one active entity-tracked kit or pack item apart, in the container it sits in. For a normal kit or pack: a kit item that Fargo assembled gets its consumed component items back, active again in that container; any other kit item (for example one received as a finished kit) gets new component items, so the component articles must be active; the kit item is then deleted, and the identifiers of the restored or created component items are returned. For a cross-mode pack (an entity-tracked pack of an event-tracked source) the pack's worth of source stock is produced in that container and the pack item becomes a consumed item a later assembly can restore; an empty list is returned, since event stock has no item guids. An event-tracked kit is disassembled through POST /article-item-events with eventType Disassembled instead. Requires the AssembleArticle permission. Send an Idempotency-Key header (a GUID) to make the request safe to retry. enforceMaxMass and enforceMaxVolume reject the request when the container would exceed its maximum mass or volume once the components replace the kit, off by default.",
         "operationId": "DisassembleItem",
         "parameters": [
           {
@@ -12137,9 +12137,16 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "trackingMode": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The tracking mode of the pack. Leave `null` to track it like its source. The only other value\r\nallowed is an entity-tracked pack of an event-tracked source, which converts bulk event stock into a countable\r\npack item."
           }
         },
-        "description": "Creates a pack: a number of units of one other article. The pack is tracked like its source."
+        "description": "Creates a pack: a number of units of one other article."
       },
       "ArticleCreateVariationDto": {
         "required": [
@@ -12957,8 +12964,7 @@
       },
       "ItemAssembleDto": {
         "required": [
-          "kitArticleGuid",
-          "componentItemGuids"
+          "kitArticleGuid"
         ],
         "type": "object",
         "properties": {
@@ -12968,19 +12974,38 @@
             "format": "uuid"
           },
           "componentItemGuids": {
-            "type": "array",
+            "type": [
+              "null",
+              "array"
+            ],
             "items": {
               "type": "string",
               "format": "uuid"
             },
-            "description": "The component items to consume, exactly the set the kit definition requires: for each component article, as many\r\nitems as the kit needs, with no duplicates and nothing extra. All must be active and directly inside one container."
+            "description": "The component items to consume, exactly the set the kit definition requires: for each component article, as many\r\nitems as the kit needs, with no duplicates and nothing extra. All must be active and directly inside one container.\r\nLeave empty for a cross-mode pack."
+          },
+          "containerGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The container holding the event-tracked source stock, where the new pack item is placed. Required for a cross-mode\r\npack and ignored otherwise.",
+            "format": "uuid"
+          },
+          "restoreItemGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a cross-mode pack, a consumed pack item of this article to restore instead of creating a new one. Leave\r\n`null` to create a new pack item.",
+            "format": "uuid"
           },
           "producedAt": {
             "type": [
               "null",
               "string"
             ],
-            "description": "When the kit item was produced. Its expiry is this instant plus the shelf life of the kit article. Without it the\r\nkit item does not expire.",
+            "description": "When the kit item was produced. Its expiry is this instant plus the shelf life of the kit article. Without it the\r\nkit item does not expire. Ignored when a pack item is restored.",
             "format": "date-time"
           },
           "partitionsToAdd": {
@@ -13005,7 +13030,7 @@
             "default": false
           }
         },
-        "description": "Builds one kit or pack item from its component items. The components must all sit directly inside one container, and\r\nthe kit item is created in that same container."
+        "description": "Builds one kit or pack item. For a normal entity-tracked kit or pack, give the component items in\r\nIReadOnlyCollection&lt;Guid&gt;? ItemAssembleDto.ComponentItemGuids; they must all sit directly inside one container, and the kit item is created in\r\nthat same container. For a cross-mode pack (an entity-tracked pack of an event-tracked source) leave the component\r\nitems empty and give Guid? ItemAssembleDto.ContainerGuid instead: the pack's worth of source stock is consumed from that\r\ncontainer and one pack item is produced there."
       },
       "ItemContainerInventoryDto": {
         "required": [
@@ -13213,7 +13238,7 @@
             "default": false
           }
         },
-        "description": "Takes one kit or pack item apart. Its components, restored or new, are placed in the container the kit item was in,\r\nand the kit item is deleted."
+        "description": "Takes one kit or pack item apart, in the container it sits in. For a normal entity-tracked kit or pack its\r\ncomponents, restored or new, are placed in that container and the kit item is deleted. For a cross-mode pack (an\r\nentity-tracked pack of an event-tracked source) the pack's worth of source stock is produced in that container and\r\nthe pack item becomes a consumed item that a later assembly can restore."
       },
       "ItemDto": {
         "required": [
@@ -13542,7 +13567,7 @@
         "minLength": 3,
         "pattern": "^[a-z0-9][a-z0-9._-]*[a-z0-9]$",
         "type": "string",
-        "description": "A case-insensitive identifier of 3 to 100 characters, stored in lower case. It may contain only\r\nletters, digits, '.', '_' and '-', must start and end with a letter or digit, and cannot\r\ncontain consecutive special characters."
+        "description": "An identifier of 3 to 100 characters. It keeps the casing it was given, but comparisons are case-insensitive. It may contain only\r\nletters, digits, '.', '_' and '-', must start and end with a letter or digit, and cannot\r\ncontain consecutive special characters."
       },
       "PagedResultOfArticleEventDto": {
         "required": [

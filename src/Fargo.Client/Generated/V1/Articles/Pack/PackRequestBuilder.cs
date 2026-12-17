@@ -34,10 +34,10 @@ namespace Fargo.Client.V1.Articles.Pack
         {
         }
         /// <summary>
-        /// Creates a pack: quantity units of another article (fromArticleGuid), tracked like its source. Returns the generated identifier.
+        /// Creates a pack: quantity units of another article (fromArticleGuid). The pack follows its source&apos;s tracking mode unless trackingMode is given; the only other value allowed is an entity-tracked pack of an event-tracked source, which converts bulk event stock into a countable pack item. Returns the generated identifier.
         /// </summary>
         /// <returns>A <see cref="Guid"/></returns>
-        /// <param name="body">Creates a pack: a number of units of one other article. The pack is tracked like its source.</param>
+        /// <param name="body">Creates a pack: a number of units of one other article.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
@@ -67,10 +67,10 @@ namespace Fargo.Client.V1.Articles.Pack
             return await RequestAdapter.SendPrimitiveAsync<Guid?>(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Creates a pack: quantity units of another article (fromArticleGuid), tracked like its source. Returns the generated identifier.
+        /// Creates a pack: quantity units of another article (fromArticleGuid). The pack follows its source&apos;s tracking mode unless trackingMode is given; the only other value allowed is an entity-tracked pack of an event-tracked source, which converts bulk event stock into a countable pack item. Returns the generated identifier.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Creates a pack: a number of units of one other article. The pack is tracked like its source.</param>
+        /// <param name="body">Creates a pack: a number of units of one other article.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

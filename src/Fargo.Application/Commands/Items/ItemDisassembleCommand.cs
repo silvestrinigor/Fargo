@@ -8,6 +8,7 @@ using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Events;
 using Fargo.Application.Exceptions.Items;
+using UnitsNet;
 
 namespace Fargo.Application.Commands.Items;
 
@@ -68,6 +69,11 @@ public sealed class ItemDisassembleCommandHandler(
         var components = await AssemblyHelper.ResolveComponentsAsync(article, articleRepository, actor, cancellationToken);
 
         var now = timeProvider.GetUtcNow();
+
+        if (AssemblyHelper.IsCrossModePack(article, components))
+        {
+            return await DisassembleCrossModePackAsync(kitItem, article, components[0], container, disassemble, actor, now, cancellationToken);
+        }
 
         var consumed = await itemRepository.GetConsumedComponentsAsync(kitItem.Guid, cancellationToken);
 
@@ -140,5 +146,49 @@ public sealed class ItemDisassembleCommandHandler(
         itemRepository.Remove(kitItem);
 
         return componentGuids;
+    }
+
+    /// <summary>
+    /// Converts one entity-tracked pack item into event-tracked source stock: produces the pack's worth of source
+    /// stock in the container and turns the pack item into a consumed item that a later assembly can restore. Returns
+    /// an empty list, since event stock has no item guids.
+    /// </summary>
+    private async Task<IReadOnlyList<Guid>> DisassembleCrossModePackAsync(
+        Item packItem,
+        Article article,
+        AssemblyComponent source,
+        Item container,
+        ItemDisassembleDto disassemble,
+        ResolvedActor actor,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        // New source stock is produced, so its article must be active, as for any new stock.
+        AssemblyHelper.ThrowIfComponentInactive([source]);
+
+        var unitsProduced = source.Quantity;
+
+        await AssemblyHelper.ValidateCapacityAsync(
+            itemService,
+            itemRepository,
+            container,
+            AssemblyHelper.NetMass(ItemService.MassOf(source.Article, unitsProduced), ItemService.MassOf(article, 1)),
+            AssemblyHelper.NetVolume(ItemService.VolumeOf(source.Article, unitsProduced), ItemService.VolumeOf(article, 1)),
+            disassemble.EnforceMaxMass,
+            disassemble.EnforceMaxVolume,
+            cancellationToken);
+
+        var correlationGuid = Guid.NewGuid();
+
+        stockEventRepository.Add(StockEvent.NewItemStockConsumedEvent(packItem, container.Guid, correlationGuid, now, actor.Guid));
+
+        stockEventRepository.Add(StockEvent.NewStockProducedEvent(
+            source.Article, container, Scalar.FromAmount(unitsProduced), correlationGuid, now, actor.Guid));
+
+        packItem.ConsumeIntoStock();
+
+        itemEventRepository.Add(ItemEvent.NewConsumedEvent(packItem, container.Guid, now, actor.Guid, correlationGuid));
+
+        return [];
     }
 }

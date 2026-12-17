@@ -82,5 +82,6 @@ public static class ValidationText
     public static string KitArticleRequired => Get(nameof(KitArticleRequired));
 
     public static string KitItemsRequired => Get(nameof(KitItemsRequired));
+    public static string ContainerRequired => Get(nameof(ContainerRequired));
     public static string ParentPartitionRequired => Get(nameof(ParentPartitionRequired));
 }

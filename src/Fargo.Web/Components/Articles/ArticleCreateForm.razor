@@ -141,6 +141,19 @@
                         <p class="hint">@T["Create_TrackingFixed"]</p>
                     </section>
                 }
+                else if (Model.Type == ArticleCreateModel.PackType && Model.Source?.TrackingMode == ArticleCreateModel.EventTracking)
+                {
+                    <section>
+                        <SectionHeader Title="@T["Field_Tracking"]" Help="ArticleHelp.Tracking" />
+                        <FluentRadioGroup TValue="int?" Value="@(Model.PackTrackingMode ?? ArticleCreateModel.EventTracking)"
+                                          ValueChanged="ChoosePackTrackingAsync" Disabled="Saving"
+                                          Orientation="Orientation.Vertical" aria-label="@T["Field_Tracking"]">
+                            <FluentRadio TValue="int?" Value="ArticleCreateModel.EventTracking">@T["Create_PackTrackingSame"]</FluentRadio>
+                            <FluentRadio TValue="int?" Value="ArticleCreateModel.EntityTracking">@T["Create_PackTrackingEntity"]</FluentRadio>
+                        </FluentRadioGroup>
+                        <p class="hint">@T["Create_PackTrackingHint"]</p>
+                    </section>
+                }
                 else if (Model.Type == ArticleCreateModel.ContainerType)
                 {
                     <p class="hint">@T["Create_ContainerTracking"]</p>
@@ -406,6 +419,7 @@
         Model.Type = type;
         Model.Source = null;
         Model.PackQuantity = null;
+        Model.PackTrackingMode = null;
         Model.KitComponents.Clear();
         Model.AllowedArticles.Clear();
         Model.MaxMass = null;
@@ -435,7 +449,21 @@
     {
         Model.Source = Model.Source?.Guid == article.Guid ? null : article;
 
+        // A pack only follows its source unless the source is event-tracked, so drop a stale entity choice.
+        if (Model.Source?.TrackingMode != ArticleCreateModel.EventTracking)
+        {
+            Model.PackTrackingMode = null;
+        }
+
         return ChangedAsync(nameof(ArticleCreateModel.Source));
+    }
+
+    // Entity keeps the entity choice; anything else makes the pack follow its (event-tracked) source.
+    private Task ChoosePackTrackingAsync(int? value)
+    {
+        Model.PackTrackingMode = value == ArticleCreateModel.EntityTracking ? ArticleCreateModel.EntityTracking : null;
+
+        return ChangedAsync(nameof(ArticleCreateModel.PackTrackingMode));
     }
 
     private Task ToggleComponentAsync(ArticlePick article)

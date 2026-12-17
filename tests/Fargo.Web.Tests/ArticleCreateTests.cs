@@ -78,6 +78,32 @@ public class ArticleCreateTests
     }
 
     [Fact]
+    public void Build_Pack_ShouldFollowItsSourceByDefault()
+    {
+        var dto = Assert.IsType<Fargo.Client.Models.ArticleCreatePackDto>(ArticleCreateRequestBuilder.Build(
+            new ArticleCreateModel { Type = ArticleCreateModel.PackType, Name = "Box", Source = EventArticle, PackQuantity = 50 }).Body);
+
+        Assert.Null(dto.TrackingMode);
+    }
+
+    [Fact]
+    public void Build_EntityPackOfAnEventSource_ShouldSendEntityTracking()
+    {
+        var dto = Assert.IsType<Fargo.Client.Models.ArticleCreatePackDto>(ArticleCreateRequestBuilder.Build(
+            new ArticleCreateModel
+            {
+                Type = ArticleCreateModel.PackType,
+                Name = "Box",
+                Source = EventArticle,
+                PackQuantity = 50,
+                PackTrackingMode = ArticleCreateModel.EntityTracking
+            }).Body);
+
+        Assert.Equal(1, dto.TrackingMode);
+        Assert.Equal(ArticleCreateModel.EntityTracking, dto.TrackingMode);
+    }
+
+    [Fact]
     public void Build_Kit_ShouldSendEveryComponentWithItsQuantity()
     {
         var model = new ArticleCreateModel { Type = ArticleCreateModel.KitType, Name = "Kit" };
@@ -163,6 +189,7 @@ public class ArticleCreateTests
         Assert.True(new ArticleCreateModel { Name = "B" }.HasInput);
         Assert.True(new ArticleCreateModel { TrackingMode = ArticleCreateModel.EventTracking }.HasInput);
         Assert.True(new ArticleCreateModel { Type = ArticleCreateModel.KitType }.HasInput);
+        Assert.True(new ArticleCreateModel { PackTrackingMode = ArticleCreateModel.EntityTracking }.HasInput);
     }
 
     [Fact]

@@ -43,4 +43,5 @@
   <data name="ArticleRequired" xml:space="preserve"><value>Choose the article.</value></data>
   <data name="KitArticleRequired" xml:space="preserve"><value>Choose the kit article.</value></data>
   <data name="KitItemsRequired" xml:space="preserve"><value>Choose at least one component item.</value></data>
+  <data name="ContainerRequired" xml:space="preserve"><value>Choose the container holding the stock.</value></data>
 </root>

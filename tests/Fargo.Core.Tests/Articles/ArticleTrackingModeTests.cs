@@ -43,6 +43,35 @@ public class ArticleTrackingModeTests
         Assert.Equal(mode, pack.TrackingMode);
     }
 
+    [Fact]
+    public void NewArticlePack_EntityPackOfEventSource_IsAllowed()
+    {
+        var pack = Article.NewArticlePack(Aname, Source(ArticleTrackingMode.Event), Scalar.FromAmount(10000), ArticleTrackingMode.Entity);
+
+        Assert.Equal(ArticleTrackingMode.Entity, pack.TrackingMode);
+        Assert.Equal(ArticleTrackingMode.Event, pack.Pack!.FromArticle.TrackingMode);
+    }
+
+    [Fact]
+    public void NewArticlePack_EventPackOfEntitySource_Throws()
+    {
+        var exception = Assert.ThrowsAny<FargoCoreException>(() => Article.NewArticlePack(
+            Aname, Source(ArticleTrackingMode.Entity), Scalar.FromAmount(6), ArticleTrackingMode.Event));
+
+        Assert.Equal(FargoErrorCodes.ArticlePackTrackingModeNotAllowed, exception.Code);
+        Assert.Equal(FargoErrorType.InvalidOperation, exception.ErrorType);
+    }
+
+    [Theory]
+    [InlineData(ArticleTrackingMode.Entity)]
+    [InlineData(ArticleTrackingMode.Event)]
+    public void NewArticlePack_WithExplicitSameModeAsSource_IsAllowed(ArticleTrackingMode mode)
+    {
+        var pack = Article.NewArticlePack(Aname, Source(mode), Scalar.FromAmount(6), mode);
+
+        Assert.Equal(mode, pack.TrackingMode);
+    }
+
     [Theory]
     [InlineData(ArticleTrackingMode.Entity)]
     [InlineData(ArticleTrackingMode.Event)]

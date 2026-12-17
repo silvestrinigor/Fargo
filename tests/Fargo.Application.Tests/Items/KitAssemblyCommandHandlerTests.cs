@@ -410,4 +410,222 @@ public class KitAssemblyCommandHandlerTests
         await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleStockHandler().HandleAsync(new StockAssembleCommand(
             new StockAssemblyDto(kit.Guid, container.Guid, 1.Amount()))));
     }
+
+    // Cross-mode pack: an entity-tracked pack of an event-tracked source
+
+    private (Article Pack, Article Source) CrossModePack(double quantity)
+    {
+        var source = Article.NewArticle(new Name("Bulk widget"), ArticleTrackingMode.Event);
+        var pack = Article.NewArticlePack(new Name("Widget pack"), source, quantity.Amount(), ArticleTrackingMode.Entity);
+
+        foreach (var article in new[] { pack, source })
+        {
+            articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Article?>(article));
+        }
+
+        return (pack, source);
+    }
+
+    [Fact]
+    public async Task AssembleCrossModePack_ShouldConsumeSourceStockAndProduceANewPackItem()
+    {
+        var (pack, source) = CrossModePack(10000);
+        Stock(source, 10000);
+
+        Item? packItem = null;
+        itemRepository.When(r => r.Add(Arg.Any<Item>())).Do(call => packItem = call.Arg<Item>());
+
+        var guid = await AssembleHandler().HandleAsync(new ItemAssembleCommand(
+            new ItemAssembleDto(pack.Guid, ContainerGuid: container.Guid)));
+
+        Assert.NotNull(packItem);
+        Assert.Equal(guid, packItem.Guid);
+        Assert.Equal(pack.Guid, packItem.ArticleGuid);
+        Assert.Equal(container.Guid, packItem.ParentItemContainerGuid);
+
+        var stockEvents = stockEventRepository.AddedEvents();
+
+        var consumed = Assert.Single(stockEvents, e => e.StockEventType == StockEventType.StockConsumed);
+        Assert.Equal(source.Guid, consumed.ArticleGuid);
+        Assert.Equal(10000, consumed.Quantity.Amount);
+        Assert.Equal(container.Guid, consumed.ContainerGuid);
+
+        var produced = Assert.Single(stockEvents, e => e.StockEventType == StockEventType.StockProduced);
+        Assert.Equal(pack.Guid, produced.ArticleGuid);
+        Assert.Equal(1, produced.Quantity.Amount);
+        Assert.Equal(container.Guid, produced.ContainerGuid);
+
+        var created = Assert.Single(itemEventRepository.AddedEvents(), e => e.ItemEventType == ItemEventType.Created);
+        Assert.Equal(packItem.Guid, created.ItemGuid);
+
+        Assert.All(stockEvents, e => Assert.Equal(created.CorrelationGuid, e.CorrelationGuid));
+    }
+
+    [Fact]
+    public async Task AssembleCrossModePack_WithoutContainer_ShouldThrow()
+    {
+        var (pack, _) = CrossModePack(10000);
+
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(
+            new ItemAssembleCommand(new ItemAssembleDto(pack.Guid))));
+
+        itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+    }
+
+    [Fact]
+    public async Task AssembleCrossModePack_WithTooLittleSourceStock_ShouldThrowAndWriteNothing()
+    {
+        var (pack, source) = CrossModePack(10000);
+        Stock(source, 5000);
+
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(
+            new ItemAssembleCommand(new ItemAssembleDto(pack.Guid, ContainerGuid: container.Guid))));
+
+        itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+        stockEventRepository.DidNotReceive().Add(Arg.Any<StockEvent>());
+    }
+
+    [Fact]
+    public async Task AssembleCrossModePack_WithAFractionalSourceQuantity_ShouldBeAllowed()
+    {
+        var (pack, source) = CrossModePack(2.5);
+        Stock(source, 10);
+
+        var guid = await AssembleHandler().HandleAsync(new ItemAssembleCommand(
+            new ItemAssembleDto(pack.Guid, ContainerGuid: container.Guid)));
+
+        Assert.NotEqual(Guid.Empty, guid);
+
+        var consumed = Assert.Single(stockEventRepository.AddedEvents(), e => e.StockEventType == StockEventType.StockConsumed);
+        Assert.Equal(2.5, consumed.Quantity.Amount);
+    }
+
+    [Fact]
+    public async Task AssembleCrossModePack_WithRestoreItem_ShouldRestoreTheConsumedPackItem()
+    {
+        var (pack, source) = CrossModePack(10000);
+        Stock(source, 10000);
+
+        var packItem = Item.CreateItem(pack);
+        packItem.PlaceInsideContainer(container);
+        packItem.ConsumeIntoStock();
+
+        itemRepository.GetByGuidAsync(packItem.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(packItem));
+
+        var guid = await AssembleHandler().HandleAsync(new ItemAssembleCommand(
+            new ItemAssembleDto(pack.Guid, ContainerGuid: container.Guid, RestoreItemGuid: packItem.Guid)));
+
+        Assert.Equal(packItem.Guid, guid);
+        Assert.Equal(ItemStatus.Active, packItem.Status);
+        Assert.Equal(container.Guid, packItem.ParentItemContainerGuid);
+
+        itemRepository.DidNotReceive().Add(Arg.Any<Item>());
+
+        Assert.Single(itemEventRepository.AddedEvents(), e => e.ItemEventType == ItemEventType.Restored && e.ItemGuid == packItem.Guid);
+    }
+
+    [Fact]
+    public async Task AssembleCrossModePack_RestoringAnItemOfAnotherArticle_ShouldThrow()
+    {
+        var (pack, source) = CrossModePack(10000);
+        Stock(source, 10000);
+
+        var stranger = Article.NewArticle(new Name("Stranger"), ArticleTrackingMode.Entity);
+        var strangerItem = Item.CreateItem(stranger);
+        strangerItem.PlaceInsideContainer(container);
+        strangerItem.ConsumeIntoStock();
+
+        itemRepository.GetByGuidAsync(strangerItem.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(strangerItem));
+
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(
+            new ItemAssembleCommand(new ItemAssembleDto(pack.Guid, ContainerGuid: container.Guid, RestoreItemGuid: strangerItem.Guid))));
+    }
+
+    [Fact]
+    public async Task AssembleCrossModePack_RestoringAnActivePackItem_ShouldThrow()
+    {
+        var (pack, source) = CrossModePack(10000);
+        Stock(source, 10000);
+
+        var activeItem = Item.CreateItem(pack);
+        activeItem.PlaceInsideContainer(container);
+
+        itemRepository.GetByGuidAsync(activeItem.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(activeItem));
+
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => AssembleHandler().HandleAsync(
+            new ItemAssembleCommand(new ItemAssembleDto(pack.Guid, ContainerGuid: container.Guid, RestoreItemGuid: activeItem.Guid))));
+    }
+
+    [Fact]
+    public async Task DisassembleCrossModePack_ShouldProduceSourceStockAndConsumeThePackItem()
+    {
+        var (pack, source) = CrossModePack(10000);
+
+        var packItem = Item.CreateItem(pack);
+        packItem.PlaceInsideContainer(container);
+
+        itemRepository.GetByGuidAsync(packItem.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(packItem));
+
+        var result = await DisassembleHandler().HandleAsync(new ItemDisassembleCommand(new ItemDisassembleDto(packItem.Guid)));
+
+        Assert.Empty(result);
+        Assert.Equal(ItemStatus.Consumed, packItem.Status);
+        Assert.Null(packItem.ParentItemContainerGuid);
+
+        itemRepository.DidNotReceive().Remove(Arg.Any<Item>());
+
+        var stockEvents = stockEventRepository.AddedEvents();
+
+        var consumed = Assert.Single(stockEvents, e => e.StockEventType == StockEventType.StockConsumed);
+        Assert.Equal(pack.Guid, consumed.ArticleGuid);
+        Assert.Equal(container.Guid, consumed.ContainerGuid);
+
+        var produced = Assert.Single(stockEvents, e => e.StockEventType == StockEventType.StockProduced);
+        Assert.Equal(source.Guid, produced.ArticleGuid);
+        Assert.Equal(10000, produced.Quantity.Amount);
+        Assert.Equal(container.Guid, produced.ContainerGuid);
+
+        var consumedEvent = Assert.Single(itemEventRepository.AddedEvents(), e => e.ItemEventType == ItemEventType.Consumed);
+        Assert.Equal(packItem.Guid, consumedEvent.ItemGuid);
+        Assert.All(stockEvents, e => Assert.Equal(consumedEvent.CorrelationGuid, e.CorrelationGuid));
+    }
+
+    [Fact]
+    public async Task DisassembleCrossModePack_WhenSourceIsInactive_ShouldThrow()
+    {
+        var (pack, source) = CrossModePack(10000);
+        source.Deactivate();
+
+        var packItem = Item.CreateItem(pack);
+        packItem.PlaceInsideContainer(container);
+
+        itemRepository.GetByGuidAsync(packItem.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(packItem));
+
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => DisassembleHandler().HandleAsync(
+            new ItemDisassembleCommand(new ItemDisassembleDto(packItem.Guid))));
+    }
+
+    [Fact]
+    public async Task CrossModePack_RoundTrip_DisassembleThenAssembleRestoresTheSameItem()
+    {
+        var (pack, source) = CrossModePack(10000);
+
+        var packItem = Item.CreateItem(pack);
+        packItem.PlaceInsideContainer(container);
+
+        itemRepository.GetByGuidAsync(packItem.Guid, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Item?>(packItem));
+
+        await DisassembleHandler().HandleAsync(new ItemDisassembleCommand(new ItemDisassembleDto(packItem.Guid)));
+
+        Assert.Equal(ItemStatus.Consumed, packItem.Status);
+
+        Stock(source, 10000);
+
+        var guid = await AssembleHandler().HandleAsync(new ItemAssembleCommand(
+            new ItemAssembleDto(pack.Guid, ContainerGuid: container.Guid, RestoreItemGuid: packItem.Guid)));
+
+        Assert.Equal(packItem.Guid, guid);
+        Assert.Equal(ItemStatus.Active, packItem.Status);
+        Assert.Equal(container.Guid, packItem.ParentItemContainerGuid);
+    }
 }
