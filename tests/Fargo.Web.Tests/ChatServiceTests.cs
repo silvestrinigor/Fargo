@@ -146,7 +146,8 @@ public class ChatServiceTests
         });
 
         return new ChatService(
-            chat, new FakeToolProvider(tools), store, new FakeUser(), options, NullLogger<ChatService>.Instance);
+            chat, new FakeToolProvider(tools), store, new FakeUser(), new ChatRateLimiter(options), options,
+            NullLogger<ChatService>.Instance);
     }
 
     private static async Task<string> Drain(IAsyncEnumerable<ChatResponseUpdate> updates)

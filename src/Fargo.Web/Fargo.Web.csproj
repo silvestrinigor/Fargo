@@ -23,4 +23,8 @@
     <ProjectReference Include="..\Fargo.Client\Fargo.Client.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Fargo.Web.Tests" />
+  </ItemGroup>
+
 </Project>

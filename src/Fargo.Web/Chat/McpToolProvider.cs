@@ -66,8 +66,9 @@ public sealed class McpToolProvider(
 
         var allowed = _options.Mcp.AllowedTools;
 
+        // Enforce the policy as well as the allow-list: write tools are withheld unless explicitly enabled.
         _tools = discovered
-            .Where(tool => allowed.Contains(tool.Name))
+            .Where(tool => ChatToolPolicy.IsAllowed(tool.Name, allowed, _options.AllowWriteTools))
             .Cast<AITool>()
             .ToList();
 

@@ -40,6 +40,21 @@ public sealed class ChatFeatureOptions
 
     public int RequestTimeoutSeconds { get; set; } = 60;
 
+    /// <summary>Rejects a single message longer than this many characters.</summary>
+    public int MaxMessageLength { get; set; } = 4000;
+
+    /// <summary>Per-user limit on messages in a rolling minute.</summary>
+    public int MaxMessagesPerMinute { get; set; } = 15;
+
+    /// <summary>Per-user limit on messages in a calendar day (UTC).</summary>
+    public int MaxMessagesPerDay { get; set; } = 300;
+
+    /// <summary>
+    /// Whether write tools may be offered to the model. Off by default, so only read tools are exposed even if a
+    /// write tool is allow-listed. Turning this on needs a per-action confirmation step (not yet built).
+    /// </summary>
+    public bool AllowWriteTools { get; set; }
+
     /// <summary>Overrides the built-in system prompt when set.</summary>
     public string? SystemPrompt { get; set; }
 

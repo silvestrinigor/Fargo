@@ -150,6 +150,18 @@
                 reply.Text = L["Error_Stopped"];
             }
         }
+        catch (ChatRateLimitException)
+        {
+            reply.Text = L["Error_RateLimited"];
+        }
+        catch (ChatInputException)
+        {
+            reply.Text = L["Error_TooLong"];
+        }
+        catch (ChatContentBlockedException)
+        {
+            reply.Text = L["Error_Blocked"];
+        }
         catch (Exception exception)
         {
             if (CurrentUserApi.IsSessionExpired(exception))
