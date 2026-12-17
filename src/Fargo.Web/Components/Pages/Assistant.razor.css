@@ -38,3 +38,11 @@
         grid-template-columns: 1fr;
     }
 }
+
+.assistant-newtab {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    font-size: var(--type-ramp-minus-1-font-size);
+}

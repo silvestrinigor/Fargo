@@ -28,6 +28,17 @@ public class ChatServiceTests
     }
 
     [Fact]
+    public async Task SendAsync_TellsTheModelHowToReferenceEntities()
+    {
+        var chat = new FakeChatClient(() => [Assistant("Hi.")]);
+        var service = Build(chat, out _, tools: []);
+
+        await Drain(service.SendAsync("hello"));
+
+        Assert.Contains("{{kind:guid|Name}}", chat.LastMessages![0].Text);
+    }
+
+    [Fact]
     public async Task SendAsync_OffersTheProvidedTools_AndEnablesAutoToolMode()
     {
         var tool = AIFunctionFactory.Create(() => "ok", "fargo_articles_list");

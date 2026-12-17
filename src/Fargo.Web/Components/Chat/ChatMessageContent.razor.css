@@ -1,0 +1,21 @@
+.chat-entity {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: normal;
+}
+
+.chat-entity-name {
+    font-weight: 600;
+}
+
+.chat-entity-tab {
+    display: inline-flex;
+    align-items: center;
+    color: var(--fargo-text-muted);
+}
+
+.chat-entity-tab:hover,
+.chat-entity-tab:focus-visible {
+    color: var(--fargo-text);
+}

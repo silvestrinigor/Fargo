@@ -1,6 +1,7 @@
 @using Microsoft.Extensions.AI
 @implements IDisposable
 @inject ChatService Chat
+@inject UserAccessService AccessService
 @inject NavigationManager Navigation
 @inject IStringLocalizer<ChatText> L
 
@@ -26,7 +27,7 @@
 
                 @if (!string.IsNullOrEmpty(message.Text))
                 {
-                    <div class="chat-text">@message.Text</div>
+                    <div class="chat-text"><ChatMessageContent Text="@message.Text" Access="_access" Streaming="@(_busy && ReferenceEquals(message, _messages[^1]))" /></div>
                 }
                 else if (!message.IsUser && _busy)
                 {
@@ -70,12 +71,29 @@
     private string _input = string.Empty;
     private bool _busy;
     private CancellationTokenSource? _cts;
+    private UserAccess? _access;
 
     /// <summary>Raised after a message completes, so the owner can refresh the conversation list and active item.</summary>
     [Parameter]
     public EventCallback OnConversationChanged { get; set; }
 
+    /// <summary>Raised when a reply starts and when it ends, so the owner can guard against leaving mid-reply.</summary>
+    [Parameter]
+    public EventCallback<bool> OnBusyChanged { get; set; }
+
     protected override void OnInitialized() => ReloadFromService();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _access = await AccessService.GetAsync();
+        }
+        catch (Exception)
+        {
+            // Without access the entities show as names; the next send reports an expired session.
+        }
+    }
 
     /// <summary>Rebuilds the view from the service's current conversation. Call after loading or starting one.</summary>
     public Task ReloadFromServiceAsync()
@@ -115,6 +133,7 @@
 
         _input = string.Empty;
         _busy = true;
+        await OnBusyChanged.InvokeAsync(true);
 
         _messages.Add(new DisplayMessage { IsUser = true, Text = text });
 
@@ -178,6 +197,7 @@
             _cts?.Dispose();
             _cts = null;
             StateHasChanged();
+            await OnBusyChanged.InvokeAsync(false);
         }
 
         await OnConversationChanged.InvokeAsync();

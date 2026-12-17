@@ -42,4 +42,10 @@
   <data name="Error_RateLimited" xml:space="preserve"><value>Error: too many messages. Please wait a moment and try again.</value></data>
   <data name="Error_TooLong" xml:space="preserve"><value>Error: the message is too long. Please shorten it and try again.</value></data>
   <data name="Error_Blocked" xml:space="preserve"><value>Error: the request was blocked by the safety check.</value></data>
+  <data name="Link_NewTab" xml:space="preserve"><value>Open {0} in a new tab</value></data>
+  <data name="Conversation_NewTab" xml:space="preserve"><value>Open in a new tab</value></data>
+  <data name="Leave_Title" xml:space="preserve"><value>Leave while the assistant is replying?</value></data>
+  <data name="Leave_Message" xml:space="preserve"><value>The reply is still being written. If you leave now it is stopped and not saved. Open the link in a new tab to keep it running.</value></data>
+  <data name="Leave_Confirm" xml:space="preserve"><value>Leave</value></data>
+  <data name="Leave_Stay" xml:space="preserve"><value>Stay</value></data>
 </root>

@@ -1,0 +1,39 @@
+@inject IStringLocalizer<ChatText> L
+@* An assistant reply: text, with each entity the assistant mentioned as a link to its page. A link is built only from
+   the whitelisted kinds and a parsed GUID, never from the reply's own text. Kinds the user cannot read stay as a name. *@
+@foreach (var segment in ChatEntityLinks.Parse(Text, Streaming))
+{
+    if (segment is EntitySegment entity)
+    {
+        if (Access is not null && ChatEntityLinks.CanOpen(Access, entity.Kind))
+        {
+            var href = ChatEntityLinks.Route(entity.Kind, entity.Guid);
+
+            <span class="chat-entity">
+                <EntityReference Kind="entity.Kind" Name="@entity.Name" State="ReferenceState.Available" Href="@href" />
+                <a class="chat-entity-tab" href="@href" target="_blank" rel="noopener"
+                   title="@L["Link_NewTab", entity.Name]" aria-label="@L["Link_NewTab", entity.Name]">
+                    <FluentIcon Value="@(new RegularIcons.Size16.Open())" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                </a>
+            </span>
+        }
+        else
+        {
+            <span class="chat-entity-name">@entity.Name</span>
+        }
+    }
+    else if (segment is TextSegment text)
+    {
+        @text.Text
+    }
+}
+
+@code {
+    [Parameter] public string? Text { get; set; }
+
+    /// <summary>The reply is still arriving, so an unfinished reference is not shown yet.</summary>
+    [Parameter] public bool Streaming { get; set; }
+
+    /// <summary>What the user can read. While it is not known, entities show as names only.</summary>
+    [Parameter] public UserAccess? Access { get; set; }
+}

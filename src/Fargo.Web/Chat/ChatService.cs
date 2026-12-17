@@ -46,6 +46,18 @@ public sealed class ChatService(
         - You can only read data; you cannot create, change or delete anything, and must not claim to.
         """;
 
+    // Appended to every prompt, including a configured one, because the page turns these references into links.
+    private const string EntityLinkInstructions =
+        """
+
+        Entity references:
+        - When you mention an article, item, partition, user, user group or service account that a tool returned,
+          write it as {{kind:guid|Name}}. The kind is one of article, item, partition, user, user-group or
+          service-account. The guid is the exact identifier from the tool result and Name is its display name.
+        - Use only identifiers that appear in tool results. Never invent or alter one, and never write a bare
+          identifier outside this form.
+        """;
+
     private readonly ChatFeatureOptions _options = options.Value;
     private readonly List<StoredMessage> _messages = [];
 
@@ -230,7 +242,7 @@ public sealed class ChatService(
     private List<ChatMessage> BuildContext()
     {
         var prompt = string.IsNullOrWhiteSpace(_options.SystemPrompt) ? DefaultSystemPrompt : _options.SystemPrompt;
-        var context = new List<ChatMessage> { new(ChatRole.System, prompt) };
+        var context = new List<ChatMessage> { new(ChatRole.System, prompt + EntityLinkInstructions) };
 
         context.AddRange(RecentWithinBudget().Select(m => new ChatMessage(
             m.Role == StoredMessage.UserRole ? ChatRole.User : ChatRole.Assistant,

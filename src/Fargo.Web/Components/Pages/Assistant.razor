@@ -4,6 +4,7 @@
 @inject IOptions<ChatFeatureOptions> Options
 @inject IServiceProvider Services
 @inject IStringLocalizer<ChatText> L
+@inject IDialogService Dialogs
 
 <PageTitle>@L["Page_Title"] - Fargo</PageTitle>
 
@@ -11,6 +12,13 @@
     <header class="assistant-header">
         <h1>@L["Page_Heading"]</h1>
         <InfoButton Topic="ChatHelp.Assistant" />
+        @if (_available && _activeId is { } activeId)
+        {
+            <a class="assistant-newtab" href="/assistant?c=@activeId" target="_blank" rel="noopener">
+                <FluentIcon Value="@(new RegularIcons.Size16.Open())" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                <span>@L["Conversation_NewTab"]</span>
+            </a>
+        }
     </header>
 
     @if (!_available)
@@ -35,18 +43,25 @@
                                   OnRename="RenameAsync" />
             </aside>
             <section class="assistant-chat">
-                <ChatPanel @ref="_panel" OnConversationChanged="OnConversationChangedAsync" />
+                <ChatPanel @ref="_panel" OnConversationChanged="OnConversationChangedAsync" OnBusyChanged="OnBusyChanged" />
             </section>
         </div>
     }
 </div>
 
+<NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@_busy" />
+
 @code {
     private bool _available;
+    private bool _busy;
     private IReadOnlyList<ConversationSummary> _summaries = [];
     private Guid? _activeId;
     private ChatPanel? _panel;
     private ChatService? _chat;
+
+    /// <summary>The conversation to open, so a link can show a saved one in another tab.</summary>
+    [SupplyParameterFromQuery(Name = "c")]
+    public Guid? ConversationId { get; set; }
 
     protected override void OnInitialized()
         // The chat services are only registered when the feature is on; guard on both so a partial configuration
@@ -59,6 +74,13 @@
         if (firstRender && _available && RendererInfo.IsInteractive)
         {
             await RefreshAsync();
+
+            // The store is per user, so an unknown or foreign id loads nothing and leaves an empty chat.
+            if (ConversationId is { } id)
+            {
+                await SelectAsync(id);
+            }
+
             StateHasChanged();
         }
     }
@@ -108,6 +130,28 @@
     {
         _activeId = _chat!.CurrentConversationId;
         await RefreshAsync();
+    }
+
+    private void OnBusyChanged(bool busy)
+    {
+        _busy = busy;
+        StateHasChanged();
+    }
+
+    // Leaving while a reply streams cancels it, and a reply is saved only when it ends, so the turn would be lost.
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (!_busy)
+        {
+            return;
+        }
+
+        var dialog = await Dialogs.ShowConfirmationAsync(L["Leave_Message"], L["Leave_Confirm"], L["Leave_Stay"], L["Leave_Title"]);
+
+        if ((await dialog.Result).Cancelled)
+        {
+            context.PreventNavigation();
+        }
     }
 
     private async Task RefreshAsync() => _summaries = await _chat!.ListAsync();
