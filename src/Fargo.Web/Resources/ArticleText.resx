@@ -91,6 +91,9 @@
   <data name="Field_Color" xml:space="preserve"><value>Color</value></data>
   <data name="Field_UnitValueScore" xml:space="preserve"><value>Unit value score</value></data>
   <data name="Field_Identifier" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Field_State" xml:space="preserve"><value>State</value></data>
+  <data name="State_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="State_Inactive" xml:space="preserve"><value>Inactive</value></data>
   <data name="Field_PackOf" xml:space="preserve"><value>Pack of</value></data>
   <data name="Field_VariationOf" xml:space="preserve"><value>Variation of</value></data>
   <data name="Field_KitComponents" xml:space="preserve"><value>Kit components</value></data>

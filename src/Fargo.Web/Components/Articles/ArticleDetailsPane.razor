@@ -82,6 +82,7 @@
                                 <dt>@T["Field_Tracking"]</dt><dd>@ArticleLabels.Tracking(T, Details.TrackingMode)</dd>
                                 <dt>@T["Field_Color"]</dt><dd><ColorValue Value="@Details.Color" /></dd>
                                 <dt>@T["Field_UnitValueScore"]</dt><dd>@(Details.UnitValueScore?.ToString() ?? C["Value_None"])</dd>
+                                <dt>@T["Field_State"]</dt><dd>@(Details.IsActive ? T["State_Active"] : T["State_Inactive"])</dd>
                                 <dt>@T["Field_Identifier"]</dt><dd class="mono">@Identifiers.Display(Details.Guid)</dd>
                             </dl>
                         </section>
