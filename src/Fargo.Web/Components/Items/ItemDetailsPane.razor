@@ -50,7 +50,7 @@
                 @(Item.IsFixed ? T["Action_Unfix"] : T["Action_Fix"])
             </FluentButton>
         }
-        @if (CanAssemble && Article?.Type == KitType && Item.Status == ItemStatuses.Active)
+        @if (CanAssemble && Article?.Type is KitType or PackType && Item.Status == ItemStatuses.Active)
         {
             <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="() => OnAction.InvokeAsync(ItemAction.Disassemble)">
                 <FluentIcon Value="@(new RegularIcons.Size16.ArrowUndo())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
@@ -274,6 +274,7 @@
 </FluentTabs>
 
 @code {
+    private const int PackType = 3;
     private const int KitType = 4;
 
     private readonly Dictionary<Guid, ItemArticle> _articles = [];
