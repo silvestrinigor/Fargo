@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -33,4 +33,14 @@
   <data name="PasswordMustDiffer" xml:space="preserve"><value>The new password must differ from the current one.</value></data>
   <data name="PasswordConfirmMismatch" xml:space="preserve"><value>The confirmation does not match the new password.</value></data>
   <data name="ParentPartitionRequired" xml:space="preserve"><value>Choose the parent partition.</value></data>
+  <data name="NameidRequired" xml:space="preserve"><value>The nameid is required.</value></data>
+  <data name="NameidFormat" xml:space="preserve"><value>Use 3 to 100 letters, digits, &apos;.&apos;, &apos;_&apos; or &apos;-&apos;, starting and ending with a letter or digit, with no two of &apos;.&apos;, &apos;_&apos; and &apos;-&apos; in a row.</value></data>
+  <data name="FirstNameTooLong" xml:space="preserve"><value>The first name can have at most 50 characters.</value></data>
+  <data name="LastNameTooLong" xml:space="preserve"><value>The last name can have at most 100 characters.</value></data>
+  <data name="NameCannotBeCleared" xml:space="preserve"><value>A name cannot be removed once set. Change it instead.</value></data>
+  <data name="UserPasswordLength" xml:space="preserve"><value>The password must have between 9 and 512 characters.</value></data>
+  <data name="PasswordExpirationRange" xml:space="preserve"><value>The expiration is between 1 and 3650 days.</value></data>
+  <data name="ArticleRequired" xml:space="preserve"><value>Choose the article.</value></data>
+  <data name="KitArticleRequired" xml:space="preserve"><value>Choose the kit article.</value></data>
+  <data name="KitItemsRequired" xml:space="preserve"><value>Choose at least one component item.</value></data>
 </root>

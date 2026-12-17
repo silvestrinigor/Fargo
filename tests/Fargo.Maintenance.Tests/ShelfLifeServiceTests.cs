@@ -38,7 +38,7 @@ public class ShelfLifeServiceTests
         await CreateService().RunOnceAsync(settings, CancellationToken.None);
 
         await expire.Received(3).HandleAsync(
-            Arg.Is<ItemExpireBatchCommand>(c => c.BatchSize == 100), Arg.Any<CancellationToken>());
+            Arg.Is<ItemExpireBatchCommand>(c => c != null && c.BatchSize == 100), Arg.Any<CancellationToken>());
     }
 
     [Fact]

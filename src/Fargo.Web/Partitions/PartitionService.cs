@@ -1,4 +1,4 @@
-using Fargo.Client.ErrorHandling;
+﻿using Fargo.Client.ErrorHandling;
 using Fargo.Client.Models;
 using Fargo.Web.Authentication;
 using Fargo.Web.Common;
@@ -124,6 +124,29 @@ public sealed class PartitionService(CurrentUserApi api, NameResolver nameResolv
         {
             await ForgetAsync(partitionGuid, saved.Contains(PartitionSavePart.Parent));
         }
+    }
+
+    /// <summary>
+    /// Partitions whose name or description matches <paramref name="search"/>, first page only, for a picker.
+    /// </summary>
+    public async Task<IReadOnlyList<NamedReference>> SearchAsync(
+        string? search, int limit, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var result = await client.V1.Partitions.GetAsync(request =>
+        {
+            request.QueryParameters.Search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+            request.QueryParameters.Page = 1;
+            request.QueryParameters.Limit = limit;
+        }, cancellationToken);
+
+        return (result?.Items ?? [])
+            .Where(p => p.Guid.HasValue)
+            .Select(p => p.Name is { } name
+                ? new NamedReference(p.Guid!.Value, name)
+                : new NamedReference(p.Guid!.Value, null, ReferenceState.Unavailable))
+            .ToList();
     }
 
     public async Task DeleteAsync(Guid partitionGuid, CancellationToken cancellationToken = default)

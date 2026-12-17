@@ -71,7 +71,7 @@ public class ItemSetPartitionsCommandHandlerTests
 
         Assert.Contains(toAdd.Guid, target.PartitionGuids);
         Assert.DoesNotContain(toRemove.Guid, target.PartitionGuids);
-        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+        itemEventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e != null &&
             e.ItemGuid == target.Guid
             && e.ItemEventType == ItemEventType.PartitionsChanged
             && e.ActorGuid == currentActor.Guid));

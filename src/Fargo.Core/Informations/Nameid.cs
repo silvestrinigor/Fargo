@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Fargo.Core.Informations;
 
 /// <summary>
-/// A case-insensitive identifier of 3 to 100 characters, stored in lower case. It may contain only
+/// An identifier of 3 to 100 characters. It keeps the casing it was given, but comparisons are case-insensitive. It may contain only
 /// letters, digits, '.', '_' and '-', must start and end with a letter or digit, and cannot
 /// contain consecutive special characters.
 /// </summary>
@@ -20,7 +20,7 @@ public readonly struct Nameid :
     public Nameid(string value)
     {
         Validate(value);
-        Value = value.ToLowerInvariant();
+        Value = value;
     }
 
     public static Nameid FromString(string value)

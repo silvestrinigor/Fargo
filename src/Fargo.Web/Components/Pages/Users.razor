@@ -1,0 +1,654 @@
+@page "/users"
+@page "/users/{UserGuid:guid}"
+@page "/user-groups/{GroupGuid:guid}"
+@attribute [Authorize]
+@implements IDisposable
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Articles
+@using Fargo.Web.Users
+@using Fargo.Web.Components.Users
+@inject UserService UserApi
+@inject PartitionService PartitionApi
+@inject UserAccessService Access
+@inject NavigationManager Navigation
+@inject IDialogService Dialogs
+@inject CreatedEntities Created
+@inject CreateDialogLauncher CreateDialog
+@inject ApiErrors Errors
+@inject IStringLocalizer<UserText> T
+@inject IStringLocalizer<CommonText> C
+
+<PageTitle>@T["Page_Title"]</PageTitle>
+
+@if (!_checked)
+{
+    <div class="fargo-center"><FluentProgressRing /></div>
+}
+else if (!_canRead)
+{
+    <StatusMessage Kind="StatusMessage.StatusKind.Warning">@(_treeError ?? T["Page_NoPermission"])</StatusMessage>
+}
+else
+{
+    <div class="fargo-layout">
+        <aside class="fargo-layout-list" aria-label="@T["Page_TreeLabel"]">
+            <UserTreePane Tree="_tree" CanReadGroups="_access.CanReadUserGroups" Loading="_treeLoading" Error="@_treeError"
+                          SelectedUserGuid="UserGuid" SelectedGroupGuid="GroupGuid"
+                          OnSelectUser="@(g => Navigation.NavigateTo($"/users/{g}"))"
+                          OnSelectGroup="@(g => Navigation.NavigateTo($"/user-groups/{g}"))" />
+        </aside>
+
+        <section class="fargo-layout-details" aria-label="@T["Page_DetailsLabel"]">
+            @if (_user is not null && _userEdit is not null && _userOriginal is not null)
+            {
+                <UserEditForm User="_user" Tree="_tree" Original="_userOriginal" Model="_userEdit"
+                              CanEditFields="_access.CanEditUsers" CanChangeGroups="_access.CanChangeUserGroupMembers"
+                              CanChangePermissions="_access.CanChangeUserPermissions" CanChangePartitions="_access.CanChangeUserPartitions"
+                              CanSearchPartitions="_access.CanReadPartitions" PartitionSearch="SearchPartitionsAsync"
+                              AccessiblePartitions="_access.Partitions"
+                              @bind-ActiveTab="_userTab" Saving="_saving" Error="@_editError" ServerErrors="_editServerErrors"
+                              OnSave="SaveUserAsync" OnCancel="CancelEditAsync" />
+            }
+            else if (_group is not null && _groupEdit is not null && _groupOriginal is not null)
+            {
+                <UserGroupEditForm Group="_group" Tree="_tree" Original="_groupOriginal" Model="_groupEdit"
+                                   CanEditFields="_access.CanEditUserGroups" CanMove="_access.CanChangeUserGroupParent"
+                                   CanChangePermissions="_access.CanChangeUserGroupPermissions" CanChangePartitions="_access.CanChangeUserGroupPartitions"
+                                   CanSearchPartitions="_access.CanReadPartitions" PartitionSearch="SearchPartitionsAsync"
+                                   AccessiblePartitions="_access.Partitions"
+                                   @bind-ActiveTab="_groupTab" Saving="_saving" Error="@_editError" ServerErrors="_editServerErrors"
+                                   OnSave="SaveGroupAsync" OnCancel="CancelEditAsync" />
+            }
+            else
+            {
+                <DetailsStatus State="_detailsState" Notice="@_notice" Error="@_detailsError"
+                               EmptyText="@(!_treeLoading && _treeError is null && _tree.IsEmpty ? T["Details_NothingYet"] : T["Details_SelectOne"])"
+                               NotFoundText="@(GroupGuid is null ? T["Details_UserNotAvailable"] : T["Details_GroupNotAvailable"])"
+                               ForbiddenText="@T["Details_NoAccess"]">
+                    @if (_user is not null)
+                    {
+                        <UserDetailsPane User="_user" @bind-ActiveTab="_userTab" Notice="@_notice" Busy="_busy"
+                                         CanEdit="_access.CanEditAnyUserPart" OnEdit="StartEdit"
+                                         CanActivate="_access.CanActivateUsers" OnToggleActive="ToggleUserActiveAsync"
+                                         CanDelete="_access.CanDeleteUsers" OnDelete="DeleteUserAsync"
+                                         CanChangePassword="_access.CanChangeUserPasswords"
+                                         ResetPassword="ResetPasswordAsync" SetExpiration="SetExpirationAsync" />
+                    }
+                    else if (_group is not null)
+                    {
+                        <UserGroupDetailsPane Group="_group" Tree="_tree" @bind-ActiveTab="_groupTab" Notice="@_notice" Busy="_busy"
+                                              CanEdit="_access.CanEditAnyUserGroupPart" OnEdit="StartEdit"
+                                              CanCreateChild="_access.CanCreateUserGroups" OnCreateChild="CreateChildGroupAsync"
+                                              CanActivate="_access.CanActivateUserGroups" OnToggleActive="ToggleGroupActiveAsync"
+                                              CanDelete="_access.CanDeleteUserGroups" OnDelete="DeleteGroupAsync" />
+                    }
+                </DetailsStatus>
+            }
+        </section>
+    </div>
+
+    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+}
+
+@code {
+    private bool _checked;
+    private bool _canRead;
+    private UserAccess _access = UserAccess.None;
+
+    private UserTree _tree = UserTree.Empty;
+    private bool _treeLoading = true;
+    private string? _treeError;
+    private CancellationTokenSource? _treeCts;
+
+    private (Guid? User, Guid? Group)? _shown;
+    private DetailsState _detailsState = DetailsState.Empty;
+    private UserDetails? _user;
+    private UserGroupDetails? _group;
+    private string? _detailsError;
+    private CancellationTokenSource? _detailsCts;
+
+    private UserEditModel? _userOriginal;
+    private UserEditModel? _userEdit;
+    private UserGroupEditModel? _groupOriginal;
+    private UserGroupEditModel? _groupEdit;
+    private bool _saving;
+    private bool _busy;
+    private string? _editError;
+    private IReadOnlyDictionary<string, IReadOnlyList<string>>? _editServerErrors;
+    private string? _notice;
+    private string? _pendingNotice;
+
+    // The topic stays selected when moving between entities and between view and edit.
+    private string _userTab = UserTabs.General;
+    private string _groupTab = UserGroupTabs.General;
+
+    [Parameter] public Guid? UserGuid { get; set; }
+
+    [Parameter] public Guid? GroupGuid { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The app is prerendered once before it turns interactive; loading then would call the API twice.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            _access = await Access.GetAsync();
+            _canRead = _access.CanReadUsers || _access.CanReadUserGroups;
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _treeError = message;
+        }
+
+        _checked = true;
+
+        Created.Created += OnEntityCreatedAsync;
+
+        if (_canRead)
+        {
+            _ = LoadTreeInBackgroundAsync();
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!RendererInfo.IsInteractive || !_canRead)
+        {
+            return;
+        }
+
+        if (_shown != (UserGuid, GroupGuid))
+        {
+            CloseEdit();
+            _notice = _pendingNotice;
+            _pendingNotice = null;
+
+            await LoadDetailsAsync();
+        }
+    }
+
+    private bool IsDirty
+        => (_userEdit is not null && _userOriginal is not null && UserChangesBuilder.Build(_userOriginal, _userEdit, _userTab).HasChanges)
+            || (_groupEdit is not null && _groupOriginal is not null && UserGroupChangesBuilder.Build(_groupOriginal, _groupEdit, _groupTab).HasChanges);
+
+    private void StartEdit()
+    {
+        _notice = null;
+        _editError = null;
+        _editServerErrors = null;
+
+        if (_user is not null)
+        {
+            // Password is changed by its own actions, so the edit opens on General.
+            if (!UserTabs.Editable.Contains(_userTab))
+            {
+                _userTab = UserTabs.General;
+            }
+
+            _userOriginal = UserEditModel.From(_user);
+            _userEdit = _userOriginal.Copy();
+        }
+        else if (_group is not null)
+        {
+            if (!UserGroupTabs.Editable.Contains(_groupTab))
+            {
+                _groupTab = UserGroupTabs.General;
+            }
+
+            _groupOriginal = UserGroupEditModel.From(_group);
+            _groupEdit = _groupOriginal.Copy();
+        }
+    }
+
+    private void CloseEdit()
+    {
+        _userOriginal = null;
+        _userEdit = null;
+        _groupOriginal = null;
+        _groupEdit = null;
+        _editError = null;
+        _editServerErrors = null;
+        _saving = false;
+    }
+
+    private async Task CancelEditAsync()
+    {
+        if (!IsDirty || await ConfirmDiscardAsync())
+        {
+            CloseEdit();
+        }
+    }
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (IsDirty && !await ConfirmDiscardAsync())
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    private async Task<bool> ConfirmDiscardAsync()
+    {
+        var dialog = await Dialogs.ShowConfirmationAsync(
+            T["Discard_Message"], T["Discard_Confirm"], T["Discard_Keep"], T["Discard_Title"]);
+
+        return !(await dialog.Result).Cancelled;
+    }
+
+    private async Task SaveUserAsync()
+    {
+        if (_userEdit is not { } edited || _userOriginal is null || UserGuid is not { } guid || _saving)
+        {
+            return;
+        }
+
+        var changes = UserChangesBuilder.Build(_userOriginal, edited, _userTab);
+
+        await SaveAsync(changes.HasChanges, () => UserApi.SaveUserAsync(guid, changes), () => ReferenceEquals(_userEdit, edited));
+    }
+
+    private async Task SaveGroupAsync()
+    {
+        if (_groupEdit is not { } edited || _groupOriginal is null || GroupGuid is not { } guid || _saving)
+        {
+            return;
+        }
+
+        var changes = UserGroupChangesBuilder.Build(_groupOriginal, edited, _groupTab);
+
+        await SaveAsync(changes.HasChanges, () => UserApi.SaveGroupAsync(guid, changes), () => ReferenceEquals(_groupEdit, edited));
+    }
+
+    // One topic is one request: it is saved or nothing changed.
+    private async Task SaveAsync(bool hasChanges, Func<Task> save, Func<bool> stillEditing)
+    {
+        if (!hasChanges)
+        {
+            return;
+        }
+
+        _saving = true;
+        _editError = null;
+        _editServerErrors = null;
+
+        try
+        {
+            await save();
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            if (stillEditing())
+            {
+                _editError = T["Save_Failed", message];
+                _editServerErrors = Errors.FieldErrors(ex);
+                _saving = false;
+            }
+
+            return;
+        }
+
+        if (!stillEditing())
+        {
+            return;
+        }
+
+        // A rename changes the tree labels; groups, a parent or activation change its shape.
+        _ = LoadTreeInBackgroundAsync();
+
+        CloseEdit();
+        _notice = T["Notice_Saved"];
+
+        await LoadDetailsAsync();
+    }
+
+    private Task ToggleUserActiveAsync()
+        => _user is { } user
+            ? RunActionAsync(
+                user.IsActive ? T["Deactivate_UserTitle", user.Nameid] : T["Activate_UserTitle", user.Nameid],
+                user.IsActive ? T["Deactivate_UserMessage"] : T["Activate_UserMessage"],
+                user.IsActive ? T["Action_Deactivate"] : T["Action_Activate"],
+                () => UserApi.SetUserActiveAsync(user.Guid, !user.IsActive),
+                user.IsActive ? T["Notice_Deactivated"] : T["Notice_Activated"],
+                reload: true)
+            : Task.CompletedTask;
+
+    private Task ToggleGroupActiveAsync()
+        => _group is { } group
+            ? RunActionAsync(
+                group.IsActive ? T["Deactivate_GroupTitle", group.Nameid] : T["Activate_GroupTitle", group.Nameid],
+                group.IsActive ? T["Deactivate_GroupMessage"] : T["Activate_GroupMessage"],
+                group.IsActive ? T["Action_Deactivate"] : T["Action_Activate"],
+                () => UserApi.SetGroupActiveAsync(group.Guid, !group.IsActive),
+                group.IsActive ? T["Notice_Deactivated"] : T["Notice_Activated"],
+                reload: true)
+            : Task.CompletedTask;
+
+    private Task DeleteUserAsync()
+        => _user is { } user
+            ? RunActionAsync(T["Delete_UserTitle", user.Nameid], T["Delete_UserMessage"], T["Action_Delete"],
+                () => UserApi.DeleteUserAsync(user.Guid), T["Notice_UserDeleted"], reload: false)
+            : Task.CompletedTask;
+
+    private Task DeleteGroupAsync()
+        => _group is { } group
+            ? RunActionAsync(T["Delete_GroupTitle", group.Nameid], T["Delete_GroupMessage"], T["Action_Delete"],
+                () => UserApi.DeleteGroupAsync(group.Guid), T["Notice_GroupDeleted"], reload: false,
+                after: _tree.Groups.VisibleParentOf(group.Guid) is { } parent ? $"/user-groups/{parent.Guid}" : "/users")
+            : Task.CompletedTask;
+
+    // An action with its own endpoint: confirm, send, then reload the details or leave the deleted entity.
+    private async Task RunActionAsync(string title, string message, string confirm, Func<Task> action, string done, bool reload, string after = "/users")
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        var dialog = await Dialogs.ShowConfirmationAsync(message, confirm, C["Action_Cancel"], title);
+
+        if ((await dialog.Result).Cancelled)
+        {
+            return;
+        }
+
+        _busy = true;
+        _notice = null;
+
+        try
+        {
+            await action();
+        }
+        catch (Exception ex) when (IsHandled(ex, out var error))
+        {
+            _notice = T["Action_Failed", error];
+            _busy = false;
+
+            return;
+        }
+
+        _busy = false;
+        _ = LoadTreeInBackgroundAsync();
+
+        if (reload)
+        {
+            _notice = done;
+            await LoadDetailsAsync();
+        }
+        else
+        {
+            _pendingNotice = done;
+            Navigation.NavigateTo(after);
+        }
+    }
+
+    private async Task<string?> ResetPasswordAsync(string password)
+    {
+        if (_user is not { } user)
+        {
+            return null;
+        }
+
+        try
+        {
+            await UserApi.ResetPasswordAsync(user.Guid, password);
+
+            return null;
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            return message;
+        }
+    }
+
+    private async Task<string?> SetExpirationAsync(int? days)
+    {
+        if (_user is not { } user)
+        {
+            return null;
+        }
+
+        try
+        {
+            await UserApi.SetPasswordExpirationAsync(user.Guid, days);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            return message;
+        }
+
+        await LoadDetailsAsync();
+
+        return null;
+    }
+
+    private async Task CreateChildGroupAsync()
+    {
+        if (_group is not { } parent)
+        {
+            return;
+        }
+
+        await CreateDialog.OpenAsync(
+            CreateOptions.For(_access),
+            CreateOptions.UserGroup,
+            new Dictionary<string, object> { ["ParentGuid"] = parent.Guid });
+    }
+
+    private async Task<IReadOnlyList<NamedReference>> SearchPartitionsAsync(string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var found = await PartitionApi.SearchAsync(text, 20, cancellationToken);
+
+            return found.Where(p => _access.Partitions.Contains(p.Guid)).Take(8).ToList();
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+            return [];
+        }
+    }
+
+    private async Task LoadTreeInBackgroundAsync()
+    {
+        await LoadTreeAsync();
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadTreeAsync()
+    {
+        _treeCts?.Cancel();
+
+        var cts = _treeCts = new CancellationTokenSource();
+
+        _treeLoading = true;
+        _treeError = null;
+
+        try
+        {
+            var groupsTask = _access.CanReadUserGroups ? UserApi.GetAllGroupsAsync(cts.Token) : Task.FromResult<IReadOnlyList<UserGroupListItem>>([]);
+            var usersTask = _access.CanReadUsers ? UserApi.GetAllUsersAsync(cts.Token) : Task.FromResult<IReadOnlyList<UserListItem>>([]);
+
+            var groups = await groupsTask;
+            var users = await usersTask;
+
+            if (!cts.IsCancellationRequested)
+            {
+                _tree = new UserTree(groups, users);
+            }
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _treeError = message;
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(_treeCts, cts))
+            {
+                _treeLoading = false;
+            }
+        }
+    }
+
+    private async Task LoadDetailsAsync()
+    {
+        _detailsCts?.Cancel();
+
+        _shown = (UserGuid, GroupGuid);
+        _user = null;
+        _group = null;
+        _detailsError = null;
+        if (UserGuid is null && GroupGuid is null)
+        {
+            _detailsState = DetailsState.Empty;
+
+            return;
+        }
+
+        var cts = _detailsCts = new CancellationTokenSource();
+
+        _detailsState = DetailsState.Loading;
+
+        try
+        {
+            if (UserGuid is { } userGuid)
+            {
+                var user = await UserApi.GetUserAsync(userGuid, cts.Token);
+
+                if (cts.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                _user = user;
+                _detailsState = user is null ? DetailsState.NotFound : DetailsState.Ready;
+
+                if (user is not null)
+                {
+                    // Show the user now; the names of its groups and partitions follow.
+                    _ = ResolveUserNamesAsync(user, cts.Token);
+                }
+            }
+            else if (GroupGuid is { } groupGuid)
+            {
+                var group = await UserApi.GetGroupAsync(groupGuid, cts.Token);
+
+                if (cts.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                _group = group;
+                _detailsState = group is null ? DetailsState.NotFound : DetailsState.Ready;
+
+                if (group is not null)
+                {
+                    _ = ResolveGroupNamesAsync(group, cts.Token);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+        }
+        catch (ForbiddenApiException)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _detailsState = DetailsState.Forbidden;
+            }
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _detailsError = message;
+                _detailsState = DetailsState.Error;
+            }
+        }
+    }
+
+    private async Task ResolveUserNamesAsync(UserDetails user, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var named = await UserApi.ResolveNamesAsync(user, cancellationToken);
+
+            // Only while the same user is shown and not being edited, so an edit keeps its own copy.
+            if (!cancellationToken.IsCancellationRequested && ReferenceEquals(_user, user))
+            {
+                _user = named;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+        }
+    }
+
+    private async Task ResolveGroupNamesAsync(UserGroupDetails group, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var named = await UserApi.ResolveNamesAsync(group, cancellationToken);
+
+            if (!cancellationToken.IsCancellationRequested && ReferenceEquals(_group, group))
+            {
+                _group = named;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+        }
+    }
+
+    /// <summary>
+    /// Handles the failures a page can recover from. An expired session sends the user to sign in.
+    /// </summary>
+    private bool IsHandled(Exception exception, out string message)
+    {
+        message = Errors.Message(exception);
+
+        if (CurrentUserApi.IsSessionExpired(exception))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return true;
+        }
+
+        return exception is FargoApiException or HttpRequestException;
+    }
+
+    // A create in the dialog: reload the tree so it has the new entry, and confirm once the page shows it.
+    private Task OnEntityCreatedAsync(string kind, Guid guid)
+    {
+        if (kind is not (CreatedKinds.User or CreatedKinds.UserGroup))
+        {
+            return Task.CompletedTask;
+        }
+
+        _pendingNotice = kind == CreatedKinds.User ? T["Notice_UserCreated"] : T["Notice_GroupCreated"];
+
+        return InvokeAsync(() => LoadTreeInBackgroundAsync());
+    }
+
+    public void Dispose()
+    {
+        Created.Created -= OnEntityCreatedAsync;
+
+        _treeCts?.Cancel();
+        _treeCts?.Dispose();
+        _detailsCts?.Cancel();
+        _detailsCts?.Dispose();
+    }
+}

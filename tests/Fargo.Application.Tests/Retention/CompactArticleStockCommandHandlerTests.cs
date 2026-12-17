@@ -57,16 +57,16 @@ public class CompactArticleStockCommandHandlerTests
         Assert.Equal(2, result.OpeningBalanceCount);
         Assert.False(result.Skipped);
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.StockEventType == StockEventType.StockOpeningBalance
             && e.ContainerGuid == ContainerA
             && e.StockEffect == StockEffect.Increase
             && e.Quantity.Amount == 6
             && e.OccurredAt == Cutoff
             && e.ActorGuid == FargoCoreWellKnowGuids.SystemActorGuid));
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e.ContainerGuid == ContainerB && e.Quantity.Amount == 3));
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null && e.ContainerGuid == ContainerB && e.Quantity.Amount == 3));
 
-        stockHistory.Received(1).AddCompaction(Arg.Is<ArticleStockCompaction>(c =>
+        stockHistory.Received(1).AddCompaction(Arg.Is<ArticleStockCompaction>(c => c != null &&
             c.ArticleGuid == ArticleGuid
             && c.CompactedThrough == Cutoff
             && c.CompactedEventCount == 3
@@ -111,7 +111,7 @@ public class CompactArticleStockCommandHandlerTests
 
         await CreateHandler().HandleAsync(new CompactArticleStockCommand(ArticleGuid, Cutoff, Retention));
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.ContainerGuid == ContainerA && e.StockEffect == StockEffect.Decrease && e.Quantity.Amount == 2));
     }
 }

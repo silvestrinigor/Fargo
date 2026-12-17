@@ -1,0 +1,200 @@
+@* Creates a user group inside the create dialog: a nameid, an optional description, parent and partitions. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Users
+@inject UserService UserApi
+@inject PartitionService PartitionApi
+@inject UserAccessService Access
+@inject CreatedEntities Created
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<UserText> T
+@inject IStringLocalizer<CommonText> C
+@implements IDisposable
+
+<div class="fargo-create">
+    <header class="fargo-pane-header">
+        <FluentIcon Value="@(new RegularIcons.Size24.PeopleAdd())" Color="Color.Custom" CustomColor="currentColor" />
+        <h1>@T["Create_GroupTitle"]</h1>
+        <InfoButton Topic="UserHelp.CreateGroup" />
+    </header>
+
+    @if (_access is null || (_groups is null && _loadError is null))
+    {
+        <div class="fargo-center"><FluentProgressRing /></div>
+    }
+    else
+    {
+        <EditForm EditContext="_editContext" OnValidSubmit="CreateAsync" class="fargo-create-body">
+            <DataAnnotationsValidator />
+
+            <div class="fargo-create-scroll">
+                @if (_formErrors.Count > 0)
+                {
+                    <StatusMessage Kind="StatusMessage.StatusKind.Error">
+                        @foreach (var error in _formErrors)
+                        {
+                            <div>@error</div>
+                        }
+                    </StatusMessage>
+                }
+
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Identification"]" Help="UserHelp.GroupGeneral" />
+                    <div class="fargo-fields">
+                        <div class="fargo-field wide">
+                            <FluentTextField @bind-Value="_model.Nameid" Label="@T["Field_Nameid"]" Required="true" Immediate="true"
+                                             Disabled="_saving" Autofocus="true" Maxlength="100" autocomplete="off" />
+                            <ValidationMessage For="() => _model.Nameid" />
+                        </div>
+                        <div class="fargo-field wide">
+                            <FluentTextArea @bind-Value="_model.Description" Label="@T["Field_DescriptionOptional"]" Immediate="true" Rows="2"
+                                            Disabled="_saving" Maxlength="500" Resize="TextAreaResize.Vertical" />
+                            <ValidationMessage For="() => _model.Description" />
+                        </div>
+                    </div>
+                </section>
+
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Hierarchy"]" Help="UserHelp.Hierarchy" />
+                    @if (_loadError is not null)
+                    {
+                        <StatusMessage Kind="StatusMessage.StatusKind.Error">@_loadError</StatusMessage>
+                    }
+                    else if (!_access.CanChangeUserGroupParent)
+                    {
+                        <p class="fargo-hint">@T["Create_NoPermissionParent"]</p>
+                    }
+                    else
+                    {
+                        <UserGroupPicker Groups="_groups!" Selected="_model.ParentGuid is { } p ? [p] : []"
+                                         NoneText="@T["Group_NoParentOption"]" Label="@T["Field_Parent"]" Disabled="_saving"
+                                         OnToggle="g => _model.ParentGuid = g" OnNone="() => _model.ParentGuid = null" />
+                    }
+                </section>
+
+                @if (_access.CanChangeUserGroupPartitions)
+                {
+                    <section class="fargo-section">
+                        <SectionHeader Title="@T["Section_Partitions"]" Help="UserHelp.GroupPartitions" />
+                        <PartitionPicker Partitions="_model.Partitions" CanChange="true" CanSearch="_access.CanReadPartitions"
+                                         Search="SearchPartitionsAsync" Disabled="_saving" EmptyText="@T["Create_NoPartitions"]"
+                                         OnChanged="TrackInput" />
+                    </section>
+                }
+
+                <p class="fargo-hint">@T["Create_GroupEditLaterHint"]</p>
+            </div>
+
+            <div class="fargo-create-actions">
+                <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Loading="_saving" Disabled="_saving">@C["Action_Create"]</FluentButton>
+                <FluentButton Class="cancel" Appearance="Appearance.Outline" Disabled="_saving" OnClick="() => Session.Cancel()">@C["Action_Cancel"]</FluentButton>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private readonly UserGroupCreateModel _model = new();
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _messages = default!;
+    private UserAccess? _access;
+    private Hierarchy<UserGroupListItem>? _groups;
+    private string? _loadError;
+    private List<string> _formErrors = [];
+    private bool _saving;
+
+    [Parameter, EditorRequired] public CreateSession Session { get; set; } = default!;
+
+    /// <summary>The parent to start from, for "New child group".</summary>
+    [Parameter] public Guid? ParentGuid { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+        _messages = new ValidationMessageStore(_editContext);
+        _editContext.OnFieldChanged += OnFieldChanged;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _access = await Access.GetAsync();
+
+            var groups = await UserApi.GetAllGroupsAsync();
+
+            _groups = new Hierarchy<UserGroupListItem>(groups, g => g.Guid, g => g.ParentGuid, g => g.Nameid);
+            _model.ParentGuid = ParentGuid is { } given && _groups.Contains(given) && _access.CanChangeUserGroupParent ? given : null;
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            _loadError = T["Create_LoadGroupsFailed", Errors.Message(ex)];
+        }
+    }
+
+    private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        _messages.Clear(e.FieldIdentifier);
+        TrackInput();
+    }
+
+    private void TrackInput() => Session.HasInput = _model.HasInput;
+
+    private async Task CreateAsync()
+    {
+        if (_saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _formErrors = [];
+
+        Guid guid;
+
+        try
+        {
+            guid = await UserApi.CreateGroupAsync(_model);
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            var unmatched = ServerValidation.Apply(_editContext, _messages, _model, Errors.FieldErrors(ex),
+                new Dictionary<string, string> { ["ParentUserGroup"] = nameof(UserGroupCreateModel.ParentGuid) });
+
+            _formErrors = [T["Create_Failed", Errors.Message(ex)], .. unmatched];
+            _saving = false;
+
+            return;
+        }
+
+        await Created.NotifyAsync(CreatedKinds.UserGroup, guid);
+
+        await Session.Created($"/user-groups/{guid}");
+    }
+
+    private async Task<IReadOnlyList<NamedReference>> SearchPartitionsAsync(string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var found = await PartitionApi.SearchAsync(text, 20, cancellationToken);
+
+            return found.Where(p => _access!.Partitions.Contains(p.Guid)).Take(8).ToList();
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+            return [];
+        }
+    }
+
+    public void Dispose() => _editContext.OnFieldChanged -= OnFieldChanged;
+}

@@ -115,6 +115,7 @@ public static class UserEndpoints
         Guid[]? childOfAnyOfThesePartitions,
         Sort? sort,
         string? search,
+        Guid[]? guids,
         IQueryHandler<UsersQuery, PagedResult<UserSummaryDto>> handler,
         CancellationToken cancellationToken
     )
@@ -127,7 +128,8 @@ public static class UserEndpoints
             withPagination,
             childOfAnyOfThesePartitions,
             sort,
-            search);
+            search,
+            guids);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 

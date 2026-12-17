@@ -101,11 +101,18 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
     public async Task<PagedResult<ServiceAccountSummaryDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
+        IReadOnlyCollection<Guid>? guids = null,
         CancellationToken cancellationToken = default)
     {
         var query = ApplyPartitionFilter(
             serviceAccounts.AsNoTracking(),
             childOfAnyOfThesePartitions);
+
+        // The API binds a missing guids parameter to an empty array, so empty means "no filter".
+        if (guids is { Count: > 0 })
+        {
+            query = query.Where(a => guids.Contains(a.ActorGuid));
+        }
 
         var totalCount = await query.CountAsync(cancellationToken);
 
@@ -126,7 +133,7 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
     // Restricts the query to service accounts whose partition membership
     // intersects the actor's accessible partitions, mirroring how users are
     // filtered. A null partition set means no filter (unscoped read).
-    private static IQueryable<ServiceAccount> ApplyPartitionFilter(
+    internal static IQueryable<ServiceAccount> ApplyPartitionFilter(
         IQueryable<ServiceAccount> query,
         IReadOnlyCollection<Guid>? partitionGuids)
         => query.WherePartitionAccessible(

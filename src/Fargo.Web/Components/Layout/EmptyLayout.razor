@@ -1,7 +1,19 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject ThemeState Theme
 
-<FluentDesignTheme Mode="DesignThemeModes.Dark" CustomColor="@AppTheme.AccentColor" StorageName="fargo-theme" />
+<FluentDesignTheme Mode="Theme.Mode" ModeChanged="OnModeChanged" CustomColor="@AppTheme.AccentColor" StorageName="fargo-theme" />
 
 <div class="login-page">
     @Body
 </div>
+
+@code {
+    protected override void OnInitialized() => Theme.Changed += OnThemeChanged;
+
+    private void OnModeChanged(DesignThemeModes mode) => Theme.Set(mode);
+
+    private void OnThemeChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Theme.Changed -= OnThemeChanged;
+}

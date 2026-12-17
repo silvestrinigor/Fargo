@@ -1,0 +1,124 @@
+@* Edits a user group in place, one topic per save: General (PATCH), Hierarchy (parent), Permissions, Partitions. *@
+@using Fargo.Web.Users
+@inject IStringLocalizer<UserText> T
+
+<TopicEditForm Model="Model" Topics="Topics" Title="@T["Edit_GroupTitle", Group.Nameid]"
+               ActiveTab="@ActiveTab" ActiveTabChanged="ActiveTabChanged" HasChanges="HasChanges"
+               Saving="Saving" Error="@Error" ServerErrors="ServerErrors" ServerAliases="Aliases" OnSave="OnSave" OnCancel="OnCancel">
+    <Icon><FluentIcon Value="@(new RegularIcons.Size24.People())" Color="Color.Custom" CustomColor="currentColor" /></Icon>
+    <Content Context="topic">
+        @switch (topic)
+        {
+            case UserGroupTabs.General:
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Identification"]" Help="UserHelp.GroupGeneral" />
+                    @if (!CanEditFields)
+                    {
+                        <p class="fargo-hint">@T["Edit_NoPermissionFields"]</p>
+                    }
+                    <div class="fargo-fields">
+                        <div class="fargo-field wide">
+                            <FluentTextField @bind-Value="Model.Nameid" Label="@T["Field_Nameid"]" Required="true" Immediate="true"
+                                             Disabled="@(!CanEditFields || Saving)" Maxlength="100" />
+                            <ValidationMessage For="() => Model.Nameid" />
+                        </div>
+                        <div class="fargo-field wide">
+                            <FluentTextArea @bind-Value="Model.Description" Label="@T["Field_Description"]" Immediate="true" Rows="3"
+                                            Disabled="@(!CanEditFields || Saving)" Maxlength="500" Resize="TextAreaResize.Vertical" />
+                            <ValidationMessage For="() => Model.Description" />
+                        </div>
+                    </div>
+                </section>
+                break;
+
+            case UserGroupTabs.Hierarchy:
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Hierarchy"]" Help="UserHelp.Hierarchy" />
+                    <p class="fargo-hint">@(CanMove ? T["Edit_MoveHint"] : T["Edit_NoPermissionMove"])</p>
+                    @if (Model.ParentGuid is { } parent && !Tree.Groups.Contains(parent))
+                    {
+                        <p class="fargo-hint">@T["Edit_ParentHidden"]</p>
+                    }
+                    <UserGroupPicker Groups="Tree.Groups" Selected="Model.ParentGuid is { } p ? [p] : []" Exclude="_excluded"
+                                     NoneText="@T["Group_NoParentOption"]" Label="@T["Field_Parent"]" Disabled="@(!CanMove || Saving)"
+                                     OnToggle="g => Model.ParentGuid = g" OnNone="() => Model.ParentGuid = null" />
+                    <ValidationMessage For="() => Model.ParentGuid" />
+                </section>
+                break;
+
+            case UserGroupTabs.Permissions:
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Permissions"]" Help="UserHelp.GroupPermissions" />
+                    <PermissionEditor Selected="Model.Access.Permissions" CanChange="CanChangePermissions" Disabled="Saving" />
+                </section>
+                break;
+
+            case UserGroupTabs.Partitions:
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Partitions"]" Help="UserHelp.GroupPartitions" />
+                    <ActorPartitions Model="Model.Access" CanChange="CanChangePartitions" CanSearch="CanSearchPartitions"
+                                     Search="PartitionSearch" Accessible="AccessiblePartitions" Disabled="Saving" />
+                </section>
+                break;
+        }
+    </Content>
+</TopicEditForm>
+
+@code {
+    private static readonly IReadOnlyDictionary<string, string> Aliases = new Dictionary<string, string>
+    {
+        ["ParentUserGroupGuid"] = nameof(UserGroupEditModel.ParentGuid)
+    };
+
+    private IReadOnlySet<Guid> _excluded = new HashSet<Guid>();
+
+    [Parameter, EditorRequired] public UserGroupDetails Group { get; set; } = default!;
+
+    [Parameter, EditorRequired] public UserTree Tree { get; set; } = UserTree.Empty;
+
+    [Parameter, EditorRequired] public UserGroupEditModel Original { get; set; } = default!;
+
+    [Parameter, EditorRequired] public UserGroupEditModel Model { get; set; } = default!;
+
+    [Parameter] public bool CanEditFields { get; set; }
+
+    [Parameter] public bool CanMove { get; set; }
+
+    [Parameter] public bool CanChangePermissions { get; set; }
+
+    [Parameter] public bool CanChangePartitions { get; set; }
+
+    [Parameter] public bool CanSearchPartitions { get; set; }
+
+    [Parameter] public Func<string?, CancellationToken, Task<IReadOnlyList<NamedReference>>>? PartitionSearch { get; set; }
+
+    [Parameter] public IReadOnlySet<Guid>? AccessiblePartitions { get; set; }
+
+    [Parameter] public string ActiveTab { get; set; } = UserGroupTabs.General;
+
+    [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    [Parameter] public bool Saving { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public IReadOnlyDictionary<string, IReadOnlyList<string>>? ServerErrors { get; set; }
+
+    [Parameter] public EventCallback OnSave { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private IReadOnlyList<TopicEditForm.Topic> Topics =>
+    [
+        new(UserGroupTabs.General, T["Tab_General"], [nameof(UserGroupEditModel.Nameid), nameof(UserGroupEditModel.Description)]),
+        new(UserGroupTabs.Hierarchy, T["Tab_Hierarchy"], [nameof(UserGroupEditModel.ParentGuid)]),
+        new(UserGroupTabs.Permissions, T["Tab_Permissions"], []),
+        new(UserGroupTabs.Partitions, T["Tab_Partitions"], [])
+    ];
+
+    private bool HasChanges => UserGroupChangesBuilder.Build(Original, Model, ActiveTab).HasChanges;
+
+    // The API refuses a parent that is the group itself or below it, so those are not offered.
+    protected override void OnParametersSet()
+        => _excluded = new HashSet<Guid>(Tree.Groups.DescendantsOf(Group.Guid)) { Group.Guid };
+}

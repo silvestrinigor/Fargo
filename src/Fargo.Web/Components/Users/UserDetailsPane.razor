@@ -1,0 +1,265 @@
+@* The details of one user in topics, with the actions that have their own endpoint: activate, delete, and in the
+   Password topic the password reset and the expiration. *@
+@using Fargo.Web.Users
+@inject IStringLocalizer<UserText> T
+@inject IStringLocalizer<CommonText> C
+
+<header class="fargo-pane-header">
+    <FluentIcon Value="@(User.IsAdmin ? (Icon)new FilledIcons.Size24.Person() : new RegularIcons.Size24.Person())"
+                Color="Color.Custom" CustomColor="currentColor" />
+    <h1>@User.Nameid</h1>
+    @if (User.IsAdmin)
+    {
+        <span class="fargo-badge">@T["Badge_Administrator"]</span>
+    }
+    @if (!User.IsActive)
+    {
+        <span class="fargo-badge">@T["Badge_Inactive"]</span>
+    }
+    <span class="fargo-actions">
+        @if (CanEdit)
+        {
+            <FluentButton Appearance="Appearance.Outline" OnClick="OnEdit">
+                <FluentIcon Value="@(new RegularIcons.Size16.Edit())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @C["Action_Edit"]
+            </FluentButton>
+        }
+        @if (CanActivate && !User.IsAdmin)
+        {
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="OnToggleActive">
+                <FluentIcon Value="@(User.IsActive ? (Icon)new RegularIcons.Size16.PersonProhibited() : new RegularIcons.Size16.PersonAvailable())"
+                            Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @(User.IsActive ? T["Action_Deactivate"] : T["Action_Activate"])
+            </FluentButton>
+        }
+        @if (CanDelete && !User.IsAdmin)
+        {
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="OnDelete">
+                <FluentIcon Value="@(new RegularIcons.Size16.Delete())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @T["Action_Delete"]
+            </FluentButton>
+        }
+    </span>
+</header>
+
+@if (User.IsAdmin && (CanActivate || CanDelete))
+{
+    <p class="fargo-hint">@T["User_AdminProtected"]</p>
+}
+
+@if (Notice is not null)
+{
+    <StatusMessage>@Notice</StatusMessage>
+}
+
+<FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged">
+    <FluentTab Id="@UserTabs.General" Label="@T["Tab_General"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Identification"]" Help="UserHelp.General" />
+                <dl class="fargo-dl">
+                    <dt>@T["Field_Nameid"]</dt><dd>@User.Nameid</dd>
+                    <dt>@T["Field_FirstName"]</dt><dd>@(User.FirstName ?? C["Value_None"])</dd>
+                    <dt>@T["Field_LastName"]</dt><dd>@(User.LastName ?? C["Value_None"])</dd>
+                    <dt>@T["Field_Description"]</dt><dd>@(User.Description ?? C["Value_None"])</dd>
+                    <dt>@T["Field_State"]</dt><dd>@(User.IsActive ? T["State_Active"] : T["State_Inactive"])</dd>
+                    <dt>@T["Field_Identifier"]</dt><dd class="fargo-mono">@Identifiers.Display(User.Guid)</dd>
+                </dl>
+            </section>
+        </div>
+    </FluentTab>
+    <FluentTab Id="@UserTabs.Groups" Label="@T["Tab_Groups"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Groups"]" Help="UserHelp.Groups" />
+                @if (User.Groups.Count == 0)
+                {
+                    <p class="fargo-muted">@T["User_NoGroups"]</p>
+                }
+                else
+                {
+                    @if (ReferenceHelp.RestrictedSummary(R, User.Groups.Select(g => g.State).ToList(), "Summary_Groups") is { } summary)
+                    {
+                        <p class="fargo-hint">@summary</p>
+                    }
+                    <ul class="fargo-ref-list">
+                        @foreach (var group in User.Groups)
+                        {
+                            <li>
+                                <EntityReference Kind="EntityKind.UserGroup" Name="@group.Name" State="group.State" Href="@($"/user-groups/{group.Guid}")">
+                                    <IconContent><FluentIcon Value="@(new RegularIcons.Size16.People())" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" /></IconContent>
+                                </EntityReference>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        </div>
+    </FluentTab>
+    <FluentTab Id="@UserTabs.Permissions" Label="@T["Tab_Permissions"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Permissions"]" Help="UserHelp.Permissions" />
+                <PermissionEditor Selected="User.Access.Permissions" ReadOnly="true" />
+            </section>
+        </div>
+    </FluentTab>
+    <FluentTab Id="@UserTabs.Partitions" Label="@T["Tab_Partitions"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Partitions"]" Help="UserHelp.Partitions" />
+                <ActorPartitions Model="User.Access" ReadOnly="true" />
+            </section>
+        </div>
+    </FluentTab>
+    <FluentTab Id="@UserTabs.Password" Label="@T["Tab_Password"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Password"]" Help="UserHelp.Password" />
+                <dl class="fargo-dl">
+                    <dt>@T["Field_PasswordExpiration"]</dt>
+                    <dd>@(UserService.Days(User.PasswordExpiration) is { } days ? T.Plural(days, "Password_Days") : T["Password_NoExpiration"])</dd>
+                    <dt>@T["Field_PasswordChangeAt"]</dt>
+                    <dd>@(User.RequirePasswordChangeAt is { } at ? at.ToLocalTime().ToString("g") : T["Password_NoChangeRequired"])</dd>
+                </dl>
+            </section>
+
+            @if (CanChangePassword)
+            {
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_PasswordExpiration"]" />
+                    <p class="fargo-hint">@T["Password_ExpirationHint"]</p>
+                    <div class="fargo-inline">
+                        <FluentNumberField TValue="int?" @bind-Value="_expirationDays" Min="1" Max="3650" Immediate="true"
+                                           Label="@T["Password_ExpirationDaysLabel"]" Disabled="_passwordBusy" Style="width: 200px;" />
+                        <FluentButton Appearance="Appearance.Outline" Loading="_passwordBusy" Disabled="@(_passwordBusy || _expirationDays is null or < 1 or > 3650)"
+                                      OnClick="() => SetExpirationAsync(_expirationDays)">
+                            @T["Password_SetExpiration"]
+                        </FluentButton>
+                        @if (User.PasswordExpiration is not null)
+                        {
+                            <FluentButton Appearance="Appearance.Outline" Disabled="_passwordBusy" OnClick="() => SetExpirationAsync(null)">
+                                @T["Password_RemoveExpiration"]
+                            </FluentButton>
+                        }
+                    </div>
+                </section>
+
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_PasswordReset"]" Help="UserHelp.PasswordReset" />
+                    <div class="fargo-inline">
+                        <FluentTextField @bind-Value="_newPassword" TextFieldType="TextFieldType.Password" Immediate="true" Maxlength="512"
+                                         Label="@T["Password_NewLabel"]" autocomplete="new-password" Disabled="_passwordBusy" Style="width: 280px;" />
+                        <FluentButton Appearance="Appearance.Outline" Loading="_passwordBusy"
+                                      Disabled="@(_passwordBusy || (_newPassword?.Length ?? 0) < 9)" OnClick="ResetPasswordAsync">
+                            @T["Password_Reset"]
+                        </FluentButton>
+                    </div>
+                    <p class="fargo-hint">@T["Password_ResetHint"]</p>
+                </section>
+
+                @if (_passwordMessage is not null)
+                {
+                    <StatusMessage Kind="@(_passwordFailed ? StatusMessage.StatusKind.Error : StatusMessage.StatusKind.Info)">@_passwordMessage</StatusMessage>
+                }
+            }
+            else
+            {
+                <p class="fargo-hint">@T["Password_NoPermission"]</p>
+            }
+        </div>
+    </FluentTab>
+</FluentTabs>
+
+@code {
+    private int? _expirationDays;
+    private string? _newPassword;
+    private bool _passwordBusy;
+    private string? _passwordMessage;
+    private bool _passwordFailed;
+    private Guid _shownUser;
+
+    [Inject] private IStringLocalizer<ReferenceText> R { get; set; } = default!;
+
+    [Parameter, EditorRequired] public UserDetails User { get; set; } = default!;
+
+    [Parameter] public string ActiveTab { get; set; } = UserTabs.General;
+
+    [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public EventCallback OnEdit { get; set; }
+
+    [Parameter] public bool CanActivate { get; set; }
+
+    [Parameter] public EventCallback OnToggleActive { get; set; }
+
+    [Parameter] public bool CanDelete { get; set; }
+
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    /// <summary>An action of the header is running.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public bool CanChangePassword { get; set; }
+
+    /// <summary>Sets the new password; returns an error message, or <see langword="null"/> when it was set.</summary>
+    [Parameter] public Func<string, Task<string?>>? ResetPassword { get; set; }
+
+    /// <summary>Sets the expiration in days, or removes it for <see langword="null"/>; returns an error message or <see langword="null"/>.</summary>
+    [Parameter] public Func<int?, Task<string?>>? SetExpiration { get; set; }
+
+    [Parameter] public string? Notice { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_shownUser != User.Guid)
+        {
+            _shownUser = User.Guid;
+            _newPassword = null;
+            _passwordMessage = null;
+        }
+
+        if (!_passwordBusy)
+        {
+            _expirationDays = UserService.Days(User.PasswordExpiration);
+        }
+    }
+
+    private async Task ResetPasswordAsync()
+    {
+        if (ResetPassword is null || string.IsNullOrEmpty(_newPassword))
+        {
+            return;
+        }
+
+        _passwordBusy = true;
+        _passwordMessage = null;
+
+        var error = await ResetPassword(_newPassword);
+
+        // The password is not kept once sent.
+        _newPassword = error is null ? null : _newPassword;
+        _passwordFailed = error is not null;
+        _passwordMessage = error ?? T["Password_ResetDone"];
+        _passwordBusy = false;
+    }
+
+    private async Task SetExpirationAsync(int? days)
+    {
+        if (SetExpiration is null)
+        {
+            return;
+        }
+
+        _passwordBusy = true;
+        _passwordMessage = null;
+
+        var error = await SetExpiration(days);
+
+        _passwordFailed = error is not null;
+        _passwordMessage = error ?? (days is null ? T["Password_ExpirationRemoved"] : T["Password_ExpirationSet"]);
+        _passwordBusy = false;
+    }
+}

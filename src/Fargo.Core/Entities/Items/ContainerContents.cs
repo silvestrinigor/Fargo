@@ -10,7 +10,7 @@ namespace Fargo.Core.Entities.Items;
 /// </param>
 /// <param name="LostMass">
 /// The mass that counts as lost inside the container at any depth: items with their own lost status, event-tracked stock
-/// that was lost, and everything inside a lost container below this one. Not part of <paramref name="Mass">, which holds
+/// that was lost, and everything inside a lost container below this one. Not part of <paramref name="Mass"/>, which holds
 /// the active mass only.
 /// </param>
 /// <param name="LostVolume">

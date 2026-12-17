@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Items - Fargo</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>You do not have permission to read items.</value></data>
+  <data name="Page_TreeLabel" xml:space="preserve"><value>Items</value></data>
+  <data name="Page_DetailsLabel" xml:space="preserve"><value>Details</value></data>
+  <data name="Item_Label" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="Tree_Title" xml:space="preserve"><value>Items</value></data>
+  <data name="Tree_SearchPlaceholder" xml:space="preserve"><value>Search by article external id</value></data>
+  <data name="Tree_Empty" xml:space="preserve"><value>There are no items you can see yet.</value></data>
+  <data name="Tree_NoMatch" xml:space="preserve"><value>No item matches the search.</value></data>
+  <data name="Tree_ClearSearch" xml:space="preserve"><value>Clear search</value></data>
+  <data name="Tree_LoadMore" xml:space="preserve"><value>Load more</value></data>
+  <data name="Tree_LoadMoreInside" xml:space="preserve"><value>Load more items...</value></data>
+  <data name="Tree_Loading" xml:space="preserve"><value>Loading...</value></data>
+  <data name="Tree_ContainerEmpty" xml:space="preserve"><value>Empty</value></data>
+  <data name="Tree_LoadFailed" xml:space="preserve"><value>The items could not be loaded.</value></data>
+  <data name="Tree_RootCount_One" xml:space="preserve"><value>{0} item outside containers</value></data>
+  <data name="Tree_RootCount_Other" xml:space="preserve"><value>{0} items outside containers</value></data>
+  <data name="Tree_Matches_One" xml:space="preserve"><value>{0} matching item</value></data>
+  <data name="Tree_Matches_Other" xml:space="preserve"><value>{0} matching items</value></data>
+  <data name="Status_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Status_Lost" xml:space="preserve"><value>Lost</value></data>
+  <data name="Status_Consumed" xml:space="preserve"><value>Consumed</value></data>
+  <data name="Status_Unknown" xml:space="preserve"><value>Unknown status</value></data>
+  <data name="Badge_Fixed" xml:space="preserve"><value>Fixed</value></data>
+  <data name="Badge_Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Badge_InsideLost" xml:space="preserve"><value>Inside a lost container</value></data>
+  <data name="Details_SelectOne" xml:space="preserve"><value>Select an item to see its details.</value></data>
+  <data name="Details_NotAvailable" xml:space="preserve"><value>This item is not available. It does not exist, or it is in a partition you have no access to.</value></data>
+  <data name="Details_NoAccess" xml:space="preserve"><value>You do not have permission to see this item.</value></data>
+  <data name="Action_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Action_MarkLost" xml:space="preserve"><value>Mark as lost</value></data>
+  <data name="Action_MarkFound" xml:space="preserve"><value>Mark as found</value></data>
+  <data name="Action_Fix" xml:space="preserve"><value>Fix in place</value></data>
+  <data name="Action_Unfix" xml:space="preserve"><value>Unfix</value></data>
+  <data name="Action_Disassemble" xml:space="preserve"><value>Disassemble</value></data>
+  <data name="Action_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Action_Failed" xml:space="preserve"><value>The action failed: {0}</value></data>
+  <data name="Tab_General" xml:space="preserve"><value>General</value></data>
+  <data name="Tab_Location" xml:space="preserve"><value>Location</value></data>
+  <data name="Tab_Contents" xml:space="preserve"><value>Contents</value></data>
+  <data name="Tab_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Tab_History" xml:space="preserve"><value>History</value></data>
+  <data name="Section_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Section_Location" xml:space="preserve"><value>Where it is</value></data>
+  <data name="Section_Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Section_Usage" xml:space="preserve"><value>Capacity in use</value></data>
+  <data name="Section_Inventory" xml:space="preserve"><value>What it holds</value></data>
+  <data name="Section_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Section_Movements" xml:space="preserve"><value>Movements</value></data>
+  <data name="Field_Article" xml:space="preserve"><value>Article</value></data>
+  <data name="Field_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Field_Container" xml:space="preserve"><value>Container</value></data>
+  <data name="Field_IsContainer" xml:space="preserve"><value>Is a container</value></data>
+  <data name="Field_Fixed" xml:space="preserve"><value>Fixed in place</value></data>
+  <data name="Field_ProducedAt" xml:space="preserve"><value>Produced</value></data>
+  <data name="Field_ExpiresAt" xml:space="preserve"><value>Expires</value></data>
+  <data name="Field_Identifier" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Value_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Value_No" xml:space="preserve"><value>No</value></data>
+  <data name="Fixed_Yes" xml:space="preserve"><value>Yes: it cannot be moved until unfixed</value></data>
+  <data name="Expires_Never" xml:space="preserve"><value>Does not expire</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading...</value></data>
+  <data name="Location_None" xml:space="preserve"><value>Not in a container.</value></data>
+  <data name="Location_LoadFailed" xml:space="preserve"><value>The containers could not be loaded.</value></data>
+  <data name="Move_Fixed" xml:space="preserve"><value>A fixed item cannot be moved. Unfix it first.</value></data>
+  <data name="Move_ChooseContainer" xml:space="preserve"><value>Choose the container to move it into.</value></data>
+  <data name="Move_EnforceLimits" xml:space="preserve"><value>Refuse the move if the container would exceed its maximum mass or volume</value></data>
+  <data name="Move_Button" xml:space="preserve"><value>Move here</value></data>
+  <data name="Move_Remove" xml:space="preserve"><value>Take out of its container</value></data>
+  <data name="Usage_Mass" xml:space="preserve"><value>Mass</value></data>
+  <data name="Usage_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Usage_NoMaximum" xml:space="preserve"><value>{0} (no maximum)</value></data>
+  <data name="Usage_OfMaximum" xml:space="preserve"><value>{0} of {1} ({2}%)</value></data>
+  <data name="Usage_Incomplete" xml:space="preserve"><value>Some items inside have no mass or volume, so the real use can be higher.</value></data>
+  <data name="Inventory_Empty" xml:space="preserve"><value>The container is empty.</value></data>
+  <data name="Inventory_Hint" xml:space="preserve"><value>Counts include the items inside containers within this one.</value></data>
+  <data name="Contents_LoadFailed" xml:space="preserve"><value>The contents could not be loaded.</value></data>
+  <data name="Partitions_None" xml:space="preserve"><value>Not placed in any partition.</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>The item has not been moved.</value></data>
+  <data name="History_MovedInto" xml:space="preserve"><value>Moved into</value></data>
+  <data name="History_Container" xml:space="preserve"><value>container {0}</value></data>
+  <data name="History_TakenOut" xml:space="preserve"><value>Taken out of its container</value></data>
+  <data name="History_LoadFailed" xml:space="preserve"><value>The history could not be loaded.</value></data>
+  <data name="Picker_Chosen" xml:space="preserve"><value>Container:</value></data>
+  <data name="Picker_None" xml:space="preserve"><value>None</value></data>
+  <data name="Picker_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Picker_SearchPlaceholder" xml:space="preserve"><value>Search containers by article external id</value></data>
+  <data name="Picker_PathLabel" xml:space="preserve"><value>Containers above</value></data>
+  <data name="Picker_Top" xml:space="preserve"><value>Top</value></data>
+  <data name="Picker_PutHere" xml:space="preserve"><value>Choose {0}</value></data>
+  <data name="Picker_Open" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="Picker_Excluded" xml:space="preserve"><value>An item cannot go inside itself.</value></data>
+  <data name="Picker_NoContainers" xml:space="preserve"><value>No container here.</value></data>
+  <data name="Picker_LoadMore" xml:space="preserve"><value>Load more</value></data>
+  <data name="Picker_LoadFailed" xml:space="preserve"><value>The containers could not be loaded.</value></data>
+  <data name="Picker_RestrictedArticle" xml:space="preserve"><value>Restricted article</value></data>
+  <data name="Edit_Title" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="Save_Failed" xml:space="preserve"><value>The changes were not saved: {0}</value></data>
+  <data name="Notice_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Notice_Created" xml:space="preserve"><value>Item created.</value></data>
+  <data name="Notice_Lost" xml:space="preserve"><value>Marked as lost.</value></data>
+  <data name="Notice_Found" xml:space="preserve"><value>Marked as found.</value></data>
+  <data name="Notice_Fixed" xml:space="preserve"><value>Fixed in place.</value></data>
+  <data name="Notice_Unfixed" xml:space="preserve"><value>Unfixed.</value></data>
+  <data name="Notice_Disassembled" xml:space="preserve"><value>Kit disassembled. Its components are free again.</value></data>
+  <data name="Notice_Removed" xml:space="preserve"><value>Taken out of its container.</value></data>
+  <data name="Notice_Moved" xml:space="preserve"><value>Moved.</value></data>
+  <data name="Notice_Deleted" xml:space="preserve"><value>Item deleted.</value></data>
+  <data name="Discard_Title" xml:space="preserve"><value>Discard the changes?</value></data>
+  <data name="Discard_Message" xml:space="preserve"><value>The changes you made are not saved.</value></data>
+  <data name="Discard_Confirm" xml:space="preserve"><value>Discard</value></data>
+  <data name="Discard_Keep" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="Lost_Title" xml:space="preserve"><value>Mark {0} as lost?</value></data>
+  <data name="Lost_Message" xml:space="preserve"><value>The item and everything inside it count as lost until it is found.</value></data>
+  <data name="Found_Title" xml:space="preserve"><value>Mark {0} as found?</value></data>
+  <data name="Found_Message" xml:space="preserve"><value>The item counts as active stock again.</value></data>
+  <data name="Fix_Title" xml:space="preserve"><value>Fix {0} in place?</value></data>
+  <data name="Fix_Message" xml:space="preserve"><value>A fixed item cannot be moved until it is unfixed.</value></data>
+  <data name="Unfix_Title" xml:space="preserve"><value>Unfix {0}?</value></data>
+  <data name="Unfix_Message" xml:space="preserve"><value>The item can be moved again.</value></data>
+  <data name="Disassemble_Title" xml:space="preserve"><value>Disassemble {0}?</value></data>
+  <data name="Disassemble_Message" xml:space="preserve"><value>The kit item is consumed and its component items are free again.</value></data>
+  <data name="Remove_Title" xml:space="preserve"><value>Take {0} out of its container?</value></data>
+  <data name="Remove_Message" xml:space="preserve"><value>The item stays, outside any container.</value></data>
+  <data name="Delete_Title" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="Delete_Message" xml:space="preserve"><value>The item is removed for good.</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>New item</value></data>
+  <data name="Create_StepsLabel" xml:space="preserve"><value>Steps</value></data>
+  <data name="Create_Step_Article" xml:space="preserve"><value>Article</value></data>
+  <data name="Create_Step_Location" xml:space="preserve"><value>Location</value></data>
+  <data name="Create_Step_Details" xml:space="preserve"><value>Production</value></data>
+  <data name="Create_Step_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Create_ChooseArticle" xml:space="preserve"><value>Which article is it?</value></data>
+  <data name="Create_ChosenArticle" xml:space="preserve"><value>Chosen: {0}</value></data>
+  <data name="Create_KitIsAssembled" xml:space="preserve"><value>A kit is assembled from its component items: use Assembled kit.</value></data>
+  <data name="Create_EventTracked" xml:space="preserve"><value>Tracked by events: its stock is recorded as movements, not as items.</value></data>
+  <data name="Create_WhereIsIt" xml:space="preserve"><value>Where is it?</value></data>
+  <data name="Create_NoContainer" xml:space="preserve"><value>Not in a container</value></data>
+  <data name="Create_Production" xml:space="preserve"><value>Production</value></data>
+  <data name="Create_ProducedNow" xml:space="preserve"><value>Produced now</value></data>
+  <data name="Create_ProducedOn" xml:space="preserve"><value>Produced on</value></data>
+  <data name="Create_ProductionHint" xml:space="preserve"><value>The production date starts the shelf life of the article, if it has one.</value></data>
+  <data name="Create_PartitionsDefault" xml:space="preserve"><value>No partition chosen.</value></data>
+  <data name="Create_Failed" xml:space="preserve"><value>The item was not created: {0}</value></data>
+  <data name="Assemble_Title" xml:space="preserve"><value>Assemble a kit</value></data>
+  <data name="Assemble_Step_Kit" xml:space="preserve"><value>Kit</value></data>
+  <data name="Assemble_Step_Components" xml:space="preserve"><value>Components</value></data>
+  <data name="Assemble_Step_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Assemble_ChooseKit" xml:space="preserve"><value>Which kit is it?</value></data>
+  <data name="Assemble_NotAKit" xml:space="preserve"><value>Not a kit article.</value></data>
+  <data name="Assemble_ChooseItems" xml:space="preserve"><value>Choose the component items</value></data>
+  <data name="Assemble_Component" xml:space="preserve"><value>{0} (quantity {1})</value></data>
+  <data name="Assemble_NoItems" xml:space="preserve"><value>No active item of this article you can see.</value></data>
+  <data name="Assemble_NotSearchable" xml:space="preserve"><value>This article has no external id, so its items cannot be listed here.</value></data>
+  <data name="Assemble_InContainer" xml:space="preserve"><value>in a container</value></data>
+  <data name="Assemble_Button" xml:space="preserve"><value>Assemble</value></data>
+  <data name="Assemble_LoadFailed" xml:space="preserve"><value>The components could not be loaded: {0}</value></data>
+  <data name="Assemble_Failed" xml:space="preserve"><value>The kit was not assembled: {0}</value></data>
+  <data name="Help_Tree_Title" xml:space="preserve"><value>Items</value></data>
+  <data name="Help_Tree_P1" xml:space="preserve"><value>An item is one physical unit of an article. A container holds the items inside it; open it to load them.</value></data>
+  <data name="Help_Tree_P2" xml:space="preserve"><value>The search matches the external id of the article. A search lists the matching items without their containers.</value></data>
+  <data name="Help_General_Title" xml:space="preserve"><value>Item</value></data>
+  <data name="Help_General_P1" xml:space="preserve"><value>An item is one unit of an article, tracked on its own: where it is, when it was produced and when it expires.</value></data>
+  <data name="Help_General_P2" xml:space="preserve"><value>A lost item still exists but does not count as available stock. A consumed item was used up, for example a disassembled kit.</value></data>
+  <data name="Help_Location_Title" xml:space="preserve"><value>Location</value></data>
+  <data name="Help_Location_P1" xml:space="preserve"><value>The path goes from the outermost container down. Moving a container moves everything inside it.</value></data>
+  <data name="Help_Move_Title" xml:space="preserve"><value>Moving an item</value></data>
+  <data name="Help_Move_P1" xml:space="preserve"><value>Choose a container to move the item into. A fixed item cannot be moved, and an item cannot go inside itself.</value></data>
+  <data name="Help_Contents_Title" xml:space="preserve"><value>Contents</value></data>
+  <data name="Help_Contents_P1" xml:space="preserve"><value>What the container holds, counted per article. The capacity compares the mass and volume inside with the container's maximum.</value></data>
+  <data name="Help_Partitions_Title" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Help_Partitions_P1" xml:space="preserve"><value>Partitions decide who can see and change the item.</value></data>
+  <data name="Help_History_Title" xml:space="preserve"><value>Movements</value></data>
+  <data name="Help_History_P1" xml:space="preserve"><value>Every time the item went into a container or was taken out, newest first.</value></data>
+  <data name="Help_Create_Title" xml:space="preserve"><value>New item</value></data>
+  <data name="Help_Create_P1" xml:space="preserve"><value>One item of an article per create. Choose the article, then optionally its container and production date.</value></data>
+  <data name="Help_Create_P2" xml:space="preserve"><value>Kits are assembled from their component items with Assembled kit, and event-tracked articles have no items.</value></data>
+  <data name="Help_Assemble_Title" xml:space="preserve"><value>Assemble a kit</value></data>
+  <data name="Help_Assemble_P1" xml:space="preserve"><value>A kit item is built from items of its component articles, which go inside it.</value></data>
+  <data name="Help_Assemble_P2" xml:space="preserve"><value>Disassembling the kit later consumes it and frees the components.</value></data>
+</root>

@@ -8,7 +8,7 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// What a user list returns: the user&apos;s own columns, without the authentication settings, permissions, partitions,partition accesses and user groups. UserDto, from the get-by-guid query, has the rest.
+    /// What a user list returns: the user&apos;s own columns and the groups it belongs to, without the authenticationsettings, permissions, partitions and partition accesses. UserDto, from the get-by-guid query, has the rest.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UserSummaryDto : IAdditionalDataHolder, IParsable
@@ -53,6 +53,14 @@ namespace Fargo.Client.Models
 #else
         public string Nameid { get; set; }
 #endif
+        /// <summary>The userGroups property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<Guid?>? UserGroups { get; set; }
+#nullable restore
+#else
+        public List<Guid?> UserGroups { get; set; }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.UserSummaryDto"/> and sets the default values.
         /// </summary>
@@ -85,6 +93,7 @@ namespace Fargo.Client.Models
                 { "isAdmin", n => { IsAdmin = n.GetBoolValue(); } },
                 { "lastName", n => { LastName = n.GetStringValue(); } },
                 { "nameid", n => { Nameid = n.GetStringValue(); } },
+                { "userGroups", n => { UserGroups = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
             };
         }
         /// <summary>
@@ -101,6 +110,7 @@ namespace Fargo.Client.Models
             writer.WriteBoolValue("isAdmin", IsAdmin);
             writer.WriteStringValue("lastName", LastName);
             writer.WriteStringValue("nameid", Nameid);
+            writer.WriteCollectionOfPrimitiveValues<Guid?>("userGroups", UserGroups);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -1,6 +1,8 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject ThemeState Theme
 
-<FluentDesignTheme Mode="DesignThemeModes.Dark" CustomColor="@AppTheme.AccentColor" StorageName="fargo-theme" />
+<FluentDesignTheme Mode="Theme.Mode" ModeChanged="OnModeChanged" CustomColor="@AppTheme.AccentColor" StorageName="fargo-theme" />
 
 <FluentLayout>
     <AppHeader />
@@ -20,3 +22,14 @@
 <FluentTooltipProvider />
 <FluentMessageBarProvider />
 <FluentMenuProvider />
+
+@code {
+    protected override void OnInitialized() => Theme.Changed += OnThemeChanged;
+
+    // The component reports the mode loaded from storage or changed from the header; keep the shared state in step.
+    private void OnModeChanged(DesignThemeModes mode) => Theme.Set(mode);
+
+    private void OnThemeChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Theme.Changed -= OnThemeChanged;
+}

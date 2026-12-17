@@ -11,7 +11,7 @@ namespace Fargo.Web.Account;
 /// </remarks>
 public static class AccountHelp
 {
-    public static readonly HelpTopic Profile = HelpTopic.Localized<AccountText>("Profile", 3);
+    public static readonly HelpTopic Profile = HelpTopic.Localized<AccountText>("Profile", 2);
 
     public static readonly HelpTopic Password = HelpTopic.Localized<AccountText>("Password", 2);
 }

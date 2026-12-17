@@ -1,0 +1,39 @@
+@* An item by its article and short id, such as "Steel Bolt M8 · 1D222C38". When the article cannot be seen, the
+   restricted text instead of its name; the short id still tells the item apart. *@
+@using Fargo.Web.Items
+@inject IStringLocalizer<ItemText> T
+@inject IStringLocalizer<ReferenceText> R
+
+<span class="item-label">
+    @if (ShowIcon)
+    {
+        <ArticleTypeIcon Type="Article?.Type" />
+    }
+    @if (Href is not null)
+    {
+        <a href="@Href">@Text</a>
+    }
+    else
+    {
+        <span>@Text</span>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public Guid ItemGuid { get; set; }
+
+    [Parameter] public ItemArticle? Article { get; set; }
+
+    [Parameter] public bool ShowIcon { get; set; } = true;
+
+    [Parameter] public string? Href { get; set; }
+
+    private string Text => T["Item_Label", ArticleName, Identifiers.Short(ItemGuid)];
+
+    private string ArticleName => Article switch
+    {
+        { State: ReferenceState.Available, Name: { } name } => name,
+        { State: var state } => ReferenceHelp.Label(R, EntityKind.Article, state),
+        null => ReferenceHelp.Label(R, EntityKind.Article, ReferenceState.Loading)
+    };
+}

@@ -18,7 +18,7 @@
 
 @if (!_checked)
 {
-    <div class="partitions-center"><FluentProgressRing /></div>
+    <div class="fargo-center"><FluentProgressRing /></div>
 }
 else if (!_canRead)
 {
@@ -26,8 +26,8 @@ else if (!_canRead)
 }
 else
 {
-    <div class="partitions-layout">
-        <aside class="partitions-tree" aria-label="@T["Page_TreeLabel"]">
+    <div class="fargo-layout">
+        <aside class="fargo-layout-list" aria-label="@T["Page_TreeLabel"]">
             <PartitionTreePane Tree="_tree"
                                Loading="_treeLoading"
                                Error="@_treeError"
@@ -35,7 +35,7 @@ else
                                OnSelect="Select" />
         </aside>
 
-        <section class="partitions-details" aria-label="@T["Page_DetailsLabel"]">
+        <section class="fargo-layout-details" aria-label="@T["Page_DetailsLabel"]">
             @if (_editModel is not null && _editOriginal is not null && _partition is not null)
             {
                 <PartitionEditForm Partition="_partition"
@@ -56,7 +56,7 @@ else
                 <PartitionDetailsPane State="_detailsState"
                                       Partition="_partition"
                                       Tree="_tree"
-                                      EntityKinds="_entityKinds"
+                                      CanReadEntities="_canReadEntities"
                                       @bind-ActiveTab="_tab"
                                       CanEdit="_access.CanEditAnyPartitionPart"
                                       OnEdit="StartEdit"
@@ -79,7 +79,7 @@ else
     private bool _checked;
     private bool _canRead;
     private UserAccess _access = UserAccess.None;
-    private IReadOnlyList<PartitionEntityKind> _entityKinds = [];
+    private bool _canReadEntities;
 
     private PartitionTree _tree = PartitionTree.Empty;
     private bool _treeLoading = true;
@@ -121,7 +121,7 @@ else
         {
             _access = await Access.GetAsync();
             _canRead = _access.CanReadPartitions;
-            _entityKinds = EntityKindsFor(_access);
+            _canReadEntities = _access.CanReadAnyPartitionEntity;
         }
         catch (Exception ex) when (IsHandled(ex, out var message))
         {
@@ -156,34 +156,6 @@ else
 
             await LoadDetailsAsync();
         }
-    }
-
-    // The Entities topic lists only the kinds the user may read; the API would refuse the others.
-    private static IReadOnlyList<PartitionEntityKind> EntityKindsFor(UserAccess access)
-    {
-        var kinds = new List<PartitionEntityKind>();
-
-        if (access.CanReadArticles)
-        {
-            kinds.Add(PartitionEntityKind.Article);
-        }
-
-        if (access.CanReadItems)
-        {
-            kinds.Add(PartitionEntityKind.Item);
-        }
-
-        if (access.CanReadUsers)
-        {
-            kinds.Add(PartitionEntityKind.User);
-        }
-
-        if (access.CanReadUserGroups)
-        {
-            kinds.Add(PartitionEntityKind.UserGroup);
-        }
-
-        return kinds;
     }
 
     private void Select(Guid guid) => Navigation.NavigateTo($"/partitions/{guid}");

@@ -14,7 +14,7 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>A number and a unit, written as text, for example &quot;2.5 kg&quot;. Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.</summary>
+        /// <summary>The mass that counts as lost, in the same unit as Used: lost items, lost event-tracked stock andeverything inside a lost container below this one. It takes no capacity.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Lost { get; set; }
@@ -22,7 +22,7 @@ namespace Fargo.Client.Models
 #else
         public string Lost { get; set; }
 #endif
-        /// <summary>A number and a unit, written as text, for example &quot;2.5 kg&quot;. Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.</summary>
+        /// <summary>`null` when the container has no maximum mass.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Maximum { get; set; }
@@ -30,7 +30,7 @@ namespace Fargo.Client.Models
 #else
         public string Maximum { get; set; }
 #endif
-        /// <summary>A number and a unit, written as text, for example &quot;2.5 kg&quot;. Units: mg, g, kg, t, oz, lb. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/mass-units.</summary>
+        /// <summary>In the unit of Maximum, or in kilograms without a maximum. Active stock only.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Used { get; set; }
@@ -38,7 +38,7 @@ namespace Fargo.Client.Models
 #else
         public string Used { get; set; }
 #endif
-        /// <summary>The utilizationPercentage property</summary>
+        /// <summary>Above 100 when the container is over its maximum. `null` without a maximum.</summary>
         public double? UtilizationPercentage { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Fargo.Client.Models.ItemContainerMassUsageDto"/> and sets the default values.

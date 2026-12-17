@@ -303,3 +303,452 @@ html body ::-webkit-scrollbar-thumb {
 html body ::-webkit-scrollbar-thumb:hover {
     background: var(--fargo-scrollbar-hover);
 }
+/* Tree views sit on the content background, not on a Fluent layer fill. */
+html body .fargo-tree {
+    width: 100%;
+    background: transparent;
+}
+
+/* Fluent paints each row with its stealth fill, which is lighter than the content. The rows are styled through their
+   shadow part, since FAST sets that token on each item and an inherited override does not reach it. */
+html body .fargo-tree fluent-tree-item::part(positioning-region) {
+    background: transparent;
+}
+
+html body .fargo-tree fluent-tree-item:not([disabled])::part(positioning-region):hover {
+    background: var(--fargo-hover);
+}
+
+html body .fargo-tree fluent-tree-item:not([disabled])[selected]::part(positioning-region) {
+    background: var(--neutral-fill-secondary-rest);
+}
+
+/* A pinned item (the global partition) is always open, so it has no expand/collapse toggle. Its icon takes the place
+   of the toggle, where the root arrows of the other trees are, and everything below it moves left by the same 20px,
+   so each child's arrow stays under its parent's icon. Fluent indents each level by 1em, and the font size grows by
+   20px per level, so 1em - 20px keeps the 20px step. */
+html body .fargo-tree fluent-tree-item.fargo-tree-pinned::part(expand-collapse-button) {
+    display: none;
+}
+
+html body .fargo-tree fluent-tree-item.fargo-tree-pinned::part(content-region) {
+    margin-inline-start: 12px;
+}
+
+html body .fargo-tree fluent-tree-item.fargo-tree-pinned fluent-tree-item {
+    --tree-item-nested-width: calc(1em - 20px);
+}
+
+/* A short state next to a tree row, such as "Inactive" or "Lost". Text, never color alone. */
+.fargo-tree-badge {
+    flex-shrink: 0;
+    margin-inline-start: 6px;
+    padding: 0 6px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+.fargo-tree-detail {
+    margin-inline-start: 6px;
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+.fargo-list-more {
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+}
+
+/* ----- Entity pages: the shared master-detail layout of users, items and service accounts ----- */
+
+/* Fills the content area. The divider sits halfway: 16px on each side, the same step as the content padding. */
+.fargo-layout {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+}
+
+.fargo-layout-list {
+    min-height: 0;
+    padding-inline-end: 16px;
+    border-inline-end: 1px solid var(--fargo-border);
+}
+
+.fargo-layout-details {
+    min-width: 0;
+    min-height: 0;
+    padding-inline: 16px 8px;
+    overflow-y: auto;
+}
+
+.fargo-center {
+    display: flex;
+    justify-content: center;
+    padding: 48px;
+}
+
+@media (max-width: 900px) {
+    .fargo-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 50% 1fr;
+    }
+
+    .fargo-layout-list {
+        padding-inline-end: 0;
+        padding-bottom: 16px;
+        border-inline-end: 0;
+        border-bottom: 1px solid var(--fargo-border);
+    }
+
+    .fargo-layout-details {
+        padding-inline: 0 12px;
+        padding-top: 16px;
+    }
+}
+
+.fargo-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.fargo-pane-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.fargo-pane-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--fargo-text-strong);
+    overflow-wrap: anywhere;
+}
+
+.fargo-badge {
+    padding: 0 8px;
+    border: 1px solid var(--fargo-border);
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+.fargo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-inline-start: auto;
+}
+
+.fargo-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius, 4px);
+    background: var(--fargo-surface);
+}
+
+.fargo-tab-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 16px;
+}
+
+.fargo-dl {
+    display: grid;
+    grid-template-columns: minmax(120px, 200px) 1fr;
+    gap: 8px 16px;
+    margin: 0;
+}
+
+.fargo-dl dt {
+    color: var(--fargo-text-muted);
+}
+
+.fargo-dl dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.fargo-pane a {
+    color: var(--fargo-text);
+    text-decoration: underline;
+}
+
+.fargo-mono {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+}
+
+.fargo-muted {
+    margin: 0;
+    color: var(--fargo-text-muted);
+}
+
+.fargo-hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+.fargo-path {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fargo-path li + li::before {
+    content: "/";
+    margin-inline-end: 4px;
+    color: var(--fargo-text-muted);
+}
+
+.fargo-ref-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fargo-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.fargo-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.fargo-field.wide {
+    grid-column: 1 / -1;
+}
+
+.fargo-field fluent-text-field,
+.fargo-field fluent-text-area,
+.fargo-field fluent-number-field,
+.fargo-field fluent-select {
+    width: 100%;
+}
+
+.fargo-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.fargo-edit-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Stays at the bottom of the scrolling details pane, so Save and Cancel are always in reach. */
+.fargo-edit-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+    padding: 12px 0;
+    border-top: 1px solid var(--fargo-border);
+    background: var(--fargo-bg);
+}
+
+/* ----- Create forms inside the create dialog ----- */
+
+.fargo-create {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+}
+
+.fargo-create > form,
+.fargo-create-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* The fields scroll inside a bounded area, so the actions never leave the dialog. The bound is the dialog height
+   (CreateDialogLauncher) minus its title, the step bar, the header and the actions. */
+.fargo-create-scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    max-height: calc(min(720px, 90vh) - 290px);
+    overflow-y: auto;
+    padding-inline-end: 8px;
+}
+
+.fargo-create-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--fargo-border);
+}
+
+.fargo-create-actions .cancel {
+    margin-inline-start: auto;
+}
+
+.fargo-steps {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+.fargo-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.fargo-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--fargo-border);
+    border-radius: 50%;
+    font-size: 11px;
+}
+
+.fargo-step.done .fargo-step-number {
+    border-color: var(--fargo-text-muted);
+}
+
+.fargo-step.current {
+    color: var(--fargo-text-strong);
+    font-weight: 600;
+}
+
+.fargo-step.current .fargo-step-number {
+    border-color: var(--fargo-text);
+    background: var(--fargo-inverse-bg);
+    color: var(--fargo-inverse-text);
+}
+
+/* A list of choices (groups, containers): one row per option, the chosen ones marked by a checkmark and weight. */
+.fargo-options {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 280px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.fargo-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--control-corner-radius, 4px);
+    background: transparent;
+    color: var(--fargo-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.fargo-option:hover:not(:disabled) {
+    background: var(--fargo-hover);
+}
+
+.fargo-option:focus-visible {
+    outline: 2px solid var(--focus-stroke-outer);
+    outline-offset: -2px;
+}
+
+.fargo-option.selected {
+    border-color: var(--fargo-border);
+    font-weight: 600;
+}
+
+.fargo-option:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.fargo-option-mark {
+    display: inline-flex;
+    width: 16px;
+}
+
+.fargo-option-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fargo-option-meta {
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+/* A secret shown once: monospaced, selectable, wrapped. */
+.fargo-secret {
+    padding: 8px 12px;
+    border: 2px dashed var(--fargo-border);
+    border-radius: var(--control-corner-radius, 4px);
+    font-family: Consolas, "Courier New", monospace;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+/* A quiet lock at the end of a tree row, marking a reference the actor cannot see. */
+.fargo-tree-lock {
+    display: inline-flex;
+    margin-inline-start: 6px;
+    color: var(--fargo-text-muted);
+}
+
+/* The "New" button fills the rail; center its icon and label, which the button's start/content/end slots otherwise
+   leave slightly off-center. The content part is reached through ::part, exposed by the Fluent button. */
+html body .create-menu fluent-button::part(control) {
+    justify-content: center;
+    align-items: center;
+}
+
+html body .create-menu fluent-button::part(content) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

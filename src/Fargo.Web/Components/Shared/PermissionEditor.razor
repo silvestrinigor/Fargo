@@ -1,0 +1,119 @@
+@* The direct permissions of a user, user group or service account, grouped by entity. Read-only it lists the granted
+   ones; editable it shows a checkbox for every permission and changes Selected in place. *@
+@inject IStringLocalizer<PermissionText> T
+
+@if (ReadOnly)
+{
+    @if (Selected.Count == 0)
+    {
+        <p class="fargo-muted">@(EmptyText ?? T["Editor_None"])</p>
+    }
+    else
+    {
+        <p class="fargo-hint">@T.Plural(Selected.Count, "Editor_Count")</p>
+        <div class="permission-groups">
+            @foreach (var group in PermissionCatalog.Groups.Where(g => g.Permissions.Any(p => Selected.Contains(p.Value))))
+            {
+                <div class="permission-group">
+                    <h3>@T[$"Group_{group.Key}"]</h3>
+                    <ul>
+                        @foreach (var permission in group.Permissions.Where(p => Selected.Contains(p.Value)))
+                        {
+                            <li>@T[$"Permission_{permission.Name}"]</li>
+                        }
+                    </ul>
+                </div>
+            }
+            @if (Unknown.Count > 0)
+            {
+                <div class="permission-group">
+                    <ul>
+                        @foreach (var value in Unknown)
+                        {
+                            <li>@T["Permission_Unknown"] (@value)</li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    }
+}
+else
+{
+    @if (!CanChange)
+    {
+        <p class="fargo-hint">@T["Editor_NoPermissionToChange"]</p>
+    }
+    <div class="permission-groups" role="group" aria-label="@T["Editor_Label"]">
+        @foreach (var group in PermissionCatalog.Groups)
+        {
+            var title = T[$"Group_{group.Key}"].Value;
+            var count = group.Permissions.Count(p => Selected.Contains(p.Value));
+
+            <fieldset class="permission-group">
+                <legend>
+                    <span>@title</span>
+                    <span class="fargo-option-meta">@T["Editor_GroupCount", count, group.Permissions.Count]</span>
+                    @if (CanChange)
+                    {
+                        <FluentButton Appearance="Appearance.Stealth" Disabled="Disabled"
+                                      OnClick="() => SetGroupAsync(group, count < group.Permissions.Count)">
+                            @(count < group.Permissions.Count ? T["Editor_SelectAll", title] : T["Editor_ClearAll", title])
+                        </FluentButton>
+                    }
+                </legend>
+                @foreach (var permission in group.Permissions)
+                {
+                    <FluentCheckbox Value="@Selected.Contains(permission.Value)"
+                                    ValueChanged="@((bool on) => ToggleAsync(permission.Value, on))"
+                                    Disabled="@(Disabled || !CanChange)"
+                                    Label="@T[$"Permission_{permission.Name}"]" />
+                }
+            </fieldset>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public HashSet<int> Selected { get; set; } = [];
+
+    [Parameter] public bool ReadOnly { get; set; }
+
+    [Parameter] public bool CanChange { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>The text when nothing is granted; "No permission granted directly." when not given.</summary>
+    [Parameter] public string? EmptyText { get; set; }
+
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    // Numbers a newer API may send that this version has no label for: shown, never dropped.
+    private IReadOnlyList<int> Unknown
+        => Selected.Where(v => PermissionCatalog.LabelKey(v) == "Permission_Unknown").Order().ToList();
+
+    private async Task ToggleAsync(int permission, bool on)
+    {
+        if (on ? Selected.Add(permission) : Selected.Remove(permission))
+        {
+            await OnChanged.InvokeAsync();
+        }
+    }
+
+    private async Task SetGroupAsync(PermissionGroup group, bool on)
+    {
+        foreach (var permission in group.Permissions)
+        {
+            if (on)
+            {
+                Selected.Add(permission.Value);
+            }
+            else
+            {
+                Selected.Remove(permission.Value);
+            }
+        }
+
+        await OnChanged.InvokeAsync();
+    }
+}

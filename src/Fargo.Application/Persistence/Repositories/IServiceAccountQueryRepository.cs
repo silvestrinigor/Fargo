@@ -17,5 +17,6 @@ public interface IServiceAccountQueryRepository
     Task<PagedResult<ServiceAccountSummaryDto>> GetManyInfoAsync(
         Pagination pagination,
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
+        IReadOnlyCollection<Guid>? guids = null,
         CancellationToken cancellationToken = default);
 }

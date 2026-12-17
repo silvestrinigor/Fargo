@@ -64,7 +64,7 @@ public class SupplyOrderReceiveCommandHandlerTests
 
         await CreateHandler().HandleAsync(command);
 
-        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e =>
+        stockEventRepository.Received(1).Add(Arg.Is<StockEvent>(e => e != null &&
             e.ArticleGuid == article.Guid && e.StockEventType == StockEventType.StockAdded));
         itemRepository.DidNotReceive().Add(Arg.Any<Item>());
     }

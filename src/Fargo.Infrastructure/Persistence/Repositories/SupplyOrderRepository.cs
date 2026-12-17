@@ -55,6 +55,7 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
         SupplyOrderStatus? status = null,
         Sort? sort = null,
         string? search = null,
+        IReadOnlyCollection<Guid>? guids = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(context.SupplyOrders.AsNoTracking(), childOfAnyOfThesePartitions);
@@ -65,6 +66,12 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
         }
 
         queryFiltered = ApplySearch(queryFiltered, search);
+
+        // The API binds a missing guids parameter to an empty array, so empty means "no filter".
+        if (guids is { Count: > 0 })
+        {
+            queryFiltered = queryFiltered.Where(o => guids.Contains(o.Guid));
+        }
 
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
@@ -82,7 +89,7 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
             sort ?? DefaultSort);
     }
 
-    private static IQueryable<SupplyOrder> ApplyPartitionFilter(
+    internal static IQueryable<SupplyOrder> ApplyPartitionFilter(
         IQueryable<SupplyOrder> query,
         IReadOnlyCollection<Guid>? partitionGuids)
         => query.WherePartitionAccessible(
@@ -90,7 +97,7 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
             order => order.Partitions,
             partition => partition.PartitionGuid);
 
-    private static IQueryable<SupplyOrder> ApplySearch(IQueryable<SupplyOrder> query, string? search)
+    internal static IQueryable<SupplyOrder> ApplySearch(IQueryable<SupplyOrder> query, string? search)
     {
         if (string.IsNullOrWhiteSpace(search))
         {

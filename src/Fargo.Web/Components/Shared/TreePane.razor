@@ -1,0 +1,102 @@
+@* The left pane of an entity page: title, search, summary and the loading, error, empty and no-match states around
+   the tree or list the page renders as ChildContent. *@
+<div class="list-pane">
+    <div class="list-header">
+        <span class="list-title">@Title</span>
+        @if (Help is not null)
+        {
+            <InfoButton Topic="Help" />
+        }
+        @if (Tools is not null)
+        {
+            <span class="list-tools">@Tools</span>
+        }
+    </div>
+
+    <FluentSearch Value="@Search"
+                  ValueChanged="SearchChanged"
+                  Immediate="true"
+                  ImmediateDelay="@SearchDelay"
+                  Placeholder="@SearchPlaceholder"
+                  aria-label="@SearchPlaceholder"
+                  Style="width: 100%;" />
+
+    @if (Filters is not null)
+    {
+        <div class="list-filters">@Filters</div>
+    }
+
+    <div class="list-body">
+        @if (Loading && IsEmpty)
+        {
+            <div class="list-center"><FluentProgressRing /></div>
+        }
+        else if (Error is not null)
+        {
+            <StatusMessage Kind="StatusMessage.StatusKind.Error">@Error</StatusMessage>
+        }
+        else if (IsEmpty && HasSearch)
+        {
+            <StatusMessage>@NoMatchText</StatusMessage>
+            <div class="list-more">
+                <FluentButton Appearance="Appearance.Outline" OnClick="() => SearchChanged.InvokeAsync(null)">@ClearSearchText</FluentButton>
+            </div>
+        }
+        else if (IsEmpty)
+        {
+            <StatusMessage>@EmptyText</StatusMessage>
+        }
+        else
+        {
+            @ChildContent
+        }
+    </div>
+
+    <div class="list-summary" aria-live="polite">
+        @if (!Loading && Error is null && Summary is not null)
+        {
+            <span>@Summary</span>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    [Parameter] public HelpTopic? Help { get; set; }
+
+    /// <summary>Buttons at the end of the title row, such as expand and collapse all.</summary>
+    [Parameter] public RenderFragment? Tools { get; set; }
+
+    [Parameter] public string? Search { get; set; }
+
+    [Parameter] public EventCallback<string?> SearchChanged { get; set; }
+
+    [Parameter] public string? SearchPlaceholder { get; set; }
+
+    /// <summary>Milliseconds after the last key before the search runs; longer for a search the server does.</summary>
+    [Parameter] public int SearchDelay { get; set; } = 200;
+
+    /// <summary>Controls below the search, such as a status filter.</summary>
+    [Parameter] public RenderFragment? Filters { get; set; }
+
+    /// <summary>A count such as "12 users", shown once loaded.</summary>
+    [Parameter] public string? Summary { get; set; }
+
+    [Parameter] public bool Loading { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>Nothing to show: with a search this is the no-match state, otherwise the empty state.</summary>
+    [Parameter] public bool IsEmpty { get; set; }
+
+    [Parameter] public string? EmptyText { get; set; }
+
+    [Parameter] public string? NoMatchText { get; set; }
+
+    [Parameter] public string? ClearSearchText { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool HasSearch => !string.IsNullOrWhiteSpace(Search);
+}

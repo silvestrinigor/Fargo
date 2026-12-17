@@ -1,0 +1,21 @@
+@* The numbered trail of a create wizard, above the open step. *@
+<ol class="fargo-steps" aria-label="@Label">
+    @for (var i = 0; i < Titles.Count; i++)
+    {
+        var index = i;
+
+        <li class="fargo-step @(index == Current ? "current" : null) @(index < Current ? "done" : null)"
+            aria-current="@(index == Current ? "step" : null)">
+            <span class="fargo-step-number">@(index + 1)</span>
+            <span>@Titles[index]</span>
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Titles { get; set; } = [];
+
+    [Parameter] public int Current { get; set; }
+
+    [Parameter] public string? Label { get; set; }
+}

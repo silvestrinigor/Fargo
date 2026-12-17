@@ -1,0 +1,209 @@
+@* The details of one user group in topics, with the actions that have their own endpoint. The path, children and
+   members come from the loaded tree. *@
+@using Fargo.Web.Users
+@inject IStringLocalizer<UserText> T
+@inject IStringLocalizer<CommonText> C
+
+<header class="fargo-pane-header">
+    <FluentIcon Value="@(Group.IsAdmin ? (Icon)new RegularIcons.Size24.PeopleTeam() : new RegularIcons.Size24.People())"
+                Color="Color.Custom" CustomColor="currentColor" />
+    <h1>@Group.Nameid</h1>
+    @if (Group.IsAdmin)
+    {
+        <span class="fargo-badge">@T["Badge_AdminGroup"]</span>
+    }
+    @if (!Group.IsActive)
+    {
+        <span class="fargo-badge">@T["Badge_Inactive"]</span>
+    }
+    <span class="fargo-actions">
+        @if (CanCreateChild)
+        {
+            <FluentButton Appearance="Appearance.Outline" OnClick="OnCreateChild">
+                <FluentIcon Value="@(new RegularIcons.Size16.Add())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @T["Action_NewChildGroup"]
+            </FluentButton>
+        }
+        @if (CanEdit)
+        {
+            <FluentButton Appearance="Appearance.Outline" OnClick="OnEdit">
+                <FluentIcon Value="@(new RegularIcons.Size16.Edit())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @C["Action_Edit"]
+            </FluentButton>
+        }
+        @if (CanActivate && !Group.IsAdmin)
+        {
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="OnToggleActive">
+                <FluentIcon Value="@(Group.IsActive ? (Icon)new RegularIcons.Size16.Prohibited() : new RegularIcons.Size16.CheckmarkCircle())"
+                            Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @(Group.IsActive ? T["Action_Deactivate"] : T["Action_Activate"])
+            </FluentButton>
+        }
+        @if (CanDelete && !Group.IsAdmin)
+        {
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="@(Busy || Children.Count > 0)"
+                          Title="@(Children.Count > 0 ? T["Group_DeleteHasChildren"].Value : null)" OnClick="OnDelete">
+                <FluentIcon Value="@(new RegularIcons.Size16.Delete())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @T["Action_Delete"]
+            </FluentButton>
+        }
+    </span>
+</header>
+
+@if (Group.IsAdmin && (CanActivate || CanDelete))
+{
+    <p class="fargo-hint">@T["Group_AdminProtected"]</p>
+}
+else if (CanDelete && Children.Count > 0)
+{
+    <p class="fargo-hint">@T["Group_DeleteHasChildren"]</p>
+}
+
+@if (Notice is not null)
+{
+    <StatusMessage>@Notice</StatusMessage>
+}
+
+<FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged">
+    <FluentTab Id="@UserGroupTabs.General" Label="@T["Tab_General"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Identification"]" Help="UserHelp.GroupGeneral" />
+                <dl class="fargo-dl">
+                    <dt>@T["Field_Nameid"]</dt><dd>@Group.Nameid</dd>
+                    <dt>@T["Field_Description"]</dt><dd>@(Group.Description ?? C["Value_None"])</dd>
+                    <dt>@T["Field_State"]</dt><dd>@(Group.IsActive ? T["State_Active"] : T["State_Inactive"])</dd>
+                    <dt>@T["Field_Identifier"]</dt><dd class="fargo-mono">@Identifiers.Display(Group.Guid)</dd>
+                </dl>
+            </section>
+        </div>
+    </FluentTab>
+    <FluentTab Id="@UserGroupTabs.Hierarchy" Label="@T["Tab_Hierarchy"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Hierarchy"]" Help="UserHelp.Hierarchy" />
+                <dl class="fargo-dl">
+                    <dt>@T["Field_Path"]</dt>
+                    <dd>
+                        <ol class="fargo-path" aria-label="@T["Field_Path"]">
+                            @foreach (var ancestor in Tree.Groups.AncestorsOf(Group.Guid))
+                            {
+                                <li><a href="/user-groups/@ancestor.Guid">@ancestor.Nameid</a></li>
+                            }
+                            <li aria-current="page">@Group.Nameid</li>
+                        </ol>
+                    </dd>
+                    <dt>@T["Field_Parent"]</dt>
+                    <dd>
+                        @if (Group.ParentGuid is not { } parentGuid)
+                        {
+                            <span>@T["Group_NoParent"]</span>
+                        }
+                        else if (Tree.Groups.Find(parentGuid) is { } parent)
+                        {
+                            <a href="/user-groups/@parent.Guid">@parent.Nameid</a>
+                        }
+                        else
+                        {
+                            <EntityReference Kind="EntityKind.UserGroup" State="ReferenceState.Restricted" />
+                        }
+                    </dd>
+                    <dt>@T["Field_ChildGroups"]</dt>
+                    <dd>
+                        @if (Children.Count == 0)
+                        {
+                            <span>@C["Value_None"]</span>
+                        }
+                        else
+                        {
+                            <ul class="fargo-ref-list">
+                                @foreach (var child in Children)
+                                {
+                                    <li><a href="/user-groups/@child.Guid">@child.Nameid</a></li>
+                                }
+                            </ul>
+                        }
+                    </dd>
+                </dl>
+            </section>
+        </div>
+    </FluentTab>
+    <FluentTab Id="@UserGroupTabs.Members" Label="@T["Tab_Members"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Members"]" Help="UserHelp.Members" />
+                @if (Members.Count == 0)
+                {
+                    <p class="fargo-muted">@T["Group_NoMembers"]</p>
+                }
+                else
+                {
+                    <p class="fargo-hint">@T.Plural(Members.Count, "Group_MemberCount")</p>
+                    <ul class="fargo-ref-list">
+                        @foreach (var user in Members)
+                        {
+                            <li>
+                                <a href="/users/@user.Guid">@user.Nameid</a>
+                                @if (user.FullName is { } name)
+                                {
+                                    <span class="fargo-muted"> @name</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+                <p class="fargo-hint">@T["Group_MembersHint"]</p>
+            </section>
+        </div>
+    </FluentTab>
+    <FluentTab Id="@UserGroupTabs.Permissions" Label="@T["Tab_Permissions"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Permissions"]" Help="UserHelp.GroupPermissions" />
+                <PermissionEditor Selected="Group.Access.Permissions" ReadOnly="true" />
+            </section>
+        </div>
+    </FluentTab>
+    <FluentTab Id="@UserGroupTabs.Partitions" Label="@T["Tab_Partitions"]">
+        <div class="fargo-tab-content">
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Partitions"]" Help="UserHelp.GroupPartitions" />
+                <ActorPartitions Model="Group.Access" ReadOnly="true" />
+            </section>
+        </div>
+    </FluentTab>
+</FluentTabs>
+
+@code {
+    [Parameter, EditorRequired] public UserGroupDetails Group { get; set; } = default!;
+
+    [Parameter, EditorRequired] public UserTree Tree { get; set; } = UserTree.Empty;
+
+    [Parameter] public string ActiveTab { get; set; } = UserGroupTabs.General;
+
+    [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public EventCallback OnEdit { get; set; }
+
+    [Parameter] public bool CanCreateChild { get; set; }
+
+    [Parameter] public EventCallback OnCreateChild { get; set; }
+
+    [Parameter] public bool CanActivate { get; set; }
+
+    [Parameter] public EventCallback OnToggleActive { get; set; }
+
+    [Parameter] public bool CanDelete { get; set; }
+
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public string? Notice { get; set; }
+
+    private IReadOnlyList<UserGroupListItem> Children => Tree.Groups.ChildrenOf(Group.Guid);
+
+    private IReadOnlyList<UserListItem> Members => Tree.MembersOf(Group.Guid);
+}

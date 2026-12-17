@@ -12,7 +12,8 @@ public sealed record UsersQuery(
     Pagination WithPagination,
     IReadOnlyCollection<Guid>? ChildOfAnyOfThesePartitions = null,
     Sort? Sort = null,
-    string? Search = null
+    string? Search = null,
+    IReadOnlyCollection<Guid>? Guids = null
 ) : IQuery<PagedResult<UserSummaryDto>>;
 
 public sealed class UsersQueryHandler(
@@ -40,6 +41,7 @@ public sealed class UsersQueryHandler(
             partitionGuids,
             query.Sort,
             query.Search,
+            query.Guids,
             cancellationToken);
 
         return users;

@@ -9,7 +9,8 @@ using Fargo.Core.Entities.Actors;
 namespace Fargo.Application.Queries.ServiceAccounts;
 
 public sealed record ServiceAccountsQuery(
-    Pagination WithPagination
+    Pagination WithPagination,
+    IReadOnlyCollection<Guid>? Guids = null
 ) : IQuery<PagedResult<ServiceAccountSummaryDto>>;
 
 public sealed class ServiceAccountsQueryHandler(
@@ -31,6 +32,7 @@ public sealed class ServiceAccountsQueryHandler(
         return await serviceAccountQueryRepository.GetManyInfoAsync(
             query.WithPagination,
             partitionGuids,
+            query.Guids,
             cancellationToken);
     }
 }

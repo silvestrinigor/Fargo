@@ -60,7 +60,7 @@ public class SettingSetCommandHandlerTests
         await CreateHandler().HandleAsync(
             new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(EventType.Article, NinetyDays)));
 
-        settingRepository.Received(1).Add(Arg.Is<Setting>(s =>
+        settingRepository.Received(1).Add(Arg.Is<Setting>(s => s != null &&
             s.Key == SettingKey.EventRetention
             && s.Scope == EventType.Article
             && s.Value == NinetyDays
@@ -68,7 +68,7 @@ public class SettingSetCommandHandlerTests
             && s.UpdatedAt == clock.GetUtcNow()));
 
         await retentionRepository.Received(1).AnyEventBeforeAsync(
-            Arg.Is<IReadOnlyCollection<EventType>>(t => t.SequenceEqual(new[] { EventType.Article })),
+            Arg.Is<IReadOnlyCollection<EventType>>(t => t != null && t.SequenceEqual(new[] { EventType.Article })),
             clock.GetUtcNow() - NinetyDays,
             Arg.Any<CancellationToken>());
     }
@@ -99,7 +99,7 @@ public class SettingSetCommandHandlerTests
         await CreateHandler().HandleAsync(new SettingSetCommand(
             SettingKey.AuditLogRetention, new SettingSetDto(Value: NinetyDays, AcknowledgeDataLoss: true)));
 
-        settingRepository.Received(1).Add(Arg.Is<Setting>(s => s.Key == SettingKey.AuditLogRetention));
+        settingRepository.Received(1).Add(Arg.Is<Setting>(s => s != null && s.Key == SettingKey.AuditLogRetention));
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public class SettingSetCommandHandlerTests
             new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(Value: NinetyDays)));
 
         await retentionRepository.Received(1).AnyEventBeforeAsync(
-            Arg.Is<IReadOnlyCollection<EventType>>(t => !t.Contains(EventType.Container) && t.Contains(EventType.Article)),
+            Arg.Is<IReadOnlyCollection<EventType>>(t => t != null && !t.Contains(EventType.Container) && t.Contains(EventType.Article)),
             Arg.Any<DateTimeOffset>(),
             Arg.Any<CancellationToken>());
     }

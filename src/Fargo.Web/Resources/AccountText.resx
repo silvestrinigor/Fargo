@@ -44,9 +44,8 @@
   <data name="Renew_BackToSignIn" xml:space="preserve"><value>Back to sign in</value></data>
   <data name="Renew_Done" xml:space="preserve"><value>Your password was changed. Sign in with the new password.</value></data>
   <data name="Help_Profile_Title" xml:space="preserve"><value>Your account</value></data>
-  <data name="Help_Profile_P1" xml:space="preserve"><value>This is who the system knows you as. Your username identifies you when you sign in and in the history of what changed.</value></data>
-  <data name="Help_Profile_P2" xml:space="preserve"><value>Permissions say what you may do, and partitions say which parts of the data you can reach. Both come from your user and your user groups, and an administrator manages them.</value></data>
-  <data name="Help_Profile_P3" xml:space="preserve"><value>To change your name or description, ask an administrator.</value></data>
+  <data name="Help_Profile_P1" xml:space="preserve"><value>Your username identifies you when you sign in and in the history of changes.</value></data>
+  <data name="Help_Profile_P2" xml:space="preserve"><value>Your permissions and partitions come from your user and groups. To change them, or your name or description, ask an administrator.</value></data>
   <data name="Help_Password_Title" xml:space="preserve"><value>Changing your password</value></data>
   <data name="Help_Password_P1" xml:space="preserve"><value>A password has 9 to 512 characters, no spaces, with at least one letter, one digit and one special character.</value></data>
   <data name="Help_Password_P2" xml:space="preserve"><value>You must enter your current password. After the change, every session you have is signed out, this one included, and you sign in again with the new password.</value></data>

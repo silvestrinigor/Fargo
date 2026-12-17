@@ -74,12 +74,12 @@ public class EventRetentionServiceTests
 
         await CreateService().RunOnceAsync(settings, CancellationToken.None);
 
-        await purge.Received(1).HandleAsync(Arg.Is<PurgeExpiredEventsCommand>(c => c.BatchSize == 250), Arg.Any<CancellationToken>());
+        await purge.Received(1).HandleAsync(Arg.Is<PurgeExpiredEventsCommand>(c => c != null && c.BatchSize == 250), Arg.Any<CancellationToken>());
         await compact.Received(1).HandleAsync(
-            Arg.Is<CompactArticleStockCommand>(c => c.ArticleGuid == first && c.Cutoff == Cutoff && c.Retention == TimeSpan.FromDays(30)),
+            Arg.Is<CompactArticleStockCommand>(c => c != null && c.ArticleGuid == first && c.Cutoff == Cutoff && c.Retention == TimeSpan.FromDays(30)),
             Arg.Any<CancellationToken>());
 
-        await compact.Received(1).HandleAsync(Arg.Is<CompactArticleStockCommand>(c => c.ArticleGuid == second), Arg.Any<CancellationToken>());
+        await compact.Received(1).HandleAsync(Arg.Is<CompactArticleStockCommand>(c => c != null && c.ArticleGuid == second), Arg.Any<CancellationToken>());
 
         await jobLock.Received(1).DisposeAsync();
     }
@@ -90,12 +90,12 @@ public class EventRetentionServiceTests
         var failing = Guid.NewGuid();
         var next = Guid.NewGuid();
         Plan(failing, next);
-        compact.HandleAsync(Arg.Is<CompactArticleStockCommand>(c => c.ArticleGuid == failing), Arg.Any<CancellationToken>())
+        compact.HandleAsync(Arg.Is<CompactArticleStockCommand>(c => c != null && c.ArticleGuid == failing), Arg.Any<CancellationToken>())
             .Returns<Task<ArticleStockCompactionDto>>(_ => throw new InvalidOperationException("article deleted"));
 
         await CreateService().RunOnceAsync(settings, CancellationToken.None);
 
-        await compact.Received(1).HandleAsync(Arg.Is<CompactArticleStockCommand>(c => c.ArticleGuid == next), Arg.Any<CancellationToken>());
+        await compact.Received(1).HandleAsync(Arg.Is<CompactArticleStockCommand>(c => c != null && c.ArticleGuid == next), Arg.Any<CancellationToken>());
     }
 
     [Fact]

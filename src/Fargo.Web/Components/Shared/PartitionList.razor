@@ -1,0 +1,20 @@
+@* A read-only list of partitions by name, linked to their pages. *@
+@if (Partitions.Count == 0)
+{
+    <p class="fargo-muted">@EmptyText</p>
+}
+else
+{
+    <ul class="fargo-ref-list">
+        @foreach (var partition in Partitions)
+        {
+            <li><PartitionName Guid="partition.Guid" Name="@partition.Name" State="partition.State" /></li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<NamedReference> Partitions { get; set; } = [];
+
+    [Parameter] public string? EmptyText { get; set; }
+}

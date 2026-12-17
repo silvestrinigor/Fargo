@@ -1,7 +1,17 @@
 .account-page {
     display: flex;
+    justify-content: center;
+    height: 100%;
+    overflow-y: auto;
+    /* Reserve the scrollbar space always, so switching tabs does not shift the centered column sideways. */
+    scrollbar-gutter: stable;
+}
+
+.account-column {
+    display: flex;
     flex-direction: column;
     gap: 16px;
+    width: 100%;
     max-width: 720px;
 }
 

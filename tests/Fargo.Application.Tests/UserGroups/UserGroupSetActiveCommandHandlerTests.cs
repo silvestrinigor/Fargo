@@ -119,7 +119,7 @@ public class UserGroupSetActiveCommandHandlerTests
 
         await CreateHandler().HandleAsync(new UserGroupSetActiveCommand(userGroup.Guid, false));
 
-        userGroupEventRepository.Received(1).Add(Arg.Is<UserGroupEvent>(e =>
+        userGroupEventRepository.Received(1).Add(Arg.Is<UserGroupEvent>(e => e != null &&
             e.UserGroupGuid == userGroup.Guid
             && e.UserGroupEventType == UserGroupEventType.Deactivated
             && e.ActorGuid == currentActor.Guid));

@@ -114,6 +114,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
         string? search = null,
+        IReadOnlyCollection<Guid>? guids = null,
         CancellationToken cancellationToken = default)
     {
         var articleQueryFiltered = ApplyPartitionFilter(
@@ -121,6 +122,12 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             childOfAnyOfThesePartitions);
 
         articleQueryFiltered = ApplySearch(articleQueryFiltered, search);
+
+        // The API binds a missing guids parameter to an empty array, so empty means "no filter".
+        if (guids is { Count: > 0 })
+        {
+            articleQueryFiltered = articleQueryFiltered.Where(a => guids.Contains(a.Guid));
+        }
 
         var totalCount = await articleQueryFiltered.CountAsync(cancellationToken);
 
@@ -141,7 +148,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
     // Case-insensitive substring match on the article's name or description via
     // PostgreSQL ILIKE. The term's LIKE wildcards are escaped so a literal '%' or
     // '_' in the search text matches itself rather than acting as a wildcard.
-    private static IQueryable<Article> ApplySearch(IQueryable<Article> query, string? search)
+    internal static IQueryable<Article> ApplySearch(IQueryable<Article> query, string? search)
     {
         if (string.IsNullOrWhiteSpace(search))
         {
@@ -155,7 +162,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             || EF.Functions.ILike((string)a.Description, pattern, SearchPattern.EscapeChar));
     }
 
-    private static IQueryable<Article> ApplyPartitionFilter(
+    internal static IQueryable<Article> ApplyPartitionFilter(
         IQueryable<Article> query,
         IReadOnlyCollection<Guid>? partitionGuids)
         => query.WherePartitionAccessible(

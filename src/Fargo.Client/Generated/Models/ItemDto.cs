@@ -22,6 +22,8 @@ namespace Fargo.Client.Models
         public Guid? Guid { get; set; }
         /// <summary>`true` when the item sits, directly or nested, inside a container that is lost, so it does not        count as stock even if its own status is active. Worked out from the current container tree, not stored.</summary>
         public bool? InsideLostContainer { get; set; }
+        /// <summary>`true` when the article of the item is a container, so other items can be placed inside it.</summary>
+        public bool? IsContainer { get; set; }
         /// <summary>The isFixed property</summary>
         public bool? IsFixed { get; set; }
         /// <summary>The parentContainerGuid property</summary>
@@ -45,6 +47,7 @@ namespace Fargo.Client.Models
         {
             AdditionalData = new Dictionary<string, object>();
             InsideLostContainer = false;
+            IsContainer = false;
             Status = 1;
         }
         /// <summary>
@@ -69,6 +72,7 @@ namespace Fargo.Client.Models
                 { "expiresAt", n => { ExpiresAt = n.GetDateTimeOffsetValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "insideLostContainer", n => { InsideLostContainer = n.GetBoolValue(); } },
+                { "isContainer", n => { IsContainer = n.GetBoolValue(); } },
                 { "isFixed", n => { IsFixed = n.GetBoolValue(); } },
                 { "parentContainerGuid", n => { ParentContainerGuid = n.GetGuidValue(); } },
                 { "partitions", n => { Partitions = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
@@ -87,6 +91,7 @@ namespace Fargo.Client.Models
             writer.WriteDateTimeOffsetValue("expiresAt", ExpiresAt);
             writer.WriteGuidValue("guid", Guid);
             writer.WriteBoolValue("insideLostContainer", InsideLostContainer);
+            writer.WriteBoolValue("isContainer", IsContainer);
             writer.WriteBoolValue("isFixed", IsFixed);
             writer.WriteGuidValue("parentContainerGuid", ParentContainerGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitions", Partitions);

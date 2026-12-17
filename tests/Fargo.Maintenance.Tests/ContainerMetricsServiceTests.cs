@@ -43,7 +43,7 @@ public class ContainerMetricsServiceTests
         await CreateService().RecalculateOnceAsync(settings, CancellationToken.None);
 
         await recalculate.Received(3).HandleAsync(
-            Arg.Is<RecalculateContainerMetricsCommand>(c => c.BatchSize == 100), Arg.Any<CancellationToken>());
+            Arg.Is<RecalculateContainerMetricsCommand>(c => c != null && c.BatchSize == 100), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public class ContainerMetricsServiceTests
         await CreateService().ReconcileOnceAsync(settings, CancellationToken.None);
 
         await reconcile.Received(1).HandleAsync(
-            Arg.Is<ReconcileContainerMetricsCommand>(c => c.BatchSize == 100), Arg.Any<CancellationToken>());
+            Arg.Is<ReconcileContainerMetricsCommand>(c => c != null && c.BatchSize == 100), Arg.Any<CancellationToken>());
     }
 
     [Fact]

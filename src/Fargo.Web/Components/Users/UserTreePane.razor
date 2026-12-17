@@ -1,0 +1,272 @@
+@* The user groups as a tree, nested by parent group, with each group's users inside it. A user in several groups is
+   under each of them; users in no visible group are under a last root. The search runs in the browser. *@
+@using Fargo.Web.Users
+@inject IStringLocalizer<UserText> T
+
+<TreePane Title="@T["Tree_Title"]"
+          Help="UserHelp.Tree"
+          Search="@_search"
+          SearchChanged="SearchChanged"
+          SearchPlaceholder="@T["Tree_SearchPlaceholder"]"
+          Summary="@Summary"
+          Loading="Loading"
+          Error="@Error"
+          IsEmpty="@(Tree.IsEmpty || (Filter.IsSearch && Filter.Matches == 0))"
+          EmptyText="@T["Tree_Empty"]"
+          NoMatchText="@T["Tree_NoMatch"]"
+          ClearSearchText="@T["Tree_ClearSearch"]">
+    <Tools>
+        @if (Tree.GroupCount > 0)
+        {
+            <FluentButton Appearance="Appearance.Stealth" Title="@T["Tree_ExpandAll"]" aria-label="@T["Tree_ExpandAll"]" OnClick="ExpandAll">
+                <FluentIcon Value="@(new RegularIcons.Size16.ArrowExpand())" Color="Color.Custom" CustomColor="currentColor" />
+            </FluentButton>
+            <FluentButton Appearance="Appearance.Stealth" Title="@T["Tree_CollapseAll"]" aria-label="@T["Tree_CollapseAll"]" OnClick="CollapseAll">
+                <FluentIcon Value="@(new RegularIcons.Size16.ArrowMinimize())" Color="Color.Custom" CustomColor="currentColor" />
+            </FluentButton>
+        }
+    </Tools>
+    <ChildContent>
+        <FluentTreeView Class="fargo-tree" aria-label="@T["Tree_Title"]">
+            @if (!CanReadGroups)
+            {
+                @* Without the permission to read groups there is no group dimension: a flat list of users. *@
+                @foreach (var user in Tree.AllUsers.Where(u => Filter.VisibleUsers.Contains(u.Guid)))
+                {
+                    @UserNode(user, Guid.Empty, restricted: false)
+                }
+            }
+            else
+            {
+                @* Groups first, then the users that belong to no group, both at the root level. *@
+                @foreach (var root in Tree.Groups.Roots.Where(r => Filter.VisibleGroups.Contains(r.Guid)))
+                {
+                    @GroupNode(root)
+                }
+                @foreach (var user in Ungrouped)
+                {
+                    @UserNode(user, Guid.Empty, restricted: false)
+                }
+                @* One placeholder per group the actor cannot see, each holding its visible members. *@
+                @foreach (var group in RestrictedGroups)
+                {
+                    <FluentTreeItem @key="group.Guid"
+                                    Text="@T["Tree_RestrictedGroup", group.ShortId]"
+                                    Expanded="@IsOpen(group.Guid)"
+                                    ExpandedChanged="@(open => SetOpen(group.Guid, open))">
+                        <FluentIcon Slot="start" Value="@(new RegularIcons.Size16.LockClosed())" Color="Color.Custom" CustomColor="currentColor" />
+                        <span slot="end"><InfoButton Topic="UserHelp.RestrictedGroup" /></span>
+                        @foreach (var user in group.Users.Where(u => Filter.VisibleUsers.Contains(u.Guid)))
+                        {
+                            @UserNode(user, group.Guid, restricted: true)
+                        }
+                    </FluentTreeItem>
+                }
+            }
+        </FluentTreeView>
+    </ChildContent>
+</TreePane>
+
+@code {
+    private readonly HashSet<Guid> _expanded = [];
+    private string? _search;
+    private UserTreeFilter? _filter;
+    private UserTree? _filteredTree;
+    private UserTree? _shownTree;
+    private Guid? _shownUser;
+    private Guid? _shownGroup;
+
+    [Parameter, EditorRequired] public UserTree Tree { get; set; } = UserTree.Empty;
+
+    /// <summary>Whether the actor can read groups. When false, the tree is a flat list of users.</summary>
+    [Parameter] public bool CanReadGroups { get; set; } = true;
+
+    [Parameter] public bool Loading { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public Guid? SelectedUserGuid { get; set; }
+
+    [Parameter] public Guid? SelectedGroupGuid { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnSelectUser { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnSelectGroup { get; set; }
+
+    private UserTreeFilter Filter
+    {
+        get
+        {
+            if (_filter is null || !ReferenceEquals(_filteredTree, Tree))
+            {
+                _filter = Tree.Filter(_search);
+                _filteredTree = Tree;
+            }
+
+            return _filter;
+        }
+    }
+
+    private IReadOnlyList<UserListItem> Ungrouped => Tree.Ungrouped.Where(u => Filter.VisibleUsers.Contains(u.Guid)).ToList();
+
+    // A placeholder shows when at least one of its users survives the search filter.
+    private IReadOnlyList<RestrictedUserGroup> RestrictedGroups
+        => Tree.RestrictedGroups.Where(g => g.Users.Any(u => Filter.VisibleUsers.Contains(u.Guid))).ToList();
+
+    private string Summary
+        => Filter.IsSearch
+            ? T.Plural(Filter.Matches, "Tree_Matches")
+            : T["Tree_Count", T.Plural(Tree.GroupCount, "Tree_GroupCount"), T.Plural(Tree.UserCount, "Tree_UserCount")];
+
+    protected override void OnParametersSet()
+    {
+        // The first tree opens its roots. A new tree or selection opens the path to the selected entry.
+        if (_shownTree is null && !Tree.IsEmpty)
+        {
+            foreach (var root in Tree.Groups.Roots)
+            {
+                _expanded.Add(root.Guid);
+            }
+        }
+
+        if (!ReferenceEquals(_shownTree, Tree) || _shownUser != SelectedUserGuid || _shownGroup != SelectedGroupGuid)
+        {
+            if (SelectedGroupGuid is { } group)
+            {
+                OpenPathTo(group, includeSelf: false);
+            }
+
+            if (SelectedUserGuid is { } userGuid && Tree.FindUser(userGuid) is { } user)
+            {
+                // Open the real groups that lead to it, and the placeholder of each group it is in that is hidden.
+                foreach (var g in user.Groups.Where(Tree.Groups.Contains))
+                {
+                    OpenPathTo(g, includeSelf: true);
+                }
+
+                foreach (var g in user.Groups.Where(g => !Tree.Groups.Contains(g)))
+                {
+                    _expanded.Add(g);
+                }
+            }
+
+            _shownTree = Tree.IsEmpty ? _shownTree : Tree;
+            _shownUser = SelectedUserGuid;
+            _shownGroup = SelectedGroupGuid;
+        }
+    }
+
+    private void OpenPathTo(Guid group, bool includeSelf)
+    {
+        if (includeSelf)
+        {
+            _expanded.Add(group);
+        }
+
+        foreach (var ancestor in Tree.Groups.AncestorsOf(group))
+        {
+            _expanded.Add(ancestor.Guid);
+        }
+    }
+
+    private RenderFragment GroupNode(UserGroupListItem group) =>
+        @<FluentTreeItem @key="group.Guid"
+                         Text="@group.Nameid"
+                         Expanded="@IsOpen(group.Guid)"
+                         ExpandedChanged="@(open => SetOpen(group.Guid, open))"
+                         Selected="@(group.Guid == SelectedGroupGuid)"
+                         SelectedChanged="@(selected => SelectGroupAsync(group.Guid, selected))">
+            <FluentIcon Slot="start"
+                        Value="@(group.IsAdmin ? (Icon)new RegularIcons.Size16.PeopleTeam() : new RegularIcons.Size16.People())"
+                        Color="Color.Custom" CustomColor="currentColor" />
+            @if (!group.IsActive)
+            {
+                <span slot="end" class="fargo-tree-badge">@T["Badge_Inactive"]</span>
+            }
+            @foreach (var child in Tree.Groups.ChildrenOf(group.Guid).Where(c => Filter.VisibleGroups.Contains(c.Guid)))
+            {
+                @GroupNode(child)
+            }
+            @foreach (var user in Tree.MembersOf(group.Guid).Where(u => Filter.VisibleUsers.Contains(u.Guid)))
+            {
+                @UserNode(user, group.Guid, restricted: false)
+            }
+        </FluentTreeItem>;
+
+    // The same user under two groups is two rows; both are selected together. A lock marks a row whose user is also in
+    // a group the actor cannot see, unless the row is already inside a restricted-group placeholder.
+    private RenderFragment UserNode(UserListItem user, Guid parent, bool restricted) =>
+        @<FluentTreeItem @key="(parent, user.Guid)"
+                         Text="@user.Nameid"
+                         Selected="@(user.Guid == SelectedUserGuid)"
+                         SelectedChanged="@(selected => SelectUserAsync(user.Guid, selected))">
+            <FluentIcon Slot="start"
+                        Value="@(user.IsAdmin ? (Icon)new FilledIcons.Size16.Person() : new RegularIcons.Size16.Person())"
+                        Color="Color.Custom" CustomColor="currentColor" />
+            @if (user.FullName is { } fullName)
+            {
+                <span slot="end" class="fargo-tree-detail">@fullName</span>
+            }
+            @if (!user.IsActive)
+            {
+                <span slot="end" class="fargo-tree-badge">@T["Badge_Inactive"]</span>
+            }
+            @if (!restricted && Tree.HasHiddenMembership(user))
+            {
+                <span slot="end" class="fargo-tree-lock" title="@T["Tree_HasHiddenGroups"]" aria-label="@T["Tree_HasHiddenGroups"]">
+                    <FluentIcon Value="@(new RegularIcons.Size16.LockClosed())" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+            }
+        </FluentTreeItem>;
+
+    private bool IsOpen(Guid guid) => _expanded.Contains(guid) || Filter.Open.Contains(guid);
+
+    private void SetOpen(Guid guid, bool open)
+    {
+        if (open)
+        {
+            _expanded.Add(guid);
+        }
+        else
+        {
+            _expanded.Remove(guid);
+        }
+    }
+
+    private async Task SelectGroupAsync(Guid guid, bool selected)
+    {
+        if (selected && guid != SelectedGroupGuid)
+        {
+            await OnSelectGroup.InvokeAsync(guid);
+        }
+    }
+
+    private async Task SelectUserAsync(Guid guid, bool selected)
+    {
+        if (selected && guid != SelectedUserGuid)
+        {
+            await OnSelectUser.InvokeAsync(guid);
+        }
+    }
+
+    private void SearchChanged(string? value)
+    {
+        _search = value;
+        _filter = null;
+    }
+
+    private void ExpandAll()
+    {
+        foreach (var group in Tree.Groups.All)
+        {
+            _expanded.Add(group.Guid);
+        }
+
+        foreach (var group in Tree.RestrictedGroups)
+        {
+            _expanded.Add(group.Guid);
+        }
+    }
+
+    private void CollapseAll() => _expanded.Clear();
+}

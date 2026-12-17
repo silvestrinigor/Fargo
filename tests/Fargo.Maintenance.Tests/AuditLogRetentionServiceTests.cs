@@ -43,7 +43,7 @@ public class AuditLogRetentionServiceTests
 
         await CreateService().RunOnceAsync(settings, CancellationToken.None);
 
-        await purge.Received(1).HandleAsync(Arg.Is<PurgeExpiredAuditLogsCommand>(c => c.BatchSize == 500), Arg.Any<CancellationToken>());
+        await purge.Received(1).HandleAsync(Arg.Is<PurgeExpiredAuditLogsCommand>(c => c != null && c.BatchSize == 500), Arg.Any<CancellationToken>());
     }
 
     [Fact]

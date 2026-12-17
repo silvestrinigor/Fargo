@@ -12,27 +12,27 @@ namespace Fargo.Web.Articles;
 /// </remarks>
 public static class ArticleHelp
 {
-    public static readonly HelpTopic List = HelpTopic.Localized<ArticleText>("List", 3);
+    public static readonly HelpTopic List = HelpTopic.Localized<ArticleText>("List", 2);
 
-    public static readonly HelpTopic General = HelpTopic.Localized<ArticleText>("General", 4);
+    public static readonly HelpTopic General = HelpTopic.Localized<ArticleText>("General", 3);
 
     public static readonly HelpTopic Create = HelpTopic.Localized<ArticleText>("Create", 2);
 
-    public static readonly HelpTopic Types = HelpTopic.Localized<ArticleText>("Types", 5);
+    public static readonly HelpTopic Types = HelpTopic.Localized<ArticleText>("Types", 2);
 
-    public static readonly HelpTopic Tracking = HelpTopic.Localized<ArticleText>("Tracking", 3);
+    public static readonly HelpTopic Tracking = HelpTopic.Localized<ArticleText>("Tracking", 2);
 
-    public static readonly HelpTopic Color = HelpTopic.Localized<ArticleText>("Color", 2);
+    public static readonly HelpTopic Color = HelpTopic.Localized<ArticleText>("Color", 1);
 
-    public static readonly HelpTopic PartitionsCreate = HelpTopic.Localized<ArticleText>("PartitionsCreate", 2);
+    public static readonly HelpTopic PartitionsCreate = HelpTopic.Localized<ArticleText>("PartitionsCreate", 1);
 
-    public static readonly HelpTopic Composition = HelpTopic.Localized<ArticleText>("Composition", 3);
+    public static readonly HelpTopic Composition = HelpTopic.Localized<ArticleText>("Composition", 1);
 
-    public static readonly HelpTopic Partitions = HelpTopic.Localized<ArticleText>("Partitions", 4);
+    public static readonly HelpTopic Partitions = HelpTopic.Localized<ArticleText>("Partitions", 1);
 
-    public static readonly HelpTopic PartitionsEdit = HelpTopic.Localized<ArticleText>("PartitionsEdit", 2);
+    public static readonly HelpTopic PartitionsEdit = HelpTopic.Localized<ArticleText>("PartitionsEdit", 1);
 
-    public static readonly HelpTopic Physical = HelpTopic.Localized<ArticleText>("Physical", 3);
+    public static readonly HelpTopic Physical = HelpTopic.Localized<ArticleText>("Physical", 2);
 
-    public static readonly HelpTopic Stock = HelpTopic.Localized<ArticleText>("Stock", 3);
+    public static readonly HelpTopic Stock = HelpTopic.Localized<ArticleText>("Stock", 2);
 }

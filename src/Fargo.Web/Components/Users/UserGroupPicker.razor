@@ -1,0 +1,93 @@
+@* Picks user groups from the loaded hierarchy: one (a parent) or several (memberships). Each option shows its path, so
+   groups with the same nameid in different branches can be told apart. Groups in Exclude are left out. *@
+@using Fargo.Web.Users
+@inject IStringLocalizer<UserText> T
+
+<div class="group-picker">
+    @if (Label is not null)
+    {
+        <span class="fargo-muted">@Label</span>
+    }
+
+    @if (!Disabled)
+    {
+        <FluentSearch Value="@_search" ValueChanged="v => _search = v" Immediate="true" ImmediateDelay="200"
+                      Placeholder="@T["Picker_SearchPlaceholder"]" aria-label="@T["Picker_SearchPlaceholder"]" Style="width: 100%;" />
+    }
+
+    <ul class="fargo-options" role="listbox" aria-multiselectable="@(Multiple ? "true" : "false")" aria-label="@(Label ?? T["Picker_SearchPlaceholder"])">
+        @if (NoneText is not null && string.IsNullOrWhiteSpace(_search))
+        {
+            <li>
+                <button type="button" role="option" aria-selected="@(Selected.Count == 0 ? "true" : "false")"
+                        class="fargo-option @(Selected.Count == 0 ? "selected" : null)" disabled="@Disabled"
+                        @onclick="() => OnNone.InvokeAsync()">
+                    <span class="fargo-option-mark">@Mark(Selected.Count == 0)</span>
+                    <span class="fargo-option-name">@NoneText</span>
+                </button>
+            </li>
+        }
+        @foreach (var group in Options.Take(MaxShown))
+        {
+            var selected = Selected.Contains(group.Guid);
+
+            <li>
+                <button type="button" role="option" aria-selected="@(selected ? "true" : "false")"
+                        class="fargo-option @(selected ? "selected" : null)" disabled="@Disabled"
+                        @onclick="() => OnToggle.InvokeAsync(group.Guid)">
+                    <span class="fargo-option-mark">@Mark(selected)</span>
+                    <FluentIcon Value="@(new RegularIcons.Size16.People())" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                    <span class="fargo-option-name">@group.Nameid</span>
+                    <span class="fargo-option-meta">@PathText(group)</span>
+                </button>
+            </li>
+        }
+    </ul>
+
+    @if (Options.Count == 0)
+    {
+        <p class="fargo-hint">@T["Picker_NoMatch"]</p>
+    }
+    else if (Options.Count > MaxShown)
+    {
+        <p class="fargo-hint">@T["Picker_More", MaxShown, Options.Count]</p>
+    }
+</div>
+
+@code {
+    private const int MaxShown = 50;
+    private string? _search;
+
+    [Parameter, EditorRequired] public Hierarchy<UserGroupListItem> Groups { get; set; } = default!;
+
+    [Parameter] public bool Multiple { get; set; }
+
+    [Parameter] public IReadOnlyCollection<Guid> Selected { get; set; } = [];
+
+    /// <summary>Groups that cannot be chosen, such as the group being moved and its descendants.</summary>
+    [Parameter] public IReadOnlySet<Guid>? Exclude { get; set; }
+
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>An option for "no group", such as the top of the hierarchy; none when not given.</summary>
+    [Parameter] public string? NoneText { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnToggle { get; set; }
+
+    [Parameter] public EventCallback OnNone { get; set; }
+
+    private List<UserGroupListItem> Options
+        => Groups.InTreeOrder()
+            .Where(g => Exclude?.Contains(g.Guid) != true)
+            .Where(g => string.IsNullOrWhiteSpace(_search) || TextSearch.Contains(g.Nameid, _search) || TextSearch.Contains(g.Description, _search))
+            .ToList();
+
+    private string PathText(UserGroupListItem group)
+        => string.Join(" / ", Groups.AncestorsOf(group.Guid).Select(a => a.Nameid));
+
+    private static RenderFragment Mark(bool on) => on
+        ? @<FluentIcon Value="@(new RegularIcons.Size16.Checkmark())" Color="Color.Custom" CustomColor="currentColor" />
+        : @<span></span>;
+}

@@ -1,69 +1,38 @@
 @* The partitions as a tree: each partition nested under its parent, with a search that keeps the path to each match. *@
 @inject IStringLocalizer<PartitionText> T
 
-<div class="list-pane">
-    <div class="list-header">
-        <span class="list-title">@T["Tree_Title"]</span>
-        <InfoButton Topic="PartitionHelp.List" />
+<TreePane Title="@T["Tree_Title"]"
+          Help="PartitionHelp.List"
+          Search="@_search"
+          SearchChanged="SearchChanged"
+          SearchPlaceholder="@T["Tree_SearchPlaceholder"]"
+          Summary="@(Filter.IsSearch ? T.Plural(Filter.Matches!.Count, "Tree_Matches") : T.Plural(Tree.Count, "Tree_Count"))"
+          Loading="Loading"
+          Error="@Error"
+          IsEmpty="@(Tree.Count == 0 || (Filter.IsSearch && Filter.Matches!.Count == 0))"
+          EmptyText="@T["Tree_Empty"]"
+          NoMatchText="@T["Tree_NoMatch"]"
+          ClearSearchText="@T["Tree_ClearSearch"]">
+    <Tools>
         @if (Tree.Count > 0)
         {
-            <span class="list-tools">
-                <FluentButton Appearance="Appearance.Stealth" Title="@T["Tree_ExpandAll"]" aria-label="@T["Tree_ExpandAll"]" OnClick="ExpandAll">
-                    <FluentIcon Value="@(new RegularIcons.Size16.ArrowExpand())" Color="Color.Custom" CustomColor="currentColor" />
-                </FluentButton>
-                <FluentButton Appearance="Appearance.Stealth" Title="@T["Tree_CollapseAll"]" aria-label="@T["Tree_CollapseAll"]" OnClick="CollapseAll">
-                    <FluentIcon Value="@(new RegularIcons.Size16.ArrowMinimize())" Color="Color.Custom" CustomColor="currentColor" />
-                </FluentButton>
-            </span>
+            <FluentButton Appearance="Appearance.Stealth" Title="@T["Tree_ExpandAll"]" aria-label="@T["Tree_ExpandAll"]" OnClick="ExpandAll">
+                <FluentIcon Value="@(new RegularIcons.Size16.ArrowExpand())" Color="Color.Custom" CustomColor="currentColor" />
+            </FluentButton>
+            <FluentButton Appearance="Appearance.Stealth" Title="@T["Tree_CollapseAll"]" aria-label="@T["Tree_CollapseAll"]" OnClick="CollapseAll">
+                <FluentIcon Value="@(new RegularIcons.Size16.ArrowMinimize())" Color="Color.Custom" CustomColor="currentColor" />
+            </FluentButton>
         }
-    </div>
-
-    <FluentSearch Value="@_search"
-                  ValueChanged="SearchChanged"
-                  Immediate="true"
-                  ImmediateDelay="200"
-                  Placeholder="@T["Tree_SearchPlaceholder"]"
-                  Style="width: 100%;" />
-
-    <div class="list-summary" aria-live="polite">
-        @if (!Loading && Error is null)
-        {
-            <span>@(Filter.IsSearch ? T.Plural(Filter.Matches!.Count, "Tree_Matches") : T.Plural(Tree.Count, "Tree_Count"))</span>
-        }
-    </div>
-
-    <div class="list-body">
-        @if (Loading && Tree.Count == 0)
-        {
-            <div class="list-center"><FluentProgressRing /></div>
-        }
-        else if (Error is not null)
-        {
-            <StatusMessage Kind="StatusMessage.StatusKind.Error">@Error</StatusMessage>
-        }
-        else if (Tree.Count == 0)
-        {
-            <StatusMessage>@T["Tree_Empty"]</StatusMessage>
-        }
-        else if (Filter.IsSearch && Filter.Matches!.Count == 0)
-        {
-            <StatusMessage>@T["Tree_NoMatch"]</StatusMessage>
-            <div class="list-more">
-                <FluentButton Appearance="Appearance.Outline" OnClick="() => SearchChanged(null)">@T["Tree_ClearSearch"]</FluentButton>
-            </div>
-        }
-        else
-        {
-            <FluentTreeView Class="partition-tree" aria-label="@T["Tree_Title"]">
-                @foreach (var root in Tree.Roots.Where(r => Filter.Visible.Contains(r.Guid)))
-                {
-                    @Node(root)
-                }
-            </FluentTreeView>
-        }
-    </div>
-</div>
-
+    </Tools>
+    <ChildContent>
+        <FluentTreeView Class="fargo-tree" aria-label="@T["Tree_Title"]">
+            @foreach (var root in Tree.Roots.Where(r => Filter.Visible.Contains(r.Guid)))
+            {
+                @Node(root)
+            }
+        </FluentTreeView>
+    </ChildContent>
+</TreePane>
 @code {
     private readonly HashSet<Guid> _expanded = [];
     private string? _search;
@@ -126,8 +95,9 @@
     private RenderFragment Node(PartitionItem partition) =>
         @<FluentTreeItem @key="partition.Guid"
                          Text="@partition.Name"
-                         Expanded="@IsOpen(partition.Guid)"
-                         ExpandedChanged="@(open => SetOpen(partition.Guid, open))"
+                         Class="@(partition.IsGlobal ? "fargo-tree-pinned" : null)"
+                         Expanded="@IsOpen(partition)"
+                         ExpandedChanged="@(open => SetOpen(partition, open))"
                          Selected="@(partition.Guid == SelectedGuid)"
                          SelectedChanged="@(selected => SelectedChangedAsync(partition.Guid, selected))">
             <FluentIcon Slot="start" Value="@(partition.IsGlobal ? (Icon)new FilledIcons.Size16.Globe() : new RegularIcons.Size16.Globe())"
@@ -138,18 +108,20 @@
             }
         </FluentTreeItem>;
 
-    // A search opens the path to each match; what the user opened stays open too.
-    private bool IsOpen(Guid guid) => _expanded.Contains(guid) || Filter.Open.Contains(guid);
+    // The global partition is always open and has no toggle: every other partition is below it. A search opens the
+    // path to each match; what the user opened stays open too.
+    private bool IsOpen(PartitionItem partition) =>
+        partition.IsGlobal || _expanded.Contains(partition.Guid) || Filter.Open.Contains(partition.Guid);
 
-    private void SetOpen(Guid guid, bool open)
+    private void SetOpen(PartitionItem partition, bool open)
     {
         if (open)
         {
-            _expanded.Add(guid);
+            _expanded.Add(partition.Guid);
         }
-        else
+        else if (!partition.IsGlobal)
         {
-            _expanded.Remove(guid);
+            _expanded.Remove(partition.Guid);
         }
     }
 

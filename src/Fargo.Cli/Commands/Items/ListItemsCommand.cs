@@ -22,6 +22,8 @@ public sealed class ListItemsCommand : Command
               fargo item list --page 1 --limit 50
               fargo item list --partitions 00000000-0000-0000-0000-000000000001
               fargo item list --status 2
+              fargo item list --parent-container 00000000-0000-0000-0000-000000000001
+              fargo item list --roots-only
               fargo item list --expires-before 2026-04-01T00:00:00Z --sort expiresat
             """)
     {
@@ -68,11 +70,25 @@ public sealed class ListItemsCommand : Command
             Description = "Only show items that expire at or before this instant (ISO 8601 UTC). Use the current time for the items that already expired. An item without a production date, or whose article has no shelf life, never expires."
         };
 
+        var parentContainerOption = new Option<Guid?>("--parent-container")
+        {
+            Description = "Only show items placed directly inside this container item GUID. It wins over --roots-only."
+        };
+
+        var rootsOnlyOption = new Option<bool>("--roots-only")
+        {
+            Description = "Only show items that are in no container."
+        };
+
         Add(searchOption);
 
         Add(statusOption);
 
         Add(expiresBeforeOption);
+
+        Add(parentContainerOption);
+
+        Add(rootsOnlyOption);
 
         SetAction(async (parseResult, cancellationToken) =>
         {
@@ -83,6 +99,8 @@ public sealed class ListItemsCommand : Command
             var status = parseResult.GetValue(statusOption);
             var expiresBefore = parseResult.GetValue(expiresBeforeOption);
             var partitions = parseResult.GetValue(partitionsOption);
+            var parentContainer = parseResult.GetValue(parentContainerOption);
+            var rootsOnly = parseResult.GetValue(rootsOnlyOption);
 
             await PagedListView.RunAsync(
                 page,
@@ -112,6 +130,16 @@ public sealed class ListItemsCommand : Command
                         if (expiresBefore.HasValue)
                         {
                             request.QueryParameters.ExpiresBefore = expiresBefore.Value;
+                        }
+
+                        if (parentContainer.HasValue)
+                        {
+                            request.QueryParameters.ParentContainer = parentContainer.Value;
+                        }
+
+                        if (rootsOnly)
+                        {
+                            request.QueryParameters.RootsOnly = true;
                         }
 
                         if (partitions is { Length: > 0 })
@@ -146,6 +174,7 @@ public sealed class ListItemsCommand : Command
             .Column("ARTICLE", i => i.ArticleGuid?.ToString())
             .Column("CONTAINER", i => i.ParentContainerGuid?.ToString())
             .Column("FIXED", i => i.IsFixed?.ToString())
+            .Column("CONTAINER ITEM", i => i.IsContainer?.ToString())
             .Column("STATUS", i => EnumFormatting.Format<ItemStatus>(i.Status))
             .Column("EXPIRES AT", i => i.ExpiresAt?.ToString("u"))
             .EmptyMessage("No items found.")

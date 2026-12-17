@@ -438,7 +438,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
     // Every item that sits directly or nested inside any lost container. Walks down from the lost containers, which are
     // normally few, so it is cheaper than climbing from every item.
-    private async Task<Guid[]> AllGuidsInsideAnyLostContainerAsync(CancellationToken cancellationToken)
+    internal static async Task<Guid[]> AllGuidsInsideAnyLostContainerAsync(FargoDbContext context, CancellationToken cancellationToken)
     {
         FormattableString query = $"""
         WITH RECURSIVE lost_subtree AS
@@ -507,6 +507,9 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         string? search = null,
         ItemStatus? status = null,
         DateTimeOffset? expiresBefore = null,
+        IReadOnlyCollection<Guid>? guids = null,
+        Guid? parentContainer = null,
+        bool? rootsOnly = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -514,6 +517,22 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             childOfAnyOfThesePartitions);
 
         queryFiltered = ApplySearch(queryFiltered, search);
+
+        // The API binds a missing guids parameter to an empty array, so empty means "no filter".
+        if (guids is { Count: > 0 })
+        {
+            queryFiltered = queryFiltered.Where(i => guids.Contains(i.Guid));
+        }
+
+        // A given container wins over the roots-only flag.
+        if (parentContainer is { } containerGuid)
+        {
+            queryFiltered = queryFiltered.Where(i => i.ParentItemContainerGuid == containerGuid);
+        }
+        else if (rootsOnly == true)
+        {
+            queryFiltered = queryFiltered.Where(i => i.ParentItemContainerGuid == null);
+        }
 
         // Lost items, and items inside a lost container, are hidden unless a status is asked for explicitly. An
         // explicit status turns off that hiding and matches the status as given.
@@ -525,7 +544,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         }
         else
         {
-            insideLostToHide = await AllGuidsInsideAnyLostContainerAsync(cancellationToken);
+            insideLostToHide = await AllGuidsInsideAnyLostContainerAsync(context, cancellationToken);
 
             queryFiltered = queryFiltered
                 .Where(i => i.Status == ItemStatus.Active)
@@ -556,7 +575,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
 
     // Items have no text field of their own; a search matches the external id
     // of the item's article (case-insensitive substring).
-    private static IQueryable<Item> ApplySearch(IQueryable<Item> query, string? search)
+    internal static IQueryable<Item> ApplySearch(IQueryable<Item> query, string? search)
     {
         if (string.IsNullOrWhiteSpace(search))
         {
@@ -569,7 +588,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             EF.Functions.ILike((string)i.Article.ExternalId!, pattern, SearchPattern.EscapeChar));
     }
 
-    private static IQueryable<Item> ApplyPartitionFilter(
+    internal static IQueryable<Item> ApplyPartitionFilter(
         IQueryable<Item> query,
         IReadOnlyCollection<Guid>? partitionGuids)
         => query.WherePartitionAccessible(

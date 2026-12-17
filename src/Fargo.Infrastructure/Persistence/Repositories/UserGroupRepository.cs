@@ -81,6 +81,7 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
         string? search = null,
+        IReadOnlyCollection<Guid>? guids = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -89,6 +90,12 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
                 childOfAnyOfThesePartitions);
 
         queryFiltered = ApplySearch(queryFiltered, search);
+
+        // The API binds a missing guids parameter to an empty array, so empty means "no filter".
+        if (guids is { Count: > 0 })
+        {
+            queryFiltered = queryFiltered.Where(g => guids.Contains(g.Guid));
+        }
 
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
@@ -106,7 +113,7 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
             sort ?? DefaultSort);
     }
 
-    private static IQueryable<UserGroup> ApplySearch(IQueryable<UserGroup> query, string? search)
+    internal static IQueryable<UserGroup> ApplySearch(IQueryable<UserGroup> query, string? search)
     {
         if (string.IsNullOrWhiteSpace(search))
         {
@@ -120,7 +127,7 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
             || EF.Functions.ILike((string)g.Description, pattern, SearchPattern.EscapeChar));
     }
 
-    private static IQueryable<UserGroup> ApplyPartitionFilter(
+    internal static IQueryable<UserGroup> ApplyPartitionFilter(
         IQueryable<UserGroup> query,
         IReadOnlyCollection<Guid>? partitionGuids)
         => query.WherePartitionAccessible(

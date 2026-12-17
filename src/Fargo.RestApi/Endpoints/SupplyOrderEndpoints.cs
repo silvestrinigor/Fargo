@@ -104,12 +104,13 @@ public static class SupplyOrderEndpoints
         Limit? limit,
         SupplyOrderStatus? status,
         string? search,
+        Guid[]? guids,
         IQueryHandler<SupplyOrdersQuery, PagedResult<SupplyOrderSummaryDto>> handler,
         CancellationToken cancellationToken)
     {
         var pagination = new Pagination(page ?? Page.FirstPage, limit ?? Limit.MaxLimit);
 
-        var query = new SupplyOrdersQuery(pagination, status, Search: search);
+        var query = new SupplyOrdersQuery(pagination, status, Search: search, Guids: guids);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 

@@ -1,0 +1,53 @@
+@* The two partition lists of a user, user group or service account: the partitions it belongs to and the partitions it
+   can reach. Both go to one endpoint, so they are one topic. Read-only it lists them; editable it uses PartitionPicker. *@
+@inject IStringLocalizer<ReferenceText> T
+
+<div class="actor-partitions">
+    <div class="actor-partitions-part">
+        <h3>@T["Access_Partitions_Title"]</h3>
+        @if (ReadOnly)
+        {
+            @if (ReferenceHelp.RestrictedSummary(T, Model.Partitions.Select(p => p.State).ToList(), "Summary_Partitions") is { } summary)
+            {
+                <p class="fargo-hint">@summary</p>
+            }
+            <PartitionList Partitions="Model.Partitions" EmptyText="@T["Access_Partitions_Empty"]" />
+        }
+        else
+        {
+            <PartitionPicker Partitions="Model.Partitions" CanChange="CanChange" CanSearch="CanSearch" Search="Search"
+                             Accessible="Accessible" Disabled="Disabled" EmptyText="@T["Access_Partitions_Empty"]" OnChanged="OnChanged" />
+        }
+    </div>
+    <div class="actor-partitions-part">
+        <h3>@T["Access_Accesses_Title"]</h3>
+        @if (ReadOnly)
+        {
+            <PartitionList Partitions="Model.PartitionAccesses" EmptyText="@T["Access_Accesses_Empty"]" />
+        }
+        else
+        {
+            <PartitionPicker Partitions="Model.PartitionAccesses" CanChange="CanChange" CanSearch="CanSearch" Search="Search"
+                             Accessible="Accessible" Disabled="Disabled" EmptyText="@T["Access_Accesses_Empty"]" OnChanged="OnChanged" />
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ActorAccessModel Model { get; set; } = default!;
+
+    [Parameter] public bool ReadOnly { get; set; }
+
+    [Parameter] public bool CanChange { get; set; }
+
+    [Parameter] public bool CanSearch { get; set; }
+
+    [Parameter] public Func<string?, CancellationToken, Task<IReadOnlyList<NamedReference>>>? Search { get; set; }
+
+    /// <summary>The partitions the signed-in user can access; the others cannot be removed.</summary>
+    [Parameter] public IReadOnlySet<Guid>? Accessible { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public EventCallback OnChanged { get; set; }
+}

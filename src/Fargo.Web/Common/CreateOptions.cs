@@ -1,6 +1,9 @@
 using Fargo.Web.Authentication;
 using Fargo.Web.Components.Articles;
 using Fargo.Web.Components.Partitions;
+using Fargo.Web.Components.Users;
+using Fargo.Web.Components.Items;
+using Fargo.Web.Components.ServiceAccounts;
 using Microsoft.FluentUI.AspNetCore.Components;
 using RegularIcons = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular;
 
@@ -36,10 +39,42 @@ public static class CreateOptions
             "Create_Option_Partition_Description",
             () => new RegularIcons.Size24.Globe(),
             FargoPermissions.CreatePartition,
-            typeof(PartitionCreatePanel))
+            typeof(PartitionCreatePanel)),
+        new(
+            "Create_Option_User",
+            "Create_Option_User_Description",
+            () => new RegularIcons.Size24.Person(),
+            FargoPermissions.CreateUser,
+            typeof(UserCreatePanel)),
+        new(
+            "Create_Option_UserGroup",
+            "Create_Option_UserGroup_Description",
+            () => new RegularIcons.Size24.People(),
+            FargoPermissions.CreateUserGroup,
+            typeof(UserGroupCreatePanel)),
+        new(
+            "Create_Option_Item",
+            "Create_Option_Item_Description",
+            () => new RegularIcons.Size24.BoxMultiple(),
+            FargoPermissions.CreateItem,
+            typeof(ItemCreatePanel)),
+        new(
+            "Create_Option_Kit",
+            "Create_Option_Kit_Description",
+            () => new RegularIcons.Size24.BoxToolbox(),
+            FargoPermissions.AssembleArticle,
+            typeof(KitAssemblePanel)),
+        new(
+            "Create_Option_ServiceAccount",
+            "Create_Option_ServiceAccount_Description",
+            () => new RegularIcons.Size24.Bot(),
+            FargoPermissions.CreateServiceAccount,
+            typeof(ServiceAccountCreatePanel))
     ];
 
     public static CreateOption Partition => All.Single(option => option.Form == typeof(PartitionCreatePanel));
+
+    public static CreateOption UserGroup => All.Single(option => option.Form == typeof(UserGroupCreatePanel));
 
     /// <summary>
     /// The entities the user has the permission for. The API enforces the permissions anyway.

@@ -50,7 +50,9 @@ public enum PartitionEntityKind
     Article,
     Item,
     User,
-    UserGroup
+    UserGroup,
+    ServiceAccount,
+    SupplyOrder
 }
 
 /// <summary>
@@ -65,6 +67,7 @@ public enum PartitionEntityKind
 /// <param name="Href">The page of the entity, when Fargo.Web has one.</param>
 public sealed record PartitionEntityRow(
     Guid Guid,
+    PartitionEntityKind Kind,
     string? Title,
     ReferenceState TitleState,
     string? Detail = null,

@@ -1,0 +1,17 @@
+.actor-partitions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.actor-partitions-part {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.actor-partitions-part h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}

@@ -12,17 +12,15 @@ namespace Fargo.Web.Partitions;
 /// </remarks>
 public static class PartitionHelp
 {
-    public static readonly HelpTopic List = HelpTopic.Localized<PartitionText>("List", 3);
+    public static readonly HelpTopic List = HelpTopic.Localized<PartitionText>("List", 2);
 
-    public static readonly HelpTopic General = HelpTopic.Localized<PartitionText>("General", 2);
+    public static readonly HelpTopic General = HelpTopic.Localized<PartitionText>("General", 1);
 
-    public static readonly HelpTopic Hierarchy = HelpTopic.Localized<PartitionText>("Hierarchy", 3);
+    public static readonly HelpTopic Hierarchy = HelpTopic.Localized<PartitionText>("Hierarchy", 2);
 
-    public static readonly HelpTopic Parent = HelpTopic.Localized<PartitionText>("Parent", 2);
+    public static readonly HelpTopic Parent = HelpTopic.Localized<PartitionText>("Parent", 1);
 
-    public static readonly HelpTopic Create = HelpTopic.Localized<PartitionText>("Create", 2);
+    public static readonly HelpTopic Create = HelpTopic.Localized<PartitionText>("Create", 1);
 
-    public static readonly HelpTopic Entities = HelpTopic.Localized<PartitionText>("Entities", 3);
-
-    public static readonly HelpTopic Items = HelpTopic.Localized<PartitionText>("Items", 2);
+    public static readonly HelpTopic Entities = HelpTopic.Localized<PartitionText>("Entities", 2);
 }

@@ -98,7 +98,7 @@ public class ItemDeleteCommandHandlerTests
         itemRepository.GetContainedItemsAsync(container.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<ContainedItem>>([contained]));
         itemRepository.GetManyByGuidsAsync(
-                Arg.Is<IReadOnlyCollection<Guid>>(g => g.Single() == inner.Guid), Arg.Any<CancellationToken>())
+                Arg.Is<IReadOnlyCollection<Guid>>(g => g != null && g.Single() == inner.Guid), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyList<Item>>([inner]));
 
         await CreateHandler().HandleAsync(new ItemDeleteCommand(container.Guid));

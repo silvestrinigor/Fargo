@@ -30,7 +30,10 @@
             <header class="details-header">
                 <ArticleTypeIcon Type="Details.Type" />
                 <h1>@Details.Name</h1>
-                <span class="details-badge">@(Details.IsActive ? T["Article_Active"] : T["Article_Inactive"])</span>
+                @if (!Details.IsActive)
+                {
+                    <span class="details-badge">@T["Article_Inactive"]</span>
+                }
                 @if (CanActivate)
                 {
                     <FluentButton Class="details-action" Appearance="Appearance.Outline"

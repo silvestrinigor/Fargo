@@ -40,7 +40,7 @@ public class ContainerMetricsCommandHandlerTests
 
     private void Holds(Item shelf, double kilograms, CapacityBand? reported, double? maxKilograms = 10)
     {
-        repository.GetCapacityStatesAsync(Arg.Is<IReadOnlyCollection<Guid>>(g => g.Contains(shelf.Guid)), Arg.Any<CancellationToken>())
+        repository.GetCapacityStatesAsync(Arg.Is<IReadOnlyCollection<Guid>>(g => g != null && g.Contains(shelf.Guid)), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<ContainerCapacityState>>(
                 [new ContainerCapacityState(shelf.Guid, maxKilograms is { } max ? Mass.FromKilograms(max) : null, reported)]));
 
@@ -78,7 +78,7 @@ public class ContainerMetricsCommandHandlerTests
 
         Assert.Equal(1, count);
         await repository.Received(1).RecalculateAsync(
-            Arg.Is<IReadOnlyCollection<Guid>>(g => g.Single() == shelf.Guid), clock.GetUtcNow(), Arg.Any<CancellationToken>());
+            Arg.Is<IReadOnlyCollection<Guid>>(g => g != null && g.Single() == shelf.Guid), clock.GetUtcNow(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -88,16 +88,16 @@ public class ContainerMetricsCommandHandlerTests
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
-        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e =>
+        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e != null &&
             e.ItemGuid == shelf.Guid
             && e.PreviousBand == CapacityBand.Half
             && e.NewBand == CapacityBand.High
-            && e.UsedMass == Mass.FromKilograms(8.5)
-            && e.MaxMass == Mass.FromKilograms(10)
+            && e.UsedMass!.Value.Kilograms == 8.5
+            && e.MaxMass!.Value.Kilograms == 10
             && e.ActorGuid == FargoCoreWellKnowGuids.SystemActorGuid
             && e.OccurredAt == clock.GetUtcNow()));
         await repository.Received(1).SetReportedBandsAsync(
-            Arg.Is<IReadOnlyDictionary<Guid, CapacityBand>>(b => b[shelf.Guid] == CapacityBand.High), Arg.Any<CancellationToken>());
+            Arg.Is<IReadOnlyDictionary<Guid, CapacityBand>>(b => b != null && b[shelf.Guid] == CapacityBand.High), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public class ContainerMetricsCommandHandlerTests
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
-        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.UsedMass!.Value.Unit == UnitsNet.Units.MassUnit.Pound
+        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e != null && e.UsedMass!.Value.Unit == UnitsNet.Units.MassUnit.Pound
             && Math.Abs(e.UsedMass!.Value.Pounds - 60) < 1e-6));
     }
 
@@ -151,7 +151,7 @@ public class ContainerMetricsCommandHandlerTests
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
-        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.PreviousBand == CapacityBand.High && e.NewBand == CapacityBand.Half));
+        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e != null && e.PreviousBand == CapacityBand.High && e.NewBand == CapacityBand.Half));
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public class ContainerMetricsCommandHandlerTests
 
         eventRepository.DidNotReceiveWithAnyArgs().Add(default!);
         await repository.Received(1).SetReportedBandsAsync(
-            Arg.Is<IReadOnlyDictionary<Guid, CapacityBand>>(b => b[shelf.Guid] == CapacityBand.Critical), Arg.Any<CancellationToken>());
+            Arg.Is<IReadOnlyDictionary<Guid, CapacityBand>>(b => b != null && b[shelf.Guid] == CapacityBand.Critical), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -180,7 +180,7 @@ public class ContainerMetricsCommandHandlerTests
 
         await itemRepository.DidNotReceiveWithAnyArgs().GetContainerContentsAsync(default, default);
         await repository.Received(1).SetReportedBandsAsync(
-            Arg.Is<IReadOnlyDictionary<Guid, CapacityBand>>(b => b[shelf.Guid] == CapacityBand.None), Arg.Any<CancellationToken>());
+            Arg.Is<IReadOnlyDictionary<Guid, CapacityBand>>(b => b != null && b[shelf.Guid] == CapacityBand.None), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -202,16 +202,16 @@ public class ContainerMetricsCommandHandlerTests
         var shelf = Shelf(10);
         repository.TakeMarkedContainersAsync(500, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([crate.Guid]));
-        repository.GetCapacityStatesAsync(Arg.Is<IReadOnlyCollection<Guid>>(g => g.Contains(crate.Guid)), Arg.Any<CancellationToken>())
+        repository.GetCapacityStatesAsync(Arg.Is<IReadOnlyCollection<Guid>>(g => g != null && g.Contains(crate.Guid)), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<ContainerCapacityState>>([new ContainerCapacityState(crate.Guid, null, CapacityBand.None)]));
         repository.RecalculateAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<DateTimeOffset>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([crate.Guid]));
         repository.GetAncestorsWithMaxMassAsync(
-                Arg.Is<IReadOnlyCollection<Guid>>(g => g.Single() == crate.Guid),
+                Arg.Is<IReadOnlyCollection<Guid>>(g => g != null && g.Single() == crate.Guid),
                 RecalculateContainerMetricsCommandHandler.MaxAncestorDepth,
                 Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([shelf.Guid]));
-        repository.GetCapacityStatesAsync(Arg.Is<IReadOnlyCollection<Guid>>(g => g.Contains(shelf.Guid)), Arg.Any<CancellationToken>())
+        repository.GetCapacityStatesAsync(Arg.Is<IReadOnlyCollection<Guid>>(g => g != null && g.Contains(shelf.Guid)), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyCollection<ContainerCapacityState>>([new ContainerCapacityState(shelf.Guid, Mass.FromKilograms(10), CapacityBand.None)]));
         itemRepository.GetContainerContentsAsync(shelf.Guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<ContainerContents?>(new ContainerContents(new ContentsMass(Mass.FromKilograms(6), 0), ContentsVolume.Zero, clock.GetUtcNow())));
@@ -219,7 +219,7 @@ public class ContainerMetricsCommandHandlerTests
 
         await Recalculator().HandleAsync(new RecalculateContainerMetricsCommand(500));
 
-        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e.ItemGuid == shelf.Guid && e.NewBand == CapacityBand.Half));
+        eventRepository.Received(1).Add(Arg.Is<ItemEvent>(e => e != null && e.ItemGuid == shelf.Guid && e.NewBand == CapacityBand.Half));
     }
 
     [Fact]
@@ -261,6 +261,6 @@ public class ContainerMetricsCommandHandlerTests
         await new ReconcileContainerMetricsCommandHandler(repository, clock).HandleAsync(new ReconcileContainerMetricsCommand(10));
 
         await repository.Received(1).MarkContainersAsync(
-            Arg.Is<IReadOnlyCollection<Guid>>(g => g.Single() == batch[0]), Arg.Any<CancellationToken>());
+            Arg.Is<IReadOnlyCollection<Guid>>(g => g != null && g.Single() == batch[0]), Arg.Any<CancellationToken>());
     }
 }
