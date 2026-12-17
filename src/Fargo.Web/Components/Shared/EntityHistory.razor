@@ -97,7 +97,7 @@ else
         var guids = entries
             .Select(e => e.ActorGuid)
             .OfType<Guid>()
-            .Where(g => !_actors.ContainsKey(g))
+            .Where(g => g != WellKnownActors.System && !_actors.ContainsKey(g))
             .Distinct()
             .ToList();
 
@@ -120,6 +120,12 @@ else
         if (entry.ActorGuid is not { } guid)
         {
             return T["Actor_Unknown"];
+        }
+
+        // The System actor has a fixed guid and is neither a user nor a service account, so it is named directly.
+        if (guid == WellKnownActors.System)
+        {
+            return T["Actor_System"];
         }
 
         return _actors.TryGetValue(guid, out var name) && name is { State: ReferenceState.Available, Name: { } n }

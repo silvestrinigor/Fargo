@@ -9,5 +9,6 @@
   <data name="LoadMore" xml:space="preserve"><value>Load more</value></data>
   <data name="By" xml:space="preserve"><value>by {0}</value></data>
   <data name="Actor_Unknown" xml:space="preserve"><value>the system or a removed account</value></data>
+  <data name="Actor_System" xml:space="preserve"><value>System</value></data>
   <data name="Actor_Loading" xml:space="preserve"><value>loading...</value></data>
 </root>
