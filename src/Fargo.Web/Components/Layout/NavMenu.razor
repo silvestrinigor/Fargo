@@ -1,5 +1,7 @@
 @inject UserAccessService Access
+@inject Microsoft.Extensions.Options.IOptions<ChatFeatureOptions> ChatOptions
 @inject IStringLocalizer<LayoutText> T
+@inject IStringLocalizer<ChatText> ChatText
 
 <div class="nav-rail">
     <FluentNavMenu Width="240" Collapsible="true" Title="@T["Nav_Title"]">
@@ -48,6 +50,14 @@
                 @T["Nav_ServiceAccounts"]
             </FluentNavLink>
         }
+        @if (_chatEnabled)
+        {
+            <FluentNavLink Href="/assistant"
+                           Match="NavLinkMatch.Prefix"
+                           Icon="@(new RegularIcons.Size20.ChatSparkle())">
+                @ChatText["Nav_Assistant"]
+            </FluentNavLink>
+        }
     </FluentNavMenu>
 
     <CreateMenu />
@@ -59,9 +69,12 @@
     private bool _canReadUsers;
     private bool _canReadItems;
     private bool _canReadServiceAccounts;
+    private bool _chatEnabled;
 
     protected override async Task OnInitializedAsync()
     {
+        _chatEnabled = ChatOptions.Value.Enabled;
+
         try
         {
             var access = await Access.GetAsync();

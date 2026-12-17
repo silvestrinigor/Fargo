@@ -14,10 +14,11 @@ var rabbitmq = builder
 .WithManagementPlugin()
 .WithLifetime(ContainerLifetime.Persistent);
 
-// Distributed cache for the web front end's sign-in sessions, so a session
-// survives a restart and works across instances.
+// Distributed cache for the web front end's sign-in sessions and chat history, so they survive a restart and work
+// across instances. The data volume keeps Redis data on disk so chat history also survives a Redis/container restart.
 var redis = builder
 .AddRedis("fargo-redis")
+.WithDataVolume()
 .WithLifetime(ContainerLifetime.Persistent);
 
 var migrator = builder
@@ -58,6 +59,21 @@ var api = builder
 .WaitForCompletion(migrator)
 .WaitForCompletion(initializer);
 
+// MCP server over Streamable HTTP, consumed by the web front end's AI chat. It
+// talks to the API as the caller, so each request carries that user's token;
+// the service itself is internal (no external endpoint). It stays up regardless
+// of whether the chat feature is switched on in the web app.
+var mcp = builder
+.AddDotnetProject("fargo-mcp", "../Fargo.Mcp/Fargo.Mcp.csproj")
+.WithArgs("--transport", "http")
+.WithHttpEndpoint(env: "ASPNETCORE_HTTP_PORTS")
+.WithEnvironment("FARGO_SERVER", api.GetEndpoint("https"))
+.WithHttpHealthCheck("/health")
+.WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
+.WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
+.WithReference(api)
+.WaitFor(api);
+
 // Blazor (Fluent UI) front end. Talks to the API and keeps sign-in sessions in Redis.
 _ = builder
 .AddDotnetProject("fargo-web", "../Fargo.Web/Fargo.Web.csproj")
@@ -66,6 +82,7 @@ _ = builder
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
 .WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
 .WithReference(api)
+.WithReference(mcp)
 .WithReference(redis)
 .WaitFor(api)
 .WaitFor(redis);

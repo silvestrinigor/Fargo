@@ -1,0 +1,40 @@
+.assistant-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    min-height: 0;
+}
+
+.assistant-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.assistant-header h1 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.assistant-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 16px;
+}
+
+.assistant-sidebar {
+    min-height: 0;
+}
+
+.assistant-chat {
+    min-height: 0;
+}
+
+@media (max-width: 720px) {
+    .assistant-body {
+        grid-template-columns: 1fr;
+    }
+}

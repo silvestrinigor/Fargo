@@ -11,6 +11,7 @@ namespace Fargo.Web.Authentication;
 public sealed class CurrentUserApi(AuthenticationStateProvider authentication, UserFargoClients clients)
 {
     private string? sessionId;
+    private Guid? userId;
     private FargoApiClient? client;
 
     /// <exception cref="NoSessionException">There is no signed-in session.</exception>
@@ -27,6 +28,25 @@ public sealed class CurrentUserApi(AuthenticationStateProvider authentication, U
             ?? throw new NoSessionException();
 
         return sessionId;
+    }
+
+    /// <summary>
+    /// The signed-in user's stable identifier (from <c>GET /v1/identity/me</c>), cached for the circuit. Use it to
+    /// key per-user data that must outlive a single session, such as chat history.
+    /// </summary>
+    /// <exception cref="NoSessionException">There is no signed-in session.</exception>
+    public async Task<Guid> GetUserIdAsync(CancellationToken cancellationToken = default)
+    {
+        if (userId is { } cached)
+        {
+            return cached;
+        }
+
+        var me = await (await GetClientAsync()).V1.Identity.Me.GetAsync(cancellationToken: cancellationToken);
+
+        userId = me?.Guid ?? throw new NoSessionException();
+
+        return userId.Value;
     }
 
     /// <exception cref="NoSessionException">There is no signed-in session.</exception>

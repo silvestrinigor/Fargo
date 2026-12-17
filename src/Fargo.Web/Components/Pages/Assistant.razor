@@ -1,0 +1,114 @@
+@page "/assistant"
+@attribute [Authorize]
+@using Microsoft.Extensions.Options
+@inject IOptions<ChatFeatureOptions> Options
+@inject IServiceProvider Services
+@inject IStringLocalizer<ChatText> L
+
+<PageTitle>@L["Page_Title"] - Fargo</PageTitle>
+
+<div class="assistant-page">
+    <header class="assistant-header">
+        <h1>@L["Page_Heading"]</h1>
+        <InfoButton Topic="ChatHelp.Assistant" />
+    </header>
+
+    @if (!_available)
+    {
+        <FluentMessageBar Intent="MessageIntent.Info" AllowDismiss="false">
+            @L["Unavailable"]
+        </FluentMessageBar>
+    }
+    else if (!RendererInfo.IsInteractive)
+    {
+        <FluentProgressRing />
+    }
+    else
+    {
+        <div class="assistant-body">
+            <aside class="assistant-sidebar">
+                <ConversationList Conversations="_summaries"
+                                  ActiveId="_activeId"
+                                  OnNew="NewChatAsync"
+                                  OnSelect="SelectAsync"
+                                  OnDelete="DeleteAsync"
+                                  OnRename="RenameAsync" />
+            </aside>
+            <section class="assistant-chat">
+                <ChatPanel @ref="_panel" OnConversationChanged="OnConversationChangedAsync" />
+            </section>
+        </div>
+    }
+</div>
+
+@code {
+    private bool _available;
+    private IReadOnlyList<ConversationSummary> _summaries = [];
+    private Guid? _activeId;
+    private ChatPanel? _panel;
+    private ChatService? _chat;
+
+    protected override void OnInitialized()
+        // The chat services are only registered when the feature is on; guard on both so a partial configuration
+        // shows the unavailable notice rather than failing to resolve a service.
+        => _available = Options.Value.Enabled && (_chat = Services.GetService<ChatService>()) is not null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The list reads from the store (and identity) over the network, so load it only once, interactively.
+        if (firstRender && _available && RendererInfo.IsInteractive)
+        {
+            await RefreshAsync();
+            StateHasChanged();
+        }
+    }
+
+    private async Task NewChatAsync()
+    {
+        _chat!.StartNew();
+        _activeId = null;
+
+        if (_panel is not null)
+        {
+            await _panel.ReloadFromServiceAsync();
+        }
+    }
+
+    private async Task SelectAsync(Guid id)
+    {
+        await _chat!.LoadAsync(id);
+        _activeId = _chat.CurrentConversationId;
+
+        if (_panel is not null)
+        {
+            await _panel.ReloadFromServiceAsync();
+        }
+    }
+
+    private async Task DeleteAsync(Guid id)
+    {
+        await _chat!.DeleteAsync(id);
+        _activeId = _chat.CurrentConversationId;
+
+        if (_activeId is null && _panel is not null)
+        {
+            await _panel.ReloadFromServiceAsync();
+        }
+
+        await RefreshAsync();
+    }
+
+    private async Task RenameAsync((Guid Id, string Title) rename)
+    {
+        await _chat!.RenameAsync(rename.Id, rename.Title);
+        await RefreshAsync();
+    }
+
+    private async Task OnConversationChangedAsync()
+    {
+        _activeId = _chat!.CurrentConversationId;
+        await RefreshAsync();
+    }
+
+    private async Task RefreshAsync() => _summaries = await _chat!.ListAsync();
+}

@@ -9,6 +9,7 @@ using Fargo.Web.Users;
 using Fargo.Web.Items;
 using Fargo.Web.ServiceAccounts;
 using Fargo.Web.Authentication;
+using Fargo.Web.Chat;
 using Fargo.Web.Common;
 using Fargo.Web.Components;
 using Fargo.Web.Components.Layout;
@@ -125,6 +126,15 @@ builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<PasswordRenewalService>();
 
 builder.Services.AddScoped<FargoLoginService>();
+
+// AI chat assistant. The options are always bound so the UI can tell whether the feature is on; the chat services
+// (model client, MCP connection) are registered only when it is enabled, so the app runs unchanged when it is off.
+builder.Services.Configure<ChatFeatureOptions>(builder.Configuration.GetSection(ChatFeatureOptions.SectionName));
+
+if (builder.Configuration.GetValue($"{ChatFeatureOptions.SectionName}:{nameof(ChatFeatureOptions.Enabled)}", false))
+{
+    builder.Services.AddFargoChat(builder.Configuration);
+}
 
 var app = builder.Build();
 

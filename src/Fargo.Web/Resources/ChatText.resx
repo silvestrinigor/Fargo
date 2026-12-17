@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav_Assistant" xml:space="preserve"><value>Assistant</value></data>
+  <data name="Page_Title" xml:space="preserve"><value>Assistant</value></data>
+  <data name="Page_Heading" xml:space="preserve"><value>Assistant</value></data>
+  <data name="Help_Assistant_Title" xml:space="preserve"><value>About the assistant</value></data>
+  <data name="Help_Assistant_P1" xml:space="preserve"><value>Ask in plain language about your articles, items and partitions. The assistant reads live data to answer.</value></data>
+  <data name="Help_Assistant_P2" xml:space="preserve"><value>It reads with your own permissions and cannot change anything. It only sees what you are allowed to see.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>The assistant is not available. It has not been enabled for this environment.</value></data>
+  <data name="Empty_Prompt" xml:space="preserve"><value>Ask a question to get started, for example "List my partitions" or "How many items of article X are in stock?".</value></data>
+  <data name="Input_Placeholder" xml:space="preserve"><value>Ask about your inventory...</value></data>
+  <data name="Input_Label" xml:space="preserve"><value>Your message</value></data>
+  <data name="Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="New" xml:space="preserve"><value>New chat</value></data>
+  <data name="Empty_List" xml:space="preserve"><value>No conversations yet.</value></data>
+  <data name="Untitled" xml:space="preserve"><value>Untitled</value></data>
+  <data name="Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Rename_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Rename_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Delete_Title" xml:space="preserve"><value>Delete the conversation?</value></data>
+  <data name="Delete_Message" xml:space="preserve"><value>"{0}" will be removed. This cannot be undone.</value></data>
+  <data name="Delete_Confirm" xml:space="preserve"><value>Delete</value></data>
+  <data name="Delete_Keep" xml:space="preserve"><value>Keep</value></data>
+  <data name="Time_Now" xml:space="preserve"><value>just now</value></data>
+  <data name="Time_Minutes" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Time_Hours" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="Time_Days" xml:space="preserve"><value>{0} d ago</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear the conversation</value></data>
+  <data name="Sender_You" xml:space="preserve"><value>You</value></data>
+  <data name="Sender_Assistant" xml:space="preserve"><value>Assistant</value></data>
+  <data name="Thinking" xml:space="preserve"><value>Thinking...</value></data>
+  <data name="Tools_Used_One" xml:space="preserve"><value>Read 1 data source</value></data>
+  <data name="Tools_Used_Other" xml:space="preserve"><value>Read {0} data sources</value></data>
+  <data name="Error_Generic" xml:space="preserve"><value>Error: the assistant could not complete the request. Please try again.</value></data>
+  <data name="Error_Stopped" xml:space="preserve"><value>Stopped.</value></data>
+</root>

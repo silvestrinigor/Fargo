@@ -1,0 +1,147 @@
+@inject IStringLocalizer<ChatText> L
+@inject IDialogService Dialogs
+
+<div class="conversations">
+    <FluentButton Appearance="Appearance.Outline" OnClick="OnNew" Class="conversations-new">
+        @L["New"]
+    </FluentButton>
+
+    <div class="conversations-list" role="list">
+        @if (Conversations.Count == 0)
+        {
+            <p class="conversations-empty">@L["Empty_List"]</p>
+        }
+
+        @foreach (var conversation in Conversations)
+        {
+            <div class="conversation-row @(conversation.Id == ActiveId ? "active" : null)" role="listitem">
+                @if (_renamingId == conversation.Id)
+                {
+                    <div class="conversation-rename">
+                        <FluentTextField @bind-Value="_renameText"
+                                         @onkeydown="@(args => OnRenameKeyAsync(args, conversation.Id))"
+                                         aria-label="@L["Rename"]" />
+                        <FluentButton Appearance="Appearance.Accent" OnClick="() => CommitRenameAsync(conversation.Id)">
+                            @L["Rename_Save"]
+                        </FluentButton>
+                        <FluentButton Appearance="Appearance.Stealth" OnClick="CancelRename">
+                            @L["Rename_Cancel"]
+                        </FluentButton>
+                    </div>
+                }
+                else
+                {
+                    <button type="button" class="conversation-select" @onclick="() => OnSelect.InvokeAsync(conversation.Id)">
+                        <span class="conversation-title">@TitleOf(conversation)</span>
+                        <span class="conversation-time">@Relative(conversation.UpdatedAt)</span>
+                    </button>
+
+                    <div class="conversation-actions">
+                        <FluentButton Appearance="Appearance.Stealth"
+                                      OnClick="() => StartRename(conversation)"
+                                      Title="@L["Rename"]"
+                                      aria-label="@L["Rename"]">
+                            @L["Rename"]
+                        </FluentButton>
+                        <FluentButton Appearance="Appearance.Stealth"
+                                      OnClick="() => ConfirmDeleteAsync(conversation)"
+                                      Title="@L["Delete"]"
+                                      aria-label="@L["Delete"]">
+                            @L["Delete"]
+                        </FluentButton>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private Guid? _renamingId;
+    private string _renameText = string.Empty;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ConversationSummary> Conversations { get; set; } = [];
+
+    [Parameter]
+    public Guid? ActiveId { get; set; }
+
+    [Parameter]
+    public EventCallback OnNew { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnSelect { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnDelete { get; set; }
+
+    [Parameter]
+    public EventCallback<(Guid Id, string Title)> OnRename { get; set; }
+
+    private string TitleOf(ConversationSummary conversation)
+        => string.IsNullOrWhiteSpace(conversation.Title) ? L["Untitled"] : conversation.Title;
+
+    private void StartRename(ConversationSummary conversation)
+    {
+        _renamingId = conversation.Id;
+        _renameText = conversation.Title;
+    }
+
+    private void CancelRename()
+    {
+        _renamingId = null;
+        _renameText = string.Empty;
+    }
+
+    private async Task OnRenameKeyAsync(KeyboardEventArgs args, Guid id)
+    {
+        if (args.Key == "Enter")
+        {
+            await CommitRenameAsync(id);
+        }
+        else if (args.Key == "Escape")
+        {
+            CancelRename();
+        }
+    }
+
+    private async Task CommitRenameAsync(Guid id)
+    {
+        var title = _renameText?.Trim();
+
+        if (!string.IsNullOrEmpty(title))
+        {
+            await OnRename.InvokeAsync((id, title));
+        }
+
+        CancelRename();
+    }
+
+    private async Task ConfirmDeleteAsync(ConversationSummary conversation)
+    {
+        var dialog = await Dialogs.ShowConfirmationAsync(
+            L["Delete_Message", TitleOf(conversation)],
+            L["Delete_Confirm"],
+            L["Delete_Keep"],
+            L["Delete_Title"]);
+
+        if (!(await dialog.Result).Cancelled)
+        {
+            await OnDelete.InvokeAsync(conversation.Id);
+        }
+    }
+
+    private string Relative(DateTimeOffset at)
+    {
+        var span = DateTimeOffset.UtcNow - at;
+
+        return span switch
+        {
+            { TotalMinutes: < 1 } => L["Time_Now"],
+            { TotalHours: < 1 } => L["Time_Minutes", (int)span.TotalMinutes],
+            { TotalDays: < 1 } => L["Time_Hours", (int)span.TotalHours],
+            { TotalDays: < 7 } => L["Time_Days", (int)span.TotalDays],
+            _ => at.LocalDateTime.ToString("d")
+        };
+    }
+}

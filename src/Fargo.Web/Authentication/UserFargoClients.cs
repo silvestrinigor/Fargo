@@ -49,4 +49,30 @@ public sealed class UserFargoClients(
 
         return new FargoClientFactory(httpClients.CreateClient(ApiHttpClientName), authentication).GetClient();
     }
+
+    /// <summary>
+    /// A token source for one session that refreshes the access token before it expires, for callers that send the
+    /// token themselves (for example as a bearer header to the MCP server) rather than through the API client.
+    /// </summary>
+    /// <remarks>
+    /// Shares the per-session refresher with <see cref="Create"/>, so refreshes of the same session stay serialized
+    /// and never send a revoked refresh token.
+    /// </remarks>
+    public IFargoAccessTokenSource GetAccessTokenSource(string sessionId)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(sessionId);
+
+        var store = new SessionTokenStore(sessionId, sessions);
+
+        var refresher = cache.GetOrCreate("fargo:refresher:" + sessionId, entry =>
+        {
+            entry.SlidingExpiration = AuthConstants.SessionLifetime;
+
+            return new FargoTokenRefresher(
+                () => httpClients.CreateClient(FargoAuthenticationServiceCollectionExtensions.HttpClientName),
+                store);
+        })!;
+
+        return new RefreshingAccessTokenSource(refresher, store);
+    }
 }

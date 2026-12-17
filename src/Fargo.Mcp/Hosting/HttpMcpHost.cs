@@ -22,7 +22,14 @@ internal static class HttpMcpHost
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        if (string.IsNullOrWhiteSpace(builder.Configuration["urls"]))
+        // Bind the default address only when no address was provided. An orchestrator (Aspire) or the environment may
+        // set the port via --urls, ASPNETCORE_URLS or ASPNETCORE_HTTP_PORTS; honour it instead of forcing the default.
+        var addressConfigured =
+            !string.IsNullOrWhiteSpace(builder.Configuration["urls"])
+            || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS"))
+            || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_HTTP_PORTS"));
+
+        if (!addressConfigured)
         {
             builder.WebHost.UseUrls(DefaultUrl);
         }
@@ -44,8 +51,18 @@ internal static class HttpMcpHost
 
         var app = builder.Build();
 
+        // Liveness probe for the orchestrator (Aspire). It carries no token and
+        // touches no Fargo data, so it is exempt from the bearer-token guard below.
+        app.MapGet("/health", () => Results.Text("Healthy"));
+
         app.Use(async (context, next) =>
         {
+            if (context.Request.Path.StartsWithSegments("/health"))
+            {
+                await next();
+                return;
+            }
+
             if (BearerToken.Parse(context.Request.Headers.Authorization.ToString()) is null)
             {
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;

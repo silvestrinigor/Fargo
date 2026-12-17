@@ -1,0 +1,186 @@
+@using Microsoft.Extensions.AI
+@implements IDisposable
+@inject ChatService Chat
+@inject NavigationManager Navigation
+@inject IStringLocalizer<ChatText> L
+
+<div class="chat">
+    <div class="chat-messages" role="log" aria-live="polite">
+        @if (_messages.Count == 0)
+        {
+            <p class="chat-empty">@L["Empty_Prompt"]</p>
+        }
+
+        @foreach (var message in _messages)
+        {
+            <div class="chat-message @(message.IsUser ? "from-user" : "from-assistant")">
+                <span class="chat-sender">@(message.IsUser ? L["Sender_You"] : L["Sender_Assistant"])</span>
+
+                @if (message.Tools.Count > 0)
+                {
+                    <span class="chat-tools">
+                        <FluentIcon Value="@(new RegularIcons.Size20.DatabaseSearch())" Color="Color.Neutral" />
+                        @L.Plural(message.Tools.Count, "Tools_Used")
+                    </span>
+                }
+
+                @if (!string.IsNullOrEmpty(message.Text))
+                {
+                    <div class="chat-text">@message.Text</div>
+                }
+                else if (!message.IsUser && _busy)
+                {
+                    <div class="chat-text chat-thinking">
+                        <FluentProgressRing />
+                        <span>@L["Thinking"]</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="chat-input">
+        <FluentTextArea @bind-Value="_input"
+                        @onkeydown="OnKeyDownAsync"
+                        Rows="2"
+                        Disabled="_busy"
+                        Placeholder="@L["Input_Placeholder"]"
+                        aria-label="@L["Input_Label"]"
+                        Class="chat-textarea" />
+
+        <div class="chat-actions">
+            @if (_busy)
+            {
+                <FluentButton Appearance="Appearance.Outline" OnClick="Stop">@L["Stop"]</FluentButton>
+            }
+            else
+            {
+                <FluentButton Appearance="Appearance.Accent"
+                              OnClick="SendAsync"
+                              Disabled="@string.IsNullOrWhiteSpace(_input)">
+                    @L["Send"]
+                </FluentButton>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private readonly List<DisplayMessage> _messages = [];
+    private string _input = string.Empty;
+    private bool _busy;
+    private CancellationTokenSource? _cts;
+
+    /// <summary>Raised after a message completes, so the owner can refresh the conversation list and active item.</summary>
+    [Parameter]
+    public EventCallback OnConversationChanged { get; set; }
+
+    protected override void OnInitialized() => ReloadFromService();
+
+    /// <summary>Rebuilds the view from the service's current conversation. Call after loading or starting one.</summary>
+    public Task ReloadFromServiceAsync()
+    {
+        ReloadFromService();
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private void ReloadFromService()
+    {
+        _messages.Clear();
+        _messages.AddRange(Chat.Messages.Select(m => new DisplayMessage
+        {
+            IsUser = m.Role == StoredMessage.UserRole,
+            Text = m.Text,
+            Tools = [.. m.Tools]
+        }));
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter" && !args.ShiftKey)
+        {
+            await SendAsync();
+        }
+    }
+
+    private async Task SendAsync()
+    {
+        var text = _input?.Trim();
+
+        if (string.IsNullOrEmpty(text) || _busy)
+        {
+            return;
+        }
+
+        _input = string.Empty;
+        _busy = true;
+
+        _messages.Add(new DisplayMessage { IsUser = true, Text = text });
+
+        var reply = new DisplayMessage { IsUser = false };
+        _messages.Add(reply);
+
+        _cts = new CancellationTokenSource();
+
+        try
+        {
+            await foreach (var update in Chat.SendAsync(text, _cts.Token))
+            {
+                foreach (var content in update.Contents)
+                {
+                    if (content is FunctionCallContent call && !reply.Tools.Contains(call.Name))
+                    {
+                        reply.Tools.Add(call.Name);
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(update.Text))
+                {
+                    reply.Text += update.Text;
+                }
+
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            if (string.IsNullOrEmpty(reply.Text))
+            {
+                reply.Text = L["Error_Stopped"];
+            }
+        }
+        catch (Exception exception)
+        {
+            if (CurrentUserApi.IsSessionExpired(exception))
+            {
+                Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+                return;
+            }
+
+            reply.Text = L["Error_Generic"];
+        }
+        finally
+        {
+            _busy = false;
+            _cts?.Dispose();
+            _cts = null;
+            StateHasChanged();
+        }
+
+        await OnConversationChanged.InvokeAsync();
+    }
+
+    private void Stop() => _cts?.Cancel();
+
+    public void Dispose() => _cts?.Dispose();
+
+    private sealed class DisplayMessage
+    {
+        public bool IsUser { get; init; }
+
+        public string Text { get; set; } = string.Empty;
+
+        public List<string> Tools { get; init; } = [];
+    }
+}
