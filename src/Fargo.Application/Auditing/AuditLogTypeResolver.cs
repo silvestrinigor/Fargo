@@ -42,6 +42,7 @@ public static class AuditLogTypeResolver
         [typeof(ItemDeleteCommand)] = AuditLogType.ItemDelete,
         [typeof(ItemSetLostCommand)] = AuditLogType.ItemSetLost,
         [typeof(ItemSetFixedCommand)] = AuditLogType.ItemSetFixed,
+        [typeof(ItemUpdateCommand)] = AuditLogType.ItemUpdate,
 
         // Partitions
         [typeof(PartitionCreateCommand)] = AuditLogType.PartitionCreate,

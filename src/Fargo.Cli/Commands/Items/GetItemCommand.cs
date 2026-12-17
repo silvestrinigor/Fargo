@@ -40,6 +40,8 @@ public sealed class GetItemCommand : Command
             var writer = new DetailWriter()
                 .Title("Item")
                 .Field("GUID", item.Guid)
+                .Field("Name", string.IsNullOrEmpty(item.Name) ? null : item.Name)
+                .Field("Description", string.IsNullOrEmpty(item.Description) ? null : item.Description)
                 .Field("Article", item.ArticleGuid)
                 .Field("Container", item.ParentContainerGuid)
                 .Field("Fixed", item.IsFixed)

@@ -61,7 +61,7 @@ public class ItemContainerUsageQueryHandlerTests
 
         itemQueryRepository
             .GetInfoByGuidAsync(itemGuid, Arg.Any<IReadOnlyCollection<Guid>?>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<ItemDto?>(new ItemDto(itemGuid, articleGuid, null, false, [])));
+            .Returns(Task.FromResult<ItemDto?>(new ItemDto(itemGuid, articleGuid, null, false, [], null, Description.Empty)));
         articleQueryRepository
             .GetInfoByGuidAsync(articleGuid, Arg.Any<IReadOnlyCollection<Guid>?>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<ArticleDto?>(Article(articleGuid, type, maxMass, maxVolume)));

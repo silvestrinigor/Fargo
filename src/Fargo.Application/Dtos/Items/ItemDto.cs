@@ -1,9 +1,11 @@
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
+using Fargo.Core.Informations;
 using System.Linq.Expressions;
 
 namespace Fargo.Application.Dtos.Items;
 
+/// <param name="Name">The item's own optional name, empty when it has none.</param>
 /// <param name="Status">A lost item keeps its container and position but does not count as stock.</param>
 /// <param name="ProducedAt">When the unit was produced, if it was given when the item was created.</param>
 /// <param name="ExpiresAt">
@@ -23,6 +25,8 @@ public sealed record ItemDto(
     Guid? ParentContainerGuid,
     bool IsFixed,
     IReadOnlyCollection<Guid> Partitions,
+    Name? Name,
+    Description Description,
     ItemStatus Status = ItemStatus.Active,
     DateTimeOffset? ProducedAt = null,
     DateTimeOffset? ExpiresAt = null,
@@ -38,6 +42,8 @@ public static class ItemDtoMappings
         item.ParentItemContainerGuid,
         item.IsFixed,
         item.Partitions.Select(partition => partition.PartitionGuid).ToArray(),
+        item.Name,
+        item.Description,
         item.Status,
         item.ProducedAt,
         item.ExpiresAt,

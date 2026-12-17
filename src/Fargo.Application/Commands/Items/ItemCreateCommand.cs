@@ -70,6 +70,16 @@ public sealed class ItemCreateCommandHandler(
 
         var item = Item.CreateItem(article, producedAtOfItem);
 
+        if (!string.IsNullOrWhiteSpace(command.Create.Name))
+        {
+            item.SetName(command.Create.Name);
+        }
+
+        if (command.Create.Description is { } description)
+        {
+            item.SetDescription(description);
+        }
+
         if (command.Create.ParentItemContainerGuid is { } parentItemContainerGuid)
         {
             var parentItemContainer = await itemRepository.GetByGuidAsync(parentItemContainerGuid, cancellationToken);

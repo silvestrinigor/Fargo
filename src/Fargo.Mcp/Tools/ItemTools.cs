@@ -101,7 +101,7 @@ public static class ItemTools
     }
 
     [McpServerTool(Name = "fargo_items_create")]
-    [Description("Create a new item for an article, optionally placed in a parent container and partitions. Returns the GUID of the created item.")]
+    [Description("Create a new item for an article, optionally placed in a parent container and partitions, with an optional per-item name and note. Returns the GUID of the created item.")]
     public static async Task<Guid?> CreateItemAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -112,6 +112,8 @@ public static class ItemTools
         [Description("When the unit was produced (ISO 8601 UTC), if known. It is not the time the item is created here: the shelf life of the article counts from it, and an item without it does not expire. It cannot be given afterwards and cannot be in the future. Cannot be combined with producedNow.")] DateTimeOffset? producedAt = null,
         [Description("Say the unit was produced when the item is created: the production date is the instant of the creation. Off by default. Use it instead of producedAt, not with it.")] bool producedNow = false,
         [Description("Reject the call when the destination container would exceed its maximum volume, the volumes of what is directly inside it. Off by default.")] bool enforceMaxVolume = false,
+        [Description("An optional name for this individual unit, separate from the article name.")] string? name = null,
+        [Description("An optional note for this individual unit.")] string? description = null,
         [Description("A GUID that makes the call safe to retry: sending the same key again returns the first result instead of repeating it. Use a new key for a different request. A new key is generated when omitted.")] Guid? idempotencyKey = null,
         CancellationToken cancellationToken = default)
     {
@@ -125,10 +127,35 @@ public static class ItemTools
             EnforceMaxMass = enforceMaxMass,
             EnforceMaxVolume = enforceMaxVolume,
             ProducedAt = producedAt,
-            ProducedNow = producedNow
+            ProducedNow = producedNow,
+            Name = name,
+            Description = description
         };
 
         return await client.V1.Items.PostAsync(body, IdempotencyKeys.Header(idempotencyKey ?? Guid.NewGuid()), cancellationToken);
+    }
+
+    [McpServerTool(Name = "fargo_items_update")]
+    [Description("Change an item's own name and note, separate from the article's. A null field is left unchanged; an empty string clears it. These are metadata, not stock or location, so the change records no item event. Requires the EditItem permission.")]
+    public static async Task<string> UpdateItemAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the item to change.")] Guid itemGuid,
+        [Description("The new name, or an empty string to clear it. Null leaves it unchanged.")] string? name = null,
+        [Description("The new note, or an empty string to clear it. Null leaves it unchanged.")] string? description = null,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+
+        var body = new ItemUpdateDto
+        {
+            Name = name,
+            Description = description
+        };
+
+        await client.V1.Items[itemGuid].PatchAsync(body, cancellationToken: cancellationToken);
+
+        return $"Item '{itemGuid}' updated.";
     }
 
     [McpServerTool(Name = "fargo_items_delete")]

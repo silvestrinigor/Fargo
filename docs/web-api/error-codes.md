@@ -137,6 +137,7 @@ Example:
 | `Item.ContainerMaxVolumeExceeded` | The container would hold more than its maximum volume. | `maxVolume`, `unit`, `unknownCount` |
 | `Item.ProducedAtInFuture` | The production date is in the future. | `producedAt` |
 | `Item.ProducedAtAmbiguous` | Give either the production date or producedNow, not both. | - |
+| `Item.NameTooLong` | The item name is longer than the maximum length. | - |
 | `Assembly.NotKitOrPack` | Only a kit or a pack can be assembled or disassembled. | `articleType` |
 | `Assembly.ComponentQuantityNotWhole` | A component needs a fractional quantity, so entity-tracked stock cannot be assembled. | - |
 | `Assembly.UnitsNotWhole` | An entity-tracked kit or pack is assembled in whole units. | - |

@@ -16,6 +16,14 @@ namespace Fargo.Client.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The articleGuid property</summary>
         public Guid? ArticleGuid { get; set; }
+        /// <summary>A free text of at most int Description.MaxLength characters; unlike Name, it may be empty.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Description { get; set; }
+#nullable restore
+#else
+        public string Description { get; set; }
+#endif
         /// <summary>ProducedAt plus the shelf life of the article. `null` when the item does not expire:        it has no production date or its article has no shelf life.</summary>
         public DateTimeOffset? ExpiresAt { get; set; }
         /// <summary>The guid property</summary>
@@ -26,6 +34,14 @@ namespace Fargo.Client.Models
         public bool? IsContainer { get; set; }
         /// <summary>The isFixed property</summary>
         public bool? IsFixed { get; set; }
+        /// <summary>The item&apos;s own optional name, empty when it has none.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Name { get; set; }
+#nullable restore
+#else
+        public string Name { get; set; }
+#endif
         /// <summary>The parentContainerGuid property</summary>
         public Guid? ParentContainerGuid { get; set; }
         /// <summary>The partitions property</summary>
@@ -69,11 +85,13 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
+                { "description", n => { Description = n.GetStringValue(); } },
                 { "expiresAt", n => { ExpiresAt = n.GetDateTimeOffsetValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "insideLostContainer", n => { InsideLostContainer = n.GetBoolValue(); } },
                 { "isContainer", n => { IsContainer = n.GetBoolValue(); } },
                 { "isFixed", n => { IsFixed = n.GetBoolValue(); } },
+                { "name", n => { Name = n.GetStringValue(); } },
                 { "parentContainerGuid", n => { ParentContainerGuid = n.GetGuidValue(); } },
                 { "partitions", n => { Partitions = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "producedAt", n => { ProducedAt = n.GetDateTimeOffsetValue(); } },
@@ -88,11 +106,13 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteGuidValue("articleGuid", ArticleGuid);
+            writer.WriteStringValue("description", Description);
             writer.WriteDateTimeOffsetValue("expiresAt", ExpiresAt);
             writer.WriteGuidValue("guid", Guid);
             writer.WriteBoolValue("insideLostContainer", InsideLostContainer);
             writer.WriteBoolValue("isContainer", IsContainer);
             writer.WriteBoolValue("isFixed", IsFixed);
+            writer.WriteStringValue("name", Name);
             writer.WriteGuidValue("parentContainerGuid", ParentContainerGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitions", Partitions);
             writer.WriteDateTimeOffsetValue("producedAt", ProducedAt);

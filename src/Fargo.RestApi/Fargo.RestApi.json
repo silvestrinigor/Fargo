@@ -1297,6 +1297,100 @@
           }
         }
       },
+      "patch": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Changes an item's name and note",
+        "description": "Changes the item's own optional name and note. A null field is left unchanged; an empty string clears it. The name and note are per item, separate from the article's. These are metadata, not stock or location, so the change records no item event. Requires the EditItem permission.",
+        "operationId": "UpdateItem",
+        "parameters": [
+          {
+            "name": "itemGuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "Items"
@@ -2115,7 +2209,7 @@
           "Items"
         ],
         "summary": "Creates a new item",
-        "description": "Creates a new item with optional partitions and an optional production date (producedAt, never in the future), which is when the unit was produced and not when it is created here: the shelf life of its article counts from it, and without it the item does not expire. It cannot be changed afterwards. Set producedNow to true instead when the unit was produced when the item is created: the production date is then the instant of the creation (the same as the time of its creation event); it cannot be combined with producedAt. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
+        "description": "Creates a new item with optional partitions and an optional production date (producedAt, never in the future), which is when the unit was produced and not when it is created here: the shelf life of its article counts from it, and without it the item does not expire. It cannot be changed afterwards. Set producedNow to true instead when the unit was produced when the item is created: the production date is then the instant of the creation (the same as the time of its creation event); it cannot be combined with producedAt. An optional name and description label this individual unit, separate from the article's. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
         "operationId": "CreateItem",
         "parameters": [
           {
@@ -13213,6 +13307,18 @@
             "type": "boolean",
             "description": "Says the unit was produced when the item is created: the production date is the instant of the creation, taken from\r\nthe server clock, the same as the time of the creation event. Off by default. It cannot be combined with\r\nProducedAt, which gives another date.",
             "default": false
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The item's own optional name. Omitted or empty leaves it without one."
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string",
+            "description": "The item's own optional note."
           }
         }
       },
@@ -13246,7 +13352,9 @@
           "articleGuid",
           "parentContainerGuid",
           "isFixed",
-          "partitions"
+          "partitions",
+          "name",
+          "description"
         ],
         "type": "object",
         "properties": {
@@ -13274,6 +13382,18 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The item's own optional name, empty when it has none."
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
           },
           "status": {
             "description": "A lost item keeps its container and position but does not count as stock.",
@@ -13481,7 +13601,8 @@
           "status",
           "producedAt",
           "expiresAt",
-          "isContainer"
+          "isContainer",
+          "name"
         ],
         "type": "object",
         "properties": {
@@ -13526,9 +13647,36 @@
           "isContainer": {
             "type": "boolean",
             "description": "`true` when the article of the item is a container, so other items can be placed inside it."
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A name that is not blank and has between int Name.MinLength and int Name.MaxLength characters."
           }
         },
         "description": "What an item list returns: the item's own columns and whether it is a container, without its partitions and the\r\nlost-container flag.\r\nItemDto, from the get-by-guid query, has the rest."
+      },
+      "ItemUpdateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The new name, or an empty string to clear it. `null` leaves it unchanged."
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string",
+            "description": "The new note, or an empty note to clear it. `null` leaves it unchanged."
+          }
+        },
+        "description": "Changes the item's own name and note. `null` leaves a value unchanged; an empty value clears it."
       },
       "LastName": {
         "maxLength": 100,

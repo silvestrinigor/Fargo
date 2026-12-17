@@ -61,9 +61,16 @@ public static class ItemEndpoints
         group.MapPost("/", CreateItem)
             .WithName("CreateItem")
             .WithSummary("Creates a new item")
-            .WithDescription("Creates a new item with optional partitions and an optional production date (producedAt, never in the future), which is when the unit was produced and not when it is created here: the shelf life of its article counts from it, and without it the item does not expire. It cannot be changed afterwards. Set producedNow to true instead when the unit was produced when the item is created: the production date is then the instant of the creation (the same as the time of its creation event); it cannot be combined with producedAt. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).")
+            .WithDescription("Creates a new item with optional partitions and an optional production date (producedAt, never in the future), which is when the unit was produced and not when it is created here: the shelf life of its article counts from it, and without it the item does not expire. It cannot be changed afterwards. Set producedNow to true instead when the unit was produced when the item is created: the production date is then the instant of the creation (the same as the time of its creation event); it cannot be combined with producedAt. An optional name and description label this individual unit, separate from the article's. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).")
             .Produces<Guid>(StatusCodes.Status201Created)
             .ProducesIdempotencyErrors();
+
+        group.MapPatch("/{itemGuid:guid}", UpdateItem)
+            .WithName("UpdateItem")
+            .WithSummary("Changes an item's name and note")
+            .WithDescription("Changes the item's own optional name and note. A null field is left unchanged; an empty string clears it. The name and note are per item, separate from the article's. These are metadata, not stock or location, so the change records no item event. Requires the EditItem permission.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/assemble", AssembleItem)
             .WithName("AssembleItem")
@@ -233,6 +240,17 @@ public static class ItemEndpoints
         return httpContext.Request.CreatedChild(response, response);
     }
 
+    private static async Task<NoContent> UpdateItem(
+        Guid itemGuid,
+        ItemUpdateDto request,
+        ICommandHandler<ItemUpdateCommand> handler,
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new ItemUpdateCommand(itemGuid, request), cancellationToken);
+
+        return TypedResults.NoContent();
+    }
+
     private static async Task<Ok<Guid>> AssembleItem(
         ItemAssembleDto request,
         [FromHeader(Name = IdempotencyEndpoints.KeyHeaderName)] Guid? idempotencyKey,
@@ -255,8 +273,7 @@ public static class ItemEndpoints
         return TypedResults.Ok(response);
     }
 
-    private static async Task<NoContent> SetPartitions(
-        Guid itemGuid,
+    private static async Task<NoContent> SetPartitions(        Guid itemGuid,
         PartitionMembershipsChangeDto request,
         ICommandHandler<ItemSetPartitionsCommand> handler,
         CancellationToken cancellationToken)

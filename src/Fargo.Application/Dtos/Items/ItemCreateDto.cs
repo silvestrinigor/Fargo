@@ -1,5 +1,9 @@
+using Fargo.Core.Informations;
+
 namespace Fargo.Application.Dtos.Items;
 
+/// <param name="Name">The item's own optional name. Omitted or empty leaves it without one.</param>
+/// <param name="Description">The item's own optional note.</param>
 /// <param name="EnforceMaxMass">
 /// Reject the request when the destination container would exceed its maximum mass. Off by default: without it the
 /// request succeeds even when the container ends up over its maximum.
@@ -25,5 +29,7 @@ public sealed record ItemCreateDto(
     bool EnforceMaxMass = false,
     bool EnforceMaxVolume = false,
     DateTimeOffset? ProducedAt = null,
-    bool ProducedNow = false
+    bool ProducedNow = false,
+    string? Name = null,
+    Description? Description = null
 );

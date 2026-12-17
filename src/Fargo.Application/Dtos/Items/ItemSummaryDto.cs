@@ -1,5 +1,6 @@
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
+using Fargo.Core.Informations;
 using System.Linq.Expressions;
 
 namespace Fargo.Application.Dtos.Items;
@@ -25,7 +26,8 @@ public sealed record ItemSummaryDto(
     ItemStatus Status,
     DateTimeOffset? ProducedAt,
     DateTimeOffset? ExpiresAt,
-    bool IsContainer
+    bool IsContainer,
+    Name? Name
 );
 
 public static class ItemSummaryDtoMappings
@@ -41,6 +43,7 @@ public static class ItemSummaryDtoMappings
         item.Status,
         item.ProducedAt,
         item.ExpiresAt,
-        item.Article.ArticleType == ArticleType.Container
+        item.Article.ArticleType == ArticleType.Container,
+        item.Name
     );
 }

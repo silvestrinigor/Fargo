@@ -52,6 +52,16 @@ public sealed class CreateItemCommand : Command
             Description = "The unit was produced when the item is created: its production date is the instant of the creation. Off by default. Cannot be combined with --produced-at."
         };
 
+        var nameOption = new Option<string?>("--name")
+        {
+            Description = "An optional name for this individual unit, separate from the article name."
+        };
+
+        var descriptionOption = new Option<string?>("--description")
+        {
+            Description = "An optional note for this individual unit."
+        };
+
         var idempotencyKey = new IdempotencyKeyOption();
 
         Add(articleOption);
@@ -59,6 +69,10 @@ public sealed class CreateItemCommand : Command
         Add(producedAtOption);
 
         Add(producedNowOption);
+
+        Add(nameOption);
+
+        Add(descriptionOption);
 
         Add(containerOption);
 
@@ -86,7 +100,9 @@ public sealed class CreateItemCommand : Command
                 EnforceMaxMass = parseResult.GetValue(enforceMaxMassOption),
                 EnforceMaxVolume = parseResult.GetValue(enforceMaxVolumeOption),
                 ProducedAt = parseResult.GetValue(producedAtOption),
-                ProducedNow = parseResult.GetValue(producedNowOption)
+                ProducedNow = parseResult.GetValue(producedNowOption),
+                Name = parseResult.GetValue(nameOption),
+                Description = parseResult.GetValue(descriptionOption)
             };
 
             var guid = await client.V1.Items.PostAsync(dto, idempotencyKey.Configure(parseResult), cancellationToken);

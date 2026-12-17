@@ -991,6 +991,78 @@
           }
         }
       },
+      "patch": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Changes an item's name and note",
+        "description": "Changes the item's own optional name and note. A null field is left unchanged; an empty string clears it. The name and note are per item, separate from the article's. These are metadata, not stock or location, so the change records no item event. Requires the EditItem permission.",
+        "operationId": "UpdateItem",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "itemGuid",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ItemUpdateDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "Items"
@@ -1594,7 +1666,7 @@
           "Items"
         ],
         "summary": "Creates a new item",
-        "description": "Creates a new item with optional partitions and an optional production date (producedAt, never in the future), which is when the unit was produced and not when it is created here: the shelf life of its article counts from it, and without it the item does not expire. It cannot be changed afterwards. Set producedNow to true instead when the unit was produced when the item is created: the production date is then the instant of the creation (the same as the time of its creation event); it cannot be combined with producedAt. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
+        "description": "Creates a new item with optional partitions and an optional production date (producedAt, never in the future), which is when the unit was produced and not when it is created here: the shelf life of its article counts from it, and without it the item does not expire. It cannot be changed afterwards. Set producedNow to true instead when the unit was produced when the item is created: the production date is then the instant of the creation (the same as the time of its creation event); it cannot be combined with producedAt. An optional name and description label this individual unit, separate from the article's. Returns the generated identifier. Send an Idempotency-Key header (a GUID) to make the request safe to retry: a retry with the same key returns the first result instead of creating another item. Use a new key for a different request. A container's maximum mass is not enforced by default: set enforceMaxMass to true to reject the request when the destination container would exceed it (each item counts as its article's mass, a moved container with everything inside it, event-tracked stock as quantity times unit mass; articles without a mass count as zero). The maximum volume is not enforced by default either: set enforceMaxVolume to true to reject the request when the volumes of what is directly inside the destination container would exceed it (the volume of an article is its three dimensions multiplied, stock is not stacked, a moved container takes its own volume only, event-tracked stock counts as quantity times volume, and articles without a volume count as zero).",
         "operationId": "CreateItem",
         "consumes": [
           "application/json"
@@ -10143,6 +10215,16 @@
           "type": "boolean",
           "description": "Says the unit was produced when the item is created: the production date is the instant of the creation, taken from\r\nthe server clock, the same as the time of the creation event. Off by default. It cannot be combined with\r\nProducedAt, which gives another date.",
           "default": false
+        },
+        "name": {
+          "type": "string",
+          "description": "The item's own optional name. Omitted or empty leaves it without one.",
+          "x-nullable": true
+        },
+        "description": {
+          "type": "string",
+          "description": "The item's own optional note.",
+          "maxLength": 500
         }
       }
     },
@@ -10177,7 +10259,9 @@
         "articleGuid",
         "parentContainerGuid",
         "isFixed",
-        "partitions"
+        "partitions",
+        "name",
+        "description"
       ],
       "properties": {
         "guid": {
@@ -10202,6 +10286,16 @@
             "type": "string",
             "format": "uuid"
           }
+        },
+        "name": {
+          "type": "string",
+          "description": "The item's own optional name, empty when it has none.",
+          "maxLength": 100,
+          "minLength": 1,
+          "x-nullable": true
+        },
+        "description": {
+          "$ref": "#/definitions/Description"
         },
         "status": {
           "$ref": "#/definitions/ItemStatus"
@@ -10390,7 +10484,8 @@
         "status",
         "producedAt",
         "expiresAt",
-        "isContainer"
+        "isContainer",
+        "name"
       ],
       "properties": {
         "guid": {
@@ -10427,6 +10522,29 @@
         "isContainer": {
           "type": "boolean",
           "description": "`true` when the article of the item is a container, so other items can be placed inside it."
+        },
+        "name": {
+          "type": "string",
+          "description": "A name that is not blank and has between int Name.MinLength and int Name.MaxLength characters.",
+          "maxLength": 100,
+          "minLength": 1,
+          "x-nullable": true
+        }
+      }
+    },
+    "ItemUpdateDto": {
+      "type": "object",
+      "description": "Changes the item's own name and note. `null` leaves a value unchanged; an empty value clears it.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The new name, or an empty string to clear it. `null` leaves it unchanged.",
+          "x-nullable": true
+        },
+        "description": {
+          "type": "string",
+          "description": "The new note, or an empty note to clear it. `null` leaves it unchanged.",
+          "maxLength": 500
         }
       }
     },

@@ -2,6 +2,7 @@ using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Exceptions.Items;
+using Fargo.Core.Informations;
 
 namespace Fargo.Core.Entities.Items;
 
@@ -60,6 +61,19 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// When the expiry of the item was recorded, so it is reported once. <see langword="null"/> until then.
     /// </summary>
     public DateTimeOffset? ExpiredNotifiedAt { get; private set; }
+
+    /// <summary>
+    /// The item's own optional name, separate from the article name so one unit can be labelled without affecting
+    /// the others. <see langword="null"/> when it has none; the web app shows it in place of the article name and the
+    /// identifier when it is set.
+    /// </summary>
+    public Name? Name { get; private set; }
+
+    /// <summary>
+    /// An optional free-text note for this individual unit, empty by default.
+    /// </summary>
+    public Description Description { get; private set; } = Description.Empty;
+
     public IReadOnlyCollection<ItemPartition> Partitions => partitions;
 
     public IReadOnlyCollection<Guid> PartitionGuids => [.. partitions.Select(p => p.PartitionGuid)];
@@ -118,6 +132,44 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     public void MarkExpiredNotified(DateTimeOffset at)
     {
         ExpiredNotifiedAt ??= at;
+    }
+
+    public const int NameMaxLength = 100;
+
+    /// <summary>
+    /// Sets the item's own name. Optional: the name is trimmed, and a blank value clears it to <see langword="null"/>.
+    /// </summary>
+    /// <exception cref="FargoCoreException">The name is longer than <see cref="NameMaxLength"/>, or the item is consumed.</exception>
+    public void SetName(string? name)
+    {
+        ThrowIfConsumed("renamed");
+
+        var trimmed = (name ?? string.Empty).Trim();
+
+        if (trimmed.Length == 0)
+        {
+            Name = null;
+
+            return;
+        }
+
+        if (trimmed.Length > NameMaxLength)
+        {
+            throw new FargoCoreException(
+                FargoErrorCodes.ItemNameTooLong,
+                $"The item name cannot be longer than {NameMaxLength} characters.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        Name = new Fargo.Core.Informations.Name(trimmed);
+    }
+
+    /// <exception cref="FargoCoreException">The item is consumed.</exception>
+    public void SetDescription(Description description)
+    {
+        ThrowIfConsumed("renamed");
+
+        Description = description;
     }
 
     /// <summary>

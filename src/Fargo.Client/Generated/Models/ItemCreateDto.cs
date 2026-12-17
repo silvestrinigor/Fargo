@@ -16,10 +16,26 @@ namespace Fargo.Client.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The articleGuid property</summary>
         public Guid? ArticleGuid { get; set; }
+        /// <summary>The item&apos;s own optional note.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Description { get; set; }
+#nullable restore
+#else
+        public string Description { get; set; }
+#endif
         /// <summary>Reject the request when the destination container would exceed its maximum mass. Off by default: without it therequest succeeds even when the container ends up over its maximum.</summary>
         public bool? EnforceMaxMass { get; set; }
         /// <summary>Reject the request when the destination container would exceed its maximum volume, the sum of the volumes of whatis directly inside it. Off by default.</summary>
         public bool? EnforceMaxVolume { get; set; }
+        /// <summary>The item&apos;s own optional name. Omitted or empty leaves it without one.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Name { get; set; }
+#nullable restore
+#else
+        public string Name { get; set; }
+#endif
         /// <summary>The parentItemContainerGuid property</summary>
         public Guid? ParentItemContainerGuid { get; set; }
         /// <summary>The partitionsToAdd property</summary>
@@ -63,8 +79,10 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "articleGuid", n => { ArticleGuid = n.GetGuidValue(); } },
+                { "description", n => { Description = n.GetStringValue(); } },
                 { "enforceMaxMass", n => { EnforceMaxMass = n.GetBoolValue(); } },
                 { "enforceMaxVolume", n => { EnforceMaxVolume = n.GetBoolValue(); } },
+                { "name", n => { Name = n.GetStringValue(); } },
                 { "parentItemContainerGuid", n => { ParentItemContainerGuid = n.GetGuidValue(); } },
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "producedAt", n => { ProducedAt = n.GetDateTimeOffsetValue(); } },
@@ -79,8 +97,10 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteGuidValue("articleGuid", ArticleGuid);
+            writer.WriteStringValue("description", Description);
             writer.WriteBoolValue("enforceMaxMass", EnforceMaxMass);
             writer.WriteBoolValue("enforceMaxVolume", EnforceMaxVolume);
+            writer.WriteStringValue("name", Name);
             writer.WriteGuidValue("parentItemContainerGuid", ParentItemContainerGuid);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);
             writer.WriteDateTimeOffsetValue("producedAt", ProducedAt);

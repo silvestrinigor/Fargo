@@ -25,6 +25,14 @@ namespace Fargo.Client.Models
         public bool? IsContainer { get; set; }
         /// <summary>The isFixed property</summary>
         public bool? IsFixed { get; set; }
+        /// <summary>A name that is not blank and has between int Name.MinLength and int Name.MaxLength characters.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Name { get; set; }
+#nullable restore
+#else
+        public string Name { get; set; }
+#endif
         /// <summary>The parentContainerGuid property</summary>
         public Guid? ParentContainerGuid { get; set; }
         /// <summary>When the unit was produced, if it was given when the item was created.</summary>
@@ -62,6 +70,7 @@ namespace Fargo.Client.Models
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "isContainer", n => { IsContainer = n.GetBoolValue(); } },
                 { "isFixed", n => { IsFixed = n.GetBoolValue(); } },
+                { "name", n => { Name = n.GetStringValue(); } },
                 { "parentContainerGuid", n => { ParentContainerGuid = n.GetGuidValue(); } },
                 { "producedAt", n => { ProducedAt = n.GetDateTimeOffsetValue(); } },
                 { "status", n => { Status = n.GetIntValue(); } },
@@ -79,6 +88,7 @@ namespace Fargo.Client.Models
             writer.WriteGuidValue("guid", Guid);
             writer.WriteBoolValue("isContainer", IsContainer);
             writer.WriteBoolValue("isFixed", IsFixed);
+            writer.WriteStringValue("name", Name);
             writer.WriteGuidValue("parentContainerGuid", ParentContainerGuid);
             writer.WriteDateTimeOffsetValue("producedAt", ProducedAt);
             writer.WriteIntValue("status", Status);

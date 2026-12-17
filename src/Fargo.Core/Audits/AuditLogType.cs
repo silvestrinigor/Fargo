@@ -38,6 +38,7 @@ public enum AuditLogType
     // 206 was ArticleItemEventCreate, replaced by the Stock commands. Its audit logs are Legacy.
     ItemSetLost = 207,
     ItemSetFixed = 208,
+    ItemUpdate = 209,
 
     // Partitions
     PartitionCreate = 301,

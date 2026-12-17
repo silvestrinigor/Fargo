@@ -133,6 +133,7 @@ public static class FargoErrorCodes
     public const string ItemContainerMaxVolumeExceeded = "Item.ContainerMaxVolumeExceeded";
     public const string ItemProducedAtInFuture = "Item.ProducedAtInFuture";
     public const string ItemProducedAtAmbiguous = "Item.ProducedAtAmbiguous";
+    public const string ItemNameTooLong = "Item.NameTooLong";
 
     // Assembling kits and packs.
     public const string AssemblyNotKitOrPack = "Assembly.NotKitOrPack";
@@ -308,6 +309,7 @@ public static class FargoErrorCodes
         new(ItemContainerMaxVolumeExceeded, "The container would hold more than its maximum volume.", ["maxVolume", "unit", "unknownCount"]),
         new(ItemProducedAtInFuture, "The production date is in the future.", ["producedAt"]),
         new(ItemProducedAtAmbiguous, "Give either the production date or producedNow, not both.", []),
+        new(ItemNameTooLong, "The item name is longer than the maximum length.", []),
 
         new(AssemblyNotKitOrPack, "Only a kit or a pack can be assembled or disassembled.", ["articleType"]),
         new(AssemblyComponentQuantityNotWhole, "A component needs a fractional quantity, so entity-tracked stock cannot be assembled.", []),

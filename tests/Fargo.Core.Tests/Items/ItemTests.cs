@@ -26,6 +26,69 @@ public class ItemTests
     }
 
     [Fact]
+    public void CreateItem_ShouldHaveNoNameAndEmptyDescriptionByDefault()
+    {
+        var item = Item.CreateItem(NonContainer());
+
+        Assert.Null(item.Name);
+        Assert.Equal(string.Empty, item.Description.Value);
+    }
+
+    [Fact]
+    public void SetName_ShouldTrimAndStore()
+    {
+        var item = Item.CreateItem(NonContainer());
+
+        item.SetName("  Front desk printer  ");
+
+        Assert.Equal("Front desk printer", item.Name?.Value);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void SetName_WithBlank_ShouldClearToNull(string? value)
+    {
+        var item = Item.CreateItem(NonContainer());
+        item.SetName("Something");
+
+        item.SetName(value);
+
+        Assert.Null(item.Name);
+    }
+
+    [Fact]
+    public void SetName_LongerThanMax_ShouldThrow()
+    {
+        var item = Item.CreateItem(NonContainer());
+
+        var exception = Assert.ThrowsAny<FargoCoreException>(() => item.SetName(new string('a', Item.NameMaxLength + 1)));
+
+        Assert.Equal(FargoErrorCodes.ItemNameTooLong, exception.Code);
+    }
+
+    [Fact]
+    public void SetDescription_ShouldStore()
+    {
+        var item = Item.CreateItem(NonContainer());
+
+        item.SetDescription(new Description("Returned, awaiting inspection"));
+
+        Assert.Equal("Returned, awaiting inspection", item.Description.Value);
+    }
+
+    [Fact]
+    public void SetName_WhenConsumed_ShouldThrow()
+    {
+        var item = Item.CreateItem(NonContainer());
+        var kitItem = Item.CreateItem(NonContainer());
+        item.Consume(kitItem);
+
+        Assert.ThrowsAny<FargoCoreException>(() => item.SetName("x"));
+    }
+
+    [Fact]
     public void PlaceInsideContainer_WhenValidContainer_ShouldSetParent()
     {
         var item = Item.CreateItem(NonContainer());

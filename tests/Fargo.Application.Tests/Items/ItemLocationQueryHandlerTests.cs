@@ -5,6 +5,7 @@ using Fargo.Application.Queries.Items;
 using Fargo.Application.Tests.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
+using Fargo.Core.Informations;
 using NSubstitute;
 
 namespace Fargo.Application.Tests.Items;
@@ -22,7 +23,7 @@ public class ItemLocationQueryHandlerTests
             currentActor);
 
     private static ItemDto SampleItem()
-        => new(Guid.NewGuid(), Guid.NewGuid(), null, false, []);
+        => new(Guid.NewGuid(), Guid.NewGuid(), null, false, [], null, Description.Empty);
 
     [Fact]
     public async Task HandleAsync_WhenAtIsNull_ShouldQueryCurrentLocationAndReturnChain()

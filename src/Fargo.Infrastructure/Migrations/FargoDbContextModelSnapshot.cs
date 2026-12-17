@@ -1262,6 +1262,11 @@ namespace Fargo.Infrastructure.Migrations
                         },
                         new
                         {
+                            Id = 209,
+                            Name = "ItemUpdate"
+                        },
+                        new
+                        {
                             Id = 301,
                             Name = "PartitionCreate"
                         },
@@ -3042,6 +3047,12 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("article_guid");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
                     b.Property<DateTimeOffset?>("ExpiredNotifiedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expired_notified_at");
@@ -3053,6 +3064,11 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<bool>("IsFixed")
                         .HasColumnType("boolean")
                         .HasColumnName("is_fixed");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
 
                     b.Property<Guid?>("ParentItemContainerGuid")
                         .HasColumnType("uuid")

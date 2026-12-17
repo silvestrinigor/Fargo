@@ -115,6 +115,14 @@ particular blue widget." Many items can share one article.
 
 An item knows which article it instantiates and where it currently lives.
 
+An item may also carry its own optional **name** and **description**, separate
+from the article's, so a single unit can be labelled ("Front-desk label
+printer") without affecting the others. Both are optional: an item without a
+name is shown by its article and a short identifier. The name and description
+can be set when the item is created and changed later through
+`PATCH /v1/items/{itemGuid}` (CLI: `fargo item update`); they are metadata, not
+stock or location, so changing them records no item event.
+
 ## Tracking mode — entity vs event
 
 Not every kind of stock is best represented as individually numbered units.
