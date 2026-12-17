@@ -18,6 +18,8 @@ public static class PartitionHelp
 
     public static readonly HelpTopic Hierarchy = HelpTopic.Localized<PartitionText>("Hierarchy", 2);
 
+    public static readonly HelpTopic History = HelpTopic.Localized<PartitionText>("History", 1);
+
     public static readonly HelpTopic Parent = HelpTopic.Localized<PartitionText>("Parent", 1);
 
     public static readonly HelpTopic Create = HelpTopic.Localized<PartitionText>("Create", 1);

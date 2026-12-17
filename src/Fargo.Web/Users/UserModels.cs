@@ -73,6 +73,8 @@ public static class UserTabs
 
     public const string Password = "password";
 
+    public const string History = "history";
+
     /// <summary>The topics the edit form has; Password is changed by its own actions.</summary>
     public static readonly IReadOnlyList<string> Editable = [General, Groups, Permissions, Partitions];
 }
@@ -91,6 +93,8 @@ public static class UserGroupTabs
     public const string Permissions = "permissions";
 
     public const string Partitions = "partitions";
+
+    public const string History = "history";
 
     /// <summary>The topics the edit form has; Members is edited on each user.</summary>
     public static readonly IReadOnlyList<string> Editable = [General, Hierarchy, Permissions, Partitions];

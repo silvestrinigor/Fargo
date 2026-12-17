@@ -3,9 +3,10 @@ using Fargo.Web.Common;
 namespace Fargo.Web.Items;
 
 /// <summary>
-/// One item as the tree and the lists show it. An item has no name of its own: it is shown by its article and
-/// <see cref="ShortId"/>.
+/// One item as the tree and the lists show it. An item may have a name of its own (<see cref="Name"/>); without one it
+/// is shown by its article and <see cref="ShortId"/>.
 /// </summary>
+/// <param name="Name">The item's own name, or <see langword="null"/> when it has none.</param>
 /// <param name="Status">The <c>ItemStatus</c> number of the API contract: 1 active, 2 lost, 3 consumed.</param>
 public sealed record ItemListItem(
     Guid Guid,
@@ -15,7 +16,8 @@ public sealed record ItemListItem(
     bool IsFixed,
     int Status,
     DateTimeOffset? ProducedAt,
-    DateTimeOffset? ExpiresAt)
+    DateTimeOffset? ExpiresAt,
+    string? Name = null)
 {
     public string ShortId => Identifiers.Short(Guid);
 
@@ -48,6 +50,8 @@ public sealed record ItemArticle(Guid Guid, ReferenceState State, string? Name =
     public static ItemArticle Loading(Guid guid) => new(guid, ReferenceState.Loading);
 }
 
+/// <param name="Name">The item's own name, or <see langword="null"/> when it has none.</param>
+/// <param name="Description">The item's own note, or <see langword="null"/> when it has none.</param>
 /// <param name="InsideLostContainer">The item is in a container that is lost, so it is lost with it.</param>
 public sealed record ItemDetails(
     Guid Guid,
@@ -59,20 +63,16 @@ public sealed record ItemDetails(
     DateTimeOffset? ProducedAt,
     DateTimeOffset? ExpiresAt,
     bool InsideLostContainer,
+    string? Name,
+    string? Description,
     IReadOnlyList<NamedReference> Partitions)
 {
     public string ShortId => Identifiers.Short(Guid);
 
     public bool IsLost => Status == ItemStatuses.Lost;
 
-    public ItemListItem AsListItem() => new(Guid, ArticleGuid, ParentGuid, IsContainer, IsFixed, Status, ProducedAt, ExpiresAt);
+    public ItemListItem AsListItem() => new(Guid, ArticleGuid, ParentGuid, IsContainer, IsFixed, Status, ProducedAt, ExpiresAt, Name);
 }
-
-/// <summary>
-/// One move of an item. <paramref name="ContainerGuid"/> is where it went, or <see langword="null"/> when it was taken
-/// out of its container.
-/// </summary>
-public sealed record ItemMovement(Guid? ContainerGuid, DateTimeOffset? OccurredAt);
 
 /// <summary>How much of an article a container holds, at any depth.</summary>
 public sealed record ContainerInventoryLine(Guid ArticleGuid, double Count);
@@ -107,7 +107,7 @@ public static class ItemTabs
     public const string History = "history";
 
     /// <summary>The topics the edit form has; the others change through their own actions.</summary>
-    public static readonly IReadOnlyList<string> Editable = [Partitions];
+    public static readonly IReadOnlyList<string> Editable = [General, Partitions];
 }
 
 /// <summary>

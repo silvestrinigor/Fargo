@@ -111,6 +111,16 @@ public sealed record UserAccess(IReadOnlySet<int> Permissions, IReadOnlySet<Guid
 
     public bool CanReadItemEvents => Has(FargoPermissions.ReadItemEvents);
 
+    public bool CanReadArticleEvents => Has(FargoPermissions.ReadArticleEvents);
+
+    public bool CanReadPartitionEvents => Has(FargoPermissions.ReadPartitionEvents);
+
+    public bool CanReadUserEvents => Has(FargoPermissions.ReadUserEvents);
+
+    public bool CanReadUserGroupEvents => Has(FargoPermissions.ReadUserGroupEvents);
+
+    public bool CanReadServiceAccountEvents => Has(FargoPermissions.ReadServiceAccountEvents);
+
     public bool CanCreateServiceAccounts => Has(FargoPermissions.CreateServiceAccount);
 
     public bool CanEditServiceAccounts => Has(FargoPermissions.EditServiceAccount);

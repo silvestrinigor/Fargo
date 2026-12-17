@@ -106,6 +106,7 @@
   <data name="ApiError_Item_NotConsumed" xml:space="preserve"><value>Only a consumed item can be restored.</value></data>
   <data name="ApiError_Item_ConsumedCannotBeChanged" xml:space="preserve"><value>A consumed item cannot be changed until it is restored by disassembly.</value></data>
   <data name="ApiError_Item_GlobalPartitionRequired" xml:space="preserve"><value>The global partition cannot be removed from an item.</value></data>
+  <data name="ApiError_Item_NameTooLong" xml:space="preserve"><value>The name of an item can have at most 100 characters.</value></data>
   <data name="ApiError_Item_CircularContainment" xml:space="preserve"><value>The new parent container is inside the item, which would make a loop.</value></data>
   <data name="ApiError_Item_ArticleNotAllowedInContainer" xml:space="preserve"><value>The container does not allow the article of the item.</value></data>
   <data name="ApiError_Item_ContainerMaxQuantityExceeded" xml:space="preserve"><value>The container would hold more of this article than its maximum of {maxQuantity}.</value></data>

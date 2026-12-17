@@ -14,6 +14,28 @@ namespace Fargo.Web.Partitions;
 /// </remarks>
 public sealed class PartitionService(CurrentUserApi api, NameResolver nameResolver, UserAccessService access)
 {
+    /// <summary>One page of a partition's history, newest first.</summary>
+    public async Task<HistoryPage> GetHistoryAsync(
+        Guid partitionGuid, int page, int limit, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var result = await client.V1.PartitionEvents.GetAsync(request =>
+        {
+            request.QueryParameters.PartitionGuid = partitionGuid;
+            request.QueryParameters.Sort = "-occurredat";
+            request.QueryParameters.Page = page;
+            request.QueryParameters.Limit = limit;
+        }, cancellationToken);
+
+        var entries = (result?.Items ?? [])
+            .Where(e => e.Guid.HasValue)
+            .Select(e => new HistoryEntry(e.Guid!.Value, e.EventType ?? 0, e.OccurredAt, e.ActorGuid))
+            .ToList();
+
+        return new HistoryPage(entries, result?.HasNextPage ?? false);
+    }
+
     /// <summary>The largest page the API returns.</summary>
     public const int PageSize = 1000;
 

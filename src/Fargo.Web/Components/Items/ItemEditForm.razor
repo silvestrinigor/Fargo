@@ -1,17 +1,38 @@
-@* Edits the partitions of an item in place. The other parts of an item change through their own actions. *@
+@* Edits the name, note and partitions of an item in place, one topic per save. The other parts of an item change
+   through their own actions. *@
 @using Fargo.Web.Items
 @inject IStringLocalizer<ItemText> T
 
 <TopicEditForm Model="Model" Topics="Topics" Title="@T["Edit_Title", Label]"
-               ActiveTab="@ItemTabs.Partitions" HasChanges="ItemEditModel.HasChanges(Original, Model)"
-               Saving="Saving" Error="@Error" OnSave="OnSave" OnCancel="OnCancel">
+               ActiveTab="@ActiveTab" ActiveTabChanged="ActiveTabChanged" HasChanges="ItemEditModel.HasChanges(Original, Model, ActiveTab)"
+               Saving="Saving" Error="@Error" ServerErrors="ServerErrors" OnSave="OnSave" OnCancel="OnCancel">
     <Icon><ArticleTypeIcon Type="Article?.Type" /></Icon>
     <Content Context="topic">
-        <section class="fargo-section">
-            <SectionHeader Title="@T["Section_Partitions"]" Help="ItemHelp.Partitions" />
-            <PartitionPicker Partitions="Model.Partitions" CanChange="CanChangePartitions" CanSearch="CanSearchPartitions"
-                             Search="PartitionSearch" Accessible="AccessiblePartitions" Disabled="Saving" EmptyText="@T["Partitions_None"]" />
-        </section>
+        @if (topic == ItemTabs.General)
+        {
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Naming"]" Help="ItemHelp.General" />
+                <div class="fargo-field">
+                    <FluentTextField @bind-Value="Model.Name" Label="@T["Field_Name"]" Immediate="true"
+                                     Disabled="Saving" Maxlength="100" />
+                    <ValidationMessage For="() => Model.Name" />
+                </div>
+                <div class="fargo-field">
+                    <FluentTextArea @bind-Value="Model.Description" Label="@T["Field_Description"]" Immediate="true" Rows="4"
+                                    Disabled="Saving" Maxlength="500" Resize="TextAreaResize.Vertical" />
+                    <ValidationMessage For="() => Model.Description" />
+                </div>
+                <p class="fargo-hint">@T["Edit_NamingHint"]</p>
+            </section>
+        }
+        else
+        {
+            <section class="fargo-section">
+                <SectionHeader Title="@T["Section_Partitions"]" Help="ItemHelp.Partitions" />
+                <PartitionPicker Partitions="Model.Partitions" CanChange="CanChangePartitions" CanSearch="CanSearchPartitions"
+                                 Search="PartitionSearch" Accessible="AccessiblePartitions" Disabled="Saving" EmptyText="@T["Partitions_None"]" />
+            </section>
+        }
     </Content>
 </TopicEditForm>
 
@@ -32,15 +53,28 @@
 
     [Parameter] public IReadOnlySet<Guid>? AccessiblePartitions { get; set; }
 
+    [Parameter] public string ActiveTab { get; set; } = ItemTabs.General;
+
+    [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
     [Parameter] public bool Saving { get; set; }
 
     [Parameter] public string? Error { get; set; }
+
+    /// <summary>Validation errors from the API, keyed by field name as the API writes it.</summary>
+    [Parameter] public IReadOnlyDictionary<string, IReadOnlyList<string>>? ServerErrors { get; set; }
 
     [Parameter] public EventCallback OnSave { get; set; }
 
     [Parameter] public EventCallback OnCancel { get; set; }
 
-    private IReadOnlyList<TopicEditForm.Topic> Topics => [new(ItemTabs.Partitions, T["Tab_Partitions"], [])];
+    private IReadOnlyList<TopicEditForm.Topic> Topics =>
+    [
+        new(ItemTabs.General, T["Tab_General"], [nameof(ItemEditModel.Name), nameof(ItemEditModel.Description)]),
+        new(ItemTabs.Partitions, T["Tab_Partitions"], [nameof(ItemEditModel.Partitions)])
+    ];
 
-    private string Label => T["Item_Label", Article?.Name ?? T["Picker_RestrictedArticle"], Item.ShortId];
+    private string Label => string.IsNullOrWhiteSpace(Item.Name)
+        ? T["Item_Label", Article?.Name ?? T["Picker_RestrictedArticle"], Item.ShortId]
+        : Item.Name;
 }

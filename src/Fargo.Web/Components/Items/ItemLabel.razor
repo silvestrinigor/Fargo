@@ -1,5 +1,5 @@
-@* An item by its article and short id, such as "Steel Bolt M8 · 1D222C38". When the article cannot be seen, the
-   restricted text instead of its name; the short id still tells the item apart. *@
+@* An item by its own name when it has one, otherwise by its article and short id, such as "Steel Bolt M8 · 1D222C38".
+   When the article cannot be seen, the restricted text instead of its name; the short id still tells the item apart. *@
 @using Fargo.Web.Items
 @inject IStringLocalizer<ItemText> T
 @inject IStringLocalizer<ReferenceText> R
@@ -24,11 +24,16 @@
 
     [Parameter] public ItemArticle? Article { get; set; }
 
+    /// <summary>The item's own name; when set, it is shown instead of the article and short id.</summary>
+    [Parameter] public string? ItemName { get; set; }
+
     [Parameter] public bool ShowIcon { get; set; } = true;
 
     [Parameter] public string? Href { get; set; }
 
-    private string Text => T["Item_Label", ArticleName, Identifiers.Short(ItemGuid)];
+    private string Text => string.IsNullOrWhiteSpace(ItemName)
+        ? T["Item_Label", ArticleName, Identifiers.Short(ItemGuid)]
+        : ItemName;
 
     private string ArticleName => Article switch
     {

@@ -17,6 +17,50 @@ namespace Fargo.Web.Users;
 /// </remarks>
 public sealed class UserService(CurrentUserApi api, NameResolver nameResolver, UserAccessService access)
 {
+    /// <summary>One page of a user's history, newest first.</summary>
+    public async Task<HistoryPage> GetUserHistoryAsync(
+        Guid userGuid, int page, int limit, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var result = await client.V1.UserEvents.GetAsync(request =>
+        {
+            request.QueryParameters.UserGuid = userGuid;
+            request.QueryParameters.Sort = "-occurredat";
+            request.QueryParameters.Page = page;
+            request.QueryParameters.Limit = limit;
+        }, cancellationToken);
+
+        var entries = (result?.Items ?? [])
+            .Where(e => e.Guid.HasValue)
+            .Select(e => new HistoryEntry(e.Guid!.Value, e.EventType ?? 0, e.OccurredAt, e.ActorGuid))
+            .ToList();
+
+        return new HistoryPage(entries, result?.HasNextPage ?? false);
+    }
+
+    /// <summary>One page of a user group's history, newest first.</summary>
+    public async Task<HistoryPage> GetUserGroupHistoryAsync(
+        Guid userGroupGuid, int page, int limit, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var result = await client.V1.UserGroupEvents.GetAsync(request =>
+        {
+            request.QueryParameters.UserGroupGuid = userGroupGuid;
+            request.QueryParameters.Sort = "-occurredat";
+            request.QueryParameters.Page = page;
+            request.QueryParameters.Limit = limit;
+        }, cancellationToken);
+
+        var entries = (result?.Items ?? [])
+            .Where(e => e.Guid.HasValue)
+            .Select(e => new HistoryEntry(e.Guid!.Value, e.EventType ?? 0, e.OccurredAt, e.ActorGuid))
+            .ToList();
+
+        return new HistoryPage(entries, result?.HasNextPage ?? false);
+    }
+
     /// <summary>The largest page the API returns.</summary>
     public const int PageSize = 1000;
 

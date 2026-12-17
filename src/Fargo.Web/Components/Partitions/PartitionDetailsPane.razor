@@ -1,4 +1,5 @@
 @using Fargo.Web.Articles
+@inject PartitionService PartitionApi
 @inject IStringLocalizer<PartitionText> T
 @inject IStringLocalizer<CommonText> C
 
@@ -150,6 +151,22 @@
                         }
                     </div>
                 </FluentTab>
+                @if (CanReadHistory)
+                {
+                    <FluentTab Id="@PartitionTabs.History" Label="@T["Tab_History"]">
+                        <div class="tab-content">
+                            <section>
+                                <SectionHeader Title="@C["Section_Events"]" Help="PartitionHelp.History" />
+                                @if (ActiveTab == PartitionTabs.History && Partition is not null)
+                                {
+                                    <EntityHistory @key="Partition.Guid"
+                                                   LoadPage="@(page => PartitionApi.GetHistoryAsync(Partition.Guid, page, HistoryPageSize))"
+                                                   Label="@(value => PartitionLabels.EventType(T, value))" />
+                                }
+                            </section>
+                        </div>
+                    </FluentTab>
+                }
             </FluentTabs>
             break;
     }
@@ -169,6 +186,11 @@
 
     /// <summary>Whether the user may read any kind of entity, which the Entities topic lists.</summary>
     [Parameter] public bool CanReadEntities { get; set; }
+
+    /// <summary>Whether the user may read the partition's history, which shows the History topic.</summary>
+    [Parameter] public bool CanReadHistory { get; set; }
+
+    private const int HistoryPageSize = 50;
 
     [Parameter] public bool CanEdit { get; set; }
 

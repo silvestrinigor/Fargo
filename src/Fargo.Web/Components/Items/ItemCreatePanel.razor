@@ -77,6 +77,19 @@
                             }
                             <p class="fargo-hint">@T["Create_ProductionHint"]</p>
                         </section>
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["Section_Naming"]" Help="ItemHelp.General" />
+                            <div class="fargo-field">
+                                <FluentTextField @bind-Value="_model.Name" Label="@T["Field_Name"]" Immediate="true" Disabled="_saving" Maxlength="100" />
+                                <ValidationMessage For="() => _model.Name" />
+                            </div>
+                            <div class="fargo-field">
+                                <FluentTextArea @bind-Value="_model.Description" Label="@T["Field_Description"]" Immediate="true" Rows="4"
+                                                Disabled="_saving" Maxlength="500" Resize="TextAreaResize.Vertical" />
+                                <ValidationMessage For="() => _model.Description" />
+                            </div>
+                            <p class="fargo-hint">@T["Create_NamingHint"]</p>
+                        </section>
                         break;
 
                     case Step.Partitions:
@@ -184,7 +197,7 @@
 
     private async Task SubmitAsync()
     {
-        if (Current == Step.Article && !StepValidation.Validate(_editContext, _messages, _model, [nameof(ItemCreateModel.Article)]))
+        if (!ValidateStep(Current))
         {
             return;
         }
@@ -196,15 +209,28 @@
             return;
         }
 
-        if (!StepValidation.Validate(_editContext, _messages, _model, [nameof(ItemCreateModel.Article)]))
+        // The last step: validate every step and open the first one with an error.
+        foreach (var step in Steps)
         {
-            _index = 0;
+            if (!ValidateStep(step))
+            {
+                _index = Steps.IndexOf(step);
 
-            return;
+                return;
+            }
         }
 
         await CreateAsync();
     }
+
+    private bool ValidateStep(Step step) => StepValidation.Validate(_editContext, _messages, _model, FieldsOf(step));
+
+    private static IReadOnlyList<string> FieldsOf(Step step) => step switch
+    {
+        Step.Article => [nameof(ItemCreateModel.Article)],
+        Step.Details => [nameof(ItemCreateModel.Name), nameof(ItemCreateModel.Description)],
+        _ => []
+    };
 
     private async Task CreateAsync()
     {

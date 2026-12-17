@@ -6,6 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Action_Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Value_None" xml:space="preserve"><value>-</value></data>
+  <data name="Section_Events" xml:space="preserve"><value>Events</value></data>
   <data name="InfoButton_About" xml:space="preserve"><value>About {0}</value></data>
   <data name="Color_Label" xml:space="preserve"><value>Color</value></data>
   <data name="Color_OpenSelector" xml:space="preserve"><value>Open the color selector</value></data>

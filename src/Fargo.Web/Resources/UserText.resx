@@ -50,6 +50,22 @@
   <data name="Tab_Permissions" xml:space="preserve"><value>Permissions</value></data>
   <data name="Tab_Partitions" xml:space="preserve"><value>Partitions</value></data>
   <data name="Tab_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Tab_History" xml:space="preserve"><value>History</value></data>
+  <data name="Event_Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Event_Edited" xml:space="preserve"><value>Edited</value></data>
+  <data name="Event_Activated" xml:space="preserve"><value>Activated</value></data>
+  <data name="Event_Deactivated" xml:space="preserve"><value>Deactivated</value></data>
+  <data name="Event_PermissionsChanged" xml:space="preserve"><value>Permissions changed</value></data>
+  <data name="Event_PartitionsChanged" xml:space="preserve"><value>Partitions changed</value></data>
+  <data name="Event_User_GroupsChanged" xml:space="preserve"><value>Groups changed</value></data>
+  <data name="Event_User_PasswordReset" xml:space="preserve"><value>Password reset</value></data>
+  <data name="Event_User_PasswordExpirationChanged" xml:space="preserve"><value>Password expiration changed</value></data>
+  <data name="Event_Group_ParentChanged" xml:space="preserve"><value>Parent changed</value></data>
+  <data name="Event_Unknown" xml:space="preserve"><value>Changed</value></data>
+  <data name="Help_History_Title" xml:space="preserve"><value>History</value></data>
+  <data name="Help_History_P1" xml:space="preserve"><value>Every change to this user, newest first: when it happened and who made it. An edit lists that fields changed, never their old or new values.</value></data>
+  <data name="Help_GroupHistory_Title" xml:space="preserve"><value>History</value></data>
+  <data name="Help_GroupHistory_P1" xml:space="preserve"><value>Every change to this user group, newest first: when it happened and who made it. An edit lists that fields changed, never their old or new values.</value></data>
   <data name="Tab_Hierarchy" xml:space="preserve"><value>Hierarchy</value></data>
   <data name="Tab_Members" xml:space="preserve"><value>Members</value></data>
   <data name="Section_Identification" xml:space="preserve"><value>Identification</value></data>

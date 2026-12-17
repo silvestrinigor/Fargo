@@ -1,6 +1,7 @@
 @* The details of one user in topics, with the actions that have their own endpoint: activate, delete, and in the
    Password topic the password reset and the expiration. *@
 @using Fargo.Web.Users
+@inject UserService UserApi
 @inject IStringLocalizer<UserText> T
 @inject IStringLocalizer<CommonText> C
 
@@ -20,9 +21,10 @@
                 @C["Action_Edit"]
             </FluentButton>
         }
-        @if (CanActivate && !User.IsAdmin)
+        @if (CanActivate)
         {
-            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="OnToggleActive">
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="@(Busy || User.IsAdmin)"
+                          Title="@(User.IsAdmin ? T["User_AdminProtected"].Value : null)" OnClick="OnToggleActive">
                 <FluentIcon Value="@(User.IsActive ? (Icon)new RegularIcons.Size16.PersonProhibited() : new RegularIcons.Size16.PersonAvailable())"
                             Color="Color.Custom" CustomColor="currentColor" Slot="start" />
                 @(User.IsActive ? T["Action_Deactivate"] : T["Action_Activate"])
@@ -161,6 +163,22 @@
             }
         </div>
     </FluentTab>
+    @if (CanReadHistory)
+    {
+        <FluentTab Id="@UserTabs.History" Label="@T["Tab_History"]">
+            <div class="fargo-tab-content">
+                <section class="fargo-section">
+                    <SectionHeader Title="@C["Section_Events"]" Help="UserHelp.History" />
+                    @if (ActiveTab == UserTabs.History)
+                    {
+                        <EntityHistory @key="User.Guid"
+                                       LoadPage="@(page => UserApi.GetUserHistoryAsync(User.Guid, page, HistoryPageSize))"
+                                       Label="@(value => UserLabels.UserEventType(T, value))" />
+                    }
+                </section>
+            </div>
+        </FluentTab>
+    }
 </FluentTabs>
 
 @code {
@@ -178,6 +196,11 @@
     [Parameter] public string ActiveTab { get; set; } = UserTabs.General;
 
     [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    /// <summary>Whether the user may read the user's history, which shows the History topic.</summary>
+    [Parameter] public bool CanReadHistory { get; set; }
+
+    private const int HistoryPageSize = 50;
 
     [Parameter] public bool CanEdit { get; set; }
 

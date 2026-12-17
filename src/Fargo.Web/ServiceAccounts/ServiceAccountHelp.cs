@@ -19,6 +19,8 @@ public static class ServiceAccountHelp
 
     public static readonly HelpTopic Partitions = HelpTopic.Localized<ServiceAccountText>("Partitions", 1);
 
+    public static readonly HelpTopic History = HelpTopic.Localized<ServiceAccountText>("History", 1);
+
     public static readonly HelpTopic Secret = HelpTopic.Localized<ServiceAccountText>("Secret", 1);
 
     public static readonly HelpTopic Create = HelpTopic.Localized<ServiceAccountText>("Create", 2);

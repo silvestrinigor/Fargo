@@ -13,6 +13,28 @@ namespace Fargo.Web.Articles;
 /// </remarks>
 public sealed class ArticleService(CurrentUserApi api, NameResolver nameResolver)
 {
+    /// <summary>One page of an article's history, newest first.</summary>
+    public async Task<HistoryPage> GetHistoryAsync(
+        Guid articleGuid, int page, int limit, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var result = await client.V1.ArticleEvents.GetAsync(request =>
+        {
+            request.QueryParameters.ArticleGuid = articleGuid;
+            request.QueryParameters.Sort = "-occurredat";
+            request.QueryParameters.Page = page;
+            request.QueryParameters.Limit = limit;
+        }, cancellationToken);
+
+        var entries = (result?.Items ?? [])
+            .Where(e => e.Guid.HasValue)
+            .Select(e => new HistoryEntry(e.Guid!.Value, e.EventType ?? 0, e.OccurredAt, e.ActorGuid))
+            .ToList();
+
+        return new HistoryPage(entries, result?.HasNextPage ?? false);
+    }
+
     public async Task<ArticleListPage> SearchAsync(
         string? search, int page, int limit, CancellationToken cancellationToken = default)
     {

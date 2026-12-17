@@ -15,4 +15,21 @@ public static class ItemLabels
         ItemStatuses.Consumed => text["Status_Consumed"],
         _ => text["Status_Unknown"]
     };
+
+    /// <summary>The item event types, from <c>Fargo.Core.Events.ItemEventType</c>.</summary>
+    public static string EventType(IStringLocalizer<ItemText> text, int value) => value switch
+    {
+        1 => text["Event_CapacityChanged"],
+        2 => text["Event_PartitionsChanged"],
+        3 => text["Event_Created"],
+        4 => text["Event_Moved"],
+        5 => text["Event_Lost"],
+        6 => text["Event_Found"],
+        7 => text["Event_Expired"],
+        8 => text["Event_Consumed"],
+        9 => text["Event_Restored"],
+        10 => text["Event_Fixed"],
+        11 => text["Event_Unfixed"],
+        _ => text["Event_Unknown"]
+    };
 }

@@ -38,3 +38,6 @@ public sealed class ItemText;
 
 /// <summary>The service accounts page, its forms and its help texts.</summary>
 public sealed class ServiceAccountText;
+
+/// <summary>The shared history topic that lists an entity's events.</summary>
+public sealed class HistoryText;

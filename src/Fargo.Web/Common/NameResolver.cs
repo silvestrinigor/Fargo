@@ -25,6 +25,7 @@ public sealed class NameResolver(CurrentUserApi api, UserAccessService access)
     private const string PartitionKind = "partition";
     private const string UserKind = "user";
     private const string UserGroupKind = "user-group";
+    private const string ActorKind = "actor";
 
     private readonly ConcurrentDictionary<(string Kind, Guid Guid), Task<ResolvedName>> names = new();
 
@@ -45,6 +46,50 @@ public sealed class NameResolver(CurrentUserApi api, UserAccessService access)
 
     public void ForgetUserGroup(Guid guid)
         => names.TryRemove((UserGroupKind, guid), out _);
+
+    /// <summary>
+    /// The names of the actors that caused events: a user by its nameid, or a service account by its client id.
+    /// </summary>
+    /// <remarks>
+    /// An event's actor guid carries no type, so each guid is read as a user first and, when that is not found, as a
+    /// service account. The system actor (capacity and expiry events) matches neither and shows as restricted.
+    /// Without the permission to read either kind, none is read.
+    /// </remarks>
+    public async Task<IReadOnlyDictionary<Guid, ResolvedName>> ActorsAsync(
+        IEnumerable<Guid> guids, CancellationToken cancellationToken = default)
+    {
+        var all = guids.Distinct().ToList();
+        var user = await access.GetAsync(cancellationToken);
+
+        if (!user.CanReadUsers && !user.CanReadServiceAccounts)
+        {
+            return all.ToDictionary(g => g, _ => ResolvedName.NoPermission);
+        }
+
+        return await ResolveAsync(ActorKind, all, async (guid, ct) =>
+        {
+            var client = await api.GetClientAsync();
+
+            if (user.CanReadUsers)
+            {
+                try
+                {
+                    if ((await client.V1.Users[guid].GetAsync(cancellationToken: ct))?.Nameid is { } nameid)
+                    {
+                        return nameid;
+                    }
+                }
+                catch (NotFoundApiException) when (user.CanReadServiceAccounts)
+                {
+                    // Not a user; try a service account below.
+                }
+            }
+
+            return user.CanReadServiceAccounts
+                ? (await client.V1.ServiceAccounts[guid].GetAsync(cancellationToken: ct))?.ClientId
+                : null;
+        }, cancellationToken);
+    }
 
     /// <summary>
     /// The nameids of users. Without the permission to read users, none is read.

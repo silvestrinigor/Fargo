@@ -1,4 +1,5 @@
 @using Fargo.Web.Articles
+@inject ArticleService ArticleApi
 @inject IStringLocalizer<ArticleText> T
 @inject IStringLocalizer<CommonText> C
 @inject IStringLocalizer<ReferenceText> R
@@ -210,6 +211,22 @@
                         </section>
                     </div>
                 </FluentTab>
+                @if (CanReadHistory)
+                {
+                    <FluentTab Id="@ArticleTabs.History" Label="@T["Tab_History"]">
+                        <div class="tab-content">
+                            <section>
+                                <SectionHeader Title="@C["Section_Events"]" Help="ArticleHelp.History" />
+                                @if (ActiveTab == ArticleTabs.History && Details is not null)
+                                {
+                                    <EntityHistory @key="Details.Guid"
+                                                   LoadPage="@(page => ArticleApi.GetHistoryAsync(Details.Guid, page, HistoryPageSize))"
+                                                   Label="@(value => ArticleLabels.EventType(T, value))" />
+                                }
+                            </section>
+                        </div>
+                    </FluentTab>
+                }
             </FluentTabs>
             break;
     }
@@ -235,6 +252,11 @@
     [Parameter] public bool CanEdit { get; set; }
 
     [Parameter] public EventCallback OnEdit { get; set; }
+
+    /// <summary>Whether the user may read the article's history, which shows the History topic.</summary>
+    [Parameter] public bool CanReadHistory { get; set; }
+
+    private const int HistoryPageSize = 50;
 
     /// <summary>Whether the user may activate or deactivate the article, which shows that button.</summary>
     [Parameter] public bool CanActivate { get; set; }

@@ -20,6 +20,12 @@ public sealed class ItemCreateModel
 
     public ContainerChoice? Container { get; set; }
 
+    [MaxLength(100, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.NameTooLong))]
+    public string? Name { get; set; }
+
+    [MaxLength(500, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.DescriptionTooLong))]
+    public string? Description { get; set; }
+
     /// <summary>The item is produced at the moment it is created; otherwise <see cref="ProducedOn"/> applies.</summary>
     public bool ProducedNow { get; set; } = true;
 
@@ -27,7 +33,8 @@ public sealed class ItemCreateModel
 
     public List<NamedReference> Partitions { get; init; } = [];
 
-    public bool HasInput => Article is not null || Container is not null || Partitions.Count > 0 || !ProducedNow;
+    public bool HasInput => Article is not null || Container is not null || Partitions.Count > 0 || !ProducedNow
+        || !string.IsNullOrWhiteSpace(Name) || !string.IsNullOrWhiteSpace(Description);
 }
 
 /// <summary>
@@ -62,15 +69,22 @@ public sealed class KitAssembleModel
 }
 
 /// <summary>
-/// The editable part of an item: its partitions. The rest changes through its own actions.
+/// The editable part of an item: its name, note and partitions. The rest changes through its own actions.
 /// </summary>
 public sealed class ItemEditModel
 {
+    [MaxLength(100, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.NameTooLong))]
+    public string? Name { get; set; }
+
+    [MaxLength(500, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.DescriptionTooLong))]
+    public string? Description { get; set; }
+
     public List<NamedReference> Partitions { get; init; } = [];
 
-    public static ItemEditModel From(ItemDetails item) => new() { Partitions = [.. item.Partitions] };
+    public static ItemEditModel From(ItemDetails item)
+        => new() { Name = item.Name, Description = item.Description, Partitions = [.. item.Partitions] };
 
-    public ItemEditModel Copy() => new() { Partitions = [.. Partitions] };
+    public ItemEditModel Copy() => new() { Name = Name, Description = Description, Partitions = [.. Partitions] };
 
     public static (IReadOnlyCollection<Guid> Add, IReadOnlyCollection<Guid> Remove) Changes(ItemEditModel original, ItemEditModel edited)
     {
@@ -80,6 +94,24 @@ public sealed class ItemEditModel
         return (after.Except(before).ToList(), before.Except(after).ToList());
     }
 
-    public static bool HasChanges(ItemEditModel original, ItemEditModel edited)
+    public static bool PartitionsChanged(ItemEditModel original, ItemEditModel edited)
         => Changes(original, edited) is var (add, remove) && add.Count + remove.Count > 0;
+
+    /// <summary>The name or note was changed; a null or whitespace name and an empty note count as "none".</summary>
+    public static bool GeneralChanged(ItemEditModel original, ItemEditModel edited)
+        => !string.Equals(NormalizeName(original.Name), NormalizeName(edited.Name), StringComparison.Ordinal)
+            || !string.Equals(NormalizeNote(original.Description), NormalizeNote(edited.Description), StringComparison.Ordinal);
+
+    /// <summary>Changes in the given topic, or in any topic when it is not named.</summary>
+    public static bool HasChanges(ItemEditModel original, ItemEditModel edited, string? topic = null)
+        => topic switch
+        {
+            ItemTabs.General => GeneralChanged(original, edited),
+            ItemTabs.Partitions => PartitionsChanged(original, edited),
+            _ => GeneralChanged(original, edited) || PartitionsChanged(original, edited)
+        };
+
+    private static string NormalizeName(string? value) => string.IsNullOrWhiteSpace(value) ? string.Empty : value.Trim();
+
+    private static string NormalizeNote(string? value) => value ?? string.Empty;
 }

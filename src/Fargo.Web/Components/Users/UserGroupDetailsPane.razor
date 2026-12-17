@@ -1,6 +1,7 @@
 @* The details of one user group in topics, with the actions that have their own endpoint. The path, children and
    members come from the loaded tree. *@
 @using Fargo.Web.Users
+@inject UserService UserApi
 @inject IStringLocalizer<UserText> T
 @inject IStringLocalizer<CommonText> C
 
@@ -27,9 +28,10 @@
                 @C["Action_Edit"]
             </FluentButton>
         }
-        @if (CanActivate && !Group.IsAdmin)
+        @if (CanActivate)
         {
-            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="OnToggleActive">
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="@(Busy || Group.IsAdmin)"
+                          Title="@(Group.IsAdmin ? T["Group_AdminProtected"].Value : null)" OnClick="OnToggleActive">
                 <FluentIcon Value="@(Group.IsActive ? (Icon)new RegularIcons.Size16.Prohibited() : new RegularIcons.Size16.CheckmarkCircle())"
                             Color="Color.Custom" CustomColor="currentColor" Slot="start" />
                 @(Group.IsActive ? T["Action_Deactivate"] : T["Action_Activate"])
@@ -159,6 +161,22 @@
             </section>
         </div>
     </FluentTab>
+    @if (CanReadHistory)
+    {
+        <FluentTab Id="@UserGroupTabs.History" Label="@T["Tab_History"]">
+            <div class="fargo-tab-content">
+                <section class="fargo-section">
+                    <SectionHeader Title="@C["Section_Events"]" Help="UserHelp.GroupHistory" />
+                    @if (ActiveTab == UserGroupTabs.History)
+                    {
+                        <EntityHistory @key="Group.Guid"
+                                       LoadPage="@(page => UserApi.GetUserGroupHistoryAsync(Group.Guid, page, HistoryPageSize))"
+                                       Label="@(value => UserLabels.UserGroupEventType(T, value))" />
+                    }
+                </section>
+            </div>
+        </FluentTab>
+    }
 </FluentTabs>
 
 @code {
@@ -169,6 +187,11 @@
     [Parameter] public string ActiveTab { get; set; } = UserGroupTabs.General;
 
     [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    /// <summary>Whether the user may read the group's history, which shows the History topic.</summary>
+    [Parameter] public bool CanReadHistory { get; set; }
+
+    private const int HistoryPageSize = 50;
 
     [Parameter] public bool CanEdit { get; set; }
 

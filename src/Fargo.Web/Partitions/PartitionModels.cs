@@ -40,6 +40,8 @@ public static class PartitionTabs
     public const string Hierarchy = "hierarchy";
 
     public const string Entities = "entities";
+
+    public const string History = "history";
 }
 
 /// <summary>

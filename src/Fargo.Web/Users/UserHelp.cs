@@ -24,6 +24,10 @@ public static class UserHelp
 
     public static readonly HelpTopic Password = HelpTopic.Localized<UserText>("Password", 1);
 
+    public static readonly HelpTopic History = HelpTopic.Localized<UserText>("History", 1);
+
+    public static readonly HelpTopic GroupHistory = HelpTopic.Localized<UserText>("GroupHistory", 1);
+
     public static readonly HelpTopic PasswordReset = HelpTopic.Localized<UserText>("PasswordReset", 1);
 
     public static readonly HelpTopic GroupGeneral = HelpTopic.Localized<UserText>("GroupGeneral", 2);

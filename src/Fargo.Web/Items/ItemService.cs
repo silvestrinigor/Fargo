@@ -48,7 +48,8 @@ public sealed class ItemService(CurrentUserApi api, NameResolver nameResolver, U
                 i.IsFixed ?? false,
                 i.Status ?? ItemStatuses.Active,
                 i.ProducedAt,
-                i.ExpiresAt))
+                i.ExpiresAt,
+                string.IsNullOrWhiteSpace(i.Name) ? null : i.Name))
             .ToList();
 
         return new ItemPage(items, result?.TotalCount ?? items.Count, result?.HasNextPage ?? false);
@@ -88,15 +89,26 @@ public sealed class ItemService(CurrentUserApi api, NameResolver nameResolver, U
             .ToList();
     }
 
-    public async Task<IReadOnlyList<ItemMovement>> GetMovementsAsync(Guid itemGuid, CancellationToken cancellationToken = default)
+    /// <summary>One page of an item's own event history, newest first. Stock events are not included.</summary>
+    public async Task<HistoryPage> GetHistoryAsync(
+        Guid itemGuid, int page, int limit, CancellationToken cancellationToken = default)
     {
         var client = await api.GetClientAsync();
 
-        var moves = await client.V1.Items[itemGuid].Moviments.GetAsync(cancellationToken: cancellationToken) ?? [];
+        var result = await client.V1.ItemEvents.GetAsync(request =>
+        {
+            request.QueryParameters.ItemGuid = itemGuid;
+            request.QueryParameters.Sort = "-occurredat";
+            request.QueryParameters.Page = page;
+            request.QueryParameters.Limit = limit;
+        }, cancellationToken);
 
-        return moves.Select(m => new ItemMovement(m.MovedToItemContainerGuid, m.OccurredAt))
-            .OrderByDescending(m => m.OccurredAt)
+        var entries = (result?.Items ?? [])
+            .Where(e => e.Guid.HasValue)
+            .Select(e => new HistoryEntry(e.Guid!.Value, e.EventType ?? 0, e.OccurredAt, e.ActorGuid))
             .ToList();
+
+        return new HistoryPage(entries, result?.HasNextPage ?? false);
     }
 
     public async Task<IReadOnlyList<ContainerInventoryLine>> GetInventoryAsync(Guid containerGuid, CancellationToken cancellationToken = default)
@@ -222,6 +234,8 @@ public sealed class ItemService(CurrentUserApi api, NameResolver nameResolver, U
             {
                 ArticleGuid = model.Article!.Guid,
                 ParentItemContainerGuid = model.Container?.Guid,
+                Name = string.IsNullOrWhiteSpace(model.Name) ? null : model.Name.Trim(),
+                Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description,
                 PartitionsToAdd = model.Partitions.Select(p => (Guid?)p.Guid).ToList(),
                 ProducedAt = model.ProducedNow ? null : model.ProducedOn is { } day ? new DateTimeOffset(day.Date, TimeSpan.Zero) : null,
                 ProducedNow = model.ProducedNow
@@ -229,6 +243,18 @@ public sealed class ItemService(CurrentUserApi api, NameResolver nameResolver, U
             cancellationToken: cancellationToken);
 
         return guid ?? throw new InvalidOperationException("The API created the item without returning its identifier.");
+    }
+
+    /// <summary>
+    /// Changes the name and note of an item. A <see langword="null"/> field is left unchanged; an empty string clears it.
+    /// </summary>
+    public async Task UpdateAsync(Guid itemGuid, string? name, string? description, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        await client.V1.Items[itemGuid].PatchAsync(
+            new ItemUpdateDto { Name = name, Description = description },
+            cancellationToken: cancellationToken);
     }
 
     /// <summary>
@@ -338,6 +364,8 @@ public sealed class ItemService(CurrentUserApi api, NameResolver nameResolver, U
                 dto.ProducedAt,
                 dto.ExpiresAt,
                 dto.InsideLostContainer ?? false,
+                string.IsNullOrWhiteSpace(dto.Name) ? null : dto.Name,
+                string.IsNullOrEmpty(dto.Description) ? null : dto.Description,
                 (dto.Partitions ?? []).Where(p => p.HasValue).Select(p => new NamedReference(p!.Value, null)).ToList())
             : null;
 }

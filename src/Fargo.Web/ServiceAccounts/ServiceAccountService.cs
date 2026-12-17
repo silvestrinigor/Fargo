@@ -15,6 +15,28 @@ namespace Fargo.Web.ServiceAccounts;
 /// </remarks>
 public sealed class ServiceAccountService(CurrentUserApi api, NameResolver nameResolver)
 {
+    /// <summary>One page of a service account's history, newest first.</summary>
+    public async Task<HistoryPage> GetHistoryAsync(
+        Guid serviceAccountGuid, int page, int limit, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var result = await client.V1.ServiceAccountEvents.GetAsync(request =>
+        {
+            request.QueryParameters.ServiceAccountGuid = serviceAccountGuid;
+            request.QueryParameters.Sort = "-occurredat";
+            request.QueryParameters.Page = page;
+            request.QueryParameters.Limit = limit;
+        }, cancellationToken);
+
+        var entries = (result?.Items ?? [])
+            .Where(e => e.Guid.HasValue)
+            .Select(e => new HistoryEntry(e.Guid!.Value, e.EventType ?? 0, e.OccurredAt, e.ActorGuid))
+            .ToList();
+
+        return new HistoryPage(entries, result?.HasNextPage ?? false);
+    }
+
     /// <summary>
     /// Every service account the user can see, read page by page. The API has no search for them, so the list
     /// searches in the browser.

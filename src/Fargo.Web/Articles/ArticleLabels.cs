@@ -34,4 +34,15 @@ public static class ArticleLabels
         2 => text["Tracking_Event"],
         _ => text["Tracking_Unknown"]
     };
+
+    /// <summary>The article event types, from <c>Fargo.Core.Events.ArticleEventType</c>.</summary>
+    public static string EventType(IStringLocalizer<ArticleText> text, int value) => value switch
+    {
+        1 => text["Event_Created"],
+        2 => text["Event_Edited"],
+        3 => text["Event_Activated"],
+        4 => text["Event_Deactivated"],
+        5 => text["Event_PartitionsChanged"],
+        _ => text["Event_Unknown"]
+    };
 }

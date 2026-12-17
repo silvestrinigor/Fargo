@@ -72,6 +72,7 @@ else
                                          CanActivate="_access.CanActivateUsers" OnToggleActive="ToggleUserActiveAsync"
                                          CanDelete="_access.CanDeleteUsers" OnDelete="DeleteUserAsync"
                                          CanChangePassword="_access.CanChangeUserPasswords"
+                                         CanReadHistory="_access.CanReadUserEvents"
                                          ResetPassword="ResetPasswordAsync" SetExpiration="SetExpirationAsync" />
                     }
                     else if (_group is not null)
@@ -80,7 +81,8 @@ else
                                               CanEdit="_access.CanEditAnyUserGroupPart" OnEdit="StartEdit"
                                               CanCreateChild="_access.CanCreateUserGroups" OnCreateChild="CreateChildGroupAsync"
                                               CanActivate="_access.CanActivateUserGroups" OnToggleActive="ToggleGroupActiveAsync"
-                                              CanDelete="_access.CanDeleteUserGroups" OnDelete="DeleteGroupAsync" />
+                                              CanDelete="_access.CanDeleteUserGroups" OnDelete="DeleteGroupAsync"
+                                              CanReadHistory="_access.CanReadUserGroupEvents" />
                     }
                 </DetailsStatus>
             }

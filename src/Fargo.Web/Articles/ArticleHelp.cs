@@ -35,4 +35,6 @@ public static class ArticleHelp
     public static readonly HelpTopic Physical = HelpTopic.Localized<ArticleText>("Physical", 2);
 
     public static readonly HelpTopic Stock = HelpTopic.Localized<ArticleText>("Stock", 2);
+
+    public static readonly HelpTopic History = HelpTopic.Localized<ArticleText>("History", 1);
 }

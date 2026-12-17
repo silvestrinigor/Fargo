@@ -40,7 +40,8 @@ else
                 <ItemEditForm Item="_item" Article="_article" Original="_original" Model="_edit"
                               CanChangePartitions="_access.CanChangeItemPartitions" CanSearchPartitions="_access.CanReadPartitions"
                               PartitionSearch="SearchPartitionsAsync" AccessiblePartitions="_access.Partitions"
-                              Saving="_saving" Error="@_editError" OnSave="SaveAsync" OnCancel="CancelEditAsync" />
+                              @bind-ActiveTab="_tab" Saving="_saving" Error="@_editError" ServerErrors="_editServerErrors"
+                              OnSave="SaveAsync" OnCancel="CancelEditAsync" />
             }
             else
             {
@@ -52,6 +53,7 @@ else
                                          CanEdit="_access.CanChangeItemPartitions" OnEdit="StartEdit"
                                          CanMarkLost="_access.CanMarkItemsLost" CanFix="_access.CanFixItems" CanMove="_access.CanMoveItems"
                                          CanAssemble="_access.CanAssembleKits" CanDelete="_access.CanDeleteItems"
+                                         CanReadHistory="_access.CanReadItemEvents"
                                          OnAction="RunActionAsync" OnMove="MoveAsync" />
                     }
                 </DetailsStatus>
@@ -82,6 +84,7 @@ else
     private bool _saving;
     private bool _busy;
     private string? _editError;
+    private IReadOnlyDictionary<string, IReadOnlyList<string>>? _editServerErrors;
     private string? _notice;
     private string? _pendingNotice;
     private string _tab = ItemTabs.General;
@@ -138,6 +141,14 @@ else
 
         _notice = null;
         _editError = null;
+        _editServerErrors = null;
+
+        // The edit form only has the editable topics, so open one when the details were on a read-only topic.
+        if (!ItemTabs.Editable.Contains(_tab))
+        {
+            _tab = ItemTabs.General;
+        }
+
         _original = ItemEditModel.From(_item);
         _edit = _original.Copy();
     }
@@ -147,6 +158,7 @@ else
         _original = null;
         _edit = null;
         _editError = null;
+        _editServerErrors = null;
         _saving = false;
     }
 
@@ -180,25 +192,38 @@ else
             return;
         }
 
-        var (add, remove) = ItemEditModel.Changes(_original, edited);
-
-        if (add.Count + remove.Count == 0)
+        if (!ItemEditModel.HasChanges(_original, edited, _tab))
         {
             return;
         }
 
         _saving = true;
         _editError = null;
+        _editServerErrors = null;
 
         try
         {
-            await ItemApi.SetPartitionsAsync(item.Guid, add, remove);
+            if (_tab == ItemTabs.General)
+            {
+                // The PATCH clears a field with an empty string; the copied starting value keeps an unchanged field.
+                await ItemApi.UpdateAsync(
+                    item.Guid,
+                    string.IsNullOrWhiteSpace(edited.Name) ? string.Empty : edited.Name.Trim(),
+                    edited.Description ?? string.Empty);
+            }
+            else
+            {
+                var (add, remove) = ItemEditModel.Changes(_original, edited);
+
+                await ItemApi.SetPartitionsAsync(item.Guid, add, remove);
+            }
         }
         catch (Exception ex) when (IsHandled(ex, out var message))
         {
             if (ReferenceEquals(_edit, edited))
             {
                 _editError = T["Save_Failed", message];
+                _editServerErrors = ex is FargoApiException ? Errors.FieldErrors(ex) : null;
                 _saving = false;
             }
 
@@ -212,6 +237,7 @@ else
 
         CloseEdit();
         _notice = T["Notice_Saved"];
+        _treeVersion++;
 
         await LoadDetailsAsync();
     }
@@ -223,7 +249,9 @@ else
             return Task.CompletedTask;
         }
 
-        var label = T["Item_Label", _article?.Name ?? T["Picker_RestrictedArticle"], item.ShortId].Value;
+        var label = string.IsNullOrWhiteSpace(item.Name)
+            ? T["Item_Label", _article?.Name ?? T["Picker_RestrictedArticle"], item.ShortId].Value
+            : item.Name;
 
         return action switch
         {

@@ -85,6 +85,13 @@
   <data name="Help_Create_Title" xml:space="preserve"><value>Creating a partition</value></data>
   <data name="Help_Create_P1" xml:space="preserve"><value>Give the partition a name and choose where it sits. The name, description and parent can be changed later with Edit.</value></data>
   <data name="Tab_Entities" xml:space="preserve"><value>Entities</value></data>
+  <data name="Tab_History" xml:space="preserve"><value>History</value></data>
+  <data name="Event_Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Event_Edited" xml:space="preserve"><value>Edited</value></data>
+  <data name="Event_ParentChanged" xml:space="preserve"><value>Parent changed</value></data>
+  <data name="Event_Unknown" xml:space="preserve"><value>Changed</value></data>
+  <data name="Help_History_Title" xml:space="preserve"><value>History</value></data>
+  <data name="Help_History_P1" xml:space="preserve"><value>Every change to this partition, newest first: when it happened and who made it. An edit lists that fields changed, never their old or new values.</value></data>
   <data name="Entities_Intro" xml:space="preserve"><value>The entities placed directly in this partition. Those in its child partitions are listed under each child.</value></data>
   <data name="Entities_IntroGlobal" xml:space="preserve"><value>Every entity is placed in the global partition, so these lists hold every entity you can see.</value></data>
   <data name="Entities_NoPermission" xml:space="preserve"><value>You do not have permission to see any kind of entity.</value></data>

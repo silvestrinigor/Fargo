@@ -9,7 +9,7 @@
 
 <header class="fargo-pane-header">
     <ArticleTypeIcon Type="Article?.Type" />
-    <h1><ItemLabel ItemGuid="Item.Guid" Article="Article" ShowIcon="false" /></h1>
+    <h1><ItemLabel ItemGuid="Item.Guid" Article="Article" ItemName="Item.Name" ShowIcon="false" /></h1>
     @if (Item.Status != ItemStatuses.Active)
     {
         <span class="fargo-badge">@ItemLabels.Status(T, Item.Status)</span>
@@ -78,6 +78,14 @@
             <section class="fargo-section">
                 <SectionHeader Title="@T["Section_Item"]" Help="ItemHelp.General" />
                 <dl class="fargo-dl">
+                    @if (Item.Name is { } name)
+                    {
+                        <dt>@T["Field_Name"]</dt><dd>@name</dd>
+                    }
+                    @if (Item.Description is { } description)
+                    {
+                        <dt>@T["Field_Description"]</dt><dd>@description</dd>
+                    }
                     <dt>@T["Field_Article"]</dt>
                     <dd>
                         @if (Article is { State: ReferenceState.Available } article)
@@ -122,7 +130,7 @@
                     <ol class="fargo-path" aria-label="@T["Field_Container"]">
                         @foreach (var container in _path)
                         {
-                            <li><ItemLabel ItemGuid="container.Guid" Article="@_articles.GetValueOrDefault(container.ArticleGuid)" Href="@($"/items/{container.Guid}")" /></li>
+                            <li><ItemLabel ItemGuid="container.Guid" Article="@_articles.GetValueOrDefault(container.ArticleGuid)" ItemName="container.Name" Href="@($"/items/{container.Guid}")" /></li>
                         }
                     </ol>
                 }
@@ -229,48 +237,22 @@
             </section>
         </div>
     </FluentTab>
-    <FluentTab Id="@ItemTabs.History" Label="@T["Tab_History"]">
-        <div class="fargo-tab-content">
-            @if (ActiveTab == ItemTabs.History)
-            {
+    @if (CanReadHistory)
+    {
+        <FluentTab Id="@ItemTabs.History" Label="@T["Tab_History"]">
+            <div class="fargo-tab-content">
                 <section class="fargo-section">
-                    <SectionHeader Title="@T["Section_Movements"]" Help="ItemHelp.History" />
-                    @if (_historyError is not null)
+                    <SectionHeader Title="@C["Section_Events"]" Help="ItemHelp.History" />
+                    @if (ActiveTab == ItemTabs.History)
                     {
-                        <StatusMessage Kind="StatusMessage.StatusKind.Error">@_historyError</StatusMessage>
-                    }
-                    else if (_movements is null)
-                    {
-                        <FluentProgressRing Width="20px" />
-                    }
-                    else if (_movements.Count == 0)
-                    {
-                        <p class="fargo-muted">@T["History_Empty"]</p>
-                    }
-                    else
-                    {
-                        <ol class="fargo-ref-list">
-                            @foreach (var move in _movements)
-                            {
-                                <li>
-                                    <span class="fargo-muted">@(move.OccurredAt?.ToLocalTime().ToString("g"))</span>
-                                    @if (move.ContainerGuid is { } container)
-                                    {
-                                        <span>@T["History_MovedInto"]</span>
-                                        <a href="/items/@container">@T["History_Container", Identifiers.Short(container)]</a>
-                                    }
-                                    else
-                                    {
-                                        <span>@T["History_TakenOut"]</span>
-                                    }
-                                </li>
-                            }
-                        </ol>
+                        <EntityHistory @key="Item.Guid"
+                                       LoadPage="@(page => ItemApi.GetHistoryAsync(Item.Guid, page, HistoryPageSize))"
+                                       Label="@(value => ItemLabels.EventType(T, value))" />
                     }
                 </section>
-            }
-        </div>
-    </FluentTab>
+            </div>
+        </FluentTab>
+    }
 </FluentTabs>
 
 @code {
@@ -288,8 +270,6 @@
     private string? _contentsError;
     private ContainerUsage? _usage;
     private IReadOnlyList<ContainerInventoryLine> _inventory = [];
-    private IReadOnlyList<ItemMovement>? _movements;
-    private string? _historyError;
     private ContainerChoice? _target;
     private bool _enforceLimits;
     private IReadOnlySet<Guid> _excluded = new HashSet<Guid>();
@@ -304,6 +284,11 @@
     [Parameter] public string ActiveTab { get; set; } = ItemTabs.General;
 
     [Parameter] public EventCallback<string> ActiveTabChanged { get; set; }
+
+    /// <summary>Whether the user may read the item's history, which shows the History topic.</summary>
+    [Parameter] public bool CanReadHistory { get; set; }
+
+    private const int HistoryPageSize = 50;
 
     [Parameter] public bool CanEdit { get; set; }
 
@@ -345,7 +330,6 @@
         _path = null;
         _pathError = null;
         _contentsLoaded = false;
-        _movements = null;
         _excluded = new HashSet<Guid> { Item.Guid };
 
         if (!sameItem)
@@ -363,6 +347,7 @@
         => _path switch
         {
             null when Item.ParentGuid is not null => T["Loading"],
+            { Count: > 0 } path when path[^1].Name is { Length: > 0 } name => name,
             { Count: > 0 } path when _articles.GetValueOrDefault(path[^1].ArticleGuid) is { State: ReferenceState.Available, Name: { } name }
                 => T["Item_Label", name, path[^1].ShortId],
             { Count: > 0 } path => T["History_Container", path[^1].ShortId],
@@ -431,25 +416,6 @@
             finally
             {
                 _contentsLoading = false;
-            }
-        }
-
-        if (ActiveTab == ItemTabs.History && _movements is null)
-        {
-            _historyError = null;
-
-            try
-            {
-                var movements = await ItemApi.GetMovementsAsync(Item.Guid, token);
-
-                if (!token.IsCancellationRequested)
-                {
-                    _movements = movements;
-                }
-            }
-            catch (Exception ex) when (IsQuiet(ex, token))
-            {
-                _historyError = token.IsCancellationRequested ? null : T["History_LoadFailed"].Value;
             }
         }
     }

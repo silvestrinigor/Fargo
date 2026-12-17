@@ -104,7 +104,7 @@
                          Selected="@(item.Guid == SelectedGuid)"
                          SelectedChanged="@(selected => SelectAsync(item.Guid, selected))">
             <span slot="start"><ArticleTypeIcon Type="@Article(item)?.Type" /></span>
-            <ItemLabel ItemGuid="item.Guid" Article="Article(item)" ShowIcon="false" />
+            <ItemLabel ItemGuid="item.Guid" Article="Article(item)" ItemName="item.Name" ShowIcon="false" />
             @Badges(item)
             @if (item.IsContainer && !IsFiltered)
             {

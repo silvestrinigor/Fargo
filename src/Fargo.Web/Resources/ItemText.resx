@@ -46,14 +46,29 @@
   <data name="Tab_Contents" xml:space="preserve"><value>Contents</value></data>
   <data name="Tab_Partitions" xml:space="preserve"><value>Partitions</value></data>
   <data name="Tab_History" xml:space="preserve"><value>History</value></data>
+  <data name="Event_CapacityChanged" xml:space="preserve"><value>Capacity changed</value></data>
+  <data name="Event_PartitionsChanged" xml:space="preserve"><value>Partitions changed</value></data>
+  <data name="Event_Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Event_Moved" xml:space="preserve"><value>Moved</value></data>
+  <data name="Event_Lost" xml:space="preserve"><value>Lost</value></data>
+  <data name="Event_Found" xml:space="preserve"><value>Found</value></data>
+  <data name="Event_Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Event_Consumed" xml:space="preserve"><value>Consumed</value></data>
+  <data name="Event_Restored" xml:space="preserve"><value>Restored</value></data>
+  <data name="Event_Fixed" xml:space="preserve"><value>Fixed in place</value></data>
+  <data name="Event_Unfixed" xml:space="preserve"><value>Released</value></data>
+  <data name="Event_Unknown" xml:space="preserve"><value>Changed</value></data>
   <data name="Section_Item" xml:space="preserve"><value>Item</value></data>
   <data name="Section_Location" xml:space="preserve"><value>Where it is</value></data>
   <data name="Section_Move" xml:space="preserve"><value>Move</value></data>
   <data name="Section_Usage" xml:space="preserve"><value>Capacity in use</value></data>
   <data name="Section_Inventory" xml:space="preserve"><value>What it holds</value></data>
   <data name="Section_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Section_Naming" xml:space="preserve"><value>Name and note</value></data>
   <data name="Section_Movements" xml:space="preserve"><value>Movements</value></data>
   <data name="Field_Article" xml:space="preserve"><value>Article</value></data>
+  <data name="Field_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Field_Description" xml:space="preserve"><value>Description</value></data>
   <data name="Field_Status" xml:space="preserve"><value>Status</value></data>
   <data name="Field_Container" xml:space="preserve"><value>Container</value></data>
   <data name="Field_IsContainer" xml:space="preserve"><value>Is a container</value></data>
@@ -101,6 +116,7 @@
   <data name="Picker_LoadFailed" xml:space="preserve"><value>The containers could not be loaded.</value></data>
   <data name="Picker_RestrictedArticle" xml:space="preserve"><value>Restricted article</value></data>
   <data name="Edit_Title" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="Edit_NamingHint" xml:space="preserve"><value>Both are optional. A name set here shows instead of the article name; leave it empty to show the article.</value></data>
   <data name="Save_Failed" xml:space="preserve"><value>The changes were not saved: {0}</value></data>
   <data name="Notice_Saved" xml:space="preserve"><value>Saved.</value></data>
   <data name="Notice_Created" xml:space="preserve"><value>Item created.</value></data>
@@ -147,6 +163,7 @@
   <data name="Create_ProducedOn" xml:space="preserve"><value>Produced on</value></data>
   <data name="Create_ProductionHint" xml:space="preserve"><value>The production date starts the shelf life of the article, if it has one.</value></data>
   <data name="Create_PartitionsDefault" xml:space="preserve"><value>No partition chosen.</value></data>
+  <data name="Create_NamingHint" xml:space="preserve"><value>Both are optional. A name set here shows instead of the article name in lists.</value></data>
   <data name="Create_Failed" xml:space="preserve"><value>The item was not created: {0}</value></data>
   <data name="Assemble_Title" xml:space="preserve"><value>Assemble a kit</value></data>
   <data name="Assemble_Step_Kit" xml:space="preserve"><value>Kit</value></data>

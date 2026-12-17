@@ -28,6 +28,8 @@ public static class ServiceAccountTabs
     public const string Permissions = "permissions";
 
     public const string Partitions = "partitions";
+
+    public const string History = "history";
 }
 
 /// <summary>
