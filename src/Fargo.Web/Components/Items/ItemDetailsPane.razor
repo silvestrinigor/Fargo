@@ -9,7 +9,7 @@
 
 <header class="fargo-pane-header">
     <ArticleTypeIcon Type="Article?.Type" />
-    <h1><ItemLabel ItemGuid="Item.Guid" Article="Article" ItemName="Item.Name" ShowIcon="false" /></h1>
+    <h1><ItemLabel ItemGuid="Item.Guid" Article="Article" ItemName="@Item.Name" ShowIcon="false" /></h1>
     @if (Item.Status != ItemStatuses.Active)
     {
         <span class="fargo-badge">@ItemLabels.Status(T, Item.Status)</span>
@@ -130,7 +130,7 @@
                     <ol class="fargo-path" aria-label="@T["Field_Container"]">
                         @foreach (var container in _path)
                         {
-                            <li><ItemLabel ItemGuid="container.Guid" Article="@_articles.GetValueOrDefault(container.ArticleGuid)" ItemName="container.Name" Href="@($"/items/{container.Guid}")" /></li>
+                            <li><ItemLabel ItemGuid="container.Guid" Article="@_articles.GetValueOrDefault(container.ArticleGuid)" ItemName="@container.Name" Href="@($"/items/{container.Guid}")" /></li>
                         }
                     </ol>
                 }
