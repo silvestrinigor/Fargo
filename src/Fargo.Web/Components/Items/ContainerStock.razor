@@ -1,0 +1,122 @@
+@using System.Globalization
+@inject IStringLocalizer<ItemText> T
+@* What a container holds now: how much of its capacity is in use, and the articles inside it with the most first.
+   ItemDetailsPane reads the data and passes it in, so one failing read shows here without hiding the item. *@
+
+<section class="fargo-section">
+    <SectionHeader Title="@T["Section_Usage"]" Help="ItemHelp.Contents" />
+    @if (Error is not null)
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Error">@Error</StatusMessage>
+    }
+    else if (!Loaded)
+    {
+        <FluentProgressRing Width="20px" />
+    }
+    else if (Usage is { } usage)
+    {
+        <div class="stock-meters">
+            <UsageMeter Label="@T["Usage_Mass"]" Used="@usage.MassUsed" Maximum="@usage.MassMaximum"
+                        Percent="usage.MassPercent" Lost="@usage.MassLost" ShowBand="true" />
+            <UsageMeter Label="@T["Usage_Volume"]" Used="@usage.VolumeUsed" Maximum="@usage.VolumeMaximum"
+                        Percent="usage.VolumePercent" Lost="@usage.VolumeLost" />
+        </div>
+        @if (usage.HasItemsWithoutMass || usage.HasItemsWithoutVolume)
+        {
+            <p class="fargo-hint">@T["Usage_Incomplete"]</p>
+        }
+        <p class="fargo-hint">@T["Usage_Direct"]</p>
+    }
+</section>
+
+<section class="fargo-section">
+    <SectionHeader Title="@T["Section_Inventory"]" />
+    @if (Loaded && _lines.Count == 0)
+    {
+        <p class="fargo-muted">@T["Inventory_Empty"]</p>
+    }
+    else if (Loaded)
+    {
+        <ul class="fargo-ref-list">
+            @foreach (var line in _lines.Take(_showAll ? _lines.Count : StockView.InventoryLimit))
+            {
+                var article = Articles.GetValueOrDefault(line.ArticleGuid);
+
+                <li class="inventory-line">
+                    <span class="inventory-name">
+                        <ArticleTypeIcon Type="article?.Type" />
+                        @if (article is { State: ReferenceState.Available })
+                        {
+                            <a href="/articles/@line.ArticleGuid">@article.Name</a>
+                        }
+                        else
+                        {
+                            <EntityReference Kind="EntityKind.Article" State="@(article?.State ?? ReferenceState.Loading)" />
+                        }
+                    </span>
+                    <span class="inventory-count">@Count(line, article)</span>
+                    <span class="inventory-bar" aria-hidden="true">
+                        <span style="width: @Share(line)%"></span>
+                    </span>
+                </li>
+            }
+        </ul>
+
+        @if (!_showAll && _lines.Count > StockView.InventoryLimit)
+        {
+            <FluentButton Appearance="Appearance.Outline" OnClick="ShowAll">
+                @T["Inventory_ShowMore", _lines.Count - StockView.InventoryLimit]
+            </FluentButton>
+        }
+
+        <p class="fargo-hint">@T["Inventory_Hint"]</p>
+    }
+</section>
+
+@code {
+    private const int EntityTracking = 1;
+    private const int EventTracking = 2;
+
+    private IReadOnlyList<ContainerInventoryLine> _lines = [];
+    private IReadOnlyList<ContainerInventoryLine>? _shownInventory;
+    private double _largest;
+    private bool _showAll;
+
+    [Parameter] public bool Loaded { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public ContainerUsage? Usage { get; set; }
+
+    [Parameter] public IReadOnlyList<ContainerInventoryLine> Inventory { get; set; } = [];
+
+    /// <summary>The articles of the inventory lines, read by the pane; a line without one shows as loading.</summary>
+    [Parameter] public IReadOnlyDictionary<Guid, ItemArticle> Articles { get; set; } = new Dictionary<Guid, ItemArticle>();
+
+    protected override void OnParametersSet()
+    {
+        // The pane adds article names as they arrive, so the order is rebuilt on every change of its inputs.
+        if (!ReferenceEquals(_shownInventory, Inventory))
+        {
+            _shownInventory = Inventory;
+            _showAll = false;
+        }
+
+        _lines = StockView.Order(Inventory, guid => Articles.GetValueOrDefault(guid)?.Name);
+        _largest = _lines.Count == 0 ? 0 : _lines.Max(l => l.Count);
+    }
+
+    private void ShowAll() => _showAll = true;
+
+    private string Share(ContainerInventoryLine line)
+        => StockView.Share(line.Count, _largest).ToString("0.#", CultureInfo.InvariantCulture);
+
+    private string Count(ContainerInventoryLine line, ItemArticle? article)
+        => article?.TrackingMode switch
+        {
+            EntityTracking when line.Count == Math.Floor(line.Count) && line.Count <= int.MaxValue
+                => T.Plural((int)line.Count, "Inventory_Items"),
+            EventTracking => T["Inventory_Quantity", line.Count.ToString("0.###")],
+            _ => line.Count.ToString("0.###")
+        };
+}

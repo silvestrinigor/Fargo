@@ -108,7 +108,6 @@
   <data name="Inventory_Items_Other" xml:space="preserve"><value>{0} items</value></data>
   <data name="Inventory_Quantity" xml:space="preserve"><value>{0} in stock</value></data>
   <data name="Inventory_ShowMore" xml:space="preserve"><value>Show {0} more</value></data>
-  <data name="Section_StockMovements" xml:space="preserve"><value>Stock movements</value></data>
   <data name="Contents_LoadFailed" xml:space="preserve"><value>The contents could not be loaded.</value></data>
   <data name="Partitions_None" xml:space="preserve"><value>Not placed in any partition.</value></data>
   <data name="History_Empty" xml:space="preserve"><value>The item has not been moved.</value></data>
@@ -209,7 +208,7 @@
   <data name="Help_Move_P1" xml:space="preserve"><value>Choose a container to move the item into. A fixed item cannot be moved, and an item cannot go inside itself.</value></data>
   <data name="Help_Contents_Title" xml:space="preserve"><value>Contents</value></data>
   <data name="Help_Contents_P1" xml:space="preserve"><value>What the container holds, counted per article. The capacity compares the mass and volume inside with the container's maximum.</value></data>
-  <data name="Help_Contents_P2" xml:space="preserve"><value>Each bar is the share of the maximum in use; a striped bar means the container is over its maximum. Lost items take no capacity, so they appear as their own line. Stock movements list what was added, removed, moved, lost or found in this container, newest first.</value></data>
+  <data name="Help_Contents_P2" xml:space="preserve"><value>Each bar is the share of the maximum in use; a striped bar means the container is over its maximum. Lost items take no capacity, so they appear as their own line. Stock events list what was added, removed, moved, lost or found in this container, newest first.</value></data>
   <data name="Help_Partitions_Title" xml:space="preserve"><value>Partitions</value></data>
   <data name="Help_Partitions_P1" xml:space="preserve"><value>Partitions decide who can see and change the item.</value></data>
   <data name="Help_History_Title" xml:space="preserve"><value>Movements</value></data>
@@ -220,7 +219,6 @@
   <data name="Help_Assemble_Title" xml:space="preserve"><value>Assemble a kit</value></data>
   <data name="Help_Assemble_P1" xml:space="preserve"><value>A kit item is built from items of its component articles, which go inside it.</value></data>
   <data name="Help_Assemble_P2" xml:space="preserve"><value>Disassembling the kit later consumes it and frees the components.</value></data>
-  <data name="Tab_StockEvents" xml:space="preserve"><value>Stock events</value></data>
   <data name="Section_StockEvents" xml:space="preserve"><value>Stock events</value></data>
   <data name="StockEvents_Empty" xml:space="preserve"><value>No stock events.</value></data>
   <data name="Action_RecordStock" xml:space="preserve"><value>Record stock event</value></data>

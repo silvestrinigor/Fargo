@@ -1,0 +1,39 @@
+.stock-meters {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.inventory-line {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) auto minmax(64px, 1fr);
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.inventory-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.inventory-count {
+    color: var(--fargo-text-muted);
+    white-space: nowrap;
+}
+
+.inventory-bar {
+    display: block;
+    height: 6px;
+    overflow: hidden;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius);
+    background: var(--fargo-surface-raised);
+}
+
+.inventory-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--fargo-inverse-bg);
+}

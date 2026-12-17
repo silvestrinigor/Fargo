@@ -1,0 +1,46 @@
+.usage-meter {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.usage-meter-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+
+.usage-meter-label {
+    font-weight: 600;
+}
+
+.usage-meter-text {
+    color: var(--fargo-text-muted);
+}
+
+.usage-meter-track {
+    height: 8px;
+    overflow: hidden;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius);
+    background: var(--fargo-surface-raised);
+}
+
+.usage-meter-fill {
+    height: 100%;
+    background: var(--fargo-inverse-bg);
+}
+
+.usage-meter-fill.over {
+    background: repeating-linear-gradient(
+        45deg,
+        var(--fargo-inverse-bg) 0 4px,
+        var(--fargo-surface-raised) 4px 8px);
+}
+
+.usage-meter-note {
+    margin: 0;
+    color: var(--fargo-text-muted);
+    font-size: var(--type-ramp-minus-1-font-size);
+}

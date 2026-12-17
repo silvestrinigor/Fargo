@@ -105,8 +105,6 @@ public static class ItemTabs
 
     public const string Contents = "contents";
 
-    public const string StockEvents = "stock-events";
-
     public const string Partitions = "partitions";
 
     public const string History = "history";

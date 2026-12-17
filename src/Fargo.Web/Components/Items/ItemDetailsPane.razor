@@ -186,8 +186,8 @@
                     @if (CanReadStockEvents)
                     {
                         <section class="fargo-section">
-                            <SectionHeader Title="@T["Section_StockMovements"]" Help="ItemHelp.StockEvents" />
-                            <StockEventsList @key="Item.Guid"
+                            <SectionHeader Title="@T["Section_StockEvents"]" Help="ItemHelp.StockEvents" />
+                            <StockEventsList @key="@($"{Item.Guid}/{_stockVersion}")"
                                              LoadPage="@(page => StockApi.ListAsync(Item.Guid, page, MovementPageSize))"
                                              Label="@(value => StockEventLabels.EventType(T, value))" />
                         </section>
@@ -203,22 +203,6 @@
             </section>
         </div>
     </FluentTab>
-    @if (CanReadStockEvents && Item.IsContainer)
-    {
-        <FluentTab Id="@ItemTabs.StockEvents" Label="@T["Tab_StockEvents"]">
-            <div class="fargo-tab-content">
-                <section class="fargo-section">
-                    <SectionHeader Title="@T["Section_StockEvents"]" Help="ItemHelp.StockEvents" />
-                    @if (ActiveTab == ItemTabs.StockEvents)
-                    {
-                        <StockEventsList @key="Item.Guid"
-                                         LoadPage="@(page => StockApi.ListAsync(Item.Guid, page, StockPageSize))"
-                                         Label="@(value => StockEventLabels.EventType(T, value))" />
-                    }
-                </section>
-            </div>
-        </FluentTab>
-    }
     @if (CanReadHistory)
     {
         <FluentTab Id="@ItemTabs.History" Label="@T["Tab_History"]">
@@ -247,6 +231,8 @@
     private CancellationTokenSource _cts = new();
     private Guid _shownItem;
     private ItemDetails? _shownDetails;
+    // Changes with every reload of the item, so the stock events are read again after one is recorded.
+    private int _stockVersion;
     private IReadOnlyList<ItemListItem>? _path;
     private string? _pathError;
     private bool _contentsLoaded;
@@ -282,8 +268,6 @@
 
     private const int HistoryPageSize = 50;
 
-    private const int StockPageSize = 50;
-
     [Parameter] public bool CanEdit { get; set; }
 
     [Parameter] public EventCallback OnEdit { get; set; }
@@ -316,6 +300,8 @@
         }
 
         var sameItem = _shownItem == Item.Guid;
+
+        _stockVersion++;
 
         _shownItem = Item.Guid;
         _shownDetails = Item;

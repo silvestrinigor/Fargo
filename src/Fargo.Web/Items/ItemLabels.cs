@@ -16,6 +16,18 @@ public static class ItemLabels
         _ => text["Status_Unknown"]
     };
 
+    /// <summary>The capacity bands, from <c>Fargo.Core.Events.CapacityBand</c>.</summary>
+    public static string Band(IStringLocalizer<ItemText> text, int band) => band switch
+    {
+        StockView.BandNone => text["Band_None"],
+        StockView.BandHalf => text["Band_Half"],
+        StockView.BandHigh => text["Band_High"],
+        StockView.BandCritical => text["Band_Critical"],
+        StockView.BandReached => text["Band_Reached"],
+        StockView.BandExceeded => text["Band_Exceeded"],
+        _ => text["Band_Unknown"]
+    };
+
     /// <summary>The item event types, from <c>Fargo.Core.Events.ItemEventType</c>.</summary>
     public static string EventType(IStringLocalizer<ItemText> text, int value) => value switch
     {

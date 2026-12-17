@@ -1,0 +1,53 @@
+@using System.Globalization
+@inject IStringLocalizer<ItemText> T
+@* One measure of a container's capacity: a bar against the maximum, with the numbers in words beside it. Over the
+   maximum the bar is full and striped and the text says so, so the state never rests on the bar alone. What is lost
+   takes no capacity, so it is a line of its own and not a part of the bar. *@
+
+<div class="usage-meter">
+    <div class="usage-meter-head">
+        <span class="usage-meter-label">@Label</span>
+        <span class="usage-meter-text">@Text</span>
+    </div>
+
+    @if (Maximum is not null)
+    {
+        <div class="usage-meter-track" role="meter" aria-label="@Label" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="@Width" aria-valuetext="@Text">
+            <div class="usage-meter-fill @(StockView.IsOver(Percent) ? "over" : null)" style="width: @Width%"></div>
+        </div>
+
+        @if (ShowBand || StockView.IsOver(Percent))
+        {
+            <p class="usage-meter-note">@ItemLabels.Band(T, StockView.Band(Percent))</p>
+        }
+    }
+
+    @if (!StockView.IsZero(Lost))
+    {
+        <p class="usage-meter-note">@T["Usage_Lost", Lost!]</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    /// <summary>The amount in use, as the API wrote it, such as "2.5 kg".</summary>
+    [Parameter] public string? Used { get; set; }
+
+    /// <summary>The most the container can hold; <see langword="null"/> when it has no maximum.</summary>
+    [Parameter] public string? Maximum { get; set; }
+
+    [Parameter] public double? Percent { get; set; }
+
+    [Parameter] public string? Lost { get; set; }
+
+    /// <summary>Whether to name the capacity band. The API defines bands for the mass only.</summary>
+    [Parameter] public bool ShowBand { get; set; }
+
+    private string Width => StockView.Fill(Percent).ToString("0.#", CultureInfo.InvariantCulture);
+
+    private string Text => Maximum is null
+        ? T["Usage_NoMaximum", Used ?? "0"]
+        : T["Usage_OfMaximum", Used ?? "0", Maximum, (Percent ?? 0).ToString("0.#")];
+}

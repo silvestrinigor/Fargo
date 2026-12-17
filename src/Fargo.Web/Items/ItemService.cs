@@ -138,7 +138,9 @@ public sealed class ItemService(CurrentUserApi api, NameResolver nameResolver, U
                 usage.Volume?.Maximum,
                 usage.Volume?.UtilizationPercentage,
                 usage.ContainsItemsWithoutMass ?? false,
-                usage.ContainsItemsWithoutVolume ?? false);
+                usage.ContainsItemsWithoutVolume ?? false,
+                usage.Mass?.Lost,
+                usage.Volume?.Lost);
     }
 
     /// <summary>
