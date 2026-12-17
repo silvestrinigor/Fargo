@@ -8,10 +8,6 @@
     <FluentIcon Value="@(Group.IsAdmin ? (Icon)new RegularIcons.Size24.PeopleTeam() : new RegularIcons.Size24.People())"
                 Color="Color.Custom" CustomColor="currentColor" />
     <h1>@Group.Nameid</h1>
-    @if (Group.IsAdmin)
-    {
-        <span class="fargo-badge">@T["Badge_AdminGroup"]</span>
-    }
     @if (!Group.IsActive)
     {
         <span class="fargo-badge">@T["Badge_Inactive"]</span>
@@ -39,25 +35,16 @@
                 @(Group.IsActive ? T["Action_Deactivate"] : T["Action_Activate"])
             </FluentButton>
         }
-        @if (CanDelete && !Group.IsAdmin)
+        @if (CanDelete)
         {
-            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="@(Busy || Children.Count > 0)"
-                          Title="@(Children.Count > 0 ? T["Group_DeleteHasChildren"].Value : null)" OnClick="OnDelete">
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="@(Busy || Group.IsAdmin || Children.Count > 0)"
+                          Title="@(Group.IsAdmin ? T["Group_AdminProtected"].Value : Children.Count > 0 ? T["Group_DeleteHasChildren"].Value : null)" OnClick="OnDelete">
                 <FluentIcon Value="@(new RegularIcons.Size16.Delete())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
                 @T["Action_Delete"]
             </FluentButton>
         }
     </span>
 </header>
-
-@if (Group.IsAdmin && (CanActivate || CanDelete))
-{
-    <p class="fargo-hint">@T["Group_AdminProtected"]</p>
-}
-else if (CanDelete && Children.Count > 0)
-{
-    <p class="fargo-hint">@T["Group_DeleteHasChildren"]</p>
-}
 
 @if (Notice is not null)
 {

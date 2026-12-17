@@ -8,10 +8,6 @@
     <FluentIcon Value="@(User.IsAdmin ? (Icon)new FilledIcons.Size24.Person() : new RegularIcons.Size24.Person())"
                 Color="Color.Custom" CustomColor="currentColor" />
     <h1>@User.Nameid</h1>
-    @if (User.IsAdmin)
-    {
-        <span class="fargo-badge">@T["Badge_Administrator"]</span>
-    }
     @if (!User.IsActive)
     {
         <span class="fargo-badge">@T["Badge_Inactive"]</span>
@@ -32,20 +28,16 @@
                 @(User.IsActive ? T["Action_Deactivate"] : T["Action_Activate"])
             </FluentButton>
         }
-        @if (CanDelete && !User.IsAdmin)
+        @if (CanDelete)
         {
-            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="OnDelete">
+            <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="@(Busy || User.IsAdmin)"
+                          Title="@(User.IsAdmin ? T["User_AdminProtected"].Value : null)" OnClick="OnDelete">
                 <FluentIcon Value="@(new RegularIcons.Size16.Delete())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
                 @T["Action_Delete"]
             </FluentButton>
         }
     </span>
 </header>
-
-@if (User.IsAdmin && (CanActivate || CanDelete))
-{
-    <p class="fargo-hint">@T["User_AdminProtected"]</p>
-}
 
 @if (Notice is not null)
 {

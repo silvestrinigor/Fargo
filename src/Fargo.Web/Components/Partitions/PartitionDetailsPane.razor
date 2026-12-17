@@ -30,10 +30,6 @@
                 <FluentIcon Value="@(Partition.IsGlobal ? (Icon)new FilledIcons.Size24.Globe() : new RegularIcons.Size24.Globe())"
                             Color="Color.Custom" CustomColor="currentColor" />
                 <h1>@Partition.Name</h1>
-                @if (Partition.IsGlobal)
-                {
-                    <span class="details-badge">@T["Details_GlobalBadge"]</span>
-                }
                 <span class="details-actions">
                     @if (CanCreateChild)
                     {
@@ -60,11 +56,6 @@
                     }
                 </span>
             </header>
-
-            @if (CanDelete && DeleteBlockedReason is { } reason)
-            {
-                <p class="muted hint">@reason</p>
-            }
 
             @if (Notice is not null)
             {
