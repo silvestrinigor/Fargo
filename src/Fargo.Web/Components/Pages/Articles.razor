@@ -76,7 +76,7 @@ else
                                     Deleting="_deleting"
                                     OnDelete="DeleteAsync"
                                     CanReadHistory="_access.CanReadArticleEvents"
-                                    Notice="@_notice"
+                                    Notice="@_notice" OnDismissNotice="@(() => _notice = null)"
                                     @bind-ActiveTab="_viewTab"
                                     NoArticles="@(!_listLoading && _listError is null && _items.Count == 0)" />
             }

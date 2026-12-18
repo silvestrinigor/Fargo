@@ -16,3 +16,30 @@
 .status-warning {
     border: 2px dashed var(--fargo-text);
 }
+
+/* The dismiss button sits at the far end, kept small so the bar keeps its one-line height. */
+.status-dismiss {
+    margin-inline-start: auto;
+    align-self: center;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border: none;
+    border-radius: var(--control-corner-radius, 4px);
+    background: transparent;
+    color: var(--fargo-text-muted);
+    cursor: pointer;
+    line-height: 0;
+}
+
+.status-dismiss:hover {
+    background: var(--fargo-hover);
+    color: var(--fargo-text);
+}
+
+.status-dismiss:focus-visible {
+    outline: 2px solid var(--focus-stroke-outer, var(--fargo-border));
+    outline-offset: 1px;
+}

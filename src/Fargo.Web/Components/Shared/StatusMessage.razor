@@ -1,7 +1,15 @@
 @* A message that tells its kind by icon, border style and text, never by color alone. *@
+@inject IStringLocalizer<CommonText> C
+
 <div class="status-message @KindClass" role="@(Kind == StatusKind.Error ? "alert" : "status")">
     <FluentIcon Value="@Icon" Color="Color.Neutral" />
     <span>@ChildContent</span>
+    @if (OnDismiss.HasDelegate)
+    {
+        <button type="button" class="status-dismiss" title="@C["Action_Dismiss"]" aria-label="@C["Action_Dismiss"]" @onclick="OnDismiss">
+            <FluentIcon Value="@(new RegularIcons.Size16.Dismiss())" Color="Color.Custom" CustomColor="currentColor" />
+        </button>
+    }
 </div>
 
 @code {
@@ -12,6 +20,10 @@
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>When set, a dismiss button shows and raises this; the owner clears the message.</summary>
+    [Parameter]
+    public EventCallback OnDismiss { get; set; }
 
     private string KindClass => Kind switch
     {

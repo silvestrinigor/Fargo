@@ -6,7 +6,7 @@
 <div class="details-pane">
     @if (Notice is not null && State != DetailsState.Ready)
     {
-        <StatusMessage>@Notice</StatusMessage>
+        <StatusMessage OnDismiss="OnDismissNotice">@Notice</StatusMessage>
     }
 
     @switch (State)
@@ -60,7 +60,7 @@
 
             @if (Notice is not null)
             {
-                <StatusMessage>@Notice</StatusMessage>
+                <StatusMessage OnDismiss="OnDismissNotice">@Notice</StatusMessage>
             }
 
             <FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged">
@@ -208,6 +208,8 @@
 
     /// <summary>A short confirmation, such as "Partition saved."</summary>
     [Parameter] public string? Notice { get; set; }
+
+    [Parameter] public EventCallback OnDismissNotice { get; set; }
 
     [Parameter] public string? Error { get; set; }
 

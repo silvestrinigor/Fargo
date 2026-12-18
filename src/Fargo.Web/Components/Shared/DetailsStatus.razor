@@ -5,7 +5,7 @@
 <div class="fargo-pane">
     @if (Notice is not null && State != DetailsState.Ready)
     {
-        <StatusMessage>@Notice</StatusMessage>
+        <StatusMessage OnDismiss="OnDismissNotice">@Notice</StatusMessage>
     }
 
     @switch (State)
@@ -43,6 +43,9 @@
     [Parameter] public string? Error { get; set; }
 
     [Parameter] public string? Notice { get; set; }
+
+    /// <summary>Raised when the user dismisses the notice; the page clears it.</summary>
+    [Parameter] public EventCallback OnDismissNotice { get; set; }
 
     /// <summary>The details, shown in the ready state. It shows <see cref="Notice"/> itself, under its header.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }

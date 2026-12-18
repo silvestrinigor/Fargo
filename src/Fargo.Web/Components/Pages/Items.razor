@@ -46,11 +46,11 @@ else
             }
             else
             {
-                <DetailsStatus State="_detailsState" Notice="@_notice" Error="@_detailsError"
+                <DetailsStatus State="_detailsState" Notice="@_notice" OnDismissNotice="@(() => _notice = null)" Error="@_detailsError"
                                EmptyText="@T["Details_SelectOne"]" NotFoundText="@T["Details_NotAvailable"]" ForbiddenText="@T["Details_NoAccess"]">
                     @if (_item is not null)
                     {
-                        <ItemDetailsPane Item="_item" Article="_article" @bind-ActiveTab="_tab" Notice="@_notice" Busy="_busy"
+                        <ItemDetailsPane Item="_item" Article="_article" @bind-ActiveTab="_tab" Notice="@_notice" OnDismissNotice="@(() => _notice = null)" Busy="_busy"
                                          CanEdit="_access.CanChangeItemPartitions" OnEdit="StartEdit"
                                          CanMarkLost="_access.CanMarkItemsLost" CanFix="_access.CanFixItems" CanMove="_access.CanMoveItems"
                                          CanAssemble="_access.CanAssembleKits" CanDelete="_access.CanDeleteItems"

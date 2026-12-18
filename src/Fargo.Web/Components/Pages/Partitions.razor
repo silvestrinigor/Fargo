@@ -68,7 +68,7 @@ else
                                       CanDelete="_access.CanDeletePartitions"
                                       Deleting="_deleting"
                                       OnDelete="DeleteAsync"
-                                      Notice="@_notice"
+                                      Notice="@_notice" OnDismissNotice="@(() => _notice = null)"
                                       Error="@_detailsError"
                                       NoPartitions="@(!_treeLoading && _treeError is null && _tree.Count == 0)" />
             }

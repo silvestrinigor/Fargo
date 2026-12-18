@@ -50,7 +50,7 @@
 
 @if (Notice is not null)
 {
-    <StatusMessage>@Notice</StatusMessage>
+    <StatusMessage OnDismiss="OnDismissNotice">@Notice</StatusMessage>
 }
 
 <FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged">
@@ -212,6 +212,8 @@
     [Parameter] public bool Busy { get; set; }
 
     [Parameter] public string? Notice { get; set; }
+
+    [Parameter] public EventCallback OnDismissNotice { get; set; }
 
     private IReadOnlyList<UserGroupListItem> Children => Tree.Groups.ChildrenOf(Group.Guid);
 

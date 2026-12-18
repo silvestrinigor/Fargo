@@ -63,13 +63,13 @@ else
             }
             else
             {
-                <DetailsStatus State="_detailsState" Notice="@_notice" Error="@_detailsError"
+                <DetailsStatus State="_detailsState" Notice="@_notice" OnDismissNotice="@(() => _notice = null)" Error="@_detailsError"
                                EmptyText="@(!_treeLoading && _treeError is null && _tree.IsEmpty ? T["Details_NothingYet"] : T["Details_SelectOne"])"
                                NotFoundText="@(GroupGuid is null ? T["Details_UserNotAvailable"] : T["Details_GroupNotAvailable"])"
                                ForbiddenText="@T["Details_NoAccess"]">
                     @if (_user is not null)
                     {
-                        <UserDetailsPane User="_user" @bind-ActiveTab="_userTab" Notice="@_notice" Busy="_busy"
+                        <UserDetailsPane User="_user" @bind-ActiveTab="_userTab" Notice="@_notice" OnDismissNotice="@(() => _notice = null)" Busy="_busy"
                                          CanEdit="_access.CanEditAnyUserPart" OnEdit="StartEdit"
                                          CanActivate="_access.CanActivateUsers" OnToggleActive="ToggleUserActiveAsync"
                                          CanDelete="_access.CanDeleteUsers" OnDelete="DeleteUserAsync"
@@ -79,7 +79,7 @@ else
                     }
                     else if (_group is not null)
                     {
-                        <UserGroupDetailsPane Group="_group" Tree="_tree" @bind-ActiveTab="_groupTab" Notice="@_notice" Busy="_busy"
+                        <UserGroupDetailsPane Group="_group" Tree="_tree" @bind-ActiveTab="_groupTab" Notice="@_notice" OnDismissNotice="@(() => _notice = null)" Busy="_busy"
                                               CanEdit="_access.CanEditAnyUserGroupPart" OnEdit="StartEdit"
                                               CanCreateChild="_access.CanCreateUserGroups" OnCreateChild="CreateChildGroupAsync"
                                               CanActivate="_access.CanActivateUserGroups" OnToggleActive="ToggleGroupActiveAsync"

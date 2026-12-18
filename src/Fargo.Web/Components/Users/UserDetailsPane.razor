@@ -43,7 +43,7 @@
 
 @if (Notice is not null)
 {
-    <StatusMessage>@Notice</StatusMessage>
+    <StatusMessage OnDismiss="OnDismissNotice">@Notice</StatusMessage>
 }
 
 <FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged">
@@ -226,6 +226,8 @@
     [Parameter] public Func<int?, Task<string?>>? SetExpiration { get; set; }
 
     [Parameter] public string? Notice { get; set; }
+
+    [Parameter] public EventCallback OnDismissNotice { get; set; }
 
     protected override void OnParametersSet()
     {
