@@ -1,7 +1,7 @@
-using System.ComponentModel.DataAnnotations;
 using Fargo.Client.Models;
 using Fargo.Web.Common;
 using Fargo.Web.Resources;
+using System.ComponentModel.DataAnnotations;
 
 namespace Fargo.Web.Articles;
 

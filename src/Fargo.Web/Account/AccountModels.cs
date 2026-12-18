@@ -1,5 +1,5 @@
-using System.ComponentModel.DataAnnotations;
 using Fargo.Web.Resources;
+using System.ComponentModel.DataAnnotations;
 
 namespace Fargo.Web.Account;
 

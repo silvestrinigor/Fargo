@@ -1,4 +1,4 @@
-﻿using Fargo.Application.Common.Paging;
+using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.ServiceAccounts;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;

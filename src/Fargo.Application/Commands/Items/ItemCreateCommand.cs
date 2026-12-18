@@ -2,13 +2,13 @@ using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Items;
+using Fargo.Application.Exceptions.Items;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Events;
-using Fargo.Application.Exceptions.Items;
 
 namespace Fargo.Application.Commands.Items;
 

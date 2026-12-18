@@ -92,13 +92,13 @@ public sealed class PartitionEntityRepository(FargoDbContext context) : IPartiti
                 ];
 
             case EntityType.Item:
-            {
-                // Same rule as the item list without a status: only active items, none inside a lost container.
-                var insideLost = await ItemRepository.AllGuidsInsideAnyLostContainerAsync(context, cancellationToken);
+                {
+                    // Same rule as the item list without a status: only active items, none inside a lost container.
+                    var insideLost = await ItemRepository.AllGuidsInsideAnyLostContainerAsync(context, cancellationToken);
 
-                return
-                [
-                    ItemRepository
+                    return
+                    [
+                        ItemRepository
                         .ApplySearch(ItemRepository.ApplyPartitionFilter(context.Items.AsNoTracking(), partitionGuids), search)
                         .Where(item => item.Status == ItemStatus.Active && !insideLost.Contains(item.Guid))
                         .Select(item => new Row
@@ -107,8 +107,8 @@ public sealed class PartitionEntityRepository(FargoDbContext context) : IPartiti
                             EntityType = EntityType.Item,
                             SortName = (string)item.Article.Name
                         })
-                ];
-            }
+                    ];
+                }
 
             case EntityType.Actor:
                 return ActorRows(actorTypes, partitionGuids, search);

@@ -1,6 +1,6 @@
-﻿using System.Globalization;
-using System.Resources;
 using Fargo.Web.Localization;
+using System.Globalization;
+using System.Resources;
 
 namespace Fargo.Web.Resources;
 

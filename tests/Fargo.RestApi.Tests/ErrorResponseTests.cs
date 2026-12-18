@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Exceptions.Stock;
 using Fargo.Core.Common;
@@ -12,6 +11,7 @@ using Fargo.RestApi.Hosting;
 using Fargo.RestApi.JsonConverters;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json;
 using UnitsNet;
 
 namespace Fargo.RestApi.Tests;

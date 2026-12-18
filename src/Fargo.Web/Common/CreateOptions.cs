@@ -1,9 +1,9 @@
 using Fargo.Web.Authentication;
 using Fargo.Web.Components.Articles;
-using Fargo.Web.Components.Partitions;
-using Fargo.Web.Components.Users;
 using Fargo.Web.Components.Items;
+using Fargo.Web.Components.Partitions;
 using Fargo.Web.Components.ServiceAccounts;
+using Fargo.Web.Components.Users;
 using Microsoft.FluentUI.AspNetCore.Components;
 using RegularIcons = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular;
 

@@ -1,5 +1,5 @@
-using System.Runtime.CompilerServices;
 using Microsoft.Extensions.AI;
+using System.Runtime.CompilerServices;
 
 namespace Fargo.Web.Chat;
 

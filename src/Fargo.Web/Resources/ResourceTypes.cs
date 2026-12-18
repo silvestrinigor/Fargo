@@ -1,4 +1,4 @@
-﻿namespace Fargo.Web.Resources;
+namespace Fargo.Web.Resources;
 
 // Marker types for the resource files next to them: IStringLocalizer<ArticleText> reads Resources/ArticleText.resx
 // (and ArticleText.{culture}.resx once translations exist). One file per area keeps each reviewable. Keys are

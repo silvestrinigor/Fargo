@@ -1,4 +1,4 @@
-﻿using Fargo.Application.Dtos.Partitions;
+using Fargo.Application.Dtos.Partitions;
 using Fargo.Infrastructure.Tests.Common;
 using Microsoft.EntityFrameworkCore;
 

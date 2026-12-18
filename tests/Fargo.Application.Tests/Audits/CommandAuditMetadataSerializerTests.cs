@@ -1,4 +1,4 @@
-﻿using Fargo.Application.Auditing;
+using Fargo.Application.Auditing;
 using Fargo.Core.Audits;
 using UnitsNet;
 

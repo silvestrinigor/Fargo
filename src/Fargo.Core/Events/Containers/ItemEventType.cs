@@ -1,4 +1,4 @@
-﻿namespace Fargo.Core.Events;
+namespace Fargo.Core.Events;
 
 /// <remarks>
 /// Stored in the database and in the <c>item_event_types</c> reference table, so the values are append-only.

@@ -1,8 +1,8 @@
-using System.Runtime.CompilerServices;
 using Fargo.Web.Chat;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using System.Runtime.CompilerServices;
 
 namespace Fargo.Web.Tests;
 

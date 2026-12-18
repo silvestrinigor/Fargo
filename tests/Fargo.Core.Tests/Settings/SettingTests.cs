@@ -1,6 +1,6 @@
-using Fargo.Core.Exceptions.Settings;
 using Fargo.Core.Common;
 using Fargo.Core.Events;
+using Fargo.Core.Exceptions.Settings;
 using Fargo.Core.Settings;
 
 namespace Fargo.Core.Tests.Settings;

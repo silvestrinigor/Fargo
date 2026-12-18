@@ -1,7 +1,7 @@
-using System.Security.Claims;
 using Fargo.Client;
 using Fargo.Client.ErrorHandling;
 using Microsoft.AspNetCore.Components.Authorization;
+using System.Security.Claims;
 
 namespace Fargo.Web.Authentication;
 

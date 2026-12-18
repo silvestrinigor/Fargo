@@ -1,6 +1,6 @@
-using Fargo.Core.Exceptions.Units;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
+using Fargo.Core.Exceptions.Units;
 using Fargo.Core.Informations;
 using Fargo.Core.Units;
 using UnitsNet;

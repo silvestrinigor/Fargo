@@ -1,7 +1,7 @@
+using Fargo.Web.Resources;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Fargo.Web.Resources;
 
 namespace Fargo.Web.Articles;
 

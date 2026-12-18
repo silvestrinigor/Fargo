@@ -1,8 +1,8 @@
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos;
+using Fargo.Application.Exceptions.Actors;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
-using Fargo.Application.Exceptions.Actors;
 
 namespace Fargo.Application.Common.Actors;
 

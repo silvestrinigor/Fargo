@@ -1,8 +1,8 @@
+using Fargo.Core.Common;
+using Fargo.Web.Resources;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using Fargo.Core.Common;
-using Fargo.Web.Resources;
 
 namespace Fargo.Web.Tests;
 

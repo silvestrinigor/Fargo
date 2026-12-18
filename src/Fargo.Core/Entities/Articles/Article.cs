@@ -1,8 +1,8 @@
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Exceptions.Articles;
 using Fargo.Core.Informations;
 using Fargo.Core.Units;
-using Fargo.Core.Exceptions.Articles;
 using System.Drawing;
 using UnitsNet;
 

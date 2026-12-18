@@ -1,5 +1,5 @@
-using System.Globalization;
 using Fargo.Web.Partitions;
+using System.Globalization;
 
 namespace Fargo.Web.Tests;
 
@@ -100,7 +100,7 @@ public class PartitionTreeTests
     [Fact]
     public void Filter_ShouldMatchTheDescriptionAndIgnoreCaseAndAccents()
     {
-        var tree = new PartitionTree([P(Global, "Global", null), P(Receiving, "Recepção", Global, "Goods in")]);
+        var tree = new PartitionTree([P(Global, "Global", null), P(Receiving, "Recepï¿½ï¿½o", Global, "Goods in")]);
 
         Assert.True(tree.Filter("GOODS").IsMatch(Receiving));
         Assert.True(tree.Filter("recepcao").IsMatch(Receiving));

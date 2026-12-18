@@ -1,7 +1,7 @@
-using System.ComponentModel.DataAnnotations;
 using Fargo.Web.Articles;
 using Fargo.Web.Authentication;
 using Fargo.Web.Items;
+using System.ComponentModel.DataAnnotations;
 
 namespace Fargo.Web.Tests;
 

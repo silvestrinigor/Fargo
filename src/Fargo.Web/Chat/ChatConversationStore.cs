@@ -1,6 +1,6 @@
+using Microsoft.Extensions.Caching.Distributed;
 using System.Collections.Concurrent;
 using System.Text.Json;
-using Microsoft.Extensions.Caching.Distributed;
 
 namespace Fargo.Web.Chat;
 

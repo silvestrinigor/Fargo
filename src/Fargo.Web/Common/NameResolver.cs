@@ -1,6 +1,6 @@
-﻿using System.Collections.Concurrent;
 using Fargo.Client.ErrorHandling;
 using Fargo.Web.Authentication;
+using System.Collections.Concurrent;
 
 namespace Fargo.Web.Common;
 

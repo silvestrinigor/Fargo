@@ -1,7 +1,3 @@
-using System.Net;
-using System.Security.Claims;
-using System.Text;
-using System.Text.Json;
 using Fargo.Client.Authentication;
 using Fargo.Client.ErrorHandling;
 using Fargo.Client.Extensions;
@@ -11,6 +7,10 @@ using Fargo.Web.Common;
 using Fargo.Web.Partitions;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
+using System.Security.Claims;
+using System.Text;
+using System.Text.Json;
 
 namespace Fargo.Web.Tests;
 

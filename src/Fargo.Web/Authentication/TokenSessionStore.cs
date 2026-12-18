@@ -1,6 +1,6 @@
-using System.Text.Json;
 using Fargo.Client.Authentication;
 using Microsoft.Extensions.Caching.Distributed;
+using System.Text.Json;
 
 namespace Fargo.Web.Authentication;
 

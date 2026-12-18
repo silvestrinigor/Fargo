@@ -1,7 +1,7 @@
-using System.Text.Json;
 using Fargo.Client.ErrorHandling;
 using Fargo.Web.Common;
 using Fargo.Web.Resources;
+using System.Text.Json;
 
 namespace Fargo.Web.Tests;
 

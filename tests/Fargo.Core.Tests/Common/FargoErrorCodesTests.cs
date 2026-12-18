@@ -1,6 +1,6 @@
+using Fargo.Core.Common;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Fargo.Core.Common;
 
 namespace Fargo.Core.Tests.Common;
 

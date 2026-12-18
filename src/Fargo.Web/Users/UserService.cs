@@ -1,8 +1,8 @@
-using System.Globalization;
 using Fargo.Client.ErrorHandling;
 using Fargo.Client.Models;
 using Fargo.Web.Authentication;
 using Fargo.Web.Common;
+using System.Globalization;
 
 namespace Fargo.Web.Users;
 

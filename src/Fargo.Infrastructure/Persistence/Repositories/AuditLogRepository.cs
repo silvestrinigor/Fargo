@@ -1,6 +1,5 @@
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Audits;
-using Fargo.Application.Dtos.Items;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Application.Queries.Audits;
 using Fargo.Core.Audits;

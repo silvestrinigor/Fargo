@@ -1,4 +1,4 @@
-﻿namespace Fargo.Web.Common;
+namespace Fargo.Web.Common;
 
 /// <summary>
 /// How identifiers are shown to people: upper case, for example <c>855692D4-C24C-47F9-820C-8CB87DA96FB8</c>.
