@@ -352,6 +352,15 @@ html body .fargo-tree fluent-tree-item[data-drop]::part(positioning-region) {
     outline-offset: -2px;
 }
 
+/* The Fluent confirmation dialog shows a colored intent icon (a green question mark) from its own tokens. Force it to
+   a neutral gray so the confirmation dialogs keep the grayscale design. */
+html body .fluent-messagebox .icon,
+html body .fluent-messagebox .icon svg,
+html body .fluent-messagebox .icon svg path {
+    fill: var(--fargo-text-muted) !important;
+    color: var(--fargo-text-muted) !important;
+}
+
 /* A pinned item (the global partition) is always open, so it has no expand/collapse toggle. Its icon takes the place
    of the toggle, where the root arrows of the other trees are, and everything below it moves left by the same 20px,
    so each child's arrow stays under its parent's icon. Fluent indents each level by 1em, and the font size grows by
