@@ -48,6 +48,8 @@ public sealed class ArticleKitComponent
 
         ValidateQuantity(quantity);
 
+        ArticlePack.ThrowIfNotWholeForEntity(fromArticle, quantity);
+
         Quantity = quantity;
     }
 

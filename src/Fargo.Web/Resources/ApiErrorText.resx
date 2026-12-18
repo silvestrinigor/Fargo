@@ -66,6 +66,9 @@
   <data name="ApiError_Article_KitContainsItself" xml:space="preserve"><value>A kit cannot contain itself.</value></data>
   <data name="ApiError_Article_PackReferencesItself" xml:space="preserve"><value>A pack cannot be made of itself.</value></data>
   <data name="ApiError_Article_PackTrackingModeNotAllowed" xml:space="preserve"><value>A pack can only be tracked differently from its source to make an entity-tracked pack of an event-tracked source.</value></data>
+  <data name="ApiError_Article_VariationOfContainerNotAllowed" xml:space="preserve"><value>A container article cannot have variations. Create another container article instead.</value></data>
+  <data name="ApiError_Article_KitComponentRepeated" xml:space="preserve"><value>An article appears more than once among the kit&apos;s components.</value></data>
+  <data name="ApiError_Article_ComponentQuantityNotWhole" xml:space="preserve"><value>An entity-tracked article in a pack or kit needs a whole-number quantity.</value></data>
   <data name="ApiError_Article_HasItems" xml:space="preserve"><value>The article has items, so it cannot be deleted.</value></data>
   <data name="ApiError_Article_IsDependency" xml:space="preserve"><value>Another article is built from this one, so it cannot be deleted.</value></data>
   <data name="ApiError_Article_ExternalIdInUse" xml:space="preserve"><value>The external id &quot;{externalId}&quot; is already used by another article.</value></data>

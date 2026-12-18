@@ -92,6 +92,9 @@ Example:
 | `Article.KitContainsItself` | A kit cannot contain itself. | - |
 | `Article.PackReferencesItself` | A pack cannot be made of itself. | - |
 | `Article.PackTrackingModeNotAllowed` | A pack can only be tracked differently from its source to make an entity-tracked pack of an event-tracked source. | - |
+| `Article.VariationOfContainerNotAllowed` | A container article cannot have variations; create another container article instead. | - |
+| `Article.KitComponentRepeated` | An article appears more than once among the kit's components. | - |
+| `Article.ComponentQuantityNotWhole` | An entity-tracked article in a pack or kit needs a whole-number quantity. | - |
 | `Article.HasItems` | The article has items, so it cannot be deleted. | - |
 | `Article.IsDependency` | Another article is built from this one, so it cannot be deleted. | - |
 | `Article.ExternalIdInUse` | The external id is already used by another article. | `externalId` |

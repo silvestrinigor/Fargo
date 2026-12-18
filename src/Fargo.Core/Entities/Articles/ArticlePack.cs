@@ -48,7 +48,26 @@ public sealed class ArticlePack
         FromArticleGuid = fromArticle.Guid;
 
         ValidateQuantity(quantity);
+        ThrowIfNotWholeForEntity(fromArticle, quantity);
         Quantity = quantity;
+    }
+
+    /// <summary>
+    /// An entity-tracked source is counted as individual items, so a pack or kit can only hold whole units of it.
+    /// </summary>
+    /// <remarks>
+    /// Checked when the article is created, so the mistake does not surface later as an assembly that can never succeed.
+    /// </remarks>
+    /// <exception cref="FargoCoreException">The source is entity-tracked and the quantity is fractional.</exception>
+    internal static void ThrowIfNotWholeForEntity(Article fromArticle, Scalar quantity)
+    {
+        if (fromArticle.TrackingMode == ArticleTrackingMode.Entity && quantity.Amount % 1 != 0)
+        {
+            throw new FargoCoreException(
+                FargoErrorCodes.ArticleComponentQuantityNotWhole,
+                $"Article '{fromArticle.Guid}' is entity-tracked, so {quantity.Amount} units is not allowed; use a whole number.",
+                FargoErrorType.InvalidOperation);
+        }
     }
 
     internal static void ValidateQuantity(Scalar quantity)

@@ -173,6 +173,16 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
                     FargoErrorType.InvalidOperation);
             }
 
+            // Assembly counts the picked items per article against each component's quantity, so an article listed
+            // twice could never be satisfied. Its quantities belong in one component.
+            if (kitComponents.Any(c => c.FromArticleGuid == article.Guid))
+            {
+                throw new FargoCoreException(
+                    FargoErrorCodes.ArticleKitComponentRepeated,
+                    $"Article '{article.Guid}' appears more than once among the kit's components.",
+                    FargoErrorType.InvalidOperation);
+            }
+
             kitComponents.Add(new ArticleKitComponent(this, article, quantity));
         }
 
@@ -213,6 +223,7 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// <summary>
     /// The variation is tracked the same way as <paramref name="fromArticle"/>.
     /// </summary>
+    /// <exception cref="FargoCoreException"><paramref name="fromArticle"/> is a container or is inactive.</exception>
     public static Article NewArticleVariation(Name name, Article fromArticle)
     {
         var articleVariation = new Article(fromArticle)
@@ -228,7 +239,9 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// to make an entity-tracked pack of an event-tracked source, which converts bulk event stock into a countable
     /// pack item; the reverse is rejected. When <see langword="null"/> the pack follows its source.
     /// </summary>
-    /// <exception cref="FargoCoreException">The tracking mode combination is not allowed.</exception>
+    /// <exception cref="FargoCoreException">
+    /// The tracking mode combination is not allowed, or the source is entity-tracked and the quantity is fractional.
+    /// </exception>
     public static Article NewArticlePack(Name name, Article fromArticle, Scalar quantity, ArticleTrackingMode? trackingMode = null)
     {
         var articlePack = new Article(fromArticle, quantity, trackingMode)
@@ -242,7 +255,10 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// <summary>
     /// The kit is tracked the same way as its components, which must all share one tracking mode.
     /// </summary>
-    /// <exception cref="FargoCoreException">The components do not all have the same tracking mode, or there are none.</exception>
+    /// <exception cref="FargoCoreException">
+    /// There are no components, they do not all have the same tracking mode, an article is listed twice, or an
+    /// entity-tracked component has a fractional quantity.
+    /// </exception>
     public static Article NewArticleKit(Name name, IReadOnlyCollection<(Article, Scalar)> kitComponents)
     {
         var articleKit = new Article(kitComponents)

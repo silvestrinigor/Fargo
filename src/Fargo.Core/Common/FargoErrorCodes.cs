@@ -82,6 +82,9 @@ public static class FargoErrorCodes
     public const string ArticleKitContainsItself = "Article.KitContainsItself";
     public const string ArticlePackReferencesItself = "Article.PackReferencesItself";
     public const string ArticlePackTrackingModeNotAllowed = "Article.PackTrackingModeNotAllowed";
+    public const string ArticleVariationOfContainerNotAllowed = "Article.VariationOfContainerNotAllowed";
+    public const string ArticleKitComponentRepeated = "Article.KitComponentRepeated";
+    public const string ArticleComponentQuantityNotWhole = "Article.ComponentQuantityNotWhole";
     public const string ArticleHasItems = "Article.HasItems";
     public const string ArticleIsDependency = "Article.IsDependency";
     public const string ArticleExternalIdInUse = "Article.ExternalIdInUse";
@@ -263,6 +266,9 @@ public static class FargoErrorCodes
         new(ArticleKitContainsItself, "A kit cannot contain itself.", []),
         new(ArticlePackReferencesItself, "A pack cannot be made of itself.", []),
         new(ArticlePackTrackingModeNotAllowed, "A pack can only be tracked differently from its source to make an entity-tracked pack of an event-tracked source.", []),
+        new(ArticleVariationOfContainerNotAllowed, "A container article cannot have variations; create another container article instead.", []),
+        new(ArticleKitComponentRepeated, "An article appears more than once among the kit's components.", []),
+        new(ArticleComponentQuantityNotWhole, "An entity-tracked article in a pack or kit needs a whole-number quantity.", []),
         new(ArticleHasItems, "The article has items, so it cannot be deleted.", []),
         new(ArticleIsDependency, "Another article is built from this one, so it cannot be deleted.", []),
         new(ArticleExternalIdInUse, "The external id is already used by another article.", ["externalId"]),
