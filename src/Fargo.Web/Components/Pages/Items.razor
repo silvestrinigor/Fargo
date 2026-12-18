@@ -31,6 +31,7 @@ else
     <div class="fargo-layout">
         <aside class="fargo-layout-list" aria-label="@T["Page_TreeLabel"]">
             <ItemTreePane SelectedGuid="ItemGuid" Version="_treeVersion" OpenPath="_openPath"
+                          CanMove="_access.CanMoveItems" OnMove="MoveItemAsync"
                           OnSelect="@(g => Navigation.NavigateTo($"/items/{g}"))" />
         </aside>
 
@@ -290,6 +291,26 @@ else
         }
 
         await SendAsync(() => ItemApi.MoveAsync(item.Guid, move.Container, move.EnforceLimits), T["Notice_Moved"], after: null);
+    }
+
+    // A drop in the tree: confirm, then move the dragged item into the container it was dropped on.
+    private async Task MoveItemAsync(ItemMoveRequest request)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        var dialog = await Dialogs.ShowConfirmationAsync(
+            T["Tree_MoveMessage", request.ItemLabel, request.ContainerLabel], T["Move_Button"], C["Action_Cancel"], T["Tree_MoveTitle"]);
+
+        if ((await dialog.Result).Cancelled)
+        {
+            return;
+        }
+
+        await SendAsync(
+            () => ItemApi.MoveAsync(request.ItemGuid, request.ContainerGuid, enforceLimits: false), T["Notice_Moved"], after: null);
     }
 
     private async Task ConfirmAndRunAsync(string title, string message, string confirm, Func<Task> action, string done, string? after = null)

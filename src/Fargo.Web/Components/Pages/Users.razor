@@ -34,6 +34,8 @@ else
         <aside class="fargo-layout-list" aria-label="@T["Page_TreeLabel"]">
             <UserTreePane Tree="_tree" CanReadGroups="_access.CanReadUserGroups" Loading="_treeLoading" Error="@_treeError"
                           SelectedUserGuid="UserGuid" SelectedGroupGuid="GroupGuid"
+                          CanMoveGroups="_access.CanChangeUserGroupParent" CanMoveUsers="_access.CanChangeUserGroupMembers"
+                          OnMoveGroup="MoveGroupTreeAsync" OnMoveUser="MoveUserTreeAsync"
                           OnSelectUser="@(g => Navigation.NavigateTo($"/users/{g}"))"
                           OnSelectGroup="@(g => Navigation.NavigateTo($"/user-groups/{g}"))" />
         </aside>
@@ -341,6 +343,26 @@ else
                 () => UserApi.DeleteGroupAsync(group.Guid), T["Notice_GroupDeleted"], reload: false,
                 after: _tree.Groups.VisibleParentOf(group.Guid) is { } parent ? $"/user-groups/{parent.Guid}" : "/users")
             : Task.CompletedTask;
+
+    // A group dropped onto another in the tree: confirm, then reparent it.
+    private Task MoveGroupTreeAsync(UserGroupMoveRequest request)
+        => RunActionAsync(
+            T["Tree_MoveGroupTitle"],
+            T["Tree_MoveGroupMessage", request.GroupName, request.NewParentName],
+            T["Tree_MoveButton"],
+            () => UserApi.MoveGroupAsync(request.GroupGuid, request.NewParentGuid),
+            T["Notice_Moved"], reload: true);
+
+    // A user dropped onto a group in the tree: confirm, then move the membership (or add it when ungrouped).
+    private Task MoveUserTreeAsync(UserMoveRequest request)
+        => RunActionAsync(
+            T["Tree_MoveUserTitle"],
+            request.FromGroupName is { } from
+                ? T["Tree_MoveUserMessage", request.UserName, from, request.ToGroupName]
+                : T["Tree_AddUserMessage", request.UserName, request.ToGroupName],
+            T["Tree_MoveButton"],
+            () => UserApi.MoveUserToGroupAsync(request.UserGuid, request.FromGroupGuid, request.ToGroupGuid),
+            T["Notice_Moved"], reload: true);
 
     // An action with its own endpoint: confirm, send, then reload the details or leave the deleted entity.
     private async Task RunActionAsync(string title, string message, string confirm, Func<Task> action, string done, bool reload, string after = "/users")

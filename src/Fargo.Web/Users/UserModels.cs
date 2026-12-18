@@ -31,6 +31,19 @@ public sealed record UserGroupListItem(
     bool IsAdmin,
     Guid? ParentGuid);
 
+/// <summary>
+/// A request to move a user group under a new parent, raised when it is dropped onto another group in the tree.
+/// </summary>
+public sealed record UserGroupMoveRequest(Guid GroupGuid, string GroupName, Guid NewParentGuid, string NewParentName);
+
+/// <summary>
+/// A request to move a user into a group, raised when the user is dropped onto a group in the tree. When
+/// <paramref name="FromGroupGuid"/> is set, the membership it was dragged from is removed; otherwise the user was
+/// ungrouped and is only added.
+/// </summary>
+public sealed record UserMoveRequest(
+    Guid UserGuid, string UserName, Guid? FromGroupGuid, string? FromGroupName, Guid ToGroupGuid, string ToGroupName);
+
 /// <param name="PasswordExpiration">How long a new password lasts, in the API's <c>TimeSpan</c> text, or none.</param>
 /// <param name="RequirePasswordChangeAt">When the current password expires, or <see langword="null"/> when it does not.</param>
 public sealed record UserDetails(

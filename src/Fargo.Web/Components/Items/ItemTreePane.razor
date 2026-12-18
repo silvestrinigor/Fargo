@@ -70,6 +70,14 @@
 
     [Parameter] public EventCallback<Guid> OnSelect { get; set; }
 
+    /// <summary>Whether the user may move items, which enables dragging an item onto a container.</summary>
+    [Parameter] public bool CanMove { get; set; }
+
+    [Parameter] public EventCallback<ItemMoveRequest> OnMove { get; set; }
+
+    private Guid? _draggingGuid;
+    private Guid? _dropTargetGuid;
+
     /// <summary>Raise it to reload the tree after a change, such as a create, a move or a delete. Open containers stay open.</summary>
     [Parameter] public int Version { get; set; }
 
@@ -100,14 +108,24 @@
     private RenderFragment Node(ItemListItem item) =>
         @<FluentTreeItem @key="item.Guid"
                          data-selected="@(item.Guid == SelectedGuid ? "true" : null)"
+                         data-dragging="@(_draggingGuid == item.Guid ? "true" : null)"
+                         data-drop="@(_dropTargetGuid == item.Guid ? "true" : null)"
                          Expanded="@(item.IsContainer && !IsFiltered && _expanded.Contains(item.Guid))"
                          ExpandedChanged="@(open => ExpandedChangedAsync(item, open))"
                          Selected="@(item.Guid == SelectedGuid)"
                          SelectedChanged="@(selected => SelectAsync(item.Guid, selected))">
             <span slot="start"><ArticleTypeIcon Type="@Article(item)?.Type" /></span>
-            @* An explicit click drives selection: relying on the Fluent tree's selected event alone misses clicks when
-               its internal selection and the route fall out of sync, so the item would not open. *@
-            <span class="fargo-tree-label" @onclick="() => OnSelect.InvokeAsync(item.Guid)">
+            @* An explicit click drives selection; dragging moves the item into a container it is dropped on. *@
+            <span class="fargo-tree-label"
+                  draggable="@(CanDrag(item) ? "true" : "false")"
+                  @onclick="() => OnSelect.InvokeAsync(item.Guid)"
+                  @ondragstart="() => OnDragStart(item)"
+                  @ondragend="OnDragEnd"
+                  @ondragenter="() => OnDragEnter(item)"
+                  @ondragenter:preventDefault="true"
+                  @ondragover:preventDefault="true"
+                  @ondrop="() => OnDropAsync(item)"
+                  @ondrop:preventDefault="true">
                 <ItemLabel ItemGuid="item.Guid" Article="Article(item)" ItemName="@item.Name" ShowIcon="false" />
             </span>
             @Badges(item)
@@ -277,6 +295,97 @@
         {
             await OnSelect.InvokeAsync(guid);
         }
+    }
+
+    // Only active, unfixed items can be dragged; a fixed item is held in place and the API refuses to move it.
+    private bool CanDrag(ItemListItem item) => CanMove && item.Status == ItemStatuses.Active && !item.IsFixed;
+
+    private void OnDragStart(ItemListItem item)
+    {
+        if (CanDrag(item))
+        {
+            _draggingGuid = item.Guid;
+        }
+    }
+
+    private void OnDragEnd()
+    {
+        _draggingGuid = null;
+        _dropTargetGuid = null;
+    }
+
+    private void OnDragEnter(ItemListItem target)
+        => _dropTargetGuid = _draggingGuid is { } dragging && IsValidDrop(dragging, target) ? target.Guid : null;
+
+    private async Task OnDropAsync(ItemListItem target)
+    {
+        if (_draggingGuid is not { } moved)
+        {
+            return;
+        }
+
+        _draggingGuid = null;
+        _dropTargetGuid = null;
+
+        if (IsValidDrop(moved, target))
+        {
+            await OnMove.InvokeAsync(new ItemMoveRequest(moved, Label(moved), target.Guid, Label(target)));
+        }
+    }
+
+    // An item can move into a container that is not itself, not its current container, and not one of the containers
+    // already loaded below it. The API rejects any remaining cycle or limit breach.
+    private bool IsValidDrop(Guid dragging, ItemListItem target)
+    {
+        if (!CanMove || !target.IsContainer || target.Guid == dragging || Find(dragging) is not { } item)
+        {
+            return false;
+        }
+
+        return item.ParentGuid != target.Guid && !IsLoadedDescendant(target.Guid, dragging);
+    }
+
+    private ItemListItem? Find(Guid guid)
+        => _roots.Items.Concat(_children.Values.SelectMany(level => level.Items)).FirstOrDefault(i => i.Guid == guid);
+
+    private bool IsLoadedDescendant(Guid candidate, Guid ancestor)
+    {
+        var pending = new Stack<Guid>([ancestor]);
+        var seen = new HashSet<Guid>();
+
+        while (pending.TryPop(out var current))
+        {
+            if (!seen.Add(current) || !_children.TryGetValue(current, out var level))
+            {
+                continue;
+            }
+
+            foreach (var child in level.Items)
+            {
+                if (child.Guid == candidate)
+                {
+                    return true;
+                }
+
+                pending.Push(child.Guid);
+            }
+        }
+
+        return false;
+    }
+
+    private string Label(Guid guid) => Find(guid) is { } item ? Label(item) : Identifiers.Short(guid);
+
+    private string Label(ItemListItem item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.Name))
+        {
+            return item.Name;
+        }
+
+        return Article(item) is { State: ReferenceState.Available, Name: { } name }
+            ? T["Item_Label", name, item.ShortId]
+            : item.ShortId;
     }
 
     private async Task SearchAsync(string? value)

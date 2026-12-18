@@ -334,6 +334,22 @@ public sealed class UserService(CurrentUserApi api, NameResolver nameResolver, U
         }
     }
 
+    /// <summary>Moves a user group under a new parent (its own endpoint and permission).</summary>
+    public Task MoveGroupAsync(Guid groupGuid, Guid newParentGuid, CancellationToken cancellationToken = default)
+        => SaveGroupAsync(groupGuid, new UserGroupChanges(NewParentGuid: newParentGuid), cancellationToken);
+
+    /// <summary>
+    /// Moves a user into a group: adds the target membership and, when the user was dragged from a group rather than
+    /// the ungrouped root, removes that one. The user's other memberships stay.
+    /// </summary>
+    public Task MoveUserToGroupAsync(
+        Guid userGuid, Guid? fromGroupGuid, Guid toGroupGuid, CancellationToken cancellationToken = default)
+        => SaveUserAsync(userGuid, new UserChanges(Groups: new UserGroupsChangeDto
+        {
+            UserGroupsToAdd = [toGroupGuid],
+            UserGroupsToRemove = fromGroupGuid is { } from ? [from] : []
+        }), cancellationToken);
+
     public async Task SetUserActiveAsync(Guid userGuid, bool isActive, CancellationToken cancellationToken = default)
     {
         var client = await api.GetClientAsync();

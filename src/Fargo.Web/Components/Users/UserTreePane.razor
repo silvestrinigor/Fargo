@@ -93,6 +93,21 @@
 
     [Parameter] public EventCallback<Guid> OnSelectGroup { get; set; }
 
+    /// <summary>Whether the user may reparent groups, which enables dragging a group onto another group.</summary>
+    [Parameter] public bool CanMoveGroups { get; set; }
+
+    /// <summary>Whether the user may change group membership, which enables dragging a user onto a group.</summary>
+    [Parameter] public bool CanMoveUsers { get; set; }
+
+    [Parameter] public EventCallback<UserGroupMoveRequest> OnMoveGroup { get; set; }
+
+    [Parameter] public EventCallback<UserMoveRequest> OnMoveUser { get; set; }
+
+    private Guid? _dragGroup;
+    private Guid? _dragUser;
+    private Guid _dragUserFrom;
+    private Guid? _dropGroup;
+
     private UserTreeFilter Filter
     {
         get
@@ -172,6 +187,8 @@
     private RenderFragment GroupNode(UserGroupListItem group) =>
         @<FluentTreeItem @key="group.Guid"
                          data-selected="@(group.Guid == SelectedGroupGuid ? "true" : null)"
+                         data-dragging="@(_dragGroup == group.Guid ? "true" : null)"
+                         data-drop="@(_dropGroup == group.Guid ? "true" : null)"
                          Expanded="@IsOpen(group.Guid)"
                          ExpandedChanged="@(open => SetOpen(group.Guid, open))"
                          Selected="@(group.Guid == SelectedGroupGuid)"
@@ -179,7 +196,17 @@
             <FluentIcon Slot="start"
                         Value="@(group.IsAdmin ? (Icon)new RegularIcons.Size16.PeopleTeam() : new RegularIcons.Size16.People())"
                         Color="Color.Custom" CustomColor="currentColor" />
-            <span class="fargo-tree-label" @onclick="() => OnSelectGroup.InvokeAsync(group.Guid)">@group.Nameid</span>
+            @* A group can be dragged onto another to reparent it, and is a drop target for a group or a user. *@
+            <span class="fargo-tree-label"
+                  draggable="@(CanMoveGroups ? "true" : "false")"
+                  @onclick="() => OnSelectGroup.InvokeAsync(group.Guid)"
+                  @ondragstart="() => OnDragGroupStart(group.Guid)"
+                  @ondragend="OnDragEnd"
+                  @ondragenter="() => OnDragEnterGroup(group.Guid)"
+                  @ondragenter:preventDefault="true"
+                  @ondragover:preventDefault="true"
+                  @ondrop="() => OnDropOnGroupAsync(group.Guid)"
+                  @ondrop:preventDefault="true">@group.Nameid</span>
             @if (!group.IsActive)
             {
                 <span slot="end" class="fargo-tree-badge">@T["Badge_Inactive"]</span>
@@ -199,12 +226,18 @@
     private RenderFragment UserNode(UserListItem user, Guid parent, bool restricted) =>
         @<FluentTreeItem @key="(parent, user.Guid)"
                          data-selected="@(user.Guid == SelectedUserGuid ? "true" : null)"
+                         data-dragging="@(_dragUser == user.Guid ? "true" : null)"
                          Selected="@(user.Guid == SelectedUserGuid)"
                          SelectedChanged="@(selected => SelectUserAsync(user.Guid, selected))">
             <FluentIcon Slot="start"
                         Value="@(user.IsAdmin ? (Icon)new FilledIcons.Size16.Person() : new RegularIcons.Size16.Person())"
                         Color="Color.Custom" CustomColor="currentColor" />
-            <span class="fargo-tree-label" @onclick="() => OnSelectUser.InvokeAsync(user.Guid)">@user.Nameid</span>
+            @* A user can be dragged onto a group to move there; a user shown under a restricted group cannot be moved. *@
+            <span class="fargo-tree-label"
+                  draggable="@(CanMoveUsers && !restricted ? "true" : "false")"
+                  @onclick="() => OnSelectUser.InvokeAsync(user.Guid)"
+                  @ondragstart="() => OnDragUserStart(user.Guid, parent)"
+                  @ondragend="OnDragEnd">@user.Nameid</span>
             @if (user.FullName is { } fullName)
             {
                 <span slot="end" class="fargo-tree-detail">@fullName</span>
@@ -250,6 +283,78 @@
             await OnSelectUser.InvokeAsync(guid);
         }
     }
+
+    private void OnDragGroupStart(Guid group)
+    {
+        if (CanMoveGroups)
+        {
+            _dragGroup = group;
+            _dragUser = null;
+        }
+    }
+
+    private void OnDragUserStart(Guid user, Guid from)
+    {
+        if (CanMoveUsers)
+        {
+            _dragUser = user;
+            _dragUserFrom = from;
+            _dragGroup = null;
+        }
+    }
+
+    private void OnDragEnd()
+    {
+        _dragGroup = null;
+        _dragUser = null;
+        _dropGroup = null;
+    }
+
+    private void OnDragEnterGroup(Guid target)
+        => _dropGroup = (_dragGroup is { } g && CanDropGroup(g, target)) || (_dragUser is { } u && CanDropUser(u, _dragUserFrom, target))
+            ? target
+            : null;
+
+    private async Task OnDropOnGroupAsync(Guid target)
+    {
+        var group = _dragGroup;
+        var user = _dragUser;
+        var from = _dragUserFrom;
+
+        OnDragEnd();
+
+        if (group is { } dragged && CanDropGroup(dragged, target))
+        {
+            var moved = Tree.Groups.Find(dragged)!;
+            var parent = Tree.Groups.Find(target)!;
+
+            await OnMoveGroup.InvokeAsync(new UserGroupMoveRequest(dragged, moved.Nameid, target, parent.Nameid));
+        }
+        else if (user is { } draggedUser && CanDropUser(draggedUser, from, target))
+        {
+            var moved = Tree.FindUser(draggedUser)!;
+            var to = Tree.Groups.Find(target)!;
+            var fromName = from == Guid.Empty ? null : Tree.Groups.Find(from)?.Nameid;
+
+            await OnMoveUser.InvokeAsync(new UserMoveRequest(
+                draggedUser, moved.Nameid, from == Guid.Empty ? null : from, fromName, target, to.Nameid));
+        }
+    }
+
+    // A group can move under a target that is not itself, its current parent, or one of its descendants (a cycle).
+    private bool CanDropGroup(Guid dragging, Guid target)
+    {
+        if (!CanMoveGroups || dragging == target || Tree.Groups.Find(dragging) is not { } group)
+        {
+            return false;
+        }
+
+        return group.ParentGuid != target && !Tree.Groups.DescendantsOf(dragging).Contains(target);
+    }
+
+    // A user can move into a target group it was not dragged from and is not already a member of.
+    private bool CanDropUser(Guid user, Guid from, Guid target)
+        => CanMoveUsers && from != target && Tree.FindUser(user) is { } found && !found.Groups.Contains(target);
 
     private void SearchChanged(string? value)
     {

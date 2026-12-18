@@ -10,6 +10,8 @@
   <data name="Page_DetailsLabel" xml:space="preserve"><value>Details</value></data>
   <data name="Item_Label" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="Tree_Title" xml:space="preserve"><value>Items</value></data>
+  <data name="Tree_MoveTitle" xml:space="preserve"><value>Move item?</value></data>
+  <data name="Tree_MoveMessage" xml:space="preserve"><value>Move "{0}" into "{1}"?</value></data>
   <data name="Tree_SearchPlaceholder" xml:space="preserve"><value>Search by article external id</value></data>
   <data name="Tree_Empty" xml:space="preserve"><value>There are no items you can see yet.</value></data>
   <data name="Tree_NoMatch" xml:space="preserve"><value>No item matches the search.</value></data>

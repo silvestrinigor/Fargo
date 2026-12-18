@@ -30,6 +30,11 @@ public sealed record ItemListItem(
 public sealed record ItemPage(IReadOnlyList<ItemListItem> Items, int TotalCount, bool HasNextPage);
 
 /// <summary>
+/// A request to move an item into a container, raised when the user drops it onto a container in the tree.
+/// </summary>
+public sealed record ItemMoveRequest(Guid ItemGuid, string ItemLabel, Guid ContainerGuid, string ContainerLabel);
+
+/// <summary>
 /// What a list of items asks for. <paramref name="ParentContainer"/> lists the items inside one container;
 /// <paramref name="RootsOnly"/> the items in no container.
 /// </summary>

@@ -9,6 +9,13 @@
   <data name="Page_TreeLabel" xml:space="preserve"><value>Users and user groups</value></data>
   <data name="Page_DetailsLabel" xml:space="preserve"><value>Details</value></data>
   <data name="Tree_Title" xml:space="preserve"><value>Users and groups</value></data>
+  <data name="Tree_MoveButton" xml:space="preserve"><value>Move</value></data>
+  <data name="Tree_MoveGroupTitle" xml:space="preserve"><value>Move group?</value></data>
+  <data name="Tree_MoveGroupMessage" xml:space="preserve"><value>Move group "{0}" under "{1}"?</value></data>
+  <data name="Tree_MoveUserTitle" xml:space="preserve"><value>Move user?</value></data>
+  <data name="Tree_MoveUserMessage" xml:space="preserve"><value>Move "{0}" from group "{1}" to "{2}"?</value></data>
+  <data name="Tree_AddUserMessage" xml:space="preserve"><value>Add "{0}" to group "{1}"?</value></data>
+  <data name="Notice_Moved" xml:space="preserve"><value>Moved.</value></data>
   <data name="Tree_SearchPlaceholder" xml:space="preserve"><value>Search users and groups</value></data>
   <data name="Tree_Empty" xml:space="preserve"><value>There are no users or user groups you can see yet.</value></data>
   <data name="Tree_NoMatch" xml:space="preserve"><value>No user or group matches the search.</value></data>
