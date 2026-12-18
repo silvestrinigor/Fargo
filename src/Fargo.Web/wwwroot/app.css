@@ -319,23 +319,52 @@ html body .fargo-tree fluent-tree-item:not([disabled])::part(positioning-region)
     background: var(--fargo-hover);
 }
 
-html body .fargo-tree fluent-tree-item:not([disabled])[selected]::part(positioning-region) {
+/* Other trees (items, users, articles, service accounts) highlight the row Fluent marks selected. */
+html body .fargo-tree:not(.fargo-tree-partitions) fluent-tree-item:not([disabled])[selected]::part(positioning-region) {
     background: var(--neutral-fill-secondary-rest);
+}
+
+/* The partition tree drives its highlight from data-selected (SelectedGuid), not Fluent's own selected attribute,
+   which the drag/navigation re-renders would otherwise leave stuck. */
+html body .fargo-tree.fargo-tree-partitions fluent-tree-item:not([disabled])[data-selected]::part(positioning-region) {
+    background: var(--neutral-fill-secondary-rest);
+}
+
+/* The label is the drag handle and the drop zone for moving a partition under a new parent. It fills the row so the
+   drop area matches the highlight drawn on the whole row. */
+.fargo-tree-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.fargo-tree-label[draggable="true"] {
+    cursor: grab;
+}
+
+fluent-tree-item[data-dragging] .fargo-tree-label {
+    opacity: 0.5;
+}
+
+/* The partition the drop would move under: a neutral outline, no color. */
+html body .fargo-tree fluent-tree-item[data-drop]::part(positioning-region) {
+    background: var(--fargo-hover);
+    outline: 2px solid var(--fargo-inverse-bg);
+    outline-offset: -2px;
 }
 
 /* A pinned item (the global partition) is always open, so it has no expand/collapse toggle. Its icon takes the place
    of the toggle, where the root arrows of the other trees are, and everything below it moves left by the same 20px,
    so each child's arrow stays under its parent's icon. Fluent indents each level by 1em, and the font size grows by
    20px per level, so 1em - 20px keeps the 20px step. */
-html body .fargo-tree fluent-tree-item.fargo-tree-pinned::part(expand-collapse-button) {
+html body .fargo-tree fluent-tree-item[data-pinned]::part(expand-collapse-button) {
     display: none;
 }
 
-html body .fargo-tree fluent-tree-item.fargo-tree-pinned::part(content-region) {
+html body .fargo-tree fluent-tree-item[data-pinned]::part(content-region) {
     margin-inline-start: 12px;
 }
 
-html body .fargo-tree fluent-tree-item.fargo-tree-pinned fluent-tree-item {
+html body .fargo-tree fluent-tree-item[data-pinned] fluent-tree-item {
     --tree-item-nested-width: calc(1em - 20px);
 }
 

@@ -72,6 +72,11 @@
   <data name="Discard_Message" xml:space="preserve"><value>Your changes to this partition are not saved.</value></data>
   <data name="Discard_Confirm" xml:space="preserve"><value>Discard changes</value></data>
   <data name="Discard_Keep" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="Move_Title" xml:space="preserve"><value>Move partition?</value></data>
+  <data name="Move_Message" xml:space="preserve"><value>Move "{0}" under "{1}"? Access to the partition and everything below it follows its new place.</value></data>
+  <data name="Move_Confirm" xml:space="preserve"><value>Move</value></data>
+  <data name="Move_Failed" xml:space="preserve"><value>The partition was not moved: {0}</value></data>
+  <data name="Notice_Moved" xml:space="preserve"><value>Partition moved.</value></data>
   <data name="Help_List_Title" xml:space="preserve"><value>Partitions</value></data>
   <data name="Help_List_P1" xml:space="preserve"><value>A partition is a node in a tree that scopes data. Articles, items and users get access through partitions.</value></data>
   <data name="Help_List_P2" xml:space="preserve"><value>You only see the partitions you can reach. The global partition is the root of the tree.</value></data>

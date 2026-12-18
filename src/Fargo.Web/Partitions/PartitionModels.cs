@@ -12,6 +12,11 @@ namespace Fargo.Web.Partitions;
 public sealed record PartitionItem(Guid Guid, string Name, string? Description, Guid? ParentGuid, bool IsGlobal);
 
 /// <summary>
+/// A request to move a partition under a new parent, raised when the user drops it onto another partition in the tree.
+/// </summary>
+public sealed record PartitionMoveRequest(Guid PartitionGuid, Guid NewParentGuid);
+
+/// <summary>
 /// One request of a partition save.
 /// </summary>
 public enum PartitionSavePart

@@ -149,6 +149,20 @@ public sealed class PartitionService(CurrentUserApi api, NameResolver nameResolv
     }
 
     /// <summary>
+    /// Moves a partition under a new parent (<c>PUT .../parent</c>). The subtree moves with it, so the partitions the
+    /// user can reach change: the cached access is cleared.
+    /// </summary>
+    public async Task MoveAsync(Guid partitionGuid, Guid newParentGuid, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        await client.V1.Partitions[partitionGuid].Parent.PutAsync(
+            new ParentPartitionDto { ParentPartitionGuid = newParentGuid }, cancellationToken: cancellationToken);
+
+        await ForgetAsync(partitionGuid, accessChanged: true);
+    }
+
+    /// <summary>
     /// Partitions whose name or description matches <paramref name="search"/>, first page only, for a picker.
     /// </summary>
     public async Task<IReadOnlyList<NamedReference>> SearchAsync(

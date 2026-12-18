@@ -32,6 +32,8 @@ else
                                Loading="_treeLoading"
                                Error="@_treeError"
                                SelectedGuid="PartitionGuid"
+                               CanMove="_access.CanMovePartitions"
+                               OnMove="MoveAsync"
                                OnSelect="Select" />
         </aside>
 
@@ -347,6 +349,45 @@ else
         _ = LoadTreeInBackgroundAsync();
 
         Navigation.NavigateTo(parent is null ? "/partitions" : $"/partitions/{parent.Guid}");
+    }
+
+    // Dropping a partition onto another in the tree moves it there, after the user confirms. The tree reloads to its
+    // new shape, and the moved partition's details reload when it is the one open, so its new place shows.
+    private async Task MoveAsync(PartitionMoveRequest request)
+    {
+        if (_tree.Find(request.PartitionGuid) is not { } partition || _tree.Find(request.NewParentGuid) is not { } parent)
+        {
+            return;
+        }
+
+        var dialog = await Dialogs.ShowConfirmationAsync(
+            T["Move_Message", partition.Name, parent.Name], T["Move_Confirm"], C["Action_Cancel"], T["Move_Title"]);
+
+        if ((await dialog.Result).Cancelled)
+        {
+            return;
+        }
+
+        _notice = null;
+
+        try
+        {
+            await PartitionApi.MoveAsync(request.PartitionGuid, request.NewParentGuid);
+        }
+        catch (Exception ex) when (IsHandled(ex, out var message))
+        {
+            _notice = T["Move_Failed", message];
+
+            return;
+        }
+
+        _notice = T["Notice_Moved"];
+        _ = LoadTreeInBackgroundAsync();
+
+        if (PartitionGuid == request.PartitionGuid)
+        {
+            await LoadDetailsAsync();
+        }
     }
 
     private async Task LoadTreeInBackgroundAsync()

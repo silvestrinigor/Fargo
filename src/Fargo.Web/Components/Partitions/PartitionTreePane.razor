@@ -25,7 +25,9 @@
         }
     </Tools>
     <ChildContent>
-        <FluentTreeView Class="fargo-tree" aria-label="@T["Tree_Title"]">
+        @* Keyed on the tree instance so a reload after a move rebuilds the view from scratch: moving a keyed tree
+           item between parents otherwise leaves stale nodes in the Fluent tree web component. *@
+        <FluentTreeView @key="Tree" Class="fargo-tree fargo-tree-partitions" aria-label="@T["Tree_Title"]">
             @foreach (var root in Tree.Roots.Where(r => Filter.Visible.Contains(r.Guid)))
             {
                 @Node(root)
@@ -50,6 +52,14 @@
     [Parameter] public Guid? SelectedGuid { get; set; }
 
     [Parameter] public EventCallback<Guid> OnSelect { get; set; }
+
+    /// <summary>Whether the user may move partitions, which enables dragging a partition onto a new parent.</summary>
+    [Parameter] public bool CanMove { get; set; }
+
+    [Parameter] public EventCallback<PartitionMoveRequest> OnMove { get; set; }
+
+    private Guid? _draggingGuid;
+    private Guid? _dropTargetGuid;
 
     private PartitionTreeFilter Filter
     {
@@ -94,14 +104,26 @@
 
     private RenderFragment Node(PartitionItem partition) =>
         @<FluentTreeItem @key="partition.Guid"
-                         Text="@partition.Name"
-                         Class="@(partition.IsGlobal ? "fargo-tree-pinned" : null)"
+                         data-pinned="@(partition.IsGlobal ? "true" : null)"
+                         data-selected="@(partition.Guid == SelectedGuid ? "true" : null)"
+                         data-dragging="@(_draggingGuid == partition.Guid ? "true" : null)"
+                         data-drop="@(_dropTargetGuid == partition.Guid ? "true" : null)"
                          Expanded="@IsOpen(partition)"
                          ExpandedChanged="@(open => SetOpen(partition, open))"
                          Selected="@(partition.Guid == SelectedGuid)"
                          SelectedChanged="@(selected => SelectedChangedAsync(partition.Guid, selected))">
             <FluentIcon Slot="start" Value="@(partition.IsGlobal ? (Icon)new FilledIcons.Size16.Globe() : new RegularIcons.Size16.Globe())"
                         Color="Color.Custom" CustomColor="currentColor" />
+            <span class="fargo-tree-label"
+                  draggable="@(CanDrag(partition) ? "true" : "false")"
+                  @onclick="() => OnSelect.InvokeAsync(partition.Guid)"
+                  @ondragstart="() => OnDragStart(partition)"
+                  @ondragend="OnDragEnd"
+                  @ondragenter="() => OnDragEnter(partition)"
+                  @ondragenter:preventDefault="true"
+                  @ondragover:preventDefault="true"
+                  @ondrop="() => OnDropAsync(partition)"
+                  @ondrop:preventDefault="true">@partition.Name</span>
             @foreach (var child in Tree.ChildrenOf(partition.Guid).Where(c => Filter.Visible.Contains(c.Guid)))
             {
                 @Node(child)
@@ -151,4 +173,56 @@
     }
 
     private void CollapseAll() => _expanded.Clear();
+
+    // The global partition has no parent, so only the other partitions can be dragged, and only when the user may move
+    // partitions.
+    private bool CanDrag(PartitionItem partition) => CanMove && !partition.IsGlobal;
+
+    private void OnDragStart(PartitionItem partition)
+    {
+        if (CanDrag(partition))
+        {
+            _draggingGuid = partition.Guid;
+        }
+    }
+
+    private void OnDragEnd()
+    {
+        _draggingGuid = null;
+        _dropTargetGuid = null;
+    }
+
+    // Highlight a partition only while it is a valid new parent for what is being dragged.
+    private void OnDragEnter(PartitionItem target)
+        => _dropTargetGuid = _draggingGuid is { } dragging && IsValidDrop(dragging, target.Guid) ? target.Guid : null;
+
+    private async Task OnDropAsync(PartitionItem target)
+    {
+        if (_draggingGuid is not { } moved)
+        {
+            return;
+        }
+
+        _draggingGuid = null;
+        _dropTargetGuid = null;
+
+        if (IsValidDrop(moved, target.Guid))
+        {
+            await OnMove.InvokeAsync(new PartitionMoveRequest(moved, target.Guid));
+        }
+    }
+
+    // A partition can move under a target it is not already under, that is neither itself nor one of its descendants
+    // (which would detach a branch from the tree).
+    private bool IsValidDrop(Guid dragging, Guid targetGuid)
+    {
+        if (!CanMove || Tree.Find(dragging) is not { IsGlobal: false } moved)
+        {
+            return false;
+        }
+
+        return targetGuid != dragging
+            && moved.ParentGuid != targetGuid
+            && !Tree.DescendantsOf(dragging).Contains(targetGuid);
+    }
 }
