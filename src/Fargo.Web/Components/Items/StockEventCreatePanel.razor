@@ -1,0 +1,324 @@
+@* Records a stock event inside the create dialog, step by step: the kind, the event-tracked article, the container
+   it acts on (and the destination for a move), then the quantity and when it happened. One event per request. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Articles
+@using Fargo.Web.Items
+@inject StockEventService StockApi
+@inject UserAccessService Access
+@inject CreatedEntities Created
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<ItemText> T
+@inject IStringLocalizer<ArticleText> A
+@inject IStringLocalizer<CommonText> C
+@implements IDisposable
+
+<div class="fargo-create">
+    <header class="fargo-pane-header">
+        <FluentIcon Value="@(new RegularIcons.Size24.ArrowSwap())" Color="Color.Custom" CustomColor="currentColor" />
+        <h1>@T["StockEvent_Title"]</h1>
+        <InfoButton Topic="ItemHelp.StockEvents" />
+    </header>
+
+    @if (_access is null)
+    {
+        <div class="fargo-center"><FluentProgressRing /></div>
+    }
+    else if (_kinds.Count == 0)
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["StockEvent_NoPermission"]</StatusMessage>
+    }
+    else
+    {
+        <WizardSteps Titles="StepTitles" Current="_index" Label="@T["Create_StepsLabel"]" />
+
+        <EditForm EditContext="_editContext" OnSubmit="SubmitAsync" class="fargo-create-body">
+            <DataAnnotationsValidator />
+
+            <div class="fargo-create-scroll">
+                @if (_formErrors.Count > 0)
+                {
+                    <StatusMessage Kind="StatusMessage.StatusKind.Error">
+                        @foreach (var error in _formErrors)
+                        {
+                            <div>@error</div>
+                        }
+                    </StatusMessage>
+                }
+
+                @switch (Current)
+                {
+                    case Step.Kind:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["StockEvent_Kind"]" Help="ItemHelp.StockEvents" />
+                            <FluentRadioGroup Value="_model.Kind" ValueChanged="OnKindChanged" TValue="StockEventKind"
+                                              Orientation="Orientation.Vertical" Disabled="_saving">
+                                @foreach (var kind in _kinds)
+                                {
+                                    <FluentRadio Value="kind">@StockEventLabels.Kind(T, kind)</FluentRadio>
+                                }
+                            </FluentRadioGroup>
+                        </section>
+                        break;
+
+                    case Step.Article:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["StockEvent_Article"]" Help="ItemHelp.StockEvents" />
+                            <p class="fargo-hint">@T["StockEvent_EventTrackedHint"]</p>
+                            @if (_model.Article is { } chosen)
+                            {
+                                <p class="fargo-hint">@T["Create_ChosenArticle", chosen.Name]</p>
+                            }
+                            <ArticleSelectList Selected="@(_model.Article is { } a ? [a.Guid] : [])" Unavailable="ArticleReason"
+                                               Disabled="_saving" OnToggle="ChooseArticle" />
+                            <ValidationMessage For="() => _model.Article" />
+                        </section>
+                        break;
+
+                    case Step.Where:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@(_model.NeedsDestination ? T["StockEvent_Source"] : T["StockEvent_Container"])" Help="ItemHelp.StockEvents" />
+                            <ContainerPicker Value="_model.Container" ValueChanged="ChooseContainer" AllowNone="false"
+                                             NoneText="@T["StockEvent_ChooseContainer"]" Disabled="_saving" />
+                            <ValidationMessage For="() => _model.Container" />
+                        </section>
+                        @if (_model.NeedsDestination)
+                        {
+                            <section class="fargo-section">
+                                <SectionHeader Title="@T["StockEvent_Destination"]" />
+                                <ContainerPicker Value="_model.Destination" ValueChanged="ChooseDestination" AllowNone="false"
+                                                 NoneText="@T["StockEvent_ChooseDestination"]" Exclude="_excludedDestination" Disabled="_saving" />
+                                <ValidationMessage For="() => _model.Destination" />
+                            </section>
+                        }
+                        break;
+
+                    case Step.Details:
+                        <section class="fargo-section">
+                            <SectionHeader Title="@T["StockEvent_Details"]" />
+                            <div class="fargo-field">
+                                <FluentNumberField @bind-Value="_model.Quantity" Label="@T["StockEvent_Quantity"]" Min="0" Step="0.001"
+                                                   Disabled="_saving" />
+                                <ValidationMessage For="() => _model.Quantity" />
+                            </div>
+
+                            <FluentCheckbox @bind-Value="_model.OccurredNow" Label="@T["StockEvent_Now"]" Disabled="_saving" />
+                            @if (!_model.OccurredNow)
+                            {
+                                <div class="fargo-field">
+                                    <FluentDatePicker @bind-Value="_model.OccurredOn" Label="@T["StockEvent_OnDate"]" Disabled="_saving" />
+                                    <ValidationMessage For="() => _model.OccurredOn" />
+                                </div>
+                            }
+
+                            @if (_model.AllowsEnforce)
+                            {
+                                <FluentCheckbox @bind-Value="_model.EnforceLimits" Label="@T["StockEvent_EnforceLimits"]" Disabled="_saving" />
+                            }
+                        </section>
+                        break;
+                }
+            </div>
+
+            <div class="fargo-create-actions">
+                @if (_index > 0)
+                {
+                    <FluentButton Appearance="Appearance.Outline" Disabled="_saving" OnClick="() => _index--">@C["Action_Back"]</FluentButton>
+                }
+                @if (_index < Steps.Length - 1)
+                {
+                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Disabled="_saving">@C["Action_Next"]</FluentButton>
+                }
+                else
+                {
+                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Loading="_saving" Disabled="_saving">@T["StockEvent_Button"]</FluentButton>
+                }
+                <FluentButton Class="cancel" Appearance="Appearance.Outline" Disabled="_saving" OnClick="() => Session.Cancel()">@C["Action_Cancel"]</FluentButton>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private enum Step { Kind, Article, Where, Details }
+
+    private const int EventTracking = 2;
+    private const int KitType = 4;
+
+    private static readonly Step[] Steps = [Step.Kind, Step.Article, Step.Where, Step.Details];
+
+    private readonly StockEventRecord _model = new();
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _messages = default!;
+    private UserAccess? _access;
+    private IReadOnlyList<StockEventKind> _kinds = [];
+    private IReadOnlySet<Guid> _excludedDestination = new HashSet<Guid>();
+    private List<string> _formErrors = [];
+    private int _index;
+    private bool _saving;
+
+    [Parameter, EditorRequired] public CreateSession Session { get; set; } = default!;
+
+    private List<string> StepTitles => Steps.Select(s => T["StockEvent_Step_" + s].Value).ToList();
+
+    private Step Current => Steps[Math.Min(_index, Steps.Length - 1)];
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+        _messages = new ValidationMessageStore(_editContext);
+        _editContext.OnFieldChanged += OnFieldChanged;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _access = await Access.GetAsync();
+            _kinds = StockEventPolicy.Available(_access);
+
+            if (_kinds.Count > 0)
+            {
+                _model.Kind = _kinds[0];
+            }
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+        }
+    }
+
+    // Only active, event-tracked articles have stock events; the rest are shown disabled with the reason.
+    private string? ArticleReason(ArticleListItem article) => article switch
+    {
+        { IsActive: false } => A["Article_Inactive"].Value,
+        { Type: KitType } => T["StockEvent_NotEventTracked"].Value,
+        { TrackingMode: not EventTracking } => T["StockEvent_NotEventTracked"].Value,
+        _ => null
+    };
+
+    private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        _messages.Clear(e.FieldIdentifier);
+        TrackInput();
+    }
+
+    private void TrackInput() => Session.HasInput = _model.HasInput;
+
+    private void OnKindChanged(StockEventKind kind)
+    {
+        _model.Kind = kind;
+
+        if (!_model.AllowsEnforce)
+        {
+            _model.EnforceLimits = false;
+        }
+
+        if (!_model.NeedsDestination)
+        {
+            _model.Destination = null;
+        }
+
+        TrackInput();
+    }
+
+    private void ChooseArticle(ArticlePick pick)
+    {
+        _model.Article = _model.Article?.Guid == pick.Guid ? null : pick;
+        _editContext.NotifyFieldChanged(new FieldIdentifier(_model, nameof(StockEventRecord.Article)));
+    }
+
+    private void ChooseContainer(ContainerChoice? choice)
+    {
+        _model.Container = choice;
+        // A move cannot land stock back in the container it left.
+        _excludedDestination = choice is { } c ? new HashSet<Guid> { c.Guid } : new HashSet<Guid>();
+        _messages.Clear(new FieldIdentifier(_model, nameof(StockEventRecord.Container)));
+        TrackInput();
+    }
+
+    private void ChooseDestination(ContainerChoice? choice)
+    {
+        _model.Destination = choice;
+        _messages.Clear(new FieldIdentifier(_model, nameof(StockEventRecord.Destination)));
+        TrackInput();
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (!ValidateStep(Current))
+        {
+            return;
+        }
+
+        if (_index < Steps.Length - 1)
+        {
+            _index++;
+
+            return;
+        }
+
+        // The last step: validate every step and open the first one with an error.
+        foreach (var step in Steps)
+        {
+            if (!ValidateStep(step))
+            {
+                _index = Array.IndexOf(Steps, step);
+
+                return;
+            }
+        }
+
+        await RecordAsync();
+    }
+
+    private bool ValidateStep(Step step) => StepValidation.Validate(_editContext, _messages, _model, FieldsOf(step));
+
+    private IReadOnlyList<string> FieldsOf(Step step) => step switch
+    {
+        Step.Article => [nameof(StockEventRecord.Article)],
+        Step.Where => _model.NeedsDestination
+            ? [nameof(StockEventRecord.Container), nameof(StockEventRecord.Destination)]
+            : [nameof(StockEventRecord.Container)],
+        Step.Details => [nameof(StockEventRecord.Quantity), nameof(StockEventRecord.OccurredOn)],
+        _ => []
+    };
+
+    private async Task RecordAsync()
+    {
+        if (_saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _formErrors = [];
+
+        try
+        {
+            await StockApi.RecordAsync(_model);
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            _formErrors = [T["StockEvent_Failed", Errors.Message(ex)], .. Errors.FieldErrors(ex).SelectMany(e => e.Value)];
+            _saving = false;
+
+            return;
+        }
+
+        // A move lands the stock in the destination; the other kinds act on the container itself.
+        var landing = _model.NeedsDestination ? _model.Destination!.Guid : _model.Container!.Guid;
+
+        await Created.NotifyAsync(CreatedKinds.StockEvent, landing);
+
+        await Session.Created($"/items/{landing}");
+    }
+
+    public void Dispose() => _editContext.OnFieldChanged -= OnFieldChanged;
+}

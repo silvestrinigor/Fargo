@@ -14,14 +14,14 @@ namespace Fargo.Web.Items;
 public sealed class StockEventService(CurrentUserApi api)
 {
     /// <summary>
-    /// Records a stock event against <paramref name="containerGuid"/> and returns its identifier (the correlation
-    /// identifier for a move, which joins its two halves).
+    /// Records the stock event described by <paramref name="model"/> against its container and returns its identifier
+    /// (the correlation identifier for a move, which joins its two halves).
     /// </summary>
-    public async Task<Guid> RecordAsync(
-        Guid containerGuid, StockEventRecord model, CancellationToken cancellationToken = default)
+    public async Task<Guid> RecordAsync(StockEventRecord model, CancellationToken cancellationToken = default)
     {
         var client = await api.GetClientAsync();
 
+        var containerGuid = model.Container!.Guid;
         var article = model.Article!.Guid;
         var quantity = new Scalar { Double = model.Quantity!.Value };
         var occurredAt = model.OccurredAtUtc;

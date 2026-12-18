@@ -55,8 +55,6 @@ else
                                          CanAssemble="_access.CanAssembleKits" CanDelete="_access.CanDeleteItems"
                                          CanReadHistory="_access.CanReadItemEvents"
                                          CanReadStockEvents="_access.CanReadItemEvents"
-                                         CanRecordStock="StockEventPolicy.CanRecordAny(_access)"
-                                         OnRecordStock="RecordStockAsync"
                                          OnAction="RunActionAsync" OnMove="MoveAsync" />
                     }
                 </DetailsStatus>
@@ -294,42 +292,6 @@ else
         await SendAsync(() => ItemApi.MoveAsync(item.Guid, move.Container, move.EnforceLimits), T["Notice_Moved"], after: null);
     }
 
-    private async Task RecordStockAsync()
-    {
-        if (_item is not { } item || _busy)
-        {
-            return;
-        }
-
-        var kinds = StockEventPolicy.Available(_access);
-
-        if (kinds.Count == 0)
-        {
-            return;
-        }
-
-        var parameters = new DialogParameters
-        {
-            Title = T["StockEvent_Title"],
-            Width = "min(640px, 95vw)",
-            PrimaryAction = null,
-            SecondaryAction = null,
-            TrapFocus = true
-        };
-
-        var dialog = await Dialogs.ShowDialogAsync<StockEventPanel>(new StockEventDialogInput(item.Guid, kinds), parameters);
-
-        var result = await dialog.Result;
-
-        if (!result.Cancelled && result.Data is StockEventKind kind)
-        {
-            _notice = T["StockEvent_Recorded", StockEventLabels.Kind(T, kind)];
-            _treeVersion++;
-
-            await LoadDetailsAsync();
-        }
-    }
-
     private async Task ConfirmAndRunAsync(string title, string message, string confirm, Func<Task> action, string done, string? after = null)
     {
         if (_busy)
@@ -513,6 +475,27 @@ else
 
     private Task OnEntityCreatedAsync(string kind, Guid guid)
     {
+        if (kind == CreatedKinds.StockEvent)
+        {
+            _pendingNotice = T["StockEvent_Recorded"];
+
+            return InvokeAsync(async () =>
+            {
+                _treeVersion++;
+
+                // The event changed this container's stock; reload it if it is the one already on screen.
+                if (guid == _shownGuid)
+                {
+                    _notice = _pendingNotice;
+                    _pendingNotice = null;
+
+                    await LoadDetailsAsync();
+                }
+
+                StateHasChanged();
+            });
+        }
+
         if (kind != CreatedKinds.Item)
         {
             return Task.CompletedTask;

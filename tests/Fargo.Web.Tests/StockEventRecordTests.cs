@@ -11,15 +11,25 @@ public class StockEventRecordTests
 
     private static ArticlePick EntityArticle() => new(Guid.NewGuid(), "Pallet", ArticleCreateModel.DefaultType, ArticleCreateModel.EntityTracking);
 
+    private static ContainerChoice SomeContainer() => new(Guid.NewGuid(), "Shelf A");
+
     private static List<ValidationResult> Validate(StockEventRecord model)
         => model.Validate(new ValidationContext(model)).ToList();
 
     [Fact]
     public void AValidAddHasNoErrors()
     {
-        var model = new StockEventRecord { Kind = StockEventKind.Add, Article = EventArticle(), Quantity = 5 };
+        var model = new StockEventRecord { Kind = StockEventKind.Add, Container = SomeContainer(), Article = EventArticle(), Quantity = 5 };
 
         Assert.Empty(Validate(model));
+    }
+
+    [Fact]
+    public void TheContainerIsRequired()
+    {
+        var model = new StockEventRecord { Container = null, Article = EventArticle(), Quantity = 1 };
+
+        Assert.Contains(Validate(model), r => r.MemberNames.Contains(nameof(StockEventRecord.Container)));
     }
 
     [Fact]
@@ -51,7 +61,16 @@ public class StockEventRecordTests
     [Fact]
     public void AMoveRequiresADestination()
     {
-        var model = new StockEventRecord { Kind = StockEventKind.Move, Article = EventArticle(), Quantity = 1, Destination = null };
+        var model = new StockEventRecord { Kind = StockEventKind.Move, Container = SomeContainer(), Article = EventArticle(), Quantity = 1, Destination = null };
+
+        Assert.Contains(Validate(model), r => r.MemberNames.Contains(nameof(StockEventRecord.Destination)));
+    }
+
+    [Fact]
+    public void AMoveRejectsTheSameSourceAndDestination()
+    {
+        var container = SomeContainer();
+        var model = new StockEventRecord { Kind = StockEventKind.Move, Container = container, Article = EventArticle(), Quantity = 1, Destination = container };
 
         Assert.Contains(Validate(model), r => r.MemberNames.Contains(nameof(StockEventRecord.Destination)));
     }

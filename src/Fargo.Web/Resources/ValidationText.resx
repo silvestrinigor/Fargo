@@ -47,6 +47,8 @@
   <data name="StockEventArticleRequired" xml:space="preserve"><value>Choose an article.</value></data>
   <data name="StockEventArticleNotEventTracked" xml:space="preserve"><value>Choose an event-tracked article.</value></data>
   <data name="StockEventQuantityPositive" xml:space="preserve"><value>Enter a quantity greater than zero.</value></data>
+  <data name="StockEventContainerRequired" xml:space="preserve"><value>Choose a container.</value></data>
   <data name="StockEventDestinationRequired" xml:space="preserve"><value>Choose a destination container.</value></data>
+  <data name="StockEventSameContainer" xml:space="preserve"><value>Choose a destination different from the source.</value></data>
   <data name="StockEventDateRequired" xml:space="preserve"><value>Choose a date.</value></data>
 </root>

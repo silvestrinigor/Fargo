@@ -58,13 +58,6 @@
                 @T["Action_Disassemble"]
             </FluentButton>
         }
-        @if (CanRecordStock && Item.IsContainer && Item.Status == ItemStatuses.Active)
-        {
-            <FluentButton Appearance="Appearance.Outline" Disabled="Busy" OnClick="() => OnRecordStock.InvokeAsync()">
-                <FluentIcon Value="@(new RegularIcons.Size16.Add())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
-                @T["Action_RecordStock"]
-            </FluentButton>
-        }
         @if (CanDelete)
         {
             <FluentButton Appearance="Appearance.Outline" Loading="Busy" Disabled="Busy" OnClick="() => OnAction.InvokeAsync(ItemAction.Delete)">
@@ -84,16 +77,10 @@
     <FluentTab Id="@ItemTabs.General" Label="@T["Tab_General"]">
         <div class="fargo-tab-content">
             <section class="fargo-section">
-                <SectionHeader Title="@T["Section_Item"]" Help="ItemHelp.General" />
+                <SectionHeader Title="@T["Section_Identification"]" Help="ItemHelp.General" />
                 <dl class="fargo-dl">
-                    @if (Item.Name is { } name)
-                    {
-                        <dt>@T["Field_Name"]</dt><dd>@name</dd>
-                    }
-                    @if (Item.Description is { } description)
-                    {
-                        <dt>@T["Field_Description"]</dt><dd>@description</dd>
-                    }
+                    <dt>@T["Field_Name"]</dt><dd>@(Item.Name ?? C["Value_None"])</dd>
+                    <dt>@T["Field_Description"]</dt><dd>@(Item.Description ?? C["Value_None"])</dd>
                     <dt>@T["Field_Article"]</dt>
                     <dd>
                         @if (Article is { State: ReferenceState.Available } article)
@@ -260,11 +247,6 @@
 
     /// <summary>Whether the user may read the container's stock events, which shows the Stock events topic.</summary>
     [Parameter] public bool CanReadStockEvents { get; set; }
-
-    /// <summary>Whether the user may record a stock event, which shows the Record stock event action.</summary>
-    [Parameter] public bool CanRecordStock { get; set; }
-
-    [Parameter] public EventCallback OnRecordStock { get; set; }
 
     private const int HistoryPageSize = 50;
 

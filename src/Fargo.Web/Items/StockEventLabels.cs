@@ -33,6 +33,3 @@ public static class StockEventLabels
         _ => string.Empty
     };
 }
-
-/// <summary>What the record-stock-event dialog needs: the container, and the kinds the user may record.</summary>
-public sealed record StockEventDialogInput(Guid ContainerGuid, IReadOnlyList<StockEventKind> AllowedKinds);

@@ -47,6 +47,8 @@
   <data name="Create_Option_Item_Description" xml:space="preserve"><value>One physical unit of an article, placed in a container or on its own.</value></data>
   <data name="Create_Option_Kit" xml:space="preserve"><value>Assembled kit</value></data>
   <data name="Create_Option_Kit_Description" xml:space="preserve"><value>A kit item assembled from component items, which it then holds.</value></data>
+  <data name="Create_Option_StockEvent" xml:space="preserve"><value>Stock event</value></data>
+  <data name="Create_Option_StockEvent_Description" xml:space="preserve"><value>Add, remove, move, or mark lost or found the stock of an event-tracked article in a container.</value></data>
   <data name="Create_Option_ServiceAccount" xml:space="preserve"><value>Service account</value></data>
   <data name="Create_Option_ServiceAccount_Description" xml:space="preserve"><value>An account for another system, with a client id and a secret.</value></data>
   <data name="Header_Theme" xml:space="preserve"><value>Appearance</value></data>

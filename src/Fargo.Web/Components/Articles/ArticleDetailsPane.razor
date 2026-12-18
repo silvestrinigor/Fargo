@@ -69,14 +69,11 @@
             <FluentTabs ActiveTabId="@ActiveTab" ActiveTabIdChanged="ActiveTabChanged" Class="article-tabs">
                 <FluentTab Id="@ArticleTabs.General" Label="@T["Tab_General"]">
                     <div class="tab-content">
-                        @if (!string.IsNullOrWhiteSpace(Details.Description))
-                        {
-                            <p class="details-description">@Details.Description</p>
-                        }
-
                         <section>
                             <SectionHeader Title="@T["Section_Identification"]" Help="ArticleHelp.General" />
                             <dl>
+                                <dt>@T["Field_Name"]</dt><dd>@Details.Name</dd>
+                                <dt>@T["Field_Description"]</dt><dd>@Show(Details.Description)</dd>
                                 <dt>@T["Field_ExternalId"]</dt><dd>@Show(Details.ExternalId)</dd>
                                 <dt>@T["Field_Type"]</dt><dd>@ArticleLabels.Type(T, Details.Type)</dd>
                                 <dt>@T["Field_Tracking"]</dt><dd>@ArticleLabels.Tracking(T, Details.TrackingMode)</dd>

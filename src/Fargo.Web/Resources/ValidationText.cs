@@ -91,7 +91,11 @@ public static class ValidationText
 
     public static string StockEventQuantityPositive => Get(nameof(StockEventQuantityPositive));
 
+    public static string StockEventContainerRequired => Get(nameof(StockEventContainerRequired));
+
     public static string StockEventDestinationRequired => Get(nameof(StockEventDestinationRequired));
+
+    public static string StockEventSameContainer => Get(nameof(StockEventSameContainer));
 
     public static string StockEventDateRequired => Get(nameof(StockEventDateRequired));
 }

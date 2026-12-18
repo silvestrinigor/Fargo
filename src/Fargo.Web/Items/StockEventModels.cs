@@ -51,12 +51,15 @@ public static class StockEventPolicy
 }
 
 /// <summary>
-/// What recording a stock event needs: the event-tracked article, a positive quantity, when it happened, and, for a
-/// move, the destination container. The source container is the item whose details the form is opened from.
+/// What recording a stock event needs: the container it acts on, the event-tracked article, a positive quantity,
+/// when it happened, and, for a move, the destination container.
 /// </summary>
 public sealed class StockEventRecord : IValidatableObject
 {
     public StockEventKind Kind { get; set; } = StockEventKind.Add;
+
+    /// <summary>The container the event acts on; the origin for a move.</summary>
+    public ContainerChoice? Container { get; set; }
 
     public ArticlePick? Article { get; set; }
 
@@ -81,8 +84,16 @@ public sealed class StockEventRecord : IValidatableObject
     public DateTimeOffset? OccurredAtUtc =>
         OccurredNow ? null : OccurredOn is { } day ? new DateTimeOffset(day.Date, TimeSpan.Zero) : null;
 
+    public bool HasInput => Container is not null || Article is not null || Quantity is not null
+        || Destination is not null || !OccurredNow;
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        if (Container is null)
+        {
+            yield return new ValidationResult(ValidationText.StockEventContainerRequired, [nameof(Container)]);
+        }
+
         if (Article is null)
         {
             yield return new ValidationResult(ValidationText.StockEventArticleRequired, [nameof(Article)]);
@@ -100,6 +111,10 @@ public sealed class StockEventRecord : IValidatableObject
         if (NeedsDestination && Destination is null)
         {
             yield return new ValidationResult(ValidationText.StockEventDestinationRequired, [nameof(Destination)]);
+        }
+        else if (NeedsDestination && Destination is { } destination && destination.Guid == Container?.Guid)
+        {
+            yield return new ValidationResult(ValidationText.StockEventSameContainer, [nameof(Destination)]);
         }
 
         if (!OccurredNow && OccurredOn is null)

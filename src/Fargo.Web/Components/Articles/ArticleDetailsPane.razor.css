@@ -31,11 +31,6 @@
     color: var(--fargo-text-muted);
 }
 
-.details-description {
-    margin: 0;
-    color: var(--fargo-text-muted);
-}
-
 section {
     padding: 16px;
     border: 1px solid var(--fargo-border);

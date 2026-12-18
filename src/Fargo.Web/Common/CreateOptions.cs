@@ -4,6 +4,7 @@ using Fargo.Web.Components.Partitions;
 using Fargo.Web.Components.Users;
 using Fargo.Web.Components.Items;
 using Fargo.Web.Components.ServiceAccounts;
+using Fargo.Web.Items;
 using Microsoft.FluentUI.AspNetCore.Components;
 using RegularIcons = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular;
 
@@ -19,7 +20,14 @@ namespace Fargo.Web.Common;
 /// The component that creates the entity inside the dialog. It takes a <see cref="CreateSession"/> parameter named
 /// <c>Session</c> and reports through it.
 /// </param>
-public sealed record CreateOption(string LabelKey, string DescriptionKey, Func<Icon> Icon, int Permission, Type Form);
+public sealed record CreateOption(string LabelKey, string DescriptionKey, Func<Icon> Icon, int Permission, Type Form)
+{
+    /// <summary>
+    /// Whether the user may use this option, when a single <see cref="Permission"/> does not decide it. When
+    /// <see langword="null"/>, the option is offered if the user has <see cref="Permission"/>.
+    /// </summary>
+    public Func<UserAccess, bool>? Available { get; init; }
+}
 
 /// <summary>
 /// The entities the create dialog offers. Adding an entity is adding an entry here and its form component.
@@ -65,6 +73,16 @@ public static class CreateOptions
             FargoPermissions.AssembleArticle,
             typeof(KitAssemblePanel)),
         new(
+            "Create_Option_StockEvent",
+            "Create_Option_StockEvent_Description",
+            () => new RegularIcons.Size24.ArrowSwap(),
+            FargoPermissions.CreateItem,
+            typeof(StockEventCreatePanel))
+        {
+            // Adding, removing or moving stock needs CreateItem; marking lost or found needs MarkItemLost.
+            Available = StockEventPolicy.CanRecordAny
+        },
+        new(
             "Create_Option_ServiceAccount",
             "Create_Option_ServiceAccount_Description",
             () => new RegularIcons.Size24.Bot(),
@@ -80,7 +98,7 @@ public static class CreateOptions
     /// The entities the user has the permission for. The API enforces the permissions anyway.
     /// </summary>
     public static IReadOnlyList<CreateOption> For(UserAccess access)
-        => All.Where(option => access.Has(option.Permission)).ToList();
+        => All.Where(option => option.Available?.Invoke(access) ?? access.Has(option.Permission)).ToList();
 }
 
 /// <summary>

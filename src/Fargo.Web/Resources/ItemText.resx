@@ -58,7 +58,7 @@
   <data name="Event_Fixed" xml:space="preserve"><value>Fixed in place</value></data>
   <data name="Event_Unfixed" xml:space="preserve"><value>Released</value></data>
   <data name="Event_Unknown" xml:space="preserve"><value>Changed</value></data>
-  <data name="Section_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Section_Identification" xml:space="preserve"><value>Identification</value></data>
   <data name="Section_Location" xml:space="preserve"><value>Where it is</value></data>
   <data name="Section_Move" xml:space="preserve"><value>Move</value></data>
   <data name="Section_Usage" xml:space="preserve"><value>Capacity in use</value></data>
@@ -221,18 +221,26 @@
   <data name="Help_Assemble_P2" xml:space="preserve"><value>Disassembling the kit later consumes it and frees the components.</value></data>
   <data name="Section_StockEvents" xml:space="preserve"><value>Stock events</value></data>
   <data name="StockEvents_Empty" xml:space="preserve"><value>No stock events.</value></data>
-  <data name="Action_RecordStock" xml:space="preserve"><value>Record stock event</value></data>
   <data name="StockEvent_Title" xml:space="preserve"><value>Record stock event</value></data>
+  <data name="StockEvent_NoPermission" xml:space="preserve"><value>You cannot record stock events.</value></data>
+  <data name="StockEvent_Step_Kind" xml:space="preserve"><value>Event</value></data>
+  <data name="StockEvent_Step_Article" xml:space="preserve"><value>Article</value></data>
+  <data name="StockEvent_Step_Where" xml:space="preserve"><value>Where</value></data>
+  <data name="StockEvent_Step_Details" xml:space="preserve"><value>Details</value></data>
   <data name="StockEvent_Kind" xml:space="preserve"><value>Event</value></data>
   <data name="StockEvent_Article" xml:space="preserve"><value>Article</value></data>
+  <data name="StockEvent_Container" xml:space="preserve"><value>Container</value></data>
+  <data name="StockEvent_Source" xml:space="preserve"><value>Source container</value></data>
+  <data name="StockEvent_ChooseContainer" xml:space="preserve"><value>Choose a container</value></data>
+  <data name="StockEvent_Details" xml:space="preserve"><value>Details</value></data>
   <data name="StockEvent_Quantity" xml:space="preserve"><value>Quantity</value></data>
   <data name="StockEvent_Now" xml:space="preserve"><value>Now</value></data>
   <data name="StockEvent_OnDate" xml:space="preserve"><value>On date</value></data>
   <data name="StockEvent_Destination" xml:space="preserve"><value>Destination container</value></data>
   <data name="StockEvent_ChooseDestination" xml:space="preserve"><value>Choose a container</value></data>
   <data name="StockEvent_EnforceLimits" xml:space="preserve"><value>Reject if it exceeds the container's limits</value></data>
-  <data name="StockEvent_Record" xml:space="preserve"><value>Record</value></data>
-  <data name="StockEvent_Recorded" xml:space="preserve"><value>{0} recorded.</value></data>
+  <data name="StockEvent_Button" xml:space="preserve"><value>Record event</value></data>
+  <data name="StockEvent_Recorded" xml:space="preserve"><value>Stock event recorded.</value></data>
   <data name="StockEvent_Failed" xml:space="preserve"><value>Could not record the event: {0}</value></data>
   <data name="StockEvent_NotEventTracked" xml:space="preserve"><value>Not an event-tracked article.</value></data>
   <data name="StockEvent_EventTrackedHint" xml:space="preserve"><value>Stock events apply to event-tracked articles, whose stock is a quantity in the container rather than individual items.</value></data>
