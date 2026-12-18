@@ -4,6 +4,7 @@
 @inject UserAccessService AccessService
 @inject NavigationManager Navigation
 @inject IStringLocalizer<ChatText> L
+@inject ILogger<ChatPanel> Logger
 
 <div class="chat">
     <div class="chat-messages" role="log" aria-live="polite">
@@ -42,6 +43,7 @@
 
     <div class="chat-input">
         <FluentTextArea @bind-Value="_input"
+                        Immediate="true"
                         @onkeydown="OnKeyDownAsync"
                         Rows="2"
                         Disabled="_busy"
@@ -181,6 +183,11 @@
         {
             reply.Text = L["Error_Blocked"];
         }
+        catch (ChatEmptyReplyException)
+        {
+            // ChatService has already logged the details.
+            reply.Text = L["Error_EmptyReply"];
+        }
         catch (Exception exception)
         {
             if (CurrentUserApi.IsSessionExpired(exception))
@@ -189,6 +196,8 @@
                 return;
             }
 
+            // The user only sees a generic message, so the cause has to reach the log to be diagnosable.
+            Logger.LogError(exception, "The chat request failed.");
             reply.Text = L["Error_Generic"];
         }
         finally

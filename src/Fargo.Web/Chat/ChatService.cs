@@ -158,6 +158,10 @@ public sealed class ChatService(
         var replyLength = 0;
         var outcome = "incomplete";
 
+        // The last step reached, so a failed turn's log line shows where it stopped (the exception itself is logged
+        // by the caller, because an iterator that yields cannot catch).
+        var stage = "start";
+
         try
         {
             userId = await user.GetIdAsync(linked.Token);
@@ -191,7 +195,10 @@ public sealed class ChatService(
 
             var context = BuildContext();
 
+            stage = "mcp-authorize";
             await tools.AuthorizeAsync(linked.Token);
+
+            stage = "mcp-tools";
             var available = await tools.GetToolsAsync(linked.Token);
 
             var chatOptions = new ChatOptions
@@ -202,6 +209,7 @@ public sealed class ChatService(
 
             var updates = new List<ChatResponseUpdate>();
 
+            stage = "model";
             await foreach (var update in chatClient.GetStreamingResponseAsync(context, chatOptions, linked.Token))
             {
                 foreach (var content in update.Contents)
@@ -216,8 +224,25 @@ public sealed class ChatService(
                 yield return update;
             }
 
-            var reply = updates.ToChatResponse().Text;
+            var response = updates.ToChatResponse();
+            var reply = response.Text;
             replyLength = reply.Length;
+
+            if (string.IsNullOrWhiteSpace(reply))
+            {
+                outcome = "empty";
+
+                // Metadata only, never content. Zero updates with no error usually means something other than the
+                // model answered, such as a network proxy returning a plain 200.
+                logger.LogWarning(
+                    "The model returned an empty reply. provider={Provider} model={Model} updates={UpdateCount} finishReason={FinishReason} responseModel={ResponseModel} responseId={ResponseId}",
+                    _options.Provider, _options.Model, updates.Count, response.FinishReason?.Value ?? "none",
+                    response.ModelId ?? "none", response.ResponseId ?? "none");
+
+                throw new ChatEmptyReplyException();
+            }
+
+            stage = "save";
 
             _messages.Add(new StoredMessage(StoredMessage.AssistantRole, reply, toolNames, DateTimeOffset.UtcNow));
 
@@ -233,8 +258,8 @@ public sealed class ChatService(
 
             // Audit metadata only: never the message text, the reply text, tool arguments or any token.
             logger.LogInformation(
-                "chat turn user={UserId} conversation={ConversationId} outcome={Outcome} tools={ToolCount} inChars={InChars} outChars={OutChars} ms={ElapsedMs}",
-                userId, _conversationId, outcome, toolNames.Count, (message ?? string.Empty).Length, replyLength,
+                "chat turn user={UserId} conversation={ConversationId} outcome={Outcome} stage={Stage} tools={ToolCount} inChars={InChars} outChars={OutChars} ms={ElapsedMs}",
+                userId, _conversationId, outcome, stage, toolNames.Count, (message ?? string.Empty).Length, replyLength,
                 stopwatch.ElapsedMilliseconds);
         }
     }

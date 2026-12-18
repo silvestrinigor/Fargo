@@ -131,6 +131,27 @@ public class ChatServiceTests
     }
 
     [Fact]
+    public async Task SendAsync_Throws_WhenTheModelStreamsNothing()
+    {
+        var chat = new FakeChatClient(() => []);
+        var service = Build(chat, out var store, tools: []);
+
+        await Assert.ThrowsAsync<ChatEmptyReplyException>(() => Drain(service.SendAsync("hello")));
+
+        Assert.DoesNotContain(service.Messages, m => m.Role == StoredMessage.AssistantRole);
+        Assert.Empty(store.Items);
+    }
+
+    [Fact]
+    public async Task SendAsync_Throws_WhenTheReplyIsOnlyWhitespace()
+    {
+        var chat = new FakeChatClient(() => [Assistant("  "), Assistant("\n")]);
+        var service = Build(chat, out _, tools: []);
+
+        await Assert.ThrowsAsync<ChatEmptyReplyException>(() => Drain(service.SendAsync("hello")));
+    }
+
+    [Fact]
     public void StartNew_ClearsTheActiveConversation()
     {
         var chat = new FakeChatClient(() => [Assistant("hi")]);

@@ -110,7 +110,9 @@ public sealed class McpToolProvider(
         var transport = new HttpClientTransport(
             new HttpClientTransportOptions
             {
-                Endpoint = new Uri("https+http://fargo-mcp/mcp"),
+                // The MCP SDK accepts only http or https here, so the "https+http" form is not allowed. Service
+                // discovery still resolves the host, picking the endpoint that matches the scheme.
+                Endpoint = new Uri("https://fargo-mcp/mcp"),
                 TransportMode = HttpTransportMode.StreamableHttp,
                 Name = "fargo-mcp"
             },
