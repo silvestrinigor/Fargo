@@ -27,7 +27,7 @@
         }
     </Tools>
     <ChildContent>
-        <FluentTreeView Class="fargo-tree" aria-label="@T["Tree_Title"]">
+        <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
             @if (!CanReadGroups)
             {
                 @* Without the permission to read groups there is no group dimension: a flat list of users. *@
@@ -171,7 +171,7 @@
 
     private RenderFragment GroupNode(UserGroupListItem group) =>
         @<FluentTreeItem @key="group.Guid"
-                         Text="@group.Nameid"
+                         data-selected="@(group.Guid == SelectedGroupGuid ? "true" : null)"
                          Expanded="@IsOpen(group.Guid)"
                          ExpandedChanged="@(open => SetOpen(group.Guid, open))"
                          Selected="@(group.Guid == SelectedGroupGuid)"
@@ -179,6 +179,7 @@
             <FluentIcon Slot="start"
                         Value="@(group.IsAdmin ? (Icon)new RegularIcons.Size16.PeopleTeam() : new RegularIcons.Size16.People())"
                         Color="Color.Custom" CustomColor="currentColor" />
+            <span class="fargo-tree-label" @onclick="() => OnSelectGroup.InvokeAsync(group.Guid)">@group.Nameid</span>
             @if (!group.IsActive)
             {
                 <span slot="end" class="fargo-tree-badge">@T["Badge_Inactive"]</span>
@@ -197,12 +198,13 @@
     // a group the actor cannot see, unless the row is already inside a restricted-group placeholder.
     private RenderFragment UserNode(UserListItem user, Guid parent, bool restricted) =>
         @<FluentTreeItem @key="(parent, user.Guid)"
-                         Text="@user.Nameid"
+                         data-selected="@(user.Guid == SelectedUserGuid ? "true" : null)"
                          Selected="@(user.Guid == SelectedUserGuid)"
                          SelectedChanged="@(selected => SelectUserAsync(user.Guid, selected))">
             <FluentIcon Slot="start"
                         Value="@(user.IsAdmin ? (Icon)new FilledIcons.Size16.Person() : new RegularIcons.Size16.Person())"
                         Color="Color.Custom" CustomColor="currentColor" />
+            <span class="fargo-tree-label" @onclick="() => OnSelectUser.InvokeAsync(user.Guid)">@user.Nameid</span>
             @if (user.FullName is { } fullName)
             {
                 <span slot="end" class="fargo-tree-detail">@fullName</span>

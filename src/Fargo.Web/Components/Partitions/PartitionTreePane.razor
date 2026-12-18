@@ -27,7 +27,7 @@
     <ChildContent>
         @* Keyed on the tree instance so a reload after a move rebuilds the view from scratch: moving a keyed tree
            item between parents otherwise leaves stale nodes in the Fluent tree web component. *@
-        <FluentTreeView @key="Tree" Class="fargo-tree fargo-tree-partitions" aria-label="@T["Tree_Title"]">
+        <FluentTreeView @key="Tree" Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
             @foreach (var root in Tree.Roots.Where(r => Filter.Visible.Contains(r.Guid)))
             {
                 @Node(root)

@@ -319,14 +319,14 @@ html body .fargo-tree fluent-tree-item:not([disabled])::part(positioning-region)
     background: var(--fargo-hover);
 }
 
-/* Other trees (items, users, articles, service accounts) highlight the row Fluent marks selected. */
-html body .fargo-tree:not(.fargo-tree-partitions) fluent-tree-item:not([disabled])[selected]::part(positioning-region) {
+/* Trees where Fluent owns selection highlight the row it marks selected. */
+html body .fargo-tree:not(.fargo-tree-selfselect) fluent-tree-item:not([disabled])[selected]::part(positioning-region) {
     background: var(--neutral-fill-secondary-rest);
 }
 
-/* The partition tree drives its highlight from data-selected (SelectedGuid), not Fluent's own selected attribute,
-   which the drag/navigation re-renders would otherwise leave stuck. */
-html body .fargo-tree.fargo-tree-partitions fluent-tree-item:not([disabled])[data-selected]::part(positioning-region) {
+/* Trees that drive selection themselves (partitions, items) highlight from data-selected, tied to the route, so the
+   highlight follows the open entity instead of Fluent's own selected attribute, which the re-renders leave stuck. */
+html body .fargo-tree.fargo-tree-selfselect fluent-tree-item:not([disabled])[data-selected]::part(positioning-region) {
     background: var(--neutral-fill-secondary-rest);
 }
 

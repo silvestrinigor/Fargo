@@ -14,14 +14,15 @@
           EmptyText="@T["List_Empty"]"
           NoMatchText="@T["List_NoMatch"]"
           ClearSearchText="@T["List_ClearSearch"]">
-    <FluentTreeView Class="fargo-tree" aria-label="@T["List_Title"]">
+    <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["List_Title"]">
         @foreach (var item in Items)
         {
             <FluentTreeItem @key="item.Guid"
-                            Text="@item.Name"
+                            data-selected="@(item.Guid == SelectedGuid ? "true" : null)"
                             Selected="@(item.Guid == SelectedGuid)"
                             SelectedChanged="@(selected => SelectedChangedAsync(item.Guid, selected))">
                 <span slot="start"><ArticleTypeIcon Type="item.Type" /></span>
+                <span class="fargo-tree-label" @onclick="() => OnSelect.InvokeAsync(item.Guid)">@item.Name</span>
                 @if (!item.IsActive)
                 {
                     <span slot="end" class="fargo-tree-badge">@T["Article_Inactive"]</span>

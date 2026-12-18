@@ -20,7 +20,7 @@
           NoMatchText="@T["Tree_NoMatch"]"
           ClearSearchText="@T["Tree_ClearSearch"]">
     <ChildContent>
-        <FluentTreeView Class="fargo-tree" aria-label="@T["Tree_Title"]">
+        <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
             @foreach (var item in _roots.Items)
             {
                 @Node(item)
@@ -99,12 +99,17 @@
 
     private RenderFragment Node(ItemListItem item) =>
         @<FluentTreeItem @key="item.Guid"
+                         data-selected="@(item.Guid == SelectedGuid ? "true" : null)"
                          Expanded="@(item.IsContainer && !IsFiltered && _expanded.Contains(item.Guid))"
                          ExpandedChanged="@(open => ExpandedChangedAsync(item, open))"
                          Selected="@(item.Guid == SelectedGuid)"
                          SelectedChanged="@(selected => SelectAsync(item.Guid, selected))">
             <span slot="start"><ArticleTypeIcon Type="@Article(item)?.Type" /></span>
-            <ItemLabel ItemGuid="item.Guid" Article="Article(item)" ItemName="@item.Name" ShowIcon="false" />
+            @* An explicit click drives selection: relying on the Fluent tree's selected event alone misses clicks when
+               its internal selection and the route fall out of sync, so the item would not open. *@
+            <span class="fargo-tree-label" @onclick="() => OnSelect.InvokeAsync(item.Guid)">
+                <ItemLabel ItemGuid="item.Guid" Article="Article(item)" ItemName="@item.Name" ShowIcon="false" />
+            </span>
             @Badges(item)
             @if (item.IsContainer && !IsFiltered)
             {
