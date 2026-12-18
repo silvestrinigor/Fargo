@@ -39,7 +39,7 @@ var initializer = builder
 // Real-time push (SignalR). It does not wait for the broker: the hub serves
 // connections while the broker is down and its consumer retries until it is up.
 var realtime = builder
-.AddDotnetProject("fargo-realtime", "../Fargo.RealtimeHub/Fargo.RealtimeHub.csproj")
+.AddDotnetProject("fargo-realtime", "../Fargo.RealtimeHub/Fargo.RealtimeHub.csproj", o => o.LaunchProfileName = "https")
 .WithHttpHealthCheck("/health")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
 .WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
@@ -49,7 +49,7 @@ var realtime = builder
 .WaitForCompletion(migrator);
 
 var api = builder
-.AddDotnetProject("fargo-api", "../Fargo.RestApi/Fargo.RestApi.csproj")
+.AddDotnetProject("fargo-api", "../Fargo.RestApi/Fargo.RestApi.csproj", o => o.LaunchProfileName = "https")
 .WithHttpHealthCheck("/health")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
 .WithEnvironment("DOTNET_ENVIRONMENT", environmentName)
@@ -66,7 +66,7 @@ var api = builder
 var mcp = builder
 .AddDotnetProject("fargo-mcp", "../Fargo.Mcp/Fargo.Mcp.csproj")
 .WithArgs("--transport", "http")
-.WithHttpEndpoint(env: "ASPNETCORE_HTTP_PORTS")
+.WithHttpsEndpoint(env: "ASPNETCORE_HTTPS_PORTS")
 .WithEnvironment("FARGO_SERVER", api.GetEndpoint("https"))
 .WithHttpHealthCheck("/health")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)
@@ -76,7 +76,7 @@ var mcp = builder
 
 // Blazor (Fluent UI) front end. Talks to the API and keeps sign-in sessions in Redis.
 _ = builder
-.AddDotnetProject("fargo-web", "../Fargo.Web/Fargo.Web.csproj")
+.AddDotnetProject("fargo-web", "../Fargo.Web/Fargo.Web.csproj", o => o.LaunchProfileName = "https")
 .WithExternalHttpEndpoints()
 .WithHttpHealthCheck("/health")
 .WithEnvironment("ASPNETCORE_ENVIRONMENT", environmentName)

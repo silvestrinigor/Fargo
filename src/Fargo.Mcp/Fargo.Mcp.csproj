@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Fargo.Client\Fargo.Client.csproj" />
+    <ProjectReference Include="..\Fargo.ServiceDefaults\Fargo.ServiceDefaults.csproj" />
   </ItemGroup>
 
   <ItemGroup>
