@@ -1,4 +1,4 @@
-﻿using Fargo.Core.Entities.UserGroups;
+using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Informations;
 using System.Linq.Expressions;
 

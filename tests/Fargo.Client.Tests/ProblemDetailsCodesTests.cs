@@ -1,5 +1,5 @@
-using System.Text.Json;
 using Fargo.Client.ErrorHandling;
+using System.Text.Json;
 
 namespace Fargo.Client.Tests;
 

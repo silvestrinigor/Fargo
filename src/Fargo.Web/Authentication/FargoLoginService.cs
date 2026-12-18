@@ -1,9 +1,9 @@
-using Fargo.Web.Resources;
-using Microsoft.Extensions.Localization;
 using Fargo.Client;
 using Fargo.Client.Authentication;
 using Fargo.Client.ErrorHandling;
 using Fargo.Client.Models;
+using Fargo.Web.Resources;
+using Microsoft.Extensions.Localization;
 
 namespace Fargo.Web.Authentication;
 

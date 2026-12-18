@@ -1,8 +1,8 @@
-using System.Security.Claims;
 using Fargo.Client;
 using Fargo.Client.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Security.Claims;
 
 namespace Fargo.Web.Authentication;
 

@@ -1,10 +1,10 @@
-using System.Net;
-using System.Text;
 using Fargo.Client.Authentication;
 using Fargo.Client.Extensions;
 using Fargo.Client.Factories;
 using Fargo.Web.Authentication;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
+using System.Text;
 
 namespace Fargo.Web.Tests;
 

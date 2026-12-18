@@ -273,7 +273,7 @@ public static class ItemEndpoints
         return TypedResults.Ok(response);
     }
 
-    private static async Task<NoContent> SetPartitions(        Guid itemGuid,
+    private static async Task<NoContent> SetPartitions(Guid itemGuid,
         PartitionMembershipsChangeDto request,
         ICommandHandler<ItemSetPartitionsCommand> handler,
         CancellationToken cancellationToken)

@@ -1,4 +1,4 @@
-﻿namespace Fargo.Web.Common;
+namespace Fargo.Web.Common;
 
 /// <summary>
 /// The kinds of entity <see cref="CreatedEntities"/> reports.

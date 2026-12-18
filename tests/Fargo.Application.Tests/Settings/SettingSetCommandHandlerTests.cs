@@ -1,8 +1,7 @@
-using Fargo.Application.Exceptions.Settings;
 using Fargo.Application.Commands.Settings;
 using Fargo.Application.Common.Actors;
-using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Settings;
+using Fargo.Application.Exceptions.Settings;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Application.Tests.Common;
 using Fargo.Core.Common;

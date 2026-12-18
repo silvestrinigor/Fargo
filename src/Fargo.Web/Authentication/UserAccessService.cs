@@ -1,4 +1,3 @@
-﻿using Fargo.Client.ErrorHandling;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace Fargo.Web.Authentication;

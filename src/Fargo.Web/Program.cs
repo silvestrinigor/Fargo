@@ -1,19 +1,19 @@
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Fargo.Web.Localization;
 using Fargo.Client.Extensions;
 using Fargo.ServiceDefaults;
 using Fargo.Web.Account;
 using Fargo.Web.Articles;
-using Fargo.Web.Partitions;
-using Fargo.Web.Users;
-using Fargo.Web.Items;
-using Fargo.Web.ServiceAccounts;
 using Fargo.Web.Authentication;
 using Fargo.Web.Chat;
 using Fargo.Web.Common;
 using Fargo.Web.Components;
 using Fargo.Web.Components.Layout;
+using Fargo.Web.Items;
+using Fargo.Web.Localization;
+using Fargo.Web.Partitions;
+using Fargo.Web.ServiceAccounts;
+using Fargo.Web.Users;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.FluentUI.AspNetCore.Components;
 
 var builder = WebApplication.CreateBuilder(args);

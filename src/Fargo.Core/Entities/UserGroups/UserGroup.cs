@@ -1,8 +1,8 @@
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Partitions;
-using Fargo.Core.Informations;
 using Fargo.Core.Exceptions.UserGroups;
+using Fargo.Core.Informations;
 
 namespace Fargo.Core.Entities.UserGroups;
 

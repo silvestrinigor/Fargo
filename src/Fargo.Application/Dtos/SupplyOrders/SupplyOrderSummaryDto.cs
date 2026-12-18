@@ -1,4 +1,4 @@
-﻿using Fargo.Core.Entities.SupplyOrders;
+using Fargo.Core.Entities.SupplyOrders;
 using Fargo.Core.Informations;
 using System.Linq.Expressions;
 

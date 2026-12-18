@@ -1,9 +1,9 @@
-using System.Net.Http.Headers;
 using Fargo.Client.Authentication;
 using Fargo.Web.Authentication;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol.Client;
+using System.Net.Http.Headers;
 
 namespace Fargo.Web.Chat;
 

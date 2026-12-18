@@ -1,6 +1,6 @@
+using Microsoft.Extensions.Localization;
 using System.Globalization;
 using System.Text;
-using Microsoft.Extensions.Localization;
 
 namespace Fargo.Web.Localization;
 

@@ -1,7 +1,7 @@
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 namespace Fargo.Web.Chat;
 

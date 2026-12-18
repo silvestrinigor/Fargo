@@ -1,7 +1,7 @@
+using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Informations;
 using System.Linq.Expressions;
-using Fargo.Core.Common;
 
 namespace Fargo.Application.Dtos.Users;
 

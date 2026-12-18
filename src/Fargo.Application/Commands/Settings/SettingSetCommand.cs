@@ -1,13 +1,11 @@
 using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Actors;
-using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Settings;
+using Fargo.Application.Exceptions.Settings;
 using Fargo.Application.Persistence.Repositories;
-using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Events;
 using Fargo.Core.Settings;
-using Fargo.Application.Exceptions.Settings;
 
 namespace Fargo.Application.Commands.Settings;
 

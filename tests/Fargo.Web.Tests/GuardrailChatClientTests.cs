@@ -1,6 +1,6 @@
-using System.Runtime.CompilerServices;
 using Fargo.Web.Chat;
 using Microsoft.Extensions.AI;
+using System.Runtime.CompilerServices;
 
 namespace Fargo.Web.Tests;
 

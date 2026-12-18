@@ -1,7 +1,7 @@
-using System.Text.RegularExpressions;
 using Fargo.Client.ErrorHandling;
 using Fargo.Web.Resources;
 using Microsoft.Extensions.Localization;
+using System.Text.RegularExpressions;
 
 namespace Fargo.Web.Common;
 

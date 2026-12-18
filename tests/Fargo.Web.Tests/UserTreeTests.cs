@@ -1,5 +1,5 @@
-using System.Globalization;
 using Fargo.Web.Users;
+using System.Globalization;
 
 namespace Fargo.Web.Tests;
 

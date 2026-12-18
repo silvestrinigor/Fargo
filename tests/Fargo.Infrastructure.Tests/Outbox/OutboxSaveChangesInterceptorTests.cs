@@ -8,12 +8,11 @@ using Fargo.Core.Events;
 using Fargo.Core.Informations;
 using Fargo.Infrastructure.Outbox;
 using Fargo.Infrastructure.Persistence;
+using Fargo.Infrastructure.Tests.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using System.Text.Json;
 using UnitsNet;
-
-using Fargo.Infrastructure.Tests.Common;
 
 namespace Fargo.Infrastructure.Tests.Outbox;
 
