@@ -143,6 +143,50 @@ public class ArticleCreateTests
             e => e.MemberNames.Contains("PackQuantity"));
 
     [Fact]
+    public void AVariation_OfAContainer_ShouldBeRefused()
+    {
+        var container = new ArticlePick(Guid.NewGuid(), "Pallet", ArticleCreateModel.ContainerType, ArticleCreateModel.EntityTracking);
+
+        Assert.Contains(Errors(new ArticleCreateModel { Type = ArticleCreateModel.VariationType, Name = "X", Source = container }),
+            e => e.ErrorMessage == Fargo.Web.Resources.ValidationText.VariationOfContainer);
+    }
+
+    [Fact]
+    public void APack_OfAContainer_ShouldBeAllowed()
+    {
+        var container = new ArticlePick(Guid.NewGuid(), "Tote", ArticleCreateModel.ContainerType, ArticleCreateModel.EntityTracking);
+
+        Assert.Empty(Errors(new ArticleCreateModel { Type = ArticleCreateModel.PackType, Name = "X", Source = container, PackQuantity = 10 }));
+    }
+
+    [Fact]
+    public void APack_OfAnEntitySource_ShouldNeedAWholeQuantity()
+        => Assert.Contains(Errors(new ArticleCreateModel { Type = ArticleCreateModel.PackType, Name = "X", Source = EntityArticle, PackQuantity = 1.5 }),
+            e => e.ErrorMessage == Fargo.Web.Resources.ValidationText.PackEntityQuantityWhole);
+
+    [Fact]
+    public void APack_OfAnEventSource_MayHaveAFractionalQuantity()
+        => Assert.Empty(Errors(new ArticleCreateModel { Type = ArticleCreateModel.PackType, Name = "X", Source = EventArticle, PackQuantity = 2.5 }));
+
+    [Fact]
+    public void AKit_WithAFractionalEntityComponent_ShouldBeRefused()
+    {
+        var model = new ArticleCreateModel { Type = ArticleCreateModel.KitType, Name = "X" };
+        model.KitComponents.Add(new KitLine(EntityArticle) { Quantity = 2.5 });
+
+        Assert.Contains(Errors(model), e => e.ErrorMessage == Fargo.Web.Resources.ValidationText.KitEntityQuantityWhole);
+    }
+
+    [Fact]
+    public void AKit_WithAFractionalEventComponent_ShouldBeAllowed()
+    {
+        var model = new ArticleCreateModel { Type = ArticleCreateModel.KitType, Name = "X" };
+        model.KitComponents.Add(new KitLine(EventArticle) { Quantity = 2.5 });
+
+        Assert.Empty(Errors(model));
+    }
+
+    [Fact]
     public void AKit_ShouldNeedComponentsTrackedTheSameWay()
     {
         var empty = new ArticleCreateModel { Type = ArticleCreateModel.KitType, Name = "Kit" };

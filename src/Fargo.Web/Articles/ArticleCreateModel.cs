@@ -105,6 +105,11 @@ public sealed class ArticleCreateModel : IValidatableObject
                 yield return new(ValidationText.SourceVariationRequired, [nameof(Source)]);
                 break;
 
+            // A variation has no container part, so the API refuses a variation of a container.
+            case VariationType when Source.Type == ContainerType:
+                yield return new(ValidationText.VariationOfContainer, [nameof(Source)]);
+                break;
+
             case PackType:
                 if (Source is null)
                 {
@@ -114,6 +119,10 @@ public sealed class ArticleCreateModel : IValidatableObject
                 if (PackQuantity is not > 0)
                 {
                     yield return new(ValidationText.PackQuantityPositive, [nameof(PackQuantity)]);
+                }
+                else if (Source?.TrackingMode == EntityTracking && !IsWhole(PackQuantity.Value))
+                {
+                    yield return new(ValidationText.PackEntityQuantityWhole, [nameof(PackQuantity)]);
                 }
 
                 break;
@@ -127,6 +136,11 @@ public sealed class ArticleCreateModel : IValidatableObject
                 if (KitComponents.Any(c => c.Quantity is not > 0))
                 {
                     yield return new(ValidationText.KitQuantityPositive, [nameof(KitComponents)]);
+                }
+
+                if (KitComponents.Any(c => c.Article.TrackingMode == EntityTracking && c.Quantity is { } q && !IsWhole(q)))
+                {
+                    yield return new(ValidationText.KitEntityQuantityWhole, [nameof(KitComponents)]);
                 }
 
                 if (KitComponents.Select(c => c.Article.TrackingMode).Distinct().Count() > 1)
@@ -150,6 +164,9 @@ public sealed class ArticleCreateModel : IValidatableObject
                 break;
         }
     }
+
+    // Matches the API's rule: an entity-tracked article is counted in whole units.
+    private static bool IsWhole(double value) => value % 1 == 0;
 }
 
 /// <summary>

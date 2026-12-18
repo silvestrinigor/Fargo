@@ -65,7 +65,7 @@
                 <section>
                     <SectionHeader Title="@(Model.Type == ArticleCreateModel.PackType ? T["Create_ChooseSourcePack"] : T["Create_ChooseSourceVariation"])"
                                    Help="ArticleHelp.Composition" />
-                    <ArticleSelectList Selected="SourceSelection" Unavailable="InactiveReason" Disabled="Saving" OnToggle="ToggleSourceAsync" />
+                    <ArticleSelectList Selected="SourceSelection" Unavailable="SourceReason" Disabled="Saving" OnToggle="ToggleSourceAsync" />
                     <ValidationMessage For="() => Model.Source" />
                     <p class="hint">@T["Create_TrackedLikeSource"]</p>
                 </section>
@@ -431,6 +431,13 @@
     }
 
     private string? InactiveReason(ArticleListItem item) => item.IsActive ? null : T["Article_Inactive"].Value;
+
+    // A variation of a container would lose its container part, so the API refuses it; packs of containers are fine.
+    private string? SourceReason(ArticleListItem item)
+        => InactiveReason(item)
+            ?? (Model.Type == ArticleCreateModel.VariationType && item.Type == ArticleCreateModel.ContainerType
+                ? T["Create_ContainerNoVariation"].Value
+                : null);
 
     // Kit components must all be tracked the same way: once one is chosen, the others must match it.
     private string? ComponentReason(ArticleListItem item)

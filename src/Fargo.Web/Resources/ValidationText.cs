@@ -48,6 +48,12 @@ public static class ValidationText
 
     public static string KitQuantityPositive => Get(nameof(KitQuantityPositive));
 
+    public static string KitEntityQuantityWhole => Get(nameof(KitEntityQuantityWhole));
+
+    public static string PackEntityQuantityWhole => Get(nameof(PackEntityQuantityWhole));
+
+    public static string VariationOfContainer => Get(nameof(VariationOfContainer));
+
     public static string KitSameTracking => Get(nameof(KitSameTracking));
 
     public static string AllowedMaxQuantityEntityOnly => Get(nameof(AllowedMaxQuantityEntityOnly));

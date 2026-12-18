@@ -17,6 +17,9 @@
   <data name="PackQuantityPositive" xml:space="preserve"><value>The quantity per pack must be greater than 0.</value></data>
   <data name="KitComponentsRequired" xml:space="preserve"><value>Add at least one component.</value></data>
   <data name="KitQuantityPositive" xml:space="preserve"><value>Every component needs a quantity greater than 0.</value></data>
+  <data name="KitEntityQuantityWhole" xml:space="preserve"><value>Entity-tracked components are counted as items, so their quantity must be a whole number.</value></data>
+  <data name="PackEntityQuantityWhole" xml:space="preserve"><value>The source is entity-tracked and counted as items, so the quantity per pack must be a whole number.</value></data>
+  <data name="VariationOfContainer" xml:space="preserve"><value>A container cannot have variations. Create another container article instead.</value></data>
   <data name="KitSameTracking" xml:space="preserve"><value>All components must be tracked the same way (all entity or all event).</value></data>
   <data name="AllowedMaxQuantityEntityOnly" xml:space="preserve"><value>A maximum quantity is only allowed for an entity-tracked article.</value></data>
   <data name="AllowedMaxQuantityPositive" xml:space="preserve"><value>A maximum quantity must be greater than 0.</value></data>

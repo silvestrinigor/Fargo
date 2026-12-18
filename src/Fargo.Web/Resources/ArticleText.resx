@@ -173,6 +173,7 @@
   <data name="Create_PartitionsEmpty" xml:space="preserve"><value>None chosen: the article goes into your own partitions.</value></data>
   <data name="Create_SetAfterwards" xml:space="preserve"><value>Description, color, mass, dimensions, shelf life and the unit value score are set afterwards, by editing the article.</value></data>
   <data name="Create_TrackedDifferently" xml:space="preserve"><value>Tracked differently</value></data>
+  <data name="Create_ContainerNoVariation" xml:space="preserve"><value>Containers cannot have variations</value></data>
   <data name="Page_Title" xml:space="preserve"><value>Articles - Fargo</value></data>
   <data name="Page_NoPermission" xml:space="preserve"><value>You do not have permission to read articles.</value></data>
   <data name="Page_ListLabel" xml:space="preserve"><value>Article list</value></data>
