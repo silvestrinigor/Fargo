@@ -14,7 +14,7 @@ SELECT CASE WHEN :{?limit} THEN :'_limit' ELSE '50' END AS _limit \gset \\
 SELECT
     al.occurred_at,
     t.name   AS type,
-    a.nameid AS actor,
+    ae.name  AS actor,
     act.name AS actor_type,
     s.name   AS source,
     al.ip_address,
@@ -23,6 +23,7 @@ FROM audit_logs al
 JOIN audit_log_types    t   ON t.id   = al.audit_log_type
 JOIN audit_source_types s   ON s.id   = al.source_type
 JOIN actors             a   ON a.guid = al.actor_guid
+JOIN entities           ae  ON ae.guid = a.guid
 JOIN actor_types        act ON act.id = a.actor_type
 ORDER BY al.occurred_at DESC, al.guid
 LIMIT :_limit;

@@ -16,30 +16,30 @@ SELECT concat_ws(' ', CASE WHEN :{?actor} THEN NULL ELSE 'Set the actor: \set ac
 SELECT p.name AS partition, x.relation, x.source, p.guid AS partition_guid
 FROM (
     SELECT ap.partition_guid, 'member' AS relation, 'direct' AS source
-    FROM actor_partitions ap JOIN actors a ON a.guid = ap.actor_guid
-    WHERE a.nameid = :'actor'
+    FROM entity_partitions ap JOIN entities a ON a.guid = ap.entity_guid
+    WHERE a.name = :'actor'
 
     UNION ALL
     SELECT aa.partition_guid, 'access', 'direct'
-    FROM actor_partition_accesses aa JOIN actors a ON a.guid = aa.actor_guid
-    WHERE a.nameid = :'actor'
+    FROM actor_partition_accesses aa JOIN entities a ON a.guid = aa.actor_guid
+    WHERE a.name = :'actor'
 
     UNION ALL
-    SELECT gp.partition_guid, 'member', 'group ' || g.nameid
+    SELECT gp.partition_guid, 'member', 'group ' || g.name
     FROM user_user_groups m
-    JOIN actors a ON a.guid = m.user_guid
-    JOIN user_groups g ON g.guid = m.user_group_guid
-    JOIN user_group_partitions gp ON gp.user_group_guid = g.guid
-    WHERE a.nameid = :'actor'
+    JOIN entities a ON a.guid = m.user_guid
+    JOIN entities g ON g.guid = m.user_group_guid
+    JOIN entity_partitions gp ON gp.entity_guid = g.guid
+    WHERE a.name = :'actor'
 
     UNION ALL
-    SELECT ga.partition_guid, 'access', 'group ' || g.nameid
+    SELECT ga.partition_guid, 'access', 'group ' || g.name
     FROM user_user_groups m
-    JOIN actors a ON a.guid = m.user_guid
-    JOIN user_groups g ON g.guid = m.user_group_guid
+    JOIN entities a ON a.guid = m.user_guid
+    JOIN entities g ON g.guid = m.user_group_guid
     JOIN user_group_partition_accesses ga ON ga.user_group_guid = g.guid
-    WHERE a.nameid = :'actor'
+    WHERE a.name = :'actor'
 ) x
-JOIN partitions p ON p.guid = x.partition_guid
+JOIN entities p ON p.guid = x.partition_guid
 ORDER BY p.name, x.relation, x.source;
 \endif

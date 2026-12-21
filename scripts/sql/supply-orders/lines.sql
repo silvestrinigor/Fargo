@@ -13,14 +13,15 @@ SELECT concat_ws(' ', CASE WHEN :{?supply_order} THEN NULL ELSE 'Set the order: 
 
 \if :{?supply_order} \\
 SELECT
-    o.reference,
+    oe.name AS reference,
     art.name AS article,
     l.ordered_quantity,
     l.received_quantity,
     l.ordered_quantity - l.received_quantity AS missing
 FROM supply_orders o
+JOIN entities oe ON oe.guid = o.guid
 JOIN supply_order_lines l ON l.supply_order_guid = o.guid
-JOIN articles art ON art.guid = l.article_guid
-WHERE o.guid::text = :'supply_order' OR o.reference = :'supply_order'
+JOIN entities art ON art.guid = l.article_guid
+WHERE o.guid::text = :'supply_order' OR oe.name = :'supply_order'
 ORDER BY art.name;
 \endif

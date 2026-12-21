@@ -12,7 +12,7 @@
 SELECT CASE WHEN :{?limit} THEN :'_limit' ELSE '100' END AS _limit \gset \\
 
 SELECT
-    o.reference,
+    oe.name AS reference,
     s.name AS status,
     o.created_at,
     o.placed_at,
@@ -21,6 +21,7 @@ SELECT
     totals.received,
     o.guid
 FROM supply_orders o
+JOIN entities oe ON oe.guid = o.guid
 JOIN supply_order_statuses s ON s.id = o.status
 CROSS JOIN LATERAL (
     SELECT count(*) AS lines,

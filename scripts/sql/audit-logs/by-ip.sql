@@ -21,14 +21,14 @@ SELECT CASE WHEN :{?days} THEN :'_days' ELSE '30' END AS _days,
 SELECT
     al.occurred_at,
     al.ip_address,
-    a.nameid AS actor,
+    a.name AS actor,
     t.name   AS type,
     s.name   AS source,
     al.guid
 FROM audit_logs al
 JOIN audit_log_types    t ON t.id   = al.audit_log_type
 JOIN audit_source_types s ON s.id   = al.source_type
-JOIN actors             a ON a.guid = al.actor_guid
+JOIN entities             a ON a.guid = al.actor_guid
 WHERE al.ip_address <<= :'network'::inet
   AND al.occurred_at >= now() - make_interval(days => :_days)
 ORDER BY al.occurred_at DESC, al.guid

@@ -22,13 +22,13 @@ SELECT
     t.name AS event,
     art.name AS article,
     array_to_string(ae.changed_fields, ', ') AS changed_fields,
-    COALESCE(a.nameid, e.actor_guid::text) AS actor,
+    COALESCE(a.name, e.actor_guid::text) AS actor,
     ae.article_guid
 FROM article_events ae
 JOIN events e ON e.guid = ae.guid
 JOIN article_event_types t ON t.id = ae.article_event_type
-JOIN articles art ON art.guid = ae.article_guid
-LEFT JOIN actors a ON a.guid = e.actor_guid
+JOIN entities art ON art.guid = ae.article_guid
+LEFT JOIN entities a ON a.guid = e.actor_guid
 WHERE e.occurred_at >= now() - make_interval(days => :_days)
   AND (:'_article' = '' OR ae.article_guid = NULLIF(:'_article', '')::uuid)
 ORDER BY e.occurred_at DESC, e.guid

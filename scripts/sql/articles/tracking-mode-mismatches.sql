@@ -17,15 +17,17 @@ WITH links AS (
 )
 SELECT
     l.relation,
-    a.name       AS article,
+    ae.name      AS article,
     am.name      AS article_mode,
-    f.name       AS source,
+    fe.name      AS source,
     fm.name      AS source_mode,
     l.article_guid
 FROM links l
 JOIN articles a  ON a.guid = l.article_guid
 JOIN articles f  ON f.guid = l.from_article_guid
+JOIN entities ae ON ae.guid = a.guid
+JOIN entities fe ON fe.guid = f.guid
 JOIN article_tracking_modes am ON am.id = a.tracking_mode
 JOIN article_tracking_modes fm ON fm.id = f.tracking_mode
 WHERE a.tracking_mode <> f.tracking_mode
-ORDER BY l.relation, a.name, f.name;
+ORDER BY l.relation, ae.name, fe.name;

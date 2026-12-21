@@ -21,15 +21,15 @@ SELECT CASE WHEN :{?user} THEN :'_user' ELSE '' END AS _user,
 SELECT
     e.occurred_at,
     t.name AS event,
-    u.nameid AS user_nameid,
+    u.name AS user_nameid,
     array_to_string(ue.changed_fields, ', ') AS changed_fields,
-    COALESCE(a.nameid, e.actor_guid::text) AS actor
+    COALESCE(a.name, e.actor_guid::text) AS actor
 FROM user_events ue
 JOIN events e ON e.guid = ue.guid
 JOIN user_event_types t ON t.id = ue.user_event_type
-JOIN actors u ON u.guid = ue.user_guid
-LEFT JOIN actors a ON a.guid = e.actor_guid
+JOIN entities u ON u.guid = ue.user_guid
+LEFT JOIN entities a ON a.guid = e.actor_guid
 WHERE e.occurred_at >= now() - make_interval(days => :_days)
-  AND (:'_user' = '' OR u.nameid = :'_user')
+  AND (:'_user' = '' OR u.name = :'_user')
 ORDER BY e.occurred_at DESC, e.guid
 LIMIT :_limit;

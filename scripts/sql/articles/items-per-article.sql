@@ -33,7 +33,7 @@ SELECT
     count(*) FILTER (WHERE s.name = 'Active' AND i.guid IN (SELECT guid FROM lost_subtree)) AS inside_lost_container,
     count(*) FILTER (WHERE i.expires_at < now()) AS expired
 FROM items i
-JOIN articles art ON art.guid = i.article_guid
+JOIN entities art ON art.guid = i.article_guid
 JOIN item_status_types s ON s.id = i.status
 GROUP BY art.guid, art.name
 ORDER BY items DESC, art.name

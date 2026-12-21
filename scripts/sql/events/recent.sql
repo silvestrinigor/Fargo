@@ -18,11 +18,11 @@ SELECT CASE WHEN :{?days} THEN :'_days' ELSE '7' END AS _days,
 SELECT
     e.occurred_at,
     et.name AS kind,
-    COALESCE(a.nameid, e.actor_guid::text) AS actor,
+    COALESCE(a.name, e.actor_guid::text) AS actor,
     e.guid
 FROM events e
 JOIN event_types et ON et.id = e.event_type
-LEFT JOIN actors a ON a.guid = e.actor_guid
+LEFT JOIN entities a ON a.guid = e.actor_guid
 WHERE e.occurred_at >= now() - make_interval(days => :_days)
 ORDER BY e.occurred_at DESC, e.guid
 LIMIT :_limit;

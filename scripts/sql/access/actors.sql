@@ -21,17 +21,18 @@ SELECT CASE WHEN :{?actor_type} THEN :'_actor_type' ELSE '' END AS _actor_type,
        CASE WHEN :{?limit} THEN :'_limit' ELSE '200' END AS _limit \gset \\
 
 SELECT
-    a.nameid,
+    ae.name AS nameid,
     t.name AS actor_type,
     a.is_active,
     concat_ws(' ', u.first_name, u.last_name) AS full_name,
-    a.description,
+    ae.description,
     a.guid
 FROM actors a
+JOIN entities ae ON ae.guid = a.guid
 JOIN actor_types t ON t.id = a.actor_type
 LEFT JOIN users u ON u.actor_guid = a.guid
 WHERE (:'_actor_type' = '' OR t.name = :'_actor_type')
   AND (:'_active' = '' OR a.is_active = NULLIF(:'_active', '')::boolean)
-  AND (:'_search' = '' OR a.nameid ILIKE '%' || :'_search' || '%')
-ORDER BY a.nameid
+  AND (:'_search' = '' OR ae.name ILIKE '%' || :'_search' || '%')
+ORDER BY ae.name
 LIMIT :_limit;

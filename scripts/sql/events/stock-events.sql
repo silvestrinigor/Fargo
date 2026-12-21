@@ -29,13 +29,13 @@ SELECT
     se.name AS effect,
     s.container_guid AS container,
     s.correlation_guid AS correlation,
-    COALESCE(a.nameid, e.actor_guid::text) AS actor
+    COALESCE(a.name, e.actor_guid::text) AS actor
 FROM stock_events s
 JOIN events e ON e.guid = s.guid
 JOIN stock_event_types t ON t.id = s.stock_event_type
 JOIN stock_effects se ON se.id = s.stock_effect
-JOIN articles art ON art.guid = s.article_guid
-LEFT JOIN actors a ON a.guid = e.actor_guid
+JOIN entities art ON art.guid = s.article_guid
+LEFT JOIN entities a ON a.guid = e.actor_guid
 WHERE e.occurred_at >= now() - make_interval(days => :_days)
   AND (:'_article' = '' OR s.article_guid = NULLIF(:'_article', '')::uuid)
   AND (:'_container' = '' OR s.container_guid = NULLIF(:'_container', '')::uuid)

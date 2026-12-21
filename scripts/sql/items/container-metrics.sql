@@ -41,7 +41,7 @@ SELECT
     d.container_guid IS NOT NULL AS recalculation_pending
 FROM item_container_metrics m
 JOIN items i ON i.guid = m.container_guid
-JOIN articles art ON art.guid = i.article_guid
+JOIN entities art ON art.guid = i.article_guid
 JOIN item_status_types st ON st.id = i.status
 JOIN capacity_bands b ON b.id = m.last_reported_band
 LEFT JOIN item_container_metrics_dirty d ON d.container_guid = m.container_guid

@@ -20,15 +20,15 @@ SELECT CASE WHEN :{?user_group} THEN :'_user_group' ELSE '' END AS _user_group,
 SELECT
     e.occurred_at,
     t.name AS event,
-    g.nameid AS user_group,
+    g.name AS user_group,
     array_to_string(ge.changed_fields, ', ') AS changed_fields,
-    COALESCE(a.nameid, e.actor_guid::text) AS actor
+    COALESCE(a.name, e.actor_guid::text) AS actor
 FROM user_group_events ge
 JOIN events e ON e.guid = ge.guid
 JOIN user_group_event_types t ON t.id = ge.user_group_event_type
-JOIN user_groups g ON g.guid = ge.user_group_guid
-LEFT JOIN actors a ON a.guid = e.actor_guid
+JOIN entities g ON g.guid = ge.user_group_guid
+LEFT JOIN entities a ON a.guid = e.actor_guid
 WHERE e.occurred_at >= now() - make_interval(days => :_days)
-  AND (:'_user_group' = '' OR g.nameid = :'_user_group')
+  AND (:'_user_group' = '' OR g.name = :'_user_group')
 ORDER BY e.occurred_at DESC, e.guid
 LIMIT :_limit;

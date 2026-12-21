@@ -18,7 +18,7 @@ SELECT CASE WHEN :{?article_type} THEN :'_article_type' ELSE '' END AS _article_
        CASE WHEN :{?limit} THEN :'_limit' ELSE '200' END AS _limit \gset \\
 
 SELECT
-    art.name,
+    arte.name,
     art.external_id,
     atype.name AS article_type,
     mode.name AS tracking_mode,
@@ -26,9 +26,10 @@ SELECT
     (SELECT count(*) FROM items i WHERE i.article_guid = art.guid) AS items,
     art.guid
 FROM articles art
+JOIN entities arte ON arte.guid = art.guid
 JOIN article_types atype ON atype.id = art.article_type
 JOIN article_tracking_modes mode ON mode.id = art.tracking_mode
 WHERE (:'_article_type' = '' OR atype.name = :'_article_type')
-  AND (:'_search' = '' OR art.name ILIKE '%' || :'_search' || '%' OR art.external_id ILIKE '%' || :'_search' || '%')
-ORDER BY art.name, art.guid
+  AND (:'_search' = '' OR arte.name ILIKE '%' || :'_search' || '%' OR art.external_id ILIKE '%' || :'_search' || '%')
+ORDER BY arte.name, art.guid
 LIMIT :_limit;

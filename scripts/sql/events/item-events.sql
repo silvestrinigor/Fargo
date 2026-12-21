@@ -26,15 +26,15 @@ SELECT
     ie.to_item_container_guid   AS to_container,
     CASE WHEN ie.previous_band IS NOT NULL OR ie.new_band IS NOT NULL
          THEN concat(pb.name, ' -> ', nb.name) END AS capacity_band,
-    COALESCE(a.nameid, e.actor_guid::text) AS actor
+    COALESCE(a.name, e.actor_guid::text) AS actor
 FROM item_events ie
 JOIN events e ON e.guid = ie.guid
 JOIN item_event_types t ON t.id = ie.item_event_type
 JOIN items i ON i.guid = ie.item_guid
-JOIN articles art ON art.guid = i.article_guid
+JOIN entities art ON art.guid = i.article_guid
 LEFT JOIN capacity_bands pb ON pb.id = ie.previous_band
 LEFT JOIN capacity_bands nb ON nb.id = ie.new_band
-LEFT JOIN actors a ON a.guid = e.actor_guid
+LEFT JOIN entities a ON a.guid = e.actor_guid
 WHERE e.occurred_at >= now() - make_interval(days => :_days)
   AND (:'_item' = '' OR ie.item_guid = NULLIF(:'_item', '')::uuid)
 ORDER BY e.occurred_at DESC, e.guid

@@ -12,12 +12,14 @@
 SELECT CASE WHEN :{?depth} THEN :'_depth' ELSE '10' END AS _depth \gset \\
 
 WITH RECURSIVE tree AS (
-    SELECT g.guid, g.nameid, g.is_active, g.description, 0 AS depth, ARRAY[g.nameid::text] AS path
+    SELECT g.guid, e.name AS nameid, g.is_active, e.description, 0 AS depth, ARRAY[e.name::text] AS path
     FROM user_groups g
+    JOIN entities e ON e.guid = g.guid
     WHERE g.parent_user_group_guid IS NULL
     UNION ALL
-    SELECT c.guid, c.nameid, c.is_active, c.description, t.depth + 1, t.path || c.nameid::text
+    SELECT c.guid, ec.name, c.is_active, ec.description, t.depth + 1, t.path || ec.name::text
     FROM user_groups c
+    JOIN entities ec ON ec.guid = c.guid
     JOIN tree t ON c.parent_user_group_guid = t.guid
     WHERE t.depth < :_depth
 )

@@ -33,6 +33,6 @@ SELECT
     i.expires_at
 FROM built_from b
 JOIN items i ON i.guid = b.guid
-JOIN articles art ON art.guid = b.article_guid
+JOIN entities art ON art.guid = b.article_guid
 ORDER BY b.depth, art.name, b.guid;
 \endif

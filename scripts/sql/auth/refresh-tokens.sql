@@ -13,13 +13,13 @@
 SELECT CASE WHEN :{?limit} THEN :'_limit' ELSE '100' END AS _limit \gset \\
 
 SELECT
-    a.nameid,
+    a.name,
     count(*) FILTER (WHERE r.revoked_at IS NULL AND r.expires_at > now()) AS active,
     count(*) FILTER (WHERE r.revoked_at IS NULL AND r.expires_at <= now()) AS expired,
     count(*) FILTER (WHERE r.revoked_at IS NOT NULL) AS revoked,
     max(r.expires_at) AS latest_expiry
 FROM refresh_tokens r
-JOIN actors a ON a.guid = r.user_guid
-GROUP BY a.nameid
-ORDER BY active DESC, a.nameid
+JOIN entities a ON a.guid = r.user_guid
+GROUP BY a.name
+ORDER BY active DESC, a.name
 LIMIT :_limit;

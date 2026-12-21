@@ -17,13 +17,13 @@ SELECT CASE WHEN :{?days} THEN :'_days' ELSE '7' END AS _days,
 SELECT
     m.received_at,
     m.message_type,
-    a.nameid AS actor,
+    a.name AS actor,
     m.correlation_id,
     m.error,
     m.message_id
 FROM inbox_messages m
 JOIN inbox_message_statuses s ON s.id = m.status
-LEFT JOIN actors a ON a.guid = m.actor_guid
+LEFT JOIN entities a ON a.guid = m.actor_guid
 WHERE s.name = 'Failed'
   AND m.received_at >= now() - make_interval(days => :_days)
 ORDER BY m.received_at DESC, m.message_id

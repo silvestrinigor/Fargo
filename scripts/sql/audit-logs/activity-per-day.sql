@@ -16,10 +16,10 @@ SELECT CASE WHEN :{?days} THEN :'_days' ELSE '30' END AS _days,
 
 SELECT
     date_trunc('day', al.occurred_at)::date AS day,
-    a.nameid                                AS actor,
+    a.name                                AS actor,
     count(*)                                AS entries
 FROM audit_logs al
-JOIN actors a ON a.guid = al.actor_guid
+JOIN entities a ON a.guid = al.actor_guid
 WHERE al.occurred_at >= now() - make_interval(days => :_days)
 GROUP BY 1, 2
 ORDER BY day DESC, entries DESC, actor

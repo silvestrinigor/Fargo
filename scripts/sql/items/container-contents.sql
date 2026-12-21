@@ -25,7 +25,7 @@ WITH RECURSIVE lost_subtree AS (
     JOIN lost_subtree ancestor ON descendant.parent_item_container_guid = ancestor.guid
 )
 SELECT
-    art.name AS article,
+    arte.name AS article,
     atype.name AS article_type,
     i.guid AS item_guid,
     s.name AS status,
@@ -33,8 +33,9 @@ SELECT
     i.expires_at
 FROM items i
 JOIN articles art ON art.guid = i.article_guid
+JOIN entities arte ON arte.guid = art.guid
 JOIN article_types atype ON atype.id = art.article_type
 JOIN item_status_types s ON s.id = i.status
 WHERE i.parent_item_container_guid = :'container'::uuid
-ORDER BY art.name, i.guid;
+ORDER BY arte.name, i.guid;
 \endif

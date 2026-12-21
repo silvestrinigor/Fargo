@@ -19,67 +19,67 @@ SELECT occurred_at, kind, event, details, actor, event_guid
 FROM (
     SELECT e.occurred_at, 'Item' AS kind, t.name AS event,
            format('from %s to %s', COALESCE(ie.from_item_container_guid::text, '-'), COALESCE(ie.to_item_container_guid::text, '-')) AS details,
-           COALESCE(a.nameid, e.actor_guid::text) AS actor, e.guid AS event_guid
+           COALESCE(a.name, e.actor_guid::text) AS actor, e.guid AS event_guid
     FROM item_events ie
     JOIN events e ON e.guid = ie.guid
     JOIN item_event_types t ON t.id = ie.item_event_type
-    LEFT JOIN actors a ON a.guid = e.actor_guid
+    LEFT JOIN entities a ON a.guid = e.actor_guid
     WHERE ie.item_guid = (SELECT guid FROM target)
 
     UNION ALL
     SELECT e.occurred_at, 'Article', t.name, array_to_string(ae.changed_fields, ', '),
-           COALESCE(a.nameid, e.actor_guid::text), e.guid
+           COALESCE(a.name, e.actor_guid::text), e.guid
     FROM article_events ae
     JOIN events e ON e.guid = ae.guid
     JOIN article_event_types t ON t.id = ae.article_event_type
-    LEFT JOIN actors a ON a.guid = e.actor_guid
+    LEFT JOIN entities a ON a.guid = e.actor_guid
     WHERE ae.article_guid = (SELECT guid FROM target)
 
     UNION ALL
     SELECT e.occurred_at, 'Stock', t.name,
            format('quantity %s, %s, container %s, correlation %s', s.quantity, se.name, s.container_guid,
                   COALESCE(s.correlation_guid::text, '-')),
-           COALESCE(a.nameid, e.actor_guid::text), e.guid
+           COALESCE(a.name, e.actor_guid::text), e.guid
     FROM stock_events s
     JOIN events e ON e.guid = s.guid
     JOIN stock_event_types t ON t.id = s.stock_event_type
     JOIN stock_effects se ON se.id = s.stock_effect
-    LEFT JOIN actors a ON a.guid = e.actor_guid
+    LEFT JOIN entities a ON a.guid = e.actor_guid
     WHERE s.article_guid = (SELECT guid FROM target)
     UNION ALL
     SELECT e.occurred_at, 'User', t.name, array_to_string(ue.changed_fields, ', '),
-           COALESCE(a.nameid, e.actor_guid::text), e.guid
+           COALESCE(a.name, e.actor_guid::text), e.guid
     FROM user_events ue
     JOIN events e ON e.guid = ue.guid
     JOIN user_event_types t ON t.id = ue.user_event_type
-    LEFT JOIN actors a ON a.guid = e.actor_guid
+    LEFT JOIN entities a ON a.guid = e.actor_guid
     WHERE ue.user_guid = (SELECT guid FROM target)
 
     UNION ALL
     SELECT e.occurred_at, 'UserGroup', t.name, array_to_string(ge.changed_fields, ', '),
-           COALESCE(a.nameid, e.actor_guid::text), e.guid
+           COALESCE(a.name, e.actor_guid::text), e.guid
     FROM user_group_events ge
     JOIN events e ON e.guid = ge.guid
     JOIN user_group_event_types t ON t.id = ge.user_group_event_type
-    LEFT JOIN actors a ON a.guid = e.actor_guid
+    LEFT JOIN entities a ON a.guid = e.actor_guid
     WHERE ge.user_group_guid = (SELECT guid FROM target)
 
     UNION ALL
     SELECT e.occurred_at, 'ServiceAccount', t.name, array_to_string(se.changed_fields, ', '),
-           COALESCE(a.nameid, e.actor_guid::text), e.guid
+           COALESCE(a.name, e.actor_guid::text), e.guid
     FROM service_account_events se
     JOIN events e ON e.guid = se.guid
     JOIN service_account_event_types t ON t.id = se.service_account_event_type
-    LEFT JOIN actors a ON a.guid = e.actor_guid
+    LEFT JOIN entities a ON a.guid = e.actor_guid
     WHERE se.service_account_guid = (SELECT guid FROM target)
 
     UNION ALL
     SELECT e.occurred_at, 'Partition', t.name, array_to_string(pe.changed_fields, ', '),
-           COALESCE(a.nameid, e.actor_guid::text), e.guid
+           COALESCE(a.name, e.actor_guid::text), e.guid
     FROM partition_events pe
     JOIN events e ON e.guid = pe.guid
     JOIN partition_event_types t ON t.id = pe.partition_event_type
-    LEFT JOIN actors a ON a.guid = e.actor_guid
+    LEFT JOIN entities a ON a.guid = e.actor_guid
     WHERE pe.partition_guid = (SELECT guid FROM target)
 ) history
 ORDER BY occurred_at, event_guid;

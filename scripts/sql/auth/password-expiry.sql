@@ -13,13 +13,14 @@
 SELECT CASE WHEN :{?limit} THEN :'_limit' ELSE '200' END AS _limit \gset \\
 
 SELECT
-    a.nameid,
+    ae.name AS nameid,
     a.is_active,
     ua.require_password_change_at,
     ua.require_password_change_at <= now() AS change_required_now,
     ua.default_password_expiration_period
 FROM user_authentications ua
 JOIN actors a ON a.guid = ua.user_guid
+JOIN entities ae ON ae.guid = a.guid
 WHERE ua.require_password_change_at IS NOT NULL
-ORDER BY ua.require_password_change_at, a.nameid
+ORDER BY ua.require_password_change_at, ae.name
 LIMIT :_limit;

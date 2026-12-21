@@ -22,13 +22,13 @@ SELECT
     t.name AS event,
     p.name AS partition,
     array_to_string(pe.changed_fields, ', ') AS changed_fields,
-    COALESCE(a.nameid, e.actor_guid::text) AS actor,
+    COALESCE(a.name, e.actor_guid::text) AS actor,
     pe.partition_guid
 FROM partition_events pe
 JOIN events e ON e.guid = pe.guid
 JOIN partition_event_types t ON t.id = pe.partition_event_type
-JOIN partitions p ON p.guid = pe.partition_guid
-LEFT JOIN actors a ON a.guid = e.actor_guid
+JOIN entities p ON p.guid = pe.partition_guid
+LEFT JOIN entities a ON a.guid = e.actor_guid
 WHERE e.occurred_at >= now() - make_interval(days => :_days)
   AND (:'_partition' = '' OR pe.partition_guid = NULLIF(:'_partition', '')::uuid)
 ORDER BY e.occurred_at DESC, e.guid

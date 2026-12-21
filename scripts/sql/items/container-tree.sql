@@ -43,7 +43,7 @@ SELECT
     t.guid IN (SELECT guid FROM lost_subtree) AS inside_lost_container,
     t.guid AS item_guid
 FROM tree t
-JOIN articles art ON art.guid = t.article_guid
+JOIN entities art ON art.guid = t.article_guid
 JOIN item_status_types s ON s.id = t.status
 ORDER BY t.path;
 \endif

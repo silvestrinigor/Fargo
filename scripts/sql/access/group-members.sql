@@ -13,13 +13,15 @@ SELECT concat_ws(' ', CASE WHEN :{?user_group} THEN NULL ELSE 'Set the group: \s
 
 \if :{?user_group} \\
 SELECT
-    a.nameid,
+    ae.name AS nameid,
     concat_ws(' ', u.first_name, u.last_name) AS full_name,
     a.is_active
 FROM user_groups g
+JOIN entities ge ON ge.guid = g.guid
 JOIN user_user_groups m ON m.user_group_guid = g.guid
 JOIN actors a ON a.guid = m.user_guid
+JOIN entities ae ON ae.guid = a.guid
 LEFT JOIN users u ON u.actor_guid = a.guid
-WHERE g.nameid = :'user_group'
-ORDER BY a.nameid;
+WHERE ge.name = :'user_group'
+ORDER BY ae.name;
 \endif

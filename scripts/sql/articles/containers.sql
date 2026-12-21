@@ -20,6 +20,6 @@ SELECT
     (SELECT count(*) FROM article_container_allowed_articles x WHERE x.container_article_guid = c.article_guid) AS allowed_articles,
     art.guid AS article_guid
 FROM article_containers c
-JOIN articles art ON art.guid = c.article_guid
+JOIN entities art ON art.guid = c.article_guid
 ORDER BY art.name, art.guid
 LIMIT :_limit;

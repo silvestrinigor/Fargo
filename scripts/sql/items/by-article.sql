@@ -28,7 +28,7 @@ WITH RECURSIVE lost_subtree AS (
     JOIN lost_subtree ancestor ON descendant.parent_item_container_guid = ancestor.guid
 )
 SELECT
-    art.name AS article,
+    arte.name AS article,
     i.guid AS item_guid,
     s.name AS status,
     i.guid IN (SELECT guid FROM lost_subtree) AS inside_lost_container,
@@ -38,12 +38,13 @@ SELECT
     i.expires_at
 FROM items i
 JOIN articles art ON art.guid = i.article_guid
+JOIN entities arte ON arte.guid = art.guid
 JOIN item_status_types s ON s.id = i.status
 LEFT JOIN items c ON c.guid = i.parent_item_container_guid
-LEFT JOIN articles carticle ON carticle.guid = c.article_guid
+LEFT JOIN entities carticle ON carticle.guid = c.article_guid
 WHERE art.guid::text = :'article'
    OR art.external_id = :'article'
-   OR art.name ILIKE '%' || :'article' || '%'
-ORDER BY art.name, i.produced_at NULLS LAST, i.guid
+   OR arte.name ILIKE '%' || :'article' || '%'
+ORDER BY arte.name, i.produced_at NULLS LAST, i.guid
 LIMIT :_limit;
 \endif

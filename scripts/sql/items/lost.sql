@@ -21,7 +21,7 @@ SELECT
     last_lost.occurred_at AS lost_at
 FROM items i
 JOIN item_status_types s ON s.id = i.status
-JOIN articles art ON art.guid = i.article_guid
+JOIN entities art ON art.guid = i.article_guid
 LEFT JOIN LATERAL (
     SELECT ie.from_item_container_guid, e.occurred_at
     FROM item_events ie

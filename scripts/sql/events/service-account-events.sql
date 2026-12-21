@@ -21,15 +21,15 @@ SELECT CASE WHEN :{?service_account} THEN :'_service_account' ELSE '' END AS _se
 SELECT
     e.occurred_at,
     t.name AS event,
-    s.nameid AS service_account,
+    s.name AS service_account,
     array_to_string(se.changed_fields, ', ') AS changed_fields,
-    COALESCE(a.nameid, e.actor_guid::text) AS actor
+    COALESCE(a.name, e.actor_guid::text) AS actor
 FROM service_account_events se
 JOIN events e ON e.guid = se.guid
 JOIN service_account_event_types t ON t.id = se.service_account_event_type
-JOIN actors s ON s.guid = se.service_account_guid
-LEFT JOIN actors a ON a.guid = e.actor_guid
+JOIN entities s ON s.guid = se.service_account_guid
+LEFT JOIN entities a ON a.guid = e.actor_guid
 WHERE e.occurred_at >= now() - make_interval(days => :_days)
-  AND (:'_service_account' = '' OR s.nameid = :'_service_account')
+  AND (:'_service_account' = '' OR s.name = :'_service_account')
 ORDER BY e.occurred_at DESC, e.guid
 LIMIT :_limit;

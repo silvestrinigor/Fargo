@@ -28,12 +28,12 @@ SELECT CASE WHEN :{?value} THEN :'_value' ELSE '' END AS _value,
 SELECT
     al.occurred_at,
     t.name   AS type,
-    a.nameid AS actor,
+    a.name AS actor,
     al.metadata ->> :'key' AS value,
     al.guid
 FROM audit_logs al
 JOIN audit_log_types t ON t.id   = al.audit_log_type
-JOIN actors          a ON a.guid = al.actor_guid
+JOIN entities          a ON a.guid = al.actor_guid
 WHERE al.occurred_at >= now() - make_interval(days => :_days)
   AND jsonb_exists(al.metadata, :'key')
   AND (:'_value' = '' OR al.metadata ->> :'key' = :'_value')

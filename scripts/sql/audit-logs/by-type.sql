@@ -21,7 +21,7 @@ SELECT CASE WHEN :{?days} THEN :'_days' ELSE '30' END AS _days,
 SELECT
     al.occurred_at,
     t.name   AS type,
-    a.nameid AS actor,
+    a.name AS actor,
     s.name   AS source,
     al.ip_address,
     al.metadata,
@@ -29,7 +29,7 @@ SELECT
 FROM audit_logs al
 JOIN audit_log_types    t ON t.id   = al.audit_log_type
 JOIN audit_source_types s ON s.id   = al.source_type
-JOIN actors             a ON a.guid = al.actor_guid
+JOIN entities             a ON a.guid = al.actor_guid
 WHERE t.name = :'type'
   AND al.occurred_at >= now() - make_interval(days => :_days)
 ORDER BY al.occurred_at DESC, al.guid

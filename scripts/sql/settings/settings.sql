@@ -9,9 +9,9 @@ SELECT
     COALESCE(et.name, '(all)') AS scope,
     s.value,
     s.updated_at,
-    COALESCE(a.nameid, s.updated_by_actor_guid::text) AS updated_by
+    COALESCE(a.name, s.updated_by_actor_guid::text) AS updated_by
 FROM settings s
 JOIN setting_keys k ON k.id = s.key
 LEFT JOIN event_types et ON et.id = s.scope
-LEFT JOIN actors a ON a.guid = s.updated_by_actor_guid
+LEFT JOIN entities a ON a.guid = s.updated_by_actor_guid
 ORDER BY k.name, scope;

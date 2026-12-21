@@ -21,7 +21,7 @@ SELECT
     h.removed_from_containers
 FROM item_parent_container_history h
 LEFT JOIN items c ON c.guid = h.parent_item_container_guid
-LEFT JOIN articles carticle ON carticle.guid = c.article_guid
+LEFT JOIN entities carticle ON carticle.guid = c.article_guid
 WHERE h.item_guid = :'item'::uuid
 ORDER BY lower(h.valid_period), h.id;
 \endif

@@ -15,8 +15,9 @@ SELECT concat_ws(' ', CASE WHEN :{?article} THEN NULL ELSE 'Set the article: \se
 
 \if :{?article} \\
 WITH target AS (
-    SELECT guid FROM articles
-    WHERE guid::text = :'article' OR external_id = :'article' OR name ILIKE '%' || :'article' || '%'
+    SELECT a.guid FROM articles a
+    JOIN entities e ON e.guid = a.guid
+    WHERE a.guid::text = :'article' OR a.external_id = :'article' OR e.name ILIKE '%' || :'article' || '%'
 ), links AS (
     SELECT 'kit' AS relation, kit_article_guid AS article_guid, from_article_guid, quantity
     FROM article_kit_components
@@ -33,8 +34,8 @@ SELECT
     f.name AS made_from,
     l.quantity
 FROM links l
-JOIN articles a ON a.guid = l.article_guid
-JOIN articles f ON f.guid = l.from_article_guid
+JOIN entities a ON a.guid = l.article_guid
+JOIN entities f ON f.guid = l.from_article_guid
 WHERE l.article_guid IN (SELECT guid FROM target)
    OR l.from_article_guid IN (SELECT guid FROM target)
 ORDER BY l.relation, a.name, f.name;

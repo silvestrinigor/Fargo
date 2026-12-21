@@ -12,20 +12,22 @@
 SELECT CASE WHEN :{?depth} THEN :'_depth' ELSE '20' END AS _depth \gset \\
 
 WITH RECURSIVE tree AS (
-    SELECT p.guid, p.name, p.description, 0 AS depth, ARRAY[p.name::text] AS path
+    SELECT p.guid, e.name, e.description, 0 AS depth, ARRAY[e.name::text] AS path
     FROM partitions p
+    JOIN entities e ON e.guid = p.guid
     WHERE p.parent_partition_guid IS NULL
     UNION ALL
-    SELECT c.guid, c.name, c.description, t.depth + 1, t.path || c.name::text
+    SELECT c.guid, ec.name, ec.description, t.depth + 1, t.path || ec.name::text
     FROM partitions c
+    JOIN entities ec ON ec.guid = c.guid
     JOIN tree t ON c.parent_partition_guid = t.guid
     WHERE t.depth < :_depth
 )
 SELECT
     repeat('    ', t.depth) || t.name AS partition,
-    (SELECT count(*) FROM article_partitions x      WHERE x.partition_guid = t.guid) AS articles,
-    (SELECT count(*) FROM item_partitions x         WHERE x.partition_guid = t.guid) AS items,
-    (SELECT count(*) FROM supply_order_partitions x WHERE x.partition_guid = t.guid) AS supply_orders,
+    (SELECT count(*) FROM entity_partitions x JOIN entities xe ON xe.guid = x.entity_guid WHERE x.partition_guid = t.guid AND xe.entity_type = 0) AS articles,
+    (SELECT count(*) FROM entity_partitions x JOIN entities xe ON xe.guid = x.entity_guid WHERE x.partition_guid = t.guid AND xe.entity_type = 1) AS items,
+    (SELECT count(*) FROM entity_partitions x JOIN entities xe ON xe.guid = x.entity_guid WHERE x.partition_guid = t.guid AND xe.entity_type = 5) AS supply_orders,
     t.description,
     t.guid
 FROM tree t

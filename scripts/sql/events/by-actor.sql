@@ -25,8 +25,8 @@ SELECT
     e.guid
 FROM events e
 JOIN event_types et ON et.id = e.event_type
-JOIN actors a ON a.guid = e.actor_guid
-WHERE a.nameid = :'actor'
+JOIN entities a ON a.guid = e.actor_guid
+WHERE a.name = :'actor'
   AND e.occurred_at >= now() - make_interval(days => :_days)
 ORDER BY e.occurred_at DESC, e.guid
 LIMIT :_limit;

@@ -22,7 +22,7 @@ SELECT
     i.guid AS item_guid,
     i.parent_item_container_guid AS container_guid
 FROM items i
-JOIN articles art ON art.guid = i.article_guid
+JOIN entities art ON art.guid = i.article_guid
 WHERE i.expires_at IS NOT NULL
   AND i.expires_at <= now() + make_interval(days => :_days)
 ORDER BY i.expires_at, i.guid

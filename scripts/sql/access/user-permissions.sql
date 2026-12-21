@@ -17,18 +17,19 @@ SELECT permission, source
 FROM (
     SELECT act.name AS permission, 'direct' AS source
     FROM actor_permissions ap
-    JOIN actors a ON a.guid = ap.actor_guid
+    JOIN entities a ON a.guid = ap.actor_guid
     JOIN action_types act ON act.id = ap.action_type
-    WHERE a.nameid = :'actor'
+    WHERE a.name = :'actor'
 
     UNION ALL
-    SELECT act.name, 'group ' || g.nameid
+    SELECT act.name, 'group ' || ge.name
     FROM user_user_groups m
-    JOIN actors a ON a.guid = m.user_guid
+    JOIN entities a ON a.guid = m.user_guid
     JOIN user_groups g ON g.guid = m.user_group_guid
+    JOIN entities ge ON ge.guid = g.guid
     JOIN user_group_permissions gp ON gp.user_group_guid = g.guid
     JOIN action_types act ON act.id = gp.action_type
-    WHERE a.nameid = :'actor'
+    WHERE a.name = :'actor'
       AND g.is_active
 ) permissions
 ORDER BY permission, source;
