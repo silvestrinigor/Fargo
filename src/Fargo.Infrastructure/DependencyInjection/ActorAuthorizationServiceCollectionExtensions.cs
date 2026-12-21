@@ -21,6 +21,8 @@ public static class ActorAuthorizationServiceCollectionExtensions
         {
             services.AddScoped<ActorAuthorizationStateReader>();
 
+            services.AddScoped<IActorAuthorizationLoader, ActorAuthorizationLoader>();
+
             services.AddScoped<IActorRepository, ActorRepository>();
 
             var section = configuration.GetSection(ActorAuthorizationCacheOptions.SectionName);

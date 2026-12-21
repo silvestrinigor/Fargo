@@ -13,8 +13,7 @@ namespace Fargo.Infrastructure.Authorization;
 public sealed class ActorRepository(
     ActorAuthorizationStateReader stateReader,
     IActorAuthorizationCache cache,
-    IUserRepository userRepository,
-    IServiceAccountRepository serviceAccountRepository) : IActorRepository
+    IActorAuthorizationLoader authorizationLoader) : IActorRepository
 {
     public async Task<ResolvedActor?> GetResolvedActorAsync(
         Guid actorGuid,
@@ -36,7 +35,13 @@ public sealed class ActorRepository(
                 ct => LoadAsync(actorType, actorGuid, ct),
                 cancellationToken);
 
-        return new ResolvedActor(actorGuid, actorType, cached.Permissions, cached.PartitionAccessGuids, cached.GrantedPartitionAccessGuids);
+        return new ResolvedActor(
+            actorGuid,
+            actorType,
+            cached.Permissions,
+            cached.PartitionAccessGuids,
+            cached.WritablePartitionAccessGuids,
+            cached.GrantedPartitionAccessGuids);
     }
 
     private async Task<CachedActorAuthorization> LoadAsync(
@@ -44,30 +49,12 @@ public sealed class ActorRepository(
         Guid actorGuid,
         CancellationToken cancellationToken)
     {
-        if (actorType == ActorType.User)
-        {
-            var permissions = await userRepository.GetAllActivePermissionsFromUserAsync(actorGuid, cancellationToken);
-            var partitionAccesses = await userRepository.GetAllActivePartitionAccessGuidsFromUserAsync(actorGuid, cancellationToken);
-
-            var grantedAccesses = await userRepository.GetGrantedPartitionAccessGuidsFromUserAsync(actorGuid, cancellationToken);
-
-            return new CachedActorAuthorization([.. permissions], [.. partitionAccesses], [.. grantedAccesses]);
-        }
-
-        // Service accounts have no groups: their permissions are their own. Accesses are expanded
-        // down the partition tree, as for users, so both kinds authorize alike.
-        var service = await serviceAccountRepository.GetByGuidAsync(actorGuid, cancellationToken);
-
-        if (service is null)
-        {
-            return new CachedActorAuthorization([], [], []);
-        }
-
-        var serviceAccesses = await serviceAccountRepository.GetAllActivePartitionAccessGuidsAsync(actorGuid, cancellationToken);
+        var resolved = await authorizationLoader.ResolveAsync(actorGuid, actorType, cancellationToken);
 
         return new CachedActorAuthorization(
-            [.. service.Actor.Permissions],
-            [.. serviceAccesses],
-            [.. service.Actor.PartitionAccesses.Select(a => a.PartitionGuid)]);
+            [.. resolved.Permissions],
+            [.. resolved.ReadablePartitionGuids],
+            [.. resolved.WritablePartitionGuids],
+            [.. resolved.GrantedPartitionGuids]);
     }
 }

@@ -18,8 +18,7 @@ namespace Fargo.Infrastructure.Tests.Authorization;
 public class ActorRepositoryTests
 {
     private readonly string databaseName = Guid.NewGuid().ToString();
-    private readonly IUserRepository userRepository = Substitute.For<IUserRepository>();
-    private readonly IServiceAccountRepository serviceAccountRepository = Substitute.For<IServiceAccountRepository>();
+    private readonly IActorAuthorizationLoader loader = Substitute.For<IActorAuthorizationLoader>();
     private readonly CountingCache cache = new();
     private static readonly Guid GrantedPartition = Guid.Parse("00000000-0000-0000-0000-000000000002");
 
@@ -37,7 +36,7 @@ public class ActorRepositoryTests
 
     // One provider per request scope, as registered in DI.
     private ActorRepository CreateRepository(FargoDbContext context)
-        => new(new ActorAuthorizationStateReader(context), cache, userRepository, serviceAccountRepository);
+        => new(new ActorAuthorizationStateReader(context), cache, loader);
 
     private async Task<Actor> SaveUserAsync(bool active = true)
     {
@@ -53,15 +52,13 @@ public class ActorRepositoryTests
 
         await context.SaveChangesAsync();
 
-        userRepository
-            .GetAllActivePermissionsFromUserAsync(actor.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyCollection<ActionType>>([ActionType.CreateArticle]));
-        userRepository
-            .GetAllActivePartitionAccessGuidsFromUserAsync(actor.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([Guid.Parse("00000000-0000-0000-0000-000000000002")]));
-        userRepository
-            .GetGrantedPartitionAccessGuidsFromUserAsync(actor.Guid, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyCollection<Guid>>([GrantedPartition]));
+        loader
+            .ResolveAsync(actor.Guid, ActorType.User, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ResolvedAuthorization(
+                new HashSet<ActionType> { ActionType.CreateArticle },
+                new HashSet<Guid> { GrantedPartition },
+                new HashSet<Guid>(),
+                new HashSet<Guid> { GrantedPartition })));
 
         return actor;
     }
@@ -91,8 +88,8 @@ public class ActorRepositoryTests
             await CreateRepository(context).GetResolvedActorAsync(actor.Guid, ActorType.User);
         }
 
-        await userRepository.Received(1)
-            .GetAllActivePermissionsFromUserAsync(actor.Guid, Arg.Any<CancellationToken>());
+        await loader.Received(1)
+            .ResolveAsync(actor.Guid, ActorType.User, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -118,8 +115,8 @@ public class ActorRepositoryTests
             await CreateRepository(context).GetResolvedActorAsync(actor.Guid, ActorType.User);
         }
 
-        await userRepository.Received(2)
-            .GetAllActivePermissionsFromUserAsync(actor.Guid, Arg.Any<CancellationToken>());
+        await loader.Received(2)
+            .ResolveAsync(actor.Guid, ActorType.User, Arg.Any<CancellationToken>());
         Assert.Equal(2, cache.DistinctKeys.Count);
     }
 
@@ -198,6 +195,7 @@ public class HybridActorAuthorizationCacheTests
     private static readonly CachedActorAuthorization Value = new(
         [ActionType.CreateArticle, ActionType.EditItem],
         [Guid.Parse("10000000-0000-4000-8000-000000000001")],
+        [Guid.Parse("10000000-0000-4000-8000-000000000003")],
         [Guid.Parse("10000000-0000-4000-8000-000000000002")]);
 
     [Fact]

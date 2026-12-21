@@ -87,8 +87,10 @@ public static class ActorTestFactory
                 var accesses = await serviceAccountRepository.GetAllActivePartitionAccessGuidsAsync(actorGuid, cancellationToken);
 
                 return new ResolvedActor(
-                    actorGuid, actorType, service.Actor.Permissions, accesses,
-                    service.Actor.PartitionAccesses.Select(a => a.PartitionGuid));
+                    actorGuid, actorType, service.Actor.Permissions,
+                    readablePartitionAccess: accesses,
+                    writablePartitionAccess: accesses,
+                    grantedPartitionAccess: service.Actor.PartitionAccesses.Select(a => a.PartitionGuid));
             }
 
             var user = await userRepository.GetByGuidAsync(actorGuid, cancellationToken);
@@ -103,7 +105,11 @@ public static class ActorTestFactory
 
             var granted = await userRepository.GetGrantedPartitionAccessGuidsFromUserAsync(actorGuid, cancellationToken);
 
-            return new ResolvedActor(actorGuid, actorType, permissions, partitionAccesses, granted);
+            return new ResolvedActor(
+                actorGuid, actorType, permissions,
+                readablePartitionAccess: partitionAccesses,
+                writablePartitionAccess: partitionAccesses,
+                grantedPartitionAccess: granted);
         }
     }
 }

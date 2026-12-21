@@ -28,6 +28,7 @@ public sealed record ActorAuthorizationCacheKey(ActorType ActorType, Guid ActorG
 public sealed record CachedActorAuthorization(
     IReadOnlyList<ActionType> Permissions,
     IReadOnlyList<Guid> PartitionAccessGuids,
+    IReadOnlyList<Guid> WritablePartitionAccessGuids,
     IReadOnlyList<Guid> GrantedPartitionAccessGuids);
 
 /// <summary>
