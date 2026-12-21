@@ -15,7 +15,6 @@
     align-items: center;
     min-height: 36px;
     padding: 0 8px;
-    border-bottom: 1px solid var(--fargo-border);
 }
 
 .permission-header {
