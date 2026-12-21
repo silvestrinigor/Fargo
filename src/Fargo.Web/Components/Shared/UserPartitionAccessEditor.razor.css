@@ -1,0 +1,19 @@
+.partition-access-editor {
+    display: grid;
+    gap: 8px;
+}
+
+.state-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) repeat(4, auto);
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--fargo-border);
+}
+
+@media (max-width: 800px) {
+    .state-row {
+        grid-template-columns: 1fr 1fr;
+    }
+}

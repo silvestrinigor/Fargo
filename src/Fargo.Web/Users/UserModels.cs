@@ -57,7 +57,8 @@ public sealed record UserDetails(
     string? PasswordExpiration,
     DateTimeOffset? RequirePasswordChangeAt,
     IReadOnlyList<NamedReference> Groups,
-    ActorAccessModel Access)
+    ActorAccessModel Access,
+    UserAuthorizationView? ResolvedAuthorization = null)
 {
     public string? FullName => UserNames.Full(FirstName, LastName);
 }

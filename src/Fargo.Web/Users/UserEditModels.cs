@@ -5,6 +5,11 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Fargo.Web.Users;
 
+public sealed record PartitionAccessEditState(
+    NamedReference Partition,
+    AuthorizationStateView State,
+    int AccessType = 2);
+
 /// <summary>
 /// The editable parts of a user, as the edit form binds them. Each topic (<see cref="UserTabs"/>) goes to its own
 /// endpoint and permission.
@@ -31,6 +36,10 @@ public sealed class UserEditModel : IValidatableObject
 
     public ActorAccessModel Access { get; init; } = new();
 
+    public Dictionary<int, AuthorizationStateView> PermissionStates { get; init; } = [];
+
+    public Dictionary<Guid, PartitionAccessEditState> PartitionAccessStates { get; init; } = [];
+
     /// <summary>The names the user had when the edit started; a set name cannot be cleared.</summary>
     public string? OriginalFirstName { get; init; }
 
@@ -44,6 +53,14 @@ public sealed class UserEditModel : IValidatableObject
         Description = user.Description,
         Groups = [.. user.Groups],
         Access = user.Access.Copy(),
+        PermissionStates = user.ResolvedAuthorization?.Permissions.ToDictionary(
+            x => x.Permission, x => x.DirectState) ?? [],
+        PartitionAccessStates = user.ResolvedAuthorization?.Partitions.ToDictionary(
+            x => x.Partition.Guid,
+            x => new PartitionAccessEditState(
+                x.Partition,
+                x.DirectState,
+                x.DirectAccessType ?? 2)) ?? [],
         OriginalFirstName = user.FirstName,
         OriginalLastName = user.LastName
     };
@@ -56,6 +73,8 @@ public sealed class UserEditModel : IValidatableObject
         Description = Description,
         Groups = [.. Groups],
         Access = Access.Copy(),
+        PermissionStates = PermissionStates.ToDictionary(x => x.Key, x => x.Value),
+        PartitionAccessStates = PartitionAccessStates.ToDictionary(x => x.Key, x => x.Value with { }),
         OriginalFirstName = OriginalFirstName,
         OriginalLastName = OriginalLastName
     };
@@ -98,10 +117,90 @@ public static class UserChangesBuilder
     {
         UserTabs.General => new UserChanges(Fields: Fields(original, edited)),
         UserTabs.Groups => new UserChanges(Groups: Groups(original, edited)),
-        UserTabs.Permissions => new UserChanges(Permissions: ActorAccessChanges.Permissions(original.Access, edited.Access)),
-        UserTabs.Partitions => new UserChanges(Partitions: ActorAccessChanges.Partitions(original.Access, edited.Access)),
+        UserTabs.Permissions => new UserChanges(Permissions: Permissions(original, edited)),
+        UserTabs.Partitions => new UserChanges(Partitions: Partitions(original, edited)),
         _ => new UserChanges()
     };
+
+    private static PermissionsChangeDto? Permissions(UserEditModel original, UserEditModel edited)
+    {
+        if (original.PermissionStates.Count == 0 && edited.PermissionStates.Count == 0)
+        {
+            return ActorAccessChanges.Permissions(original.Access, edited.Access);
+        }
+
+        var keys = original.PermissionStates.Keys.Union(edited.PermissionStates.Keys).Distinct();
+        var grant = new List<int?>();
+        var deny = new List<int?>();
+        var remove = new List<int?>();
+
+        foreach (var key in keys)
+        {
+            var before = original.PermissionStates.GetValueOrDefault(key, AuthorizationStateView.Undefined);
+            var after = edited.PermissionStates.GetValueOrDefault(key, AuthorizationStateView.Undefined);
+            if (before == after) continue;
+
+            if (after == AuthorizationStateView.Granted) grant.Add(key);
+            else if (after == AuthorizationStateView.Denied) deny.Add(key);
+            else remove.Add(key);
+        }
+
+        return grant.Count + deny.Count + remove.Count == 0
+            ? null
+            : new PermissionsChangeDto
+            {
+                PermissionsToGrant = grant,
+                PermissionsToDeny = deny,
+                PermissionsToRemove = remove,
+            };
+    }
+
+    private static PartitionsChangeDto? Partitions(UserEditModel original, UserEditModel edited)
+    {
+        if (original.PartitionAccessStates.Count == 0 && edited.PartitionAccessStates.Count == 0)
+        {
+            return ActorAccessChanges.Partitions(original.Access, edited.Access);
+        }
+
+        var beforeMemberships = original.Access.Partitions.Select(x => x.Guid).ToHashSet();
+        var afterMemberships = edited.Access.Partitions.Select(x => x.Guid).ToHashSet();
+        var partitionsToAdd = afterMemberships.Except(beforeMemberships).Select(x => (Guid?)x).ToList();
+        var partitionsToRemove = beforeMemberships.Except(afterMemberships).Select(x => (Guid?)x).ToList();
+        var keys = original.PartitionAccessStates.Keys.Union(edited.PartitionAccessStates.Keys).Distinct();
+        var set = new List<PartitionAccessChange>();
+        var remove = new List<Guid?>();
+
+        foreach (var key in keys)
+        {
+            var before = original.PartitionAccessStates.GetValueOrDefault(key);
+            var after = edited.PartitionAccessStates.GetValueOrDefault(key);
+            if (Equals(before, after)) continue;
+
+            if (after is null || after.State == AuthorizationStateView.Undefined)
+            {
+                remove.Add(key);
+            }
+            else
+            {
+                set.Add(new PartitionAccessChange
+                {
+                    PartitionGuid = key,
+                    AccessType = after.AccessType,
+                    Deny = after.State == AuthorizationStateView.Denied,
+                });
+            }
+        }
+
+        return partitionsToAdd.Count + partitionsToRemove.Count + set.Count + remove.Count == 0
+            ? null
+            : new PartitionsChangeDto
+            {
+                PartitionsToAdd = partitionsToAdd,
+                PartitionsToRemove = partitionsToRemove,
+                PartitionAccessesToSet = set,
+                PartitionAccessesToRemove = remove,
+            };
+    }
 
     private static UserUpdateDto? Fields(UserEditModel original, UserEditModel edited)
     {

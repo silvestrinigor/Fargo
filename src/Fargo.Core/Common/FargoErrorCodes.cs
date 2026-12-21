@@ -367,6 +367,7 @@ public static class FargoErrorCodes
         new(SettingScopeUnknown, "The event type of the setting scope is not one of the known types.", ["scope"]),
         new(SettingScopeNotAllowed, "The setting takes no scope.", ["key"]),
         new(SettingDataLossNotAcknowledged, "The retention would delete existing data; set acknowledgeDataLoss to confirm.", ["days"]),
+        new(SettingEventTypeUnknown, "The integration event type is not one of the known routing keys.", []),
 
         new(MeasureMassUnitNotSupported, "The mass unit is not supported.", ["unit", "units"]),
         new(MeasureLengthUnitNotSupported, "The length unit is not supported.", ["unit", "units"]),

@@ -1,0 +1,54 @@
+@inject IStringLocalizer<PermissionText> T
+
+<div class="permission-groups">
+    @foreach (var group in PermissionCatalog.Groups)
+    {
+        <fieldset class="permission-group">
+            <legend>@T[$"Group_{group.Key}"]</legend>
+            @foreach (var permission in group.Permissions)
+            {
+                var selected = States.GetValueOrDefault(permission.Value, AuthorizationStateView.Undefined);
+                var effective = Effective.FirstOrDefault(x => x.Permission == permission.Value);
+                <div class="state-row">
+                    <span>@T[$"Permission_{permission.Name}"]</span>
+                    <FluentButton Appearance="@(selected == AuthorizationStateView.Undefined ? Appearance.Accent : Appearance.Outline)"
+                                  Disabled="Disabled" OnClick="() => SetAsync(permission.Value, AuthorizationStateView.Undefined)">
+                        @T["State_Undefined"]
+                    </FluentButton>
+                    <FluentButton Appearance="@(selected == AuthorizationStateView.Granted ? Appearance.Accent : Appearance.Outline)"
+                                  Disabled="Disabled" OnClick="() => SetAsync(permission.Value, AuthorizationStateView.Granted)">
+                        @T["State_Granted"]
+                    </FluentButton>
+                    <FluentButton Appearance="@(selected == AuthorizationStateView.Denied ? Appearance.Accent : Appearance.Outline)"
+                                  Disabled="Disabled" OnClick="() => SetAsync(permission.Value, AuthorizationStateView.Denied)">
+                        @T["State_Denied"]
+                    </FluentButton>
+                    @if (selected == AuthorizationStateView.Undefined && effective?.IsImplicit is true)
+                    {
+                        <span class="fargo-muted">@T["State_ImplicitGroup"]: @StateText(effective.EffectiveState)</span>
+                    }
+                </div>
+            }
+        </fieldset>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Dictionary<int, AuthorizationStateView> States { get; set; } = [];
+    [Parameter] public IReadOnlyList<PermissionAuthorizationView> Effective { get; set; } = [];
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private async Task SetAsync(int permission, AuthorizationStateView state)
+    {
+        States[permission] = state;
+        await OnChanged.InvokeAsync();
+    }
+
+    private string StateText(AuthorizationStateView state) => state switch
+    {
+        AuthorizationStateView.Granted => T["State_Granted"],
+        AuthorizationStateView.Denied => T["State_Denied"],
+        _ => T["State_Undefined"],
+    };
+}

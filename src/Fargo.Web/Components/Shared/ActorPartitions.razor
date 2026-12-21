@@ -19,24 +19,29 @@
                              Accessible="Accessible" Disabled="Disabled" EmptyText="@T["Access_Partitions_Empty"]" OnChanged="OnChanged" />
         }
     </div>
-    <div class="actor-partitions-part">
-        <h3>@T["Access_Accesses_Title"]</h3>
-        @if (ReadOnly)
-        {
-            <PartitionList Partitions="Model.PartitionAccesses" EmptyText="@T["Access_Accesses_Empty"]" />
-        }
-        else
-        {
-            <PartitionPicker Partitions="Model.PartitionAccesses" CanChange="CanChange" CanSearch="CanSearch" Search="Search"
-                             Accessible="Accessible" Disabled="Disabled" EmptyText="@T["Access_Accesses_Empty"]" OnChanged="OnChanged" />
-        }
-    </div>
+    @if (ShowAccesses)
+    {
+        <div class="actor-partitions-part">
+            <h3>@T["Access_Accesses_Title"]</h3>
+            @if (ReadOnly)
+            {
+                <PartitionList Partitions="Model.PartitionAccesses" EmptyText="@T["Access_Accesses_Empty"]" />
+            }
+            else
+            {
+                <PartitionPicker Partitions="Model.PartitionAccesses" CanChange="CanChange" CanSearch="CanSearch" Search="Search"
+                                 Accessible="Accessible" Disabled="Disabled" EmptyText="@T["Access_Accesses_Empty"]" OnChanged="OnChanged" />
+            }
+        </div>
+    }
 </div>
 
 @code {
     [Parameter, EditorRequired] public ActorAccessModel Model { get; set; } = default!;
 
     [Parameter] public bool ReadOnly { get; set; }
+
+    [Parameter] public bool ShowAccesses { get; set; } = true;
 
     [Parameter] public bool CanChange { get; set; }
 

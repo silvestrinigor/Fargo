@@ -1,0 +1,45 @@
+@inject IStringLocalizer<PermissionText> T
+
+<div class="partition-access-editor">
+    @foreach (var effective in Effective.OrderBy(x => x.Partition.Name))
+    {
+        var current = States.GetValueOrDefault(effective.Partition.Guid)
+            ?? new PartitionAccessEditState(effective.Partition, AuthorizationStateView.Undefined);
+        <div class="state-row">
+            <PartitionName Guid="effective.Partition.Guid" Name="effective.Partition.Name" State="effective.Partition.State" Link="false" />
+            <FluentButton Appearance="@(current.State == AuthorizationStateView.Undefined ? Appearance.Accent : Appearance.Outline)"
+                          Disabled="Disabled" OnClick="() => SetAsync(effective.Partition, AuthorizationStateView.Undefined, 2)">
+                @T["State_Undefined"]
+            </FluentButton>
+            <FluentButton Appearance="@(current.State == AuthorizationStateView.Denied ? Appearance.Accent : Appearance.Outline)"
+                          Disabled="Disabled" OnClick="() => SetAsync(effective.Partition, AuthorizationStateView.Denied, 2)">
+                @T["State_Denied"]
+            </FluentButton>
+            <FluentButton Appearance="@(current.State == AuthorizationStateView.Granted && current.AccessType == 1 ? Appearance.Accent : Appearance.Outline)"
+                          Disabled="Disabled" OnClick="() => SetAsync(effective.Partition, AuthorizationStateView.Granted, 1)">
+                @T["Access_Read"]
+            </FluentButton>
+            <FluentButton Appearance="@(current.State == AuthorizationStateView.Granted && current.AccessType == 2 ? Appearance.Accent : Appearance.Outline)"
+                          Disabled="Disabled" OnClick="() => SetAsync(effective.Partition, AuthorizationStateView.Granted, 2)">
+                @T["Access_ReadWrite"]
+            </FluentButton>
+            @if (current.State == AuthorizationStateView.Undefined && effective.IsImplicit)
+            {
+                <span class="fargo-muted">@T["State_ImplicitGroup"]</span>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Dictionary<Guid, PartitionAccessEditState> States { get; set; } = [];
+    [Parameter] public IReadOnlyList<PartitionAuthorizationView> Effective { get; set; } = [];
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private async Task SetAsync(NamedReference partition, AuthorizationStateView state, int accessType)
+    {
+        States[partition.Guid] = new PartitionAccessEditState(partition, state, accessType);
+        await OnChanged.InvokeAsync();
+    }
+}

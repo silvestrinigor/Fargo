@@ -92,6 +92,7 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IStockEventQueryRepository, StockEventRepository>()
         .AddScoped<IUserRepository, UserRepository>()
         .AddScoped<IUserQueryRepository, UserRepository>()
+        .AddScoped<IUserResolvedAuthorizationQueryRepository, UserResolvedAuthorizationQueryRepository>()
         .AddScoped<IUserGroupRepository, UserGroupRepository>()
         .AddScoped<IUserGroupQueryRepository, UserGroupRepository>()
         .AddScoped<IRefreshTokenRepository, RefreshTokenRepository>()

@@ -22,6 +22,13 @@ public static class UserEndpoints
             .Produces<UserDto>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        group.MapGet("/{userGuid:guid}/resolved-authorization", GetResolvedAuthorization)
+            .WithName("GetUserResolvedAuthorization")
+            .WithSummary("Gets a user's resolved permissions and partition access")
+            .WithDescription("Returns every permission and every partition visible to the caller as granted, denied or undefined. It includes the user's direct record, effective state, Read or ReadAndWrite access, group sources and partition-hierarchy inheritance. Reading another user requires ReadUser; a user can read its own result.")
+            .Produces<UserResolvedAuthorizationDto>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         group.MapGet("/", GetManyUser)
             .WithName("GetUsers")
             .WithSummary("Gets multiple users")
@@ -106,6 +113,15 @@ public static class UserEndpoints
 
         var response = await handler.HandleAsync(query, cancellationToken);
 
+        return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
+    }
+
+    private static async Task<Results<Ok<UserResolvedAuthorizationDto>, NotFound>> GetResolvedAuthorization(
+        Guid userGuid,
+        IQueryHandler<UserResolvedAuthorizationQuery, UserResolvedAuthorizationDto?> handler,
+        CancellationToken cancellationToken)
+    {
+        var response = await handler.HandleAsync(new UserResolvedAuthorizationQuery(userGuid), cancellationToken);
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 

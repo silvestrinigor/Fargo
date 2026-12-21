@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>System settings</value></data>
+  <data name="Page_Loading" xml:space="preserve"><value>Loading system settings...</value></data>
+  <data name="Page_Error" xml:space="preserve"><value>System settings could not be loaded.</value></data>
+  <data name="Retention_Title" xml:space="preserve"><value>Retention</value></data>
+  <data name="Retention_Description" xml:space="preserve"><value>Leave a value empty to keep the data forever. Other event histories are removed only with their entity.</value></data>
+  <data name="Retention_Audit" xml:space="preserve"><value>Audit logs (days)</value></data>
+  <data name="Retention_Stock" xml:space="preserve"><value>Stock events (days)</value></data>
+  <data name="Retention_SaveAudit" xml:space="preserve"><value>Save audit retention</value></data>
+  <data name="Retention_SaveStock" xml:space="preserve"><value>Save stock retention</value></data>
+  <data name="Retention_DataLoss" xml:space="preserve"><value>I understand that older detail will be deleted or compacted.</value></data>
+  <data name="Publication_Title" xml:space="preserve"><value>Event publication</value></data>
+  <data name="Publication_Description" xml:space="preserve"><value>Choose which future events enter the outbox for RabbitMQ and realtime. Events remain stored in Fargo.</value></data>
+  <data name="Publication_Enable" xml:space="preserve"><value>Publish</value></data>
+  <data name="Publication_Empty" xml:space="preserve"><value>No event types are available.</value></data>
+  <data name="Save_Success" xml:space="preserve"><value>Setting saved.</value></data>
+  <data name="Save_Error" xml:space="preserve"><value>The setting could not be saved.</value></data>
+</root>

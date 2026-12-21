@@ -121,6 +121,8 @@ builder.Services.AddScoped<StockEventService>();
 
 builder.Services.AddScoped<ServiceAccountService>();
 
+builder.Services.AddScoped<Fargo.Web.Settings.SystemSettingsService>();
+
 builder.Services.AddScoped<CreateDialogLauncher>();
 
 builder.Services.AddScoped<AccountService>();

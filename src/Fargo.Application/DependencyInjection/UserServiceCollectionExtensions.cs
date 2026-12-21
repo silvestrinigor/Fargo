@@ -22,6 +22,7 @@ public static class UserServiceCollectionExtensions
         .AddFargoCommandHandler<UserRemovePasswordExpirationCommand, UserRemovePasswordExpirationCommandHandler>()
         .AddFargoCommandHandler<UserDeleteCommand, UserDeleteCommandHandler>()
         .AddFargoQueryHandler<UserSingleQuery, UserDto?, UserSingleQueryHandler>()
+        .AddFargoQueryHandler<UserResolvedAuthorizationQuery, UserResolvedAuthorizationDto?, UserResolvedAuthorizationQueryHandler>()
         .AddFargoQueryHandler<UsersQuery, PagedResult<UserSummaryDto>, UsersQueryHandler>()
         .AddFargoQueryHandler<UserEventsQuery, PagedResult<UserEventDto>, UserEventsQueryHandler>();
     }

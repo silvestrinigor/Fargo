@@ -61,6 +61,11 @@ inherited one applies again. Granting or denying a permission is gated: an actor
 can only grant or deny a permission it already holds, which prevents handing out
 or blocking access it does not have itself.
 
+The resolved-authorization view for a user reports every permission as granted,
+denied or undefined. It shows the direct user record separately from the
+effective result and identifies active user groups that contributed. This makes
+a group-derived result distinguishable from an explicit rule on the user.
+
 ## How a permission is enforced
 
 Before changing state, a handler checks the required permission against the

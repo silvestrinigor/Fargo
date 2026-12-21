@@ -91,6 +91,7 @@ public static class AuditLogTypeResolver
         // System
         [typeof(InitializeSystemCommand)] = AuditLogType.InitializeSystem,
         [typeof(SettingSetCommand)] = AuditLogType.SettingSet,
+        [typeof(EventPublicationSetCommand)] = AuditLogType.EventPublicationSet,
 
         // Supply orders
         [typeof(SupplyOrderCreateCommand)] = AuditLogType.SupplyOrderCreate,

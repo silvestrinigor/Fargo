@@ -83,7 +83,7 @@ a value, the maintenance service deletes the audit logs older than it about once
 an hour. The purge itself writes no audit log. Changing the setting is audited,
 and that entry is subject to the same retention later.
 
-Set it with `PUT /v1/settings/AuditLogRetention` or
+Set it with `PUT /v1/system/settings/audit-log-retention` or
 `fargo setting set audit-log-retention --days 730`. A value that would delete
 existing audit logs needs `acknowledgeDataLoss`. See
 [Operations](../server/operations.md#retention).

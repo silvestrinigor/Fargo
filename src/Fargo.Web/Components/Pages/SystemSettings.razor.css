@@ -1,0 +1,35 @@
+.system-settings-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 20px;
+}
+
+.muted {
+    color: var(--fargo-text-muted);
+}
+
+.publication-list {
+    display: grid;
+    gap: 8px;
+}
+
+.publication-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--fargo-border);
+}
+
+.publication-row code {
+    overflow-wrap: anywhere;
+}

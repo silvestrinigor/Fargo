@@ -100,7 +100,7 @@ public class PartitionTreeTests
     [Fact]
     public void Filter_ShouldMatchTheDescriptionAndIgnoreCaseAndAccents()
     {
-        var tree = new PartitionTree([P(Global, "Global", null), P(Receiving, "Recep��o", Global, "Goods in")]);
+        var tree = new PartitionTree([P(Global, "Global", null), P(Receiving, "Recepção", Global, "Goods in")]);
 
         Assert.True(tree.Filter("GOODS").IsMatch(Receiving));
         Assert.True(tree.Filter("recepcao").IsMatch(Receiving));

@@ -50,6 +50,14 @@
                 @T["Nav_ServiceAccounts"]
             </FluentNavLink>
         }
+        @if (_canReadSystem)
+        {
+            <FluentNavLink Href="/system/settings"
+                           Match="NavLinkMatch.Prefix"
+                           Icon="@(new RegularIcons.Size20.Settings())">
+                @T["Nav_System"]
+            </FluentNavLink>
+        }
         @if (_chatEnabled)
         {
             <FluentNavLink Href="/assistant"
@@ -69,6 +77,7 @@
     private bool _canReadUsers;
     private bool _canReadItems;
     private bool _canReadServiceAccounts;
+    private bool _canReadSystem;
     private bool _chatEnabled;
 
     protected override async Task OnInitializedAsync()
@@ -84,6 +93,7 @@
             _canReadUsers = access.CanReadUsers || access.CanReadUserGroups;
             _canReadItems = access.CanReadItems;
             _canReadServiceAccounts = access.CanReadServiceAccounts;
+            _canReadSystem = access.CanReadSystem;
         }
         catch (Exception)
         {
@@ -93,6 +103,7 @@
             _canReadUsers = false;
             _canReadItems = false;
             _canReadServiceAccounts = false;
+            _canReadSystem = false;
         }
     }
 }

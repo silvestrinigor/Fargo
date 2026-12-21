@@ -3476,13 +3476,13 @@
         }
       }
     },
-    "/v1/settings": {
+    "/v1/system/settings": {
       "get": {
         "tags": [
-          "Settings"
+          "System"
         ],
-        "summary": "Gets the settings",
-        "description": "Lists the settings that are set, optionally only those of one key. A key with no entry is off. EventRetention can have a general value (no scope) and one value per event type (scope); the scoped value wins. AuditLogRetention takes no scope. Values are durations. Requires the ReadSettings permission.",
+        "summary": "Gets the retention settings",
+        "description": "Lists the retention settings that are set, optionally only one key. A key with no entry is off, so the data is kept forever. Values are durations. Requires the ReadSystem permission.",
         "operationId": "GetSettings",
         "produces": [
           "application/problem+json",
@@ -3538,14 +3538,191 @@
         }
       }
     },
-    "/v1/settings/{key}": {
+    "/v1/system/settings/audit-log-retention": {
       "put": {
         "tags": [
-          "Settings"
+          "System"
         ],
-        "summary": "Sets or clears a setting",
-        "description": "Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSettings permission. The change is audited.",
-        "operationId": "SetSetting",
+        "summary": "Sets or clears how long audit logs are kept",
+        "description": "Sets the audit-log retention, or clears it when the value is null (kept forever). Between 1 and 36500 days. When audit logs older than the new value exist, the next retention run deletes them, so acknowledgeDataLoss must be true. Requires the EditSystem permission. The change is audited.",
+        "operationId": "SetAuditLogRetention",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SettingSetDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/v1/system/settings/stock-event-retention": {
+      "put": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Sets or clears how long stock events are kept",
+        "description": "Sets the stock-event retention, or clears it when the value is null (kept forever). Between 1 and 36500 days. Stock events of event-tracked articles older than the value are compacted into opening balances, which keeps the stock but loses the per-event detail, so acknowledgeDataLoss must be true when such events exist. Other kinds of event are not kept on a schedule; they are removed only when their entity is deleted. Requires the EditSystem permission. The change is audited.",
+        "operationId": "SetStockEventRetention",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SettingSetDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/v1/system/settings/event-publication": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Gets which integration events are published",
+        "description": "Lists every integration-event routing key and whether new events of that type are written to the outbox for RabbitMQ and realtime publication. Domain events are always stored. Requires the ReadSystem permission.",
+        "operationId": "GetEventPublicationSettings",
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/EventPublicationSettingDto"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/system/settings/event-publication/{eventType}": {
+      "put": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Enables or disables publication of one integration event type",
+        "description": "Controls whether future events of one exact routing key are written to the outbox. Disabling publication never removes domain events and does not remove outbox messages already queued. Requires the EditSystem permission. The change is audited.",
+        "operationId": "SetEventPublication",
         "consumes": [
           "application/json"
         ],
@@ -3555,16 +3732,16 @@
         "parameters": [
           {
             "in": "path",
-            "name": "key",
+            "name": "eventType",
             "required": true,
-            "type": "integer"
+            "type": "string"
           },
           {
             "in": "body",
             "name": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/SettingSetDto"
+              "$ref": "#/definitions/EventPublicationSetDto"
             }
           }
         ],
@@ -3789,6 +3966,73 @@
           },
           "204": {
             "description": "No Content"
+          }
+        }
+      }
+    },
+    "/v1/users/{userGuid}/resolved-authorization": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Gets a user's resolved permissions and partition access",
+        "description": "Returns every permission and every partition visible to the caller as granted, denied or undefined. It includes the user's direct record, effective state, Read or ReadAndWrite access, group sources and partition-hierarchy inheritance. Reading another user requires ReadUser; a user can read its own result.",
+        "operationId": "GetUserResolvedAuthorization",
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userGuid",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/UserResolvedAuthorizationDto"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
           }
         }
       }
@@ -4034,8 +4278,8 @@
         "tags": [
           "Users"
         ],
-        "summary": "Grants and revokes permissions of a user",
-        "description": "Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.",
+        "summary": "Grants, denies and clears permissions of a user",
+        "description": "Grants, explicitly denies and clears permissions in one request. At least one permission is required and none may be in more than one list. A deny overrides a permission the user would inherit from a group; clearing removes the explicit record. The caller must hold every permission it changes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.",
         "operationId": "SetUserPermissions",
         "consumes": [
           "application/json"
@@ -4183,7 +4427,7 @@
           "Users"
         ],
         "summary": "Changes the partitions of a user",
-        "description": "Adds and removes the partitions the user belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the edit permission.",
+        "description": "Adds and removes the partitions the user belongs to (membership) and sets or clears the partitions it can access, each with a Read or ReadAndWrite access type and as a grant or an explicit deny, in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the edit permission.",
         "operationId": "SetUserPartitions",
         "consumes": [
           "application/json"
@@ -4889,8 +5133,8 @@
         "tags": [
           "UserGroups"
         ],
-        "summary": "Grants and revokes permissions of a user group",
-        "description": "Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. Requires the ChangeUserGroupPermissions permission, which is separate from the edit permission.",
+        "summary": "Grants, denies and clears permissions of a user group",
+        "description": "Grants, explicitly denies and clears permissions in one request. At least one permission is required and none may be in more than one list. The caller must hold every permission it changes. Requires the ChangeUserGroupPermissions permission, which is separate from the edit permission.",
         "operationId": "SetUserGroupPermissions",
         "consumes": [
           "application/json"
@@ -4964,7 +5208,7 @@
           "UserGroups"
         ],
         "summary": "Changes the partitions of a user group",
-        "description": "Adds and removes the partitions the group belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserGroupPartitions permission, which is separate from the edit permission.",
+        "description": "Adds and removes the partitions the group belongs to (membership) and sets or clears the partitions it can access, each with a Read or ReadAndWrite access type and as a grant or an explicit deny, in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserGroupPartitions permission, which is separate from the edit permission.",
         "operationId": "SetUserGroupPartitions",
         "consumes": [
           "application/json"
@@ -5508,21 +5752,95 @@
         }
       }
     },
-    "/v1/partitions/{partitionGuid}/entities": {
-      "get": {
+    "/v1/partitions/{partitionGuid}/parent": {
+      "put": {
         "tags": [
           "Partitions"
         ],
+        "summary": "Moves a partition under another parent",
+        "description": "Sets the parent of the partition, which changes who can access it. Rejects a move that would create a cycle. A partition always has a parent, so there is no way to clear it. Setting the parent the partition already has does nothing. Requires the ChangePartitionParent permission, which is separate from the edit permission.",
+        "operationId": "SetPartitionParent",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/problem+json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partitionGuid",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ParentPartitionDto"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
+    "/v1/entities": {
+      "get": {
+        "tags": [
+          "Entities"
+        ],
         "summary": "Gets the entities placed in a partition",
-        "description": "Retrieves one paginated list of the entities of every kind placed directly in the partition: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.",
-        "operationId": "GetPartitionEntities",
+        "description": "Retrieves one paginated list of the entities of every kind placed directly in the partition given by partitionGuid: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.",
+        "operationId": "GetEntities",
         "produces": [
           "application/problem+json",
           "application/json"
         ],
         "parameters": [
           {
-            "in": "path",
+            "in": "query",
             "name": "partitionGuid",
             "required": true,
             "type": "string",
@@ -5609,35 +5927,25 @@
         }
       }
     },
-    "/v1/partitions/{partitionGuid}/parent": {
-      "put": {
+    "/v1/entities/{entityGuid}": {
+      "get": {
         "tags": [
-          "Partitions"
+          "Entities"
         ],
-        "summary": "Moves a partition under another parent",
-        "description": "Sets the parent of the partition, which changes who can access it. Rejects a move that would create a cycle. A partition always has a parent, so there is no way to clear it. Setting the parent the partition already has does nothing. Requires the ChangePartitionParent permission, which is separate from the edit permission.",
-        "operationId": "SetPartitionParent",
-        "consumes": [
-          "application/json"
-        ],
+        "summary": "Gets the shared information of a single entity",
+        "description": "Retrieves the kind-independent information of an entity: its kind, its optional name, its description and the partitions it is placed in. Returns 404 when the entity does not exist or the caller has access to none of its partitions. Read the kind-specific details from the endpoint of that kind.",
+        "operationId": "GetEntity",
         "produces": [
-          "application/problem+json"
+          "application/problem+json",
+          "application/json"
         ],
         "parameters": [
           {
             "in": "path",
-            "name": "partitionGuid",
+            "name": "entityGuid",
             "required": true,
             "type": "string",
             "format": "uuid"
-          },
-          {
-            "in": "body",
-            "name": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/ParentPartitionDto"
-            }
           }
         ],
         "responses": {
@@ -5671,8 +5979,11 @@
               "$ref": "#/definitions/ProblemDetails"
             }
           },
-          "204": {
-            "description": "No Content"
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/EntityDto"
+            }
           },
           "404": {
             "description": "Not Found",
@@ -7951,8 +8262,8 @@
         "tags": [
           "ServiceAccounts"
         ],
-        "summary": "Grants and revokes permissions of a service account",
-        "description": "Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. A caller cannot change its own permissions. Requires the ChangeServiceAccountPermissions permission, which is separate from the edit permission.",
+        "summary": "Grants, denies and clears permissions of a service account",
+        "description": "Grants, explicitly denies and clears permissions in one request. At least one permission is required and none may be in more than one list. The caller must hold every permission it changes. A caller cannot change its own permissions. Requires the ChangeServiceAccountPermissions permission, which is separate from the edit permission.",
         "operationId": "SetServiceAccountPermissions",
         "consumes": [
           "application/json"
@@ -8026,7 +8337,7 @@
           "ServiceAccounts"
         ],
         "summary": "Changes the partitions of a service account",
-        "description": "Adds and removes the partitions the account belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeServiceAccountPartitions permission, which is separate from the edit permission.",
+        "description": "Adds and removes the partitions the account belongs to (membership) and sets or clears the partitions it can access, each with a Read or ReadAndWrite access type and as a grant or an explicit deny, in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeServiceAccountPartitions permission, which is separate from the edit permission.",
         "operationId": "SetServiceAccountPartitions",
         "consumes": [
           "application/json"
@@ -8919,7 +9230,8 @@
   },
   "definitions": {
     "ActionType": {
-      "type": "integer"
+      "type": "integer",
+      "description": "A permission an actor can hold. Values are grouped into a hundred-wide band per area so related\r\npermissions sort together and new ones fit without renumbering: Articles 1–99, Items 101–199,\r\nUsers 201–299, UserGroups 301–399, ServiceAccounts 401–499, SupplyOrders 501–599, Partitions\r\n601–699, System 701–799, Audit 801–899."
     },
     "ActiveStateDto": {
       "type": "object",
@@ -9733,7 +10045,6 @@
         "auditLogType",
         "sourceType",
         "ipAddress",
-        "isLlmRequest",
         "occurredAt",
         "metadata"
       ],
@@ -9757,10 +10068,6 @@
           "description": "`null` when the origin was unknown or the command did not come from a network request.",
           "x-nullable": true
         },
-        "isLlmRequest": {
-          "type": "boolean",
-          "description": "Whether the caller declared that an LLM agent made the request. A hint, not proof."
-        },
         "occurredAt": {
           "type": "string",
           "format": "date-time"
@@ -9775,6 +10082,40 @@
       "description": "The command an audit log records, one member per audited command. The member is named after the command\r\nwithout its Command suffix."
     },
     "AuditSourceType": {
+      "type": "integer"
+    },
+    "AuthorizationSourceDto": {
+      "type": "object",
+      "description": "One direct or user-group record that contributed to an authorization decision.",
+      "required": [
+        "userGroupGuid",
+        "state"
+      ],
+      "properties": {
+        "userGroupGuid": {
+          "type": "string",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "state": {
+          "$ref": "#/definitions/AuthorizationState"
+        },
+        "accessType": {
+          "type": "integer",
+          "x-nullable": true
+        },
+        "partitionGuid": {
+          "type": "string",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "determinesEffectiveState": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "AuthorizationState": {
       "type": "integer"
     },
     "CapacityBand": {
@@ -9806,6 +10147,43 @@
       "description": "A free text of at most int Description.MaxLength characters; unlike Name, it may be empty.",
       "maxLength": 500
     },
+    "EntityDto": {
+      "type": "object",
+      "description": "The kind-independent information every entity shares: its identifier and kind, its optional name, its\r\ndescription and the partitions it is placed in. Read the kind-specific details from the endpoint of that kind.",
+      "required": [
+        "guid",
+        "entityType",
+        "name",
+        "description",
+        "partitionGuids"
+      ],
+      "properties": {
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "entityType": {
+          "$ref": "#/definitions/EntityType"
+        },
+        "name": {
+          "type": "string",
+          "description": "A name that is not blank and has between int Name.MinLength and int Name.MaxLength characters.",
+          "maxLength": 100,
+          "minLength": 1,
+          "x-nullable": true
+        },
+        "description": {
+          "$ref": "#/definitions/Description"
+        },
+        "partitionGuids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
     "EntityType": {
       "type": "integer"
     },
@@ -9833,8 +10211,42 @@
         }
       }
     },
-    "EventType": {
-      "type": "integer"
+    "EventPublicationSetDto": {
+      "type": "object",
+      "required": [
+        "isEnabled"
+      ],
+      "properties": {
+        "isEnabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "EventPublicationSettingDto": {
+      "type": "object",
+      "description": "Whether one integration-event routing key is written to the outbox. Domain events are always stored regardless.",
+      "required": [
+        "eventType",
+        "isEnabled"
+      ],
+      "properties": {
+        "eventType": {
+          "type": "string"
+        },
+        "isEnabled": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "updatedByActorGuid": {
+          "type": "string",
+          "format": "uuid",
+          "x-nullable": true
+        }
+      }
     },
     "ExternalId": {
       "type": "string",
@@ -11379,6 +11791,29 @@
         }
       }
     },
+    "PartitionAccessChange": {
+      "type": "object",
+      "description": "One partition-access change: the partition, how much it grants (PartitionAccessType PartitionAccessChange.AccessType) and whether it is\r\nan explicit deny rather than a grant. A deny overrides access the target would otherwise inherit from a user\r\ngroup.",
+      "required": [
+        "partitionGuid"
+      ],
+      "properties": {
+        "partitionGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "accessType": {
+          "$ref": "#/definitions/PartitionAccessType"
+        },
+        "deny": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "PartitionAccessType": {
+      "type": "integer"
+    },
     "PartitionCreateDto": {
       "type": "object",
       "required": [
@@ -11514,7 +11949,7 @@
     },
     "PartitionsChangeDto": {
       "type": "object",
-      "description": "Request body of the dedicated partition endpoints. Membership is the partitions the target\r\nbelongs to; access is the partitions it may reach. At least one list must be given, and no\r\npartition may be in both the add and the remove list of the same kind.",
+      "description": "Request body of the dedicated partition endpoints. Membership is the partitions the target belongs to;\r\naccess is the partitions it may reach, each set with an access type and as a grant or a deny. At least one\r\nlist must be given; no partition may be in both the membership add and remove lists, nor in both the access\r\nset and the access clear lists.",
       "properties": {
         "partitionsToAdd": {
           "type": "array",
@@ -11532,11 +11967,10 @@
           },
           "x-nullable": true
         },
-        "partitionAccessesToAdd": {
+        "partitionAccessesToSet": {
           "type": "array",
           "items": {
-            "type": "string",
-            "format": "uuid"
+            "$ref": "#/definitions/PartitionAccessChange"
           },
           "x-nullable": true
         },
@@ -11597,9 +12031,16 @@
     },
     "PermissionsChangeDto": {
       "type": "object",
-      "description": "Request body of the dedicated permission endpoints: the permissions to grant and to revoke in\r\none request. At least one must be given, and no permission may appear in both.",
+      "description": "Request body of the dedicated permission endpoints: the permissions to grant, to explicitly deny and\r\nto clear in one request. A grant and a deny both create an explicit record (a deny overrides a grant\r\ninherited from a user group); clearing removes the record so any inherited one applies again. At least\r\none list must be given, and no permission may appear in more than one of them.",
       "properties": {
-        "permissionsToAdd": {
+        "permissionsToGrant": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ActionType"
+          },
+          "x-nullable": true
+        },
+        "permissionsToDeny": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/ActionType"
@@ -11676,6 +12117,87 @@
             }
           },
           "x-nullable": true
+        }
+      }
+    },
+    "ResolvedPartitionAccessDto": {
+      "type": "object",
+      "required": [
+        "partitionGuid",
+        "directState",
+        "directAccessType",
+        "effectiveState",
+        "effectiveAccessType",
+        "isImplicit",
+        "isInherited",
+        "resolvedFromPartitionGuid",
+        "sources"
+      ],
+      "properties": {
+        "partitionGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "directState": {
+          "$ref": "#/definitions/AuthorizationState"
+        },
+        "directAccessType": {
+          "type": "integer",
+          "x-nullable": true
+        },
+        "effectiveState": {
+          "$ref": "#/definitions/AuthorizationState"
+        },
+        "effectiveAccessType": {
+          "type": "integer",
+          "x-nullable": true
+        },
+        "isImplicit": {
+          "type": "boolean"
+        },
+        "isInherited": {
+          "type": "boolean"
+        },
+        "resolvedFromPartitionGuid": {
+          "type": "string",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AuthorizationSourceDto"
+          }
+        }
+      }
+    },
+    "ResolvedPermissionDto": {
+      "type": "object",
+      "required": [
+        "permission",
+        "directState",
+        "effectiveState",
+        "isImplicit",
+        "sources"
+      ],
+      "properties": {
+        "permission": {
+          "$ref": "#/definitions/ActionType"
+        },
+        "directState": {
+          "$ref": "#/definitions/AuthorizationState"
+        },
+        "effectiveState": {
+          "$ref": "#/definitions/AuthorizationState"
+        },
+        "isImplicit": {
+          "type": "boolean"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AuthorizationSourceDto"
+          }
         }
       }
     },
@@ -11912,7 +12434,6 @@
       "type": "object",
       "required": [
         "key",
-        "scope",
         "value",
         "updatedAt",
         "updatedByActorGuid"
@@ -11920,11 +12441,6 @@
       "properties": {
         "key": {
           "$ref": "#/definitions/SettingKey"
-        },
-        "scope": {
-          "type": "integer",
-          "description": "The kind of event an event retention applies to, or `null` for the general value.",
-          "x-nullable": true
         },
         "value": {
           "type": "string",
@@ -11943,19 +12459,14 @@
     },
     "SettingKey": {
       "type": "integer",
-      "description": "The settings an administrator can change at run time. Every value is a duration."
+      "description": "The run-time retention settings an administrator can change. Every value is a duration. Other events are not kept\r\non a schedule: they are removed only when the entity they belong to is deleted."
     },
     "SettingSetDto": {
       "type": "object",
       "properties": {
-        "scope": {
-          "type": "integer",
-          "description": "For an event retention, the kind of event it applies to. Omit it for the general value. Other keys take no scope.",
-          "x-nullable": true
-        },
         "value": {
           "type": "string",
-          "description": "How long to keep the data, between 1 and 36500 days. `null` turns the setting off, so the data is\r\nkept forever (or, for a scoped event retention, the general value applies again).",
+          "description": "How long to keep the data, between 1 and 36500 days. `null` turns the setting off, so the data is\r\nkept forever.",
           "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
           "x-nullable": true
         },
@@ -12896,6 +13407,37 @@
         }
       }
     },
+    "UserResolvedAuthorizationDto": {
+      "type": "object",
+      "description": "A user's configured authorization resolved with its active user groups. Partition rows are limited to partitions\r\nvisible to the caller; every permission is returned, including undefined ones.",
+      "required": [
+        "userGuid",
+        "isActive",
+        "permissions",
+        "partitionAccesses"
+      ],
+      "properties": {
+        "userGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ResolvedPermissionDto"
+          }
+        },
+        "partitionAccesses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ResolvedPartitionAccessDto"
+          }
+        }
+      }
+    },
     "UserSummaryDto": {
       "type": "object",
       "description": "What a user list returns: the user's own columns and the groups it belongs to, without the authentication\r\nsettings, permissions, partitions and partition accesses. UserDto, from the get-by-guid query, has the rest.",
@@ -13007,7 +13549,7 @@
       "name": "StockEvents"
     },
     {
-      "name": "Settings"
+      "name": "System"
     },
     {
       "name": "Users"
@@ -13017,6 +13559,9 @@
     },
     {
       "name": "Partitions"
+    },
+    {
+      "name": "Entities"
     },
     {
       "name": "Identity"

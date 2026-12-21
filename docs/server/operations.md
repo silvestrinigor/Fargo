@@ -114,24 +114,27 @@ reached solely through the proxy.
 
 ### Retention
 
-How long events and audit logs are kept is a run-time setting, changed through
-the API (`PUT /v1/settings/{key}`, `fargo setting set`) rather than in
-configuration, so it needs no restart. Both are off by default: nothing is deleted.
+Stock-event and audit-log retention are run-time system settings, changed through
+the API under `/v1/system/settings` or with `fargo setting set`, so a change
+needs no restart. Both are off by default.
 
-| Setting key | Scope | Applies to |
+| Setting key | Default | Applies to |
 | --- | --- | --- |
-| `EventRetention` | none, or one event kind (`article`, `user`, `user-group`, `service-account`, `partition`, `container`, `stock`) | Every kind of event, or only that kind. A scoped value wins over the general one. |
-| `AuditLogRetention` | none | Audit logs. |
+| `StockEventRetention` | off | Stock events. Event-tracked stock is compacted into opening balances. |
+| `AuditLogRetention` | off | Audit logs. |
 
-Values are between 1 and 36500 days. Setting a value that would delete existing
-data needs `acknowledgeDataLoss`. Reading the settings needs the "read
-settings" permission and changing them "edit settings"; every change is audited.
+Other event histories have no scheduled retention. They are removed only when
+the entity they belong to is deleted.
 
-The maintenance service applies them on its own timers. Event retention deletes
-expired events, except the stock events of event-tracked articles: those are
-compacted into one opening balance per container, so the stock does not change.
-See [Events](../concepts/events.md#retention). Each run takes a database lock, so
-when several maintenance instances run, one does the work and the others skip.
+Values are between 1 and 36500 days. Setting a value that would delete or
+compact existing detail needs `acknowledgeDataLoss`. Reading the settings needs
+`ReadSystem` and changing them needs `EditSystem`; every change is audited.
+
+The maintenance service applies the settings on its own timers. Stock-event
+compaction writes one opening balance per container, so the current stock does
+not change. See [Events](../concepts/events.md#retention). Each run takes a
+database lock, so when several maintenance instances run, one does the work and
+the others skip.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |

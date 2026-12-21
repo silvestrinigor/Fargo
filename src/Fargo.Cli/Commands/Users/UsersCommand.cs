@@ -12,6 +12,8 @@ public sealed class UsersCommand : Command
 
         Add(new GetUserCommand(client));
 
+        Add(new GetUserResolvedAuthorizationCommand(client));
+
         Add(new CreateUserCommand(client));
 
         Add(new UpdateUserCommand(client));

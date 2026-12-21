@@ -120,6 +120,10 @@ public sealed record UserAccess(IReadOnlySet<int> Permissions, IReadOnlySet<Guid
 
     public bool CanReadServiceAccountEvents => Has(FargoPermissions.ReadServiceAccountEvents);
 
+    public bool CanReadSystem => Has(FargoPermissions.ReadSystem);
+
+    public bool CanEditSystem => Has(FargoPermissions.EditSystem);
+
     public bool CanCreateServiceAccounts => Has(FargoPermissions.CreateServiceAccount);
 
     public bool CanEditServiceAccounts => Has(FargoPermissions.EditServiceAccount);

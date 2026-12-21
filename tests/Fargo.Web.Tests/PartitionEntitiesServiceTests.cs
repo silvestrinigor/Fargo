@@ -151,7 +151,7 @@ public class PartitionEntitiesServiceTests
             var json = uri.AbsolutePath switch
             {
                 var path when path == "/v1/entities" => $$"""{"items":[{"guid":"{{ItemGuid}}","entityType":1},{"guid":"{{UserGuid}}","entityType":2},{"guid":"{{ServiceAccountGuid}}","entityType":2}],"totalCount":7,"hasNextPage":true}""",
-                "/v1/identity/access" => $$"""{"permissions":[50,23],"partitions":[]}""",
+                "/v1/identity/access" => $$"""{"permissions":[208,408],"partitions":[]}""",
                 "/v1/items" => $$"""{"items":[{"guid":"{{ItemGuid}}","articleGuid":"{{ArticleGuid}}","status":2,"isFixed":false}],"totalCount":1,"hasNextPage":false}""",
                 "/v1/users" => $$"""{"items":[{"guid":"{{UserGuid}}","nameid":"alice","firstName":"Alice","lastName":"Smith","isActive":false,"isAdmin":false}],"totalCount":1,"hasNextPage":false}""",
                 var path when path == $"/v1/articles/{ArticleGuid}" => $$"""{"guid":"{{ArticleGuid}}","name":"Bolt"}""",

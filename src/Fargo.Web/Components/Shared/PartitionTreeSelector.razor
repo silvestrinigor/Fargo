@@ -1,0 +1,58 @@
+@inject IStringLocalizer<ReferenceText> T
+
+<FluentSearch @bind-Value="_search" Immediate="true" ImmediateDelay="250"
+              Placeholder="@T["Partitions_SearchPlaceholder"]" Disabled="Disabled" />
+
+@if (Tree.Count == 0)
+{
+    <p class="fargo-muted">@T["Partitions_NoMatch"]</p>
+}
+else
+{
+    <FluentTreeView>
+        @foreach (var root in Tree.Roots.Where(x => Filter.Visible.Contains(x.Guid)))
+        {
+            @Node(root)
+        }
+    </FluentTreeView>
+}
+
+@code {
+    private string? _search;
+    private PartitionTreeFilter Filter => Tree.Filter(_search);
+
+    [Parameter, EditorRequired] public PartitionTree Tree { get; set; } = PartitionTree.Empty;
+    [Parameter, EditorRequired] public List<NamedReference> Selected { get; set; } = [];
+    [Parameter] public IReadOnlySet<Guid>? Accessible { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private RenderFragment Node(PartitionItem partition) => @<FluentTreeItem @key="partition.Guid"
+        Expanded="@(partition.IsGlobal || Filter.Open.Contains(partition.Guid))">
+        <FluentCheckbox Value="@Selected.Any(x => x.Guid == partition.Guid)"
+                        ValueChanged="@(value => ToggleAsync(partition, value))"
+                        Disabled="@(Disabled || (Selected.Any(x => x.Guid == partition.Guid) && Accessible is not null && !Accessible.Contains(partition.Guid)))"
+                        Label="@Tree.PathText(partition.Guid)" />
+        @foreach (var child in Tree.ChildrenOf(partition.Guid).Where(x => Filter.Visible.Contains(x.Guid)))
+        {
+            @Node(child)
+        }
+    </FluentTreeItem>;
+
+    private async Task ToggleAsync(PartitionItem partition, bool selected)
+    {
+        if (selected)
+        {
+            if (Selected.All(x => x.Guid != partition.Guid))
+            {
+                Selected.Add(new NamedReference(partition.Guid, partition.Name));
+            }
+        }
+        else if (Accessible is null || Accessible.Contains(partition.Guid))
+        {
+            Selected.RemoveAll(x => x.Guid == partition.Guid);
+        }
+
+        await OnChanged.InvokeAsync();
+    }
+}

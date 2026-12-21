@@ -1431,6 +1431,11 @@ namespace Fargo.Infrastructure.Migrations
                         },
                         new
                         {
+                            Id = 803,
+                            Name = "EventPublicationSet"
+                        },
+                        new
+                        {
                             Id = 901,
                             Name = "SupplyOrderCreate"
                         },

@@ -35,6 +35,7 @@ Commands:
   
                                            Examples:
                                              fargo user get 00000000-0000-0000-0000-000000000004
+  resolved-authorization <guid>            Show a user's direct and effective permissions and partition access.
   create                                   Create a new user account.
   
                                            Examples:
@@ -51,16 +52,17 @@ Commands:
                                            Examples:
                                              fargo user set-active 00000000-0000-0000-0000-000000000004 true
                                              fargo user set-active 00000000-0000-0000-0000-000000000004 false
-  set-permissions <guid>                   Grant and revoke permissions of a user.
+  set-permissions <guid>                   Grant, deny and clear permissions of a user.
   
-                                           Permissions are numeric ActionType codes (space-separated). This is a
-                                           separate operation from update and requires the ChangeUserPermissions
-                                           permission. You must hold every permission you grant or revoke.
-                                           You cannot change your own permissions.
+                                           Permissions are numeric ActionType codes (space-separated). Granting and
+                                           denying both create an explicit record (a deny overrides a permission the
+                                           user inherits from a group); clearing removes the record. This is a separate
+                                           operation from update and requires the ChangeUserPermissions permission. You
+                                           must hold every permission you change. You cannot change your own permissions.
   
                                            Examples:
-                                             fargo user set-permissions 00000000-0000-0000-0000-000000000004 --add 4 6
-                                             fargo user set-permissions 00000000-0000-0000-0000-000000000004 --add 4 --remove 2
+                                             fargo user set-permissions 00000000-0000-0000-0000-000000000004 --grant 4 6
+                                             fargo user set-permissions 00000000-0000-0000-0000-000000000004 --grant 4 --deny 2 --remove 3
   set-groups <guid>                        Add a user to, and remove it from, user groups.
   
                                            Joining a group hands the user the permissions of that group and of its
@@ -72,13 +74,15 @@ Commands:
                                              fargo user set-groups 00000000-0000-0000-0000-000000000004 --remove 00000000-0000-0000-0000-000000000003
   set-partitions <guid>                    Change the partitions of a user.
   
-                                           Membership is the partitions it belongs to; access is the partitions it
-                                           may reach. This is a separate operation from update and requires the
-                                           ChangeUserPartitions permission. You need access to every partition you touch.
+                                           Membership is the partitions it belongs to; access is the partitions it may
+                                           reach, each with a Read or ReadAndWrite access type and as a grant or an
+                                           explicit deny. A deny overrides access inherited from a group. This is a
+                                           separate operation from update and requires the ChangeUserPartitions
+                                           permission. You need access to every partition you touch.
   
                                            Examples:
-                                             fargo user set-partitions 00000000-0000-0000-0000-000000000004 --add-accesses 00000000-0000-0000-0000-000000000002
-                                             fargo user set-partitions 00000000-0000-0000-0000-000000000004 --add-memberships 00000000-0000-0000-0000-000000000002 --remove-accesses 00000000-0000-0000-0000-000000000005
+                                             fargo user set-partitions 00000000-0000-0000-0000-000000000004 --grant-write 00000000-0000-0000-0000-000000000002
+                                             fargo user set-partitions 00000000-0000-0000-0000-000000000004 --grant-read 00000000-0000-0000-0000-000000000002 --deny-access 00000000-0000-0000-0000-000000000005
   reset-password <guid>                    Reset the password of a user.
   
                                            The user must choose a new password at the next sign-in. You cannot reset
@@ -125,7 +129,6 @@ Commands:
   
                                            Examples:
                                              fargo user delete 00000000-0000-0000-0000-000000000004
-
 ```
 
 ## `fargo user list`
@@ -159,7 +162,6 @@ Options:
   -?, -h, --help             Show help and usage information
   --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 
 ## `fargo user get`
@@ -183,7 +185,26 @@ Options:
   -?, -h, --help             Show help and usage information
   --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
+```
 
+## `fargo user resolved-authorization`
+
+```text
+Description:
+  Show a user's direct and effective permissions and partition access.
+
+Usage:
+  fargo user resolved-authorization <guid> [options]
+
+Arguments:
+  <guid>  The user GUID.
+
+Options:
+  --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
+  --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
+  -?, -h, --help             Show help and usage information
+  --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
+  -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
 ```
 
 ## `fargo user create`
@@ -210,7 +231,6 @@ Options:
   -?, -h, --help                    Show help and usage information
   --api-server <api-server>         The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose                     Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 
 ## `fargo user update`
@@ -237,7 +257,6 @@ Options:
   -?, -h, --help             Show help and usage information
   --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 
 ## `fargo user set-active`
@@ -265,23 +284,23 @@ Options:
   -?, -h, --help             Show help and usage information
   --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 
 ## `fargo user set-permissions`
 
 ```text
 Description:
-  Grant and revoke permissions of a user.
+  Grant, deny and clear permissions of a user.
   
-  Permissions are numeric ActionType codes (space-separated). This is a
-  separate operation from update and requires the ChangeUserPermissions
-  permission. You must hold every permission you grant or revoke.
-  You cannot change your own permissions.
+  Permissions are numeric ActionType codes (space-separated). Granting and
+  denying both create an explicit record (a deny overrides a permission the
+  user inherits from a group); clearing removes the record. This is a separate
+  operation from update and requires the ChangeUserPermissions permission. You
+  must hold every permission you change. You cannot change your own permissions.
   
   Examples:
-    fargo user set-permissions 00000000-0000-0000-0000-000000000004 --add 4 6
-    fargo user set-permissions 00000000-0000-0000-0000-000000000004 --add 4 --remove 2
+    fargo user set-permissions 00000000-0000-0000-0000-000000000004 --grant 4 6
+    fargo user set-permissions 00000000-0000-0000-0000-000000000004 --grant 4 --deny 2 --remove 3
 
 Usage:
   fargo user set-permissions <guid> [options]
@@ -290,14 +309,14 @@ Arguments:
   <guid>  The a user GUID.
 
 Options:
-  --add <add>                ActionType permission codes to grant (space-separated).
-  --remove <remove>          ActionType permission codes to revoke (space-separated).
+  --grant <grant>            ActionType permission codes to grant (space-separated).
+  --deny <deny>              ActionType permission codes to explicitly deny (space-separated).
+  --remove <remove>          ActionType permission codes to clear (space-separated).
   --username <username>      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help             Show help and usage information
   --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 
 ## `fargo user set-groups`
@@ -328,7 +347,6 @@ Options:
   -?, -h, --help             Show help and usage information
   --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 
 ## `fargo user set-partitions`
@@ -337,13 +355,15 @@ Options:
 Description:
   Change the partitions of a user.
   
-  Membership is the partitions it belongs to; access is the partitions it
-  may reach. This is a separate operation from update and requires the
-  ChangeUserPartitions permission. You need access to every partition you touch.
+  Membership is the partitions it belongs to; access is the partitions it may
+  reach, each with a Read or ReadAndWrite access type and as a grant or an
+  explicit deny. A deny overrides access inherited from a group. This is a
+  separate operation from update and requires the ChangeUserPartitions
+  permission. You need access to every partition you touch.
   
   Examples:
-    fargo user set-partitions 00000000-0000-0000-0000-000000000004 --add-accesses 00000000-0000-0000-0000-000000000002
-    fargo user set-partitions 00000000-0000-0000-0000-000000000004 --add-memberships 00000000-0000-0000-0000-000000000002 --remove-accesses 00000000-0000-0000-0000-000000000005
+    fargo user set-partitions 00000000-0000-0000-0000-000000000004 --grant-write 00000000-0000-0000-0000-000000000002
+    fargo user set-partitions 00000000-0000-0000-0000-000000000004 --grant-read 00000000-0000-0000-0000-000000000002 --deny-access 00000000-0000-0000-0000-000000000005
 
 Usage:
   fargo user set-partitions <guid> [options]
@@ -354,14 +374,15 @@ Arguments:
 Options:
   --add-memberships <add-memberships>        Partition GUIDs to add to the membership (space-separated).
   --remove-memberships <remove-memberships>  Partition GUIDs to remove from the membership (space-separated).
-  --add-accesses <add-accesses>              Partition GUIDs to grant access to (space-separated).
-  --remove-accesses <remove-accesses>        Partition GUIDs to revoke access from (space-separated).
+  --grant-read <grant-read>                  Partition GUIDs to grant read-only access to (space-separated).
+  --grant-write <grant-write>                Partition GUIDs to grant read and write access to (space-separated).
+  --deny-access <deny-access>                Partition GUIDs to explicitly deny access to (space-separated).
+  --remove-accesses <remove-accesses>        Partition GUIDs to clear the access record of (space-separated).
   --username <username>                      Username to authenticate with for this invocation. Provide together with --password to sign in just for this command.
   --password <password>                      Password to authenticate with for this invocation. Provide together with --username to sign in just for this command.
   -?, -h, --help                             Show help and usage information
   --api-server <api-server>                  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose                              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 
 ## `fargo user reset-password`
@@ -390,7 +411,6 @@ Options:
   -?, -h, --help                    Show help and usage information
   --api-server <api-server>         The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose                     Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 
 ## `fargo user set-password-expiration`
@@ -419,7 +439,6 @@ Options:
   -?, -h, --help             Show help and usage information
   --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 
 ## `fargo user remove-password-expiration`
@@ -445,7 +464,6 @@ Options:
   -?, -h, --help             Show help and usage information
   --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 
 ## `fargo user events`
@@ -490,7 +508,6 @@ Options:
   -?, -h, --help             Show help and usage information
   --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 
 ## `fargo user delete`
@@ -514,6 +531,5 @@ Options:
   -?, -h, --help             Show help and usage information
   --api-server <api-server>  The Fargo API URL to connect to (e.g. https://localhost:7563). Overrides the configured API server for this invocation.
   -v, --verbose              Show detailed diagnostics for errors, including exception types, inner exceptions, and stack traces.
-
 ```
 

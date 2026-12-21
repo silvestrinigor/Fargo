@@ -1,0 +1,6 @@
+fluent-tree-view {
+    max-height: 320px;
+    overflow: auto;
+    border: 1px solid var(--fargo-border);
+    padding: 8px;
+}

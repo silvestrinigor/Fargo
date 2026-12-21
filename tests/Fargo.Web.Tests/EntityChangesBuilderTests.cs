@@ -90,6 +90,42 @@ public class EntityChangesBuilderTests
     }
 
     [Fact]
+    public void PermissionStates_ShouldSendGrantDenyAndClear()
+    {
+        var original = User();
+        original.PermissionStates[FargoPermissions.ReadItem] = AuthorizationStateView.Granted;
+        original.PermissionStates[FargoPermissions.MoveItem] = AuthorizationStateView.Denied;
+        var edited = original.Copy();
+        edited.PermissionStates[FargoPermissions.ReadItem] = AuthorizationStateView.Denied;
+        edited.PermissionStates[FargoPermissions.MoveItem] = AuthorizationStateView.Undefined;
+        edited.PermissionStates[FargoPermissions.CreateItem] = AuthorizationStateView.Granted;
+
+        var change = UserChangesBuilder.Build(original, edited, UserTabs.Permissions).Permissions;
+
+        Assert.Equal([FargoPermissions.CreateItem], change?.PermissionsToGrant?.Select(x => x!.Value));
+        Assert.Equal([FargoPermissions.ReadItem], change?.PermissionsToDeny?.Select(x => x!.Value));
+        Assert.Equal([FargoPermissions.MoveItem], change?.PermissionsToRemove?.Select(x => x!.Value));
+    }
+
+    [Fact]
+    public void PartitionAccessStates_ShouldSendReadAndDeny()
+    {
+        var original = User();
+        original.PartitionAccessStates[PartitionA] = new(
+            new NamedReference(PartitionA, "A"), AuthorizationStateView.Granted, 2);
+        var edited = original.Copy();
+        edited.PartitionAccessStates[PartitionA] = new(
+            new NamedReference(PartitionA, "A"), AuthorizationStateView.Denied, 2);
+        edited.PartitionAccessStates[PartitionB] = new(
+            new NamedReference(PartitionB, "B"), AuthorizationStateView.Granted, 1);
+
+        var set = UserChangesBuilder.Build(original, edited, UserTabs.Partitions).Partitions?.PartitionAccessesToSet;
+
+        Assert.Contains(set!, x => x.PartitionGuid == PartitionA && x.Deny is true);
+        Assert.Contains(set!, x => x.PartitionGuid == PartitionB && x.AccessType == 1 && x.Deny is false);
+    }
+
+    [Fact]
     public void AFirstNameOnceSet_CannotBeCleared()
     {
         var edited = User();

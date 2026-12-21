@@ -55,4 +55,5 @@
   <data name="Header_ThemeSystem" xml:space="preserve"><value>Match system</value></data>
   <data name="Header_ThemeLight" xml:space="preserve"><value>Light</value></data>
   <data name="Header_ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Nav_System" xml:space="preserve"><value>System</value></data>
 </root>

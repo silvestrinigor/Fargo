@@ -1,6 +1,6 @@
-@* The partitions of an entity as chips, with a search to add more. Shared by the create and edit forms. *@
-@implements IDisposable
+@* Standard partition selector: selected chips plus the visible partition hierarchy with checkboxes. *@
 @inject IStringLocalizer<ReferenceText> T
+@inject PartitionService PartitionApi
 
 @if (!CanChange)
 {
@@ -26,8 +26,7 @@ else
                 @if (CanChange && CanRemove(partition))
                 {
                     <FluentButton Appearance="Appearance.Stealth" Disabled="Disabled"
-                                  Title="@RemoveLabel(partition)"
-                                  aria-label="@RemoveLabel(partition)"
+                                  Title="@RemoveLabel(partition)" aria-label="@RemoveLabel(partition)"
                                   OnClick="() => RemoveAsync(partition)">
                         <FluentIcon Value="@(new RegularIcons.Size16.Dismiss())" Color="Color.Custom" CustomColor="currentColor" />
                     </FluentButton>
@@ -39,33 +38,19 @@ else
 
 @if (CanChange && CanSearch)
 {
-    <div class="partition-search">
-        <FluentSearch Value="@_search" ValueChanged="SearchAsync" Immediate="true"
-                      ImmediateDelay="300" Placeholder="@T["Partitions_SearchPlaceholder"]" Disabled="Disabled"
-                      Style="width: 100%;" />
-        @if (_searching)
-        {
-            <FluentProgressRing Width="20px" />
-        }
-        else if (_results.Count > 0)
-        {
-            <ul class="results" aria-label="@T["Partitions_ResultsLabel"]">
-                @foreach (var result in _results)
-                {
-                    <li>
-                        <button type="button" class="result-row" disabled="@Disabled" @onclick="() => AddAsync(result)">
-                            <PartitionName Guid="result.Guid" Name="@result.Name" State="result.State" Link="false" />
-                            <span class="result-add">@T["Partitions_Add"]</span>
-                        </button>
-                    </li>
-                }
-            </ul>
-        }
-        else if (_searched)
-        {
-            <p class="hint">@T["Partitions_NoMatch"]</p>
-        }
-    </div>
+    @if (_loadingTree)
+    {
+        <FluentProgressRing Width="20px" />
+    }
+    else if (_treeError)
+    {
+        <p class="hint">@T["Partitions_SearchNeedsPermission"]</p>
+    }
+    else
+    {
+        <PartitionTreeSelector Tree="_tree" Selected="Partitions" Accessible="Accessible"
+                               Disabled="Disabled" OnChanged="OnChanged" />
+    }
 }
 else if (CanChange)
 {
@@ -73,34 +58,45 @@ else if (CanChange)
 }
 
 @code {
-    private string? _search;
-    private IReadOnlyList<NamedReference> _results = [];
-    private bool _searching;
-    private bool _searched;
-    private CancellationTokenSource? _searchCts;
+    private PartitionTree _tree = PartitionTree.Empty;
+    private bool _loadingTree;
+    private bool _treeError;
+    private bool _loaded;
 
-    /// <summary>The chosen partitions. The picker changes this list in place and then raises <see cref="OnChanged"/>.</summary>
     [Parameter, EditorRequired] public List<NamedReference> Partitions { get; set; } = [];
-
     [Parameter] public bool CanChange { get; set; }
-
     [Parameter] public bool CanSearch { get; set; }
 
-    /// <summary>Searches partitions the user may add. Already chosen partitions are filtered out here.</summary>
+    // Kept for source compatibility with forms; the standard picker now loads the complete visible hierarchy.
     [Parameter] public Func<string?, CancellationToken, Task<IReadOnlyList<NamedReference>>>? Search { get; set; }
 
     [Parameter] public bool Disabled { get; set; }
-
-    /// <summary>
-    /// The partitions the user can access. A chosen partition outside it cannot be removed, since the API refuses to
-    /// change a partition the user cannot access. <see langword="null"/> allows removing any.
-    /// </summary>
     [Parameter] public IReadOnlySet<Guid>? Accessible { get; set; }
-
-    /// <summary>The text when no partition is chosen; "Not restricted to any partition." when not given.</summary>
     [Parameter] public string? EmptyText { get; set; }
-
     [Parameter] public EventCallback OnChanged { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loaded || !CanChange || !CanSearch)
+        {
+            return;
+        }
+
+        _loaded = true;
+        _loadingTree = true;
+        try
+        {
+            _tree = new PartitionTree(await PartitionApi.GetAllAsync());
+        }
+        catch (Exception)
+        {
+            _treeError = true;
+        }
+        finally
+        {
+            _loadingTree = false;
+        }
+    }
 
     private string RemoveLabel(NamedReference partition)
         => partition.Name is { } name ? T["Partitions_Remove", name] : T["Partitions_RemoveThis"];
@@ -110,77 +106,8 @@ else if (CanChange)
 
     private async Task RemoveAsync(NamedReference partition)
     {
-        if (!CanRemove(partition))
-        {
-            return;
-        }
-
+        if (!CanRemove(partition)) return;
         Partitions.RemoveAll(p => p.Guid == partition.Guid);
-        _results = [];
-        _searched = false;
-
         await OnChanged.InvokeAsync();
-    }
-
-    private async Task AddAsync(NamedReference partition)
-    {
-        if (Partitions.All(p => p.Guid != partition.Guid))
-        {
-            Partitions.Add(partition);
-        }
-
-        _results = _results.Where(p => p.Guid != partition.Guid).ToList();
-
-        await OnChanged.InvokeAsync();
-    }
-
-    private async Task SearchAsync(string? text)
-    {
-        _search = text;
-
-        _searchCts?.Cancel();
-
-        if (Search is null || string.IsNullOrWhiteSpace(text))
-        {
-            _results = [];
-            _searched = false;
-
-            return;
-        }
-
-        var cts = _searchCts = new CancellationTokenSource();
-
-        _searching = true;
-
-        try
-        {
-            var results = await Search(text, cts.Token);
-
-            if (cts.IsCancellationRequested)
-            {
-                return;
-            }
-
-            var chosen = Partitions.Select(p => p.Guid).ToHashSet();
-
-            _results = results.Where(r => !chosen.Contains(r.Guid)).ToList();
-            _searched = true;
-        }
-        catch (OperationCanceledException) when (cts.IsCancellationRequested)
-        {
-        }
-        finally
-        {
-            if (ReferenceEquals(_searchCts, cts))
-            {
-                _searching = false;
-            }
-        }
-    }
-
-    public void Dispose()
-    {
-        _searchCts?.Cancel();
-        _searchCts?.Dispose();
     }
 }

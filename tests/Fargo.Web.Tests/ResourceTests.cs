@@ -64,6 +64,7 @@ public partial class ResourceTests
         Assert.False(Localizers.For<CommonText>()["Action_Edit"].ResourceNotFound);
         Assert.False(Localizers.For<ApiErrorText>()["Generic"].ResourceNotFound);
         Assert.False(Localizers.For<ReferenceText>()["Reference_Unavailable"].ResourceNotFound);
+        Assert.False(Localizers.For<SystemText>()["Page_Title"].ResourceNotFound);
         Assert.False(string.IsNullOrEmpty(ValidationText.NameRequired));
     }
 

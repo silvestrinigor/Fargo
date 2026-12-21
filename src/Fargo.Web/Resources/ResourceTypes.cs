@@ -42,5 +42,8 @@ public sealed class ServiceAccountText;
 /// <summary>The shared history topic that lists an entity's events.</summary>
 public sealed class HistoryText;
 
+/// <summary>The system settings page.</summary>
+public sealed class SystemText;
+
 /// <summary>The AI chat assistant panel and page.</summary>
 public sealed class ChatText;

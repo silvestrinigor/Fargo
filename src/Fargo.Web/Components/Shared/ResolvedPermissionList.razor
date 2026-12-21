@@ -1,0 +1,39 @@
+@inject IStringLocalizer<PermissionText> T
+
+<div class="permission-groups">
+    @foreach (var group in PermissionCatalog.Groups)
+    {
+        <section class="permission-group">
+            <h3>@T[$"Group_{group.Key}"]</h3>
+            <ul class="resolved-list">
+                @foreach (var permission in group.Permissions)
+                {
+                    var state = Values.FirstOrDefault(x => x.Permission == permission.Value);
+                    <li>
+                        <span>@T[$"Permission_{permission.Name}"]</span>
+                        <span class="fargo-badge">@StateText(state?.EffectiveState ?? AuthorizationStateView.Undefined)</span>
+                        @if (state?.IsImplicit is true)
+                        {
+                            <span class="fargo-muted">@T["State_ImplicitGroup"]</span>
+                        }
+                        @if (state is not null && state.DirectState != AuthorizationStateView.Undefined)
+                        {
+                            <span class="fargo-muted">@T["State_Direct", StateText(state.DirectState)]</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PermissionAuthorizationView> Values { get; set; } = [];
+
+    private string StateText(AuthorizationStateView state) => state switch
+    {
+        AuthorizationStateView.Granted => T["State_Granted"],
+        AuthorizationStateView.Denied => T["State_Denied"],
+        _ => T["State_Undefined"],
+    };
+}

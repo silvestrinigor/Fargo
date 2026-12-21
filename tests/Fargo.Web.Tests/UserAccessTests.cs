@@ -18,8 +18,8 @@ public class UserAccessTests
     [Fact]
     public void ReadArticlePermission_ShouldMatchTheApiContract()
     {
-        // ActionType.ReadArticle is 48 in the API contract.
-        Assert.Equal(48, FargoPermissions.ReadArticle);
+        // ActionType.ReadArticle is 6 in the API contract.
+        Assert.Equal(6, FargoPermissions.ReadArticle);
     }
 
     [Fact]
@@ -39,23 +39,23 @@ public class UserAccessTests
     [Fact]
     public void ArticleEditPermissionNumbers_ShouldMatchTheApiContract()
     {
-        Assert.Equal(3, FargoPermissions.EditArticle);
-        Assert.Equal(44, FargoPermissions.ChangeArticlePartitions);
-        Assert.Equal(46, FargoPermissions.ActivateArticle);
-        Assert.Equal(52, FargoPermissions.ReadPartition);
+        Assert.Equal(2, FargoPermissions.EditArticle);
+        Assert.Equal(5, FargoPermissions.ChangeArticlePartitions);
+        Assert.Equal(4, FargoPermissions.ActivateArticle);
+        Assert.Equal(605, FargoPermissions.ReadPartition);
     }
 
     [Fact]
     public void PartitionPermissions_ShouldFollowTheirNumbers()
     {
-        var all = new UserAccess(new HashSet<int> { 15, 16, 17, 42, 52 }, new HashSet<Guid>());
+        var all = new UserAccess(new HashSet<int> { 601, 603, 602, 604, 605 }, new HashSet<Guid>());
         var moveOnly = new UserAccess(new HashSet<int> { FargoPermissions.ChangePartitionParent }, new HashSet<Guid>());
 
         Assert.True(all.CanCreatePartitions && all.CanDeletePartitions && all.CanEditPartitions && all.CanMovePartitions && all.CanReadPartitions);
         Assert.True(moveOnly.CanEditAnyPartitionPart);
         Assert.False(moveOnly.CanEditPartitions);
         Assert.False(UserAccess.None.CanEditAnyPartitionPart);
-        Assert.True(new UserAccess(new HashSet<int> { 2 }, new HashSet<Guid>()).CanDeleteArticles);
+        Assert.True(new UserAccess(new HashSet<int> { 3 }, new HashSet<Guid>()).CanDeleteArticles);
         Assert.False(UserAccess.None.CanDeleteArticles);
     }
 }

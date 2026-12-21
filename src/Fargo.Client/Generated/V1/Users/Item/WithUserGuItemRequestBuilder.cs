@@ -6,6 +6,7 @@ using Fargo.Client.V1.Users.Item.Partitions;
 using Fargo.Client.V1.Users.Item.Password;
 using Fargo.Client.V1.Users.Item.PasswordExpiration;
 using Fargo.Client.V1.Users.Item.Permissions;
+using Fargo.Client.V1.Users.Item.ResolvedAuthorization;
 using Fargo.Client.V1.Users.Item.UserGroups;
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
@@ -47,6 +48,11 @@ namespace Fargo.Client.V1.Users.Item
         public global::Fargo.Client.V1.Users.Item.Permissions.PermissionsRequestBuilder Permissions
         {
             get => new global::Fargo.Client.V1.Users.Item.Permissions.PermissionsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The resolvedAuthorization property</summary>
+        public global::Fargo.Client.V1.Users.Item.ResolvedAuthorization.ResolvedAuthorizationRequestBuilder ResolvedAuthorization
+        {
+            get => new global::Fargo.Client.V1.Users.Item.ResolvedAuthorization.ResolvedAuthorizationRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The userGroups property</summary>
         public global::Fargo.Client.V1.Users.Item.UserGroups.UserGroupsRequestBuilder UserGroups

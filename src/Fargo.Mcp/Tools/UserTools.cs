@@ -79,6 +79,18 @@ public static class UserTools
         return user?.ToSummary();
     }
 
+    [McpServerTool(Name = "fargo_users_get_resolved_authorization")]
+    [Description("Get every permission and caller-visible partition access of a user as direct and effective granted, denied or undefined states, including group and partition-inheritance sources. Reading another user requires ReadUser.")]
+    public static async Task<UserResolvedAuthorizationDto?> GetUserResolvedAuthorizationAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The GUID of the user.")] Guid userGuid,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+        return await client.V1.Users[userGuid].ResolvedAuthorization.GetAsync(cancellationToken: cancellationToken);
+    }
+
     [McpServerTool(Name = "fargo_users_create")]
     [Description("Create a new user. Without a password the user cannot sign in with credentials. Returns the GUID of the created user.")]
     public static async Task<Guid?> CreateUserAsync(

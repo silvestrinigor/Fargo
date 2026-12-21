@@ -38,12 +38,12 @@ Tools are grouped by resource and named `fargo_<resource>_<action>`:
 | Item events | `fargo_item_events_list` | Read-only |
 | Stock events | `fargo_stock_events_list`, `fargo_stock_events_add`, `fargo_stock_events_remove`, `fargo_stock_events_move`, `fargo_stock_events_lost`, `fargo_stock_events_found`, `fargo_stock_events_assemble`, `fargo_stock_events_disassemble` | Read/write |
 | Partitions | `fargo_partitions_list`, `fargo_partitions_get`, `fargo_partitions_create`, `fargo_partitions_update`, `fargo_partitions_set_parent`, `fargo_partitions_delete` | Read/write |
-| Users | `fargo_users_list`, `fargo_users_get`, `fargo_users_create`, `fargo_users_update`, `fargo_users_set_active`, `fargo_users_set_permissions`, `fargo_users_set_user_groups`, `fargo_users_set_partitions`, `fargo_users_reset_password`, `fargo_users_set_password_expiration`, `fargo_users_remove_password_expiration`, `fargo_users_delete` | Read/write |
+| Users | `fargo_users_list`, `fargo_users_get`, `fargo_users_get_resolved_authorization`, `fargo_users_create`, `fargo_users_update`, `fargo_users_set_active`, `fargo_users_set_permissions`, `fargo_users_set_user_groups`, `fargo_users_set_partitions`, `fargo_users_reset_password`, `fargo_users_set_password_expiration`, `fargo_users_remove_password_expiration`, `fargo_users_delete` | Read/write |
 | User groups | `fargo_usergroups_list`, `fargo_usergroups_get`, `fargo_usergroups_create`, `fargo_usergroups_update`, `fargo_usergroups_set_active`, `fargo_usergroups_set_permissions`, `fargo_usergroups_set_partitions`, `fargo_usergroups_set_parent`, `fargo_usergroups_remove_parent`, `fargo_usergroups_delete` | Read/write |
 | Service accounts | `fargo_serviceaccounts_list`, `fargo_serviceaccounts_get`, `fargo_serviceaccounts_create`, `fargo_serviceaccounts_update`, `fargo_serviceaccounts_set_active`, `fargo_serviceaccounts_set_permissions`, `fargo_serviceaccounts_set_partitions`, `fargo_serviceaccounts_rotate_secret`, `fargo_serviceaccounts_delete` | Read/write |
 | Entity events | `fargo_article_events_list`, `fargo_user_events_list`, `fargo_user_group_events_list`, `fargo_service_account_events_list`, `fargo_partition_events_list` | Read-only |
 | Audit logs | `fargo_auditlogs_list`, `fargo_auditlogs_get` | Read-only |
-| Settings | `fargo_settings_list`, `fargo_settings_set` | Read/write |
+| Settings | `fargo_settings_list`, `fargo_settings_set`, `fargo_settings_list_event_publication`, `fargo_settings_set_event_publication` | Read/write |
 | Metadata | `fargo_metadata_get` | Read-only |
 
 The list tools for articles, items, partitions, users and user groups accept

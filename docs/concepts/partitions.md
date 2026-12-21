@@ -108,6 +108,11 @@ So a user who inherits access to Warehouse A from a group, but is explicitly
 denied A · Shipping, sees all of Warehouse A except Shipping; and a user denied a
 partition on a group but granted it directly keeps the access.
 
+The resolved-authorization view lists every partition visible to the caller as
+granted, denied or undefined. It separates the user's direct rule from the
+effective access, names contributing groups, reports Read versus ReadAndWrite,
+and says when the result comes from an ancestor partition.
+
 ## Partitions of a new entity
 
 Every entity is created in the **global partition**, and that membership cannot be removed.

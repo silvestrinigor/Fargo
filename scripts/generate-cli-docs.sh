@@ -25,10 +25,10 @@ CLI_GROUPS=(
     "stock|Stock|add remove move lost found assemble disassemble list"
     "partition|Partition|list tree get create update set-parent events delete"
     "user-group|User Group|list tree get create update set-active set-permissions set-partitions set-parent remove-parent events delete"
-    "user|User|list get create update set-active set-permissions set-groups set-partitions reset-password set-password-expiration remove-password-expiration events delete"
+    "user|User|list get resolved-authorization create update set-active set-permissions set-groups set-partitions reset-password set-password-expiration remove-password-expiration events delete"
     "service-account|Service Account|list get create update set-active set-permissions set-partitions rotate-secret events delete"
     "audit|Audit|list get"
-    "setting|Setting|list set"
+    "setting|Setting|list set list-event-publication set-event-publication"
     "metadata|Metadata|entity-types audit-log-types action-types actor-types article-types article-tracking-modes article-event-types supply-order-statuses audit-source-types user-event-types user-group-event-types service-account-event-types partition-event-types setting-keys event-types item-event-types stock-event-types capacity-bands error-types"
     "realtime|Realtime|watch"
 )

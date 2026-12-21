@@ -13,7 +13,7 @@ namespace Fargo.Client.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class PartitionAccessChange : IAdditionalDataHolder, IParsable
     {
-        /// <summary>How much a partition access grants: read-only, or read and write.</summary>
+        /// <summary>The accessType property</summary>
         public int? AccessType { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
@@ -27,7 +27,6 @@ namespace Fargo.Client.Models
         public PartitionAccessChange()
         {
             AdditionalData = new Dictionary<string, object>();
-            AccessType = 2;
             Deny = false;
         }
         /// <summary>

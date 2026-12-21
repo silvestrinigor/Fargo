@@ -1,0 +1,158 @@
+@page "/system/settings"
+@inject Fargo.Web.Settings.SystemSettingsService Settings
+@inject UserAccessService Access
+@inject ApiErrors Errors
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SystemText> T
+
+<PageTitle>@T["Page_Title"] - Fargo</PageTitle>
+
+<div class="system-settings-page">
+    <h1>@T["Page_Title"]</h1>
+
+    @if (_loading)
+    {
+        <FluentProgressRing />
+        <p>@T["Page_Loading"]</p>
+    }
+    else if (_error is not null)
+    {
+        <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false">@_error</FluentMessageBar>
+    }
+    else if (_data is not null)
+    {
+        @if (_status is not null)
+        {
+            <FluentMessageBar Intent="MessageIntent.Info" AllowDismiss="false">@_status</FluentMessageBar>
+        }
+
+        <FluentTabs>
+            <FluentTab Label="@T["Retention_Title"]">
+                <FluentCard class="settings-card">
+                    <h2>@T["Retention_Title"]</h2>
+                    <p class="muted">@T["Retention_Description"]</p>
+                    <FluentNumberField TValue="double?" @bind-Value="_auditDays" Label="@T["Retention_Audit"]"
+                                       Min="1" Max="36500" Disabled="@(!_canEdit || _saving)" />
+                    <FluentButton Appearance="Appearance.Accent" Disabled="@(!_canEdit || _saving)"
+                                  OnClick="SaveAuditAsync">@T["Retention_SaveAudit"]</FluentButton>
+                    <FluentNumberField TValue="double?" @bind-Value="_stockDays" Label="@T["Retention_Stock"]"
+                                       Min="1" Max="36500" Disabled="@(!_canEdit || _saving)" />
+                    <FluentCheckbox @bind-Value="_acknowledge" Label="@T["Retention_DataLoss"]"
+                                    Disabled="@(!_canEdit || _saving)" />
+                    <FluentButton Appearance="Appearance.Accent" Disabled="@(!_canEdit || _saving)"
+                                  OnClick="SaveStockAsync">@T["Retention_SaveStock"]</FluentButton>
+                </FluentCard>
+            </FluentTab>
+            <FluentTab Label="@T["Publication_Title"]">
+                <FluentCard class="settings-card">
+                    <h2>@T["Publication_Title"]</h2>
+                    <p class="muted">@T["Publication_Description"]</p>
+                    @if (_data.EventPublication.Count == 0)
+                    {
+                        <p>@T["Publication_Empty"]</p>
+                    }
+                    else
+                    {
+                        <div class="publication-list">
+                            @foreach (var item in _data.EventPublication)
+                            {
+                                <div class="publication-row">
+                                    <code>@item.EventType</code>
+                                    <FluentCheckbox Value="@item.IsEnabled"
+                                                    ValueChanged="@(value => ChangePublicationAsync(item, value))"
+                                                    Label="@T["Publication_Enable"]"
+                                                    Disabled="@(!_canEdit || _saving)" />
+                                </div>
+                            }
+                        </div>
+                    }
+                </FluentCard>
+            </FluentTab>
+        </FluentTabs>
+    }
+</div>
+
+@code {
+    private Fargo.Web.Settings.SystemSettingsData? _data;
+    private double? _auditDays;
+    private double? _stockDays;
+    private bool _acknowledge;
+    private bool _canEdit;
+    private bool _loading = true;
+    private bool _saving;
+    private string? _error;
+    private string? _status;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            var access = await Access.GetAsync();
+            if (!access.CanReadSystem)
+            {
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            _canEdit = access.CanEditSystem;
+            await ReloadAsync();
+        }
+        catch (Fargo.Client.ErrorHandling.FargoApiException exception)
+        {
+            _error = Errors.Message(exception);
+        }
+        catch (Exception)
+        {
+            _error = T["Page_Error"];
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        _data = await Settings.GetAsync();
+        _auditDays = _data.AuditLogRetention.Days;
+        _stockDays = _data.StockEventRetention.Days;
+    }
+
+    private Task SaveAuditAsync() => SaveAsync(() => Settings.SetAuditLogRetentionAsync(_auditDays, _acknowledge));
+
+    private Task SaveStockAsync() => SaveAsync(() => Settings.SetStockEventRetentionAsync(_stockDays, _acknowledge));
+
+    private async Task ChangePublicationAsync(Fargo.Web.Settings.EventPublicationRow item, bool value)
+    {
+        await SaveAsync(() => Settings.SetEventPublicationAsync(item.EventType, value));
+    }
+
+    private async Task SaveAsync(Func<Task> save)
+    {
+        _saving = true;
+        _error = null;
+        try
+        {
+            await save();
+            await ReloadAsync();
+            _status = T["Save_Success"];
+        }
+        catch (Fargo.Client.ErrorHandling.FargoApiException exception)
+        {
+            _error = Errors.Message(exception);
+        }
+        catch (Exception)
+        {
+            _error = T["Save_Error"];
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

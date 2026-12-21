@@ -206,4 +206,5 @@
   <data name="Help_CreateGroup_P2" xml:space="preserve"><value>Permissions and partition access are set afterwards with Edit.</value></data>
   <data name="Tree_RestrictedGroup" xml:space="preserve"><value>Group you cannot see · {0}</value></data>
   <data name="Tree_HasHiddenGroups" xml:space="preserve"><value>Also in one or more groups you cannot see</value></data>
+  <data name="Section_PartitionAccess" xml:space="preserve"><value>Partition access</value></data>
 </root>

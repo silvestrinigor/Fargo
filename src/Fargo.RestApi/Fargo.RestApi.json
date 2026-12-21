@@ -5286,6 +5286,99 @@
         }
       }
     },
+    "/v1/users/{userGuid}/resolved-authorization": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Gets a user's resolved permissions and partition access",
+        "description": "Returns every permission and every partition visible to the caller as granted, denied or undefined. It includes the user's direct record, effective state, Read or ReadAndWrite access, group sources and partition-hierarchy inheritance. Reading another user requires ReadUser; a user can read its own result.",
+        "operationId": "GetUserResolvedAuthorization",
+        "parameters": [
+          {
+            "name": "userGuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResolvedAuthorizationDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/users": {
       "get": {
         "tags": [
@@ -13135,6 +13228,46 @@
       "AuditSourceType": {
         "type": "integer"
       },
+      "AuthorizationSourceDto": {
+        "required": [
+          "userGroupGuid",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "userGroupGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AuthorizationState"
+          },
+          "accessType": {
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "partitionGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "determinesEffectiveState": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "description": "One direct or user-group record that contributed to an authorization decision."
+      },
+      "AuthorizationState": {
+        "type": "integer"
+      },
       "CapacityBand": {
         "type": "integer"
       },
@@ -15241,9 +15374,7 @@
         "description": "One partition-access change: the partition, how much it grants (PartitionAccessType PartitionAccessChange.AccessType) and whether it is\r\nan explicit deny rather than a grant. A deny overrides access the target would otherwise inherit from a user\r\ngroup."
       },
       "PartitionAccessType": {
-        "type": "integer",
-        "description": "How much a partition access grants: read-only, or read and write.",
-        "default": 2
+        "type": "integer"
       },
       "PartitionCreateDto": {
         "required": [
@@ -15590,6 +15721,93 @@
               }
             },
             "description": "For an invalid request body, one entry per invalid field."
+          }
+        }
+      },
+      "ResolvedPartitionAccessDto": {
+        "required": [
+          "partitionGuid",
+          "directState",
+          "directAccessType",
+          "effectiveState",
+          "effectiveAccessType",
+          "isImplicit",
+          "isInherited",
+          "resolvedFromPartitionGuid",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "partitionGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "directState": {
+            "$ref": "#/components/schemas/AuthorizationState"
+          },
+          "directAccessType": {
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "effectiveState": {
+            "$ref": "#/components/schemas/AuthorizationState"
+          },
+          "effectiveAccessType": {
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "isImplicit": {
+            "type": "boolean"
+          },
+          "isInherited": {
+            "type": "boolean"
+          },
+          "resolvedFromPartitionGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuthorizationSourceDto"
+            }
+          }
+        }
+      },
+      "ResolvedPermissionDto": {
+        "required": [
+          "permission",
+          "directState",
+          "effectiveState",
+          "isImplicit",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "permission": {
+            "$ref": "#/components/schemas/ActionType"
+          },
+          "directState": {
+            "$ref": "#/components/schemas/AuthorizationState"
+          },
+          "effectiveState": {
+            "$ref": "#/components/schemas/AuthorizationState"
+          },
+          "isImplicit": {
+            "type": "boolean"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuthorizationSourceDto"
+            }
           }
         }
       },
@@ -16884,6 +17102,37 @@
             "type": "string"
           }
         }
+      },
+      "UserResolvedAuthorizationDto": {
+        "required": [
+          "userGuid",
+          "isActive",
+          "permissions",
+          "partitionAccesses"
+        ],
+        "type": "object",
+        "properties": {
+          "userGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResolvedPermissionDto"
+            }
+          },
+          "partitionAccesses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResolvedPartitionAccessDto"
+            }
+          }
+        },
+        "description": "A user's configured authorization resolved with its active user groups. Partition rows are limited to partitions\r\nvisible to the caller; every permission is returned, including undefined ones."
       },
       "UserSummaryDto": {
         "required": [

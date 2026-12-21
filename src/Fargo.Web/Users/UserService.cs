@@ -152,20 +152,60 @@ public sealed class UserService(CurrentUserApi api, NameResolver nameResolver, U
             return null;
         }
 
-        return dto is null
+        if (dto is null)
+        {
+            return null;
+        }
+
+        UserResolvedAuthorizationDto? resolved = null;
+        try
+        {
+            resolved = await client.V1.Users[userGuid].ResolvedAuthorization.GetAsync(cancellationToken: cancellationToken);
+        }
+        catch (NotFoundApiException)
+        {
+            // Older servers do not expose the resolved view; direct lists still keep the page usable.
+        }
+
+        var authorization = resolved is null
             ? null
-            : new UserDetails(
-                userGuid,
-                dto.Nameid ?? string.Empty,
-                Blank(dto.FirstName),
-                Blank(dto.LastName),
-                Blank(dto.Description),
-                dto.IsActive ?? true,
-                dto.IsAdmin ?? false,
-                Blank(dto.Authentication?.DefaultPasswordExpirationPeriod),
-                dto.Authentication?.RequirePasswordChangeAt,
-                References(dto.UserGroups),
-                Access(dto.Permissions, dto.Partitions, dto.PartitionAccesses));
+            : new UserAuthorizationView(
+                [.. (resolved.Permissions ?? []).Where(x => x.Permission.HasValue).Select(x => new PermissionAuthorizationView(
+                    x.Permission!.Value,
+                    (AuthorizationStateView)(x.DirectState ?? 0),
+                    (AuthorizationStateView)(x.EffectiveState ?? 0),
+                    x.IsImplicit ?? false))],
+                [.. (resolved.PartitionAccesses ?? []).Where(x => x.PartitionGuid.HasValue).Select(x => new PartitionAuthorizationView(
+                    new NamedReference(x.PartitionGuid!.Value, null),
+                    (AuthorizationStateView)(x.DirectState ?? 0),
+                    x.DirectAccessType,
+                    (AuthorizationStateView)(x.EffectiveState ?? 0),
+                    x.EffectiveAccessType,
+                    x.IsImplicit ?? false,
+                    x.IsInherited ?? false))]);
+
+        var directPermissions = authorization?.Permissions
+            .Where(x => x.DirectState == AuthorizationStateView.Granted)
+            .Select(x => (int?)x.Permission)
+            .ToList() ?? dto.Permissions;
+        var directAccesses = authorization?.Partitions
+            .Where(x => x.DirectState == AuthorizationStateView.Granted)
+            .Select(x => (Guid?)x.Partition.Guid)
+            .ToList() ?? dto.PartitionAccesses;
+
+        return new UserDetails(
+            userGuid,
+            dto.Nameid ?? string.Empty,
+            Blank(dto.FirstName),
+            Blank(dto.LastName),
+            Blank(dto.Description),
+            dto.IsActive ?? true,
+            dto.IsAdmin ?? false,
+            Blank(dto.Authentication?.DefaultPasswordExpirationPeriod),
+            dto.Authentication?.RequirePasswordChangeAt,
+            References(dto.UserGroups),
+            Access(directPermissions, dto.Partitions, directAccesses),
+            authorization);
     }
 
     /// <returns><see langword="null"/> when the group does not exist or the signed-in user cannot see it.</returns>
@@ -203,8 +243,14 @@ public sealed class UserService(CurrentUserApi api, NameResolver nameResolver, U
     {
         var groupsTask = nameResolver.UserGroupsAsync(user.Groups.Select(g => g.Guid), cancellationToken);
         var accessTask = ResolveAsync(user.Access, cancellationToken);
+        var authorizationTask = ResolveAuthorizationNamesAsync(user.ResolvedAuthorization, cancellationToken);
 
-        return user with { Groups = Named(user.Groups, await groupsTask), Access = await accessTask };
+        return user with
+        {
+            Groups = Named(user.Groups, await groupsTask),
+            Access = await accessTask,
+            ResolvedAuthorization = await authorizationTask,
+        };
     }
 
     public async Task<UserGroupDetails> ResolveNamesAsync(UserGroupDetails group, CancellationToken cancellationToken = default)
@@ -435,6 +481,27 @@ public sealed class UserService(CurrentUserApi api, NameResolver nameResolver, U
             Partitions = Named(model.Partitions, names),
             PartitionAccesses = Named(model.PartitionAccesses, names)
         };
+    }
+
+    private async Task<UserAuthorizationView?> ResolveAuthorizationNamesAsync(
+        UserAuthorizationView? authorization,
+        CancellationToken cancellationToken)
+    {
+        if (authorization is null)
+        {
+            return null;
+        }
+
+        var names = await nameResolver.PartitionsAsync(
+            authorization.Partitions.Select(x => x.Partition.Guid), cancellationToken);
+        var partitions = authorization.Partitions
+            .Select(x => x with
+            {
+                Partition = Named([x.Partition], names).Single(),
+            })
+            .ToList();
+
+        return authorization with { Partitions = partitions };
     }
 
     internal static ActorAccessModel Access(IEnumerable<int?>? permissions, IEnumerable<Guid?>? partitions, IEnumerable<Guid?>? accesses)

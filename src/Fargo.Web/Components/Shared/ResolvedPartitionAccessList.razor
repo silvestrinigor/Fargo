@@ -1,0 +1,41 @@
+@inject IStringLocalizer<PermissionText> T
+
+@if (Values.Count == 0)
+{
+    <p class="fargo-muted">@T["State_NoPartitions"]</p>
+}
+else
+{
+    <div class="access-list">
+        @foreach (var value in Values.OrderBy(x => x.Partition.Name))
+        {
+            <div class="access-row">
+                <PartitionName Guid="value.Partition.Guid" Name="value.Partition.Name" State="value.Partition.State" />
+                <FluentCheckbox Value="@(value.EffectiveState == AuthorizationStateView.Granted)"
+                                Disabled="true" Label="@T["Access_Read"]" />
+                <FluentCheckbox Value="@(value.EffectiveState == AuthorizationStateView.Granted && value.EffectiveAccessType == 2)"
+                                Disabled="true" Label="@T["Access_Write"]" />
+                <span class="fargo-badge">@StateText(value.EffectiveState)</span>
+                @if (value.IsImplicit)
+                {
+                    <span class="fargo-muted">@T["State_ImplicitGroup"]</span>
+                }
+                @if (value.IsInherited)
+                {
+                    <span class="fargo-muted">@T["Access_Inherited"]</span>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PartitionAuthorizationView> Values { get; set; } = [];
+
+    private string StateText(AuthorizationStateView state) => state switch
+    {
+        AuthorizationStateView.Granted => T["State_Granted"],
+        AuthorizationStateView.Denied => T["State_Denied"],
+        _ => T["State_Undefined"],
+    };
+}

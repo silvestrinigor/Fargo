@@ -82,4 +82,14 @@
   <data name="Permission_ReadAuditLogs" xml:space="preserve"><value>Read the audit log</value></data>
   <data name="Permission_ReadSystem" xml:space="preserve"><value>Read the settings</value></data>
   <data name="Permission_EditSystem" xml:space="preserve"><value>Edit the settings</value></data>
+  <data name="State_Granted" xml:space="preserve"><value>Granted</value></data>
+  <data name="State_Denied" xml:space="preserve"><value>Denied</value></data>
+  <data name="State_Undefined" xml:space="preserve"><value>Undefined</value></data>
+  <data name="State_ImplicitGroup" xml:space="preserve"><value>via user group</value></data>
+  <data name="State_Direct" xml:space="preserve"><value>Direct: {0}</value></data>
+  <data name="State_NoPartitions" xml:space="preserve"><value>No visible partitions.</value></data>
+  <data name="Access_Read" xml:space="preserve"><value>Read</value></data>
+  <data name="Access_Write" xml:space="preserve"><value>Write</value></data>
+  <data name="Access_ReadWrite" xml:space="preserve"><value>Read and write</value></data>
+  <data name="Access_Inherited" xml:space="preserve"><value>inherited from an ancestor partition</value></data>
 </root>

@@ -22,7 +22,7 @@ under separate paths.
 
 - **Append-only.** An event is never edited or deleted through the API. To correct
   something, do the correct thing and a new event records it. Only the
-  [retention](#retention), when it is set, removes old events.
+  [retention](#retention), when it is set, compacts old stock events.
 - **Owned by an entity.** Events belong to the entity they describe. Deleting the
   entity deletes its events, which is why there is no "deleted" event: the event
   would go away with the entity. (Deleting the entity is still audited, and
@@ -217,16 +217,14 @@ with it.
 
 ## Retention
 
-Events are kept forever unless the `EventRetention` setting is set. It can have a
-general value and one value per kind of event (`article`, `user`, `user-group`,
-`service-account`, `partition`, `container`, `stock`); the kind's own value wins.
-`container` is the item history, and `stock` is the stock events. With a value,
-the maintenance service removes older events about once an hour.
+Stock events are kept forever unless `StockEventRetention` is set. With a
+value, the maintenance service compacts older stock events about once an hour.
+All other event histories have no scheduled retention and are removed only when
+the entity they belong to is deleted.
 
-Most events are simply deleted, the stock events of entity-tracked items
-included. The stock of an event-tracked article is the sum
-of its stock events, though, so deleting them would change the stock. Instead,
-retention **compacts** them under the `stock` scope: for each container it
+The stock of an event-tracked article is the sum of its stock events, so deleting
+them would change the stock. Retention therefore **compacts** them: for each
+container it
 replaces the stock events before the cutoff with one **opening balance** that
 holds their net quantity, so the stock stays exactly the same. For example, if an
 article had 10 added in container A, 4 moved from A to B and 1 removed from B, the
