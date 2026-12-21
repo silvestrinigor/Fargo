@@ -146,125 +146,125 @@ public static class FargoPermissions
 {
     public const int CreateArticle = 1;
 
-    public const int DeleteArticle = 2;
+    public const int EditArticle = 2;
 
-    public const int EditArticle = 3;
+    public const int DeleteArticle = 3;
 
-    public const int CreateItem = 4;
+    public const int ActivateArticle = 4;
 
-    public const int DeleteItem = 5;
+    public const int ChangeArticlePartitions = 5;
 
-    public const int EditItem = 6;
+    public const int ReadArticle = 6;
 
-    public const int CreateUser = 7;
+    public const int ReadArticleEvents = 7;
 
-    public const int DeleteUser = 8;
+    public const int AssembleArticle = 8;
 
-    public const int EditUser = 9;
+    public const int CreateItem = 101;
 
-    public const int ChangeAnotherUserPassword = 10;
+    public const int EditItem = 102;
 
-    public const int CreateUserGroup = 11;
+    public const int DeleteItem = 103;
 
-    public const int DeleteUserGroup = 12;
+    public const int MoveItem = 104;
 
-    public const int EditUserGroup = 13;
+    public const int MarkItemLost = 105;
 
-    public const int ChangeUserGroupMembers = 14;
+    public const int FixItem = 106;
 
-    public const int CreatePartition = 15;
+    public const int ChangeItemPartitions = 107;
 
-    public const int DeletePartition = 16;
+    public const int ReadItem = 108;
 
-    public const int EditPartition = 17;
+    public const int ReadItemEvents = 109;
 
-    public const int ReadAuditLogs = 18;
+    public const int CreateUser = 201;
 
-    public const int CreateServiceAccount = 20;
+    public const int EditUser = 202;
 
-    public const int DeleteServiceAccount = 21;
+    public const int DeleteUser = 203;
 
-    public const int EditServiceAccount = 22;
+    public const int ActivateUser = 204;
 
-    public const int ReadServiceAccount = 23;
+    public const int ChangeAnotherUserPassword = 205;
 
-    public const int CreateSupplyOrder = 24;
+    public const int ChangeUserPermissions = 206;
 
-    public const int EditSupplyOrder = 25;
+    public const int ChangeUserPartitions = 207;
 
-    public const int PlaceSupplyOrder = 26;
+    public const int ReadUser = 208;
 
-    public const int ReceiveSupplyOrder = 27;
+    public const int ReadUserEvents = 209;
 
-    public const int CancelSupplyOrder = 28;
+    public const int CreateUserGroup = 301;
 
-    public const int CloseSupplyOrder = 29;
+    public const int EditUserGroup = 302;
 
-    public const int ReadSupplyOrders = 30;
+    public const int DeleteUserGroup = 303;
 
-    public const int ActivateUser = 31;
+    public const int ActivateUserGroup = 304;
 
-    public const int ActivateUserGroup = 32;
+    public const int ChangeUserGroupMembers = 305;
 
-    public const int ActivateServiceAccount = 33;
+    public const int ChangeUserGroupPermissions = 306;
 
-    public const int MoveItem = 34;
+    public const int ChangeUserGroupPartitions = 307;
 
-    public const int ChangeUserPermissions = 35;
+    public const int ChangeUserGroupParent = 308;
 
-    public const int ChangeUserGroupPermissions = 36;
+    public const int ReadUserGroup = 309;
 
-    public const int ChangeServiceAccountPermissions = 37;
+    public const int ReadUserGroupEvents = 310;
 
-    public const int ChangeUserPartitions = 38;
+    public const int CreateServiceAccount = 401;
 
-    public const int ChangeUserGroupPartitions = 39;
+    public const int EditServiceAccount = 402;
 
-    public const int ChangeServiceAccountPartitions = 40;
+    public const int DeleteServiceAccount = 403;
 
-    public const int ChangeUserGroupParent = 41;
+    public const int ActivateServiceAccount = 404;
 
-    public const int ChangePartitionParent = 42;
+    public const int RotateServiceAccountSecret = 405;
 
-    public const int RotateServiceAccountSecret = 43;
+    public const int ChangeServiceAccountPermissions = 406;
 
-    public const int ChangeArticlePartitions = 44;
+    public const int ChangeServiceAccountPartitions = 407;
 
-    public const int ChangeItemPartitions = 45;
+    public const int ReadServiceAccount = 408;
 
-    public const int ActivateArticle = 46;
+    public const int ReadServiceAccountEvents = 409;
 
-    public const int ReadArticleEvents = 47;
+    public const int CreateSupplyOrder = 501;
 
-    public const int ReadArticle = 48;
+    public const int EditSupplyOrder = 502;
 
-    public const int ReadItem = 49;
+    public const int PlaceSupplyOrder = 503;
 
-    public const int ReadUser = 50;
+    public const int ReceiveSupplyOrder = 504;
 
-    public const int ReadUserGroup = 51;
+    public const int CancelSupplyOrder = 505;
 
-    public const int ReadPartition = 52;
+    public const int CloseSupplyOrder = 506;
 
-    public const int ReadUserEvents = 53;
+    public const int ReadSupplyOrders = 507;
 
-    public const int ReadUserGroupEvents = 54;
+    public const int CreatePartition = 601;
 
-    public const int ReadServiceAccountEvents = 55;
+    public const int EditPartition = 602;
 
-    public const int ReadPartitionEvents = 56;
+    public const int DeletePartition = 603;
 
-    public const int ReadSettings = 57;
+    public const int ChangePartitionParent = 604;
 
-    public const int EditSettings = 58;
+    public const int ReadPartition = 605;
 
-    public const int ReadItemEvents = 59;
+    public const int ReadPartitionEvents = 606;
 
-    public const int MarkItemLost = 60;
+    public const int ReadSettings = 701;
 
-    public const int AssembleArticle = 61;
+    public const int EditSettings = 702;
 
-    public const int FixItem = 62;
+    public const int ReadAuditLogs = 801;
 }
 
 /// <summary>

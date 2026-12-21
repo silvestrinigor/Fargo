@@ -1555,302 +1555,302 @@ namespace Fargo.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
-                            Name = "DeleteArticle"
-                        },
-                        new
-                        {
-                            Id = 3,
                             Name = "EditArticle"
                         },
                         new
                         {
+                            Id = 3,
+                            Name = "DeleteArticle"
+                        },
+                        new
+                        {
                             Id = 4,
-                            Name = "CreateItem"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            Name = "DeleteItem"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            Name = "EditItem"
-                        },
-                        new
-                        {
-                            Id = 7,
-                            Name = "CreateUser"
-                        },
-                        new
-                        {
-                            Id = 8,
-                            Name = "DeleteUser"
-                        },
-                        new
-                        {
-                            Id = 9,
-                            Name = "EditUser"
-                        },
-                        new
-                        {
-                            Id = 10,
-                            Name = "ChangeAnotherUserPassword"
-                        },
-                        new
-                        {
-                            Id = 11,
-                            Name = "CreateUserGroup"
-                        },
-                        new
-                        {
-                            Id = 12,
-                            Name = "DeleteUserGroup"
-                        },
-                        new
-                        {
-                            Id = 13,
-                            Name = "EditUserGroup"
-                        },
-                        new
-                        {
-                            Id = 14,
-                            Name = "ChangeUserGroupMembers"
-                        },
-                        new
-                        {
-                            Id = 15,
-                            Name = "CreatePartition"
-                        },
-                        new
-                        {
-                            Id = 16,
-                            Name = "DeletePartition"
-                        },
-                        new
-                        {
-                            Id = 17,
-                            Name = "EditPartition"
-                        },
-                        new
-                        {
-                            Id = 18,
-                            Name = "ReadAuditLogs"
-                        },
-                        new
-                        {
-                            Id = 20,
-                            Name = "CreateServiceAccount"
-                        },
-                        new
-                        {
-                            Id = 21,
-                            Name = "DeleteServiceAccount"
-                        },
-                        new
-                        {
-                            Id = 22,
-                            Name = "EditServiceAccount"
-                        },
-                        new
-                        {
-                            Id = 23,
-                            Name = "ReadServiceAccount"
-                        },
-                        new
-                        {
-                            Id = 24,
-                            Name = "CreateSupplyOrder"
-                        },
-                        new
-                        {
-                            Id = 25,
-                            Name = "EditSupplyOrder"
-                        },
-                        new
-                        {
-                            Id = 26,
-                            Name = "PlaceSupplyOrder"
-                        },
-                        new
-                        {
-                            Id = 27,
-                            Name = "ReceiveSupplyOrder"
-                        },
-                        new
-                        {
-                            Id = 28,
-                            Name = "CancelSupplyOrder"
-                        },
-                        new
-                        {
-                            Id = 29,
-                            Name = "CloseSupplyOrder"
-                        },
-                        new
-                        {
-                            Id = 30,
-                            Name = "ReadSupplyOrders"
-                        },
-                        new
-                        {
-                            Id = 31,
-                            Name = "ActivateUser"
-                        },
-                        new
-                        {
-                            Id = 32,
-                            Name = "ActivateUserGroup"
-                        },
-                        new
-                        {
-                            Id = 33,
-                            Name = "ActivateServiceAccount"
-                        },
-                        new
-                        {
-                            Id = 34,
-                            Name = "MoveItem"
-                        },
-                        new
-                        {
-                            Id = 35,
-                            Name = "ChangeUserPermissions"
-                        },
-                        new
-                        {
-                            Id = 36,
-                            Name = "ChangeUserGroupPermissions"
-                        },
-                        new
-                        {
-                            Id = 37,
-                            Name = "ChangeServiceAccountPermissions"
-                        },
-                        new
-                        {
-                            Id = 38,
-                            Name = "ChangeUserPartitions"
-                        },
-                        new
-                        {
-                            Id = 39,
-                            Name = "ChangeUserGroupPartitions"
-                        },
-                        new
-                        {
-                            Id = 40,
-                            Name = "ChangeServiceAccountPartitions"
-                        },
-                        new
-                        {
-                            Id = 41,
-                            Name = "ChangeUserGroupParent"
-                        },
-                        new
-                        {
-                            Id = 42,
-                            Name = "ChangePartitionParent"
-                        },
-                        new
-                        {
-                            Id = 43,
-                            Name = "RotateServiceAccountSecret"
-                        },
-                        new
-                        {
-                            Id = 44,
-                            Name = "ChangeArticlePartitions"
-                        },
-                        new
-                        {
-                            Id = 45,
-                            Name = "ChangeItemPartitions"
-                        },
-                        new
-                        {
-                            Id = 46,
                             Name = "ActivateArticle"
                         },
                         new
                         {
-                            Id = 47,
-                            Name = "ReadArticleEvents"
+                            Id = 5,
+                            Name = "ChangeArticlePartitions"
                         },
                         new
                         {
-                            Id = 48,
+                            Id = 6,
                             Name = "ReadArticle"
                         },
                         new
                         {
-                            Id = 49,
-                            Name = "ReadItem"
+                            Id = 7,
+                            Name = "ReadArticleEvents"
                         },
                         new
                         {
-                            Id = 50,
-                            Name = "ReadUser"
-                        },
-                        new
-                        {
-                            Id = 51,
-                            Name = "ReadUserGroup"
-                        },
-                        new
-                        {
-                            Id = 52,
-                            Name = "ReadPartition"
-                        },
-                        new
-                        {
-                            Id = 53,
-                            Name = "ReadUserEvents"
-                        },
-                        new
-                        {
-                            Id = 54,
-                            Name = "ReadUserGroupEvents"
-                        },
-                        new
-                        {
-                            Id = 55,
-                            Name = "ReadServiceAccountEvents"
-                        },
-                        new
-                        {
-                            Id = 56,
-                            Name = "ReadPartitionEvents"
-                        },
-                        new
-                        {
-                            Id = 57,
-                            Name = "ReadSettings"
-                        },
-                        new
-                        {
-                            Id = 58,
-                            Name = "EditSettings"
-                        },
-                        new
-                        {
-                            Id = 59,
-                            Name = "ReadItemEvents"
-                        },
-                        new
-                        {
-                            Id = 60,
-                            Name = "MarkItemLost"
-                        },
-                        new
-                        {
-                            Id = 61,
+                            Id = 8,
                             Name = "AssembleArticle"
                         },
                         new
                         {
-                            Id = 62,
+                            Id = 101,
+                            Name = "CreateItem"
+                        },
+                        new
+                        {
+                            Id = 102,
+                            Name = "EditItem"
+                        },
+                        new
+                        {
+                            Id = 103,
+                            Name = "DeleteItem"
+                        },
+                        new
+                        {
+                            Id = 104,
+                            Name = "MoveItem"
+                        },
+                        new
+                        {
+                            Id = 105,
+                            Name = "MarkItemLost"
+                        },
+                        new
+                        {
+                            Id = 106,
                             Name = "FixItem"
+                        },
+                        new
+                        {
+                            Id = 107,
+                            Name = "ChangeItemPartitions"
+                        },
+                        new
+                        {
+                            Id = 108,
+                            Name = "ReadItem"
+                        },
+                        new
+                        {
+                            Id = 109,
+                            Name = "ReadItemEvents"
+                        },
+                        new
+                        {
+                            Id = 201,
+                            Name = "CreateUser"
+                        },
+                        new
+                        {
+                            Id = 202,
+                            Name = "EditUser"
+                        },
+                        new
+                        {
+                            Id = 203,
+                            Name = "DeleteUser"
+                        },
+                        new
+                        {
+                            Id = 204,
+                            Name = "ActivateUser"
+                        },
+                        new
+                        {
+                            Id = 205,
+                            Name = "ChangeAnotherUserPassword"
+                        },
+                        new
+                        {
+                            Id = 206,
+                            Name = "ChangeUserPermissions"
+                        },
+                        new
+                        {
+                            Id = 207,
+                            Name = "ChangeUserPartitions"
+                        },
+                        new
+                        {
+                            Id = 208,
+                            Name = "ReadUser"
+                        },
+                        new
+                        {
+                            Id = 209,
+                            Name = "ReadUserEvents"
+                        },
+                        new
+                        {
+                            Id = 301,
+                            Name = "CreateUserGroup"
+                        },
+                        new
+                        {
+                            Id = 302,
+                            Name = "EditUserGroup"
+                        },
+                        new
+                        {
+                            Id = 303,
+                            Name = "DeleteUserGroup"
+                        },
+                        new
+                        {
+                            Id = 304,
+                            Name = "ActivateUserGroup"
+                        },
+                        new
+                        {
+                            Id = 305,
+                            Name = "ChangeUserGroupMembers"
+                        },
+                        new
+                        {
+                            Id = 306,
+                            Name = "ChangeUserGroupPermissions"
+                        },
+                        new
+                        {
+                            Id = 307,
+                            Name = "ChangeUserGroupPartitions"
+                        },
+                        new
+                        {
+                            Id = 308,
+                            Name = "ChangeUserGroupParent"
+                        },
+                        new
+                        {
+                            Id = 309,
+                            Name = "ReadUserGroup"
+                        },
+                        new
+                        {
+                            Id = 310,
+                            Name = "ReadUserGroupEvents"
+                        },
+                        new
+                        {
+                            Id = 401,
+                            Name = "CreateServiceAccount"
+                        },
+                        new
+                        {
+                            Id = 402,
+                            Name = "EditServiceAccount"
+                        },
+                        new
+                        {
+                            Id = 403,
+                            Name = "DeleteServiceAccount"
+                        },
+                        new
+                        {
+                            Id = 404,
+                            Name = "ActivateServiceAccount"
+                        },
+                        new
+                        {
+                            Id = 405,
+                            Name = "RotateServiceAccountSecret"
+                        },
+                        new
+                        {
+                            Id = 406,
+                            Name = "ChangeServiceAccountPermissions"
+                        },
+                        new
+                        {
+                            Id = 407,
+                            Name = "ChangeServiceAccountPartitions"
+                        },
+                        new
+                        {
+                            Id = 408,
+                            Name = "ReadServiceAccount"
+                        },
+                        new
+                        {
+                            Id = 409,
+                            Name = "ReadServiceAccountEvents"
+                        },
+                        new
+                        {
+                            Id = 501,
+                            Name = "CreateSupplyOrder"
+                        },
+                        new
+                        {
+                            Id = 502,
+                            Name = "EditSupplyOrder"
+                        },
+                        new
+                        {
+                            Id = 503,
+                            Name = "PlaceSupplyOrder"
+                        },
+                        new
+                        {
+                            Id = 504,
+                            Name = "ReceiveSupplyOrder"
+                        },
+                        new
+                        {
+                            Id = 505,
+                            Name = "CancelSupplyOrder"
+                        },
+                        new
+                        {
+                            Id = 506,
+                            Name = "CloseSupplyOrder"
+                        },
+                        new
+                        {
+                            Id = 507,
+                            Name = "ReadSupplyOrders"
+                        },
+                        new
+                        {
+                            Id = 601,
+                            Name = "CreatePartition"
+                        },
+                        new
+                        {
+                            Id = 602,
+                            Name = "EditPartition"
+                        },
+                        new
+                        {
+                            Id = 603,
+                            Name = "DeletePartition"
+                        },
+                        new
+                        {
+                            Id = 604,
+                            Name = "ChangePartitionParent"
+                        },
+                        new
+                        {
+                            Id = 605,
+                            Name = "ReadPartition"
+                        },
+                        new
+                        {
+                            Id = 606,
+                            Name = "ReadPartitionEvents"
+                        },
+                        new
+                        {
+                            Id = 701,
+                            Name = "ReadSettings"
+                        },
+                        new
+                        {
+                            Id = 702,
+                            Name = "EditSettings"
+                        },
+                        new
+                        {
+                            Id = 801,
+                            Name = "ReadAuditLogs"
                         });
                 });
 

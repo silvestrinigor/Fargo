@@ -91,7 +91,7 @@ public sealed class ActorAuthorizationLoader(FargoDbContext context) : IActorAut
             FROM partitions child
             INNER JOIN subtree parent ON child.parent_partition_guid = parent.guid
         )
-        SELECT guid AS "Guid", parent_partition_guid AS "ParentPartitionGuid" FROM subtree;
+        SELECT guid, parent_partition_guid FROM subtree;
         """;
 
         var rows = await context.Database.SqlQuery<PartitionParentRow>(query).ToListAsync(cancellationToken);

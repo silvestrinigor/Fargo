@@ -13,14 +13,14 @@ internal static class FargoCodes
 
     // ActionType permission codes (Fargo.Core.Entities.Actors.ActionType).
     public const int CreateArticle = 1;
-    public const int DeleteArticle = 2;
-    public const int EditArticle = 3;
-    public const int CreateItem = 4;
-    public const int DeleteItem = 5;
-    public const int EditItem = 6;
-    public const int MoveItem = 34;
-    public const int ReadAuditLogs = 18;
-    public const int ReadItemEvents = 59;
-    public const int ReadArticle = 48;
-    public const int ReadItem = 49;
+    public const int EditArticle = 2;
+    public const int DeleteArticle = 3;
+    public const int CreateItem = 101;
+    public const int EditItem = 102;
+    public const int DeleteItem = 103;
+    public const int MoveItem = 104;
+    public const int ReadItemEvents = 109;
+    public const int ReadArticle = 6;
+    public const int ReadItem = 108;
+    public const int ReadAuditLogs = 801;
 }

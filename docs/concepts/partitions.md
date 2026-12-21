@@ -77,6 +77,37 @@ partitions it belongs to. An actor may access the resource when **any** of the r
 Because access is inherited downward, "a partition the actor can access"
 includes any partition that is a descendant of one the actor was granted.
 
+## Read and write access
+
+A partition access has a **type**:
+
+- **Read** lets the actor see the entities in the partition.
+- **Read and write** also lets the actor change them.
+
+Reading an entity needs read (or read and write) access to one of its
+partitions; editing or deleting it needs **read and write** access to one of
+them. An actor with only read access to a partition can see its entities but not
+change them. When an actor holds read access to one of an entity's partitions
+and read and write to another, the read and write access wins and the actor can
+change the entity.
+
+## Granting and denying access
+
+An access can be **granted** or **explicitly denied**, both directly on the
+actor and, for a user, through its user groups. The effective access to a
+partition is decided by the nearest record on the path from that partition up to
+the root, with the actor's own record taking precedence over its groups':
+
+- An explicit record on the actor itself wins over anything its groups say.
+- When the actor has none, its groups decide, and among groups a deny wins over
+  a grant.
+- A deny on a partition overrides access the actor would otherwise inherit from
+  an ancestor partition.
+
+So a user who inherits access to Warehouse A from a group, but is explicitly
+denied A · Shipping, sees all of Warehouse A except Shipping; and a user denied a
+partition on a group but granted it directly keeps the access.
+
 ## Partitions of a new entity
 
 Every entity is created in the **global partition**, and that membership cannot be removed.
@@ -95,7 +126,8 @@ Partitions are enforced on both reads and writes:
 - **Listings and lookups** never return entities outside the actor's accessible
   partitions — the filter is applied when data is fetched.
 - **Create, update, and delete** operations check partition access to the
-  affected entity (and to any partitions being added) before proceeding.
+  affected entity (and to any partitions being added) before proceeding; update
+  and delete need read and write access, not read alone.
 
 So a user scoped to one branch can neither view nor modify data in another.
 

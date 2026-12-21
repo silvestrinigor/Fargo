@@ -40,15 +40,26 @@ group must be granted them explicitly, otherwise reads return `403 Forbidden`.
 
 ## Direct and inherited grants
 
-A permission can be granted:
+A permission can be:
 
-- **directly to a user**, or
-- **to a user group** the user belongs to (and is inherited through
-  [nested groups](users-and-groups.md#nesting-groups)).
+- **granted directly to a user**,
+- **granted to a user group** the user belongs to (and inherited through
+  [nested groups](users-and-groups.md#nesting-groups)), or
+- **explicitly denied**, directly on a user or on a group.
 
-A user's **effective permissions** are the union of all of these. There is no
-"deny" — access is additive. Removing a permission means removing every grant
-(direct and via groups) that provides it.
+A user's **effective permissions** resolve by these rules:
+
+- An explicit record on the user itself wins over anything its groups say for
+  the same permission: a direct grant grants it, a direct deny blocks it.
+- When the user has no record of its own, its groups decide. Among groups a
+  deny wins over a grant.
+- A deny is therefore the way to carve an exception out of a permission a user
+  would otherwise inherit from a group.
+
+Clearing a permission removes the explicit record (grant or deny) so any
+inherited one applies again. Granting or denying a permission is gated: an actor
+can only grant or deny a permission it already holds, which prevents handing out
+or blocking access it does not have itself.
 
 ## How a permission is enforced
 

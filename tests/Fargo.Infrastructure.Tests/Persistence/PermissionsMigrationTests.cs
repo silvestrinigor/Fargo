@@ -47,7 +47,9 @@ public sealed class PermissionsMigrationTests : IAsyncLifetime
 
         await migrator.MigrateAsync();
 
-        Assert.Equal([1, 5], await QueryIntsAsync(context,
+        // The later RenumberActionTypesByArea migration remaps the stored codes: 5 becomes 103, while 1
+        // stays and 2/3 swap, so the group's {2,3} still reads as [2, 3].
+        Assert.Equal([1, 103], await QueryIntsAsync(context,
             $"SELECT action_type AS \"Value\" FROM actor_permissions WHERE actor_guid = '{ActorGuid}' ORDER BY action_type"));
         Assert.Equal([2, 3], await QueryIntsAsync(context,
             $"SELECT action_type AS \"Value\" FROM user_group_permissions WHERE user_group_guid = '{UserGroupGuid}' ORDER BY action_type"));

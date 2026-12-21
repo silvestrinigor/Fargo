@@ -68,7 +68,7 @@ public class UserGroupInheritedPermissionsTests(PostgresFixture postgres) : ICla
         var permissions = await InheritedAsync(child.Guid);
 
         Assert.Equal(
-            [ActionType.CreateItem, ActionType.DeleteItem, ActionType.EditItem, ActionType.ReadAuditLogs],
+            [ActionType.CreateItem, ActionType.EditItem, ActionType.DeleteItem, ActionType.ReadAuditLogs],
             permissions);
     }
 
