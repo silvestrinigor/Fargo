@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 namespace Fargo.RestApi.Endpoints;
 
 /// <remarks>
-/// Run-time settings. Today they are the retention periods read by the maintenance service.
+/// Run-time system settings: the retention periods read by the maintenance service and the outbox event publication.
 /// </remarks>
 public static class SettingEndpoints
 {
@@ -19,14 +19,20 @@ public static class SettingEndpoints
 
         group.MapGet("/", GetSettingsAsync)
             .WithName("GetSettings")
-            .WithSummary("Gets the settings")
-            .WithDescription("Lists the settings that are set, optionally only those of one key. A key with no entry is off. EventRetention can have a general value (no scope) and one value per event type (scope); the scoped value wins. AuditLogRetention takes no scope. Values are durations. Requires the ReadSystem permission.")
+            .WithSummary("Gets the retention settings")
+            .WithDescription("Lists the retention settings that are set, optionally only one key. A key with no entry is off, so the data is kept forever. Values are durations. Requires the ReadSystem permission.")
             .Produces<IReadOnlyList<SettingDto>>(StatusCodes.Status200OK);
 
-        group.MapPut("/{key}", SetSettingAsync)
-            .WithName("SetSetting")
-            .WithSummary("Sets or clears a setting")
-            .WithDescription("Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSystem permission. The change is audited.")
+        group.MapPut("/audit-log-retention", SetAuditLogRetentionAsync)
+            .WithName("SetAuditLogRetention")
+            .WithSummary("Sets or clears how long audit logs are kept")
+            .WithDescription("Sets the audit-log retention, or clears it when the value is null (kept forever). Between 1 and 36500 days. When audit logs older than the new value exist, the next retention run deletes them, so acknowledgeDataLoss must be true. Requires the EditSystem permission. The change is audited.")
+            .Produces(StatusCodes.Status204NoContent);
+
+        group.MapPut("/stock-event-retention", SetStockEventRetentionAsync)
+            .WithName("SetStockEventRetention")
+            .WithSummary("Sets or clears how long stock events are kept")
+            .WithDescription("Sets the stock-event retention, or clears it when the value is null (kept forever). Between 1 and 36500 days. Stock events of event-tracked articles older than the value are compacted into opening balances, which keeps the stock but loses the per-event detail, so acknowledgeDataLoss must be true when such events exist. Other kinds of event are not kept on a schedule; they are removed only when their entity is deleted. Requires the EditSystem permission. The change is audited.")
             .Produces(StatusCodes.Status204NoContent);
     }
 
@@ -36,13 +42,22 @@ public static class SettingEndpoints
         CancellationToken cancellationToken)
         => TypedResults.Ok(await handler.HandleAsync(new SettingsQuery(key), cancellationToken));
 
-    private static async Task<NoContent> SetSettingAsync(
-        SettingKey key,
+    private static async Task<NoContent> SetAuditLogRetentionAsync(
         SettingSetDto request,
         ICommandHandler<SettingSetCommand> handler,
         CancellationToken cancellationToken)
     {
-        await handler.HandleAsync(new SettingSetCommand(key, request), cancellationToken);
+        await handler.HandleAsync(new SettingSetCommand(SettingKey.AuditLogRetention, request), cancellationToken);
+
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<NoContent> SetStockEventRetentionAsync(
+        SettingSetDto request,
+        ICommandHandler<SettingSetCommand> handler,
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new SettingSetCommand(SettingKey.StockEventRetention, request), cancellationToken);
 
         return TypedResults.NoContent();
     }

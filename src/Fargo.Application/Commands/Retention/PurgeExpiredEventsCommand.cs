@@ -37,39 +37,26 @@ public sealed class PurgeExpiredEventsCommandHandler(
 
         var now = timeProvider.GetUtcNow();
 
-        long deleted = 0;
-        DateTimeOffset? stockCutoff = null;
-        TimeSpan? stockRetention = null;
-        IReadOnlyList<Guid> articles = [];
-
-        foreach (var eventType in Enum.GetValues<EventType>())
+        // Only stock events have a scheduled retention; every other kind of event is kept until its entity is deleted.
+        if (Setting.EffectiveStockEventRetention(settings) is not { } retention)
         {
-            if (Setting.EffectiveEventRetention(settings, eventType) is not { } retention)
-            {
-                continue;
-            }
-
-            var cutoff = now - retention;
-
-            var deletedOfType = await DeleteInBatchesAsync(eventType, cutoff, command.BatchSize, cancellationToken);
-
-            if (deletedOfType > 0)
-            {
-                logger.EventsPurged(deletedOfType, eventType, cutoff);
-            }
-
-            deleted += deletedOfType;
-
-            // Stock events have their own retention scope, which decides when they are compacted.
-            if (eventType == EventType.Stock)
-            {
-                stockCutoff = cutoff;
-                stockRetention = retention;
-                articles = await stockHistoryRepository.GetArticlesToCompactAsync(cutoff, cancellationToken);
-            }
+            return new EventRetentionRunDto(0, null, null, []);
         }
 
-        return new EventRetentionRunDto(deleted, stockCutoff, stockRetention, articles);
+        var cutoff = now - retention;
+
+        // Deletes the stock events that are not compacted (non-event-tracked articles); the event-tracked ones are
+        // listed for compaction instead, which preserves their stock.
+        var deleted = await DeleteInBatchesAsync(EventType.Stock, cutoff, command.BatchSize, cancellationToken);
+
+        if (deleted > 0)
+        {
+            logger.EventsPurged(deleted, EventType.Stock, cutoff);
+        }
+
+        var articles = await stockHistoryRepository.GetArticlesToCompactAsync(cutoff, cancellationToken);
+
+        return new EventRetentionRunDto(deleted, cutoff, retention, articles);
     }
 
     private async Task<long> DeleteInBatchesAsync(

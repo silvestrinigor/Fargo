@@ -2751,13 +2751,13 @@ namespace Fargo.Infrastructure.Migrations
                     b.HasData(
                         new
                         {
-                            Id = (short)1,
-                            Name = "EventRetention"
+                            Id = (short)2,
+                            Name = "AuditLogRetention"
                         },
                         new
                         {
-                            Id = (short)2,
-                            Name = "AuditLogRetention"
+                            Id = (short)3,
+                            Name = "StockEventRetention"
                         });
                 });
 

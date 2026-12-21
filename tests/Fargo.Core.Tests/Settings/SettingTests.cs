@@ -11,16 +11,16 @@ public class SettingTests
 
     private static readonly Guid Actor = Guid.Parse("7a1c0000-0000-4000-8000-0000000000ac");
 
-    private static Setting Retention(EventType? scope, double days)
-        => Setting.New(SettingKey.EventRetention, scope, TimeSpan.FromDays(days), Now, Actor);
+    private static Setting Retention(SettingKey key, double days)
+        => Setting.New(key, null, TimeSpan.FromDays(days), Now, Actor);
 
     [Fact]
     public void New_KeepsTheValueAndWhoSetIt()
     {
-        var setting = Retention(EventType.Article, 30);
+        var setting = Retention(SettingKey.StockEventRetention, 30);
 
-        Assert.Equal(SettingKey.EventRetention, setting.Key);
-        Assert.Equal(EventType.Article, setting.Scope);
+        Assert.Equal(SettingKey.StockEventRetention, setting.Key);
+        Assert.Null(setting.Scope);
         Assert.Equal(TimeSpan.FromDays(30), setting.Value);
         Assert.Equal(Now, setting.UpdatedAt);
         Assert.Equal(Actor, setting.UpdatedByActorGuid);
@@ -31,7 +31,8 @@ public class SettingTests
     [InlineData(36501)]
     public void Value_OutsideTheAllowedRange_IsRejected(double days)
     {
-        var ex = Assert.Throws<SettingRetentionOutOfRangeFargoCoreException>(() => Retention(null, days));
+        var ex = Assert.Throws<SettingRetentionOutOfRangeFargoCoreException>(
+            () => Retention(SettingKey.StockEventRetention, days));
 
         Assert.Equal(FargoErrorCodes.SettingRetentionOutOfRange, ex.Code);
         Assert.Equal(TimeSpan.FromDays(1), ex.Minimum);
@@ -39,35 +40,35 @@ public class SettingTests
     }
 
     [Fact]
-    public void AuditLogRetention_TakesNoScope()
+    public void NoSettingTakesAScope()
     {
         Assert.ThrowsAny<FargoCoreException>(
             () => Setting.New(SettingKey.AuditLogRetention, EventType.Container, TimeSpan.FromDays(30), Now, Actor));
+        Assert.ThrowsAny<FargoCoreException>(
+            () => Setting.New(SettingKey.StockEventRetention, EventType.Container, TimeSpan.FromDays(30), Now, Actor));
     }
 
     [Fact]
     public void UnknownKeyOrScope_IsRejected()
     {
         Assert.ThrowsAny<FargoCoreException>(() => Setting.ValidateScope((SettingKey)99, null));
-        Assert.ThrowsAny<FargoCoreException>(() => Setting.ValidateScope(SettingKey.EventRetention, (EventType)99));
+        Assert.ThrowsAny<FargoCoreException>(() => Setting.ValidateScope(SettingKey.StockEventRetention, (EventType)99));
     }
 
     [Fact]
-    public void EffectiveEventRetention_PrefersTheScopedValue()
+    public void EffectiveStockEventRetention_ReadsItsOwnKey()
     {
-        Setting[] settings = [Retention(null, 90), Retention(EventType.Article, 30)];
+        Setting[] settings = [Retention(SettingKey.StockEventRetention, 90)];
 
-        Assert.Equal(TimeSpan.FromDays(30), Setting.EffectiveEventRetention(settings, EventType.Article));
-        Assert.Equal(TimeSpan.FromDays(90), Setting.EffectiveEventRetention(settings, EventType.Container));
+        Assert.Equal(TimeSpan.FromDays(90), Setting.EffectiveStockEventRetention(settings));
     }
 
     [Fact]
-    public void EffectiveEventRetention_IsNullWhenNothingIsSet()
+    public void EffectiveStockEventRetention_IsNullWhenNothingIsSet()
     {
-        Setting[] settings = [Retention(EventType.Article, 30)];
+        Setting[] settings = [Retention(SettingKey.AuditLogRetention, 30)];
 
-        Assert.Null(Setting.EffectiveEventRetention(settings, EventType.User));
-        Assert.Null(Setting.EffectiveAuditLogRetention(settings));
+        Assert.Null(Setting.EffectiveStockEventRetention(settings));
     }
 
     [Fact]
@@ -75,7 +76,7 @@ public class SettingTests
     {
         Setting[] settings =
         [
-            Retention(null, 90),
+            Retention(SettingKey.StockEventRetention, 90),
             Setting.New(SettingKey.AuditLogRetention, null, TimeSpan.FromDays(365), Now, Actor),
         ];
 

@@ -12,36 +12,29 @@ public sealed class SetSettingCommand : Command
         : base("set", """
             Set or turn off a retention setting.
 
-            event-retention says how long events are kept, for every kind of event or,
-            with --scope, for one kind (article, user, user-group, service-account,
-            partition, container: the item events). audit-log-retention says how long audit logs
-            are kept. Values are between 1 and 36500 days. The maintenance service
-            applies them about once an hour.
+            stock-event-retention says how long the stock events of event-tracked
+            articles are kept before they are compacted into opening balances.
+            audit-log-retention says how long audit logs are kept. Values are between 1
+            and 36500 days. Other kinds of event are not kept on a schedule; they are
+            removed only when their entity is deleted. The maintenance service applies
+            the settings about once an hour.
 
-            Stock events of event-tracked articles are not deleted: they are compacted
-            into one opening balance per container, which keeps the stock but loses
-            who moved what before the cutoff. Stock at an earlier instant can no longer
-            be asked for.
+            Compacting keeps the stock but loses who moved what before the cutoff, and
+            the stock at an earlier instant can no longer be asked for.
 
-            When data older than the new value exists, the next run deletes it, so the
-            server refuses the change unless --acknowledge-data-loss is given. Requires
-            the "edit settings" permission; the change is audited.
+            When data older than the new value exists, the next run deletes (or
+            compacts) it, so the server refuses the change unless --acknowledge-data-loss
+            is given. Requires the "edit system" permission; the change is audited.
 
             Examples:
-              fargo setting set event-retention --days 365
-              fargo setting set event-retention --scope article --days 90 --acknowledge-data-loss
-              fargo setting set audit-log-retention --days 730
-              fargo setting set event-retention --scope article --off
+              fargo setting set stock-event-retention --days 365
+              fargo setting set audit-log-retention --days 730 --acknowledge-data-loss
+              fargo setting set stock-event-retention --off
             """)
     {
         var keyArgument = new Argument<string>("key")
         {
-            Description = "event-retention or audit-log-retention (or its number, see 'fargo metadata setting-keys')."
-        };
-
-        var scopeOption = new Option<string?>("--scope")
-        {
-            Description = "For event-retention, the kind of event it applies to (see 'fargo metadata event-types'). Omit for every kind."
+            Description = "stock-event-retention or audit-log-retention (or its number, see 'fargo metadata setting-keys')."
         };
 
         var daysOption = new Option<double?>("--days")
@@ -51,17 +44,15 @@ public sealed class SetSettingCommand : Command
 
         var offOption = new Option<bool>("--off")
         {
-            Description = "Turn the setting off: keep the data forever, or use the general value again for a scope."
+            Description = "Turn the setting off: keep the data forever."
         };
 
         var acknowledgeOption = new Option<bool>("--acknowledge-data-loss")
         {
-            Description = "Confirm that the next retention run deletes the data older than the new value."
+            Description = "Confirm that the next retention run deletes or compacts the data older than the new value."
         };
 
         Add(keyArgument);
-
-        Add(scopeOption);
 
         Add(daysOption);
 
@@ -83,34 +74,34 @@ public sealed class SetSettingCommand : Command
             {
                 result.AddError(keyError);
             }
-
-            if (result.GetValue(scopeOption) is { Length: > 0 } scope && !SettingKeys.TryParseScope(scope, out _, out var scopeError))
-            {
-                result.AddError(scopeError);
-            }
         });
 
         SetAction(async (parseResult, cancellationToken) =>
         {
-            var key = SettingKeys.Parse(parseResult.GetValue(keyArgument)!);
-            var scope = parseResult.GetValue(scopeOption);
+            var key = (SettingKey)SettingKeys.Parse(parseResult.GetValue(keyArgument)!);
             var days = parseResult.GetValue(daysOption);
 
-            await client.V1.System.Settings[key].PutAsync(
-                new SettingSetDto
-                {
-                    Scope = string.IsNullOrWhiteSpace(scope) ? null : SettingKeys.ParseScope(scope),
-                    Value = days is { } d ? TimeSpan.FromDays(d).ToString("c", CultureInfo.InvariantCulture) : null,
-                    AcknowledgeDataLoss = parseResult.GetValue(acknowledgeOption),
-                },
-                cancellationToken: cancellationToken);
+            var body = new SettingSetDto
+            {
+                Value = days is { } d ? TimeSpan.FromDays(d).ToString("c", CultureInfo.InvariantCulture) : null,
+                AcknowledgeDataLoss = parseResult.GetValue(acknowledgeOption),
+            };
 
-            var name = EnumFormatting.Format<SettingKey>(key) ?? key.ToString(CultureInfo.InvariantCulture);
+            switch (key)
+            {
+                case SettingKey.AuditLogRetention:
+                    await client.V1.System.Settings.AuditLogRetention.PutAsync(body, cancellationToken: cancellationToken);
+                    break;
+                case SettingKey.StockEventRetention:
+                    await client.V1.System.Settings.StockEventRetention.PutAsync(body, cancellationToken: cancellationToken);
+                    break;
+                default:
+                    throw new InvalidOperationException($"Unknown setting key '{key}'.");
+            }
 
             StatusWriter.Success(
                 days is null ? "Setting turned off." : "Setting updated.",
-                ("KEY", name),
-                ("SCOPE", string.IsNullOrWhiteSpace(scope) ? "(all events)" : scope),
+                ("KEY", EnumFormatting.Format<SettingKey>(key) ?? key.ToString()),
                 ("VALUE", days is { } value ? $"{value.ToString("0.##", CultureInfo.InvariantCulture)} days" : "off"));
 
             return 0;

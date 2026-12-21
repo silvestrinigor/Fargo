@@ -14,10 +14,8 @@ namespace Fargo.Client.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The settings an administrator can change at run time. Every value is a duration.</summary>
+        /// <summary>The run-time retention settings an administrator can change. Every value is a duration. Other events are not kepton a schedule: they are removed only when the entity they belong to is deleted.</summary>
         public int? Key { get; set; }
-        /// <summary>The kind of event an event retention applies to, or `null` for the general value.</summary>
-        public int? Scope { get; set; }
         /// <summary>The updatedAt property</summary>
         public DateTimeOffset? UpdatedAt { get; set; }
         /// <summary>The actor that set the value. Not a link: the actor may have been deleted since.</summary>
@@ -56,7 +54,6 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "key", n => { Key = n.GetIntValue(); } },
-                { "scope", n => { Scope = n.GetIntValue(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
                 { "updatedByActorGuid", n => { UpdatedByActorGuid = n.GetGuidValue(); } },
                 { "value", n => { Value = n.GetStringValue(); } },
@@ -70,7 +67,6 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("key", Key);
-            writer.WriteIntValue("scope", Scope);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteGuidValue("updatedByActorGuid", UpdatedByActorGuid);
             writer.WriteStringValue("value", Value);

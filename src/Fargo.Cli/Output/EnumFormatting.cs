@@ -337,8 +337,8 @@ public enum CapacityBand
 /// </summary>
 public enum SettingKey
 {
-    EventRetention = 1,
     AuditLogRetention = 2,
+    StockEventRetention = 3,
 }
 
 /// <summary>

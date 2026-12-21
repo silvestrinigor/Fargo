@@ -16,9 +16,7 @@ namespace Fargo.Client.Models
         public bool? AcknowledgeDataLoss { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>For an event retention, the kind of event it applies to. Omit it for the general value. Other keys take no scope.</summary>
-        public int? Scope { get; set; }
-        /// <summary>How long to keep the data, between 1 and 36500 days. `null` turns the setting off, so the data iskept forever (or, for a scoped event retention, the general value applies again).</summary>
+        /// <summary>How long to keep the data, between 1 and 36500 days. `null` turns the setting off, so the data iskept forever.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Value { get; set; }
@@ -53,7 +51,6 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "acknowledgeDataLoss", n => { AcknowledgeDataLoss = n.GetBoolValue(); } },
-                { "scope", n => { Scope = n.GetIntValue(); } },
                 { "value", n => { Value = n.GetStringValue(); } },
             };
         }
@@ -65,7 +62,6 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("acknowledgeDataLoss", AcknowledgeDataLoss);
-            writer.WriteIntValue("scope", Scope);
             writer.WriteStringValue("value", Value);
             writer.WriteAdditionalData(AdditionalData);
         }

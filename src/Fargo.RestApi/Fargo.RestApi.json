@@ -4646,8 +4646,8 @@
         "tags": [
           "System"
         ],
-        "summary": "Gets the settings",
-        "description": "Lists the settings that are set, optionally only those of one key. A key with no entry is off. EventRetention can have a general value (no scope) and one value per event type (scope); the scoped value wins. AuditLogRetention takes no scope. Values are durations. Requires the ReadSystem permission.",
+        "summary": "Gets the retention settings",
+        "description": "Lists the retention settings that are set, optionally only one key. A key with no entry is off, so the data is kept forever. Values are durations. Requires the ReadSystem permission.",
         "operationId": "GetSettings",
         "parameters": [
           {
@@ -4725,24 +4725,89 @@
         }
       }
     },
-    "/v1/system/settings/{key}": {
+    "/v1/system/settings/audit-log-retention": {
       "put": {
         "tags": [
           "System"
         ],
-        "summary": "Sets or clears a setting",
-        "description": "Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSystem permission. The change is audited.",
-        "operationId": "SetSetting",
-        "parameters": [
-          {
-            "name": "key",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/SettingKey"
+        "summary": "Sets or clears how long audit logs are kept",
+        "description": "Sets the audit-log retention, or clears it when the value is null (kept forever). Between 1 and 36500 days. When audit logs older than the new value exist, the next retention run deletes them, so acknowledgeDataLoss must be true. Requires the EditSystem permission. The change is audited.",
+        "operationId": "SetAuditLogRetention",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingSetDto"
+              }
             }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
           }
+        }
+      }
+    },
+    "/v1/system/settings/stock-event-retention": {
+      "put": {
+        "tags": [
+          "System"
         ],
+        "summary": "Sets or clears how long stock events are kept",
+        "description": "Sets the stock-event retention, or clears it when the value is null (kept forever). Between 1 and 36500 days. Stock events of event-tracked articles older than the value are compacted into opening balances, which keeps the stock but loses the per-event detail, so acknowledgeDataLoss must be true when such events exist. Other kinds of event are not kept on a schedule; they are removed only when their entity is deleted. Requires the EditSystem permission. The change is audited.",
+        "operationId": "SetStockEventRetention",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13009,9 +13074,6 @@
         },
         "description": "An error code the API reports in the `errorCode` extension of an error response."
       },
-      "EventType": {
-        "type": "integer"
-      },
       "ExternalId": {
         "maxLength": 128,
         "minLength": 1,
@@ -15575,7 +15637,6 @@
       "SettingDto": {
         "required": [
           "key",
-          "scope",
           "value",
           "updatedAt",
           "updatedByActorGuid"
@@ -15584,13 +15645,6 @@
         "properties": {
           "key": {
             "$ref": "#/components/schemas/SettingKey"
-          },
-          "scope": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "description": "The kind of event an event retention applies to, or `null` for the general value."
           },
           "value": {
             "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
@@ -15609,25 +15663,18 @@
       },
       "SettingKey": {
         "type": "integer",
-        "description": "The settings an administrator can change at run time. Every value is a duration."
+        "description": "The run-time retention settings an administrator can change. Every value is a duration. Other events are not kept\r\non a schedule: they are removed only when the entity they belong to is deleted."
       },
       "SettingSetDto": {
         "type": "object",
         "properties": {
-          "scope": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "description": "For an event retention, the kind of event it applies to. Omit it for the general value. Other keys take no scope."
-          },
           "value": {
             "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
             "type": [
               "null",
               "string"
             ],
-            "description": "How long to keep the data, between 1 and 36500 days. `null` turns the setting off, so the data is\r\nkept forever (or, for a scoped event retention, the general value applies again)."
+            "description": "How long to keep the data, between 1 and 36500 days. `null` turns the setting off, so the data is\r\nkept forever."
           },
           "acknowledgeDataLoss": {
             "type": "boolean",

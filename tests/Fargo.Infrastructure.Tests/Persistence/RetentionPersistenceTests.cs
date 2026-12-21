@@ -369,31 +369,26 @@ public class RetentionPersistenceTests(PostgresFixture postgres) : IClassFixture
     }
 
     [Fact]
-    public async Task Settings_AllowOneGeneralValueAndOneValuePerScope()
+    public async Task Settings_AllowOnlyOneValuePerKey()
     {
         await using (var context = postgres.CreateContext())
         {
             await context.Settings.ExecuteDeleteAsync();
             context.Settings.AddRange(
-                Setting.New(SettingKey.EventRetention, null, Retention, Start, Actor),
-                Setting.New(SettingKey.EventRetention, EventType.Article, Retention, Start, Actor));
+                Setting.New(SettingKey.StockEventRetention, null, Retention, Start, Actor),
+                Setting.New(SettingKey.AuditLogRetention, null, Retention, Start, Actor));
 
             await context.SaveChangesAsync();
         }
 
         await using (var context = postgres.CreateContext())
         {
-            var general = await new SettingRepository(context).GetAsync(SettingKey.EventRetention, null);
-            Assert.NotNull(general);
-            Assert.Equal(Retention, general!.Value);
+            var stock = await new SettingRepository(context).GetAsync(SettingKey.StockEventRetention, null);
+            Assert.NotNull(stock);
+            Assert.Equal(Retention, stock!.Value);
 
-            context.Settings.Add(Setting.New(SettingKey.EventRetention, null, Retention, Start, Actor));
-            await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
-        }
-
-        await using (var context = postgres.CreateContext())
-        {
-            context.Settings.Add(Setting.New(SettingKey.EventRetention, EventType.Article, Retention, Start, Actor));
+            // A second value for the same key violates the general-value unique index.
+            context.Settings.Add(Setting.New(SettingKey.StockEventRetention, null, Retention, Start, Actor));
             await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
         }
     }

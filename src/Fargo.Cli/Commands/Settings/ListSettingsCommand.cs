@@ -10,21 +10,21 @@ public sealed class ListSettingsCommand : Command
 {
     public ListSettingsCommand(FargoApiClient client)
         : base("list", """
-            List the settings that are set, as a table.
+            List the retention settings that are set, as a table.
 
-            A key with no entry is off: nothing is deleted. event-retention can have a
-            general value (no scope) and one value per event type; the scoped value
-            wins. audit-log-retention takes no scope. Requires the "read settings"
-            permission.
+            A key with no entry is off: the data is kept forever. stock-event-retention
+            applies to the stock events of event-tracked articles; audit-log-retention
+            to audit logs. Other kinds of event are removed only when their entity is
+            deleted. Requires the "read system" permission.
 
             Examples:
               fargo setting list
-              fargo setting list --key event-retention
+              fargo setting list --key stock-event-retention
             """)
     {
         var keyOption = new Option<string?>("--key")
         {
-            Description = "Only show this key: event-retention or audit-log-retention (or its number)."
+            Description = "Only show this key: stock-event-retention or audit-log-retention (or its number)."
         };
 
         Add(keyOption);
@@ -51,11 +51,10 @@ public sealed class ListSettingsCommand : Command
 
             new TableWriter<SettingDto>()
                 .Column("KEY", s => EnumFormatting.Format<SettingKey>(s.Key))
-                .Column("SCOPE", s => s.Scope is null ? "(all events)" : EnumFormatting.Format<EventType>(s.Scope))
                 .Column("VALUE", s => FormatDuration(s.Value))
                 .Column("UPDATED AT", s => s.UpdatedAt?.ToString("u"))
                 .Column("UPDATED BY", s => s.UpdatedByActorGuid?.ToString())
-                .EmptyMessage("No settings are set: events and audit logs are kept forever.")
+                .EmptyMessage("No retention settings are set: stock events and audit logs are kept forever.")
                 .Write(settings);
 
             return 0;

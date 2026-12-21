@@ -264,7 +264,7 @@ public static class ToolResults
         dto.OccurredAt);
 
 
-    public static SettingSummary ToSummary(this SettingDto dto) => new(dto.Key, dto.Scope, dto.Value, dto.UpdatedAt, dto.UpdatedByActorGuid);
+    public static SettingSummary ToSummary(this SettingDto dto) => new(dto.Key, dto.Value, dto.UpdatedAt, dto.UpdatedByActorGuid);
 }
 
 public sealed record ArticleSummary(
@@ -482,7 +482,6 @@ public sealed record ItemMovimentSummary(
 
 public sealed record SettingSummary(
     int? Key,
-    int? Scope,
     string? Value,
     DateTimeOffset? UpdatedAt,
     Guid? UpdatedByActorGuid);

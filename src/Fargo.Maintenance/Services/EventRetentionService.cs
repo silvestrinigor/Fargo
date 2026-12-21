@@ -8,12 +8,13 @@ using Microsoft.Extensions.Options;
 namespace Fargo.Maintenance.Services;
 
 /// <summary>
-/// Applies the <c>EventRetention</c> setting, once at startup and then every <see cref="EventRetentionOptions.Interval"/>.
+/// Applies the <c>StockEventRetention</c> setting, once at startup and then every <see cref="EventRetentionOptions.Interval"/>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A run first deletes expired events in batches, then compacts the stock events of each event-tracked article into
-/// opening balances, one article per transaction and scope, so a failure on one article leaves the others done.
+/// A run deletes the expired stock events that are not compacted, then compacts the stock events of each event-tracked
+/// article into opening balances, one article per transaction, so a failure on one article leaves the others done.
+/// Only stock events have a scheduled retention; every other kind of event is kept until its entity is deleted.
 /// </para>
 /// <para>
 /// The job lock is held for the whole run; another instance that finds it taken skips its run. Correctness does not

@@ -9,32 +9,32 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
-namespace Fargo.Client.V1.System.Settings.Item
+namespace Fargo.Client.V1.System.Settings.StockEventRetention
 {
     /// <summary>
-    /// Builds and executes requests for operations under \v1\system\settings\{key}
+    /// Builds and executes requests for operations under \v1\system\settings\stock-event-retention
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class WithKeyItemRequestBuilder : BaseRequestBuilder
+    public partial class StockEventRetentionRequestBuilder : BaseRequestBuilder
     {
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.System.Settings.Item.WithKeyItemRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.System.Settings.StockEventRetention.StockEventRetentionRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public WithKeyItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/system/settings/{key}", pathParameters)
+        public StockEventRetentionRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/system/settings/stock-event-retention", pathParameters)
         {
         }
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.System.Settings.Item.WithKeyItemRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.System.Settings.StockEventRetention.StockEventRetentionRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public WithKeyItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/system/settings/{key}", rawUrl)
+        public StockEventRetentionRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/system/settings/stock-event-retention", rawUrl)
         {
         }
         /// <summary>
-        /// Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSystem permission. The change is audited.
+        /// Sets the stock-event retention, or clears it when the value is null (kept forever). Between 1 and 36500 days. Stock events of event-tracked articles older than the value are compacted into opening balances, which keeps the stock but loses the per-event detail, so acknowledgeDataLoss must be true when such events exist. Other kinds of event are not kept on a schedule; they are removed only when their entity is deleted. Requires the EditSystem permission. The change is audited.
         /// </summary>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -66,7 +66,7 @@ namespace Fargo.Client.V1.System.Settings.Item
             await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSystem permission. The change is audited.
+        /// Sets the stock-event retention, or clears it when the value is null (kept forever). Between 1 and 36500 days. Stock events of event-tracked articles older than the value are compacted into opening balances, which keeps the stock but loses the per-event detail, so acknowledgeDataLoss must be true when such events exist. Other kinds of event are not kept on a schedule; they are removed only when their entity is deleted. Requires the EditSystem permission. The change is audited.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
@@ -90,18 +90,18 @@ namespace Fargo.Client.V1.System.Settings.Item
         /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.V1.System.Settings.Item.WithKeyItemRequestBuilder"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.V1.System.Settings.StockEventRetention.StockEventRetentionRequestBuilder"/></returns>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
-        public global::Fargo.Client.V1.System.Settings.Item.WithKeyItemRequestBuilder WithUrl(string rawUrl)
+        public global::Fargo.Client.V1.System.Settings.StockEventRetention.StockEventRetentionRequestBuilder WithUrl(string rawUrl)
         {
-            return new global::Fargo.Client.V1.System.Settings.Item.WithKeyItemRequestBuilder(rawUrl, RequestAdapter);
+            return new global::Fargo.Client.V1.System.Settings.StockEventRetention.StockEventRetentionRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class WithKeyItemRequestBuilderPutRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class StockEventRetentionRequestBuilderPutRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

@@ -5,8 +5,8 @@ namespace Fargo.Cli.Tests.Commands;
 public class SettingKeysTests
 {
     [Theory]
-    [InlineData("event-retention", 1)]
-    [InlineData("EventRetention", 1)]
+    [InlineData("stock-event-retention", 3)]
+    [InlineData("StockEventRetention", 3)]
     [InlineData("audit-log-retention", 2)]
     [InlineData("2", 2)]
     public void TryParse_AcceptsNamesAndNumbers(string value, int expected)
@@ -19,7 +19,7 @@ public class SettingKeysTests
     public void TryParse_RejectsAnUnknownKeyAndListsTheKnownOnes()
     {
         Assert.False(SettingKeys.TryParse("bogus", out _, out var error));
-        Assert.Contains("event-retention", error);
+        Assert.Contains("stock-event-retention", error);
     }
 
     [Theory]

@@ -25,8 +25,8 @@ public sealed class Setting
     public SettingKey Key { get; private init; }
 
     /// <summary>
-    /// The kind of event an <see cref="SettingKey.EventRetention"/> value applies to. <see langword="null"/> for the
-    /// general value and for keys without scopes.
+    /// Unused: no current setting takes a scope. Kept for historical rows written before the per-event-type event
+    /// retention was removed.
     /// </summary>
     public EventType? Scope { get; private init; }
 
@@ -49,17 +49,14 @@ public sealed class Setting
     }
 
     /// <summary>
-    /// The event retention that applies to <paramref name="eventType"/>: its scoped value, else the general one, else
-    /// <see langword="null"/> (keep forever).
+    /// The stock-event retention, or <see langword="null"/> (keep forever). Stock events of event-tracked articles
+    /// older than this are compacted into opening balances.
     /// </summary>
-    public static TimeSpan? EffectiveEventRetention(IEnumerable<Setting> settings, EventType eventType)
+    public static TimeSpan? EffectiveStockEventRetention(IEnumerable<Setting> settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        var retentions = settings.Where(s => s.Key == SettingKey.EventRetention).ToList();
-
-        return retentions.FirstOrDefault(s => s.Scope == eventType)?.Value
-            ?? retentions.FirstOrDefault(s => s.Scope is null)?.Value;
+        return settings.FirstOrDefault(s => s.Key == SettingKey.StockEventRetention && s.Scope is null)?.Value;
     }
 
     /// <summary>
@@ -112,7 +109,7 @@ public sealed class Setting
     }
 
     /// <exception cref="FargoCoreException">
-    /// The key is unknown, the key takes no scope but one is given, or the scope is unknown.
+    /// The key is unknown, a scope is given (no key takes one), or the scope is unknown.
     /// </exception>
     public static void ValidateScope(SettingKey key, EventType? scope)
     {
@@ -126,7 +123,8 @@ public sealed class Setting
             throw new SettingScopeUnknownFargoCoreException(eventType);
         }
 
-        if (key != SettingKey.EventRetention && scope is not null)
+        // No setting takes a scope any more; the column is kept only for historical rows.
+        if (scope is not null)
         {
             throw new SettingScopeNotAllowedFargoCoreException(key);
         }

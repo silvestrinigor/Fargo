@@ -23,8 +23,8 @@ public class PurgeExpiredAuditLogsCommandHandlerTests
     [Fact]
     public async Task WithoutRetention_ShouldDeleteNothing()
     {
-        // An event retention does not apply to audit logs.
-        Settings(Setting.New(SettingKey.EventRetention, null, TimeSpan.FromDays(30), clock.GetUtcNow(), Guid.Empty));
+        // A stock-event retention does not apply to audit logs.
+        Settings(Setting.New(SettingKey.StockEventRetention, null, TimeSpan.FromDays(30), clock.GetUtcNow(), Guid.Empty));
 
         var result = await CreateHandler().HandleAsync(new PurgeExpiredAuditLogsCommand(100));
 

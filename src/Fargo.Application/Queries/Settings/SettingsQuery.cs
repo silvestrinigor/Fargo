@@ -30,8 +30,6 @@ public sealed class SettingsQueryHandler(
         return [.. settings
             .Where(s => query.Key is null || s.Key == query.Key)
             .OrderBy(s => s.Key)
-            .ThenBy(s => s.Scope.HasValue)
-            .ThenBy(s => s.Scope)
             .Select(s => s.ToDto())];
     }
 }

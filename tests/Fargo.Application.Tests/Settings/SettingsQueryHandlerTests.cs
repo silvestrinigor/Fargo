@@ -30,20 +30,20 @@ public class SettingsQueryHandlerTests
     }
 
     [Fact]
-    public async Task ShouldListTheGeneralValueBeforeTheScopedOnesAndFilterByKey()
+    public async Task ShouldListTheSettingsOrderedByKeyAndFilterByKey()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadSystem]);
         settingRepository.GetAllAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<Setting>>(
         [
+            Setting.New(SettingKey.StockEventRetention, null, TimeSpan.FromDays(30), Now, Guid.Empty),
             Setting.New(SettingKey.AuditLogRetention, null, TimeSpan.FromDays(365), Now, Guid.Empty),
-            Setting.New(SettingKey.EventRetention, EventType.Article, TimeSpan.FromDays(30), Now, Guid.Empty),
-            Setting.New(SettingKey.EventRetention, null, TimeSpan.FromDays(90), Now, Guid.Empty),
         ]));
 
         var all = await CreateHandler().HandleAsync(new SettingsQuery());
-        var events = await CreateHandler().HandleAsync(new SettingsQuery(SettingKey.EventRetention));
+        var audit = await CreateHandler().HandleAsync(new SettingsQuery(SettingKey.AuditLogRetention));
 
-        Assert.Equal(3, all.Count);
-        Assert.Equal([null, EventType.Article], events.Select(s => s.Scope));
+        Assert.Equal(2, all.Count);
+        Assert.Equal([SettingKey.AuditLogRetention, SettingKey.StockEventRetention], all.Select(s => s.Key));
+        Assert.Equal([SettingKey.AuditLogRetention], audit.Select(s => s.Key));
     }
 }

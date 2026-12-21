@@ -31,9 +31,9 @@ public sealed class SettingSetCommandHandler(
 
         var set = command.Set;
 
-        Setting.ValidateScope(command.Key, set.Scope);
+        Setting.ValidateScope(command.Key, null);
 
-        var existing = await settingRepository.GetAsync(command.Key, set.Scope, cancellationToken);
+        var existing = await settingRepository.GetAsync(command.Key, null, cancellationToken);
 
         if (set.Value is not { } value)
         {
@@ -45,18 +45,18 @@ public sealed class SettingSetCommandHandler(
             return;
         }
 
-        Setting.Validate(command.Key, set.Scope, value);
+        Setting.Validate(command.Key, null, value);
 
         var now = timeProvider.GetUtcNow();
 
-        if (!set.AcknowledgeDataLoss && await WouldDeleteDataAsync(command.Key, set.Scope, now - value, cancellationToken))
+        if (!set.AcknowledgeDataLoss && await WouldDeleteDataAsync(command.Key, now - value, cancellationToken))
         {
             throw new SettingDataLossNotAcknowledgedFargoApplicationException(value);
         }
 
         if (existing is null)
         {
-            settingRepository.Add(Setting.New(command.Key, set.Scope, value, now, actor.Guid));
+            settingRepository.Add(Setting.New(command.Key, null, value, now, actor.Guid));
         }
         else
         {
@@ -66,34 +66,12 @@ public sealed class SettingSetCommandHandler(
 
     private async Task<bool> WouldDeleteDataAsync(
         SettingKey key,
-        EventType? scope,
         DateTimeOffset cutoff,
         CancellationToken cancellationToken)
-    {
-        if (key == SettingKey.AuditLogRetention)
+        => key switch
         {
-            return await retentionRepository.AnyAuditLogBeforeAsync(cutoff, cancellationToken);
-        }
-
-        IReadOnlyCollection<EventType> affected;
-
-        if (scope is { } eventType)
-        {
-            affected = [eventType];
-        }
-        else
-        {
-            // The general value applies only to the kinds of event without their own value.
-            var settings = await settingRepository.GetAllAsync(cancellationToken);
-
-            var scoped = settings
-                .Where(s => s.Key == SettingKey.EventRetention && s.Scope is not null)
-                .Select(s => s.Scope!.Value)
-                .ToHashSet();
-
-            affected = [.. Enum.GetValues<EventType>().Where(t => !scoped.Contains(t))];
-        }
-
-        return affected.Count > 0 && await retentionRepository.AnyEventBeforeAsync(affected, cutoff, cancellationToken);
-    }
+            SettingKey.AuditLogRetention => await retentionRepository.AnyAuditLogBeforeAsync(cutoff, cancellationToken),
+            SettingKey.StockEventRetention => await retentionRepository.AnyEventBeforeAsync([EventType.Stock], cutoff, cancellationToken),
+            _ => false,
+        };
 }

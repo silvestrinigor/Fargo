@@ -37,7 +37,7 @@ public class SettingSetCommandHandlerTests
         => ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.EditSystem]);
 
     private void Existing(Setting setting)
-        => settingRepository.GetAsync(setting.Key, setting.Scope, Arg.Any<CancellationToken>())
+        => settingRepository.GetAsync(setting.Key, null, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Setting?>(setting));
 
     [Fact]
@@ -46,41 +46,41 @@ public class SettingSetCommandHandlerTests
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadSystem]);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(() => CreateHandler().HandleAsync(
-            new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(Value: NinetyDays))));
+            new SettingSetCommand(SettingKey.StockEventRetention, new SettingSetDto(Value: NinetyDays))));
 
         settingRepository.DidNotReceive().Add(Arg.Any<Setting>());
     }
 
     [Fact]
-    public async Task NewValue_WithoutOlderData_ShouldAddIt()
+    public async Task NewStockEventRetention_WithoutOlderData_ShouldAddItAndCheckStockEvents()
     {
         Permitted();
 
         await CreateHandler().HandleAsync(
-            new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(EventType.Article, NinetyDays)));
+            new SettingSetCommand(SettingKey.StockEventRetention, new SettingSetDto(Value: NinetyDays)));
 
         settingRepository.Received(1).Add(Arg.Is<Setting>(s => s != null &&
-            s.Key == SettingKey.EventRetention
-            && s.Scope == EventType.Article
+            s.Key == SettingKey.StockEventRetention
+            && s.Scope == null
             && s.Value == NinetyDays
             && s.UpdatedByActorGuid == currentActor.Guid
             && s.UpdatedAt == clock.GetUtcNow()));
 
         await retentionRepository.Received(1).AnyEventBeforeAsync(
-            Arg.Is<IReadOnlyCollection<EventType>>(t => t != null && t.SequenceEqual(new[] { EventType.Article })),
+            Arg.Is<IReadOnlyCollection<EventType>>(t => t != null && t.SequenceEqual(new[] { EventType.Stock })),
             clock.GetUtcNow() - NinetyDays,
             Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task ValueThatDeletesData_WithoutAcknowledgement_ShouldThrowAndChangeNothing()
+    public async Task ValueThatCompactsStock_WithoutAcknowledgement_ShouldThrowAndChangeNothing()
     {
         Permitted();
         retentionRepository.AnyEventBeforeAsync(Arg.Any<IReadOnlyCollection<EventType>>(), Arg.Any<DateTimeOffset>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
 
         var exception = await Assert.ThrowsAsync<SettingDataLossNotAcknowledgedFargoApplicationException>(() => CreateHandler().HandleAsync(
-            new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(Value: NinetyDays))));
+            new SettingSetCommand(SettingKey.StockEventRetention, new SettingSetDto(Value: NinetyDays))));
 
         Assert.Equal(FargoErrorType.InvalidOperation, exception.ErrorType);
         Assert.Equal(FargoErrorCodes.SettingDataLossNotAcknowledged, exception.Code);
@@ -89,7 +89,7 @@ public class SettingSetCommandHandlerTests
     }
 
     [Fact]
-    public async Task ValueThatDeletesData_WithAcknowledgement_ShouldBeSet()
+    public async Task ValueThatDeletesAuditLogs_WithAcknowledgement_ShouldBeSet()
     {
         Permitted();
         retentionRepository.AnyAuditLogBeforeAsync(Arg.Any<DateTimeOffset>(), Arg.Any<CancellationToken>())
@@ -102,31 +102,14 @@ public class SettingSetCommandHandlerTests
     }
 
     [Fact]
-    public async Task GeneralEventRetention_ChecksOnlyTheKindsWithoutTheirOwnValue()
-    {
-        Permitted();
-        var scoped = Setting.New(SettingKey.EventRetention, EventType.Container, TimeSpan.FromDays(365), clock.GetUtcNow(), Guid.NewGuid());
-        settingRepository.GetAllAsync(Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<Setting>>([scoped]));
-
-        await CreateHandler().HandleAsync(
-            new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(Value: NinetyDays)));
-
-        await retentionRepository.Received(1).AnyEventBeforeAsync(
-            Arg.Is<IReadOnlyCollection<EventType>>(t => t != null && !t.Contains(EventType.Container) && t.Contains(EventType.Article)),
-            Arg.Any<DateTimeOffset>(),
-            Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
     public async Task ExistingValue_ShouldBeChanged()
     {
         Permitted();
-        var setting = Setting.New(SettingKey.EventRetention, null, TimeSpan.FromDays(365), clock.GetUtcNow().AddDays(-1), Guid.NewGuid());
+        var setting = Setting.New(SettingKey.StockEventRetention, null, TimeSpan.FromDays(365), clock.GetUtcNow().AddDays(-1), Guid.NewGuid());
         Existing(setting);
 
         await CreateHandler().HandleAsync(
-            new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(Value: NinetyDays)));
+            new SettingSetCommand(SettingKey.StockEventRetention, new SettingSetDto(Value: NinetyDays)));
 
         Assert.Equal(NinetyDays, setting.Value);
         Assert.Equal(currentActor.Guid, setting.UpdatedByActorGuid);
@@ -137,23 +120,14 @@ public class SettingSetCommandHandlerTests
     public async Task NullValue_ShouldRemoveTheSettingWithoutAnyCheck()
     {
         Permitted();
-        var setting = Setting.New(SettingKey.EventRetention, null, NinetyDays, clock.GetUtcNow(), Guid.NewGuid());
+        var setting = Setting.New(SettingKey.StockEventRetention, null, NinetyDays, clock.GetUtcNow(), Guid.NewGuid());
         Existing(setting);
 
-        await CreateHandler().HandleAsync(new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto()));
+        await CreateHandler().HandleAsync(new SettingSetCommand(SettingKey.StockEventRetention, new SettingSetDto()));
 
         settingRepository.Received(1).Remove(setting);
 
         await retentionRepository.DidNotReceiveWithAnyArgs().AnyEventBeforeAsync(default!, default);
-    }
-
-    [Fact]
-    public async Task ScopeOnAKeyWithoutScopes_ShouldThrow()
-    {
-        Permitted();
-
-        await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SettingSetCommand(
-            SettingKey.AuditLogRetention, new SettingSetDto(EventType.Container, NinetyDays))));
     }
 
     [Fact]
@@ -162,6 +136,6 @@ public class SettingSetCommandHandlerTests
         Permitted();
 
         await Assert.ThrowsAnyAsync<FargoCoreException>(() => CreateHandler().HandleAsync(new SettingSetCommand(
-            SettingKey.EventRetention, new SettingSetDto(Value: TimeSpan.FromHours(1)))));
+            SettingKey.StockEventRetention, new SettingSetDto(Value: TimeSpan.FromHours(1)))));
     }
 }
