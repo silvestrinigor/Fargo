@@ -1,0 +1,8 @@
+all entities Partitions, Name, Description property will be moved to the Entity class.
+on the db models, the partitions will be related with the entity table, not with the specificy entity tables.
+entity will have the property Name?, being optional by items.
+entity will have the property Description, that can be empty.
+in the case of Actors, the nameid will be in the Name? property with the extra Nameid validations.
+should exist a new endpoint /entities to get entity related informations.
+GET /partitions/<guid>/entities should be move to the endpoint /entities?partitionGuid=<guid>
+to update some entity partitions, should be used the endpoint PUT /entities/<guid>/partitions.

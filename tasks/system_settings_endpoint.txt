@@ -1,0 +1,17 @@
+all system settings should be moved to a /system/settings endpoint insted of /settings.
+can be /system/settings/audit-retention or something else.
+
+implement new settings to configure witch events should be sended (using outbox rabbitmq, realtime service).
+for now, all events are aways stored in the database, this configuration is for the outbox service.
+
+keep only events retention configuration for stock events. other type of events will be removed only when the related entity is deleted.
+stock events configuration will have explicity configuration in the system and in the endpoint insted of have by <key> configuration.
+
+    group.MapPut("/{key}", SetSettingAsync)
+        .WithName("SetSetting")
+        .WithSummary("Sets or clears a setting")
+        .WithDescription("Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSettings permission. The change is audited.")
+        .Produces(StatusCodes.Status204NoContent);
+
+or fargo web, in bar, will have a new System option. When open that system option, will show the Settings, whe the user can change the system settings if he has permission.
+should probaly exist some permissions like EditSystem, ReadSystem.

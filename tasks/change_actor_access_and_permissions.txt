@@ -1,0 +1,21 @@
+reorganize the action types to be simplified.
+less types organized better.
+
+partition access will have type access. Read and ReadAndWrite.
+if a actor have a partition access of Read type, he wont be able to edit the entities.
+if a actor have a partition access of Read and another partition access of ReadAndWrite, he will be able to edit that entity.
+
+partition access can be explicit granted and explicit denied.
+if a user is inside a user group with some partition access granted, but he have a partition access denied, he wont have access.
+if a user is inside a user group with some partition access denied, but he have a partition access granted, he will have access.
+if a user is inside a user group with some partition access granted or denied, and the user dont have that partition relation (undefined), the user group rule will be aplied.
+
+action types permissions can be explicity granted and explicit denied too.
+same as partitions.
+
+action types enum numenbers can be separated by type. Article (1 - 100), Item (101 - 200), etc...
+
+to edit a article, actor should have ReadAndWrite access and EditArticle permission.
+to delete a article, actor should have ReadAndWrite access and DeleteArticle permission, etc..
+
+update clients, unit tests, documentation, web project.

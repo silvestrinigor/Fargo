@@ -1,0 +1,19 @@
+namespace Fargo.Core.Audits;
+
+/// <summary>
+/// The command an audit log records, one member per audited command. The member is named after the command
+/// without its Command suffix.
+/// </summary>
+/// <remarks>
+/// Values are stored in the database and in the <c>audit_log_types</c> reference table, so they are append-only.
+/// Each area has its own hundred.
+/// </remarks>
+public enum AuditLogType
+{
+    /// <summary>
+    /// An audit log written before types were one per command, whose command no longer exists.
+    /// </summary>
+    Legacy = 99,
+
+
+remove audit log type legacy.

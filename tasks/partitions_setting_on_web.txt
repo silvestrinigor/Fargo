@@ -1,0 +1,4 @@
+on creating or editing a entity,
+on partitions change, the partitions selecion for that entity should be using 
+a tree visualization with checkbox to select witch entities should the entity be in.
+that should be the pattern for partition selection for a entity.
