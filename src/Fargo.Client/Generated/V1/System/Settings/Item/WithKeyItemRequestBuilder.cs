@@ -9,32 +9,32 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
-namespace Fargo.Client.V1.Settings.Item
+namespace Fargo.Client.V1.System.Settings.Item
 {
     /// <summary>
-    /// Builds and executes requests for operations under \v1\settings\{key}
+    /// Builds and executes requests for operations under \v1\system\settings\{key}
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithKeyItemRequestBuilder : BaseRequestBuilder
     {
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.Settings.Item.WithKeyItemRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.System.Settings.Item.WithKeyItemRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public WithKeyItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/settings/{key}", pathParameters)
+        public WithKeyItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/system/settings/{key}", pathParameters)
         {
         }
         /// <summary>
-        /// Instantiates a new <see cref="global::Fargo.Client.V1.Settings.Item.WithKeyItemRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Fargo.Client.V1.System.Settings.Item.WithKeyItemRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public WithKeyItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/settings/{key}", rawUrl)
+        public WithKeyItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/system/settings/{key}", rawUrl)
         {
         }
         /// <summary>
-        /// Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSettings permission. The change is audited.
+        /// Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSystem permission. The change is audited.
         /// </summary>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -66,7 +66,7 @@ namespace Fargo.Client.V1.Settings.Item
             await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSettings permission. The change is audited.
+        /// Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSystem permission. The change is audited.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
@@ -90,11 +90,11 @@ namespace Fargo.Client.V1.Settings.Item
         /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
-        /// <returns>A <see cref="global::Fargo.Client.V1.Settings.Item.WithKeyItemRequestBuilder"/></returns>
+        /// <returns>A <see cref="global::Fargo.Client.V1.System.Settings.Item.WithKeyItemRequestBuilder"/></returns>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
-        public global::Fargo.Client.V1.Settings.Item.WithKeyItemRequestBuilder WithUrl(string rawUrl)
+        public global::Fargo.Client.V1.System.Settings.Item.WithKeyItemRequestBuilder WithUrl(string rawUrl)
         {
-            return new global::Fargo.Client.V1.Settings.Item.WithKeyItemRequestBuilder(rawUrl, RequestAdapter);
+            return new global::Fargo.Client.V1.System.Settings.Item.WithKeyItemRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

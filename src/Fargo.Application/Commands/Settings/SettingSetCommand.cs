@@ -12,7 +12,7 @@ namespace Fargo.Application.Commands.Settings;
 public sealed record SettingSetCommand(SettingKey Key, SettingSetDto Set) : ICommand;
 
 /// <remarks>
-/// Requires <see cref="ActionType.EditSettings"/>. A value that would make the next retention run delete existing data
+/// Requires <see cref="ActionType.EditSystem"/>. A value that would make the next retention run delete existing data
 /// needs <see cref="SettingSetDto.AcknowledgeDataLoss"/>. Turning a setting off never deletes anything.
 /// </remarks>
 public sealed class SettingSetCommandHandler(
@@ -27,7 +27,7 @@ public sealed class SettingSetCommandHandler(
     {
         var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
-        actor.ThrowIfPermissionDenied(ActionType.EditSettings);
+        actor.ThrowIfPermissionDenied(ActionType.EditSystem);
 
         var set = command.Set;
 

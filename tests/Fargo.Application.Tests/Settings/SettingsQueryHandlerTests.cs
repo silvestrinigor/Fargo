@@ -21,9 +21,9 @@ public class SettingsQueryHandlerTests
         => new(ActorTestFactory.Resolver(userRepository), settingRepository, currentActor);
 
     [Fact]
-    public async Task WithoutReadSettings_ShouldThrow()
+    public async Task WithoutReadSystem_ShouldThrow()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.EditSettings]);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.EditSystem]);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new SettingsQuery()));
@@ -32,7 +32,7 @@ public class SettingsQueryHandlerTests
     [Fact]
     public async Task ShouldListTheGeneralValueBeforeTheScopedOnesAndFilterByKey()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadSettings]);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadSystem]);
         settingRepository.GetAllAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<Setting>>(
         [
             Setting.New(SettingKey.AuditLogRetention, null, TimeSpan.FromDays(365), Now, Guid.Empty),

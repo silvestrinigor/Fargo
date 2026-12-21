@@ -41,7 +41,7 @@ public sealed class ListSettingsCommand : Command
         {
             var key = parseResult.GetValue(keyOption);
 
-            var settings = await client.V1.Settings.GetAsync(request =>
+            var settings = await client.V1.System.Settings.GetAsync(request =>
             {
                 if (!string.IsNullOrWhiteSpace(key))
                 {

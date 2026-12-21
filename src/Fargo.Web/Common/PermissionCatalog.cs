@@ -87,8 +87,8 @@ public static class PermissionCatalog
             P(FargoPermissions.CloseSupplyOrder, nameof(FargoPermissions.CloseSupplyOrder))),
         Group("System",
             P(FargoPermissions.ReadAuditLogs, nameof(FargoPermissions.ReadAuditLogs)),
-            P(FargoPermissions.ReadSettings, nameof(FargoPermissions.ReadSettings)),
-            P(FargoPermissions.EditSettings, nameof(FargoPermissions.EditSettings)))
+            P(FargoPermissions.ReadSystem, nameof(FargoPermissions.ReadSystem)),
+            P(FargoPermissions.EditSystem, nameof(FargoPermissions.EditSystem)))
     ];
 
     /// <summary>The label key of a permission number; a number the catalog does not know falls back to <c>Permission_Unknown</c>.</summary>

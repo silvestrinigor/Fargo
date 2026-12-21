@@ -1840,12 +1840,12 @@ namespace Fargo.Infrastructure.Migrations
                         new
                         {
                             Id = 701,
-                            Name = "ReadSettings"
+                            Name = "ReadSystem"
                         },
                         new
                         {
                             Id = 702,
-                            Name = "EditSettings"
+                            Name = "EditSystem"
                         },
                         new
                         {

@@ -260,9 +260,9 @@ public static class FargoPermissions
 
     public const int ReadPartitionEvents = 606;
 
-    public const int ReadSettings = 701;
+    public const int ReadSystem = 701;
 
-    public const int EditSettings = 702;
+    public const int EditSystem = 702;
 
     public const int ReadAuditLogs = 801;
 }

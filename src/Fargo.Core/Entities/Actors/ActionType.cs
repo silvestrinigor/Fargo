@@ -4,7 +4,7 @@ namespace Fargo.Core.Entities.Actors;
 /// A permission an actor can hold. Values are grouped into a hundred-wide band per area so related
 /// permissions sort together and new ones fit without renumbering: Articles 1–99, Items 101–199,
 /// Users 201–299, UserGroups 301–399, ServiceAccounts 401–499, SupplyOrders 501–599, Partitions
-/// 601–699, Settings and system 701–799, Audit 801–899.
+/// 601–699, System 701–799, Audit 801–899.
 /// </summary>
 /// <remarks>
 /// Stored in the database and in the <c>action_types</c> reference table, keyed by number, so a value is
@@ -207,10 +207,17 @@ public enum ActionType
 
     ReadPartitionEvents = 606,
 
-    // Settings and system (701–799)
-    ReadSettings = 701,
+    // System (701–799)
 
-    EditSettings = 702,
+    /// <summary>
+    /// Reads the system settings (retention and event publication).
+    /// </summary>
+    ReadSystem = 701,
+
+    /// <summary>
+    /// Changes the system settings.
+    /// </summary>
+    EditSystem = 702,
 
     // Audit (801–899)
     ReadAuditLogs = 801,

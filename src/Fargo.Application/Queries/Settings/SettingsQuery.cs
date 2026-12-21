@@ -10,7 +10,7 @@ namespace Fargo.Application.Queries.Settings;
 public sealed record SettingsQuery(SettingKey? Key = null) : IQuery<IReadOnlyList<SettingDto>>;
 
 /// <remarks>
-/// Requires <see cref="ActionType.ReadSettings"/>. Settings are global, so no partition applies. A key that is off has
+/// Requires <see cref="ActionType.ReadSystem"/>. Settings are global, so no partition applies. A key that is off has
 /// no entry.
 /// </remarks>
 public sealed class SettingsQueryHandler(
@@ -23,7 +23,7 @@ public sealed class SettingsQueryHandler(
     {
         var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
-        actor.ThrowIfPermissionDenied(ActionType.ReadSettings);
+        actor.ThrowIfPermissionDenied(ActionType.ReadSystem);
 
         var settings = await settingRepository.GetAllAsync(cancellationToken);
 

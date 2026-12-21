@@ -96,7 +96,7 @@ public sealed class SetSettingCommand : Command
             var scope = parseResult.GetValue(scopeOption);
             var days = parseResult.GetValue(daysOption);
 
-            await client.V1.Settings[key].PutAsync(
+            await client.V1.System.Settings[key].PutAsync(
                 new SettingSetDto
                 {
                     Scope = string.IsNullOrWhiteSpace(scope) ? null : SettingKeys.ParseScope(scope),

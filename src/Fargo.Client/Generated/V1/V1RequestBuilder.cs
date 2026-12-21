@@ -12,9 +12,9 @@ using Fargo.Client.V1.PartitionEvents;
 using Fargo.Client.V1.Partitions;
 using Fargo.Client.V1.ServiceAccountEvents;
 using Fargo.Client.V1.ServiceAccounts;
-using Fargo.Client.V1.Settings;
 using Fargo.Client.V1.StockEvents;
 using Fargo.Client.V1.SupplyOrders;
+using Fargo.Client.V1.System;
 using Fargo.Client.V1.UserEvents;
 using Fargo.Client.V1.UserGroupEvents;
 using Fargo.Client.V1.UserGroups;
@@ -93,11 +93,6 @@ namespace Fargo.Client.V1
         {
             get => new global::Fargo.Client.V1.ServiceAccounts.ServiceAccountsRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The settings property</summary>
-        public global::Fargo.Client.V1.Settings.SettingsRequestBuilder Settings
-        {
-            get => new global::Fargo.Client.V1.Settings.SettingsRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>The stockEvents property</summary>
         public global::Fargo.Client.V1.StockEvents.StockEventsRequestBuilder StockEvents
         {
@@ -107,6 +102,11 @@ namespace Fargo.Client.V1
         public global::Fargo.Client.V1.SupplyOrders.SupplyOrdersRequestBuilder SupplyOrders
         {
             get => new global::Fargo.Client.V1.SupplyOrders.SupplyOrdersRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The system property</summary>
+        public global::Fargo.Client.V1.System.SystemRequestBuilder System
+        {
+            get => new global::Fargo.Client.V1.System.SystemRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The userEvents property</summary>
         public global::Fargo.Client.V1.UserEvents.UserEventsRequestBuilder UserEvents

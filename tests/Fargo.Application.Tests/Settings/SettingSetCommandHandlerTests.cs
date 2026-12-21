@@ -34,16 +34,16 @@ public class SettingSetCommandHandlerTests
         => new(ActorTestFactory.Resolver(userRepository), settingRepository, retentionRepository, currentActor, clock);
 
     private void Permitted()
-        => ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.EditSettings]);
+        => ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.EditSystem]);
 
     private void Existing(Setting setting)
         => settingRepository.GetAsync(setting.Key, setting.Scope, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Setting?>(setting));
 
     [Fact]
-    public async Task WithoutEditSettings_ShouldThrow()
+    public async Task WithoutEditSystem_ShouldThrow()
     {
-        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadSettings]);
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReadSystem]);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(() => CreateHandler().HandleAsync(
             new SettingSetCommand(SettingKey.EventRetention, new SettingSetDto(Value: NinetyDays))));

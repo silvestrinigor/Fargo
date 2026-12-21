@@ -21,7 +21,7 @@ create / delete / edit triple, plus a few targeted actions:
 | Audit logs | read |
 | Item events | read |
 | Article, user, user group, service account, partition and item events | read (one permission each) |
-| Settings | read, edit |
+| System | read and edit the system settings |
 
 Some actions are deliberately separated from the basic edit permission because
 they are more sensitive — for example, changing another user's password or

@@ -4641,13 +4641,13 @@
         }
       }
     },
-    "/v1/settings": {
+    "/v1/system/settings": {
       "get": {
         "tags": [
-          "Settings"
+          "System"
         ],
         "summary": "Gets the settings",
-        "description": "Lists the settings that are set, optionally only those of one key. A key with no entry is off. EventRetention can have a general value (no scope) and one value per event type (scope); the scoped value wins. AuditLogRetention takes no scope. Values are durations. Requires the ReadSettings permission.",
+        "description": "Lists the settings that are set, optionally only those of one key. A key with no entry is off. EventRetention can have a general value (no scope) and one value per event type (scope); the scoped value wins. AuditLogRetention takes no scope. Values are durations. Requires the ReadSystem permission.",
         "operationId": "GetSettings",
         "parameters": [
           {
@@ -4725,13 +4725,13 @@
         }
       }
     },
-    "/v1/settings/{key}": {
+    "/v1/system/settings/{key}": {
       "put": {
         "tags": [
-          "Settings"
+          "System"
         ],
         "summary": "Sets or clears a setting",
-        "description": "Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSettings permission. The change is audited.",
+        "description": "Sets the value of a key, for a scope when given, or clears it when the value is null. Retention values are between 1 and 36500 days. When data older than the new value exists, the next retention run deletes it, so acknowledgeDataLoss must be true; stock events of event-tracked articles are compacted into opening balances instead, which keeps the stock but loses the per-event detail. Requires the EditSystem permission. The change is audited.",
         "operationId": "SetSetting",
         "parameters": [
           {
@@ -11965,7 +11965,7 @@
     "schemas": {
       "ActionType": {
         "type": "integer",
-        "description": "A permission an actor can hold. Values are grouped into a hundred-wide band per area so related\r\npermissions sort together and new ones fit without renumbering: Articles 1–99, Items 101–199,\r\nUsers 201–299, UserGroups 301–399, ServiceAccounts 401–499, SupplyOrders 501–599, Partitions\r\n601–699, Settings and system 701–799, Audit 801–899."
+        "description": "A permission an actor can hold. Values are grouped into a hundred-wide band per area so related\r\npermissions sort together and new ones fit without renumbering: Articles 1–99, Items 101–199,\r\nUsers 201–299, UserGroups 301–399, ServiceAccounts 401–499, SupplyOrders 501–599, Partitions\r\n601–699, System 701–799, Audit 801–899."
       },
       "ActiveStateDto": {
         "required": [
@@ -16753,7 +16753,7 @@
       "name": "StockEvents"
     },
     {
-      "name": "Settings"
+      "name": "System"
     },
     {
       "name": "Users"

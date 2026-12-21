@@ -64,8 +64,8 @@ internal static class ActionTypes
     public const int ChangePartitionParent = 604;
     public const int ReadPartition = 605;
     public const int ReadPartitionEvents = 606;
-    public const int ReadSettings = 701;
-    public const int EditSettings = 702;
+    public const int ReadSystem = 701;
+    public const int EditSystem = 702;
     public const int ReadAuditLogs = 801;
 
     public static string Name(int code) => code switch
@@ -125,8 +125,8 @@ internal static class ActionTypes
         ReadUserGroupEvents => "ReadUserGroupEvents",
         ReadServiceAccountEvents => "ReadServiceAccountEvents",
         ReadPartitionEvents => "ReadPartitionEvents",
-        ReadSettings => "ReadSettings",
-        EditSettings => "EditSettings",
+        ReadSystem => "ReadSystem",
+        EditSystem => "EditSystem",
         ReadItemEvents => "ReadItemEvents",
         MarkItemLost => "MarkItemLost",
         _ => $"Action({code})",

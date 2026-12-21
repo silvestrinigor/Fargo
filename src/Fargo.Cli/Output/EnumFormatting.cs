@@ -247,8 +247,8 @@ public enum ActionType
     ChangePartitionParent = 604,
     ReadPartition = 605,
     ReadPartitionEvents = 606,
-    ReadSettings = 701,
-    EditSettings = 702,
+    ReadSystem = 701,
+    EditSystem = 702,
     ReadAuditLogs = 801,
 }
 
