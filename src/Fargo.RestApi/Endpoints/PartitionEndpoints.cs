@@ -30,13 +30,6 @@ public static class PartitionEndpoints
             .WithDescription("Retrieves a paginated list of partitions, including the total number of matching entries.")
             .Produces<PagedResult<PartitionDto>>(StatusCodes.Status200OK);
 
-        group.MapGet("/{partitionGuid:guid}/entities", GetPartitionEntities)
-            .WithName("GetPartitionEntities")
-            .WithSummary("Gets the entities placed in a partition")
-            .WithDescription("Retrieves one paginated list of the entities of every kind placed directly in the partition: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.")
-            .Produces<PagedResult<PartitionEntityDto>>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-
         group.MapPost("/", CreatePartition)
             .WithName("CreatePartition")
             .WithSummary("Creates a new partition")
@@ -97,27 +90,6 @@ public static class PartitionEndpoints
         var response = await handler.HandleAsync(query, cancellationToken);
 
         return TypedResults.Ok(response);
-    }
-
-    private static async Task<Results<Ok<PagedResult<PartitionEntityDto>>, NotFound>> GetPartitionEntities(
-        Guid partitionGuid,
-        Page? page,
-        Limit? limit,
-        EntityType[]? types,
-        Sort? sort,
-        string? search,
-        IQueryHandler<PartitionEntitiesQuery, PagedResult<PartitionEntityDto>?> handler,
-        CancellationToken cancellationToken)
-    {
-        var withPagination = new Pagination(
-            page ?? Page.FirstPage,
-            limit ?? Limit.MaxLimit);
-
-        var query = new PartitionEntitiesQuery(partitionGuid, withPagination, types, sort, search);
-
-        var response = await handler.HandleAsync(query, cancellationToken);
-
-        return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }
 
     private static async Task<Created<Guid>> CreatePartition(

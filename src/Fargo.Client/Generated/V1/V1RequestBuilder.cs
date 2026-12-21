@@ -3,6 +3,7 @@
 using Fargo.Client.V1.ArticleEvents;
 using Fargo.Client.V1.Articles;
 using Fargo.Client.V1.AuditLogs;
+using Fargo.Client.V1.Entities;
 using Fargo.Client.V1.Identity;
 using Fargo.Client.V1.ItemEvents;
 using Fargo.Client.V1.Items;
@@ -46,6 +47,11 @@ namespace Fargo.Client.V1
         public global::Fargo.Client.V1.AuditLogs.AuditLogsRequestBuilder AuditLogs
         {
             get => new global::Fargo.Client.V1.AuditLogs.AuditLogsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The entities property</summary>
+        public global::Fargo.Client.V1.Entities.EntitiesRequestBuilder Entities
+        {
+            get => new global::Fargo.Client.V1.Entities.EntitiesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The identity property</summary>
         public global::Fargo.Client.V1.Identity.IdentityRequestBuilder Identity

@@ -22,6 +22,7 @@ public static class ApplicationServiceCollectionExtensions
         .AddFargoDomainServices()
         .AddFargoArticleApplication()
         .AddFargoPartitionApplication()
+        .AddFargoEntityApplication()
         .AddFargoUserGroupApplication()
         .AddFargoUserApplication()
         .AddFargoItemApplication()

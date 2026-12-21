@@ -11,7 +11,7 @@ public class UserTests
     [Fact]
     public void CreateAdminUser_WhenValid_ShouldBeAdminUser()
     {
-        var admin = Actor.NewAdministratorUser(default);
+        var admin = Actor.NewAdministratorUser(new Nameid("admin.user"));
 
         Assert.Equal(FargoCoreWellKnowGuids.AdminUserGuid, admin.Guid);
         Assert.True(admin.User!.IsAdmin);
@@ -20,7 +20,7 @@ public class UserTests
     [Fact]
     public void CreateNormalUser_WhenValid_ShouldNotBeAdminUser()
     {
-        var actor = Actor.NewUser(default);
+        var actor = Actor.NewUser(new Nameid("test.user"));
 
         Assert.NotEqual(FargoCoreWellKnowGuids.AdminUserGuid, actor.Guid);
         Assert.False(actor.User!.IsAdmin);
@@ -29,7 +29,7 @@ public class UserTests
     [Fact]
     public void CreateUser_ShouldBeActiveAndInGlobalPartition()
     {
-        var actor = Actor.NewUser(default);
+        var actor = Actor.NewUser(new Nameid("test.user"));
 
         Assert.True(actor.IsActive);
         Assert.Contains(FargoCoreWellKnowGuids.GlobalPartitionGuid, actor.PartitionGuids);
@@ -38,7 +38,7 @@ public class UserTests
     [Fact]
     public void CreateAdministratorUser_ShouldBeInAdministratorsGroupAndHaveGlobalAccess()
     {
-        var admin = Actor.NewAdministratorUser(default);
+        var admin = Actor.NewAdministratorUser(new Nameid("admin.user"));
 
         Assert.Contains(admin.User!.UserGroupMemberships, m => m.UserGroupGuid == FargoCoreWellKnowGuids.AdministratorsUserGroupGuid);
         Assert.Contains(admin.PartitionAccesses, a => a.PartitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid);
@@ -47,7 +47,7 @@ public class UserTests
     [Fact]
     public void AddPermission_ShouldBeIdempotent()
     {
-        var actor = Actor.NewUser(default);
+        var actor = Actor.NewUser(new Nameid("test.user"));
 
         actor.AddPermission(ActionType.CreateItem);
 
@@ -59,7 +59,7 @@ public class UserTests
     [Fact]
     public void RemovePermission_WhenNormalUser_ShouldRemove()
     {
-        var actor = Actor.NewUser(default);
+        var actor = Actor.NewUser(new Nameid("test.user"));
         actor.AddPermission(ActionType.CreateItem);
 
         actor.RemovePermission(ActionType.CreateItem);
@@ -70,7 +70,7 @@ public class UserTests
     [Fact]
     public void RemovePermission_WhenAdmin_ShouldThrow()
     {
-        var admin = Actor.NewAdministratorUser(default);
+        var admin = Actor.NewAdministratorUser(new Nameid("admin.user"));
         admin.AddPermission(ActionType.CreateItem);
 
         var ex = Assert.ThrowsAny<FargoCoreException>(() => admin.RemovePermission(ActionType.CreateItem));
@@ -81,7 +81,7 @@ public class UserTests
     [Fact]
     public void Deactivate_WhenNormalUser_ShouldSetInactive()
     {
-        var actor = Actor.NewUser(default);
+        var actor = Actor.NewUser(new Nameid("test.user"));
 
         actor.Deactivate();
 
@@ -91,7 +91,7 @@ public class UserTests
     [Fact]
     public void Deactivate_WhenAdmin_ShouldThrow()
     {
-        var admin = Actor.NewAdministratorUser(default);
+        var admin = Actor.NewAdministratorUser(new Nameid("admin.user"));
 
         var ex = Assert.ThrowsAny<FargoCoreException>(() => admin.Deactivate());
 
@@ -101,7 +101,7 @@ public class UserTests
     [Fact]
     public void Activate_ShouldSetActive()
     {
-        var actor = Actor.NewUser(default);
+        var actor = Actor.NewUser(new Nameid("test.user"));
         actor.Deactivate();
 
         actor.Activate();
@@ -112,7 +112,7 @@ public class UserTests
     [Fact]
     public void AddPartition_WhenAdminAndNonGlobal_ShouldThrow()
     {
-        var admin = Actor.NewAdministratorUser(default);
+        var admin = Actor.NewAdministratorUser(new Nameid("admin.user"));
         var global = Partition.CreateGlobalPartition(default);
         var other = Partition.CreatePartition(new Name("Other"), global);
 
@@ -124,7 +124,7 @@ public class UserTests
     [Fact]
     public void RemovePartition_WhenGlobal_ShouldThrow()
     {
-        var actor = Actor.NewUser(default);
+        var actor = Actor.NewUser(new Nameid("test.user"));
 
         Assert.ThrowsAny<FargoCoreException>(
             () => actor.RemovePartition(FargoCoreWellKnowGuids.GlobalPartitionGuid));
@@ -133,7 +133,7 @@ public class UserTests
     [Fact]
     public void RemovePartitionAccess_WhenAdminAndGlobal_ShouldThrow()
     {
-        var admin = Actor.NewAdministratorUser(default);
+        var admin = Actor.NewAdministratorUser(new Nameid("admin.user"));
 
         Assert.ThrowsAny<FargoCoreException>(
             () => admin.RemovePartitionAccess(FargoCoreWellKnowGuids.GlobalPartitionGuid));
@@ -142,7 +142,7 @@ public class UserTests
     [Fact]
     public void RemoveUserGroup_WhenAdminAndAdministratorsGroup_ShouldThrow()
     {
-        var admin = Actor.NewAdministratorUser(default).User!;
+        var admin = Actor.NewAdministratorUser(new Nameid("admin.user")).User!;
 
         Assert.ThrowsAny<FargoCoreException>(
             () => admin.RemoveUserGroup(FargoCoreWellKnowGuids.AdministratorsUserGroupGuid));
@@ -151,7 +151,7 @@ public class UserTests
     [Fact]
     public void AddUserGroup_ShouldBeIdempotent()
     {
-        var user = Actor.NewUser(default).User!;
+        var user = Actor.NewUser(new Nameid("test.user")).User!;
         var group = UserGroup.CreateUserGroup(new Nameid("grp"));
 
         user.AddUserGroup(group);

@@ -33,8 +33,9 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
         var client = await api.GetClientAsync();
         var text = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
 
-        var result = await client.V1.Partitions[partitionGuid].Entities.GetAsync(request =>
+        var result = await client.V1.Entities.GetAsync(request =>
         {
+            request.QueryParameters.PartitionGuid = partitionGuid;
             request.QueryParameters.Search = text;
             request.QueryParameters.Page = page;
             request.QueryParameters.Limit = limit;

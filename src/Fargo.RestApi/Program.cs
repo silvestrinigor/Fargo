@@ -103,6 +103,7 @@ app.MapUserEndpoints();
 app.MapUserGroupEndpoints();
 
 app.MapPartitionEndpoints();
+app.MapEntityEndpoints();
 
 app.MapIdentityEndpoints();
 

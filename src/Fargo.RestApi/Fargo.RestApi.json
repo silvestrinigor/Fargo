@@ -7320,18 +7320,114 @@
         }
       }
     },
-    "/v1/partitions/{partitionGuid}/entities": {
-      "get": {
+    "/v1/partitions/{partitionGuid}/parent": {
+      "put": {
         "tags": [
           "Partitions"
         ],
-        "summary": "Gets the entities placed in a partition",
-        "description": "Retrieves one paginated list of the entities of every kind placed directly in the partition: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.",
-        "operationId": "GetPartitionEntities",
+        "summary": "Moves a partition under another parent",
+        "description": "Sets the parent of the partition, which changes who can access it. Rejects a move that would create a cycle. A partition always has a parent, so there is no way to clear it. Setting the parent the partition already has does nothing. Requires the ChangePartitionParent permission, which is separate from the edit permission.",
+        "operationId": "SetPartitionParent",
         "parameters": [
           {
             "name": "partitionGuid",
             "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParentPartitionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/entities": {
+      "get": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Gets the entities placed in a partition",
+        "description": "Retrieves one paginated list of the entities of every kind placed directly in the partition given by partitionGuid: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.",
+        "operationId": "GetEntities",
+        "parameters": [
+          {
+            "name": "partitionGuid",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
@@ -7456,17 +7552,17 @@
         }
       }
     },
-    "/v1/partitions/{partitionGuid}/parent": {
-      "put": {
+    "/v1/entities/{entityGuid}": {
+      "get": {
         "tags": [
-          "Partitions"
+          "Entities"
         ],
-        "summary": "Moves a partition under another parent",
-        "description": "Sets the parent of the partition, which changes who can access it. Rejects a move that would create a cycle. A partition always has a parent, so there is no way to clear it. Setting the parent the partition already has does nothing. Requires the ChangePartitionParent permission, which is separate from the edit permission.",
-        "operationId": "SetPartitionParent",
+        "summary": "Gets the shared information of a single entity",
+        "description": "Retrieves the kind-independent information of an entity: its kind, its optional name, its description and the partitions it is placed in. Returns 404 when the entity does not exist or the caller has access to none of its partitions. Read the kind-specific details from the endpoint of that kind.",
+        "operationId": "GetEntity",
         "parameters": [
           {
-            "name": "partitionGuid",
+            "name": "entityGuid",
             "in": "path",
             "required": true,
             "schema": {
@@ -7475,16 +7571,6 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ParentPartitionDto"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "400": {
             "description": "Bad Request",
@@ -7536,8 +7622,15 @@
               }
             }
           },
-          "204": {
-            "description": "No Content"
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityDto"
+                }
+              }
+            }
           },
           "404": {
             "description": "Not Found",
@@ -12849,6 +12942,45 @@
         "type": "string",
         "description": "A free text of at most int Description.MaxLength characters; unlike Name, it may be empty."
       },
+      "EntityDto": {
+        "required": [
+          "guid",
+          "entityType",
+          "name",
+          "description",
+          "partitionGuids"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityType": {
+            "$ref": "#/components/schemas/EntityType"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A name that is not blank and has between int Name.MinLength and int Name.MaxLength characters."
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "partitionGuids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "description": "The kind-independent information every entity shares: its identifier and kind, its optional name, its\r\ndescription and the partitions it is placed in. Read the kind-specific details from the endpoint of that kind."
+      },
       "EntityType": {
         "type": "integer"
       },
@@ -16597,6 +16729,9 @@
     },
     {
       "name": "Partitions"
+    },
+    {
+      "name": "Entities"
     },
     {
       "name": "Identity"

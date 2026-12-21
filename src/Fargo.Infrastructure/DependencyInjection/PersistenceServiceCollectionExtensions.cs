@@ -103,6 +103,7 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IPartitionRepository, PartitionRepository>()
         .AddScoped<IPartitionQueryRepository, PartitionRepository>()
         .AddScoped<IPartitionEntityQueryRepository, PartitionEntityRepository>()
+        .AddScoped<IEntityQueryRepository, EntityQueryRepository>()
         .AddScoped<IAuditLogRepository, AuditLogRepository>()
         .AddScoped<IAuditLogQueryRepository, AuditLogRepository>()
         .AddScoped<IAuthenticationAttemptRepository, AuthenticationAttemptRepository>()

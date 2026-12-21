@@ -11,7 +11,7 @@ public class UserGroupTests
     [Fact]
     public void CreateAdministratorsUserGroup_WhenValid_ShouldBeAdministrators()
     {
-        var administrators = UserGroup.CreateAdministratorsUserGroup(default);
+        var administrators = UserGroup.CreateAdministratorsUserGroup(new Nameid("administrators"));
 
         Assert.Equal(FargoCoreWellKnowGuids.AdministratorsUserGroupGuid, administrators.Guid);
         Assert.True(administrators.IsAdministrators);
@@ -20,7 +20,7 @@ public class UserGroupTests
     [Fact]
     public void CreateNormalUserGroup_WhenValid_ShouldNotBeAdministrators()
     {
-        var userGroup = UserGroup.CreateUserGroup(default);
+        var userGroup = UserGroup.CreateUserGroup(new Nameid("test.group"));
 
         Assert.NotEqual(FargoCoreWellKnowGuids.AdministratorsUserGroupGuid, userGroup.Guid);
         Assert.False(userGroup.IsAdministrators);
@@ -29,7 +29,7 @@ public class UserGroupTests
     [Fact]
     public void CreateAdministratorsUserGroup_ShouldHaveGlobalPartitionAccess()
     {
-        var administrators = UserGroup.CreateAdministratorsUserGroup(default);
+        var administrators = UserGroup.CreateAdministratorsUserGroup(new Nameid("administrators"));
 
         Assert.Contains(administrators.PartitionAccesses, a => a.PartitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid);
     }
@@ -37,7 +37,7 @@ public class UserGroupTests
     [Fact]
     public void AddPermission_ShouldBeIdempotent()
     {
-        var group = UserGroup.CreateUserGroup(default);
+        var group = UserGroup.CreateUserGroup(new Nameid("test.group"));
 
         group.AddPermission(ActionType.CreateItem);
 
@@ -49,7 +49,7 @@ public class UserGroupTests
     [Fact]
     public void RemovePermission_WhenAdministrators_ShouldThrow()
     {
-        var administrators = UserGroup.CreateAdministratorsUserGroup(default);
+        var administrators = UserGroup.CreateAdministratorsUserGroup(new Nameid("administrators"));
         administrators.AddPermission(ActionType.CreateItem);
 
         var ex = Assert.ThrowsAny<FargoCoreException>(() => administrators.RemovePermission(ActionType.CreateItem));
@@ -60,7 +60,7 @@ public class UserGroupTests
     [Fact]
     public void Deactivate_WhenAdministrators_ShouldThrow()
     {
-        var administrators = UserGroup.CreateAdministratorsUserGroup(default);
+        var administrators = UserGroup.CreateAdministratorsUserGroup(new Nameid("administrators"));
 
         var ex = Assert.ThrowsAny<FargoCoreException>(() => administrators.Deactivate());
 
@@ -70,7 +70,7 @@ public class UserGroupTests
     [Fact]
     public void Deactivate_WhenNormalGroup_ShouldSetInactive()
     {
-        var group = UserGroup.CreateUserGroup(default);
+        var group = UserGroup.CreateUserGroup(new Nameid("test.group"));
 
         group.Deactivate();
 
@@ -80,7 +80,7 @@ public class UserGroupTests
     [Fact]
     public void AddPartition_WhenAdministratorsAndNonGlobal_ShouldThrow()
     {
-        var administrators = UserGroup.CreateAdministratorsUserGroup(default);
+        var administrators = UserGroup.CreateAdministratorsUserGroup(new Nameid("administrators"));
         var global = Partition.CreateGlobalPartition(default);
         var other = Partition.CreatePartition(new Name("Other"), global);
 
@@ -92,7 +92,7 @@ public class UserGroupTests
     [Fact]
     public void RemovePartition_WhenGlobal_ShouldThrow()
     {
-        var group = UserGroup.CreateUserGroup(default);
+        var group = UserGroup.CreateUserGroup(new Nameid("test.group"));
 
         Assert.ThrowsAny<FargoCoreException>(
             () => group.RemovePartition(FargoCoreWellKnowGuids.GlobalPartitionGuid));
@@ -101,7 +101,7 @@ public class UserGroupTests
     [Fact]
     public void RemovePartitionAccess_WhenAdministratorsAndGlobal_ShouldThrow()
     {
-        var administrators = UserGroup.CreateAdministratorsUserGroup(default);
+        var administrators = UserGroup.CreateAdministratorsUserGroup(new Nameid("administrators"));
 
         Assert.ThrowsAny<FargoCoreException>(
             () => administrators.RemovePartitionAccess(FargoCoreWellKnowGuids.GlobalPartitionGuid));

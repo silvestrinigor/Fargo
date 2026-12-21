@@ -29,8 +29,9 @@ public class PartitionEntitiesServiceTests
 
         await provider.GetRequiredService<PartitionEntitiesService>().ListAsync(PartitionGuid, " bolt ", 2, 50);
 
-        var request = Assert.Single(handler.Requests, r => r.AbsolutePath == $"/v1/partitions/{PartitionGuid}/entities");
+        var request = Assert.Single(handler.Requests, r => r.AbsolutePath == "/v1/entities");
         var query = HttpUtility.ParseQueryString(request.Query);
+        Assert.Equal(PartitionGuid.ToString(), query["partitionGuid"]);
         Assert.Equal("bolt", query["search"]);
         Assert.Equal("2", query["page"]);
         Assert.Equal("50", query["limit"]);
@@ -149,7 +150,7 @@ public class PartitionEntitiesServiceTests
 
             var json = uri.AbsolutePath switch
             {
-                var path when path == $"/v1/partitions/{PartitionGuid}/entities" => $$"""{"items":[{"guid":"{{ItemGuid}}","entityType":1},{"guid":"{{UserGuid}}","entityType":2},{"guid":"{{ServiceAccountGuid}}","entityType":2}],"totalCount":7,"hasNextPage":true}""",
+                var path when path == "/v1/entities" => $$"""{"items":[{"guid":"{{ItemGuid}}","entityType":1},{"guid":"{{UserGuid}}","entityType":2},{"guid":"{{ServiceAccountGuid}}","entityType":2}],"totalCount":7,"hasNextPage":true}""",
                 "/v1/identity/access" => $$"""{"permissions":[50,23],"partitions":[]}""",
                 "/v1/items" => $$"""{"items":[{"guid":"{{ItemGuid}}","articleGuid":"{{ArticleGuid}}","status":2,"isFixed":false}],"totalCount":1,"hasNextPage":false}""",
                 "/v1/users" => $$"""{"items":[{"guid":"{{UserGuid}}","nameid":"alice","firstName":"Alice","lastName":"Smith","isActive":false,"isAdmin":false}],"totalCount":1,"hasNextPage":false}""",
