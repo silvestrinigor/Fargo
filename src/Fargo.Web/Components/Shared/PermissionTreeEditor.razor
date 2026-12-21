@@ -51,7 +51,7 @@
                             @Radio(permission.Value, direct, AuthorizationStateView.Granted, T["State_Granted"])
                             @Radio(permission.Value, direct, AuthorizationStateView.Denied, T["State_Denied"])
                             @Radio(permission.Value, direct, AuthorizationStateView.Undefined, T["State_Undefined"])
-                            <span class="inherited" role="gridcell">@InheritedText(assignment)</span>
+                            <span class="inherited" role="gridcell">@InheritedText(assignment, direct)</span>
                         </div>
                     }
                 }
@@ -168,8 +168,14 @@
         await OnChanged.InvokeAsync();
     }
 
-    private string InheritedText(PermissionAuthorizationView? assignment)
+    private string InheritedText(PermissionAuthorizationView? assignment, AuthorizationStateView direct)
     {
+        // An explicit grant or deny is the actor's own; only an undefined permission can be inherited.
+        if (direct != AuthorizationStateView.Undefined)
+        {
+            return T["Tree_None"];
+        }
+
         if (assignment is null || assignment.Sources is not { Count: > 0 })
         {
             return assignment?.IsImplicit is true ? T["Tree_UserGroup"] : T["Tree_None"];
