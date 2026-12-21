@@ -95,6 +95,16 @@
     transform: scale(1);
 }
 
+/* Some but not all permissions of an area share this state: a muted dot marks it as customized. */
+.state-cell input[type="radio"].partial {
+    border-color: var(--fargo-text-muted);
+}
+
+.state-cell input[type="radio"].partial::before {
+    transform: scale(1);
+    background: var(--fargo-text-muted);
+}
+
 .state-cell input[type="radio"]:focus-visible {
     outline: 2px solid var(--focus-stroke-outer, var(--fargo-border));
     outline-offset: 2px;
@@ -108,6 +118,10 @@
 .state-indicator {
     line-height: 1;
     color: var(--fargo-text);
+}
+
+.state-indicator.partial {
+    color: var(--fargo-text-muted);
 }
 
 .inherited {

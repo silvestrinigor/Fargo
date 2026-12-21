@@ -19,40 +19,50 @@
         }
         else
         {
+            var rootExpanded = IsRootExpanded;
             <div class="permission-row area-row" role="row">
-                <strong class="permission-name">@T["Tree_All"]</strong>
-                @StateControls("all", Aggregate(AllPermissions), state => SetManyAsync(AllPermissions, state))
+                <button type="button" class="group-toggle" aria-expanded="@rootExpanded"
+                        aria-label="@T[rootExpanded ? "Tree_Collapse" : "Tree_Expand", T["Tree_All"]]"
+                        @onclick="() => _rootExpanded = !_rootExpanded">
+                    <FluentIcon Value="@(rootExpanded ? (Icon)new RegularIcons.Size16.ChevronDown() : new RegularIcons.Size16.ChevronRight())"
+                                Color="Color.Custom" CustomColor="currentColor" />
+                    <strong>@T["Tree_All"]</strong>
+                </button>
+                @StateControls("all", AllPermissions, state => SetManyAsync(AllPermissions, state))
                 <span class="inherited"></span>
             </div>
 
-            @foreach (var group in VisibleGroups)
+            @if (rootExpanded)
             {
-                var expanded = IsExpanded(group.Key);
-                <div class="permission-row group-row" role="row">
-                    <button type="button" class="group-toggle" aria-expanded="@expanded"
-                            aria-label="@T[expanded ? "Tree_Collapse" : "Tree_Expand", T[$"Group_{group.Key}"]]"
-                            @onclick="() => SetExpanded(group.Key, !expanded)">
-                        <FluentIcon Value="@(expanded ? (Icon)new RegularIcons.Size16.ChevronDown() : new RegularIcons.Size16.ChevronRight())"
-                                    Color="Color.Custom" CustomColor="currentColor" />
-                        <strong>@T[$"Group_{group.Key}"]</strong>
-                    </button>
-                    @StateControls(group.Key, Aggregate(group.Permissions), state => SetManyAsync(group.Permissions, state))
-                    <span class="inherited"></span>
-                </div>
-
-                @if (expanded)
+                @foreach (var group in VisibleGroups)
                 {
-                    @foreach (var permission in VisiblePermissions(group))
+                    var expanded = IsExpanded(group.Key);
+                    <div class="permission-row group-row" role="row">
+                        <button type="button" class="group-toggle" aria-expanded="@expanded"
+                                aria-label="@T[expanded ? "Tree_Collapse" : "Tree_Expand", T[$"Group_{group.Key}"]]"
+                                @onclick="() => SetExpanded(group.Key, !expanded)">
+                            <FluentIcon Value="@(expanded ? (Icon)new RegularIcons.Size16.ChevronDown() : new RegularIcons.Size16.ChevronRight())"
+                                        Color="Color.Custom" CustomColor="currentColor" />
+                            <strong>@T[$"Group_{group.Key}"]</strong>
+                        </button>
+                        @StateControls(group.Key, group.Permissions, state => SetManyAsync(group.Permissions, state))
+                        <span class="inherited"></span>
+                    </div>
+
+                    @if (expanded)
                     {
-                        var assignment = Assignments.FirstOrDefault(x => x.Permission == permission.Value);
-                        var direct = States.GetValueOrDefault(permission.Value, assignment?.DirectState ?? AuthorizationStateView.Undefined);
-                        <div class="permission-row leaf-row" role="row" @key="permission.Value">
-                            <span class="permission-name" role="gridcell">@T[$"Permission_{permission.Name}"]</span>
-                            @Radio(permission.Value, direct, AuthorizationStateView.Granted, T["State_Granted"])
-                            @Radio(permission.Value, direct, AuthorizationStateView.Denied, T["State_Denied"])
-                            @Radio(permission.Value, direct, AuthorizationStateView.Undefined, T["State_Undefined"])
-                            <span class="inherited" role="gridcell">@InheritedText(assignment, direct)</span>
-                        </div>
+                        @foreach (var permission in VisiblePermissions(group))
+                        {
+                            var assignment = Assignments.FirstOrDefault(x => x.Permission == permission.Value);
+                            var direct = States.GetValueOrDefault(permission.Value, assignment?.DirectState ?? AuthorizationStateView.Undefined);
+                            <div class="permission-row leaf-row" role="row" @key="permission.Value">
+                                <span class="permission-name" role="gridcell">@T[$"Permission_{permission.Name}"]</span>
+                                @Radio(permission.Value, direct, AuthorizationStateView.Granted, T["State_Granted"])
+                                @Radio(permission.Value, direct, AuthorizationStateView.Denied, T["State_Denied"])
+                                @Radio(permission.Value, direct, AuthorizationStateView.Undefined, T["State_Undefined"])
+                                <span class="inherited" role="gridcell">@InheritedText(assignment, direct)</span>
+                            </div>
+                        }
                     }
                 }
             }
@@ -62,6 +72,7 @@
 
 @code {
     private string? _search;
+    private bool _rootExpanded = true;
     private readonly HashSet<string> _expanded = PermissionCatalog.Groups.Select(x => x.Key).ToHashSet();
 
     [Parameter, EditorRequired] public Dictionary<int, AuthorizationStateView> States { get; set; } = [];
@@ -99,40 +110,57 @@
             search,
             System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
 
-    private AuthorizationStateView? Aggregate(IEnumerable<PermissionInfo> permissions)
+    private AuthorizationStateView CurrentState(PermissionInfo permission)
+        => States.GetValueOrDefault(
+            permission.Value,
+            Assignments.FirstOrDefault(x => x.Permission == permission.Value)?.DirectState ?? AuthorizationStateView.Undefined);
+
+    /// <returns>
+    /// <c>Full</c> when every permission in the area has <paramref name="option"/>; <c>Partial</c> when only some do,
+    /// which marks the area as customized.
+    /// </returns>
+    private (bool Full, bool Partial) AreaState(IEnumerable<PermissionInfo> permissions, AuthorizationStateView option)
     {
-        var states = permissions
-            .Select(permission => States.GetValueOrDefault(
-                permission.Value,
-                Assignments.FirstOrDefault(x => x.Permission == permission.Value)?.DirectState ?? AuthorizationStateView.Undefined))
-            .Distinct()
-            .ToList();
-        return states.Count == 1 ? states[0] : null;
+        var total = 0;
+        var matching = 0;
+        foreach (var permission in permissions)
+        {
+            total++;
+            if (CurrentState(permission) == option) matching++;
+        }
+        return (total > 0 && matching == total, matching > 0 && matching < total);
     }
 
     private RenderFragment StateControls(
         string key,
-        AuthorizationStateView? current,
+        IEnumerable<PermissionInfo> permissions,
         Func<AuthorizationStateView, Task> change) => @<text>
-        @BulkRadio(key, current, AuthorizationStateView.Granted, T["State_Granted"], change)
-        @BulkRadio(key, current, AuthorizationStateView.Denied, T["State_Denied"], change)
-        @BulkRadio(key, current, AuthorizationStateView.Undefined, T["State_Undefined"], change)
+        @BulkRadio(key, permissions, AuthorizationStateView.Granted, T["State_Granted"], change)
+        @BulkRadio(key, permissions, AuthorizationStateView.Denied, T["State_Denied"], change)
+        @BulkRadio(key, permissions, AuthorizationStateView.Undefined, T["State_Undefined"], change)
     </text>;
 
     private RenderFragment BulkRadio(
         string key,
-        AuthorizationStateView? current,
+        IEnumerable<PermissionInfo> permissions,
         AuthorizationStateView option,
         string label,
         Func<AuthorizationStateView, Task> change) => @<span class="state-cell" role="gridcell">
+        @{
+            var (full, partial) = AreaState(permissions, option);
+        }
         @if (!ReadOnly)
         {
-            <input type="radio" name="bulk-@key" checked="@(current == option)" disabled="@Disabled"
+            <input type="radio" name="bulk-@key" checked="@full" class="@(partial ? "partial" : null)" disabled="@Disabled"
                    aria-label="@T["Tree_SetArea", label]" @onchange="() => change(option)" />
         }
-        else if (current == option)
+        else if (full)
         {
             <span class="state-indicator" aria-label="@label">●</span>
+        }
+        else if (partial)
+        {
+            <span class="state-indicator partial" aria-label="@label">●</span>
         }
     </span>;
 
@@ -194,6 +222,8 @@
 
     private bool IsExpanded(string key)
         => !string.IsNullOrWhiteSpace(_search) || _expanded.Contains(key);
+
+    private bool IsRootExpanded => !string.IsNullOrWhiteSpace(_search) || _rootExpanded;
 
     private void SetExpanded(string key, bool open)
     {
