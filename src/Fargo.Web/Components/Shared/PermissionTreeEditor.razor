@@ -127,7 +127,7 @@
         Func<AuthorizationStateView, Task> change) => @<span class="state-cell" role="gridcell">
         @if (!ReadOnly)
         {
-            <input type="radio" name="bulk-@key" checked="@(current == option)" disabled="Disabled"
+            <input type="radio" name="bulk-@key" checked="@(current == option)" disabled="@Disabled"
                    aria-label="@T["Tree_SetArea", label]" @onchange="() => change(option)" />
         }
         else if (current == option)
@@ -143,7 +143,7 @@
         string label) => @<span class="state-cell" role="gridcell">
         @if (!ReadOnly)
         {
-            <input type="radio" name="permission-@permission" checked="@(current == option)" disabled="Disabled"
+            <input type="radio" name="permission-@permission" checked="@(current == option)" disabled="@Disabled"
                    aria-label="@T["Tree_SetPermission", label, PermissionLabel(permission)]"
                    @onchange="() => SetAsync(permission, option)" />
         }
