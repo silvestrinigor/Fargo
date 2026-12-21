@@ -33,7 +33,7 @@ public sealed class ArticleSetActiveCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(article, command.ArticleGuid);
 
-        actor.ThrowIfAccessDenied(article);
+        actor.ThrowIfWriteAccessDenied(article);
 
         // Setting the state the article already has changes nothing, so it records nothing.
         if (article.IsActive == command.IsActive)

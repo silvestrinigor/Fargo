@@ -30,7 +30,7 @@ public sealed class ServiceAccountSetActiveCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(account, command.ServiceAccountGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(account.Actor);
+        actor.ThrowIfWriteAccessDenied(account.Actor);
 
         // Setting the state the account already has changes nothing, so it records nothing.
         if (account.Actor.IsActive == command.IsActive)

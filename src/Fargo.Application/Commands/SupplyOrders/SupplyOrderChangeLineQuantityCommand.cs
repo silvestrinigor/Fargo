@@ -29,7 +29,7 @@ public sealed class SupplyOrderChangeLineQuantityCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(order, command.SupplyOrderGuid);
 
-        actor.ThrowIfAccessDenied(order);
+        actor.ThrowIfWriteAccessDenied(order);
 
         order.ChangeLineQuantity(command.ArticleGuid, command.OrderedQuantity);
     }

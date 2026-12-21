@@ -29,7 +29,7 @@ public sealed class UserGroupDeleteCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(userGroup, command.UserGroupGuid);
 
-        actor.ThrowIfAccessDenied(userGroup);
+        actor.ThrowIfWriteAccessDenied(userGroup);
 
         await userGroupService.ValidateUserGroupCanBeDeletedAsync(userGroup, cancellationToken);
 

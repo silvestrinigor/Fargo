@@ -25,7 +25,7 @@ public sealed class SupplyOrderPlaceCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(order, command.SupplyOrderGuid);
 
-        actor.ThrowIfAccessDenied(order);
+        actor.ThrowIfWriteAccessDenied(order);
 
         order.Place(timeProvider.GetUtcNow());
     }

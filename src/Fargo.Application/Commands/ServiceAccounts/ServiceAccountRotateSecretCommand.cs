@@ -35,7 +35,7 @@ public sealed class ServiceAccountRotateSecretCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(account, command.ServiceAccountGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(account.Actor);
+        actor.ThrowIfWriteAccessDenied(account.Actor);
 
         var secret = secretGenerator.Generate();
 

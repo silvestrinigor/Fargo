@@ -30,7 +30,7 @@ public sealed class UserSetActiveCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(user, command.UserGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(user.Actor);
+        actor.ThrowIfWriteAccessDenied(user.Actor);
 
         // Setting the state the user already has changes nothing, so it records nothing.
         if (user.Actor.IsActive == command.IsActive)

@@ -31,7 +31,7 @@ public sealed class PartitionUpdateCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(partitionToEdit, command.PartitionGuid);
 
-        actor.ThrowIfAccessDenied(partitionToEdit);
+        actor.ThrowIfWriteAccessDenied(partitionToEdit);
 
         // Only the names of the fields that were asked to change are recorded, never their values.
         var changedFields = new List<string>();

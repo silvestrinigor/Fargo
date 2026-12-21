@@ -31,7 +31,7 @@ public sealed class ItemRemoveFromContainerCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(item, command.ItemGuid);
 
-        actor.ThrowIfAccessDenied(item);
+        actor.ThrowIfWriteAccessDenied(item);
 
         if (item.ParentItemContainerGuid is null)
         {

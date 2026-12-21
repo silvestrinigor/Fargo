@@ -27,7 +27,7 @@ public sealed class SupplyOrderRemoveLineCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(order, command.SupplyOrderGuid);
 
-        actor.ThrowIfAccessDenied(order);
+        actor.ThrowIfWriteAccessDenied(order);
 
         order.RemoveLine(command.ArticleGuid);
     }

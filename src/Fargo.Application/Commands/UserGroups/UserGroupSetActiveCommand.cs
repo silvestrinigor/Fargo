@@ -29,7 +29,7 @@ public sealed class UserGroupSetActiveCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(userGroup, command.UserGroupGuid);
 
-        actor.ThrowIfAccessDenied(userGroup);
+        actor.ThrowIfWriteAccessDenied(userGroup);
 
         // Setting the state the group already has changes nothing, so it records nothing.
         if (userGroup.IsActive == command.IsActive)

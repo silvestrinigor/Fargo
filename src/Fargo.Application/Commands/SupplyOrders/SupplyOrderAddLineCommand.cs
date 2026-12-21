@@ -31,7 +31,7 @@ public sealed class SupplyOrderAddLineCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(order, command.SupplyOrderGuid);
 
-        actor.ThrowIfAccessDenied(order);
+        actor.ThrowIfWriteAccessDenied(order);
 
         var article = await articleRepository.GetByGuidAsync(command.ArticleGuid, cancellationToken);
 

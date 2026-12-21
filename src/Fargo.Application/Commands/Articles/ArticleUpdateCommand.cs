@@ -31,7 +31,7 @@ public sealed class ArticleUpdateCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(article, command.ArticleGuid);
 
-        actor.ThrowIfAccessDenied(article);
+        actor.ThrowIfWriteAccessDenied(article);
 
         var articleUpdateDto = command.Article;
 

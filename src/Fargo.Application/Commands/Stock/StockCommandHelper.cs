@@ -48,7 +48,7 @@ internal static class StockCommandHelper
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(article, articleGuid);
 
-        actor.ThrowIfAccessDenied(article);
+        actor.ThrowIfWriteAccessDenied(article);
 
         if (article.TrackingMode != ArticleTrackingMode.Event)
         {

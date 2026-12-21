@@ -36,7 +36,7 @@ public sealed class ItemDeleteCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(item, command.ItemGuid);
 
-        actor.ThrowIfAccessDenied(item);
+        actor.ThrowIfWriteAccessDenied(item);
 
         item.ValidateCanBeDeleted();
 

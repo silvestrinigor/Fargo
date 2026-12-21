@@ -48,7 +48,7 @@ public sealed class SupplyOrderReceiveCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(order, command.SupplyOrderGuid);
 
-        actor.ThrowIfAccessDenied(order);
+        actor.ThrowIfWriteAccessDenied(order);
 
         if (command.Receive.Lines is not { Count: > 0 } receiveLines)
         {

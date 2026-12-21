@@ -37,7 +37,7 @@ public sealed class PartitionSetParentCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(partition, command.PartitionGuid);
 
-        actor.ThrowIfAccessDenied(partition);
+        actor.ThrowIfWriteAccessDenied(partition);
 
         if (partition.ParentPartitionGuid == command.ParentPartitionGuid)
         {

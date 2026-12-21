@@ -34,7 +34,7 @@ public sealed class UserGroupSetPartitionsCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(userGroup, command.UserGroupGuid);
 
-        actor.ThrowIfAccessDenied(userGroup);
+        actor.ThrowIfWriteAccessDenied(userGroup);
 
         await plan.ApplyAsync(
             actor,

@@ -39,7 +39,7 @@ public sealed class UserResetPasswordCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(user, command.UserGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(user.Actor);
+        actor.ThrowIfWriteAccessDenied(user.Actor);
 
         if (actor.Guid == user.ActorGuid && actor.ActorType == ActorType.User)
         {

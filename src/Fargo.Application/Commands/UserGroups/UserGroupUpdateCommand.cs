@@ -33,7 +33,7 @@ public sealed class UserGroupUpdateCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(userGroup, command.UserGroupGuid);
 
-        actor.ThrowIfAccessDenied(userGroup);
+        actor.ThrowIfWriteAccessDenied(userGroup);
 
         // Only the names of the fields that were asked to change are recorded, never their values.
         var changedFields = new List<string>();

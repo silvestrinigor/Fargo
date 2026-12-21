@@ -34,7 +34,7 @@ public sealed class UserUpdateCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(user, command.UserGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(user.Actor);
+        actor.ThrowIfWriteAccessDenied(user.Actor);
 
         var userActor = user.Actor;
 

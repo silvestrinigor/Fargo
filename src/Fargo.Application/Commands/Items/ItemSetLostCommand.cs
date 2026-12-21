@@ -40,7 +40,7 @@ public sealed class ItemSetLostCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(item, command.ItemGuid);
 
-        actor.ThrowIfAccessDenied(item);
+        actor.ThrowIfWriteAccessDenied(item);
 
         if (command.IsLost)
         {

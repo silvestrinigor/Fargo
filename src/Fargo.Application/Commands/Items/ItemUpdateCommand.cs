@@ -34,7 +34,7 @@ public sealed class ItemUpdateCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(item, command.ItemGuid);
 
-        actor.ThrowIfAccessDenied(item);
+        actor.ThrowIfWriteAccessDenied(item);
 
         if (command.Update.Name is { } name)
         {

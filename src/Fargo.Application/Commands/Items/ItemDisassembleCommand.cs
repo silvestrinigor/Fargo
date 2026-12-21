@@ -47,7 +47,7 @@ public sealed class ItemDisassembleCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(kitItem, disassemble.KitItemGuid);
 
-        actor.ThrowIfAccessDenied(kitItem);
+        actor.ThrowIfWriteAccessDenied(kitItem);
 
         var article = kitItem.Article;
 

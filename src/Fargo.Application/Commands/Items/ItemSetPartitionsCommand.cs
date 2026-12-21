@@ -34,7 +34,7 @@ public sealed class ItemSetPartitionsCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(item, command.ItemGuid);
 
-        actor.ThrowIfAccessDenied(item);
+        actor.ThrowIfWriteAccessDenied(item);
 
         await plan.ApplyMembershipsAsync(
             actor,

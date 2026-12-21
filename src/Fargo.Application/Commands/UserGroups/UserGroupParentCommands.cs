@@ -43,7 +43,7 @@ public sealed class UserGroupSetParentCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(userGroup, command.UserGroupGuid);
 
-        actor.ThrowIfAccessDenied(userGroup);
+        actor.ThrowIfWriteAccessDenied(userGroup);
 
         if (userGroup.ParentUserGroupGuid == command.ParentUserGroupGuid)
         {
@@ -96,7 +96,7 @@ public sealed class UserGroupRemoveParentCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(userGroup, command.UserGroupGuid);
 
-        actor.ThrowIfAccessDenied(userGroup);
+        actor.ThrowIfWriteAccessDenied(userGroup);
 
         if (userGroup.ParentUserGroupGuid is null)
         {

@@ -33,7 +33,7 @@ public sealed class ServiceAccountSetPermissionsCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(account, command.ServiceAccountGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(account.Actor);
+        actor.ThrowIfWriteAccessDenied(account.Actor);
 
         actor.ThrowIfChangingOwnPermissions(account.ActorGuid, ActorType.Service);
 

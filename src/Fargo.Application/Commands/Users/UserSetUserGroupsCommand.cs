@@ -39,7 +39,7 @@ public sealed class UserSetUserGroupsCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(user, command.UserGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(user.Actor);
+        actor.ThrowIfWriteAccessDenied(user.Actor);
 
         foreach (var userGroupGuid in toAdd)
         {

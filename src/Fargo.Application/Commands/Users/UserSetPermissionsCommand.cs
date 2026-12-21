@@ -33,7 +33,7 @@ public sealed class UserSetPermissionsCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(user, command.UserGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(user.Actor);
+        actor.ThrowIfWriteAccessDenied(user.Actor);
 
         actor.ThrowIfChangingOwnPermissions(user.ActorGuid, ActorType.User);
 

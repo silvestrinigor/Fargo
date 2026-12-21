@@ -35,7 +35,7 @@ public sealed class ServiceAccountSetPartitionsCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(account, command.ServiceAccountGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(account.Actor);
+        actor.ThrowIfWriteAccessDenied(account.Actor);
 
         await plan.ApplyAsync(
             actor,

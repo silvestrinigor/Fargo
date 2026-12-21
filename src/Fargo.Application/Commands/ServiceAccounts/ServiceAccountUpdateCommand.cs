@@ -33,7 +33,7 @@ public sealed class ServiceAccountUpdateCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(account, command.ServiceAccountGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(account.Actor);
+        actor.ThrowIfWriteAccessDenied(account.Actor);
 
         if (command.Update.Description is { } description)
         {

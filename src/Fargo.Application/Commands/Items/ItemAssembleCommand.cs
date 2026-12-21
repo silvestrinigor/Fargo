@@ -164,7 +164,7 @@ public sealed class ItemAssembleCommandHandler(
 
             EntityNotFoundFargoApplicationException.ThrowIfNull(existing, restoreGuid);
 
-            actor.ThrowIfAccessDenied(existing);
+            actor.ThrowIfWriteAccessDenied(existing);
 
             if (existing.ArticleGuid != article.Guid || existing.Status != ItemStatus.Consumed)
             {
@@ -257,7 +257,7 @@ public sealed class ItemAssembleCommandHandler(
 
             EntityNotFoundFargoApplicationException.ThrowIfNull(item, guid);
 
-            actor.ThrowIfAccessDenied(item);
+            actor.ThrowIfWriteAccessDenied(item);
 
             if (components.All(c => c.Article.Guid != item.ArticleGuid))
             {

@@ -25,7 +25,7 @@ public sealed class ArticleDeleteCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(article, command.ArticleGuid);
 
-        actor.ThrowIfAccessDenied(article);
+        actor.ThrowIfWriteAccessDenied(article);
 
         await articleService.ValidateArticleCanBeDeletedAsync(article, cancellationToken);
 

@@ -39,7 +39,7 @@ public sealed class ItemSetFixedCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(item, command.ItemGuid);
 
-        actor.ThrowIfAccessDenied(item);
+        actor.ThrowIfWriteAccessDenied(item);
 
         if (item.IsFixed == command.IsFixed)
         {

@@ -44,7 +44,7 @@ public sealed class UserSetPasswordExpirationCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(user, command.UserGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(user.Actor);
+        actor.ThrowIfWriteAccessDenied(user.Actor);
 
         user.Authentication.DefaultPasswordExpirationPeriod = command.Expiration.ExpirationPeriod;
 
@@ -77,7 +77,7 @@ public sealed class UserRemovePasswordExpirationCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(user, command.UserGuid, EntityType.Actor);
 
-        actor.ThrowIfAccessDenied(user.Actor);
+        actor.ThrowIfWriteAccessDenied(user.Actor);
 
         if (user.Authentication.DefaultPasswordExpirationPeriod is null)
         {

@@ -49,7 +49,7 @@ public sealed class ItemSetLocationCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(item, command.ItemGuid);
 
-        actor.ThrowIfAccessDenied(item);
+        actor.ThrowIfWriteAccessDenied(item);
 
         if (item.ParentItemContainerGuid == command.ParentItemContainerGuid)
         {

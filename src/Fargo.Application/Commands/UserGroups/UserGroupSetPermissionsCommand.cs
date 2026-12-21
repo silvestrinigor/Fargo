@@ -37,7 +37,7 @@ public sealed class UserGroupSetPermissionsCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(userGroup, command.UserGroupGuid);
 
-        actor.ThrowIfAccessDenied(userGroup);
+        actor.ThrowIfWriteAccessDenied(userGroup);
 
         actor.ApplyPermissionsChange(toAdd, toRemove, (action => userGroup.AddPermission(action)), userGroup.RemovePermission);
 

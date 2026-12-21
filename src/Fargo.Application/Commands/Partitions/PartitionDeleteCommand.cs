@@ -28,7 +28,7 @@ public sealed class PartitionDeleteCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(partitionToDelete, command.PartitionGuid);
 
-        actor.ThrowIfAccessDenied(partitionToDelete);
+        actor.ThrowIfWriteAccessDenied(partitionToDelete);
 
         if (partitionToDelete.ParentPartitionGuid is null)
         {

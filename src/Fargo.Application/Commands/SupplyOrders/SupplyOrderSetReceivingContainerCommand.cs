@@ -32,7 +32,7 @@ public sealed class SupplyOrderSetReceivingContainerCommandHandler(
 
         EntityNotFoundFargoApplicationException.ThrowIfNull(order, command.SupplyOrderGuid);
 
-        actor.ThrowIfAccessDenied(order);
+        actor.ThrowIfWriteAccessDenied(order);
 
         Item? container = null;
 
