@@ -137,6 +137,23 @@ public class EntityChangesBuilderTests
     }
 
     [Fact]
+    public void ServiceAccountPermissionStates_ShouldSendGrantDenyAndClear()
+    {
+        var original = new ServiceAccountEditModel();
+        original.PermissionStates[FargoPermissions.ReadItem] = AuthorizationStateView.Granted;
+        original.PermissionStates[FargoPermissions.MoveItem] = AuthorizationStateView.Denied;
+        var edited = original.Copy();
+        edited.PermissionStates[FargoPermissions.ReadItem] = AuthorizationStateView.Denied;
+        edited.PermissionStates[FargoPermissions.MoveItem] = AuthorizationStateView.Undefined;
+
+        var change = ServiceAccountChangesBuilder.Build(
+            original, edited, ServiceAccountTabs.Permissions).Permissions;
+
+        Assert.Equal([FargoPermissions.ReadItem], change?.PermissionsToDeny?.Select(x => x!.Value));
+        Assert.Equal([FargoPermissions.MoveItem], change?.PermissionsToRemove?.Select(x => x!.Value));
+    }
+
+    [Fact]
     public void UserGroupPermissionStates_ShouldSendDenyAndClear()
     {
         var original = new UserGroupEditModel { Nameid = "night" };

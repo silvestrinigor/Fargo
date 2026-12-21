@@ -1,3 +1,4 @@
+using Fargo.Application.Dtos;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.ServiceAccounts;
 using System.Linq.Expressions;
@@ -12,7 +13,9 @@ public sealed record ServiceAccountDto(
     bool IsActive,
     IReadOnlyCollection<ActionType> Permissions,
     IReadOnlyCollection<Guid> PartitionGuids,
-    IReadOnlyCollection<Guid> PartitionAccessGuids
+    IReadOnlyCollection<Guid> PartitionAccessGuids,
+    IReadOnlyCollection<PermissionRuleDto> PermissionRules,
+    IReadOnlyCollection<PartitionAccessRuleDto> PartitionAccessRules
 );
 
 public static class ServiceAccountDtoMappings
@@ -26,7 +29,10 @@ public static class ServiceAccountDtoMappings
         (string)account.Actor.Name,
         (string)account.Actor.Description,
         account.Actor.IsActive,
-        account.Actor.PermissionGrants.Select(grant => grant.ActionType).ToArray(),
+        account.Actor.PermissionGrants.Where(grant => !grant.IsDenied).Select(grant => grant.ActionType).ToArray(),
         account.Actor.Partitions.Select(partition => partition.PartitionGuid).ToArray(),
-        account.Actor.PartitionAccesses.Select(access => access.PartitionGuid).ToArray());
+        account.Actor.PartitionAccesses.Where(access => !access.IsDenied).Select(access => access.PartitionGuid).ToArray(),
+        account.Actor.PermissionGrants.Select(grant => new PermissionRuleDto(grant.ActionType, grant.IsDenied)).ToArray(),
+        account.Actor.PartitionAccesses.Select(access => new PartitionAccessRuleDto(
+            access.PartitionGuid, access.AccessType, access.IsDenied)).ToArray());
 }

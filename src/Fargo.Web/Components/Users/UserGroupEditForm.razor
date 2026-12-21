@@ -49,9 +49,9 @@
             case UserGroupTabs.Permissions:
                 <section class="fargo-section">
                     <SectionHeader Title="@T["Section_Permissions"]" Help="UserHelp.GroupPermissions" />
-                    <UserPermissionStateEditor States="Model.PermissionStates"
-                                               Effective="@(Group.ResolvedAuthorization?.Permissions ?? [])"
-                                               Disabled="@(!CanChangePermissions || Saving)" />
+                    <PermissionTreeEditor States="Model.PermissionStates"
+                                          Assignments="@(Group.ResolvedAuthorization?.Permissions ?? [])"
+                                          Disabled="@(!CanChangePermissions || Saving)" />
                 </section>
                 break;
 

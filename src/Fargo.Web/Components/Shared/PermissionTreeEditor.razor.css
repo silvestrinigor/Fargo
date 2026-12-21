@@ -1,0 +1,72 @@
+.permission-tree {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+.permission-row {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) 72px 72px 92px minmax(160px, .7fr);
+    align-items: center;
+    min-height: 36px;
+    border-bottom: 1px solid var(--fargo-border);
+}
+
+.permission-header {
+    padding: 0 8px;
+    color: var(--fargo-text-muted);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.area-row {
+    background: var(--fargo-surface);
+    padding: 0 8px;
+}
+
+.leaf-row {
+    padding: 0 8px 0 24px;
+}
+
+.state-cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.state-cell input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--fargo-inverse-bg);
+}
+
+.state-indicator {
+    line-height: 1;
+    color: var(--fargo-text);
+}
+
+.inherited {
+    overflow-wrap: anywhere;
+    color: var(--fargo-text-muted);
+    font-size: .875rem;
+}
+
+.permission-name {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+    .permission-header {
+        display: none;
+    }
+
+    .permission-row {
+        grid-template-columns: minmax(150px, 1fr) repeat(3, 52px);
+        row-gap: 4px;
+        padding-block: 8px;
+    }
+
+    .inherited {
+        grid-column: 1 / -1;
+    }
+}

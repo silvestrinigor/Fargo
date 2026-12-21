@@ -15939,7 +15939,9 @@
           "isActive",
           "permissions",
           "partitionGuids",
-          "partitionAccessGuids"
+          "partitionAccessGuids",
+          "permissionRules",
+          "partitionAccessRules"
         ],
         "type": "object",
         "properties": {
@@ -15974,6 +15976,18 @@
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          "permissionRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionRuleDto"
+            }
+          },
+          "partitionAccessRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartitionAccessRuleDto"
             }
           }
         },

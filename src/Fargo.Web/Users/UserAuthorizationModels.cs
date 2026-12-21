@@ -13,7 +13,8 @@ public sealed record PermissionAuthorizationView(
     int Permission,
     AuthorizationStateView DirectState,
     AuthorizationStateView EffectiveState,
-    bool IsImplicit);
+    bool IsImplicit,
+    IReadOnlyList<NamedReference>? Sources = null);
 
 public sealed record PartitionAuthorizationView(
     NamedReference Partition,

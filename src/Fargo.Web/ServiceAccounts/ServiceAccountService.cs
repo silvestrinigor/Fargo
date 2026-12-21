@@ -83,14 +83,30 @@ public sealed class ServiceAccountService(CurrentUserApi api, NameResolver nameR
             return null;
         }
 
-        return dto is null
-            ? null
-            : new ServiceAccountDetails(
-                guid,
-                dto.ClientId ?? string.Empty,
-                Blank(dto.Description),
-                dto.IsActive ?? true,
-                UserService.Access(dto.Permissions, dto.PartitionGuids, dto.PartitionAccessGuids));
+        if (dto is null)
+        {
+            return null;
+        }
+
+        var authorization = new UserAuthorizationView(
+            [.. (dto.PermissionRules ?? []).Where(x => x.Permission.HasValue).Select(x =>
+            {
+                var state = x.Deny is true ? AuthorizationStateView.Denied : AuthorizationStateView.Granted;
+                return new PermissionAuthorizationView(x.Permission!.Value, state, state, false);
+            })],
+            []);
+        var permissions = (dto.PermissionRules ?? [])
+            .Where(x => x.Permission.HasValue && x.Deny is not true)
+            .Select(x => x.Permission)
+            .ToList();
+
+        return new ServiceAccountDetails(
+            guid,
+            dto.ClientId ?? string.Empty,
+            Blank(dto.Description),
+            dto.IsActive ?? true,
+            UserService.Access(permissions, dto.PartitionGuids, dto.PartitionAccessGuids),
+            authorization);
     }
 
     /// <summary>

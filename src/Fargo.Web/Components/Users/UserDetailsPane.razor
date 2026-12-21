@@ -96,7 +96,9 @@
                 <SectionHeader Title="@T["Section_Permissions"]" Help="UserHelp.Permissions" />
                 @if (User.ResolvedAuthorization is { } resolved)
                 {
-                    <ResolvedPermissionList Values="resolved.Permissions" />
+                    <PermissionTreeEditor ReadOnly="true"
+                                          States="@resolved.Permissions.ToDictionary(x => x.Permission, x => x.DirectState)"
+                                          Assignments="resolved.Permissions" />
                 }
                 else
                 {

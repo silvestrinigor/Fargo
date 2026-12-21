@@ -12320,7 +12320,9 @@
         "isActive",
         "permissions",
         "partitionGuids",
-        "partitionAccessGuids"
+        "partitionAccessGuids",
+        "permissionRules",
+        "partitionAccessRules"
       ],
       "properties": {
         "guid": {
@@ -12354,6 +12356,18 @@
           "items": {
             "type": "string",
             "format": "uuid"
+          }
+        },
+        "permissionRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PermissionRuleDto"
+          }
+        },
+        "partitionAccessRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PartitionAccessRuleDto"
           }
         }
       }

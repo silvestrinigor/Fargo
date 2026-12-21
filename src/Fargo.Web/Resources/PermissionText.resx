@@ -92,4 +92,14 @@
   <data name="Access_Write" xml:space="preserve"><value>Write</value></data>
   <data name="Access_ReadWrite" xml:space="preserve"><value>Read and write</value></data>
   <data name="Access_Inherited" xml:space="preserve"><value>inherited from an ancestor partition</value></data>
+  <data name="Tree_Label" xml:space="preserve"><value>Permissions</value></data>
+  <data name="Tree_Search" xml:space="preserve"><value>Search permissions</value></data>
+  <data name="Tree_Privilege" xml:space="preserve"><value>Permission</value></data>
+  <data name="Tree_InheritedFrom" xml:space="preserve"><value>Inherited from</value></data>
+  <data name="Tree_All" xml:space="preserve"><value>All permissions</value></data>
+  <data name="Tree_NoMatch" xml:space="preserve"><value>No permission matches the search.</value></data>
+  <data name="Tree_None" xml:space="preserve"><value>—</value></data>
+  <data name="Tree_UserGroup" xml:space="preserve"><value>User group</value></data>
+  <data name="Tree_SetArea" xml:space="preserve"><value>Set all permissions in this area to {0}</value></data>
+  <data name="Tree_SetPermission" xml:space="preserve"><value>Set {1} to {0}</value></data>
 </root>

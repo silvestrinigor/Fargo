@@ -179,7 +179,12 @@ public sealed class UserService(
                     x.Permission!.Value,
                     (AuthorizationStateView)(x.DirectState ?? 0),
                     (AuthorizationStateView)(x.EffectiveState ?? 0),
-                    x.IsImplicit ?? false))],
+                    x.IsImplicit ?? false,
+                    [.. (x.Sources ?? [])
+                        .Where(source => source.UserGroupGuid.HasValue)
+                        .Select(source => source.UserGroupGuid!.Value)
+                        .Distinct()
+                        .Select(guid => new NamedReference(guid, null))]))],
                 [.. (resolved.PartitionAccesses ?? []).Where(x => x.PartitionGuid.HasValue).Select(x => new PartitionAuthorizationView(
                     new NamedReference(x.PartitionGuid!.Value, null),
                     (AuthorizationStateView)(x.DirectState ?? 0),
@@ -234,6 +239,42 @@ public sealed class UserService(
             return null;
         }
 
+        var inheritedPermissionRules = new List<(Guid Guid, string Name, IReadOnlyList<PermissionRuleDto> Rules)>();
+        var parentGuid = dto.ParentUserGroup;
+        var visitedParents = new HashSet<Guid>();
+        while (parentGuid is { } parent && visitedParents.Add(parent))
+        {
+            UserGroupDto? parentDto;
+            try
+            {
+                parentDto = await client.V1.UserGroups[parent].GetAsync(cancellationToken: cancellationToken);
+            }
+            catch (NotFoundApiException)
+            {
+                break;
+            }
+
+            if (parentDto is null || parentDto.IsActive is false)
+            {
+                break;
+            }
+
+            inheritedPermissionRules.Add((
+                parent,
+                parentDto.Nameid ?? string.Empty,
+                parentDto.PermissionRules ?? []));
+            parentGuid = parentDto.ParentUserGroup;
+        }
+
+        var directRules = (dto.PermissionRules ?? [])
+            .Where(x => x.Permission.HasValue)
+            .ToDictionary(x => x.Permission!.Value);
+        var permissionIds = directRules.Keys
+            .Union(inheritedPermissionRules.SelectMany(x => x.Rules)
+                .Where(x => x.Permission.HasValue)
+                .Select(x => x.Permission!.Value))
+            .Distinct();
+
         var accessRules = (dto.PartitionAccessRules ?? [])
             .Where(x => x.PartitionGuid.HasValue)
             .ToDictionary(x => x.PartitionGuid!.Value);
@@ -252,10 +293,30 @@ public sealed class UserService(
             : accessRules.Keys;
 
         var authorization = new UserAuthorizationView(
-            [.. (dto.PermissionRules ?? []).Where(x => x.Permission.HasValue).Select(x =>
+            [.. permissionIds.Select(permission =>
             {
-                var state = x.Deny is true ? AuthorizationStateView.Denied : AuthorizationStateView.Granted;
-                return new PermissionAuthorizationView(x.Permission!.Value, state, state, false);
+                directRules.TryGetValue(permission, out var direct);
+                var inherited = inheritedPermissionRules
+                    .Where(group => group.Rules.Any(rule => rule.Permission == permission))
+                    .ToList();
+                var inheritedDeny = inherited.Any(group => group.Rules.Any(rule => rule.Permission == permission && rule.Deny is true));
+                var inheritedGrant = inherited.Any(group => group.Rules.Any(rule => rule.Permission == permission && rule.Deny is not true));
+                var directState = direct is null
+                    ? AuthorizationStateView.Undefined
+                    : direct.Deny is true ? AuthorizationStateView.Denied : AuthorizationStateView.Granted;
+                var effectiveState = dto.IsActive is false
+                    ? AuthorizationStateView.Undefined
+                    : direct?.Deny is true || inheritedDeny
+                        ? AuthorizationStateView.Denied
+                        : direct is not null || inheritedGrant
+                            ? AuthorizationStateView.Granted
+                            : AuthorizationStateView.Undefined;
+                return new PermissionAuthorizationView(
+                    permission,
+                    directState,
+                    effectiveState,
+                    direct is null && inherited.Count > 0,
+                    [.. inherited.Select(group => new NamedReference(group.Guid, group.Name))]);
             })],
             [.. partitionGuids.Select(guid =>
             {
@@ -558,14 +619,29 @@ public sealed class UserService(
             .Where(x => x.Partition.Name is null)
             .Select(x => x.Partition.Guid)
             .ToList();
-        var names = await nameResolver.PartitionsAsync(missing, cancellationToken);
+        var partitionNamesTask = nameResolver.PartitionsAsync(missing, cancellationToken);
+        var sourceReferences = authorization.Permissions
+            .SelectMany(x => x.Sources ?? [])
+            .GroupBy(x => x.Guid)
+            .Select(x => x.First())
+            .ToList();
+        var groupNamesTask = nameResolver.UserGroupsAsync(sourceReferences.Select(x => x.Guid), cancellationToken);
+
+        var names = await partitionNamesTask;
         var partitions = authorization.Partitions
             .Select(x => x.Partition.Name is not null
                 ? x
                 : x with { Partition = Named([x.Partition], names).Single() })
             .ToList();
+        var groupNames = await groupNamesTask;
+        var permissions = authorization.Permissions
+            .Select(x => x with
+            {
+                Sources = x.Sources is null ? null : Named(x.Sources, groupNames),
+            })
+            .ToList();
 
-        return authorization with { Partitions = partitions };
+        return authorization with { Permissions = permissions, Partitions = partitions };
     }
 
     internal static ActorAccessModel Access(IEnumerable<int?>? permissions, IEnumerable<Guid?>? partitions, IEnumerable<Guid?>? accesses)

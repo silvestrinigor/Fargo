@@ -1,0 +1,194 @@
+@inject IStringLocalizer<PermissionText> T
+
+<div class="permission-tree" role="treegrid" aria-label="@T["Tree_Label"]">
+    <FluentSearch @bind-Value="_search" Immediate="true" ImmediateDelay="250"
+                  Placeholder="@T["Tree_Search"]" aria-label="@T["Tree_Search"]" Disabled="Disabled" />
+
+    <div class="permission-row permission-header" role="row">
+        <span role="columnheader">@T["Tree_Privilege"]</span>
+        <span role="columnheader">@T["State_Granted"]</span>
+        <span role="columnheader">@T["State_Denied"]</span>
+        <span role="columnheader">@T["State_Undefined"]</span>
+        <span role="columnheader">@T["Tree_InheritedFrom"]</span>
+    </div>
+
+    @if (VisibleGroups.Count == 0)
+    {
+        <p class="fargo-muted">@T["Tree_NoMatch"]</p>
+    }
+    else
+    {
+        <FluentTreeView>
+            <FluentTreeItem Expanded="true">
+                <div class="permission-row area-row" role="row">
+                    <strong>@T["Tree_All"]</strong>
+                    @StateControls("all", Aggregate(AllPermissions), state => SetManyAsync(AllPermissions, state))
+                    <span class="inherited"></span>
+                </div>
+
+                @foreach (var group in VisibleGroups)
+                {
+                    var permissions = VisiblePermissions(group);
+                    <FluentTreeItem @key="group.Key"
+                                    Expanded="@IsExpanded(group.Key)"
+                                    ExpandedChanged="@(open => SetExpanded(group.Key, open))">
+                        <div class="permission-row area-row" role="row">
+                            <strong>@T[$"Group_{group.Key}"]</strong>
+                            @StateControls(group.Key, Aggregate(group.Permissions), state => SetManyAsync(group.Permissions, state))
+                            <span class="inherited"></span>
+                        </div>
+
+                        @foreach (var permission in permissions)
+                        {
+                            var assignment = Assignments.FirstOrDefault(x => x.Permission == permission.Value);
+                            var direct = States.GetValueOrDefault(permission.Value, assignment?.DirectState ?? AuthorizationStateView.Undefined);
+                            <div class="permission-row leaf-row" role="row" @key="permission.Value">
+                                <span class="permission-name" role="gridcell">@T[$"Permission_{permission.Name}"]</span>
+                                @Radio(permission.Value, direct, AuthorizationStateView.Granted, T["State_Granted"])
+                                @Radio(permission.Value, direct, AuthorizationStateView.Denied, T["State_Denied"])
+                                @Radio(permission.Value, direct, AuthorizationStateView.Undefined, T["State_Undefined"])
+                                <span class="inherited" role="gridcell">@InheritedText(assignment)</span>
+                            </div>
+                        }
+                    </FluentTreeItem>
+                }
+            </FluentTreeItem>
+        </FluentTreeView>
+    }
+</div>
+
+@code {
+    private string? _search;
+    private readonly HashSet<string> _expanded = PermissionCatalog.Groups.Select(x => x.Key).ToHashSet();
+
+    [Parameter, EditorRequired] public Dictionary<int, AuthorizationStateView> States { get; set; } = [];
+    [Parameter] public IReadOnlyList<PermissionAuthorizationView> Assignments { get; set; } = [];
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private IEnumerable<PermissionInfo> AllPermissions => PermissionCatalog.Groups.SelectMany(x => x.Permissions);
+
+    private IReadOnlyList<PermissionGroup> VisibleGroups => PermissionCatalog.Groups
+        .Where(group => VisiblePermissions(group).Count > 0)
+        .ToList();
+
+    private IReadOnlyList<PermissionInfo> VisiblePermissions(PermissionGroup group)
+    {
+        if (string.IsNullOrWhiteSpace(_search))
+        {
+            return group.Permissions;
+        }
+
+        var search = _search.Trim();
+        if (Matches(T[$"Group_{group.Key}"].Value, search))
+        {
+            return group.Permissions;
+        }
+
+        return [.. group.Permissions.Where(permission =>
+            Matches(T[$"Permission_{permission.Name}"].Value, search))];
+    }
+
+    private static bool Matches(string value, string search)
+        => System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(
+            value,
+            search,
+            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
+
+    private AuthorizationStateView? Aggregate(IEnumerable<PermissionInfo> permissions)
+    {
+        var states = permissions
+            .Select(permission => States.GetValueOrDefault(
+                permission.Value,
+                Assignments.FirstOrDefault(x => x.Permission == permission.Value)?.DirectState ?? AuthorizationStateView.Undefined))
+            .Distinct()
+            .ToList();
+        return states.Count == 1 ? states[0] : null;
+    }
+
+    private RenderFragment StateControls(
+        string key,
+        AuthorizationStateView? current,
+        Func<AuthorizationStateView, Task> change) => @<>
+        @BulkRadio(key, current, AuthorizationStateView.Granted, T["State_Granted"], change)
+        @BulkRadio(key, current, AuthorizationStateView.Denied, T["State_Denied"], change)
+        @BulkRadio(key, current, AuthorizationStateView.Undefined, T["State_Undefined"], change)
+    </>;
+
+    private RenderFragment BulkRadio(
+        string key,
+        AuthorizationStateView? current,
+        AuthorizationStateView option,
+        string label,
+        Func<AuthorizationStateView, Task> change) => @<span class="state-cell" role="gridcell">
+        @if (!ReadOnly)
+        {
+            <input type="radio" name="bulk-@key" checked="@(current == option)" disabled="Disabled"
+                   aria-label="@T["Tree_SetArea", label]" @onchange="() => change(option)" />
+        }
+        else if (current == option)
+        {
+            <span class="state-indicator" aria-label="@label">●</span>
+        }
+    </span>;
+
+    private RenderFragment Radio(
+        int permission,
+        AuthorizationStateView current,
+        AuthorizationStateView option,
+        string label) => @<span class="state-cell" role="gridcell">
+        @if (!ReadOnly)
+        {
+            <input type="radio" name="permission-@permission" checked="@(current == option)" disabled="Disabled"
+                   aria-label="@T["Tree_SetPermission", label, PermissionLabel(permission)]"
+                   @onchange="() => SetAsync(permission, option)" />
+        }
+        else if (current == option)
+        {
+            <span class="state-indicator" aria-label="@label">●</span>
+        }
+    </span>;
+
+    private async Task SetAsync(int permission, AuthorizationStateView state)
+    {
+        States[permission] = state;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task SetManyAsync(IEnumerable<PermissionInfo> permissions, AuthorizationStateView state)
+    {
+        foreach (var permission in permissions)
+        {
+            States[permission.Value] = state;
+        }
+        await OnChanged.InvokeAsync();
+    }
+
+    private string InheritedText(PermissionAuthorizationView? assignment)
+    {
+        if (assignment is null || assignment.Sources is not { Count: > 0 })
+        {
+            return assignment?.IsImplicit is true ? T["Tree_UserGroup"] : T["Tree_None"];
+        }
+
+        var names = assignment.Sources
+            .Select(x => x.Name)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+        return names.Count > 0 ? string.Join(", ", names) : T["Tree_UserGroup"];
+    }
+
+    private string PermissionLabel(int permission)
+        => T[PermissionCatalog.LabelKey(permission)];
+
+    private bool IsExpanded(string key)
+        => !string.IsNullOrWhiteSpace(_search) || _expanded.Contains(key);
+
+    private void SetExpanded(string key, bool open)
+    {
+        if (open) _expanded.Add(key);
+        else _expanded.Remove(key);
+    }
+}
