@@ -189,6 +189,7 @@ public static class FargoErrorCodes
     public const string SettingScopeUnknown = "Setting.ScopeUnknown";
     public const string SettingScopeNotAllowed = "Setting.ScopeNotAllowed";
     public const string SettingDataLossNotAcknowledged = "Setting.DataLossNotAcknowledged";
+    public const string SettingEventTypeUnknown = "Setting.EventTypeUnknown";
 
     // Measurement units.
     public const string MeasureMassUnitNotSupported = "Measure.MassUnitNotSupported";

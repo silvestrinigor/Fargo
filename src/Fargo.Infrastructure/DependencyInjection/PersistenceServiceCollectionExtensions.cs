@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
 
 namespace Fargo.Infrastructure.DependencyInjection;
 
@@ -40,9 +39,6 @@ public static class PersistenceServiceCollectionExtensions
         {
             // Stateless, so one instance serves every context.
             services.TryAddSingleton(TimeProvider.System);
-            services
-            .AddOptions<OutboxEventOptions>()
-            .Bind(configuration.GetSection(OutboxEventOptions.SectionName));
 
             // The caller is read from the request through IHttpContextAccessor, which is safe from a singleton. Hosts
             // without requests (maintenance, initializer) have no caller, and deletions there name the system actor.
@@ -52,7 +48,6 @@ public static class PersistenceServiceCollectionExtensions
 
                 return new OutboxSaveChangesInterceptor(
                     sp.GetRequiredService<TimeProvider>(),
-                    sp.GetRequiredService<IOptions<OutboxEventOptions>>().Value,
                     () => http?.HttpContext?.User.GetFargoActorGuid() is { } guid && guid != Guid.Empty ? guid : null);
             });
             services.TryAddSingleton<AuthorizationStampSaveChangesInterceptor>();
@@ -114,6 +109,7 @@ public static class PersistenceServiceCollectionExtensions
         .AddScoped<IIdempotencyRecordRepository, IdempotencyRecordRepository>()
         .AddScoped<IInboxMessageRepository, InboxMessageRepository>()
         .AddScoped<ISettingRepository, SettingRepository>()
+        .AddScoped<IEventPublicationSettingRepository, EventPublicationSettingRepository>()
         .AddScoped<IItemStockHistoryRepository, ItemStockHistoryRepository>()
         .AddScoped<IRetentionRepository, RetentionRepository>()
         .AddScoped<IContainerMetricsRepository, ContainerMetricsRepository>();

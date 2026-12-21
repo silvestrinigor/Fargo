@@ -887,6 +887,31 @@ namespace Fargo.Infrastructure.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Fargo.Core.Settings.EventPublicationSetting", b =>
+                {
+                    b.Property<string>("EventType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("event_type");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_enabled");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UpdatedByActorGuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by_actor_guid");
+
+                    b.HasKey("EventType")
+                        .HasName("pk_event_publication_settings");
+
+                    b.ToTable("event_publication_settings", (string)null);
+                });
+
             modelBuilder.Entity("Fargo.Core.Settings.Setting", b =>
                 {
                     b.Property<Guid>("Guid")

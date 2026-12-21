@@ -31,6 +31,33 @@ public static class SettingTools
         return settings?.Select(s => s.ToSummary()).ToArray() ?? [];
     }
 
+    [McpServerTool(Name = "fargo_settings_list_event_publication")]
+    [Description("List every integration-event routing key and whether future events of that exact type are written to the outbox for RabbitMQ and realtime publication. Domain events are always stored. Requires ReadSystem.")]
+    public static async Task<IReadOnlyList<EventPublicationSettingDto>> ListEventPublicationAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+        return await client.V1.System.Settings.EventPublication.GetAsync(cancellationToken: cancellationToken) ?? [];
+    }
+
+    [McpServerTool(Name = "fargo_settings_set_event_publication")]
+    [Description("Enable or disable outbox publication for one exact integration-event routing key. This affects future outbox messages only; domain events remain stored and already queued messages remain queued. Requires EditSystem.")]
+    public static async Task<string> SetEventPublicationAsync(
+        FargoApiClient client,
+        FargoAuthenticator authenticator,
+        [Description("The exact event routing key, for example article.created. List valid values with fargo_settings_list_event_publication.")] string eventType,
+        [Description("True to publish future events, false to suppress future outbox messages.")] bool isEnabled,
+        CancellationToken cancellationToken = default)
+    {
+        await authenticator.EnsureAuthenticatedAsync(cancellationToken);
+        await client.V1.System.Settings.EventPublication[eventType].PutAsync(
+            new EventPublicationSetDto { IsEnabled = isEnabled },
+            cancellationToken: cancellationToken);
+        return $"Event publication for '{eventType}' {(isEnabled ? "enabled" : "disabled")}.";
+    }
+
     [McpServerTool(Name = "fargo_settings_set")]
     [Description("Set or turn off a retention setting. Key 2 AuditLogRetention or 3 StockEventRetention. Days between 1 and 36500; omit days to turn the setting off (keep forever). Stock events of event-tracked articles older than the value are compacted into opening balances, which keeps the stock but loses the per-event detail and the stock before the cutoff. Other kinds of event are removed only when their entity is deleted. When data older than the new value exists, the next run deletes or compacts it and the server refuses unless acknowledgeDataLoss is true: confirm with the user before setting it. Requires the EditSystem permission; the change is audited.")]
     public static async Task<string> SetSettingAsync(

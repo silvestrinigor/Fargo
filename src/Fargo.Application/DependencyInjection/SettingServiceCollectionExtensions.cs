@@ -17,7 +17,9 @@ public static class SettingServiceCollectionExtensions
         /// </summary>
         public IServiceCollection AddFargoSettingApplication() => services
         .AddFargoQueryHandler<SettingsQuery, IReadOnlyList<SettingDto>, SettingsQueryHandler>()
+        .AddFargoQueryHandler<EventPublicationSettingsQuery, IReadOnlyList<EventPublicationSettingDto>, EventPublicationSettingsQueryHandler>()
         .AddFargoCommandHandler<SettingSetCommand, SettingSetCommandHandler>()
+        .AddFargoCommandHandler<EventPublicationSetCommand, EventPublicationSetCommandHandler>()
         .AddFargoCommandHandler<PurgeExpiredEventsCommand, EventRetentionRunDto, PurgeExpiredEventsCommandHandler>()
         .AddFargoCommandHandler<CompactArticleStockCommand, ArticleStockCompactionDto, CompactArticleStockCommandHandler>()
         .AddFargoCommandHandler<PurgeExpiredAuditLogsCommand, RetentionResultDto, PurgeExpiredAuditLogsCommandHandler>();

@@ -159,6 +159,9 @@
   <data name="ApiError_Setting_ScopeUnknown" xml:space="preserve"><value>The event type of the setting scope is not one of the known types.</value></data>
   <data name="ApiError_Setting_ScopeNotAllowed" xml:space="preserve"><value>The setting takes no scope.</value></data>
   <data name="ApiError_Setting_DataLossNotAcknowledged" xml:space="preserve"><value>The retention would delete existing data; set acknowledgeDataLoss to confirm.</value></data>
+  <data name="ApiError_Setting_EventTypeUnknown" xml:space="preserve"><value>The integration event type is not one of the known routing keys.</value></data>
+  <data name="ApiError_Actor_SystemCannotBeModified" xml:space="preserve"><value>The built-in System actor cannot be changed.</value></data>
+  <data name="ApiError_Actor_NotSystem" xml:space="preserve"><value>This operation can only run as the built-in System actor.</value></data>
   <data name="ApiError_Measure_MassUnitNotSupported" xml:space="preserve"><value>The mass unit is not supported.</value></data>
   <data name="ApiError_Measure_LengthUnitNotSupported" xml:space="preserve"><value>The length unit is not supported.</value></data>
   <data name="ApiError_Measure_VolumeUnitNotSupported" xml:space="preserve"><value>The volume unit is not supported.</value></data>

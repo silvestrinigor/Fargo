@@ -76,19 +76,15 @@ event, with the same guid, so a consumer can find it in the API history
 
 ## Turning events off
 
-Every event is published unless the ``OutboxEvents:DisabledEventTypes`` setting of
-the API lists it. Entries are exact event types (``item.moved``) or every event of
-an entity (``partition.*``, ``stock.*``). Stock events can be frequent for
-event-tracked stock, so they are the likely candidates. A disabled event is never
-written to the outbox, so enabling it again does not send the past ones.
+Every event type is published by default. Administrators can disable one exact
+routing key at a time through the system settings API, CLI, MCP tools, or Web
+settings page. For example, disable `stock.added` without disabling
+`stock.removed`. Wildcards are not accepted.
 
-```json
-{
-  "OutboxEvents": {
-    "DisabledEventTypes": ["stock.added", "stock.removed", "stock.moved-to", "stock.moved-from"]
-  }
-}
-```
+Disabling publication affects only future outbox messages. Fargo still stores
+the domain event in its event table, and messages already queued in the outbox
+remain queued. Re-enabling a type does not publish events that occurred while it
+was disabled.
 
 ## The message
 
@@ -182,7 +178,6 @@ To send commands to Fargo through RabbitMQ instead, see [Inbox](inbox.md).
 | `Outbox` | `MaxRetryDelay` | `00:01:00` | The longest wait after failures; the wait doubles from `PollInterval`. |
 | `Maintenance:Outbox` | `Retention` | `7.00:00:00` | How long published rows are kept before `Fargo.Maintenance` purges them. |
 | `Maintenance:Outbox` | `PurgeInterval` | `01:00:00` | How often `Fargo.Maintenance` runs the purge. |
-| `OutboxEvents` | `DisabledEventTypes` | empty | Event types the API does not publish, see [Turning events off](#turning-events-off). |
 
 The broker connection string is named `fargo-rabbitmq`. Under Aspire it is
 supplied automatically.

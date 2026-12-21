@@ -1,3 +1,4 @@
+using Fargo.Core.Events;
 using System.Text;
 
 namespace Fargo.Application.IntegrationEvents;
@@ -62,6 +63,12 @@ public static class IntegrationEventTypes
 
     public const string DeletedSuffix = ".deleted";
 
+    /// <summary>
+    /// Every event type Fargo can publish, sorted by routing key. A newly added stored-event enum member appears here
+    /// automatically; deletion types are added explicitly because they have no stored event.
+    /// </summary>
+    public static IReadOnlyList<string> All { get; } = BuildAll();
+
     public static string For<TEnum>(string entityType, TEnum change)
         where TEnum : struct, Enum
         => $"{entityType}.{ToKebabCase(change.ToString())}";
@@ -91,6 +98,49 @@ public static class IntegrationEventTypes
         var dot = eventType.IndexOf('.', StringComparison.Ordinal);
 
         return dot < 0 ? eventType : eventType[..dot];
+    }
+
+    private static IReadOnlyList<string> BuildAll()
+    {
+        var types = new HashSet<string>(StringComparer.Ordinal)
+        {
+            Deleted(IntegrationEntityTypes.Article),
+            Deleted(IntegrationEntityTypes.Item),
+            Deleted(IntegrationEntityTypes.User),
+            Deleted(IntegrationEntityTypes.UserGroup),
+            Deleted(IntegrationEntityTypes.ServiceAccount),
+            Deleted(IntegrationEntityTypes.Partition),
+        };
+
+        Add<ArticleEventType>(types, IntegrationEntityTypes.Article);
+        Add<UserEventType>(types, IntegrationEntityTypes.User);
+        Add<UserGroupEventType>(types, IntegrationEntityTypes.UserGroup);
+        Add<ServiceAccountEventType>(types, IntegrationEntityTypes.ServiceAccount);
+        Add<PartitionEventType>(types, IntegrationEntityTypes.Partition);
+
+        foreach (var change in Enum.GetValues<ItemEventType>())
+        {
+            var entityType = change == ItemEventType.CapacityChanged
+                ? IntegrationEntityTypes.Container
+                : IntegrationEntityTypes.Item;
+            types.Add(For(entityType, change));
+        }
+
+        foreach (var change in Enum.GetValues<StockEventType>().Where(x => x != StockEventType.StockOpeningBalance))
+        {
+            types.Add(ForStock(change));
+        }
+
+        return [.. types.Order(StringComparer.Ordinal)];
+    }
+
+    private static void Add<TEnum>(ISet<string> types, string entityType)
+        where TEnum : struct, Enum
+    {
+        foreach (var change in Enum.GetValues<TEnum>())
+        {
+            types.Add(For(entityType, change));
+        }
     }
 
     private static string ToKebabCase(string name)

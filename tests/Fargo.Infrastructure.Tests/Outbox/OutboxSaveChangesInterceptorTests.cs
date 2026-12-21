@@ -6,6 +6,7 @@ using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Events;
 using Fargo.Core.Informations;
+using Fargo.Core.Settings;
 using Fargo.Infrastructure.Outbox;
 using Fargo.Infrastructure.Persistence;
 using Fargo.Infrastructure.Tests.Common;
@@ -27,7 +28,6 @@ public class OutboxSaveChangesInterceptorTests
     private readonly string databaseName = Guid.NewGuid().ToString();
     private readonly FailingSaveInterceptor failingSave = new();
 
-    private OutboxEventOptions options = new();
     private Guid? caller;
 
     private FargoDbContext CreateContext()
@@ -36,7 +36,7 @@ public class OutboxSaveChangesInterceptorTests
             .UseInMemoryDatabase(databaseName)
             // The failing interceptor runs after the outbox interceptor, so it simulates a save that fails once the
             // messages are queued.
-            .AddInterceptors(new OutboxSaveChangesInterceptor(TimeProvider.System, options, () => caller), failingSave)
+            .AddInterceptors(new OutboxSaveChangesInterceptor(TimeProvider.System, () => caller), failingSave)
             .Options;
 
         return new FargoDbContext(builder);
@@ -480,23 +480,32 @@ public class OutboxSaveChangesInterceptorTests
     }
 
     [Fact]
-    public async Task DisabledEventTypes_ShouldNotBeQueued()
+    public async Task DisabledEventType_ShouldNotBeQueued()
     {
-        options = new OutboxEventOptions { DisabledEventTypes = ["article.*"] };
+        await using (var context = CreateContext())
+        {
+            context.EventPublicationSettings.Add(EventPublicationSetting.New(
+                IntegrationEventTypes.ArticleCreated, false, Instant, Actor));
+            await context.SaveChangesAsync();
+        }
 
         await SaveArticleAsync();
 
         Assert.Empty(await ReadOutboxAsync());
     }
 
-    [Theory]
-    [InlineData("item.moved", "item.moved", false)]
-    [InlineData("item.*", "item.created", false)]
-    [InlineData("item.*", "item-group.created", true)]
-    [InlineData("ITEM.MOVED", "item.moved", false)]
-    [InlineData("article.created", "article.edited", true)]
-    public void IsEnabled_ShouldMatchExactTypesAndEntityWildcards(string disabled, string eventType, bool expected)
-        => Assert.Equal(expected, new OutboxEventOptions { DisabledEventTypes = [disabled] }.IsEnabled(eventType));
+    [Fact]
+    public async Task DisablingOneExactType_ShouldNotDisableAnotherTypeOfTheSameEntity()
+    {
+        await using var context = CreateContext();
+        context.EventPublicationSettings.Add(EventPublicationSetting.New(
+            IntegrationEventTypes.ArticleEdited, false, Instant, Actor));
+        await context.SaveChangesAsync();
+
+        await SaveArticleAsync();
+
+        Assert.Single(await ReadOutboxAsync());
+    }
 
     [Fact]
     public async Task AFailedSave_ShouldPersistNoMessageAndNotDuplicateOnRetry()

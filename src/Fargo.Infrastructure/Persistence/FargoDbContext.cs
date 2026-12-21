@@ -81,6 +81,7 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
     public DbSet<InboxMessage> InboxMessages { get; set; }
     public DbSet<ArticleStockCompaction> ArticleStockCompactions { get; set; }
     public DbSet<Setting> Settings { get; set; }
+    public DbSet<EventPublicationSetting> EventPublicationSettings { get; set; }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -187,6 +188,7 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new UserGroupPermissionConfiguration())
         .ApplyConfiguration(new ArticleStockCompactionConfiguration())
         .ApplyConfiguration(new SettingConfiguration())
+        .ApplyConfiguration(new EventPublicationSettingConfiguration())
         .ApplyConfiguration(new ItemContainerMetricsConfiguration())
         .ApplyConfiguration(new ItemContainerMetricsMarkConfiguration())
         .ApplyEnumLookups();

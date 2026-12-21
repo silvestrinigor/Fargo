@@ -2,6 +2,7 @@
 #pragma warning disable CS0618
 using Fargo.Client.Models;
 using Fargo.Client.V1.System.Settings.AuditLogRetention;
+using Fargo.Client.V1.System.Settings.EventPublication;
 using Fargo.Client.V1.System.Settings.StockEventRetention;
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
@@ -23,6 +24,11 @@ namespace Fargo.Client.V1.System.Settings
         public global::Fargo.Client.V1.System.Settings.AuditLogRetention.AuditLogRetentionRequestBuilder AuditLogRetention
         {
             get => new global::Fargo.Client.V1.System.Settings.AuditLogRetention.AuditLogRetentionRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The eventPublication property</summary>
+        public global::Fargo.Client.V1.System.Settings.EventPublication.EventPublicationRequestBuilder EventPublication
+        {
+            get => new global::Fargo.Client.V1.System.Settings.EventPublication.EventPublicationRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The stockEventRetention property</summary>
         public global::Fargo.Client.V1.System.Settings.StockEventRetention.StockEventRetentionRequestBuilder StockEventRetention

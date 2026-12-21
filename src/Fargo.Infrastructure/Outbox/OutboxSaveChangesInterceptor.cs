@@ -6,6 +6,7 @@ using Fargo.Core.Entities.Items;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Informations;
+using Fargo.Core.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using System.Text.Json.Nodes;
@@ -20,8 +21,8 @@ namespace Fargo.Infrastructure.Outbox;
 /// <para>
 /// Runs on every <c>SaveChanges</c>, whichever code path calls it, so a change cannot be saved without its event. If
 /// the save fails, the messages are not written either; they stay tracked as added, and a retried save does not add
-/// them a second time. See <see cref="IntegrationEventDetector"/> for which changes produce events, and
-/// <see cref="OutboxEventOptions"/> for the ones turned off.
+/// them a second time. See <see cref="IntegrationEventDetector"/> for which changes produce events. Publication can be
+/// disabled per exact event type in <c>event_publication_settings</c>; domain events are still stored.
 /// </para>
 /// <para>
 /// Each message carries the partitions the entity belonged to before or after the change: the links stored in the
@@ -40,17 +41,22 @@ namespace Fargo.Infrastructure.Outbox;
 /// </param>
 public sealed class OutboxSaveChangesInterceptor(
     TimeProvider timeProvider,
-    OutboxEventOptions? options = null,
     Func<Guid?>? currentActorGuid = null) : SaveChangesInterceptor
 {
-    private readonly OutboxEventOptions options = options ?? new OutboxEventOptions();
 
     public override InterceptionResult<int> SavingChanges(
         DbContextEventData eventData,
         InterceptionResult<int> result)
     {
-        if (eventData.Context is { } context && DetectEvents(context) is { Count: > 0 } detected)
+        if (eventData.Context is { } context && DetectEvents(context) is { Count: > 0 } allDetected)
         {
+            var detected = PublishedEvents(context, allDetected);
+
+            if (detected.Count == 0)
+            {
+                return result;
+            }
+
             var stored = StoredLinks(context, detected).ToList();
             var names = TrackedNames(context, detected);
 
@@ -70,8 +76,15 @@ public sealed class OutboxSaveChangesInterceptor(
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is { } context && DetectEvents(context) is { Count: > 0 } detected)
+        if (eventData.Context is { } context && DetectEvents(context) is { Count: > 0 } allDetected)
         {
+            var detected = await PublishedEventsAsync(context, allDetected, cancellationToken);
+
+            if (detected.Count == 0)
+            {
+                return result;
+            }
+
             var stored = StoredLinks(context, detected).ToList();
 
             var names = TrackedNames(context, detected);
@@ -90,13 +103,41 @@ public sealed class OutboxSaveChangesInterceptor(
         return result;
     }
 
-    private List<DetectedEvent> DetectEvents(DbContext context)
+    private static List<DetectedEvent> DetectEvents(DbContext context)
     {
         // SaveChanges detects changes after this interceptor runs; detect them now so the change tracker reflects every
         // pending change.
         context.ChangeTracker.DetectChanges();
 
-        return [.. IntegrationEventDetector.Detect(context.ChangeTracker).Where(e => options.IsEnabled(e.EventType))];
+        return [.. IntegrationEventDetector.Detect(context.ChangeTracker)];
+    }
+
+    private static List<DetectedEvent> PublishedEvents(DbContext context, IReadOnlyList<DetectedEvent> detected)
+    {
+        var eventTypes = detected.Select(x => x.EventType).Distinct().ToList();
+        var disabled = context.Set<EventPublicationSetting>()
+            .AsNoTracking()
+            .Where(x => eventTypes.Contains(x.EventType) && !x.IsEnabled)
+            .Select(x => x.EventType)
+            .ToHashSet(StringComparer.Ordinal);
+
+        return [.. detected.Where(x => !disabled.Contains(x.EventType))];
+    }
+
+    private static async Task<List<DetectedEvent>> PublishedEventsAsync(
+        DbContext context,
+        IReadOnlyList<DetectedEvent> detected,
+        CancellationToken cancellationToken)
+    {
+        var eventTypes = detected.Select(x => x.EventType).Distinct().ToList();
+        var disabled = (await context.Set<EventPublicationSetting>()
+            .AsNoTracking()
+            .Where(x => eventTypes.Contains(x.EventType) && !x.IsEnabled)
+            .Select(x => x.EventType)
+            .ToListAsync(cancellationToken))
+            .ToHashSet(StringComparer.Ordinal);
+
+        return [.. detected.Where(x => !disabled.Contains(x.EventType))];
     }
 
     private static IEnumerable<PartitionLink> StoredLinks(DbContext context, IReadOnlyList<DetectedEvent> detected)
