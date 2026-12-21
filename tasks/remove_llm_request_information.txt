@@ -1,7 +1,0 @@
-    /// <summary>
-    /// Whether the caller said the request was made by an LLM agent. The caller declares it, so treat it as a
-    /// hint rather than proof.
-    /// </summary>
-    public bool IsLlmRequest { get; private init; }
-
-remove that type of information from audit logs.
