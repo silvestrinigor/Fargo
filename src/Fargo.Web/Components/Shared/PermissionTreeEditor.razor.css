@@ -4,28 +4,53 @@
     min-width: 0;
 }
 
+.permission-grid {
+    display: grid;
+    min-width: 0;
+}
+
 .permission-row {
     display: grid;
     grid-template-columns: minmax(260px, 1fr) 72px 72px 92px minmax(160px, .7fr);
     align-items: center;
     min-height: 36px;
+    padding: 0 8px;
     border-bottom: 1px solid var(--fargo-border);
 }
 
 .permission-header {
-    padding: 0 8px;
     color: var(--fargo-text-muted);
     font-size: .875rem;
     font-weight: 600;
 }
 
-.area-row {
+.area-row,
+.group-row {
     background: var(--fargo-surface);
-    padding: 0 8px;
 }
 
-.leaf-row {
-    padding: 0 8px 0 24px;
+/* Indent only the first column so the state columns stay aligned with the header. */
+.leaf-row .permission-name {
+    padding-left: 28px;
+}
+
+.group-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    min-width: 0;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.group-toggle:focus-visible {
+    outline: 2px solid var(--focus-stroke-outer, var(--fargo-border));
+    outline-offset: 2px;
 }
 
 .state-cell {
@@ -38,6 +63,11 @@
     width: 16px;
     height: 16px;
     accent-color: var(--fargo-inverse-bg);
+    cursor: pointer;
+}
+
+.state-cell input[type="radio"]:disabled {
+    cursor: default;
 }
 
 .state-indicator {

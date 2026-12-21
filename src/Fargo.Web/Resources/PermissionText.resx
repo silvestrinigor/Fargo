@@ -102,4 +102,6 @@
   <data name="Tree_UserGroup" xml:space="preserve"><value>User group</value></data>
   <data name="Tree_SetArea" xml:space="preserve"><value>Set all permissions in this area to {0}</value></data>
   <data name="Tree_SetPermission" xml:space="preserve"><value>Set {1} to {0}</value></data>
+  <data name="Tree_Expand" xml:space="preserve"><value>Expand {0}</value></data>
+  <data name="Tree_Collapse" xml:space="preserve"><value>Collapse {0}</value></data>
 </root>
