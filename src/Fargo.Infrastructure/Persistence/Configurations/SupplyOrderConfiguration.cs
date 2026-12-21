@@ -10,9 +10,8 @@ public sealed class SupplyOrderConfiguration : IEntityTypeConfiguration<SupplyOr
     {
         builder.ToTable("supply_orders");
 
-        builder.Property(x => x.Reference);
-
-        builder.Property(x => x.Description);
+        // The reference is held in the entity name.
+        builder.Ignore(x => x.Reference);
 
         builder.Property(x => x.Status);
 

@@ -17,15 +17,20 @@ namespace Fargo.Core.Entities.UserGroups;
 /// administrators group is restricted to the global partition, cannot be associated with any other
 /// one, and has explicit access to it that cannot be revoked.
 /// </remarks>
-public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
+public class UserGroup : Entity, IConcurrencyVersioned
 {
     public bool IsActive { get; private set; } = true;
 
     public bool IsAdministrators => Guid == FargoCoreWellKnowGuids.AdministratorsUserGroupGuid;
 
-    public Nameid Nameid { get; set; }
-
-    public Description Description { get; set; } = Description.Empty;
+    /// <summary>
+    /// The group's identifier. Held in the entity name, validated as a <see cref="Nameid"/>.
+    /// </summary>
+    public Nameid Nameid
+    {
+        get => new(Name!.Value.Value);
+        set => Name = new Name(value.Value);
+    }
 
     /// <summary>
     /// <see langword="null"/> for a root group.
@@ -43,16 +48,9 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
 
     private readonly List<UserGroupPermission> permissionGrants = [];
 
-    public IReadOnlyCollection<UserGroupPartition> Partitions => partitions;
-
-    public IReadOnlyCollection<Guid> PartitionGuids => [.. partitions.Select(p => p.PartitionGuid)];
-
-    private readonly List<UserGroupPartition> partitions = [];
-
     /// <summary>
     /// The partitions members are granted direct access to; access to descendant partitions is
-    /// inherited through the hierarchy. Distinct from <see cref="Partitions"/>, which scope the group
-    /// itself.
+    /// inherited through the hierarchy. Distinct from the group's own partition membership.
     /// </summary>
     public IReadOnlyCollection<UserGroupPartitionAccess> PartitionAccesses => partitionAccesses;
 
@@ -63,7 +61,7 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
     {
         EntityType = EntityType.UserGroup;
 
-        partitions.Add(new UserGroupPartition(this, FargoCoreWellKnowGuids.GlobalPartitionGuid));
+        AddPartition(FargoCoreWellKnowGuids.GlobalPartitionGuid);
     }
 
     public static UserGroup CreateUserGroup(Nameid nameid)
@@ -145,15 +143,13 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
     }
 
     /// <summary>
-    /// Does nothing if the group is already associated with the partition.
+    /// The administrators group may only be associated with the global partition.
     /// </summary>
     /// <exception cref="FargoCoreException">
     /// Associating the administrators group with a non-global partition.
     /// </exception>
-    public void AddPartition(Partition partition)
+    protected override void ValidateAddPartition(Partition partition)
     {
-        ArgumentNullException.ThrowIfNull(partition);
-
         if (IsAdministrators && !partition.IsGlobalPartition)
         {
             throw new FargoCoreException(
@@ -161,20 +157,10 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
                 $"Cannot associate the administrators user group '{FargoCoreWellKnowGuids.AdministratorsUserGroupGuid}' with the non-global partition '{partition.Guid}'.",
                 FargoErrorType.InvalidOperation);
         }
-
-        if (partitions.Any(p => p.PartitionGuid == partition.Guid))
-        {
-            return;
-        }
-
-        partitions.Add(new UserGroupPartition(this, partition));
     }
 
-    /// <summary>
-    /// Does nothing if the group is not associated with the partition.
-    /// </summary>
     /// <exception cref="FargoCoreException">The partition is the global partition.</exception>
-    public void RemovePartition(Guid partitionGuid)
+    protected override void ValidateRemovePartition(Guid partitionGuid)
     {
         if (partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
@@ -183,8 +169,6 @@ public class UserGroup : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersione
                 $"The global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}' is mandatory and cannot be removed from the user group '{Guid}'.",
                 FargoErrorType.InvalidOperation);
         }
-
-        partitions.RemoveAll(p => p.PartitionGuid == partitionGuid);
     }
 
     /// <summary>

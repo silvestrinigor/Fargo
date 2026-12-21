@@ -25,7 +25,7 @@ public static class SupplyOrderSummaryDtoMappings
     /// </summary>
     public static readonly Expression<Func<SupplyOrder, SupplyOrderSummaryDto>> Projection = order => new SupplyOrderSummaryDto(
         order.Guid,
-        order.Reference,
+        order.Name!.Value,
         order.Description,
         order.Status,
         order.CreatedAt,

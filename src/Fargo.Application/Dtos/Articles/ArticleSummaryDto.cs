@@ -32,7 +32,7 @@ public static class ArticleSummaryDtoMapping
     public static readonly Expression<Func<Article, ArticleSummaryDto>> Projection = article
         => new ArticleSummaryDto(
             article.Guid,
-            article.Name,
+            article.Name!.Value,
             article.Description,
             article.ExternalId,
             article.ArticleType,

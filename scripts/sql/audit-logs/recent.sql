@@ -18,7 +18,6 @@ SELECT
     act.name AS actor_type,
     s.name   AS source,
     al.ip_address,
-    al.is_llm_request,
     al.guid
 FROM audit_logs al
 JOIN audit_log_types    t   ON t.id   = al.audit_log_type

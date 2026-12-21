@@ -19,8 +19,12 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
             .SingleOrDefaultAsync(account => account.ActorGuid == guid, cancellationToken);
 
     public Task<ServiceAccount?> GetByClientIdAsync(Nameid clientId, CancellationToken cancellationToken = default)
-        => IncludeAggregate(serviceAccounts)
-            .SingleOrDefaultAsync(account => account.Actor.Nameid == clientId, cancellationToken);
+    {
+        var name = new Name(clientId.Value);
+
+        return IncludeAggregate(serviceAccounts)
+            .SingleOrDefaultAsync(account => account.Actor.Name == name, cancellationToken);
+    }
 
     private static IQueryable<ServiceAccount> IncludeAggregate(IQueryable<ServiceAccount> query)
         => query

@@ -178,7 +178,6 @@ public static class ToolResults
         dto.AuditLogType,
         dto.SourceType,
         dto.IpAddress,
-        dto.IsLlmRequest,
         dto.OccurredAt,
         dto.Metadata?.AdditionalData is { Count: > 0 } data
             ? data.ToDictionary(kv => kv.Key, kv => UntypedToPlain(kv.Value))
@@ -390,7 +389,6 @@ public sealed record AuditLogSummary(
     int? AuditLogType,
     int? SourceType,
     string? IpAddress,
-    bool? IsLlmRequest,
     DateTimeOffset? OccurredAt,
     IReadOnlyDictionary<string, object?>? Metadata);
 

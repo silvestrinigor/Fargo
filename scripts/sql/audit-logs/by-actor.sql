@@ -23,7 +23,6 @@ SELECT
     t.name AS type,
     s.name AS source,
     al.ip_address,
-    al.is_llm_request,
     al.metadata,
     al.guid
 FROM audit_logs al

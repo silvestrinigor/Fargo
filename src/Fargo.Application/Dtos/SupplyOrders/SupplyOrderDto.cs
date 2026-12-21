@@ -23,7 +23,7 @@ public static class SupplyOrderDtoMappings
 {
     public static readonly Expression<Func<SupplyOrder, SupplyOrderDto>> Projection = order => new SupplyOrderDto(
         order.Guid,
-        order.Reference,
+        order.Name!.Value,
         order.Description,
         order.Status,
         order.CreatedAt,

@@ -17,7 +17,7 @@ public sealed class HttpRequestContext(IHttpContextAccessor httpContextAccessor)
 {
     private HttpContext? HttpContext => httpContextAccessor.HttpContext;
 
-    public AuditSourceType SourceType => HttpContext is null ? AuditSourceType.System : AuditSourceType.Http;
+    public AuditSourceType SourceType => HttpContext is null ? AuditSourceType.System : AuditSourceType.Api;
 
     public IPAddress? IpAddress
     {
@@ -28,9 +28,4 @@ public sealed class HttpRequestContext(IHttpContextAccessor httpContextAccessor)
             return address is { IsIPv4MappedToIPv6: true } ? address.MapToIPv4() : address;
         }
     }
-
-    public bool IsLlmRequest
-        => HttpContext?.Request.Headers[RequestHeaders.ClientKind]
-            .Any(value => string.Equals(value?.Trim(), RequestHeaders.LlmClientKind, StringComparison.OrdinalIgnoreCase))
-            == true;
 }

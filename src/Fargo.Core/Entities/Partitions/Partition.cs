@@ -17,10 +17,6 @@ public class Partition : Entity, IConcurrencyVersioned
 {
     public bool IsGlobalPartition => Guid == FargoCoreWellKnowGuids.GlobalPartitionGuid;
 
-    public required Name Name { get; set; }
-
-    public Description Description { get; set; } = Description.Empty;
-
     /// <summary>
     /// <see langword="null"/> only for the global partition, the root of the hierarchy.
     /// </summary>

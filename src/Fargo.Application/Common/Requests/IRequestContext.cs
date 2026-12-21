@@ -18,10 +18,4 @@ public interface IRequestContext
     /// <see langword="null"/> when the origin is unknown or there is no network request.
     /// </summary>
     IPAddress? IpAddress { get; }
-
-    /// <summary>
-    /// Whether the caller declared that an LLM agent made the request. The caller declares it, so it is a hint
-    /// rather than proof.
-    /// </summary>
-    bool IsLlmRequest { get; }
 }

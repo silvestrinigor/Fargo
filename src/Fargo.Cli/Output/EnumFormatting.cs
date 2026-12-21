@@ -28,7 +28,6 @@ public enum ActorType
 /// </summary>
 public enum AuditLogType
 {
-    Legacy = 99,
     ArticleCreate = 101,
     ArticleUpdate = 102,
     ArticleSetActive = 103,
@@ -101,7 +100,7 @@ public enum AuditLogType
 /// </summary>
 public enum AuditSourceType
 {
-    Http = 1,
+    Api = 1,
     Integration = 2,
     System = 3,
 }

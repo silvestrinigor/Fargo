@@ -223,10 +223,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("inet")
                         .HasColumnName("ip_address");
 
-                    b.Property<bool>("IsLlmRequest")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_llm_request");
-
                     b.Property<string>("Metadata")
                         .IsRequired()
                         .HasColumnType("jsonb")
@@ -256,25 +252,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasDatabaseName("ix_audit_logs_actor_guid_occurred_at");
 
                     b.ToTable("audit_logs", (string)null);
-                });
-
-            modelBuilder.Entity("Fargo.Core.Entities.Actors.ActorPartition", b =>
-                {
-                    b.Property<Guid>("ActorGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("actor_guid");
-
-                    b.Property<Guid>("PartitionGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("partition_guid");
-
-                    b.HasKey("ActorGuid", "PartitionGuid")
-                        .HasName("pk_actor_partitions");
-
-                    b.HasIndex("PartitionGuid")
-                        .HasDatabaseName("ix_actor_partitions_partition_guid");
-
-                    b.ToTable("actor_partitions", (string)null);
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.Actors.ActorPartitionAccess", b =>
@@ -597,25 +574,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.ToTable("article_packs", (string)null);
                 });
 
-            modelBuilder.Entity("Fargo.Core.Entities.Articles.ArticlePartition", b =>
-                {
-                    b.Property<Guid>("ArticleGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("article_guid");
-
-                    b.Property<Guid>("PartitionGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("partition_guid");
-
-                    b.HasKey("ArticleGuid", "PartitionGuid")
-                        .HasName("pk_article_partitions");
-
-                    b.HasIndex("PartitionGuid")
-                        .HasDatabaseName("ix_article_partitions_partition_guid");
-
-                    b.ToTable("article_partitions", (string)null);
-                });
-
             modelBuilder.Entity("Fargo.Core.Entities.Articles.ArticleVariation", b =>
                 {
                     b.Property<Guid>("VariationArticleGuid")
@@ -642,37 +600,51 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("guid");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
                     b.Property<int>("EntityType")
                         .HasColumnType("integer")
                         .HasColumnName("entity_type");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("citext")
+                        .HasColumnName("name");
 
                     b.HasKey("Guid");
 
                     b.HasIndex("EntityType")
                         .HasDatabaseName("ix_entities_entity_type");
 
+                    b.HasIndex("Name")
+                        .HasDatabaseName("ix_entities_name");
+
                     b.ToTable("entities", (string)null);
 
                     b.UseTptMappingStrategy();
                 });
 
-            modelBuilder.Entity("Fargo.Core.Entities.Items.ItemPartition", b =>
+            modelBuilder.Entity("Fargo.Core.Entities.Partitions.EntityPartition", b =>
                 {
-                    b.Property<Guid>("ItemGuid")
+                    b.Property<Guid>("EntityGuid")
                         .HasColumnType("uuid")
-                        .HasColumnName("item_guid");
+                        .HasColumnName("entity_guid");
 
                     b.Property<Guid>("PartitionGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("partition_guid");
 
-                    b.HasKey("ItemGuid", "PartitionGuid")
-                        .HasName("pk_item_partitions");
+                    b.HasKey("EntityGuid", "PartitionGuid")
+                        .HasName("pk_entity_partitions");
 
                     b.HasIndex("PartitionGuid")
-                        .HasDatabaseName("ix_item_partitions_partition_guid");
+                        .HasDatabaseName("ix_entity_partitions_partition_guid");
 
-                    b.ToTable("item_partitions", (string)null);
+                    b.ToTable("entity_partitions", (string)null);
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.SupplyOrders.SupplyOrderLine", b =>
@@ -700,44 +672,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasDatabaseName("ix_supply_order_lines_article_guid");
 
                     b.ToTable("supply_order_lines", (string)null);
-                });
-
-            modelBuilder.Entity("Fargo.Core.Entities.SupplyOrders.SupplyOrderPartition", b =>
-                {
-                    b.Property<Guid>("SupplyOrderGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("supply_order_guid");
-
-                    b.Property<Guid>("PartitionGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("partition_guid");
-
-                    b.HasKey("SupplyOrderGuid", "PartitionGuid")
-                        .HasName("pk_supply_order_partitions");
-
-                    b.HasIndex("PartitionGuid")
-                        .HasDatabaseName("ix_supply_order_partitions_partition_guid");
-
-                    b.ToTable("supply_order_partitions", (string)null);
-                });
-
-            modelBuilder.Entity("Fargo.Core.Entities.UserGroups.UserGroupPartition", b =>
-                {
-                    b.Property<Guid>("UserGroupGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_group_guid");
-
-                    b.Property<Guid>("PartitionGuid")
-                        .HasColumnType("uuid")
-                        .HasColumnName("partition_guid");
-
-                    b.HasKey("UserGroupGuid", "PartitionGuid")
-                        .HasName("pk_user_group_partitions");
-
-                    b.HasIndex("PartitionGuid")
-                        .HasDatabaseName("ix_user_group_partitions_partition_guid");
-
-                    b.ToTable("user_group_partitions", (string)null);
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.UserGroups.UserGroupPartitionAccess", b =>
@@ -1167,11 +1101,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 99,
-                            Name = "Legacy"
-                        },
-                        new
-                        {
                             Id = 101,
                             Name = "ArticleCreate"
                         },
@@ -1552,7 +1481,7 @@ namespace Fargo.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Http"
+                            Name = "Api"
                         },
                         new
                         {
@@ -2928,21 +2857,9 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("actor_type");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("description");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
-
-                    b.Property<string>("Nameid")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("citext")
-                        .HasColumnName("nameid");
 
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()
@@ -2950,9 +2867,8 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
-                    b.HasIndex("ActorType", "Nameid")
-                        .IsUnique()
-                        .HasDatabaseName("ix_actors_actor_type_nameid");
+                    b.HasIndex("ActorType")
+                        .HasDatabaseName("ix_actors_actor_type");
 
                     b.ToTable("actors", (string)null);
                 });
@@ -2969,12 +2885,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("color");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("description");
-
                     b.Property<string>("ExternalId")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)")
@@ -2989,12 +2899,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("mass_in_grams")
                         .HasComputedColumnSql("CASE mass_unit WHEN 1 THEN mass_value * 0.001 WHEN 2 THEN mass_value * 1 WHEN 3 THEN mass_value * 1000 WHEN 4 THEN mass_value * 1000000 WHEN 5 THEN mass_value * 28.349523125 WHEN 6 THEN mass_value * 453.59237 END", true);
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("name");
 
                     b.Property<long?>("ShelfLife")
                         .HasColumnType("bigint")
@@ -3052,12 +2956,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("article_guid");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("description");
-
                     b.Property<DateTimeOffset?>("ExpiredNotifiedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expired_notified_at");
@@ -3069,11 +2967,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<bool>("IsFixed")
                         .HasColumnType("boolean")
                         .HasColumnName("is_fixed");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("name");
 
                     b.Property<Guid?>("ParentItemContainerGuid")
                         .HasColumnType("uuid")
@@ -3116,18 +3009,6 @@ namespace Fargo.Infrastructure.Migrations
                 {
                     b.HasBaseType("Fargo.Core.Entities.Entity");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("description");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("name");
-
                     b.Property<Guid?>("ParentPartitionGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("parent_partition_guid");
@@ -3152,12 +3033,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("description");
-
                     b.Property<DateTimeOffset?>("PlacedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("placed_at");
@@ -3165,12 +3040,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<Guid?>("ReceivingContainerGuid")
                         .HasColumnType("uuid")
                         .HasColumnName("receiving_container_guid");
-
-                    b.Property<string>("Reference")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("reference");
 
                     b.Property<byte>("Status")
                         .HasColumnType("smallint")
@@ -3195,21 +3064,9 @@ namespace Fargo.Infrastructure.Migrations
                 {
                     b.HasBaseType("Fargo.Core.Entities.Entity");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("description");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
-
-                    b.Property<string>("Nameid")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("citext")
-                        .HasColumnName("nameid");
 
                     b.Property<Guid?>("ParentUserGroupGuid")
                         .HasColumnType("uuid")
@@ -3220,10 +3077,6 @@ namespace Fargo.Infrastructure.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
-
-                    b.HasIndex("Nameid")
-                        .IsUnique()
-                        .HasDatabaseName("ix_user_groups_nameid");
 
                     b.HasIndex("ParentUserGroupGuid")
                         .HasDatabaseName("ix_user_groups_parent_user_group_guid");
@@ -3548,27 +3401,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasConstraintName("fk_audit_logs_audit_source_types_source_type");
                 });
 
-            modelBuilder.Entity("Fargo.Core.Entities.Actors.ActorPartition", b =>
-                {
-                    b.HasOne("Fargo.Core.Entities.Actors.Actor", "Actor")
-                        .WithMany("Partitions")
-                        .HasForeignKey("ActorGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_actor_partitions_actors_actor_guid");
-
-                    b.HasOne("Fargo.Core.Entities.Partitions.Partition", "Partition")
-                        .WithMany()
-                        .HasForeignKey("PartitionGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_actor_partitions_partitions_partition_guid");
-
-                    b.Navigation("Actor");
-
-                    b.Navigation("Partition");
-                });
-
             modelBuilder.Entity("Fargo.Core.Entities.Actors.ActorPartitionAccess", b =>
                 {
                     b.HasOne("Fargo.Core.Entities.Actors.Actor", "Actor")
@@ -3783,27 +3615,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.Navigation("PackArticle");
                 });
 
-            modelBuilder.Entity("Fargo.Core.Entities.Articles.ArticlePartition", b =>
-                {
-                    b.HasOne("Fargo.Core.Entities.Articles.Article", "Article")
-                        .WithMany("Partitions")
-                        .HasForeignKey("ArticleGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_article_partitions_articles_article_guid");
-
-                    b.HasOne("Fargo.Core.Entities.Partitions.Partition", "Partition")
-                        .WithMany()
-                        .HasForeignKey("PartitionGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_article_partitions_partitions_partition_guid");
-
-                    b.Navigation("Article");
-
-                    b.Navigation("Partition");
-                });
-
             modelBuilder.Entity("Fargo.Core.Entities.Articles.ArticleVariation", b =>
                 {
                     b.HasOne("Fargo.Core.Entities.Articles.Article", "FromArticle")
@@ -3835,23 +3646,23 @@ namespace Fargo.Infrastructure.Migrations
                         .HasConstraintName("fk_entities_entity_types_entity_type");
                 });
 
-            modelBuilder.Entity("Fargo.Core.Entities.Items.ItemPartition", b =>
+            modelBuilder.Entity("Fargo.Core.Entities.Partitions.EntityPartition", b =>
                 {
-                    b.HasOne("Fargo.Core.Entities.Items.Item", "Item")
+                    b.HasOne("Fargo.Core.Entities.Entity", "Entity")
                         .WithMany("Partitions")
-                        .HasForeignKey("ItemGuid")
+                        .HasForeignKey("EntityGuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_item_partitions_items_item_guid");
+                        .HasConstraintName("fk_entity_partitions_entities_entity_guid");
 
                     b.HasOne("Fargo.Core.Entities.Partitions.Partition", "Partition")
                         .WithMany()
                         .HasForeignKey("PartitionGuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_item_partitions_partitions_partition_guid");
+                        .HasConstraintName("fk_entity_partitions_partitions_partition_guid");
 
-                    b.Navigation("Item");
+                    b.Navigation("Entity");
 
                     b.Navigation("Partition");
                 });
@@ -3875,48 +3686,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.Navigation("Article");
 
                     b.Navigation("SupplyOrder");
-                });
-
-            modelBuilder.Entity("Fargo.Core.Entities.SupplyOrders.SupplyOrderPartition", b =>
-                {
-                    b.HasOne("Fargo.Core.Entities.Partitions.Partition", "Partition")
-                        .WithMany()
-                        .HasForeignKey("PartitionGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_supply_order_partitions_partitions_partition_guid");
-
-                    b.HasOne("Fargo.Core.Entities.SupplyOrders.SupplyOrder", "SupplyOrder")
-                        .WithMany("Partitions")
-                        .HasForeignKey("SupplyOrderGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_supply_order_partitions_supply_orders_supply_order_guid");
-
-                    b.Navigation("Partition");
-
-                    b.Navigation("SupplyOrder");
-                });
-
-            modelBuilder.Entity("Fargo.Core.Entities.UserGroups.UserGroupPartition", b =>
-                {
-                    b.HasOne("Fargo.Core.Entities.Partitions.Partition", "Partition")
-                        .WithMany()
-                        .HasForeignKey("PartitionGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_group_partitions_partitions_partition_guid");
-
-                    b.HasOne("Fargo.Core.Entities.UserGroups.UserGroup", "UserGroup")
-                        .WithMany("Partitions")
-                        .HasForeignKey("UserGroupGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_group_partitions_user_groups_user_group_guid");
-
-                    b.Navigation("Partition");
-
-                    b.Navigation("UserGroup");
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.UserGroups.UserGroupPartitionAccess", b =>
@@ -4419,11 +4188,14 @@ namespace Fargo.Infrastructure.Migrations
                     b.Navigation("AllowedArticles");
                 });
 
+            modelBuilder.Entity("Fargo.Core.Entities.Entity", b =>
+                {
+                    b.Navigation("Partitions");
+                });
+
             modelBuilder.Entity("Fargo.Core.Entities.Actors.Actor", b =>
                 {
                     b.Navigation("PartitionAccesses");
-
-                    b.Navigation("Partitions");
 
                     b.Navigation("PermissionGrants");
 
@@ -4443,28 +4215,17 @@ namespace Fargo.Infrastructure.Migrations
 
                     b.Navigation("Pack");
 
-                    b.Navigation("Partitions");
-
                     b.Navigation("Variation");
-                });
-
-            modelBuilder.Entity("Fargo.Core.Entities.Items.Item", b =>
-                {
-                    b.Navigation("Partitions");
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.SupplyOrders.SupplyOrder", b =>
                 {
                     b.Navigation("Lines");
-
-                    b.Navigation("Partitions");
                 });
 
             modelBuilder.Entity("Fargo.Core.Entities.UserGroups.UserGroup", b =>
                 {
                     b.Navigation("PartitionAccesses");
-
-                    b.Navigation("Partitions");
 
                     b.Navigation("PermissionGrants");
                 });

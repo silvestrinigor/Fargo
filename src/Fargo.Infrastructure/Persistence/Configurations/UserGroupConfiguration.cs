@@ -10,10 +10,9 @@ public sealed class UserGroupConfiguration : IEntityTypeConfiguration<UserGroup>
     {
         builder.ToTable("user_groups");
 
-        // citext keeps the stored casing but compares and enforces uniqueness ignoring case.
-        builder.Property(x => x.Nameid).HasColumnType("citext");
-
-        builder.HasIndex(x => x.Nameid).IsUnique();
+        // The nameid is held in the entity name (citext), validated as a nameid. Its uniqueness is enforced by
+        // the application (the create command rejects a taken nameid).
+        builder.Ignore(x => x.Nameid);
 
         // Permissions is a read-only view of PermissionGrants (the user_group_permissions rows).
         builder.Ignore(x => x.Permissions);

@@ -23,7 +23,7 @@ public static class ServiceAccountDtoMappings
     /// </summary>
     public static readonly Expression<Func<ServiceAccount, ServiceAccountDto>> Projection = account => new ServiceAccountDto(
         account.ActorGuid,
-        (string)account.Actor.Nameid,
+        (string)account.Actor.Name,
         (string)account.Actor.Description,
         account.Actor.IsActive,
         account.Actor.PermissionGrants.Select(grant => grant.ActionType).ToArray(),

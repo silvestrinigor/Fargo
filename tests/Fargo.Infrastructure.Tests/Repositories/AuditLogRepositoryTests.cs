@@ -169,21 +169,20 @@ public class AuditLogRepositoryTests
     }
 
     [Fact]
-    public async Task GetManyInfoAsync_ReturnsTheSourceIpAndLlmFlag()
+    public async Task GetManyInfoAsync_ReturnsTheSourceAndIp()
     {
         var (context, repository) = await SeedAsync(AuditLog.ForCommand(
             Guid.NewGuid(),
             AuditLogType.ArticleCreate,
             new AuditMetadata(),
             Start,
-            AuditSourceType.Http,
-            IPAddress.Parse("10.1.2.3"),
-            isLlmRequest: true));
+            AuditSourceType.Api,
+            IPAddress.Parse("10.1.2.3")));
         await using var _ = context;
 
         var item = Assert.Single((await repository.GetManyInfoAsync(FirstPage, GlobalScope)).Items);
 
         Assert.Equal("10.1.2.3", item.IpAddress);
-        Assert.True(item.IsLlmRequest);
+        Assert.Equal(AuditSourceType.Api, item.SourceType);
     }
 }

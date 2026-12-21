@@ -10,11 +10,6 @@ namespace Fargo.Core.Audits;
 /// </remarks>
 public enum AuditLogType
 {
-    /// <summary>
-    /// An audit log written before types were one per command, whose command no longer exists.
-    /// </summary>
-    Legacy = 99,
-
     // Articles
     ArticleCreate = 101,
     ArticleUpdate = 102,
@@ -35,7 +30,7 @@ public enum AuditLogType
     ItemSetLocation = 203,
     ItemRemoveFromContainer = 204,
     ItemDelete = 205,
-    // 206 was ArticleItemEventCreate, replaced by the Stock commands. Its audit logs are Legacy.
+    // 206 was ArticleItemEventCreate, replaced by the Stock commands.
     ItemSetLost = 207,
     ItemSetFixed = 208,
     ItemUpdate = 209,

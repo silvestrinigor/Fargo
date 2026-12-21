@@ -6,9 +6,9 @@ namespace Fargo.Core.Audits;
 public enum AuditSourceType
 {
     /// <summary>
-    /// An HTTP request to the API.
+    /// A request to the API.
     /// </summary>
-    Http = 1,
+    Api = 1,
 
     /// <summary>
     /// A message from an external integration, such as the inbox.

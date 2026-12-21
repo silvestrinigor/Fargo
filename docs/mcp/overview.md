@@ -57,11 +57,6 @@ as `occurredat descending`, including the default order when the call sent no
 `sort`, so the model knows what it is reading and can ask for another order or
 the next page.
 
-The MCP server sends the `X-Fargo-Client-Kind: llm` header on every API call. The
-server records it in the audit log (`isLlmRequest`) so the actions of an agent can
-be told apart from those of a person. The server cannot verify the header, so
-treat it as a hint.
-
 > **Secrets.** `fargo_serviceaccounts_create` and
 > `fargo_serviceaccounts_rotate_secret` return the new client secret once, in the
 > tool result, so it passes through the model's context and the host's logs. The

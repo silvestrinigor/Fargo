@@ -17,18 +17,21 @@ namespace Fargo.Core.Entities.Actors;
 /// satellite. The authorization state shared by every kind (permissions, partition membership
 /// and direct partition accesses) lives on the actor itself.
 /// </remarks>
-public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
+public class Actor : Entity, IConcurrencyVersioned
 {
     public ActorType ActorType { get; private init; } = ActorType.User;
 
     /// <summary>
-    /// Username for a user actor, client identifier for a service account. Unique, ignoring case, among actors of the same <see cref="ActorType"/>.
+    /// Username for a user actor, client identifier for a service account. Held in the entity name, validated as a
+    /// <see cref="Nameid"/>. Unique, ignoring case, among actors of the same <see cref="ActorType"/>.
     /// </summary>
-    public Nameid Nameid { get; set; }
+    public Nameid Nameid
+    {
+        get => new(Name!.Value.Value);
+        set => Name = new Name(value.Value);
+    }
 
     public bool IsActive { get; private set; } = true;
-
-    public Description Description { get; set; } = Description.Empty;
 
     /// <summary>
     /// <see langword="null"/> unless this actor is a user.
@@ -64,15 +67,6 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
 
     private readonly List<ActorPartitionAccess> partitionAccesses = [];
 
-    /// <summary>
-    /// Partitions the actor belongs to (membership), as opposed to <see cref="PartitionAccesses"/>.
-    /// </summary>
-    public IReadOnlyCollection<ActorPartition> Partitions => partitions;
-
-    public IReadOnlyCollection<Guid> PartitionGuids => [.. partitions.Select(p => p.PartitionGuid)];
-
-    private readonly List<ActorPartition> partitions = [];
-
     // Required by EF Core.
     private Actor()
     {
@@ -93,7 +87,7 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     public static Actor NewUser(Nameid nameid)
     {
         var actor = new Actor(ActorType.User, Guid.NewGuid(), nameid);
-        actor.partitions.Add(new ActorPartition(actor, FargoCoreWellKnowGuids.GlobalPartitionGuid));
+        actor.AddPartition(FargoCoreWellKnowGuids.GlobalPartitionGuid);
 
         actor.User = User.CreateUser(actor);
 
@@ -107,7 +101,7 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     public static Actor NewAdministratorUser(Nameid nameid)
     {
         var actor = new Actor(ActorType.User, FargoCoreWellKnowGuids.AdminUserGuid, nameid);
-        actor.partitions.Add(new ActorPartition(actor, FargoCoreWellKnowGuids.GlobalPartitionGuid));
+        actor.AddPartition(FargoCoreWellKnowGuids.GlobalPartitionGuid);
 
         actor.User = User.CreateAdministratorUser(actor);
 
@@ -191,15 +185,13 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     }
 
     /// <summary>
-    /// Does nothing if the actor is already a member of the partition.
+    /// The actor must satisfy its kind's rules before it is placed in a partition.
     /// </summary>
     /// <exception cref="FargoCoreException">
-    /// The actor is the administrator and the partition is not the global partition.
+    /// The actor is the built-in System actor, or it is the administrator and the partition is not the global partition.
     /// </exception>
-    public void AddPartition(Partition partition)
+    protected override void ValidateAddPartition(Partition partition)
     {
-        ArgumentNullException.ThrowIfNull(partition);
-
         ThrowIfSystemActor("given a partition");
 
         if (IsAdminActor && !partition.IsGlobalPartition)
@@ -209,22 +201,12 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
                 $"Cannot associate the admin user '{FargoCoreWellKnowGuids.AdminUserGuid}' with the non-global partition '{partition.Guid}'.",
                 FargoErrorType.InvalidOperation);
         }
-
-        if (partitions.Any(p => p.PartitionGuid == partition.Guid))
-        {
-            return;
-        }
-
-        partitions.Add(new ActorPartition(this, partition));
     }
 
-    /// <summary>
-    /// Does nothing if the actor is not a member of the partition.
-    /// </summary>
     /// <exception cref="FargoCoreException">
     /// The partition is the global partition and the actor is a user (it is mandatory for users).
     /// </exception>
-    public void RemovePartition(Guid partitionGuid)
+    protected override void ValidateRemovePartition(Guid partitionGuid)
     {
         if (ActorType == ActorType.User && partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
@@ -233,8 +215,6 @@ public class Actor : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
                 $"The global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}' is mandatory and cannot be removed from the actor '{Guid}'.",
                 FargoErrorType.InvalidOperation);
         }
-
-        partitions.RemoveAll(p => p.PartitionGuid == partitionGuid);
     }
 
     public void AddPartitionAccess(Partition partition)

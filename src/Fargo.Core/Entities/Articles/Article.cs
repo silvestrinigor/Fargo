@@ -14,12 +14,8 @@ namespace Fargo.Core.Entities.Articles;
 /// <remarks>
 /// Every article belongs to the global partition, which cannot be removed.
 /// </remarks>
-public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
+public class Article : Entity, IConcurrencyVersioned
 {
-    public required Name Name { get; set; }
-
-    public Description Description { get; set; } = Description.Empty;
-
     public ArticleType ArticleType { get; private init; } = ArticleType.Default;
 
     /// <summary>
@@ -90,12 +86,6 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
 
     public ArticleContainer? Container { get; private set; }
 
-    public IReadOnlyCollection<ArticlePartition> Partitions => partitions;
-
-    public IReadOnlyCollection<Guid> PartitionGuids => [.. partitions.Select(p => p.PartitionGuid)];
-
-    private readonly List<ArticlePartition> partitions = [];
-
     private Article()
     {
         EntityType = EntityType.Article;
@@ -103,7 +93,7 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         Dimension = new ArticleDimension(this);
 
         // Every article must belong to the global partition.
-        partitions.Add(new ArticlePartition(this, FargoCoreWellKnowGuids.GlobalPartitionGuid));
+        AddPartition(FargoCoreWellKnowGuids.GlobalPartitionGuid);
     }
 
     private Article(Article variationFromArticle)
@@ -334,25 +324,10 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     }
 
     /// <summary>
-    /// Does nothing when the article already belongs to the partition.
+    /// Every article must keep the global partition.
     /// </summary>
-    public void AddPartition(Partition partition)
-    {
-        ArgumentNullException.ThrowIfNull(partition);
-
-        if (partitions.Any(p => p.PartitionGuid == partition.Guid))
-        {
-            return;
-        }
-
-        partitions.Add(new ArticlePartition(this, partition));
-    }
-
-    /// <summary>
-    /// Does nothing when the article does not belong to the partition.
-    /// </summary>
-    /// <exception cref="FargoCoreException">The partition is the global partition, which every article must keep.</exception>
-    public void RemovePartition(Guid partitionGuid)
+    /// <exception cref="FargoCoreException">The partition is the global partition.</exception>
+    protected override void ValidateRemovePartition(Guid partitionGuid)
     {
         if (partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
@@ -361,7 +336,5 @@ public class Article : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
                 $"The global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}' is mandatory and cannot be removed from an article.",
                 FargoErrorType.InvalidOperation);
         }
-
-        partitions.RemoveAll(p => p.PartitionGuid == partitionGuid);
     }
 }

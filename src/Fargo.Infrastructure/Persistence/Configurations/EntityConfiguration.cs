@@ -20,5 +20,10 @@ public sealed class EntityConfiguration : IEntityTypeConfiguration<Entity>
         builder.Property(x => x.EntityType);
 
         builder.HasIndex(x => x.EntityType);
+
+        // citext keeps the stored casing but compares ignoring case, which actor and user-group nameids rely on.
+        builder.Property(x => x.Name).HasColumnType("citext");
+
+        builder.HasIndex(x => x.Name);
     }
 }

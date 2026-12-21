@@ -84,7 +84,7 @@ public class AuditCommandHandlerDecoratorTests
     }
 
     [Fact]
-    public async Task HandleAsync_RecordsTheSourceIpAndLlmFlagOfTheRequest()
+    public async Task HandleAsync_RecordsTheSourceAndIpOfTheRequest()
     {
         var currentActor = new TestCurrentActor { IsAuthenticated = true };
         var inner = Substitute.For<ICommandHandler<ArticleCreateCommand>>();
@@ -93,8 +93,6 @@ public class AuditCommandHandlerDecoratorTests
 
         requestContext.IpAddress.Returns(IPAddress.Parse("192.168.1.100"));
 
-        requestContext.IsLlmRequest.Returns(true);
-
         var decorator = new AuditCommandHandlerDecorator<ArticleCreateCommand>(
             inner, currentActor, auditLogRepository, clock, requestContext);
 
@@ -102,8 +100,7 @@ public class AuditCommandHandlerDecoratorTests
 
         auditLogRepository.Received(1).Add(Arg.Is<AuditLog>(a =>
             a!.SourceType == AuditSourceType.Integration
-            && Equals(a.IpAddress, IPAddress.Parse("192.168.1.100"))
-            && a.IsLlmRequest));
+            && Equals(a.IpAddress, IPAddress.Parse("192.168.1.100"))));
     }
 
     [Fact]
@@ -118,6 +115,6 @@ public class AuditCommandHandlerDecoratorTests
         await decorator.HandleAsync(Command());
 
         auditLogRepository.Received(1).Add(Arg.Is<AuditLog>(a =>
-            a!.SourceType == AuditSourceType.System && a.IpAddress == null && !a.IsLlmRequest));
+            a!.SourceType == AuditSourceType.System && a.IpAddress == null));
     }
 }

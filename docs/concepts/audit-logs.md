@@ -14,17 +14,13 @@ Each audit log captures:
   `ArticleCreate` or `UserSetPermissions`; the list is available from the
   `audit-log-types` metadata catalog,
 - the **time** the command was executed,
-- the **source** of the command: `Http` for an API request, `Integration` for a
+- the **source** of the command: `Api` for an API request, `Integration` for a
   message from an external integration, and `System` for an internal background
   operation (the `audit-source-types` catalog lists them),
 - the **IP address** the request came from, when it is known. Behind a reverse
   proxy it is the client address only when the server is configured with the
   proxy as a trusted forwarded-headers source; the `X-Forwarded-For` header is
-  never trusted on its own. Like the actor, the address is removed with it,
-- whether the caller **declared the request was made by an LLM agent**. A client
-  declares it with the `X-Fargo-Client-Kind: llm` request header, and the MCP
-  server sends it on every call. The server cannot verify it, so treat it as a
-  hint rather than proof, and
+  never trusted on its own. Like the actor, the address is removed with it, and
 - a **metadata** bag with the data of the command, such as the affected entity
   and which fields it changed.
 

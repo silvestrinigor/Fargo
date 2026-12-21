@@ -64,12 +64,12 @@ public class AuditLogTypeResolverTests
     }
 
     [Fact]
-    public void EveryType_ExceptLegacy_BelongsToAnAuditedCommand()
+    public void EveryType_BelongsToAnAuditedCommand()
     {
         var resolved = AuditedCommandTypes().Select(AuditLogTypeResolver.Resolve).ToHashSet();
 
         var orphans = Enum.GetValues<AuditLogType>()
-            .Where(t => t != AuditLogType.Legacy && !resolved.Contains(t))
+            .Where(t => !resolved.Contains(t))
             .ToList();
 
         Assert.Empty(orphans);

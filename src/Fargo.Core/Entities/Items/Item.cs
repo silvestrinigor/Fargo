@@ -14,7 +14,7 @@ namespace Fargo.Core.Entities.Items;
 /// it has no partition (public) or if they have access to at least one of its own partitions.
 /// Every item belongs to the global partition, which cannot be removed.
 /// </remarks>
-public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
+public class Item : Entity, IConcurrencyVersioned
 {
     public Guid ArticleGuid { get; private init; }
 
@@ -62,24 +62,6 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
     /// </summary>
     public DateTimeOffset? ExpiredNotifiedAt { get; private set; }
 
-    /// <summary>
-    /// The item's own optional name, separate from the article name so one unit can be labelled without affecting
-    /// the others. <see langword="null"/> when it has none; the web app shows it in place of the article name and the
-    /// identifier when it is set.
-    /// </summary>
-    public Name? Name { get; private set; }
-
-    /// <summary>
-    /// An optional free-text note for this individual unit, empty by default.
-    /// </summary>
-    public Description Description { get; private set; } = Description.Empty;
-
-    public IReadOnlyCollection<ItemPartition> Partitions => partitions;
-
-    public IReadOnlyCollection<Guid> PartitionGuids => [.. partitions.Select(p => p.PartitionGuid)];
-
-    private readonly List<ItemPartition> partitions = [];
-
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     // Required by EF Core.
     private Item()
@@ -110,7 +92,7 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         ProducedAt = producedAt;
         ExpiresAt = ExpirationOf(producedAt, article.ShelfLife);
 
-        partitions.Add(new ItemPartition(this, FargoCoreWellKnowGuids.GlobalPartitionGuid));
+        AddPartition(FargoCoreWellKnowGuids.GlobalPartitionGuid);
     }
 
     /// <param name="producedAt">When the unit was produced, if it is known. Without it the item does not expire.</param>
@@ -406,30 +388,19 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
         IsFixed = false;
     }
 
-    /// <remarks>
-    /// Idempotent: nothing happens if the item already has the partition.
-    /// </remarks>
-    public void AddPartition(Partition partition)
+    /// <summary>
+    /// An item's partitions cannot change once it is consumed.
+    /// </summary>
+    /// <exception cref="FargoCoreException">The item is consumed.</exception>
+    protected override void ValidateAddPartition(Partition partition)
     {
-        ArgumentNullException.ThrowIfNull(partition);
-
         ThrowIfConsumed("re-partitioned");
-
-        if (partitions.Any(p => p.PartitionGuid == partition.Guid))
-        {
-            return;
-        }
-
-        partitions.Add(new ItemPartition(this, partition));
     }
 
-    /// <remarks>
-    /// Nothing happens if the item does not have the partition.
-    /// </remarks>
     /// <exception cref="FargoCoreException">
-    /// <paramref name="partitionGuid"/> is the global partition, which is mandatory.
+    /// The item is consumed, or <paramref name="partitionGuid"/> is the global partition, which is mandatory.
     /// </exception>
-    public void RemovePartition(Guid partitionGuid)
+    protected override void ValidateRemovePartition(Guid partitionGuid)
     {
         ThrowIfConsumed("re-partitioned");
 
@@ -440,7 +411,5 @@ public class Item : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
                 "The global partition is mandatory and cannot be removed from an item.",
                 FargoErrorType.InvalidOperation);
         }
-
-        partitions.RemoveAll(p => p.PartitionGuid == partitionGuid);
     }
 }

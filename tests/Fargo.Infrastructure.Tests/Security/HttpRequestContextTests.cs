@@ -17,18 +17,17 @@ public class HttpRequestContextTests
 
         Assert.Equal(AuditSourceType.System, context.SourceType);
         Assert.Null(context.IpAddress);
-        Assert.False(context.IsLlmRequest);
     }
 
     [Fact]
-    public void ForARequest_ReportsHttpAndTheRemoteAddress()
+    public void ForARequest_ReportsApiAndTheRemoteAddress()
     {
         var http = new DefaultHttpContext();
         http.Connection.RemoteIpAddress = IPAddress.Parse("192.168.1.100");
 
         var context = For(http);
 
-        Assert.Equal(AuditSourceType.Http, context.SourceType);
+        Assert.Equal(AuditSourceType.Api, context.SourceType);
         Assert.Equal(IPAddress.Parse("192.168.1.100"), context.IpAddress);
     }
 
@@ -50,22 +49,4 @@ public class HttpRequestContextTests
 
         Assert.Equal(IPAddress.Parse("10.0.0.1"), For(http).IpAddress);
     }
-
-    [Theory]
-    [InlineData("llm", true)]
-    [InlineData("LLM", true)]
-    [InlineData(" llm ", true)]
-    [InlineData("browser", false)]
-    [InlineData("", false)]
-    public void IsLlmRequest_ReadsTheClientKindHeader(string value, bool expected)
-    {
-        var http = new DefaultHttpContext();
-        http.Request.Headers["X-Fargo-Client-Kind"] = value;
-
-        Assert.Equal(expected, For(http).IsLlmRequest);
-    }
-
-    [Fact]
-    public void IsLlmRequest_IsFalseWithoutTheHeader()
-        => Assert.False(For(new DefaultHttpContext()).IsLlmRequest);
 }

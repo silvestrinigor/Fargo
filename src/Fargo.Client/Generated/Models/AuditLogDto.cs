@@ -28,8 +28,6 @@ namespace Fargo.Client.Models
 #else
         public string IpAddress { get; set; }
 #endif
-        /// <summary>Whether the caller declared that an LLM agent made the request. A hint, not proof.</summary>
-        public bool? IsLlmRequest { get; set; }
         /// <summary>The metadata property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -71,7 +69,6 @@ namespace Fargo.Client.Models
                 { "auditLogType", n => { AuditLogType = n.GetIntValue(); } },
                 { "guid", n => { Guid = n.GetGuidValue(); } },
                 { "ipAddress", n => { IpAddress = n.GetStringValue(); } },
-                { "isLlmRequest", n => { IsLlmRequest = n.GetBoolValue(); } },
                 { "metadata", n => { Metadata = n.GetObjectValue<global::Fargo.Client.Models.AuditLogDto_metadata>(global::Fargo.Client.Models.AuditLogDto_metadata.CreateFromDiscriminatorValue); } },
                 { "occurredAt", n => { OccurredAt = n.GetDateTimeOffsetValue(); } },
                 { "sourceType", n => { SourceType = n.GetIntValue(); } },
@@ -88,7 +85,6 @@ namespace Fargo.Client.Models
             writer.WriteIntValue("auditLogType", AuditLogType);
             writer.WriteGuidValue("guid", Guid);
             writer.WriteStringValue("ipAddress", IpAddress);
-            writer.WriteBoolValue("isLlmRequest", IsLlmRequest);
             writer.WriteObjectValue<global::Fargo.Client.Models.AuditLogDto_metadata>("metadata", Metadata);
             writer.WriteDateTimeOffsetValue("occurredAt", OccurredAt);
             writer.WriteIntValue("sourceType", SourceType);

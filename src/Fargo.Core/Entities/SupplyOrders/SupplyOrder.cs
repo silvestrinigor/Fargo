@@ -19,14 +19,16 @@ namespace Fargo.Core.Entities.SupplyOrders;
 ///
 /// It always belongs to the global partition, which cannot be removed.
 /// </remarks>
-public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrencyVersioned
+public sealed class SupplyOrder : Entity, IConcurrencyVersioned
 {
     /// <summary>
-    /// The human-facing reference, for example an order number or label.
+    /// The human-facing reference, for example an order number or label. Stored as the entity name.
     /// </summary>
-    public Name Reference { get; private set; }
-
-    public Description Description { get; set; } = Description.Empty;
+    public Name Reference
+    {
+        get => Name!.Value;
+        private set => Name = value;
+    }
 
     public SupplyOrderStatus Status { get; private set; } = SupplyOrderStatus.Draft;
 
@@ -53,12 +55,6 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
 
     private readonly List<SupplyOrderLine> lines = [];
 
-    public IReadOnlyCollection<SupplyOrderPartition> Partitions => partitions;
-
-    public IReadOnlyCollection<Guid> PartitionGuids => [.. partitions.Select(p => p.PartitionGuid)];
-
-    private readonly List<SupplyOrderPartition> partitions = [];
-
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     // Required by EF Core.
     private SupplyOrder()
@@ -73,7 +69,7 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
         Reference = reference;
         CreatedAt = createdAt;
 
-        partitions.Add(new SupplyOrderPartition(this, FargoCoreWellKnowGuids.GlobalPartitionGuid));
+        AddPartition(FargoCoreWellKnowGuids.GlobalPartitionGuid);
     }
 
     public static SupplyOrder NewSupplyOrder(Name reference, DateTimeOffset createdAt) => new(reference, createdAt);
@@ -279,25 +275,10 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
     }
 
     /// <summary>
-    /// Does nothing if the order is already associated with the partition.
-    /// </summary>
-    public void AddPartition(Partition partition)
-    {
-        ArgumentNullException.ThrowIfNull(partition);
-
-        if (partitions.Any(p => p.PartitionGuid == partition.Guid))
-        {
-            return;
-        }
-
-        partitions.Add(new SupplyOrderPartition(this, partition));
-    }
-
-    /// <summary>
-    /// Does nothing if the order is not associated with the partition.
+    /// A supply order must keep the global partition.
     /// </summary>
     /// <exception cref="FargoCoreException">The partition is the global partition.</exception>
-    public void RemovePartition(Guid partitionGuid)
+    protected override void ValidateRemovePartition(Guid partitionGuid)
     {
         if (partitionGuid == FargoCoreWellKnowGuids.GlobalPartitionGuid)
         {
@@ -305,13 +286,6 @@ public sealed class SupplyOrder : Entity, IPartitionedGuidsReadOnly, IConcurrenc
                 FargoErrorCodes.SupplyOrderGlobalPartitionRequired,
                 $"The global partition '{FargoCoreWellKnowGuids.GlobalPartitionGuid}' is mandatory and cannot be removed from a supply order.",
                 FargoErrorType.InvalidOperation);
-        }
-
-        var partition = partitions.SingleOrDefault(p => p.PartitionGuid == partitionGuid);
-
-        if (partition is not null)
-        {
-            partitions.Remove(partition);
         }
     }
 

@@ -25,7 +25,7 @@ public static class IdentityMeDtoMappings
 {
     public static readonly Expression<Func<User, IdentityMeDto>> Projection = user => new IdentityMeDto(
         user.ActorGuid,
-        user.Actor.Nameid,
+        new Nameid((string)user.Actor.Name),
         user.FirstName,
         user.LastName,
         user.Actor.Description,

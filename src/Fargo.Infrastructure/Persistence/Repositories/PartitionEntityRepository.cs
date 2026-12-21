@@ -122,7 +122,7 @@ public sealed class PartitionEntityRepository(FargoDbContext context) : IPartiti
                         {
                             Guid = group.Guid,
                             EntityType = EntityType.UserGroup,
-                            SortName = (string)group.Nameid
+                            SortName = (string)group.Name
                         })
                 ];
 
@@ -135,7 +135,7 @@ public sealed class PartitionEntityRepository(FargoDbContext context) : IPartiti
                         {
                             Guid = order.Guid,
                             EntityType = EntityType.SupplyOrder,
-                            SortName = (string)order.Reference
+                            SortName = (string)order.Name
                         })
                 ];
 
@@ -159,7 +159,7 @@ public sealed class PartitionEntityRepository(FargoDbContext context) : IPartiti
                 {
                     Guid = user.ActorGuid,
                     EntityType = EntityType.Actor,
-                    SortName = (string)user.Actor.Nameid
+                    SortName = (string)user.Actor.Name
                 }));
         }
 
@@ -173,14 +173,14 @@ public sealed class PartitionEntityRepository(FargoDbContext context) : IPartiti
                 var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
 
                 accounts = accounts.Where(account =>
-                    EF.Functions.ILike((string)account.Actor.Nameid, pattern, SearchPattern.EscapeChar));
+                    EF.Functions.ILike((string)account.Actor.Name, pattern, SearchPattern.EscapeChar));
             }
 
             sources.Add(accounts.Select(account => new Row
             {
                 Guid = account.ActorGuid,
                 EntityType = EntityType.Actor,
-                SortName = (string)account.Actor.Nameid
+                SortName = (string)account.Actor.Name
             }));
         }
 

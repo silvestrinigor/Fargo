@@ -42,8 +42,7 @@ internal static class AuditCommandHandlerDecorator
             CommandAuditMetadataSerializer.Serialize(command!),
             timeProvider.GetUtcNow(),
             requestContext?.SourceType ?? AuditSourceType.System,
-            requestContext?.IpAddress,
-            requestContext?.IsLlmRequest ?? false);
+            requestContext?.IpAddress);
 
         auditLogRepository.Add(auditLog);
     }

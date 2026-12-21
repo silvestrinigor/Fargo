@@ -44,7 +44,6 @@ public sealed class GetAuditLogCommand : Command
                 .Field("Actor", auditLog.ActorGuid)
                 .Field("Source", EnumFormatting.Format<AuditSourceType>(auditLog.SourceType))
                 .Field("IP address", auditLog.IpAddress)
-                .Field("LLM request", auditLog.IsLlmRequest)
                 .Field("Occurred at", auditLog.OccurredAt?.ToString("u"))
                 .Write();
 

@@ -46,7 +46,11 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
     }
 
     public Task<bool> ExistsByNameidAsync(Nameid nameid, CancellationToken cancellationToken = default)
-        => userGroups.AnyAsync(userGroup => userGroup.Nameid == nameid, cancellationToken);
+    {
+        var name = new Name(nameid.Value);
+
+        return userGroups.AnyAsync(userGroup => userGroup.Name == name, cancellationToken);
+    }
 
     public async Task<UserGroupDto?> GetInfoByGuidAsync(
         Guid entityGuid,
@@ -71,7 +75,7 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
         new Dictionary<string, Expression<Func<UserGroup, object?>>>
         {
             ["guid"] = g => g.Guid,
-            ["nameid"] = g => g.Nameid,
+            ["nameid"] = g => g.Name,
             ["description"] = g => g.Description,
             ["isactive"] = g => g.IsActive,
         };
@@ -123,7 +127,7 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
         var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
 
         return query.Where(g =>
-            EF.Functions.ILike((string)g.Nameid, pattern, SearchPattern.EscapeChar)
+            EF.Functions.ILike((string)g.Name, pattern, SearchPattern.EscapeChar)
             || EF.Functions.ILike((string)g.Description, pattern, SearchPattern.EscapeChar));
     }
 

@@ -22,7 +22,7 @@ public static class ServiceAccountSummaryDtoMappings
     /// </summary>
     public static readonly Expression<Func<ServiceAccount, ServiceAccountSummaryDto>> Projection = account => new ServiceAccountSummaryDto(
         account.ActorGuid,
-        (string)account.Actor.Nameid,
+        (string)account.Actor.Name,
         (string)account.Actor.Description,
         account.Actor.IsActive);
 }

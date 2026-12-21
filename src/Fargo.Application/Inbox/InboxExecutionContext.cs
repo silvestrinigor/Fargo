@@ -23,8 +23,6 @@ public sealed class InboxExecutionContext : ICurrentActor, IRequestContext
 
     public IPAddress? IpAddress { get; private set; }
 
-    public bool IsLlmRequest => false;
-
     public string? CorrelationId { get; private set; }
 
     public void Begin(Guid actorGuid, ActorType actorType, IPAddress? ipAddress, string? correlationId)

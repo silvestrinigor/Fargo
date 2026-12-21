@@ -21,7 +21,7 @@ public static class UserGroupDtoMappings
 {
     public static readonly Expression<Func<UserGroup, UserGroupDto>> Projection = userGroup => new UserGroupDto(
         userGroup.Guid,
-        userGroup.Nameid,
+        new Nameid((string)userGroup.Name),
         userGroup.Description,
         userGroup.IsActive,
         userGroup.IsAdministrators,

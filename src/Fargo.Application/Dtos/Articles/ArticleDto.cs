@@ -39,7 +39,7 @@ public static class ArticleDtoMapping
     public static readonly Expression<Func<Article, ArticleDto>> Projection = article
         => new ArticleDto(
             article.Guid,
-            article.Name,
+            article.Name!.Value,
             article.Description,
             article.ArticleType,
             article.TrackingMode,

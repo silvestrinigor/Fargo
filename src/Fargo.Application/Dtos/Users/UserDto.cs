@@ -25,7 +25,7 @@ public static class UserDtoMappings
 {
     public static readonly Expression<Func<User, UserDto>> Projection = user => new UserDto(
         user.ActorGuid,
-        user.Actor.Nameid,
+        new Nameid((string)user.Actor.Name),
         user.FirstName,
         user.LastName,
         user.Actor.Description,

@@ -27,11 +27,19 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
             .SingleOrDefaultAsync(user => user.ActorGuid == userGuid, cancellationToken);
 
     public Task<User?> GetByNameidAsync(Nameid nameid, CancellationToken cancellationToken = default)
-        => IncludeAggregate(users)
-            .SingleOrDefaultAsync(user => user.Actor.Nameid == nameid, cancellationToken);
+    {
+        var name = new Name(nameid.Value);
+
+        return IncludeAggregate(users)
+            .SingleOrDefaultAsync(user => user.Actor.Name == name, cancellationToken);
+    }
 
     public Task<bool> ExistsByNameidAsync(Nameid nameid, CancellationToken cancellationToken = default)
-        => users.AnyAsync(user => user.Actor.Nameid == nameid, cancellationToken);
+    {
+        var name = new Name(nameid.Value);
+
+        return users.AnyAsync(user => user.Actor.Name == name, cancellationToken);
+    }
 
     public async Task<UserDto?> GetInfoByGuidAsync(
         Guid entityGuid,
@@ -63,7 +71,7 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
         new Dictionary<string, Expression<Func<User, object?>>>
         {
             ["guid"] = u => u.ActorGuid,
-            ["nameid"] = u => u.Actor.Nameid,
+            ["nameid"] = u => u.Actor.Name,
             ["firstname"] = u => u.FirstName,
             ["lastname"] = u => u.LastName,
             ["isactive"] = u => u.Actor.IsActive,
@@ -115,7 +123,7 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
 
         var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
 
-        return query.Where(u => EF.Functions.ILike((string)u.Actor.Nameid, pattern, SearchPattern.EscapeChar));
+        return query.Where(u => EF.Functions.ILike((string)u.Actor.Name, pattern, SearchPattern.EscapeChar));
     }
 
     private static IQueryable<User> IncludeAggregate(IQueryable<User> query)

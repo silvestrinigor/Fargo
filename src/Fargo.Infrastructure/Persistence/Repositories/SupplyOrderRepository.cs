@@ -43,7 +43,7 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
         new Dictionary<string, Expression<Func<SupplyOrder, object?>>>
         {
             ["guid"] = o => o.Guid,
-            ["reference"] = o => o.Reference,
+            ["reference"] = o => o.Name,
             ["status"] = o => o.Status,
             ["createdat"] = o => o.CreatedAt,
             ["placedat"] = o => o.PlacedAt,
@@ -107,7 +107,7 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
         var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
 
         return query.Where(o =>
-            EF.Functions.ILike((string)o.Reference, pattern, SearchPattern.EscapeChar)
+            EF.Functions.ILike((string)o.Name, pattern, SearchPattern.EscapeChar)
             || EF.Functions.ILike((string)o.Description, pattern, SearchPattern.EscapeChar));
     }
 }

@@ -33,12 +33,6 @@ public class AuditLog
     /// </summary>
     public IPAddress? IpAddress { get; private init; }
 
-    /// <summary>
-    /// Whether the caller said the request was made by an LLM agent. The caller declares it, so treat it as a
-    /// hint rather than proof.
-    /// </summary>
-    public bool IsLlmRequest { get; private init; }
-
     // Required by EF Core.
     private AuditLog() { }
 
@@ -48,8 +42,7 @@ public class AuditLog
         AuditMetadata metadata,
         DateTimeOffset occurredAt,
         AuditSourceType sourceType,
-        IPAddress? ipAddress,
-        bool isLlmRequest)
+        IPAddress? ipAddress)
     {
         ActorGuid = actorGuid;
         AuditLogType = auditLogType;
@@ -57,7 +50,6 @@ public class AuditLog
         OccurredAt = occurredAt;
         SourceType = sourceType;
         IpAddress = ipAddress;
-        IsLlmRequest = isLlmRequest;
     }
 
     public static AuditLog ForCommand(
@@ -65,12 +57,11 @@ public class AuditLog
         AuditLogType auditLogType,
         AuditMetadata metadata,
         DateTimeOffset occurredAt,
-        AuditSourceType sourceType = AuditSourceType.Http,
-        IPAddress? ipAddress = null,
-        bool isLlmRequest = false)
+        AuditSourceType sourceType = AuditSourceType.Api,
+        IPAddress? ipAddress = null)
     {
         ArgumentNullException.ThrowIfNull(metadata);
 
-        return new AuditLog(actorGuid, auditLogType, metadata, occurredAt, sourceType, ipAddress, isLlmRequest);
+        return new AuditLog(actorGuid, auditLogType, metadata, occurredAt, sourceType, ipAddress);
     }
 }

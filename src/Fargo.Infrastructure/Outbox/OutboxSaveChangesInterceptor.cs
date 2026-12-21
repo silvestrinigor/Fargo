@@ -72,12 +72,7 @@ public sealed class OutboxSaveChangesInterceptor(
     {
         if (eventData.Context is { } context && DetectEvents(context) is { Count: > 0 } detected)
         {
-            var stored = new List<PartitionLink>();
-
-            foreach (var query in StoredLinkQueries(context, detected))
-            {
-                stored.AddRange(await query.ToListAsync(cancellationToken));
-            }
+            var stored = StoredLinks(context, detected).ToList();
 
             var names = TrackedNames(context, detected);
 
@@ -105,42 +100,27 @@ public sealed class OutboxSaveChangesInterceptor(
     }
 
     private static IEnumerable<PartitionLink> StoredLinks(DbContext context, IReadOnlyList<DetectedEvent> detected)
-        => StoredLinkQueries(context, detected).SelectMany(query => query.ToList());
-
-    private static IEnumerable<IQueryable<PartitionLink>> StoredLinkQueries(
-        DbContext context,
-        IReadOnlyList<DetectedEvent> detected)
     {
-        List<Guid> Owners(PartitionOwnerKind kind)
-            => [.. detected.Where(d => d.OwnerKind == kind).Select(d => d.OwnerGuid).Distinct()];
+        // Every kind except a partition carries partition membership in the shared entity_partitions table; a
+        // partition's own events are seen through the partition itself.
+        var kindByOwner = detected
+            .Where(d => d.OwnerKind != PartitionOwnerKind.Partition)
+            .GroupBy(d => d.OwnerGuid)
+            .ToDictionary(g => g.Key, g => g.First().OwnerKind);
 
-        if (Owners(PartitionOwnerKind.Article) is { Count: > 0 } articles)
+        if (kindByOwner.Count == 0)
         {
-            yield return context.Set<ArticlePartition>().AsNoTracking()
-                .Where(link => articles.Contains(link.ArticleGuid))
-                .Select(link => new PartitionLink(PartitionOwnerKind.Article, link.ArticleGuid, link.PartitionGuid));
+            return [];
         }
 
-        if (Owners(PartitionOwnerKind.Actor) is { Count: > 0 } actors)
-        {
-            yield return context.Set<ActorPartition>().AsNoTracking()
-                .Where(link => actors.Contains(link.ActorGuid))
-                .Select(link => new PartitionLink(PartitionOwnerKind.Actor, link.ActorGuid, link.PartitionGuid));
-        }
+        var owners = kindByOwner.Keys.ToList();
 
-        if (Owners(PartitionOwnerKind.Item) is { Count: > 0 } items)
-        {
-            yield return context.Set<ItemPartition>().AsNoTracking()
-                .Where(link => items.Contains(link.ItemGuid))
-                .Select(link => new PartitionLink(PartitionOwnerKind.Item, link.ItemGuid, link.PartitionGuid));
-        }
+        var links = context.Set<EntityPartition>().AsNoTracking()
+            .Where(link => owners.Contains(link.EntityGuid))
+            .Select(link => new { link.EntityGuid, link.PartitionGuid })
+            .ToList();
 
-        if (Owners(PartitionOwnerKind.UserGroup) is { Count: > 0 } groups)
-        {
-            yield return context.Set<UserGroupPartition>().AsNoTracking()
-                .Where(link => groups.Contains(link.UserGroupGuid))
-                .Select(link => new PartitionLink(PartitionOwnerKind.UserGroup, link.UserGroupGuid, link.PartitionGuid));
-        }
+        return [.. links.Select(link => new PartitionLink(kindByOwner[link.EntityGuid], link.EntityGuid, link.PartitionGuid))];
     }
 
     private void EnqueueEvents(
@@ -282,7 +262,7 @@ public sealed class OutboxSaveChangesInterceptor(
         {
             yield return context.Set<Article>().AsNoTracking()
                 .Where(article => articles.Contains(article.Guid))
-                .Select(article => new NameRow(PartitionOwnerKind.Article, article.Guid, article.Name, null));
+                .Select(article => new NameRow(PartitionOwnerKind.Article, article.Guid, article.Name));
         }
 
         if (Missing(PartitionOwnerKind.Item) is { Count: > 0 } items)
@@ -293,28 +273,28 @@ public sealed class OutboxSaveChangesInterceptor(
                     context.Set<Article>().AsNoTracking(),
                     item => item.ArticleGuid,
                     article => article.Guid,
-                    (item, article) => new NameRow(PartitionOwnerKind.Item, item.Guid, article.Name, null));
+                    (item, article) => new NameRow(PartitionOwnerKind.Item, item.Guid, article.Name));
         }
 
         if (Missing(PartitionOwnerKind.Actor) is { Count: > 0 } actors)
         {
             yield return context.Set<Actor>().AsNoTracking()
                 .Where(actor => actors.Contains(actor.Guid))
-                .Select(actor => new NameRow(PartitionOwnerKind.Actor, actor.Guid, null, actor.Nameid));
+                .Select(actor => new NameRow(PartitionOwnerKind.Actor, actor.Guid, actor.Name));
         }
 
         if (Missing(PartitionOwnerKind.UserGroup) is { Count: > 0 } groups)
         {
             yield return context.Set<UserGroup>().AsNoTracking()
                 .Where(group => groups.Contains(group.Guid))
-                .Select(group => new NameRow(PartitionOwnerKind.UserGroup, group.Guid, null, group.Nameid));
+                .Select(group => new NameRow(PartitionOwnerKind.UserGroup, group.Guid, group.Name));
         }
 
         if (Missing(PartitionOwnerKind.Partition) is { Count: > 0 } partitions)
         {
             yield return context.Set<Partition>().AsNoTracking()
                 .Where(partition => partitions.Contains(partition.Guid))
-                .Select(partition => new NameRow(PartitionOwnerKind.Partition, partition.Guid, partition.Name, null));
+                .Select(partition => new NameRow(PartitionOwnerKind.Partition, partition.Guid, partition.Name));
         }
     }
 
@@ -339,35 +319,32 @@ public sealed class OutboxSaveChangesInterceptor(
             partitions[(link.OwnerKind, link.OwnerGuid)].Add(link.PartitionGuid);
         }
 
-        // Tracked links cover partitions added in this save (not stored yet) and removed ones.
-        void AddTracked<TLink>(PartitionOwnerKind kind, Func<TLink, Guid> owner, Func<TLink, Guid> partition)
-            where TLink : class
+        // Tracked links cover partitions added in this save (not stored yet) and removed ones. All kinds share the
+        // one entity_partitions table, so the owner's kind is recovered from the detected set by its guid.
+        var keyByOwner = new Dictionary<Guid, (PartitionOwnerKind, Guid)>();
+
+        foreach (var key in partitions.Keys)
         {
-            foreach (var entry in context.ChangeTracker.Entries<TLink>())
-            {
-                if (entry.State != EntityState.Detached
-                    && partitions.TryGetValue((kind, owner(entry.Entity)), out var set))
-                {
-                    set.Add(partition(entry.Entity));
-                }
-            }
+            keyByOwner[key.Item2] = key;
         }
 
-        AddTracked<ArticlePartition>(PartitionOwnerKind.Article, l => l.ArticleGuid, l => l.PartitionGuid);
-
-        AddTracked<ActorPartition>(PartitionOwnerKind.Actor, l => l.ActorGuid, l => l.PartitionGuid);
-
-        AddTracked<ItemPartition>(PartitionOwnerKind.Item, l => l.ItemGuid, l => l.PartitionGuid);
-
-        AddTracked<UserGroupPartition>(PartitionOwnerKind.UserGroup, l => l.UserGroupGuid, l => l.PartitionGuid);
+        foreach (var entry in context.ChangeTracker.Entries<EntityPartition>())
+        {
+            if (entry.State != EntityState.Detached
+                && keyByOwner.TryGetValue(entry.Entity.EntityGuid, out var key)
+                && partitions.TryGetValue(key, out var set))
+            {
+                set.Add(entry.Entity.PartitionGuid);
+            }
+        }
 
         return partitions;
     }
 
     private sealed record PartitionLink(PartitionOwnerKind OwnerKind, Guid OwnerGuid, Guid PartitionGuid);
 
-    private sealed record NameRow(PartitionOwnerKind Kind, Guid Guid, Name? Name, Nameid? Nameid)
+    private sealed record NameRow(PartitionOwnerKind Kind, Guid Guid, Name? Name)
     {
-        public string Text => Name?.Value ?? Nameid!.Value.Value;
+        public string Text => Name?.Value ?? string.Empty;
     }
 }

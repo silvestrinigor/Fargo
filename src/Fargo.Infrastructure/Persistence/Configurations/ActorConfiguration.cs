@@ -14,10 +14,9 @@ public sealed class ActorConfiguration : IEntityTypeConfiguration<Actor>
 
         builder.Property(x => x.IsActive);
 
-        // citext keeps the stored casing but compares and enforces uniqueness ignoring case.
-        builder.Property(x => x.Nameid).HasColumnType("citext");
-
-        builder.HasIndex(x => new { x.ActorType, x.Nameid }).IsUnique();
+        // The nameid is held in the entity name (citext), validated as a nameid. Its per-actor-type uniqueness is
+        // enforced by the application (the create commands reject a taken nameid).
+        builder.Ignore(x => x.Nameid);
 
         // Permissions is a read-only view of PermissionGrants (the actor_permissions rows).
         builder.Ignore(x => x.Permissions);
