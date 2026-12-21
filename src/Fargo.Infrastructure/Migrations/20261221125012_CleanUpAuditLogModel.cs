@@ -10,6 +10,10 @@ namespace Fargo.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // Legacy audit logs reference a command that no longer exists; remove them before the type goes away,
+            // otherwise the foreign key blocks dropping the reference row.
+            migrationBuilder.Sql("DELETE FROM audit_logs WHERE audit_log_type = 99;");
+
             migrationBuilder.DeleteData(
                 table: "audit_log_types",
                 keyColumn: "id",

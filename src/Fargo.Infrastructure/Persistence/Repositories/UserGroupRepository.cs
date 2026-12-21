@@ -47,9 +47,9 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
 
     public Task<bool> ExistsByNameidAsync(Nameid nameid, CancellationToken cancellationToken = default)
     {
-        var name = new Name(nameid.Value);
+        var value = nameid.Value.ToLower();
 
-        return userGroups.AnyAsync(userGroup => userGroup.Name == name, cancellationToken);
+        return userGroups.AnyAsync(userGroup => userGroup.Name != null && ((string)userGroup.Name).ToLower() == value, cancellationToken);
     }
 
     public async Task<UserGroupDto?> GetInfoByGuidAsync(

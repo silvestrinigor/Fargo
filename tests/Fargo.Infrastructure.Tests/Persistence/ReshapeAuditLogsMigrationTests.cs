@@ -51,7 +51,9 @@ public sealed class ReshapeAuditLogsMigrationTests : IAsyncLifetime
             """);
 #pragma warning restore EF1002
 
-        await migrator.MigrateAsync();
+        // Migrate up to the last migration before the audit-log cleanup (which removes the Legacy type and the
+        // is_llm_request column). This keeps the test focused on the ReshapeAuditLogs conversion it checks.
+        await migrator.MigrateAsync("20261217140127_AddSystemActor");
 
         Assert.Equal(101, await TypeOfAsync(context, ArticleCreateLog));
         Assert.Equal(604, await TypeOfAsync(context, PermissionsLog));

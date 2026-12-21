@@ -28,17 +28,17 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
 
     public Task<User?> GetByNameidAsync(Nameid nameid, CancellationToken cancellationToken = default)
     {
-        var name = new Name(nameid.Value);
+        var value = nameid.Value.ToLower();
 
         return IncludeAggregate(users)
-            .SingleOrDefaultAsync(user => user.Actor.Name == name, cancellationToken);
+            .SingleOrDefaultAsync(user => user.Actor.Name != null && ((string)user.Actor.Name).ToLower() == value, cancellationToken);
     }
 
     public Task<bool> ExistsByNameidAsync(Nameid nameid, CancellationToken cancellationToken = default)
     {
-        var name = new Name(nameid.Value);
+        var value = nameid.Value.ToLower();
 
-        return users.AnyAsync(user => user.Actor.Name == name, cancellationToken);
+        return users.AnyAsync(user => user.Actor.Name != null && ((string)user.Actor.Name).ToLower() == value, cancellationToken);
     }
 
     public async Task<UserDto?> GetInfoByGuidAsync(

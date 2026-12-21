@@ -50,7 +50,7 @@ public class Actor : Entity, IConcurrencyVersioned
     /// <summary>
     /// Permissions granted directly to the actor; those inherited from user groups are not included.
     /// </summary>
-    public IReadOnlyCollection<ActionType> Permissions => [.. permissionGrants.Select(grant => grant.ActionType)];
+    public IReadOnlyCollection<ActionType> Permissions => [.. permissionGrants.Where(grant => !grant.IsDenied).Select(grant => grant.ActionType)];
 
     /// <summary>
     /// The persisted rows behind <see cref="Permissions"/>.
@@ -161,15 +161,22 @@ public class Actor : Entity, IConcurrencyVersioned
     }
 
     /// <summary>
-    /// Does nothing if the actor already has the permission.
+    /// Grants or denies the permission. An existing record for the same action is updated. Does nothing new if it
+    /// already matches.
     /// </summary>
-    public void AddPermission(ActionType action)
+    public void AddPermission(ActionType action, bool isDenied = false)
     {
         ThrowIfSystemActor("granted a permission");
 
-        if (permissionGrants.All(grant => grant.ActionType != action))
+        var existing = permissionGrants.FirstOrDefault(grant => grant.ActionType == action);
+
+        if (existing is null)
         {
-            permissionGrants.Add(new ActorPermission(this, action));
+            permissionGrants.Add(new ActorPermission(this, action, isDenied));
+        }
+        else
+        {
+            existing.SetDenied(isDenied);
         }
     }
 
@@ -217,22 +224,26 @@ public class Actor : Entity, IConcurrencyVersioned
         }
     }
 
-    public void AddPartitionAccess(Partition partition)
+    public void AddPartitionAccess(Partition partition, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite, bool isDenied = false)
     {
         ArgumentNullException.ThrowIfNull(partition);
 
         ThrowIfSystemActor("given partition access");
 
-        if (partitionAccesses.Any(x => x.PartitionGuid == partition.Guid))
-        {
-            return;
-        }
+        var existing = partitionAccesses.FirstOrDefault(x => x.PartitionGuid == partition.Guid);
 
-        partitionAccesses.Add(new ActorPartitionAccess(this, partition));
+        if (existing is null)
+        {
+            partitionAccesses.Add(new ActorPartitionAccess(this, partition, accessType, isDenied));
+        }
+        else
+        {
+            existing.Set(accessType, isDenied);
+        }
     }
 
     // Avoids loading the partition when only a well-known identifier is needed.
-    internal void AddPartitionAccess(Guid partitionGuid)
+    internal void AddPartitionAccess(Guid partitionGuid, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite, bool isDenied = false)
     {
         if (partitionGuid == Guid.Empty)
         {
@@ -241,12 +252,16 @@ public class Actor : Entity, IConcurrencyVersioned
                 nameof(partitionGuid));
         }
 
-        if (partitionAccesses.Any(x => x.PartitionGuid == partitionGuid))
-        {
-            return;
-        }
+        var existing = partitionAccesses.FirstOrDefault(x => x.PartitionGuid == partitionGuid);
 
-        partitionAccesses.Add(new ActorPartitionAccess(this, partitionGuid));
+        if (existing is null)
+        {
+            partitionAccesses.Add(new ActorPartitionAccess(this, partitionGuid, accessType, isDenied));
+        }
+        else
+        {
+            existing.Set(accessType, isDenied);
+        }
     }
 
     /// <exception cref="FargoCoreException">

@@ -37,7 +37,7 @@ public sealed class ServiceAccountSetPermissionsCommandHandler(
 
         actor.ThrowIfChangingOwnPermissions(account.ActorGuid, ActorType.Service);
 
-        actor.ApplyPermissionsChange(toAdd, toRemove, account.Actor.AddPermission, account.Actor.RemovePermission);
+        actor.ApplyPermissionsChange(toAdd, toRemove, (action => account.Actor.AddPermission(action)), account.Actor.RemovePermission);
 
         serviceAccountEventRepository.Add(ServiceAccountEvent.NewPermissionsChangedEvent(account.Actor, timeProvider.GetUtcNow(), actor.Guid));
     }

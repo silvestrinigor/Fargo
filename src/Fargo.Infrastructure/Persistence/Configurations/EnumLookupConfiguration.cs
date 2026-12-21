@@ -47,7 +47,8 @@ internal static class EnumLookupConfiguration
         .HasEnumLookup<MassUnitType>("unit_mass_types")
         .HasEnumLookup<LengthUnitType>("unit_length_types")
         .HasEnumLookup<VolumeUnitType>("unit_volume_types")
-        .HasEnumLookup<ActionType>("action_types");
+        .HasEnumLookup<ActionType>("action_types")
+        .HasEnumLookup<PartitionAccessType>("partition_access_types");
 
         modelBuilder.Entity<Entity>().HasEnumForeignKey(x => x.EntityType);
 
@@ -93,6 +94,10 @@ internal static class EnumLookupConfiguration
         modelBuilder.Entity<ActorPermission>().HasEnumForeignKey(x => x.ActionType);
 
         modelBuilder.Entity<UserGroupPermission>().HasEnumForeignKey(x => x.ActionType);
+
+        modelBuilder.Entity<ActorPartitionAccess>().HasEnumForeignKey(x => x.AccessType);
+
+        modelBuilder.Entity<UserGroupPartitionAccess>().HasEnumForeignKey(x => x.AccessType);
 
         modelBuilder.Entity<Setting>().HasEnumForeignKey(x => x.Key);
 

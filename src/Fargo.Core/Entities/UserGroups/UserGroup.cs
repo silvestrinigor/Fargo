@@ -39,7 +39,7 @@ public class UserGroup : Entity, IConcurrencyVersioned
 
     public UserGroup? ParentUserGroup { get; private set; }
 
-    public IReadOnlyCollection<ActionType> Permissions => [.. permissionGrants.Select(grant => grant.ActionType)];
+    public IReadOnlyCollection<ActionType> Permissions => [.. permissionGrants.Where(grant => !grant.IsDenied).Select(grant => grant.ActionType)];
 
     /// <summary>
     /// The persisted rows behind <see cref="Permissions"/>.
@@ -94,19 +94,23 @@ public class UserGroup : Entity, IConcurrencyVersioned
     /// <summary>
     /// Does nothing if the access already exists.
     /// </summary>
-    public void AddPartitionAccess(Partition partition)
+    public void AddPartitionAccess(Partition partition, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite, bool isDenied = false)
     {
         ArgumentNullException.ThrowIfNull(partition);
 
-        if (partitionAccesses.Any(p => p.PartitionGuid == partition.Guid))
-        {
-            return;
-        }
+        var existing = partitionAccesses.FirstOrDefault(p => p.PartitionGuid == partition.Guid);
 
-        partitionAccesses.Add(new UserGroupPartitionAccess(this, partition));
+        if (existing is null)
+        {
+            partitionAccesses.Add(new UserGroupPartitionAccess(this, partition, accessType, isDenied));
+        }
+        else
+        {
+            existing.Set(accessType, isDenied);
+        }
     }
 
-    internal void AddPartitionAccess(Guid partitionGuid)
+    internal void AddPartitionAccess(Guid partitionGuid, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite, bool isDenied = false)
     {
         if (partitionGuid == Guid.Empty)
         {
@@ -115,12 +119,16 @@ public class UserGroup : Entity, IConcurrencyVersioned
                 nameof(partitionGuid));
         }
 
-        if (partitionAccesses.Any(p => p.PartitionGuid == partitionGuid))
-        {
-            return;
-        }
+        var existing = partitionAccesses.FirstOrDefault(p => p.PartitionGuid == partitionGuid);
 
-        partitionAccesses.Add(new UserGroupPartitionAccess(this, partitionGuid));
+        if (existing is null)
+        {
+            partitionAccesses.Add(new UserGroupPartitionAccess(this, partitionGuid, accessType, isDenied));
+        }
+        else
+        {
+            existing.Set(accessType, isDenied);
+        }
     }
 
     /// <summary>
@@ -174,14 +182,18 @@ public class UserGroup : Entity, IConcurrencyVersioned
     /// <summary>
     /// Does nothing if the permission is already granted.
     /// </summary>
-    public void AddPermission(ActionType action)
+    public void AddPermission(ActionType action, bool isDenied = false)
     {
-        if (permissionGrants.Any(grant => grant.ActionType == action))
-        {
-            return;
-        }
+        var existing = permissionGrants.FirstOrDefault(grant => grant.ActionType == action);
 
-        permissionGrants.Add(new UserGroupPermission(this, action));
+        if (existing is null)
+        {
+            permissionGrants.Add(new UserGroupPermission(this, action, isDenied));
+        }
+        else
+        {
+            existing.SetDenied(isDenied);
+        }
     }
 
     /// <exception cref="FargoCoreException">The group is the administrators group.</exception>

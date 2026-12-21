@@ -28,6 +28,7 @@ public class EnumLookupTests(PostgresFixture postgres) : IClassFixture<PostgresF
         { "supply_order_statuses", typeof(SupplyOrderStatus) },
         { "audit_log_types", typeof(AuditLogType) },
         { "action_types", typeof(ActionType) },
+        { "partition_access_types", typeof(PartitionAccessType) },
     };
 
     [Theory]

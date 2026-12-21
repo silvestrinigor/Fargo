@@ -37,7 +37,7 @@ public sealed class UserSetPermissionsCommandHandler(
 
         actor.ThrowIfChangingOwnPermissions(user.ActorGuid, ActorType.User);
 
-        actor.ApplyPermissionsChange(toAdd, toRemove, user.Actor.AddPermission, user.Actor.RemovePermission);
+        actor.ApplyPermissionsChange(toAdd, toRemove, (action => user.Actor.AddPermission(action)), user.Actor.RemovePermission);
 
         userEventRepository.Add(UserEvent.NewPermissionsChangedEvent(user.Actor, timeProvider.GetUtcNow(), actor.Guid));
     }

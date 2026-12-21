@@ -264,8 +264,19 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("partition_guid");
 
+                    b.Property<int>("AccessType")
+                        .HasColumnType("integer")
+                        .HasColumnName("access_type");
+
+                    b.Property<bool>("IsDenied")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_denied");
+
                     b.HasKey("ActorGuid", "PartitionGuid")
                         .HasName("pk_actor_partition_accesses");
+
+                    b.HasIndex("AccessType")
+                        .HasDatabaseName("ix_actor_partition_accesses_access_type");
 
                     b.HasIndex("PartitionGuid")
                         .HasDatabaseName("ix_actor_partition_accesses_partition_guid");
@@ -282,6 +293,10 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<int>("ActionType")
                         .HasColumnType("integer")
                         .HasColumnName("action_type");
+
+                    b.Property<bool>("IsDenied")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_denied");
 
                     b.HasKey("ActorGuid", "ActionType")
                         .HasName("pk_actor_permissions");
@@ -684,8 +699,19 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("partition_guid");
 
+                    b.Property<int>("AccessType")
+                        .HasColumnType("integer")
+                        .HasColumnName("access_type");
+
+                    b.Property<bool>("IsDenied")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_denied");
+
                     b.HasKey("UserGroupGuid", "PartitionGuid")
                         .HasName("pk_user_group_partition_accesses");
+
+                    b.HasIndex("AccessType")
+                        .HasDatabaseName("ix_user_group_partition_accesses_access_type");
 
                     b.HasIndex("PartitionGuid")
                         .HasDatabaseName("ix_user_group_partition_accesses_partition_guid");
@@ -702,6 +728,10 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<int>("ActionType")
                         .HasColumnType("integer")
                         .HasColumnName("action_type");
+
+                    b.Property<bool>("IsDenied")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_denied");
 
                     b.HasKey("UserGroupGuid", "ActionType")
                         .HasName("pk_user_group_permissions");
@@ -1860,6 +1890,40 @@ namespace Fargo.Infrastructure.Migrations
                         {
                             Id = (byte)3,
                             Name = "System"
+                        });
+                });
+
+            modelBuilder.Entity("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Entities.Actors.PartitionAccessType>", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_partition_access_types");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_partition_access_types_name");
+
+                    b.ToTable("partition_access_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Read"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "ReadAndWrite"
                         });
                 });
 
@@ -3403,6 +3467,13 @@ namespace Fargo.Infrastructure.Migrations
 
             modelBuilder.Entity("Fargo.Core.Entities.Actors.ActorPartitionAccess", b =>
                 {
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Entities.Actors.PartitionAccessType>", null)
+                        .WithMany()
+                        .HasForeignKey("AccessType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_actor_partition_accesses_partition_access_types_access_type");
+
                     b.HasOne("Fargo.Core.Entities.Actors.Actor", "Actor")
                         .WithMany("PartitionAccesses")
                         .HasForeignKey("ActorGuid")
@@ -3690,6 +3761,13 @@ namespace Fargo.Infrastructure.Migrations
 
             modelBuilder.Entity("Fargo.Core.Entities.UserGroups.UserGroupPartitionAccess", b =>
                 {
+                    b.HasOne("Fargo.Infrastructure.Persistence.EnumLookup<Fargo.Core.Entities.Actors.PartitionAccessType>", null)
+                        .WithMany()
+                        .HasForeignKey("AccessType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_group_partition_accesses_partition_access_types_access");
+
                     b.HasOne("Fargo.Core.Entities.Partitions.Partition", "Partition")
                         .WithMany()
                         .HasForeignKey("PartitionGuid")

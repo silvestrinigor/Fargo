@@ -39,7 +39,7 @@ public sealed class UserGroupSetPermissionsCommandHandler(
 
         actor.ThrowIfAccessDenied(userGroup);
 
-        actor.ApplyPermissionsChange(toAdd, toRemove, userGroup.AddPermission, userGroup.RemovePermission);
+        actor.ApplyPermissionsChange(toAdd, toRemove, (action => userGroup.AddPermission(action)), userGroup.RemovePermission);
 
         userGroupEventRepository.Add(UserGroupEvent.NewPermissionsChangedEvent(userGroup, timeProvider.GetUtcNow(), actor.Guid));
     }
