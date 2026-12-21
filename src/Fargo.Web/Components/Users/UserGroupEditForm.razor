@@ -49,7 +49,9 @@
             case UserGroupTabs.Permissions:
                 <section class="fargo-section">
                     <SectionHeader Title="@T["Section_Permissions"]" Help="UserHelp.GroupPermissions" />
-                    <PermissionEditor Selected="Model.Access.Permissions" CanChange="CanChangePermissions" Disabled="Saving" />
+                    <UserPermissionStateEditor States="Model.PermissionStates"
+                                               Effective="@(Group.ResolvedAuthorization?.Permissions ?? [])"
+                                               Disabled="@(!CanChangePermissions || Saving)" />
                 </section>
                 break;
 
@@ -57,7 +59,11 @@
                 <section class="fargo-section">
                     <SectionHeader Title="@T["Section_Partitions"]" Help="UserHelp.GroupPartitions" />
                     <ActorPartitions Model="Model.Access" CanChange="CanChangePartitions" CanSearch="CanSearchPartitions"
-                                     Search="PartitionSearch" Accessible="AccessiblePartitions" Disabled="Saving" />
+                                     Search="PartitionSearch" Accessible="AccessiblePartitions" Disabled="Saving" ShowAccesses="false" />
+                    <h3>@T["Section_PartitionAccess"]</h3>
+                    <UserPartitionAccessEditor States="Model.PartitionAccessStates"
+                                               Effective="@(Group.ResolvedAuthorization?.Partitions ?? [])"
+                                               Disabled="@(!CanChangePartitions || Saving)" />
                 </section>
                 break;
         }

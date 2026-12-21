@@ -265,12 +265,21 @@ public sealed class UserGroupEditModel
 
     public ActorAccessModel Access { get; init; } = new();
 
+    public Dictionary<int, AuthorizationStateView> PermissionStates { get; init; } = [];
+
+    public Dictionary<Guid, PartitionAccessEditState> PartitionAccessStates { get; init; } = [];
+
     public static UserGroupEditModel From(UserGroupDetails group) => new()
     {
         Nameid = group.Nameid,
         Description = group.Description,
         ParentGuid = group.ParentGuid,
-        Access = group.Access.Copy()
+        Access = group.Access.Copy(),
+        PermissionStates = group.ResolvedAuthorization?.Permissions.ToDictionary(
+            x => x.Permission, x => x.DirectState) ?? [],
+        PartitionAccessStates = group.ResolvedAuthorization?.Partitions.ToDictionary(
+            x => x.Partition.Guid,
+            x => new PartitionAccessEditState(x.Partition, x.DirectState, x.DirectAccessType ?? 2)) ?? []
     };
 
     public UserGroupEditModel Copy() => new()
@@ -278,7 +287,9 @@ public sealed class UserGroupEditModel
         Nameid = Nameid,
         Description = Description,
         ParentGuid = ParentGuid,
-        Access = Access.Copy()
+        Access = Access.Copy(),
+        PermissionStates = PermissionStates.ToDictionary(x => x.Key, x => x.Value),
+        PartitionAccessStates = PartitionAccessStates.ToDictionary(x => x.Key, x => x.Value with { })
     };
 }
 
@@ -305,10 +316,40 @@ public static class UserGroupChangesBuilder
         UserGroupTabs.Hierarchy when edited.ParentGuid != original.ParentGuid => edited.ParentGuid is { } parent
             ? new UserGroupChanges(NewParentGuid: parent)
             : new UserGroupChanges(RemoveParent: true),
-        UserGroupTabs.Permissions => new UserGroupChanges(Permissions: ActorAccessChanges.Permissions(original.Access, edited.Access)),
-        UserGroupTabs.Partitions => new UserGroupChanges(Partitions: ActorAccessChanges.Partitions(original.Access, edited.Access)),
+        UserGroupTabs.Permissions => new UserGroupChanges(Permissions: PermissionChanges(original, edited)),
+        UserGroupTabs.Partitions => new UserGroupChanges(Partitions: PartitionChanges(original, edited)),
         _ => new UserGroupChanges()
     };
+
+    private static PermissionsChangeDto? PermissionChanges(UserGroupEditModel original, UserGroupEditModel edited)
+    {
+        var before = new UserEditModel
+        {
+            Access = original.Access,
+            PermissionStates = original.PermissionStates,
+        };
+        var after = new UserEditModel
+        {
+            Access = edited.Access,
+            PermissionStates = edited.PermissionStates,
+        };
+        return UserChangesBuilder.Build(before, after, UserTabs.Permissions).Permissions;
+    }
+
+    private static PartitionsChangeDto? PartitionChanges(UserGroupEditModel original, UserGroupEditModel edited)
+    {
+        var before = new UserEditModel
+        {
+            Access = original.Access,
+            PartitionAccessStates = original.PartitionAccessStates,
+        };
+        var after = new UserEditModel
+        {
+            Access = edited.Access,
+            PartitionAccessStates = edited.PartitionAccessStates,
+        };
+        return UserChangesBuilder.Build(before, after, UserTabs.Partitions).Partitions;
+    }
 
     private static UserGroupUpdateDto? Fields(UserGroupEditModel original, UserGroupEditModel edited)
     {

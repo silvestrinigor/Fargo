@@ -11811,6 +11811,27 @@
         }
       }
     },
+    "PartitionAccessRuleDto": {
+      "type": "object",
+      "description": "One partition-access rule stored directly on an actor or user group, with its access level and grant/deny state.",
+      "required": [
+        "partitionGuid",
+        "accessType",
+        "deny"
+      ],
+      "properties": {
+        "partitionGuid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "accessType": {
+          "$ref": "#/definitions/PartitionAccessType"
+        },
+        "deny": {
+          "type": "boolean"
+        }
+      }
+    },
     "PartitionAccessType": {
       "type": "integer"
     },
@@ -12026,6 +12047,22 @@
       "properties": {
         "password": {
           "$ref": "#/definitions/Password"
+        }
+      }
+    },
+    "PermissionRuleDto": {
+      "type": "object",
+      "description": "One permission rule stored directly on an actor or user group; a deny blocks a grant inherited elsewhere.",
+      "required": [
+        "permission",
+        "deny"
+      ],
+      "properties": {
+        "permission": {
+          "$ref": "#/definitions/ActionType"
+        },
+        "deny": {
+          "type": "boolean"
         }
       }
     },
@@ -13246,7 +13283,9 @@
         "parentUserGroup",
         "permissions",
         "partitions",
-        "partitionAccesses"
+        "partitionAccesses",
+        "permissionRules",
+        "partitionAccessRules"
       ],
       "properties": {
         "guid": {
@@ -13288,6 +13327,18 @@
           "items": {
             "type": "string",
             "format": "uuid"
+          }
+        },
+        "permissionRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PermissionRuleDto"
+          }
+        },
+        "partitionAccessRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PartitionAccessRuleDto"
           }
         }
       }

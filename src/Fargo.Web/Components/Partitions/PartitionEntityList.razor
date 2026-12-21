@@ -8,7 +8,7 @@
 @inject IStringLocalizer<ReferenceText> R
 
 <section class="entity-section">
-    <SectionHeader Title="@T["Entities_Title"]" />
+    <SectionHeader Title="@T["Entities_Title"]" Help="Help" />
 
     <FluentSearch Value="@_search" ValueChanged="SearchChangedAsync" Immediate="true" ImmediateDelay="300"
                   Placeholder="@T["Entities_Search"]" aria-label="@T["Entities_Search"]" Style="width: 100%;" />
@@ -92,6 +92,8 @@
     private CancellationTokenSource? _cts;
 
     [Parameter, EditorRequired] public Guid PartitionGuid { get; set; }
+
+    [Parameter] public HelpTopic? Help { get; set; }
 
     private static Icon IconOf(PartitionEntityKind kind) => kind switch
     {

@@ -70,7 +70,8 @@ public sealed record UserGroupDetails(
     bool IsActive,
     bool IsAdmin,
     Guid? ParentGuid,
-    ActorAccessModel Access);
+    ActorAccessModel Access,
+    UserAuthorizationView? ResolvedAuthorization = null);
 
 /// <summary>
 /// The topics of the user details and of its edit form.

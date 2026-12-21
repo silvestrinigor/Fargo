@@ -135,17 +135,13 @@
                         @* Rendered only while open: each list reads the API, and switching partitions would read them all. *@
                         @if (ActiveTab == PartitionTabs.Entities)
                         {
-                            <div class="entities-intro">
-                                <InfoButton Topic="@(Partition.IsGlobal ? PartitionHelp.EntitiesGlobal : PartitionHelp.Entities)" />
-                            </div>
-
                             @if (!CanReadEntities)
                             {
                                 <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Entities_NoPermission"]</StatusMessage>
                             }
                             else
                             {
-                                <PartitionEntityList @key="Partition.Guid" PartitionGuid="Partition.Guid" />
+                                <PartitionEntityList @key="Partition.Guid" PartitionGuid="Partition.Guid" Help="@(Partition.IsGlobal ? PartitionHelp.EntitiesGlobal : PartitionHelp.Entities)" />
                             }
                         }
                     </div>

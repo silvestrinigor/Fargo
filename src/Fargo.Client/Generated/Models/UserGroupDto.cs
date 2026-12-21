@@ -46,6 +46,14 @@ namespace Fargo.Client.Models
 #else
         public List<Guid?> PartitionAccesses { get; set; }
 #endif
+        /// <summary>The partitionAccessRules property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Fargo.Client.Models.PartitionAccessRuleDto>? PartitionAccessRules { get; set; }
+#nullable restore
+#else
+        public List<global::Fargo.Client.Models.PartitionAccessRuleDto> PartitionAccessRules { get; set; }
+#endif
         /// <summary>The partitions property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -53,6 +61,14 @@ namespace Fargo.Client.Models
 #nullable restore
 #else
         public List<Guid?> Partitions { get; set; }
+#endif
+        /// <summary>The permissionRules property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Fargo.Client.Models.PermissionRuleDto>? PermissionRules { get; set; }
+#nullable restore
+#else
+        public List<global::Fargo.Client.Models.PermissionRuleDto> PermissionRules { get; set; }
 #endif
         /// <summary>The permissions property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -93,8 +109,10 @@ namespace Fargo.Client.Models
                 { "isAdminUserGroup", n => { IsAdminUserGroup = n.GetBoolValue(); } },
                 { "nameid", n => { Nameid = n.GetStringValue(); } },
                 { "parentUserGroup", n => { ParentUserGroup = n.GetGuidValue(); } },
+                { "partitionAccessRules", n => { PartitionAccessRules = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.PartitionAccessRuleDto>(global::Fargo.Client.Models.PartitionAccessRuleDto.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "partitionAccesses", n => { PartitionAccesses = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "partitions", n => { Partitions = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
+                { "permissionRules", n => { PermissionRules = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.PermissionRuleDto>(global::Fargo.Client.Models.PermissionRuleDto.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "permissions", n => { Permissions = n.GetCollectionOfPrimitiveValues<int?>()?.AsList(); } },
             };
         }
@@ -112,7 +130,9 @@ namespace Fargo.Client.Models
             writer.WriteStringValue("nameid", Nameid);
             writer.WriteGuidValue("parentUserGroup", ParentUserGroup);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionAccesses", PartitionAccesses);
+            writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.PartitionAccessRuleDto>("partitionAccessRules", PartitionAccessRules);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitions", Partitions);
+            writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.PermissionRuleDto>("permissionRules", PermissionRules);
             writer.WriteCollectionOfPrimitiveValues<int?>("permissions", Permissions);
             writer.WriteAdditionalData(AdditionalData);
         }

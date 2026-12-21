@@ -1,3 +1,4 @@
+using Fargo.Application.Dtos;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Informations;
@@ -14,7 +15,9 @@ public sealed record UserGroupDto(
     Guid? ParentUserGroup,
     IReadOnlyCollection<ActionType> Permissions,
     IReadOnlyCollection<Guid> Partitions,
-    IReadOnlyCollection<Guid> PartitionAccesses
+    IReadOnlyCollection<Guid> PartitionAccesses,
+    IReadOnlyCollection<PermissionRuleDto> PermissionRules,
+    IReadOnlyCollection<PartitionAccessRuleDto> PartitionAccessRules
 );
 
 public static class UserGroupDtoMappings
@@ -26,8 +29,11 @@ public static class UserGroupDtoMappings
         userGroup.IsActive,
         userGroup.IsAdministrators,
         userGroup.ParentUserGroupGuid,
-        userGroup.PermissionGrants.Select(grant => grant.ActionType).ToArray(),
+        userGroup.PermissionGrants.Where(grant => !grant.IsDenied).Select(grant => grant.ActionType).ToArray(),
         userGroup.Partitions.Select(partition => partition.PartitionGuid).ToArray(),
-        userGroup.PartitionAccesses.Select(partition => partition.PartitionGuid).ToArray()
+        userGroup.PartitionAccesses.Where(access => !access.IsDenied).Select(partition => partition.PartitionGuid).ToArray(),
+        userGroup.PermissionGrants.Select(grant => new PermissionRuleDto(grant.ActionType, grant.IsDenied)).ToArray(),
+        userGroup.PartitionAccesses.Select(access => new PartitionAccessRuleDto(
+            access.PartitionGuid, access.AccessType, access.IsDenied)).ToArray()
     );
 }

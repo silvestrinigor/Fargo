@@ -149,7 +149,14 @@
         <div class="fargo-tab-content">
             <section class="fargo-section">
                 <SectionHeader Title="@T["Section_Permissions"]" Help="UserHelp.GroupPermissions" />
-                <PermissionEditor Selected="Group.Access.Permissions" ReadOnly="true" />
+                @if (Group.ResolvedAuthorization is { } resolved)
+                {
+                    <ResolvedPermissionList Values="resolved.Permissions" />
+                }
+                else
+                {
+                    <PermissionEditor Selected="Group.Access.Permissions" ReadOnly="true" />
+                }
             </section>
         </div>
     </FluentTab>
@@ -157,7 +164,14 @@
         <div class="fargo-tab-content">
             <section class="fargo-section">
                 <SectionHeader Title="@T["Section_Partitions"]" Help="UserHelp.GroupPartitions" />
-                <ActorPartitions Model="Group.Access" ReadOnly="true" />
+                @if (Group.ResolvedAuthorization is { } resolved)
+                {
+                    <ResolvedPartitionAccessList Values="resolved.Partitions" />
+                }
+                else
+                {
+                    <ActorPartitions Model="Group.Access" ReadOnly="true" />
+                }
             </section>
         </div>
     </FluentTab>

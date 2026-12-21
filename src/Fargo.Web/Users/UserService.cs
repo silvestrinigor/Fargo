@@ -2,6 +2,7 @@ using Fargo.Client.ErrorHandling;
 using Fargo.Client.Models;
 using Fargo.Web.Authentication;
 using Fargo.Web.Common;
+using Fargo.Web.Partitions;
 using System.Globalization;
 
 namespace Fargo.Web.Users;
@@ -15,7 +16,11 @@ namespace Fargo.Web.Users;
 /// change that can alter what someone may do (groups, permissions, partitions, activation, parent) it drops the cached
 /// access of the session, since the signed-in user may be the one changed.
 /// </remarks>
-public sealed class UserService(CurrentUserApi api, NameResolver nameResolver, UserAccessService access)
+public sealed class UserService(
+    CurrentUserApi api,
+    NameResolver nameResolver,
+    UserAccessService access,
+    PartitionService partitionService)
 {
     /// <summary>One page of a user's history, newest first.</summary>
     public async Task<HistoryPage> GetUserHistoryAsync(
@@ -224,16 +229,69 @@ public sealed class UserService(CurrentUserApi api, NameResolver nameResolver, U
             return null;
         }
 
-        return dto is null
-            ? null
-            : new UserGroupDetails(
-                groupGuid,
-                dto.Nameid ?? string.Empty,
-                Blank(dto.Description),
-                dto.IsActive ?? true,
-                dto.IsAdminUserGroup ?? false,
-                dto.ParentUserGroup,
-                Access(dto.Permissions, dto.Partitions, dto.PartitionAccesses));
+        if (dto is null)
+        {
+            return null;
+        }
+
+        var accessRules = (dto.PartitionAccessRules ?? [])
+            .Where(x => x.PartitionGuid.HasValue)
+            .ToDictionary(x => x.PartitionGuid!.Value);
+        IReadOnlyList<PartitionItem> visiblePartitions = [];
+        try
+        {
+            visiblePartitions = await partitionService.GetAllAsync(cancellationToken);
+        }
+        catch (FargoApiException)
+        {
+            // Without ReadPartition, configured references remain visible as restricted after name resolution.
+        }
+
+        var partitionGuids = visiblePartitions.Count > 0
+            ? visiblePartitions.Select(x => x.Guid).Union(accessRules.Keys).Distinct()
+            : accessRules.Keys;
+
+        var authorization = new UserAuthorizationView(
+            [.. (dto.PermissionRules ?? []).Where(x => x.Permission.HasValue).Select(x =>
+            {
+                var state = x.Deny is true ? AuthorizationStateView.Denied : AuthorizationStateView.Granted;
+                return new PermissionAuthorizationView(x.Permission!.Value, state, state, false);
+            })],
+            [.. partitionGuids.Select(guid =>
+            {
+                accessRules.TryGetValue(guid, out var rule);
+                var state = rule is null
+                    ? AuthorizationStateView.Undefined
+                    : rule.Deny is true ? AuthorizationStateView.Denied : AuthorizationStateView.Granted;
+                var item = visiblePartitions.FirstOrDefault(x => x.Guid == guid);
+                return new PartitionAuthorizationView(
+                    new NamedReference(guid, item?.Name),
+                    state,
+                    rule?.AccessType,
+                    state,
+                    rule?.Deny is true ? null : rule?.AccessType,
+                    false,
+                    false);
+            })]);
+
+        var directPermissions = (dto.PermissionRules ?? [])
+            .Where(x => x.Permission.HasValue && x.Deny is not true)
+            .Select(x => x.Permission)
+            .ToList();
+        var directAccesses = (dto.PartitionAccessRules ?? [])
+            .Where(x => x.PartitionGuid.HasValue && x.Deny is not true)
+            .Select(x => x.PartitionGuid)
+            .ToList();
+
+        return new UserGroupDetails(
+            groupGuid,
+            dto.Nameid ?? string.Empty,
+            Blank(dto.Description),
+            dto.IsActive ?? true,
+            dto.IsAdminUserGroup ?? false,
+            dto.ParentUserGroup,
+            Access(directPermissions, dto.Partitions, directAccesses),
+            authorization);
     }
 
     /// <summary>
@@ -254,7 +312,11 @@ public sealed class UserService(CurrentUserApi api, NameResolver nameResolver, U
     }
 
     public async Task<UserGroupDetails> ResolveNamesAsync(UserGroupDetails group, CancellationToken cancellationToken = default)
-        => group with { Access = await ResolveAsync(group.Access, cancellationToken) };
+        => group with
+        {
+            Access = await ResolveAsync(group.Access, cancellationToken),
+            ResolvedAuthorization = await ResolveAuthorizationNamesAsync(group.ResolvedAuthorization, cancellationToken),
+        };
 
     public async Task<Guid> CreateUserAsync(UserCreateModel model, CancellationToken cancellationToken = default)
     {
@@ -492,13 +554,15 @@ public sealed class UserService(CurrentUserApi api, NameResolver nameResolver, U
             return null;
         }
 
-        var names = await nameResolver.PartitionsAsync(
-            authorization.Partitions.Select(x => x.Partition.Guid), cancellationToken);
+        var missing = authorization.Partitions
+            .Where(x => x.Partition.Name is null)
+            .Select(x => x.Partition.Guid)
+            .ToList();
+        var names = await nameResolver.PartitionsAsync(missing, cancellationToken);
         var partitions = authorization.Partitions
-            .Select(x => x with
-            {
-                Partition = Named([x.Partition], names).Single(),
-            })
+            .Select(x => x.Partition.Name is not null
+                ? x
+                : x with { Partition = Named([x.Partition], names).Single() })
             .ToList();
 
         return authorization with { Partitions = partitions };

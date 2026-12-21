@@ -137,6 +137,21 @@ public class EntityChangesBuilderTests
     }
 
     [Fact]
+    public void UserGroupPermissionStates_ShouldSendDenyAndClear()
+    {
+        var original = new UserGroupEditModel { Nameid = "night" };
+        original.PermissionStates[FargoPermissions.ReadItem] = AuthorizationStateView.Granted;
+        var edited = original.Copy();
+        edited.PermissionStates[FargoPermissions.ReadItem] = AuthorizationStateView.Denied;
+        edited.PermissionStates[FargoPermissions.MoveItem] = AuthorizationStateView.Granted;
+
+        var change = UserGroupChangesBuilder.Build(original, edited, UserGroupTabs.Permissions).Permissions;
+
+        Assert.Equal([FargoPermissions.MoveItem], change?.PermissionsToGrant?.Select(x => x!.Value));
+        Assert.Equal([FargoPermissions.ReadItem], change?.PermissionsToDeny?.Select(x => x!.Value));
+    }
+
+    [Fact]
     public void AGroupMovedToTheTop_ShouldRemoveItsParent()
     {
         var original = new UserGroupEditModel { Nameid = "night", ParentGuid = GroupA };

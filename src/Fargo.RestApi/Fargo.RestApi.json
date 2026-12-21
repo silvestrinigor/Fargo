@@ -15373,6 +15373,27 @@
         },
         "description": "One partition-access change: the partition, how much it grants (PartitionAccessType PartitionAccessChange.AccessType) and whether it is\r\nan explicit deny rather than a grant. A deny overrides access the target would otherwise inherit from a user\r\ngroup."
       },
+      "PartitionAccessRuleDto": {
+        "required": [
+          "partitionGuid",
+          "accessType",
+          "deny"
+        ],
+        "type": "object",
+        "properties": {
+          "partitionGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accessType": {
+            "$ref": "#/components/schemas/PartitionAccessType"
+          },
+          "deny": {
+            "type": "boolean"
+          }
+        },
+        "description": "One partition-access rule stored directly on an actor or user group, with its access level and grant/deny state."
+      },
       "PartitionAccessType": {
         "type": "integer"
       },
@@ -15608,6 +15629,22 @@
             "$ref": "#/components/schemas/Password"
           }
         }
+      },
+      "PermissionRuleDto": {
+        "required": [
+          "permission",
+          "deny"
+        ],
+        "type": "object",
+        "properties": {
+          "permission": {
+            "$ref": "#/components/schemas/ActionType"
+          },
+          "deny": {
+            "type": "boolean"
+          }
+        },
+        "description": "One permission rule stored directly on an actor or user group; a deny blocks a grant inherited elsewhere."
       },
       "PermissionsChangeDto": {
         "type": "object",
@@ -16933,7 +16970,9 @@
           "parentUserGroup",
           "permissions",
           "partitions",
-          "partitionAccesses"
+          "partitionAccesses",
+          "permissionRules",
+          "partitionAccessRules"
         ],
         "type": "object",
         "properties": {
@@ -16978,6 +17017,18 @@
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          "permissionRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionRuleDto"
+            }
+          },
+          "partitionAccessRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartitionAccessRuleDto"
             }
           }
         }
