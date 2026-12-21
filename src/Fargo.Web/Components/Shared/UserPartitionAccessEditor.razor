@@ -6,7 +6,7 @@
         var current = States.GetValueOrDefault(effective.Partition.Guid)
             ?? new PartitionAccessEditState(effective.Partition, AuthorizationStateView.Undefined);
         <div class="state-row">
-            <PartitionName Guid="effective.Partition.Guid" Name="effective.Partition.Name" State="effective.Partition.State" Link="false" />
+            <PartitionName Guid="effective.Partition.Guid" Name="@effective.Partition.Name" State="effective.Partition.State" Link="false" />
             <FluentButton Appearance="@(current.State == AuthorizationStateView.Undefined ? Appearance.Accent : Appearance.Outline)"
                           Disabled="Disabled" OnClick="() => SetAsync(effective.Partition, AuthorizationStateView.Undefined, 2)">
                 @T["State_Undefined"]

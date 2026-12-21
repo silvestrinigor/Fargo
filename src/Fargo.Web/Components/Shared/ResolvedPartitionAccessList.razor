@@ -10,7 +10,7 @@ else
         @foreach (var value in Values.OrderBy(x => x.Partition.Name))
         {
             <div class="access-row">
-                <PartitionName Guid="value.Partition.Guid" Name="value.Partition.Name" State="value.Partition.State" />
+                <PartitionName Guid="value.Partition.Guid" Name="@value.Partition.Name" State="value.Partition.State" />
                 <FluentCheckbox Value="@(value.EffectiveState == AuthorizationStateView.Granted)"
                                 Disabled="true" Label="@T["Access_Read"]" />
                 <FluentCheckbox Value="@(value.EffectiveState == AuthorizationStateView.Granted && value.EffectiveAccessType == 2)"
