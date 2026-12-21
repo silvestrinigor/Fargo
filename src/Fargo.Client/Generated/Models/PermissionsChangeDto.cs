@@ -8,20 +8,28 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// Request body of the dedicated permission endpoints: the permissions to grant and to revoke inone request. At least one must be given, and no permission may appear in both.
+    /// Request body of the dedicated permission endpoints: the permissions to grant, to explicitly deny andto clear in one request. A grant and a deny both create an explicit record (a deny overrides a grantinherited from a user group); clearing removes the record so any inherited one applies again. At leastone list must be given, and no permission may appear in more than one of them.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class PermissionsChangeDto : IAdditionalDataHolder, IParsable
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The permissionsToAdd property</summary>
+        /// <summary>The permissionsToDeny property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<int?>? PermissionsToAdd { get; set; }
+        public List<int?>? PermissionsToDeny { get; set; }
 #nullable restore
 #else
-        public List<int?> PermissionsToAdd { get; set; }
+        public List<int?> PermissionsToDeny { get; set; }
+#endif
+        /// <summary>The permissionsToGrant property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<int?>? PermissionsToGrant { get; set; }
+#nullable restore
+#else
+        public List<int?> PermissionsToGrant { get; set; }
 #endif
         /// <summary>The permissionsToRemove property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -56,7 +64,8 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "permissionsToAdd", n => { PermissionsToAdd = n.GetCollectionOfPrimitiveValues<int?>()?.AsList(); } },
+                { "permissionsToDeny", n => { PermissionsToDeny = n.GetCollectionOfPrimitiveValues<int?>()?.AsList(); } },
+                { "permissionsToGrant", n => { PermissionsToGrant = n.GetCollectionOfPrimitiveValues<int?>()?.AsList(); } },
                 { "permissionsToRemove", n => { PermissionsToRemove = n.GetCollectionOfPrimitiveValues<int?>()?.AsList(); } },
             };
         }
@@ -67,7 +76,8 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteCollectionOfPrimitiveValues<int?>("permissionsToAdd", PermissionsToAdd);
+            writer.WriteCollectionOfPrimitiveValues<int?>("permissionsToDeny", PermissionsToDeny);
+            writer.WriteCollectionOfPrimitiveValues<int?>("permissionsToGrant", PermissionsToGrant);
             writer.WriteCollectionOfPrimitiveValues<int?>("permissionsToRemove", PermissionsToRemove);
             writer.WriteAdditionalData(AdditionalData);
         }

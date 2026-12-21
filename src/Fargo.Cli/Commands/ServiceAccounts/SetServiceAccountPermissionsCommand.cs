@@ -9,16 +9,17 @@ public sealed class SetServiceAccountPermissionsCommand : Command
 {
     public SetServiceAccountPermissionsCommand(FargoApiClient client)
         : base("set-permissions", """
-            Grant and revoke permissions of a service account.
+            Grant, deny and clear permissions of a service account.
 
-            Permissions are numeric ActionType codes (space-separated). This is a
+            Permissions are numeric ActionType codes (space-separated). Granting and
+            denying both create an explicit record; clearing removes it. This is a
             separate operation from update and requires the ChangeServiceAccountPermissions
-            permission. You must hold every permission you grant or revoke.
-            You cannot change your own permissions.
+            permission. You must hold every permission you change. You cannot change your
+            own permissions.
 
             Examples:
-              fargo service-account set-permissions 00000000-0000-0000-0000-000000000010 --add 4 6
-              fargo service-account set-permissions 00000000-0000-0000-0000-000000000010 --add 4 --remove 2
+              fargo service-account set-permissions 00000000-0000-0000-0000-000000000010 --grant 4 6
+              fargo service-account set-permissions 00000000-0000-0000-0000-000000000010 --grant 4 --deny 2 --remove 3
             """)
     {
         var guidArgument = new Argument<Guid>("guid")
@@ -26,21 +27,29 @@ public sealed class SetServiceAccountPermissionsCommand : Command
             Description = "The a service account GUID."
         };
 
-        var addOption = new Option<int[]?>("--add")
+        var grantOption = new Option<int[]?>("--grant")
         {
             Description = "ActionType permission codes to grant (space-separated).",
             AllowMultipleArgumentsPerToken = true
         };
 
+        var denyOption = new Option<int[]?>("--deny")
+        {
+            Description = "ActionType permission codes to explicitly deny (space-separated).",
+            AllowMultipleArgumentsPerToken = true
+        };
+
         var removeOption = new Option<int[]?>("--remove")
         {
-            Description = "ActionType permission codes to revoke (space-separated).",
+            Description = "ActionType permission codes to clear (space-separated).",
             AllowMultipleArgumentsPerToken = true
         };
 
         Add(guidArgument);
 
-        Add(addOption);
+        Add(grantOption);
+
+        Add(denyOption);
 
         Add(removeOption);
 
@@ -50,7 +59,8 @@ public sealed class SetServiceAccountPermissionsCommand : Command
 
             var dto = new PermissionsChangeDto
             {
-                PermissionsToAdd = ToIntList(parseResult.GetValue(addOption)),
+                PermissionsToGrant = ToIntList(parseResult.GetValue(grantOption)),
+                PermissionsToDeny = ToIntList(parseResult.GetValue(denyOption)),
                 PermissionsToRemove = ToIntList(parseResult.GetValue(removeOption))
             };
 

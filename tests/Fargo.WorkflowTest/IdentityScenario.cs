@@ -196,7 +196,7 @@ internal sealed class IdentityScenario(
         // Add DeleteItem to the group, confirm, then remove it again.
         await _check.AllowedAsync("admin grants DeleteItem to group", () =>
             _admin.V1.UserGroups[groupGuid].Permissions.PutAsync(
-                new PermissionsChangeDto { PermissionsToAdd = [ActionTypes.DeleteItem] },
+                new PermissionsChangeDto { PermissionsToGrant = [ActionTypes.DeleteItem] },
                 cancellationToken: cancellationToken));
 
         var afterAdd = await _admin.V1.UserGroups[groupGuid].GetAsync(cancellationToken: cancellationToken);
@@ -217,7 +217,7 @@ internal sealed class IdentityScenario(
         // Grant a direct permission to the limited user, then revoke it.
         await _check.AllowedAsync("admin grants direct CreateArticle to limited user", () =>
             _admin.V1.Users[limitedUserGuid].Permissions.PutAsync(
-                new PermissionsChangeDto { PermissionsToAdd = [ActionTypes.CreateArticle] },
+                new PermissionsChangeDto { PermissionsToGrant = [ActionTypes.CreateArticle] },
                 cancellationToken: cancellationToken));
 
         await _check.AllowedAsync("admin revokes direct CreateArticle from limited user", () =>

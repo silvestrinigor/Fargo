@@ -31,7 +31,7 @@ public sealed class UserGroupSetPermissionsCommandHandler(
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeUserGroupPermissions);
 
-        var (toAdd, toRemove) = ActorPermissionChangeExtensions.ValidatePermissionsChange(command.Change);
+        var plan = ActorPermissionChangeExtensions.ValidatePermissionsChange(command.Change);
 
         var userGroup = await userGroupRepository.GetByGuidAsync(command.UserGroupGuid, cancellationToken);
 
@@ -39,7 +39,7 @@ public sealed class UserGroupSetPermissionsCommandHandler(
 
         actor.ThrowIfWriteAccessDenied(userGroup);
 
-        actor.ApplyPermissionsChange(toAdd, toRemove, (action => userGroup.AddPermission(action)), userGroup.RemovePermission);
+        actor.ApplyPermissionsChange(plan, userGroup.AddPermission, userGroup.RemovePermission);
 
         userGroupEventRepository.Add(UserGroupEvent.NewPermissionsChangedEvent(userGroup, timeProvider.GetUtcNow(), actor.Guid));
     }

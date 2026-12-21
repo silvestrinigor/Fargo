@@ -11,13 +11,15 @@ public sealed class SetUserPartitionsCommand : Command
         : base("set-partitions", """
             Change the partitions of a user.
 
-            Membership is the partitions it belongs to; access is the partitions it
-            may reach. This is a separate operation from update and requires the
-            ChangeUserPartitions permission. You need access to every partition you touch.
+            Membership is the partitions it belongs to; access is the partitions it may
+            reach, each with a Read or ReadAndWrite access type and as a grant or an
+            explicit deny. A deny overrides access inherited from a group. This is a
+            separate operation from update and requires the ChangeUserPartitions
+            permission. You need access to every partition you touch.
 
             Examples:
-              fargo user set-partitions 00000000-0000-0000-0000-000000000004 --add-accesses 00000000-0000-0000-0000-000000000002
-              fargo user set-partitions 00000000-0000-0000-0000-000000000004 --add-memberships 00000000-0000-0000-0000-000000000002 --remove-accesses 00000000-0000-0000-0000-000000000005
+              fargo user set-partitions 00000000-0000-0000-0000-000000000004 --grant-write 00000000-0000-0000-0000-000000000002
+              fargo user set-partitions 00000000-0000-0000-0000-000000000004 --grant-read 00000000-0000-0000-0000-000000000002 --deny-access 00000000-0000-0000-0000-000000000005
             """)
     {
         var guidArgument = new Argument<Guid>("guid")
@@ -37,15 +39,27 @@ public sealed class SetUserPartitionsCommand : Command
             AllowMultipleArgumentsPerToken = true
         };
 
-        var addAccessesOption = new Option<Guid[]?>("--add-accesses")
+        var grantReadOption = new Option<Guid[]?>("--grant-read")
         {
-            Description = "Partition GUIDs to grant access to (space-separated).",
+            Description = "Partition GUIDs to grant read-only access to (space-separated).",
+            AllowMultipleArgumentsPerToken = true
+        };
+
+        var grantWriteOption = new Option<Guid[]?>("--grant-write")
+        {
+            Description = "Partition GUIDs to grant read and write access to (space-separated).",
+            AllowMultipleArgumentsPerToken = true
+        };
+
+        var denyAccessOption = new Option<Guid[]?>("--deny-access")
+        {
+            Description = "Partition GUIDs to explicitly deny access to (space-separated).",
             AllowMultipleArgumentsPerToken = true
         };
 
         var removeAccessesOption = new Option<Guid[]?>("--remove-accesses")
         {
-            Description = "Partition GUIDs to revoke access from (space-separated).",
+            Description = "Partition GUIDs to clear the access record of (space-separated).",
             AllowMultipleArgumentsPerToken = true
         };
 
@@ -55,7 +69,11 @@ public sealed class SetUserPartitionsCommand : Command
 
         Add(removeMembershipsOption);
 
-        Add(addAccessesOption);
+        Add(grantReadOption);
+
+        Add(grantWriteOption);
+
+        Add(denyAccessOption);
 
         Add(removeAccessesOption);
 
@@ -65,10 +83,13 @@ public sealed class SetUserPartitionsCommand : Command
 
             var dto = new PartitionsChangeDto
             {
-                PartitionsToAdd = ToGuidList(parseResult.GetValue(addMembershipsOption)),
-                PartitionsToRemove = ToGuidList(parseResult.GetValue(removeMembershipsOption)),
-                PartitionAccessesToAdd = ToGuidList(parseResult.GetValue(addAccessesOption)),
-                PartitionAccessesToRemove = ToGuidList(parseResult.GetValue(removeAccessesOption))
+                PartitionsToAdd = PartitionAccessOptions.ToGuidList(parseResult.GetValue(addMembershipsOption)),
+                PartitionsToRemove = PartitionAccessOptions.ToGuidList(parseResult.GetValue(removeMembershipsOption)),
+                PartitionAccessesToSet = PartitionAccessOptions.ToAccessChanges(
+                    parseResult.GetValue(grantReadOption),
+                    parseResult.GetValue(grantWriteOption),
+                    parseResult.GetValue(denyAccessOption)),
+                PartitionAccessesToRemove = PartitionAccessOptions.ToGuidList(parseResult.GetValue(removeAccessesOption))
             };
 
             await client.V1.Users[guid].Partitions.PutAsync(dto, cancellationToken: cancellationToken);
@@ -78,7 +99,4 @@ public sealed class SetUserPartitionsCommand : Command
             return 0;
         });
     }
-
-    private static List<Guid?>? ToGuidList(Guid[]? values)
-        => values is { Length: > 0 } ? [.. values.Select(v => (Guid?)v)] : null;
 }

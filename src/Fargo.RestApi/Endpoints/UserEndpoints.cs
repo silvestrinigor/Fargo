@@ -49,8 +49,8 @@ public static class UserEndpoints
 
         group.MapPut("/{userGuid:guid}/permissions", SetPermissions)
             .WithName("SetUserPermissions")
-            .WithSummary("Grants and revokes permissions of a user")
-            .WithDescription("Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.")
+            .WithSummary("Grants, denies and clears permissions of a user")
+            .WithDescription("Grants, explicitly denies and clears permissions in one request. At least one permission is required and none may be in more than one list. A deny overrides a permission the user would inherit from a group; clearing removes the explicit record. The caller must hold every permission it changes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
@@ -64,7 +64,7 @@ public static class UserEndpoints
         group.MapPut("/{userGuid:guid}/partitions", SetPartitions)
             .WithName("SetUserPartitions")
             .WithSummary("Changes the partitions of a user")
-            .WithDescription("Adds and removes the partitions the user belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the edit permission.")
+            .WithDescription("Adds and removes the partitions the user belongs to (membership) and sets or clears the partitions it can access, each with a Read or ReadAndWrite access type and as a grant or an explicit deny, in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
 

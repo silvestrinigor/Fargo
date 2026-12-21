@@ -45,7 +45,7 @@ public static class ActorAccessChanges
             ? null
             : new PermissionsChangeDto
             {
-                PermissionsToAdd = added.Select(p => (int?)p).ToList(),
+                PermissionsToGrant = added.Select(p => (int?)p).ToList(),
                 PermissionsToRemove = removed.Select(p => (int?)p).ToList()
             };
     }
@@ -61,7 +61,11 @@ public static class ActorAccessChanges
             {
                 PartitionsToAdd = add,
                 PartitionsToRemove = remove,
-                PartitionAccessesToAdd = addAccess,
+                // Access type and explicit deny are set in the dedicated access editor; here a newly
+                // granted access defaults to read and write.
+                PartitionAccessesToSet = addAccess
+                    .Select(g => new PartitionAccessChange { PartitionGuid = g, AccessType = 2, Deny = false })
+                    .ToList(),
                 PartitionAccessesToRemove = removeAccess
             };
     }

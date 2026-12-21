@@ -27,7 +27,7 @@ public sealed class UserSetPermissionsCommandHandler(
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeUserPermissions);
 
-        var (toAdd, toRemove) = ActorPermissionChangeExtensions.ValidatePermissionsChange(command.Change);
+        var plan = ActorPermissionChangeExtensions.ValidatePermissionsChange(command.Change);
 
         var user = await userRepository.GetByGuidAsync(command.UserGuid, cancellationToken);
 
@@ -37,7 +37,7 @@ public sealed class UserSetPermissionsCommandHandler(
 
         actor.ThrowIfChangingOwnPermissions(user.ActorGuid, ActorType.User);
 
-        actor.ApplyPermissionsChange(toAdd, toRemove, (action => user.Actor.AddPermission(action)), user.Actor.RemovePermission);
+        actor.ApplyPermissionsChange(plan, user.Actor.AddPermission, user.Actor.RemovePermission);
 
         userEventRepository.Add(UserEvent.NewPermissionsChangedEvent(user.Actor, timeProvider.GetUtcNow(), actor.Guid));
     }

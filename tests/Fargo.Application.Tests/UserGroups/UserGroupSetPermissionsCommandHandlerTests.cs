@@ -49,7 +49,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
         await CreateHandler().HandleAsync(new UserGroupSetPermissionsCommand(
             userGroup.Guid,
             new PermissionsChangeDto(
-                PermissionsToAdd: [ActionType.CreateItem],
+                PermissionsToGrant: [ActionType.CreateItem],
                 PermissionsToRemove: [ActionType.DeleteItem])));
 
         Assert.Contains(ActionType.CreateItem, userGroup.Permissions);
@@ -66,7 +66,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserGroupSetPermissionsCommand(
-                userGroup.Guid, new PermissionsChangeDto(PermissionsToAdd: [ActionType.CreateItem]))));
+                userGroup.Guid, new PermissionsChangeDto(PermissionsToGrant: [ActionType.CreateItem]))));
 
         Assert.Empty(userGroup.Permissions);
     }
@@ -80,7 +80,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserGroupSetPermissionsCommand(
-                userGroup.Guid, new PermissionsChangeDto(PermissionsToAdd: [ActionType.DeleteItem]))));
+                userGroup.Guid, new PermissionsChangeDto(PermissionsToGrant: [ActionType.DeleteItem]))));
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
             () => CreateHandler().HandleAsync(new UserGroupSetPermissionsCommand(
                 userGroup.Guid,
                 new PermissionsChangeDto(
-                    PermissionsToAdd: [ActionType.CreateItem],
+                    PermissionsToGrant: [ActionType.CreateItem],
                     PermissionsToRemove: [ActionType.CreateItem]))));
     }
 
@@ -137,7 +137,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserGroupSetPermissionsCommand(
-                missing, new PermissionsChangeDto(PermissionsToAdd: [ActionType.CreateItem]))));
+                missing, new PermissionsChangeDto(PermissionsToGrant: [ActionType.CreateItem]))));
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public class UserGroupSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserGroupSetPermissionsCommand(
-                userGroup.Guid, new PermissionsChangeDto(PermissionsToAdd: [ActionType.CreateItem]))));
+                userGroup.Guid, new PermissionsChangeDto(PermissionsToGrant: [ActionType.CreateItem]))));
     }
 
     [Fact]

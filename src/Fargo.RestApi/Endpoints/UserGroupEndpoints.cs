@@ -49,15 +49,15 @@ public static class UserGroupEndpoints
 
         group.MapPut("/{userGroupGuid:guid}/permissions", SetPermissions)
             .WithName("SetUserGroupPermissions")
-            .WithSummary("Grants and revokes permissions of a user group")
-            .WithDescription("Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. Requires the ChangeUserGroupPermissions permission, which is separate from the edit permission.")
+            .WithSummary("Grants, denies and clears permissions of a user group")
+            .WithDescription("Grants, explicitly denies and clears permissions in one request. At least one permission is required and none may be in more than one list. The caller must hold every permission it changes. Requires the ChangeUserGroupPermissions permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPut("/{userGroupGuid:guid}/partitions", SetPartitions)
             .WithName("SetUserGroupPartitions")
             .WithSummary("Changes the partitions of a user group")
-            .WithDescription("Adds and removes the partitions the group belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserGroupPartitions permission, which is separate from the edit permission.")
+            .WithDescription("Adds and removes the partitions the group belongs to (membership) and sets or clears the partitions it can access, each with a Read or ReadAndWrite access type and as a grant or an explicit deny, in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserGroupPartitions permission, which is separate from the edit permission.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
 

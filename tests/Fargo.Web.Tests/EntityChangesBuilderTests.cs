@@ -72,7 +72,7 @@ public class EntityChangesBuilderTests
 
         var changes = UserChangesBuilder.Build(User(), edited, UserTabs.Permissions);
 
-        Assert.Equal([FargoPermissions.MoveItem], changes.Permissions?.PermissionsToAdd?.Select(p => p!.Value));
+        Assert.Equal([FargoPermissions.MoveItem], changes.Permissions?.PermissionsToGrant?.Select(p => p!.Value));
         Assert.Equal([FargoPermissions.ReadItem], changes.Permissions?.PermissionsToRemove?.Select(p => p!.Value));
     }
 
@@ -86,7 +86,7 @@ public class EntityChangesBuilderTests
         var changes = UserChangesBuilder.Build(User(), edited, UserTabs.Partitions);
 
         Assert.Equal([PartitionA], changes.Partitions?.PartitionsToRemove?.Select(p => p!.Value));
-        Assert.Equal([PartitionB], changes.Partitions?.PartitionAccessesToAdd?.Select(p => p!.Value));
+        Assert.Equal([PartitionB], changes.Partitions?.PartitionAccessesToSet?.Select(p => p.PartitionGuid!.Value));
     }
 
     [Fact]

@@ -74,7 +74,7 @@ public class UserGroupSetPartitionsCommandHandlerTests
             new PartitionsChangeDto(
                 PartitionsToAdd: [addMembership.Guid],
                 PartitionsToRemove: [removeMembership.Guid],
-                PartitionAccessesToAdd: [addAccess.Guid],
+                PartitionAccessesToSet: [new PartitionAccessChange(addAccess.Guid)],
                 PartitionAccessesToRemove: [removeAccess.Guid])));
 
         Assert.Contains(addMembership.Guid, group.PartitionGuids);
@@ -90,7 +90,7 @@ public class UserGroupSetPartitionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserGroupSetPartitionsCommand(
-                Guid.NewGuid(), new PartitionsChangeDto(PartitionAccessesToAdd: [Guid.NewGuid()]))));
+                Guid.NewGuid(), new PartitionsChangeDto(PartitionAccessesToSet: [new PartitionAccessChange(Guid.NewGuid())]))));
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class UserGroupSetPartitionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserGroupSetPartitionsCommand(
-                group.Guid, new PartitionsChangeDto(PartitionAccessesToAdd: [restricted.Guid]))));
+                group.Guid, new PartitionsChangeDto(PartitionAccessesToSet: [new PartitionAccessChange(restricted.Guid)]))));
 
         Assert.Empty(group.PartitionAccesses);
     }
@@ -118,7 +118,7 @@ public class UserGroupSetPartitionsCommandHandlerTests
             () => CreateHandler().HandleAsync(new UserGroupSetPartitionsCommand(
                 Guid.NewGuid(),
                 new PartitionsChangeDto(
-                    PartitionAccessesToAdd: [partitionGuid], PartitionAccessesToRemove: [partitionGuid]))));
+                    PartitionAccessesToSet: [new PartitionAccessChange(partitionGuid)], PartitionAccessesToRemove: [partitionGuid]))));
     }
 
     [Fact]

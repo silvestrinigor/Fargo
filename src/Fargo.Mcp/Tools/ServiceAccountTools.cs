@@ -116,15 +116,17 @@ public static class ServiceAccountTools
     }
 
     [McpServerTool(Name = "fargo_serviceaccounts_set_partitions")]
-    [Description("Change the partitions of a service account in one request: the partitions it belongs to (membership) and the partitions it can access. At least one list is required and no partition may be in both the add and remove list of the same kind. The caller needs access to every partition it touches. Requires the ChangeServiceAccountPartitions permission, which is separate from the permission to update.")]
+    [Description("Change the partitions of a service account in one request: the partitions it belongs to (membership) and the partitions it can access, each granted Read or ReadAndWrite or explicitly denied. At least one list is required. The caller needs access to every partition it touches. Requires the ChangeServiceAccountPartitions permission, which is separate from the permission to update.")]
     public static async Task<string> SetServiceAccountPartitionsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The GUID of the a service account.")] Guid serviceAccountGuid,
         [Description("GUIDs of partitions to add to the membership.")] Guid[]? partitionsToAdd = null,
         [Description("GUIDs of partitions to remove from the membership.")] Guid[]? partitionsToRemove = null,
-        [Description("GUIDs of partitions to grant access to.")] Guid[]? partitionAccessesToAdd = null,
-        [Description("GUIDs of partitions to revoke access from.")] Guid[]? partitionAccessesToRemove = null,
+        [Description("GUIDs of partitions to grant read-only access to.")] Guid[]? partitionsToGrantRead = null,
+        [Description("GUIDs of partitions to grant read and write access to.")] Guid[]? partitionsToGrantWrite = null,
+        [Description("GUIDs of partitions to explicitly deny access to.")] Guid[]? partitionsToDenyAccess = null,
+        [Description("GUIDs of partitions to clear the access record of.")] Guid[]? partitionAccessesToRemove = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
@@ -133,7 +135,7 @@ public static class ServiceAccountTools
         {
             PartitionsToAdd = ToolInput.ToGuidList(partitionsToAdd),
             PartitionsToRemove = ToolInput.ToGuidList(partitionsToRemove),
-            PartitionAccessesToAdd = ToolInput.ToGuidList(partitionAccessesToAdd),
+            PartitionAccessesToSet = ToolInput.ToAccessChanges(partitionsToGrantRead, partitionsToGrantWrite, partitionsToDenyAccess),
             PartitionAccessesToRemove = ToolInput.ToGuidList(partitionAccessesToRemove)
         };
 
@@ -143,20 +145,22 @@ public static class ServiceAccountTools
     }
 
     [McpServerTool(Name = "fargo_serviceaccounts_set_permissions")]
-    [Description("Grant and revoke permissions of a service account in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. The caller cannot change its own permissions. Requires the ChangeServiceAccountPermissions permission, which is separate from the permission to update.")]
+    [Description("Grant, explicitly deny and clear permissions of a service account in one request. At least one list is required and none may be in more than one. The caller must hold every permission it changes. The caller cannot change its own permissions. Requires the ChangeServiceAccountPermissions permission, which is separate from the permission to update.")]
     public static async Task<string> SetServiceAccountPermissionsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
         [Description("The GUID of the service account.")] Guid serviceAccountGuid,
-        [Description("Permissions to grant. " + ToolInput.PermissionCodes)] int[]? permissionsToAdd = null,
-        [Description("Permissions to revoke (same codes as permissionsToAdd).")] int[]? permissionsToRemove = null,
+        [Description("Permissions to grant. " + ToolInput.PermissionCodes)] int[]? permissionsToGrant = null,
+        [Description("Permissions to explicitly deny (same codes as permissionsToGrant).")] int[]? permissionsToDeny = null,
+        [Description("Permissions to clear (same codes as permissionsToGrant).")] int[]? permissionsToRemove = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
 
         var body = new PermissionsChangeDto
         {
-            PermissionsToAdd = ToolInput.ToIntList(permissionsToAdd),
+            PermissionsToGrant = ToolInput.ToIntList(permissionsToGrant),
+            PermissionsToDeny = ToolInput.ToIntList(permissionsToDeny),
             PermissionsToRemove = ToolInput.ToIntList(permissionsToRemove)
         };
 

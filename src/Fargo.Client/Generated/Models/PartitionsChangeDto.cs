@@ -8,21 +8,13 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// Request body of the dedicated partition endpoints. Membership is the partitions the targetbelongs to; access is the partitions it may reach. At least one list must be given, and nopartition may be in both the add and the remove list of the same kind.
+    /// Request body of the dedicated partition endpoints. Membership is the partitions the target belongs to;access is the partitions it may reach, each set with an access type and as a grant or a deny. At least onelist must be given; no partition may be in both the membership add and remove lists, nor in both the accessset and the access clear lists.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class PartitionsChangeDto : IAdditionalDataHolder, IParsable
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The partitionAccessesToAdd property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public List<Guid?>? PartitionAccessesToAdd { get; set; }
-#nullable restore
-#else
-        public List<Guid?> PartitionAccessesToAdd { get; set; }
-#endif
         /// <summary>The partitionAccessesToRemove property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -30,6 +22,14 @@ namespace Fargo.Client.Models
 #nullable restore
 #else
         public List<Guid?> PartitionAccessesToRemove { get; set; }
+#endif
+        /// <summary>The partitionAccessesToSet property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Fargo.Client.Models.PartitionAccessChange>? PartitionAccessesToSet { get; set; }
+#nullable restore
+#else
+        public List<global::Fargo.Client.Models.PartitionAccessChange> PartitionAccessesToSet { get; set; }
 #endif
         /// <summary>The partitionsToAdd property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -72,8 +72,8 @@ namespace Fargo.Client.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "partitionAccessesToAdd", n => { PartitionAccessesToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "partitionAccessesToRemove", n => { PartitionAccessesToRemove = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
+                { "partitionAccessesToSet", n => { PartitionAccessesToSet = n.GetCollectionOfObjectValues<global::Fargo.Client.Models.PartitionAccessChange>(global::Fargo.Client.Models.PartitionAccessChange.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "partitionsToAdd", n => { PartitionsToAdd = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
                 { "partitionsToRemove", n => { PartitionsToRemove = n.GetCollectionOfPrimitiveValues<Guid?>()?.AsList(); } },
             };
@@ -85,8 +85,8 @@ namespace Fargo.Client.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionAccessesToAdd", PartitionAccessesToAdd);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionAccessesToRemove", PartitionAccessesToRemove);
+            writer.WriteCollectionOfObjectValues<global::Fargo.Client.Models.PartitionAccessChange>("partitionAccessesToSet", PartitionAccessesToSet);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToAdd", PartitionsToAdd);
             writer.WriteCollectionOfPrimitiveValues<Guid?>("partitionsToRemove", PartitionsToRemove);
             writer.WriteAdditionalData(AdditionalData);

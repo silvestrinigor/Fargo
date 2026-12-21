@@ -34,9 +34,9 @@ namespace Fargo.Client.V1.Users.Item.Partitions
         {
         }
         /// <summary>
-        /// Adds and removes the partitions the user belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the edit permission.
+        /// Adds and removes the partitions the user belongs to (membership) and sets or clears the partitions it can access, each with a Read or ReadAndWrite access type and as a grant or an explicit deny, in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the edit permission.
         /// </summary>
-        /// <param name="body">Request body of the dedicated partition endpoints. Membership is the partitions the targetbelongs to; access is the partitions it may reach. At least one list must be given, and nopartition may be in both the add and the remove list of the same kind.</param>
+        /// <param name="body">Request body of the dedicated partition endpoints. Membership is the partitions the target belongs to;access is the partitions it may reach, each set with an access type and as a grant or a deny. At least onelist must be given; no partition may be in both the membership add and remove lists, nor in both the accessset and the access clear lists.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
@@ -68,10 +68,10 @@ namespace Fargo.Client.V1.Users.Item.Partitions
             await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Adds and removes the partitions the user belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the edit permission.
+        /// Adds and removes the partitions the user belongs to (membership) and sets or clears the partitions it can access, each with a Read or ReadAndWrite access type and as a grant or an explicit deny, in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the edit permission.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Request body of the dedicated partition endpoints. Membership is the partitions the targetbelongs to; access is the partitions it may reach. At least one list must be given, and nopartition may be in both the add and the remove list of the same kind.</param>
+        /// <param name="body">Request body of the dedicated partition endpoints. Membership is the partitions the target belongs to;access is the partitions it may reach, each set with an access type and as a grant or a deny. At least onelist must be given; no partition may be in both the membership add and remove lists, nor in both the accessset and the access clear lists.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

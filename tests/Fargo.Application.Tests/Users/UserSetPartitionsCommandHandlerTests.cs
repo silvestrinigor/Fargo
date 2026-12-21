@@ -72,13 +72,48 @@ public class UserSetPartitionsCommandHandlerTests
             new PartitionsChangeDto(
                 PartitionsToAdd: [addMembership.Guid],
                 PartitionsToRemove: [removeMembership.Guid],
-                PartitionAccessesToAdd: [addAccess.Guid],
+                PartitionAccessesToSet: [new PartitionAccessChange(addAccess.Guid)],
                 PartitionAccessesToRemove: [removeAccess.Guid])));
 
         Assert.Contains(addMembership.Guid, target.Actor.PartitionGuids);
         Assert.DoesNotContain(removeMembership.Guid, target.Actor.PartitionGuids);
         Assert.Contains(target.Actor.PartitionAccesses, a => a.PartitionGuid == addAccess.Guid);
         Assert.DoesNotContain(target.Actor.PartitionAccesses, a => a.PartitionGuid == removeAccess.Guid);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenGrantingReadOnlyAccess_ShouldStoreReadAccessType()
+    {
+        var readOnly = Existing(NewPartition("read-only"));
+        ActorCanReach(readOnly);
+        var target = NewTarget();
+        Existing(target);
+
+        await CreateHandler().HandleAsync(new UserSetPartitionsCommand(
+            target.ActorGuid,
+            new PartitionsChangeDto(
+                PartitionAccessesToSet: [new PartitionAccessChange(readOnly.Guid, PartitionAccessType.Read)])));
+
+        var access = Assert.Single(target.Actor.PartitionAccesses, a => a.PartitionGuid == readOnly.Guid);
+        Assert.Equal(PartitionAccessType.Read, access.AccessType);
+        Assert.False(access.IsDenied);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenDenyingAccess_ShouldStoreDeniedRecord()
+    {
+        var denied = Existing(NewPartition("denied"));
+        ActorCanReach(denied);
+        var target = NewTarget();
+        Existing(target);
+
+        await CreateHandler().HandleAsync(new UserSetPartitionsCommand(
+            target.ActorGuid,
+            new PartitionsChangeDto(
+                PartitionAccessesToSet: [new PartitionAccessChange(denied.Guid, PartitionAccessType.ReadAndWrite, Deny: true)])));
+
+        var access = Assert.Single(target.Actor.PartitionAccesses, a => a.PartitionGuid == denied.Guid);
+        Assert.True(access.IsDenied);
     }
 
     [Fact]
@@ -90,7 +125,7 @@ public class UserSetPartitionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetPartitionsCommand(
-                target.ActorGuid, new PartitionsChangeDto(PartitionAccessesToAdd: [Guid.NewGuid()]))));
+                target.ActorGuid, new PartitionsChangeDto(PartitionAccessesToSet: [new PartitionAccessChange(Guid.NewGuid())]))));
     }
 
     [Fact]
@@ -103,7 +138,7 @@ public class UserSetPartitionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetPartitionsCommand(
-                target.ActorGuid, new PartitionsChangeDto(PartitionAccessesToAdd: [restricted.Guid]))));
+                target.ActorGuid, new PartitionsChangeDto(PartitionAccessesToSet: [new PartitionAccessChange(restricted.Guid)]))));
 
         Assert.Empty(target.Actor.PartitionAccesses);
     }

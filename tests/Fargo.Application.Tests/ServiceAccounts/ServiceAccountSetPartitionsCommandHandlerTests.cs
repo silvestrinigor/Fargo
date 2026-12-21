@@ -75,7 +75,7 @@ public class ServiceAccountSetPartitionsCommandHandlerTests
             new PartitionsChangeDto(
                 PartitionsToAdd: [addMembership.Guid],
                 PartitionsToRemove: [removeMembership.Guid],
-                PartitionAccessesToAdd: [addAccess.Guid],
+                PartitionAccessesToSet: [new PartitionAccessChange(addAccess.Guid)],
                 PartitionAccessesToRemove: [removeAccess.Guid])));
 
         Assert.Contains(addMembership.Guid, account.Actor.PartitionGuids);
@@ -91,7 +91,7 @@ public class ServiceAccountSetPartitionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new ServiceAccountSetPartitionsCommand(
-                Guid.NewGuid(), new PartitionsChangeDto(PartitionAccessesToAdd: [Guid.NewGuid()]))));
+                Guid.NewGuid(), new PartitionsChangeDto(PartitionAccessesToSet: [new PartitionAccessChange(Guid.NewGuid())]))));
     }
 
     [Fact]

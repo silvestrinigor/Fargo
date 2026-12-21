@@ -1,3 +1,4 @@
+using Fargo.Core.Entities.Actors;
 using Fargo.Core.Identity.Credentials;
 
 namespace Fargo.Application.Dtos;
@@ -12,14 +13,26 @@ public sealed record UserGroupsChangeDto(
 );
 
 /// <summary>
-/// Request body of the dedicated partition endpoints. Membership is the partitions the target
-/// belongs to; access is the partitions it may reach. At least one list must be given, and no
-/// partition may be in both the add and the remove list of the same kind.
+/// One partition-access change: the partition, how much it grants (<see cref="AccessType"/>) and whether it is
+/// an explicit deny rather than a grant. A deny overrides access the target would otherwise inherit from a user
+/// group.
+/// </summary>
+public sealed record PartitionAccessChange(
+    Guid PartitionGuid,
+    PartitionAccessType AccessType = PartitionAccessType.ReadAndWrite,
+    bool Deny = false
+);
+
+/// <summary>
+/// Request body of the dedicated partition endpoints. Membership is the partitions the target belongs to;
+/// access is the partitions it may reach, each set with an access type and as a grant or a deny. At least one
+/// list must be given; no partition may be in both the membership add and remove lists, nor in both the access
+/// set and the access clear lists.
 /// </summary>
 public sealed record PartitionsChangeDto(
     IReadOnlyCollection<Guid>? PartitionsToAdd = null,
     IReadOnlyCollection<Guid>? PartitionsToRemove = null,
-    IReadOnlyCollection<Guid>? PartitionAccessesToAdd = null,
+    IReadOnlyCollection<PartitionAccessChange>? PartitionAccessesToSet = null,
     IReadOnlyCollection<Guid>? PartitionAccessesToRemove = null
 );
 

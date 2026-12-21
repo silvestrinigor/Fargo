@@ -5377,8 +5377,8 @@
         "tags": [
           "Users"
         ],
-        "summary": "Grants and revokes permissions of a user",
-        "description": "Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.",
+        "summary": "Grants, denies and clears permissions of a user",
+        "description": "Grants, explicitly denies and clears permissions in one request. At least one permission is required and none may be in more than one list. A deny overrides a permission the user would inherit from a group; clearing removes the explicit record. The caller must hold every permission it changes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.",
         "operationId": "SetUserPermissions",
         "parameters": [
           {
@@ -5570,7 +5570,7 @@
           "Users"
         ],
         "summary": "Changes the partitions of a user",
-        "description": "Adds and removes the partitions the user belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the edit permission.",
+        "description": "Adds and removes the partitions the user belongs to (membership) and sets or clears the partitions it can access, each with a Read or ReadAndWrite access type and as a grant or an explicit deny, in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the edit permission.",
         "operationId": "SetUserPartitions",
         "parameters": [
           {
@@ -6503,8 +6503,8 @@
         "tags": [
           "UserGroups"
         ],
-        "summary": "Grants and revokes permissions of a user group",
-        "description": "Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. Requires the ChangeUserGroupPermissions permission, which is separate from the edit permission.",
+        "summary": "Grants, denies and clears permissions of a user group",
+        "description": "Grants, explicitly denies and clears permissions in one request. At least one permission is required and none may be in more than one list. The caller must hold every permission it changes. Requires the ChangeUserGroupPermissions permission, which is separate from the edit permission.",
         "operationId": "SetUserGroupPermissions",
         "parameters": [
           {
@@ -6600,7 +6600,7 @@
           "UserGroups"
         ],
         "summary": "Changes the partitions of a user group",
-        "description": "Adds and removes the partitions the group belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserGroupPartitions permission, which is separate from the edit permission.",
+        "description": "Adds and removes the partitions the group belongs to (membership) and sets or clears the partitions it can access, each with a Read or ReadAndWrite access type and as a grant or an explicit deny, in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeUserGroupPartitions permission, which is separate from the edit permission.",
         "operationId": "SetUserGroupPartitions",
         "parameters": [
           {
@@ -10689,8 +10689,8 @@
         "tags": [
           "ServiceAccounts"
         ],
-        "summary": "Grants and revokes permissions of a service account",
-        "description": "Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. A caller cannot change its own permissions. Requires the ChangeServiceAccountPermissions permission, which is separate from the edit permission.",
+        "summary": "Grants, denies and clears permissions of a service account",
+        "description": "Grants, explicitly denies and clears permissions in one request. At least one permission is required and none may be in more than one list. The caller must hold every permission it changes. A caller cannot change its own permissions. Requires the ChangeServiceAccountPermissions permission, which is separate from the edit permission.",
         "operationId": "SetServiceAccountPermissions",
         "parameters": [
           {
@@ -10786,7 +10786,7 @@
           "ServiceAccounts"
         ],
         "summary": "Changes the partitions of a service account",
-        "description": "Adds and removes the partitions the account belongs to (membership) and the partitions it can access in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeServiceAccountPartitions permission, which is separate from the edit permission.",
+        "description": "Adds and removes the partitions the account belongs to (membership) and sets or clears the partitions it can access, each with a Read or ReadAndWrite access type and as a grant or an explicit deny, in one request. At least one is required. The caller needs access to every partition it touches. Requires the ChangeServiceAccountPartitions permission, which is separate from the edit permission.",
         "operationId": "SetServiceAccountPartitions",
         "parameters": [
           {
@@ -14956,6 +14956,31 @@
           }
         }
       },
+      "PartitionAccessChange": {
+        "required": [
+          "partitionGuid"
+        ],
+        "type": "object",
+        "properties": {
+          "partitionGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accessType": {
+            "$ref": "#/components/schemas/PartitionAccessType"
+          },
+          "deny": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "description": "One partition-access change: the partition, how much it grants (PartitionAccessType PartitionAccessChange.AccessType) and whether it is\r\nan explicit deny rather than a grant. A deny overrides access the target would otherwise inherit from a user\r\ngroup."
+      },
+      "PartitionAccessType": {
+        "type": "integer",
+        "description": "How much a partition access grants: read-only, or read and write.",
+        "default": 2
+      },
       "PartitionCreateDto": {
         "required": [
           "name"
@@ -15122,14 +15147,13 @@
               "format": "uuid"
             }
           },
-          "partitionAccessesToAdd": {
+          "partitionAccessesToSet": {
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "$ref": "#/components/schemas/PartitionAccessChange"
             }
           },
           "partitionAccessesToRemove": {
@@ -15143,7 +15167,7 @@
             }
           }
         },
-        "description": "Request body of the dedicated partition endpoints. Membership is the partitions the target\r\nbelongs to; access is the partitions it may reach. At least one list must be given, and no\r\npartition may be in both the add and the remove list of the same kind."
+        "description": "Request body of the dedicated partition endpoints. Membership is the partitions the target belongs to;\r\naccess is the partitions it may reach, each set with an access type and as a grant or a deny. At least one\r\nlist must be given; no partition may be in both the membership add and remove lists, nor in both the access\r\nset and the access clear lists."
       },
       "PartitionUpdateDto": {
         "type": "object",
@@ -15193,7 +15217,16 @@
       "PermissionsChangeDto": {
         "type": "object",
         "properties": {
-          "permissionsToAdd": {
+          "permissionsToGrant": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ActionType"
+            }
+          },
+          "permissionsToDeny": {
             "type": [
               "null",
               "array"
@@ -15212,7 +15245,7 @@
             }
           }
         },
-        "description": "Request body of the dedicated permission endpoints: the permissions to grant and to revoke in\r\none request. At least one must be given, and no permission may appear in both."
+        "description": "Request body of the dedicated permission endpoints: the permissions to grant, to explicitly deny and\r\nto clear in one request. A grant and a deny both create an explicit record (a deny overrides a grant\r\ninherited from a user group); clearing removes the record so any inherited one applies again. At least\r\none list must be given, and no permission may appear in more than one of them."
       },
       "ProblemDetails": {
         "type": "object",

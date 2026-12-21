@@ -51,7 +51,7 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
         await CreateHandler().HandleAsync(new ServiceAccountSetPermissionsCommand(
             account.ActorGuid,
             new PermissionsChangeDto(
-                PermissionsToAdd: [ActionType.CreateItem],
+                PermissionsToGrant: [ActionType.CreateItem],
                 PermissionsToRemove: [ActionType.DeleteItem])));
 
         Assert.Contains(ActionType.CreateItem, account.Actor.Permissions);
@@ -68,7 +68,7 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new ServiceAccountSetPermissionsCommand(
-                account.ActorGuid, new PermissionsChangeDto(PermissionsToAdd: [ActionType.CreateItem]))));
+                account.ActorGuid, new PermissionsChangeDto(PermissionsToGrant: [ActionType.CreateItem]))));
 
         Assert.Empty(account.Actor.Permissions);
     }
@@ -82,7 +82,7 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new ServiceAccountSetPermissionsCommand(
-                account.ActorGuid, new PermissionsChangeDto(PermissionsToAdd: [ActionType.DeleteItem]))));
+                account.ActorGuid, new PermissionsChangeDto(PermissionsToGrant: [ActionType.DeleteItem]))));
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
             () => CreateHandler().HandleAsync(new ServiceAccountSetPermissionsCommand(
                 account.ActorGuid,
                 new PermissionsChangeDto(
-                    PermissionsToAdd: [ActionType.CreateItem],
+                    PermissionsToGrant: [ActionType.CreateItem],
                     PermissionsToRemove: [ActionType.CreateItem]))));
     }
 
@@ -158,7 +158,7 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(
             () => CreateHandler().HandleAsync(new ServiceAccountSetPermissionsCommand(
-                Guid.NewGuid(), new PermissionsChangeDto(PermissionsToAdd: [ActionType.CreateItem]))));
+                Guid.NewGuid(), new PermissionsChangeDto(PermissionsToGrant: [ActionType.CreateItem]))));
     }
 
     [Fact]
@@ -175,6 +175,6 @@ public class ServiceAccountSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new ServiceAccountSetPermissionsCommand(
-                account.ActorGuid, new PermissionsChangeDto(PermissionsToAdd: [ActionType.CreateItem]))));
+                account.ActorGuid, new PermissionsChangeDto(PermissionsToGrant: [ActionType.CreateItem]))));
     }
 }

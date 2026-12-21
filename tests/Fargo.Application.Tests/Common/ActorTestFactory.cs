@@ -15,11 +15,16 @@ namespace Fargo.Application.Tests.Common;
 /// </summary>
 public static class ActorTestFactory
 {
+    // Lets a configured user actor have a writable set different from its readable set, which no method on
+    // IUserRepository exposes on its own. Keyed by actor guid; absence means writable equals readable.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, IReadOnlyCollection<Guid>> WritableAccessOverrides = new();
+
     public static Guid ConfigureUserActor(
         IUserRepository userRepository,
         Guid? actorGuid = null,
         IReadOnlyCollection<ActionType>? permissions = null,
-        IReadOnlyCollection<Guid>? partitionAccesses = null)
+        IReadOnlyCollection<Guid>? partitionAccesses = null,
+        IReadOnlyCollection<Guid>? writablePartitionAccesses = null)
     {
         var guid = actorGuid ?? Guid.NewGuid();
 
@@ -43,6 +48,11 @@ public static class ActorTestFactory
             .GetGrantedPartitionAccessGuidsFromUserAsync(guid, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(
                 partitionAccesses ?? [FargoCoreWellKnowGuids.GlobalPartitionGuid]));
+
+        if (writablePartitionAccesses is not null)
+        {
+            WritableAccessOverrides[guid] = writablePartitionAccesses;
+        }
 
         return guid;
     }
@@ -105,10 +115,14 @@ public static class ActorTestFactory
 
             var granted = await userRepository.GetGrantedPartitionAccessGuidsFromUserAsync(actorGuid, cancellationToken);
 
+            var writable = WritableAccessOverrides.TryGetValue(actorGuid, out var writableOverride)
+                ? writableOverride
+                : partitionAccesses;
+
             return new ResolvedActor(
                 actorGuid, actorType, permissions,
                 readablePartitionAccess: partitionAccesses,
-                writablePartitionAccess: partitionAccesses,
+                writablePartitionAccess: writable,
                 grantedPartitionAccess: granted);
         }
     }

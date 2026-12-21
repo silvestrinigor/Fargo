@@ -27,7 +27,7 @@ public sealed class ServiceAccountSetPermissionsCommandHandler(
 
         actor.ThrowIfPermissionDenied(ActionType.ChangeServiceAccountPermissions);
 
-        var (toAdd, toRemove) = ActorPermissionChangeExtensions.ValidatePermissionsChange(command.Change);
+        var plan = ActorPermissionChangeExtensions.ValidatePermissionsChange(command.Change);
 
         var account = await serviceAccountRepository.GetByGuidAsync(command.ServiceAccountGuid, cancellationToken);
 
@@ -37,7 +37,7 @@ public sealed class ServiceAccountSetPermissionsCommandHandler(
 
         actor.ThrowIfChangingOwnPermissions(account.ActorGuid, ActorType.Service);
 
-        actor.ApplyPermissionsChange(toAdd, toRemove, (action => account.Actor.AddPermission(action)), account.Actor.RemovePermission);
+        actor.ApplyPermissionsChange(plan, account.Actor.AddPermission, account.Actor.RemovePermission);
 
         serviceAccountEventRepository.Add(ServiceAccountEvent.NewPermissionsChangedEvent(account.Actor, timeProvider.GetUtcNow(), actor.Guid));
     }

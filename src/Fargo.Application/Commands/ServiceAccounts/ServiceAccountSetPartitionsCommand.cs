@@ -42,7 +42,7 @@ public sealed class ServiceAccountSetPartitionsCommandHandler(
             partitionRepository,
             account.Actor.AddPartition,
             account.Actor.RemovePartition,
-            (partition => account.Actor.AddPartitionAccess(partition)),
+            (partition, accessType, isDenied) => account.Actor.AddPartitionAccess(partition, accessType, isDenied),
             account.Actor.RemovePartitionAccess,
             cancellationToken);
 

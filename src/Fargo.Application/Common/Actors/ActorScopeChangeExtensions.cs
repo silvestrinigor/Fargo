@@ -85,7 +85,7 @@ public static class ActorScopeChangeExtensions
 public sealed record PartitionsChangePlan(
     IReadOnlyList<Guid> MembershipsToAdd,
     IReadOnlyList<Guid> MembershipsToRemove,
-    IReadOnlyList<Guid> AccessesToAdd,
+    IReadOnlyList<PartitionAccessChange> AccessesToSet,
     IReadOnlyList<Guid> AccessesToRemove)
 {
     /// <summary>
@@ -98,10 +98,25 @@ public sealed record PartitionsChangePlan(
         var (membershipsToAdd, membershipsToRemove) = ActorScopeChangeExtensions.DistinctChange(
             change.PartitionsToAdd, change.PartitionsToRemove, "partition membership(s)");
 
-        var (accessesToAdd, accessesToRemove) = ActorScopeChangeExtensions.DistinctChange(
-            change.PartitionAccessesToAdd, change.PartitionAccessesToRemove, "partition access(es)");
+        // The last change given for a partition wins, so a request never sets the same partition twice.
+        var accessesToSet = (change.PartitionAccessesToSet ?? [])
+            .GroupBy(a => a.PartitionGuid)
+            .Select(group => group.Last())
+            .ToList();
 
-        if (membershipsToAdd.Count + membershipsToRemove.Count + accessesToAdd.Count + accessesToRemove.Count == 0)
+        IReadOnlyList<Guid> accessesToRemove = [.. (change.PartitionAccessesToRemove ?? []).Distinct()];
+
+        var conflictingAccess = accessesToSet.Select(a => a.PartitionGuid).Intersect(accessesToRemove).ToList();
+
+        if (conflictingAccess.Count > 0)
+        {
+            throw new FargoApplicationException(
+                FargoErrorCodes.ActorChangeConflicting,
+                $"The partition access(es) {string.Join(", ", conflictingAccess)} cannot be set and removed in the same request.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        if (membershipsToAdd.Count + membershipsToRemove.Count + accessesToSet.Count + accessesToRemove.Count == 0)
         {
             throw new FargoApplicationException(
                 FargoErrorCodes.ActorPartitionChangeEmpty,
@@ -109,7 +124,7 @@ public sealed record PartitionsChangePlan(
                 FargoErrorType.InvalidOperation);
         }
 
-        return new PartitionsChangePlan(membershipsToAdd, membershipsToRemove, accessesToAdd, accessesToRemove);
+        return new PartitionsChangePlan(membershipsToAdd, membershipsToRemove, accessesToSet, accessesToRemove);
     }
 
     /// <summary>
@@ -131,7 +146,7 @@ public sealed record PartitionsChangePlan(
         IPartitionRepository partitionRepository,
         Action<Partition> addMembership,
         Action<Guid> removeMembership,
-        Action<Partition> addAccess,
+        Action<Partition, PartitionAccessType, bool> setAccess,
         Action<Guid> removeAccess,
         CancellationToken cancellationToken = default)
     {
@@ -145,9 +160,11 @@ public sealed record PartitionsChangePlan(
             removeMembership((await ResolveAsync(actor, partitionRepository, guid, cancellationToken)).Guid);
         }
 
-        foreach (var guid in AccessesToAdd)
+        foreach (var access in AccessesToSet)
         {
-            addAccess(await ResolveAsync(actor, partitionRepository, guid, cancellationToken));
+            var partition = await ResolveAsync(actor, partitionRepository, access.PartitionGuid, cancellationToken);
+
+            setAccess(partition, access.AccessType, access.Deny);
         }
 
         foreach (var guid in AccessesToRemove)
@@ -165,7 +182,7 @@ public sealed record PartitionsChangePlan(
         Action<Partition> addMembership,
         Action<Guid> removeMembership,
         CancellationToken cancellationToken = default)
-        => ApplyAsync(actor, partitionRepository, addMembership, removeMembership, _ => { }, _ => { }, cancellationToken);
+        => ApplyAsync(actor, partitionRepository, addMembership, removeMembership, (_, _, _) => { }, _ => { }, cancellationToken);
 
     private static async Task<Partition> ResolveAsync(
         ResolvedActor actor, IPartitionRepository partitionRepository, Guid partitionGuid, CancellationToken cancellationToken)

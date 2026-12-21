@@ -34,9 +34,9 @@ namespace Fargo.Client.V1.Users.Item.Permissions
         {
         }
         /// <summary>
-        /// Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.
+        /// Grants, explicitly denies and clears permissions in one request. At least one permission is required and none may be in more than one list. A deny overrides a permission the user would inherit from a group; clearing removes the explicit record. The caller must hold every permission it changes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.
         /// </summary>
-        /// <param name="body">Request body of the dedicated permission endpoints: the permissions to grant and to revoke inone request. At least one must be given, and no permission may appear in both.</param>
+        /// <param name="body">Request body of the dedicated permission endpoints: the permissions to grant, to explicitly deny andto clear in one request. A grant and a deny both create an explicit record (a deny overrides a grantinherited from a user group); clearing removes the record so any inherited one applies again. At leastone list must be given, and no permission may appear in more than one of them.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
@@ -68,10 +68,10 @@ namespace Fargo.Client.V1.Users.Item.Permissions
             await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Adds and removes permissions in one request. At least one permission is required and none may be in both lists. The caller must hold every permission it grants or revokes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.
+        /// Grants, explicitly denies and clears permissions in one request. At least one permission is required and none may be in more than one list. A deny overrides a permission the user would inherit from a group; clearing removes the explicit record. The caller must hold every permission it changes. A caller cannot change its own permissions. Requires the ChangeUserPermissions permission, which is separate from the edit permission.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Request body of the dedicated permission endpoints: the permissions to grant and to revoke inone request. At least one must be given, and no permission may appear in both.</param>
+        /// <param name="body">Request body of the dedicated permission endpoints: the permissions to grant, to explicitly deny andto clear in one request. A grant and a deny both create an explicit record (a deny overrides a grantinherited from a user group); clearing removes the record so any inherited one applies again. At leastone list must be given, and no permission may appear in more than one of them.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

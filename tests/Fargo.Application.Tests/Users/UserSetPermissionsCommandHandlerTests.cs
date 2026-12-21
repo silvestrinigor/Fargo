@@ -47,11 +47,31 @@ public class UserSetPermissionsCommandHandlerTests
         await CreateHandler().HandleAsync(new UserSetPermissionsCommand(
             target.ActorGuid,
             new PermissionsChangeDto(
-                PermissionsToAdd: [ActionType.CreateItem],
+                PermissionsToGrant: [ActionType.CreateItem],
                 PermissionsToRemove: [ActionType.DeleteItem])));
 
         Assert.Contains(ActionType.CreateItem, target.Actor.Permissions);
         Assert.DoesNotContain(ActionType.DeleteItem, target.Actor.Permissions);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenDenyingAPermission_ShouldStoreADeniedGrant()
+    {
+        ActorTestFactory.ConfigureUserActor(
+            userRepository, currentActor.Guid,
+            [ActionType.ChangeUserPermissions, ActionType.CreateItem]);
+        var target = NewTarget();
+        Existing(target);
+
+        await CreateHandler().HandleAsync(new UserSetPermissionsCommand(
+            target.ActorGuid,
+            new PermissionsChangeDto(PermissionsToDeny: [ActionType.CreateItem])));
+
+        // A deny is an explicit record, so it is not part of the granted permissions but overrides any
+        // grant the user would inherit from a group.
+        Assert.DoesNotContain(ActionType.CreateItem, target.Actor.Permissions);
+        var grant = Assert.Single(target.Actor.PermissionGrants, g => g.ActionType == ActionType.CreateItem);
+        Assert.True(grant.IsDenied);
     }
 
     [Fact]
@@ -64,7 +84,7 @@ public class UserSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetPermissionsCommand(
-                target.ActorGuid, new PermissionsChangeDto(PermissionsToAdd: [ActionType.CreateItem]))));
+                target.ActorGuid, new PermissionsChangeDto(PermissionsToGrant: [ActionType.CreateItem]))));
 
         Assert.Empty(target.Actor.Permissions);
     }
@@ -78,7 +98,7 @@ public class UserSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetPermissionsCommand(
-                target.ActorGuid, new PermissionsChangeDto(PermissionsToAdd: [ActionType.DeleteItem]))));
+                target.ActorGuid, new PermissionsChangeDto(PermissionsToGrant: [ActionType.DeleteItem]))));
     }
 
     [Fact]
@@ -109,7 +129,7 @@ public class UserSetPermissionsCommandHandlerTests
             () => CreateHandler().HandleAsync(new UserSetPermissionsCommand(
                 target.ActorGuid,
                 new PermissionsChangeDto(
-                    PermissionsToAdd: [ActionType.CreateItem],
+                    PermissionsToGrant: [ActionType.CreateItem],
                     PermissionsToRemove: [ActionType.CreateItem]))));
 
         Assert.Empty(target.Actor.Permissions);
@@ -137,7 +157,7 @@ public class UserSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAnyAsync<FargoApplicationException>(
             () => CreateHandler(selfActor).HandleAsync(new UserSetPermissionsCommand(
-                self.ActorGuid, new PermissionsChangeDto(PermissionsToAdd: [ActionType.CreateItem]))));
+                self.ActorGuid, new PermissionsChangeDto(PermissionsToGrant: [ActionType.CreateItem]))));
 
         Assert.Empty(self.Actor.Permissions);
     }
@@ -152,7 +172,7 @@ public class UserSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<EntityNotFoundFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetPermissionsCommand(
-                missing, new PermissionsChangeDto(PermissionsToAdd: [ActionType.CreateItem]))));
+                missing, new PermissionsChangeDto(PermissionsToGrant: [ActionType.CreateItem]))));
     }
 
     [Fact]
@@ -167,7 +187,7 @@ public class UserSetPermissionsCommandHandlerTests
 
         await Assert.ThrowsAsync<ActorAccessDeniedFargoApplicationException>(
             () => CreateHandler().HandleAsync(new UserSetPermissionsCommand(
-                target.ActorGuid, new PermissionsChangeDto(PermissionsToAdd: [ActionType.CreateItem]))));
+                target.ActorGuid, new PermissionsChangeDto(PermissionsToGrant: [ActionType.CreateItem]))));
     }
 
     [Fact]

@@ -41,7 +41,7 @@ public sealed class UserGroupSetPartitionsCommandHandler(
             partitionRepository,
             userGroup.AddPartition,
             userGroup.RemovePartition,
-            (partition => userGroup.AddPartitionAccess(partition)),
+            (partition, accessType, isDenied) => userGroup.AddPartitionAccess(partition, accessType, isDenied),
             userGroup.RemovePartitionAccess,
             cancellationToken);
 
