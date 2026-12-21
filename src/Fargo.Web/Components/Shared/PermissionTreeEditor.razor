@@ -173,12 +173,12 @@
         // An explicit grant or deny is the actor's own; only an undefined permission can be inherited.
         if (direct != AuthorizationStateView.Undefined)
         {
-            return T["Tree_None"];
+            return string.Empty;
         }
 
         if (assignment is null || assignment.Sources is not { Count: > 0 })
         {
-            return assignment?.IsImplicit is true ? T["Tree_UserGroup"] : T["Tree_None"];
+            return assignment?.IsImplicit is true ? T["Tree_UserGroup"] : string.Empty;
         }
 
         var names = assignment.Sources
