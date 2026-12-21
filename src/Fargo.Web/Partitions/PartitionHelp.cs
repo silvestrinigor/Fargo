@@ -25,4 +25,6 @@ public static class PartitionHelp
     public static readonly HelpTopic Create = HelpTopic.Localized<PartitionText>("Create", 1);
 
     public static readonly HelpTopic Entities = HelpTopic.Localized<PartitionText>("Entities", 2);
+
+    public static readonly HelpTopic EntitiesGlobal = HelpTopic.Localized<PartitionText>("EntitiesGlobal", 3);
 }

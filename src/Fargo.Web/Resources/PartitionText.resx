@@ -28,7 +28,7 @@
   <data name="Details_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Details_DeleteGlobal" xml:space="preserve"><value>The global partition is the root of the hierarchy and cannot be deleted.</value></data>
   <data name="Details_DeleteHasChildren" xml:space="preserve"><value>A partition with child partitions cannot be deleted. Move or delete its children first.</value></data>
-  <data name="Details_NoParent" xml:space="preserve"><value>None: this is the root of the hierarchy.</value></data>
+  <data name="Details_NoParent" xml:space="preserve"><value>None</value></data>
   <data name="Details_NoChildren" xml:space="preserve"><value>None</value></data>
   <data name="Children_Count_One" xml:space="preserve"><value>{0} child partition</value></data>
   <data name="Children_Count_Other" xml:space="preserve"><value>{0} child partitions</value></data>
@@ -97,8 +97,6 @@
   <data name="Event_Unknown" xml:space="preserve"><value>Changed</value></data>
   <data name="Help_History_Title" xml:space="preserve"><value>History</value></data>
   <data name="Help_History_P1" xml:space="preserve"><value>Every change to this partition, newest first: when it happened and who made it. An edit lists that fields changed, never their old or new values.</value></data>
-  <data name="Entities_Intro" xml:space="preserve"><value>The entities placed directly in this partition. Those in its child partitions are listed under each child.</value></data>
-  <data name="Entities_IntroGlobal" xml:space="preserve"><value>Every entity is placed in the global partition, so these lists hold every entity you can see.</value></data>
   <data name="Entities_NoPermission" xml:space="preserve"><value>You do not have permission to see any kind of entity.</value></data>
   <data name="Entities_NoMatch" xml:space="preserve"><value>Nothing matches the search.</value></data>
   <data name="Entities_LoadMore" xml:space="preserve"><value>Load more</value></data>
@@ -119,6 +117,10 @@
   <data name="Entities_Item_StatusExpires" xml:space="preserve"><value>{0}, expires {1}</value></data>
   <data name="Entities_Kind_User_Admin" xml:space="preserve"><value>Administrator</value></data>
   <data name="Entities_Kind_UserGroup_Admin" xml:space="preserve"><value>Administrators group</value></data>
+  <data name="Help_EntitiesGlobal_Title" xml:space="preserve"><value>Entities in a partition</value></data>
+  <data name="Help_EntitiesGlobal_P1" xml:space="preserve"><value>Every entity is placed in the global partition, so these lists hold every entity you can see.</value></data>
+  <data name="Help_EntitiesGlobal_P2" xml:space="preserve"><value>Those in a child partition are listed in the child.</value></data>
+  <data name="Help_EntitiesGlobal_P3" xml:space="preserve"><value>Items are shown by the name of their article. You only see the kinds of entity you have permission to read.</value></data>
   <data name="Help_Entities_Title" xml:space="preserve"><value>Entities in a partition</value></data>
   <data name="Help_Entities_P1" xml:space="preserve"><value>The entities placed directly in this partition. Those in a child partition are listed in the child.</value></data>
   <data name="Help_Entities_P2" xml:space="preserve"><value>Items are shown by the name of their article. You only see the kinds of entity you have permission to read.</value></data>

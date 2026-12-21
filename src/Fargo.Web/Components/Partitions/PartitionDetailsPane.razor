@@ -136,8 +136,7 @@
                         @if (ActiveTab == PartitionTabs.Entities)
                         {
                             <div class="entities-intro">
-                                <p class="muted">@(Partition.IsGlobal ? T["Entities_IntroGlobal"] : T["Entities_Intro"])</p>
-                                <InfoButton Topic="PartitionHelp.Entities" />
+                                <InfoButton Topic="@(Partition.IsGlobal ? PartitionHelp.EntitiesGlobal : PartitionHelp.Entities)" />
                             </div>
 
                             @if (!CanReadEntities)
