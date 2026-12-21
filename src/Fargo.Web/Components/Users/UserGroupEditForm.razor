@@ -34,13 +34,13 @@
             case UserGroupTabs.Hierarchy:
                 <section class="fargo-section">
                     <SectionHeader Title="@T["Section_Hierarchy"]" Help="UserHelp.Hierarchy" />
-                    <p class="fargo-hint">@(CanMove ? T["Edit_MoveHint"] : T["Edit_NoPermissionMove"])</p>
+                    <p class="fargo-hint">@(Group.IsAdmin ? T["Edit_AdminRoot"] : CanMove ? T["Edit_MoveHint"] : T["Edit_NoPermissionMove"])</p>
                     @if (Model.ParentGuid is { } parent && !Tree.Groups.Contains(parent))
                     {
                         <p class="fargo-hint">@T["Edit_ParentHidden"]</p>
                     }
                     <UserGroupPicker Groups="Tree.Groups" Selected="Model.ParentGuid is { } p ? [p] : []" Exclude="_excluded"
-                                     NoneText="@T["Group_NoParentOption"]" Label="@T["Field_Parent"]" Disabled="@(!CanMove || Saving)"
+                                     NoneText="@T["Group_NoParentOption"]" Label="@T["Field_Parent"]" Disabled="@(!CanMove || Group.IsAdmin || Saving)"
                                      OnToggle="g => Model.ParentGuid = g" OnNone="() => Model.ParentGuid = null" />
                     <ValidationMessage For="() => Model.ParentGuid" />
                 </section>
@@ -58,12 +58,16 @@
             case UserGroupTabs.Partitions:
                 <section class="fargo-section">
                     <SectionHeader Title="@T["Section_Partitions"]" Help="UserHelp.GroupPartitions" />
-                    <ActorPartitions Model="Model.Access" CanChange="CanChangePartitions" CanSearch="CanSearchPartitions"
+                    @if (Group.IsAdmin)
+                    {
+                        <p class="fargo-hint">@T["Edit_AdminGlobalOnly"]</p>
+                    }
+                    <ActorPartitions Model="Model.Access" CanChange="CanChangePartitions && !Group.IsAdmin" CanSearch="CanSearchPartitions"
                                      Search="PartitionSearch" Accessible="AccessiblePartitions" Disabled="Saving" ShowAccesses="false" />
                     <h3>@T["Section_PartitionAccess"]</h3>
                     <UserPartitionAccessEditor States="Model.PartitionAccessStates"
                                                Effective="@(Group.ResolvedAuthorization?.Partitions ?? [])"
-                                               Disabled="@(!CanChangePartitions || Saving)" />
+                                               Disabled="@(!CanChangePartitions || Group.IsAdmin || Saving)" />
                 </section>
                 break;
         }

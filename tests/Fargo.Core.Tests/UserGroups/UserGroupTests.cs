@@ -90,6 +90,18 @@ public class UserGroupTests
     }
 
     [Fact]
+    public void AddPartitionAccess_WhenAdministratorsAndNonGlobal_ShouldThrow()
+    {
+        var administrators = UserGroup.CreateAdministratorsUserGroup(new Nameid("administrators"));
+        var global = Partition.CreateGlobalPartition(default);
+        var other = Partition.CreatePartition(new Name("Other"), global);
+
+        var ex = Assert.ThrowsAny<FargoCoreException>(() => administrators.AddPartitionAccess(other));
+
+        Assert.Equal(FargoErrorType.InvalidOperation, ex.ErrorType);
+    }
+
+    [Fact]
     public void RemovePartition_WhenGlobal_ShouldThrow()
     {
         var group = UserGroup.CreateUserGroup(new Nameid("test.group"));

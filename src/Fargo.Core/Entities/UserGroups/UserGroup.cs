@@ -98,6 +98,8 @@ public class UserGroup : Entity, IConcurrencyVersioned
     {
         ArgumentNullException.ThrowIfNull(partition);
 
+        ValidateAddPartition(partition);
+
         var existing = partitionAccesses.FirstOrDefault(p => p.PartitionGuid == partition.Guid);
 
         if (existing is null)

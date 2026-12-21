@@ -198,7 +198,7 @@
                         Color="Color.Custom" CustomColor="currentColor" />
             @* A group can be dragged onto another to reparent it, and is a drop target for a group or a user. *@
             <span class="fargo-tree-label"
-                  draggable="@(CanMoveGroups ? "true" : "false")"
+                  draggable="@(CanMoveGroups && !group.IsAdmin ? "true" : "false")"
                   @onclick="() => OnSelectGroup.InvokeAsync(group.Guid)"
                   @ondragstart="() => OnDragGroupStart(group.Guid)"
                   @ondragend="OnDragEnd"
@@ -286,7 +286,8 @@
 
     private void OnDragGroupStart(Guid group)
     {
-        if (CanMoveGroups)
+        // The administrators group stays at the root of the hierarchy.
+        if (CanMoveGroups && Tree.Groups.Find(group) is { IsAdmin: false })
         {
             _dragGroup = group;
             _dragUser = null;
@@ -344,7 +345,7 @@
     // A group can move under a target that is not itself, its current parent, or one of its descendants (a cycle).
     private bool CanDropGroup(Guid dragging, Guid target)
     {
-        if (!CanMoveGroups || dragging == target || Tree.Groups.Find(dragging) is not { } group)
+        if (!CanMoveGroups || dragging == target || Tree.Groups.Find(dragging) is not { IsAdmin: false } group)
         {
             return false;
         }

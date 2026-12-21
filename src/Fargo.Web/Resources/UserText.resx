@@ -123,6 +123,8 @@
   <data name="Edit_HiddenGroupsStay_One" xml:space="preserve"><value>{0} membership in a group you cannot see stays as it is.</value></data>
   <data name="Edit_HiddenGroupsStay_Other" xml:space="preserve"><value>{0} memberships in groups you cannot see stay as they are.</value></data>
   <data name="Edit_MoveHint" xml:space="preserve"><value>Choose the new parent group. The group and everything below it move together and inherit from the new parent.</value></data>
+  <data name="Edit_AdminRoot" xml:space="preserve"><value>The administrators group cannot be placed inside another group.</value></data>
+  <data name="Edit_AdminGlobalOnly" xml:space="preserve"><value>The administrators group can only be in the global partition and have access to it.</value></data>
   <data name="Edit_NoPermissionMove" xml:space="preserve"><value>You do not have permission to move user groups.</value></data>
   <data name="Edit_ParentHidden" xml:space="preserve"><value>The current parent is a group you cannot see.</value></data>
   <data name="Save_Failed" xml:space="preserve"><value>The changes were not saved: {0}</value></data>
