@@ -7,27 +7,57 @@
 
 <PageTitle>@T["Page_Title"] - Fargo</PageTitle>
 
-<div class="system-settings-page">
-    <h1>@T["Page_Title"]</h1>
+@if (_loading)
+{
+    <div class="fargo-center"><FluentProgressRing /></div>
+}
+else if (_error is not null)
+{
+    <StatusMessage Kind="StatusMessage.StatusKind.Error">@_error</StatusMessage>
+}
+else if (_data is not null)
+{
+    <div class="fargo-layout">
+        <aside class="fargo-layout-list" aria-label="@T["List_Label"]">
+            <div class="list-pane">
+                <div class="list-header">
+                    <span class="list-title">@T["Page_Title"]</span>
+                </div>
+                <div class="list-body">
+                    <ul class="fargo-options" role="listbox" aria-label="@T["Page_Title"]">
+                        <li>
+                            <button type="button" role="option" aria-selected="@(_selected == SettingsOption.Retention)"
+                                    class="fargo-option @(_selected == SettingsOption.Retention ? "selected" : null)"
+                                    @onclick="() => _selected = SettingsOption.Retention">
+                                <FluentIcon Value="@(new RegularIcons.Size20.History())" Color="Color.Neutral" />
+                                <span class="fargo-option-name">@T["Retention_Title"]</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" role="option" aria-selected="@(_selected == SettingsOption.Publication)"
+                                    class="fargo-option @(_selected == SettingsOption.Publication ? "selected" : null)"
+                                    @onclick="() => _selected = SettingsOption.Publication">
+                                <FluentIcon Value="@(new RegularIcons.Size20.Send())" Color="Color.Neutral" />
+                                <span class="fargo-option-name">@T["Publication_Title"]</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
 
-    @if (_loading)
-    {
-        <FluentProgressRing />
-        <p>@T["Page_Loading"]</p>
-    }
-    else if (_error is not null)
-    {
-        <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false">@_error</FluentMessageBar>
-    }
-    else if (_data is not null)
-    {
-        @if (_status is not null)
-        {
-            <FluentMessageBar Intent="MessageIntent.Info" AllowDismiss="false">@_status</FluentMessageBar>
-        }
+        <section class="fargo-layout-details" aria-label="@T["Details_Label"]">
+            @if (_status is not null)
+            {
+                <StatusMessage Kind="StatusMessage.StatusKind.Info" OnDismiss="@(() => _status = null)">@_status</StatusMessage>
+            }
+            @if (_saveError is not null)
+            {
+                <StatusMessage Kind="StatusMessage.StatusKind.Error" OnDismiss="@(() => _saveError = null)">@_saveError</StatusMessage>
+            }
 
-        <FluentTabs>
-            <FluentTab Label="@T["Retention_Title"]">
+            @if (_selected == SettingsOption.Retention)
+            {
                 <FluentCard class="settings-card">
                     <h2>@T["Retention_Title"]</h2>
                     <p class="muted">@T["Retention_Description"]</p>
@@ -42,8 +72,9 @@
                     <FluentButton Appearance="Appearance.Accent" Disabled="@(!_canEdit || _saving)"
                                   OnClick="SaveStockAsync">@T["Retention_SaveStock"]</FluentButton>
                 </FluentCard>
-            </FluentTab>
-            <FluentTab Label="@T["Publication_Title"]">
+            }
+            else
+            {
                 <FluentCard class="settings-card">
                     <h2>@T["Publication_Title"]</h2>
                     <p class="muted">@T["Publication_Description"]</p>
@@ -67,13 +98,16 @@
                         </div>
                     }
                 </FluentCard>
-            </FluentTab>
-        </FluentTabs>
-    }
-</div>
+            }
+        </section>
+    </div>
+}
 
 @code {
+    private enum SettingsOption { Retention, Publication }
+
     private Fargo.Web.Settings.SystemSettingsData? _data;
+    private SettingsOption _selected = SettingsOption.Retention;
     private double? _auditDays;
     private double? _stockDays;
     private bool _acknowledge;
@@ -81,6 +115,7 @@
     private bool _loading = true;
     private bool _saving;
     private string? _error;
+    private string? _saveError;
     private string? _status;
 
     protected override async Task OnInitializedAsync()
@@ -135,7 +170,8 @@
     private async Task SaveAsync(Func<Task> save)
     {
         _saving = true;
-        _error = null;
+        _saveError = null;
+        _status = null;
         try
         {
             await save();
@@ -144,11 +180,11 @@
         }
         catch (Fargo.Client.ErrorHandling.FargoApiException exception)
         {
-            _error = Errors.Message(exception);
+            _saveError = Errors.Message(exception);
         }
         catch (Exception)
         {
-            _error = T["Save_Error"];
+            _saveError = T["Save_Error"];
         }
         finally
         {

@@ -7,6 +7,8 @@
   <data name="Page_Title" xml:space="preserve"><value>System settings</value></data>
   <data name="Page_Loading" xml:space="preserve"><value>Loading system settings...</value></data>
   <data name="Page_Error" xml:space="preserve"><value>System settings could not be loaded.</value></data>
+  <data name="List_Label" xml:space="preserve"><value>System settings options</value></data>
+  <data name="Details_Label" xml:space="preserve"><value>Selected setting</value></data>
   <data name="Retention_Title" xml:space="preserve"><value>Retention</value></data>
   <data name="Retention_Description" xml:space="preserve"><value>Leave a value empty to keep the data forever. Other event histories are removed only with their entity.</value></data>
   <data name="Retention_Audit" xml:space="preserve"><value>Audit logs (days)</value></data>
