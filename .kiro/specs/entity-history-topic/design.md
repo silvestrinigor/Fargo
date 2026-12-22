@@ -136,6 +136,10 @@ handling the services already use (`FargoApiException`).
 - Label tests per entity event type (pattern: `ArticleLabelsTests`).
 - `EntityHistory` component tests: lazy load, empty, error, Load-more appends
   (bUnit, following existing component tests).
+  - **Deviation (not done):** the solution has no bUnit dependency and no
+    existing component tests to follow, so these were skipped to avoid
+    introducing a new test framework and pattern. The component's logic is
+    exercised manually (Task 10); revisit if bUnit is adopted.
 
 ## Risks / decisions
 - **Load more vs fixed count** (R5) — open; design assumes Load more.
