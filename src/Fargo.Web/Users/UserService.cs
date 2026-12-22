@@ -70,6 +70,73 @@ public sealed class UserService(
     public const int PageSize = 1000;
 
     /// <summary>
+    /// One page of users matching <paramref name="query"/>, in the order the API returns them.
+    /// </summary>
+    public async Task<UserPage> GetUsersPageAsync(
+        UserQuery query, int page, int limit, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var response = await client.V1.Users.GetAsync(request =>
+        {
+            request.QueryParameters.Search = string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim();
+            request.QueryParameters.UserGroupGuids = query.UserGroupGuids is { Count: > 0 } groups
+                ? [.. groups.Select(g => (Guid?)g)]
+                : null;
+            request.QueryParameters.Ungrouped = query.Ungrouped ? true : null;
+            request.QueryParameters.WithoutVisibleGroup = query.WithoutVisibleGroup ? true : null;
+            request.QueryParameters.Page = page;
+            request.QueryParameters.Limit = limit;
+        }, cancellationToken);
+
+        var items = (response?.Items ?? [])
+            .Where(u => u.Guid.HasValue)
+            .Select(u => new UserListItem(
+                u.Guid!.Value,
+                u.Nameid ?? string.Empty,
+                Blank(u.FirstName),
+                Blank(u.LastName),
+                u.IsActive ?? true,
+                u.IsAdmin ?? false,
+                Guids(u.UserGroups)))
+            .ToList();
+
+        return new UserPage(items, response?.TotalCount ?? items.Count, response?.HasNextPage ?? false);
+    }
+
+    /// <summary>
+    /// One page of user groups matching <paramref name="query"/>, in the order the API returns them.
+    /// </summary>
+    public async Task<UserGroupPage> GetGroupsPageAsync(
+        UserGroupQuery query, int page, int limit, CancellationToken cancellationToken = default)
+    {
+        var client = await api.GetClientAsync();
+
+        var response = await client.V1.UserGroups.GetAsync(request =>
+        {
+            request.QueryParameters.Search = string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim();
+            request.QueryParameters.ParentUserGroupGuid = query.ParentUserGroupGuid;
+            request.QueryParameters.RootsOnly = query.RootsOnly ? true : null;
+            request.QueryParameters.WithoutVisibleParentGroup = query.WithoutVisibleParentGroup ? true : null;
+            request.QueryParameters.Page = page;
+            request.QueryParameters.Limit = limit;
+        }, cancellationToken);
+
+        var items = (response?.Items ?? [])
+            .Where(g => g.Guid.HasValue)
+            .Select(g => new UserGroupListItem(
+                g.Guid!.Value,
+                g.Nameid ?? string.Empty,
+                Blank(g.Description),
+                g.IsActive ?? true,
+                g.IsAdminUserGroup ?? false,
+                g.ParentUserGroup))
+            .ToList();
+
+        return new UserGroupPage(items, response?.TotalCount ?? items.Count, response?.HasNextPage ?? false);
+    }
+
+    /// <summary>
     /// Every user the signed-in user can see, read page by page.
     /// </summary>
     public async Task<IReadOnlyList<UserListItem>> GetAllUsersAsync(CancellationToken cancellationToken = default)

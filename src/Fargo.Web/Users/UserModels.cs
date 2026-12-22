@@ -31,6 +31,36 @@ public sealed record UserGroupListItem(
     bool IsAdmin,
     Guid? ParentGuid);
 
+/// <summary>One page of users.</summary>
+public sealed record UserPage(IReadOnlyList<UserListItem> Items, int TotalCount, bool HasNextPage);
+
+/// <summary>One page of user groups.</summary>
+public sealed record UserGroupPage(IReadOnlyList<UserGroupListItem> Items, int TotalCount, bool HasNextPage);
+
+/// <summary>
+/// What a list of users asks for. The filters are exclusive: a search ignores the bucket flags.
+/// </summary>
+/// <param name="UserGroupGuids">The members of these groups; <see langword="null"/> or empty for no group filter.</param>
+/// <param name="Ungrouped">Only users in no group at all.</param>
+/// <param name="WithoutVisibleGroup">Only users whose every group is one the caller cannot see.</param>
+public sealed record UserQuery(
+    string? Search = null,
+    IReadOnlyList<Guid>? UserGroupGuids = null,
+    bool Ungrouped = false,
+    bool WithoutVisibleGroup = false);
+
+/// <summary>
+/// What a list of user groups asks for. The filters are exclusive: a search ignores the bucket flags.
+/// </summary>
+/// <param name="ParentUserGroupGuid">The direct children of this group.</param>
+/// <param name="RootsOnly">Only groups that have no parent.</param>
+/// <param name="WithoutVisibleParentGroup">Only groups whose parent is one the caller cannot see.</param>
+public sealed record UserGroupQuery(
+    string? Search = null,
+    Guid? ParentUserGroupGuid = null,
+    bool RootsOnly = false,
+    bool WithoutVisibleParentGroup = false);
+
 /// <summary>
 /// A request to move a user group under a new parent, raised when it is dropped onto another group in the tree.
 /// </summary>
