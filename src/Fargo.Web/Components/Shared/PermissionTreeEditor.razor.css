@@ -28,9 +28,20 @@
     background: var(--fargo-surface);
 }
 
-/* Indent only the first column so the state columns stay aligned with the header. */
+/* Indent only the first column so the state columns stay aligned with the header.
+   Each deeper level is indented by one step so the hierarchy reads as a tree: the
+   root at 0, the groups one step in, the leaves two. A step is the chevron width
+   plus its gap, so a child's content aligns under its parent's label. */
+.permission-grid {
+    --tree-step: 22px;
+}
+
+.group-row .group-toggle {
+    padding-left: var(--tree-step);
+}
+
 .leaf-row .permission-name {
-    padding-left: 28px;
+    padding-left: calc(var(--tree-step) * 2);
 }
 
 .group-toggle {
