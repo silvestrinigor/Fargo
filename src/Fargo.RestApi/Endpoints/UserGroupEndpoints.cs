@@ -25,7 +25,7 @@ public static class UserGroupEndpoints
         group.MapGet("/", GetManyUserGroup)
             .WithName("GetUserGroups")
             .WithSummary("Gets multiple user groups")
-            .WithDescription("Retrieves a paginated list of user groups, including the total number of matching entries.")
+            .WithDescription("Retrieves a paginated list of user groups, including the total number of matching entries. Filter by parentUserGroupGuid for the direct children of one group, or by rootsOnly=true for the groups that have no parent; parentUserGroupGuid wins when both are given.")
             .Produces<PagedResult<UserGroupSummaryDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", CreateUserGroup)
@@ -102,6 +102,8 @@ public static class UserGroupEndpoints
         Sort? sort,
         string? search,
         Guid[]? guids,
+        Guid? parentUserGroupGuid,
+        bool? rootsOnly,
         IQueryHandler<UserGroupsQuery, PagedResult<UserGroupSummaryDto>> handler,
         CancellationToken cancellationToken)
     {
@@ -114,7 +116,9 @@ public static class UserGroupEndpoints
             childOfAnyOfThesePartitions,
             sort,
             search,
-            guids);
+            guids,
+            parentUserGroupGuid,
+            rootsOnly);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 

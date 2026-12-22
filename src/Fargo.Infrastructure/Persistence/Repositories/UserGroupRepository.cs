@@ -86,6 +86,8 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
         Sort? sort = null,
         string? search = null,
         IReadOnlyCollection<Guid>? guids = null,
+        Guid? parentUserGroupGuid = null,
+        bool? rootsOnly = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -99,6 +101,16 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
         if (guids is { Count: > 0 })
         {
             queryFiltered = queryFiltered.Where(g => guids.Contains(g.Guid));
+        }
+
+        // A named parent wins over the roots-only flag.
+        if (parentUserGroupGuid is { } parent)
+        {
+            queryFiltered = queryFiltered.Where(g => g.ParentUserGroupGuid == parent);
+        }
+        else if (rootsOnly == true)
+        {
+            queryFiltered = queryFiltered.Where(g => g.ParentUserGroupGuid == null);
         }
 
         var totalCount = await queryFiltered.CountAsync(cancellationToken);

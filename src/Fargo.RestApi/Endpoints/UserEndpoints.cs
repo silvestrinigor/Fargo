@@ -32,7 +32,7 @@ public static class UserEndpoints
         group.MapGet("/", GetManyUser)
             .WithName("GetUsers")
             .WithSummary("Gets multiple users")
-            .WithDescription("Retrieves a paginated list of users, including the total number of matching entries.")
+            .WithDescription("Retrieves a paginated list of users, including the total number of matching entries. Filter by userGroupGuids for the members of one or more groups, or by ungrouped=true for users in no group at all.")
             .Produces<PagedResult<UserSummaryDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", CreateUser)
@@ -132,6 +132,8 @@ public static class UserEndpoints
         Sort? sort,
         string? search,
         Guid[]? guids,
+        Guid[]? userGroupGuids,
+        bool? ungrouped,
         IQueryHandler<UsersQuery, PagedResult<UserSummaryDto>> handler,
         CancellationToken cancellationToken
     )
@@ -145,7 +147,9 @@ public static class UserEndpoints
             childOfAnyOfThesePartitions,
             sort,
             search,
-            guids);
+            guids,
+            userGroupGuids,
+            ungrouped);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 

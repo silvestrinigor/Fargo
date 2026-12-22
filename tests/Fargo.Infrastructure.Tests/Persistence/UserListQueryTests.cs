@@ -99,4 +99,58 @@ public class UserListQueryTests(PostgresFixture postgres) : IClassFixture<Postgr
         Assert.False(summary.IsAdmin);
         Assert.Empty(summary.UserGroups);
     }
+
+    [Fact]
+    public async Task GetManyInfo_UserGroupGuids_ReturnsOnlyMembersOfThoseGroups()
+    {
+        var token = Guid.NewGuid().ToString("N")[..10];
+        var group = UserGroup.CreateUserGroup(new Nameid($"g{token}"));
+        var member = Actor.NewUser(new Nameid($"m{token}"));
+        var other = Actor.NewUser(new Nameid($"o{token}"));
+
+        await using (var context = postgres.CreateContext())
+        {
+            member.User!.AddUserGroup(group);
+            context.Actors.AddRange(member, other);
+
+            await context.SaveChangesAsync();
+        }
+
+        await using var read = postgres.CreateContext();
+
+        var page = await new UserRepository(read).GetManyInfoAsync(
+            new Pagination(new Page(1), new Limit(50)), search: token, userGroupGuids: [group.Guid]);
+
+        var guids = page.Items.Select(u => u.Guid).ToList();
+
+        Assert.Contains(member.Guid, guids);
+        Assert.DoesNotContain(other.Guid, guids);
+    }
+
+    [Fact]
+    public async Task GetManyInfo_Ungrouped_ReturnsOnlyUsersInNoGroup()
+    {
+        var token = Guid.NewGuid().ToString("N")[..10];
+        var group = UserGroup.CreateUserGroup(new Nameid($"g{token}"));
+        var member = Actor.NewUser(new Nameid($"m{token}"));
+        var loner = Actor.NewUser(new Nameid($"l{token}"));
+
+        await using (var context = postgres.CreateContext())
+        {
+            member.User!.AddUserGroup(group);
+            context.Actors.AddRange(member, loner);
+
+            await context.SaveChangesAsync();
+        }
+
+        await using var read = postgres.CreateContext();
+
+        var page = await new UserRepository(read).GetManyInfoAsync(
+            new Pagination(new Page(1), new Limit(50)), search: token, ungrouped: true);
+
+        var guids = page.Items.Select(u => u.Guid).ToList();
+
+        Assert.Contains(loner.Guid, guids);
+        Assert.DoesNotContain(member.Guid, guids);
+    }
 }

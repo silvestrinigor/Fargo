@@ -27,6 +27,8 @@ public interface IUserQueryRepository
         Sort? sort = null,
         string? search = null,
         IReadOnlyCollection<Guid>? guids = null,
+        IReadOnlyCollection<Guid>? userGroupGuids = null,
+        bool? ungrouped = null,
         CancellationToken cancellationToken = default
     );
 }

@@ -48,7 +48,7 @@ namespace Fargo.Client.V1.UserGroups
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UserGroupsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/user-groups{?childOfAnyOfThesePartitions*,guids*,limit*,page*,search*,sort*}", pathParameters)
+        public UserGroupsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/user-groups{?childOfAnyOfThesePartitions*,guids*,limit*,page*,parentUserGroupGuid*,rootsOnly*,search*,sort*}", pathParameters)
         {
         }
         /// <summary>
@@ -56,11 +56,11 @@ namespace Fargo.Client.V1.UserGroups
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UserGroupsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/user-groups{?childOfAnyOfThesePartitions*,guids*,limit*,page*,search*,sort*}", rawUrl)
+        public UserGroupsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/user-groups{?childOfAnyOfThesePartitions*,guids*,limit*,page*,parentUserGroupGuid*,rootsOnly*,search*,sort*}", rawUrl)
         {
         }
         /// <summary>
-        /// Retrieves a paginated list of user groups, including the total number of matching entries.
+        /// Retrieves a paginated list of user groups, including the total number of matching entries. Filter by parentUserGroupGuid for the direct children of one group, or by rootsOnly=true for the groups that have no parent; parentUserGroupGuid wins when both are given.
         /// </summary>
         /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfUserGroupSummaryDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -124,7 +124,7 @@ namespace Fargo.Client.V1.UserGroups
             return await RequestAdapter.SendPrimitiveAsync<Guid?>(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieves a paginated list of user groups, including the total number of matching entries.
+        /// Retrieves a paginated list of user groups, including the total number of matching entries. Filter by parentUserGroupGuid for the direct children of one group, or by rootsOnly=true for the groups that have no parent; parentUserGroupGuid wins when both are given.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -174,7 +174,7 @@ namespace Fargo.Client.V1.UserGroups
             return new global::Fargo.Client.V1.UserGroups.UserGroupsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieves a paginated list of user groups, including the total number of matching entries.
+        /// Retrieves a paginated list of user groups, including the total number of matching entries. Filter by parentUserGroupGuid for the direct children of one group, or by rootsOnly=true for the groups that have no parent; parentUserGroupGuid wins when both are given.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class UserGroupsRequestBuilderGetQueryParameters 
@@ -212,6 +212,14 @@ namespace Fargo.Client.V1.UserGroups
             #pragma warning disable CS1591
             [QueryParameter("page")]
             public int? Page { get; set; }
+            #pragma warning restore CS1591
+            #pragma warning disable CS1591
+            [QueryParameter("parentUserGroupGuid")]
+            public Guid? ParentUserGroupGuid { get; set; }
+            #pragma warning restore CS1591
+            #pragma warning disable CS1591
+            [QueryParameter("rootsOnly")]
+            public bool? RootsOnly { get; set; }
             #pragma warning restore CS1591
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

@@ -83,6 +83,8 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
         Sort? sort = null,
         string? search = null,
         IReadOnlyCollection<Guid>? guids = null,
+        IReadOnlyCollection<Guid>? userGroupGuids = null,
+        bool? ungrouped = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -96,6 +98,19 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
         if (guids is { Count: > 0 })
         {
             queryFiltered = queryFiltered.Where(u => guids.Contains(u.ActorGuid));
+        }
+
+        // Members of any of the given groups.
+        if (userGroupGuids is { Count: > 0 })
+        {
+            queryFiltered = queryFiltered.Where(u =>
+                u.UserGroupMemberships.Any(m => userGroupGuids.Contains(m.UserGroupGuid)));
+        }
+
+        // Users in no group at all.
+        if (ungrouped == true)
+        {
+            queryFiltered = queryFiltered.Where(u => u.UserGroupMemberships.Count == 0);
         }
 
         var totalCount = await queryFiltered.CountAsync(cancellationToken);

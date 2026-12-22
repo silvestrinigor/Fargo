@@ -16,5 +16,7 @@ public interface IUserGroupQueryRepository
         Sort? sort = null,
         string? search = null,
         IReadOnlyCollection<Guid>? guids = null,
+        Guid? parentUserGroupGuid = null,
+        bool? rootsOnly = null,
         CancellationToken cancellationToken = default);
 }

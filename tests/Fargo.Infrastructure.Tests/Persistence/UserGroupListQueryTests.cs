@@ -70,4 +70,56 @@ public class UserGroupListQueryTests(PostgresFixture postgres) : IClassFixture<P
         Assert.False(summary.IsAdminUserGroup);
         Assert.Null(summary.ParentUserGroup);
     }
+
+    [Fact]
+    public async Task GetManyInfo_RootsOnly_ReturnsOnlyGroupsWithoutAParent()
+    {
+        var token = Guid.NewGuid().ToString("N")[..10];
+        var root = UserGroup.CreateUserGroup(new Nameid($"r{token}"));
+        var child = UserGroup.CreateUserGroup(new Nameid($"c{token}"));
+        child.SetParentUserGroup(root);
+
+        await using (var context = postgres.CreateContext())
+        {
+            context.UserGroups.AddRange(root, child);
+
+            await context.SaveChangesAsync();
+        }
+
+        await using var read = postgres.CreateContext();
+
+        var page = await new UserGroupRepository(read).GetManyInfoAsync(
+            new Pagination(new Page(1), new Limit(50)), search: token, rootsOnly: true);
+
+        var guids = page.Items.Select(g => g.Guid).ToList();
+
+        Assert.Contains(root.Guid, guids);
+        Assert.DoesNotContain(child.Guid, guids);
+    }
+
+    [Fact]
+    public async Task GetManyInfo_ParentUserGroupGuid_ReturnsOnlyDirectChildren()
+    {
+        var token = Guid.NewGuid().ToString("N")[..10];
+        var root = UserGroup.CreateUserGroup(new Nameid($"r{token}"));
+        var child = UserGroup.CreateUserGroup(new Nameid($"c{token}"));
+        child.SetParentUserGroup(root);
+
+        await using (var context = postgres.CreateContext())
+        {
+            context.UserGroups.AddRange(root, child);
+
+            await context.SaveChangesAsync();
+        }
+
+        await using var read = postgres.CreateContext();
+
+        var page = await new UserGroupRepository(read).GetManyInfoAsync(
+            new Pagination(new Page(1), new Limit(50)), search: token, parentUserGroupGuid: root.Guid);
+
+        var guids = page.Items.Select(g => g.Guid).ToList();
+
+        Assert.Contains(child.Guid, guids);
+        Assert.DoesNotContain(root.Guid, guids);
+    }
 }

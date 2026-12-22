@@ -48,7 +48,7 @@ namespace Fargo.Client.V1.Users
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UsersRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/users{?childOfAnyOfThesePartitions*,guids*,limit*,page*,search*,sort*}", pathParameters)
+        public UsersRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/users{?childOfAnyOfThesePartitions*,guids*,limit*,page*,search*,sort*,ungrouped*,userGroupGuids*}", pathParameters)
         {
         }
         /// <summary>
@@ -56,11 +56,11 @@ namespace Fargo.Client.V1.Users
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UsersRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/users{?childOfAnyOfThesePartitions*,guids*,limit*,page*,search*,sort*}", rawUrl)
+        public UsersRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/users{?childOfAnyOfThesePartitions*,guids*,limit*,page*,search*,sort*,ungrouped*,userGroupGuids*}", rawUrl)
         {
         }
         /// <summary>
-        /// Retrieves a paginated list of users, including the total number of matching entries.
+        /// Retrieves a paginated list of users, including the total number of matching entries. Filter by userGroupGuids for the members of one or more groups, or by ungrouped=true for users in no group at all.
         /// </summary>
         /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfUserSummaryDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -124,7 +124,7 @@ namespace Fargo.Client.V1.Users
             return await RequestAdapter.SendPrimitiveAsync<Guid?>(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieves a paginated list of users, including the total number of matching entries.
+        /// Retrieves a paginated list of users, including the total number of matching entries. Filter by userGroupGuids for the members of one or more groups, or by ungrouped=true for users in no group at all.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -174,7 +174,7 @@ namespace Fargo.Client.V1.Users
             return new global::Fargo.Client.V1.Users.UsersRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieves a paginated list of users, including the total number of matching entries.
+        /// Retrieves a paginated list of users, including the total number of matching entries. Filter by userGroupGuids for the members of one or more groups, or by ungrouped=true for users in no group at all.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class UsersRequestBuilderGetQueryParameters 
@@ -237,6 +237,23 @@ namespace Fargo.Client.V1.Users
             #pragma warning disable CS1591
             [QueryParameter("sort")]
             public string Sort { get; set; }
+            #pragma warning restore CS1591
+#endif
+            #pragma warning disable CS1591
+            [QueryParameter("ungrouped")]
+            public bool? Ungrouped { get; set; }
+            #pragma warning restore CS1591
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            #pragma warning disable CS1591
+            [QueryParameter("userGroupGuids")]
+            public Guid?[]? UserGroupGuids { get; set; }
+            #pragma warning restore CS1591
+#nullable restore
+#else
+            #pragma warning disable CS1591
+            [QueryParameter("userGroupGuids")]
+            public Guid?[] UserGroupGuids { get; set; }
             #pragma warning restore CS1591
 #endif
         }
