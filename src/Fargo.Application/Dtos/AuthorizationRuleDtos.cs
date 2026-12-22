@@ -8,9 +8,8 @@ namespace Fargo.Application.Dtos;
 public sealed record PermissionRuleDto(ActionType Permission, bool Deny);
 
 /// <summary>
-/// One partition-access rule stored directly on an actor or user group, with its access level and grant/deny state.
+/// One partition-access rule stored directly on an actor or user group, with its access level. A rule only grants.
 /// </summary>
 public sealed record PartitionAccessRuleDto(
     Guid PartitionGuid,
-    PartitionAccessType AccessType,
-    bool Deny);
+    PartitionAccessType AccessType);

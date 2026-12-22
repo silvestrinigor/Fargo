@@ -12,14 +12,14 @@ public sealed class SetUserPartitionsCommand : Command
             Change the partitions of a user.
 
             Membership is the partitions it belongs to; access is the partitions it may
-            reach, each with a Read or ReadAndWrite access type and as a grant or an
-            explicit deny. A deny overrides access inherited from a group. This is a
-            separate operation from update and requires the ChangeUserPartitions
-            permission. You need access to every partition you touch.
+            reach, each with a Read or ReadAndWrite access type. Access only grants; to
+            withdraw access, clear the record with --remove-accesses. This is a separate
+            operation from update and requires the ChangeUserPartitions permission. You
+            need access to every partition you touch.
 
             Examples:
               fargo user set-partitions 00000000-0000-0000-0000-000000000004 --grant-write 00000000-0000-0000-0000-000000000002
-              fargo user set-partitions 00000000-0000-0000-0000-000000000004 --grant-read 00000000-0000-0000-0000-000000000002 --deny-access 00000000-0000-0000-0000-000000000005
+              fargo user set-partitions 00000000-0000-0000-0000-000000000004 --grant-read 00000000-0000-0000-0000-000000000002 --remove-accesses 00000000-0000-0000-0000-000000000005
             """)
     {
         var guidArgument = new Argument<Guid>("guid")
@@ -51,12 +51,6 @@ public sealed class SetUserPartitionsCommand : Command
             AllowMultipleArgumentsPerToken = true
         };
 
-        var denyAccessOption = new Option<Guid[]?>("--deny-access")
-        {
-            Description = "Partition GUIDs to explicitly deny access to (space-separated).",
-            AllowMultipleArgumentsPerToken = true
-        };
-
         var removeAccessesOption = new Option<Guid[]?>("--remove-accesses")
         {
             Description = "Partition GUIDs to clear the access record of (space-separated).",
@@ -73,8 +67,6 @@ public sealed class SetUserPartitionsCommand : Command
 
         Add(grantWriteOption);
 
-        Add(denyAccessOption);
-
         Add(removeAccessesOption);
 
         SetAction(async (parseResult, cancellationToken) =>
@@ -87,8 +79,7 @@ public sealed class SetUserPartitionsCommand : Command
                 PartitionsToRemove = PartitionAccessOptions.ToGuidList(parseResult.GetValue(removeMembershipsOption)),
                 PartitionAccessesToSet = PartitionAccessOptions.ToAccessChanges(
                     parseResult.GetValue(grantReadOption),
-                    parseResult.GetValue(grantWriteOption),
-                    parseResult.GetValue(denyAccessOption)),
+                    parseResult.GetValue(grantWriteOption)),
                 PartitionAccessesToRemove = PartitionAccessOptions.ToGuidList(parseResult.GetValue(removeAccessesOption))
             };
 

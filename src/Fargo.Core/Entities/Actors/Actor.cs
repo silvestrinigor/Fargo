@@ -224,7 +224,7 @@ public class Actor : Entity, IConcurrencyVersioned
         }
     }
 
-    public void AddPartitionAccess(Partition partition, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite, bool isDenied = false)
+    public void AddPartitionAccess(Partition partition, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite)
     {
         ArgumentNullException.ThrowIfNull(partition);
 
@@ -234,16 +234,16 @@ public class Actor : Entity, IConcurrencyVersioned
 
         if (existing is null)
         {
-            partitionAccesses.Add(new ActorPartitionAccess(this, partition, accessType, isDenied));
+            partitionAccesses.Add(new ActorPartitionAccess(this, partition, accessType));
         }
         else
         {
-            existing.Set(accessType, isDenied);
+            existing.Set(accessType);
         }
     }
 
     // Avoids loading the partition when only a well-known identifier is needed.
-    internal void AddPartitionAccess(Guid partitionGuid, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite, bool isDenied = false)
+    internal void AddPartitionAccess(Guid partitionGuid, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite)
     {
         if (partitionGuid == Guid.Empty)
         {
@@ -256,11 +256,11 @@ public class Actor : Entity, IConcurrencyVersioned
 
         if (existing is null)
         {
-            partitionAccesses.Add(new ActorPartitionAccess(this, partitionGuid, accessType, isDenied));
+            partitionAccesses.Add(new ActorPartitionAccess(this, partitionGuid, accessType));
         }
         else
         {
-            existing.Set(accessType, isDenied);
+            existing.Set(accessType);
         }
     }
 

@@ -31,7 +31,7 @@ public sealed class UserResolvedAuthorizationQueryRepository(FargoDbContext cont
 
         var ownAccesses = await context.Set<ActorPartitionAccess>().AsNoTracking()
             .Where(x => x.ActorGuid == userGuid)
-            .Select(x => new AccessRecord(x.PartitionGuid, x.AccessType, x.IsDenied, null))
+            .Select(x => new AccessRecord(x.PartitionGuid, x.AccessType, null))
             .ToListAsync(cancellationToken);
 
         List<PermissionRecord> groupPermissions = [];
@@ -49,7 +49,7 @@ public sealed class UserResolvedAuthorizationQueryRepository(FargoDbContext cont
 
                 groupAccesses = await context.Set<UserGroupPartitionAccess>().AsNoTracking()
                     .Where(x => groupGuids.Contains(x.UserGroupGuid))
-                    .Select(x => new AccessRecord(x.PartitionGuid, x.AccessType, x.IsDenied, x.UserGroupGuid))
+                    .Select(x => new AccessRecord(x.PartitionGuid, x.AccessType, x.UserGroupGuid))
                     .ToListAsync(cancellationToken);
             }
         }
@@ -120,7 +120,7 @@ public sealed class UserResolvedAuthorizationQueryRepository(FargoDbContext cont
         {
             ownByPartition.TryGetValue(partitionGuid, out var direct);
             var directState = State(direct);
-            PartitionAccessType? directType = direct is { IsDenied: false } ? direct.AccessType : null;
+            PartitionAccessType? directType = direct?.AccessType;
 
             var effective = AuthorizationState.Undefined;
             PartitionAccessType? effectiveType = null;
@@ -142,7 +142,7 @@ public sealed class UserResolvedAuthorizationQueryRepository(FargoDbContext cont
                     if (ownRecord is not null)
                     {
                         effective = State(ownRecord);
-                        effectiveType = ownRecord.IsDenied ? null : ownRecord.AccessType;
+                        effectiveType = ownRecord.AccessType;
                         resolvedFrom = visibleSet.Contains(current) ? current : null;
                         inheritedFromParent = current != partitionGuid;
                         sources.Add(Source(ownRecord, true, visibleSet.Contains(current) ? current : null));
@@ -152,17 +152,14 @@ public sealed class UserResolvedAuthorizationQueryRepository(FargoDbContext cont
 
                     if (groupRecords.Count > 0)
                     {
-                        var denied = groupRecords.Any(x => x.IsDenied);
-                        effective = denied ? AuthorizationState.Denied : AuthorizationState.Granted;
-                        effectiveType = denied
-                            ? null
-                            : groupRecords.Max(x => x.AccessType);
+                        effective = AuthorizationState.Granted;
+                        effectiveType = groupRecords.Max(x => x.AccessType);
                         implicitGrant = true;
                         resolvedFrom = visibleSet.Contains(current) ? current : null;
                         inheritedFromParent = current != partitionGuid;
                         sources.AddRange(groupRecords.Select(x => Source(
                             x,
-                            x.IsDenied == denied && (denied || x.AccessType == effectiveType),
+                            x.AccessType == effectiveType,
                             visibleSet.Contains(current) ? current : null)));
                         break;
                     }
@@ -231,15 +228,15 @@ public sealed class UserResolvedAuthorizationQueryRepository(FargoDbContext cont
         => record is null ? AuthorizationState.Undefined : record.IsDenied ? AuthorizationState.Denied : AuthorizationState.Granted;
 
     private static AuthorizationState State(AccessRecord? record)
-        => record is null ? AuthorizationState.Undefined : record.IsDenied ? AuthorizationState.Denied : AuthorizationState.Granted;
+        => record is null ? AuthorizationState.Undefined : AuthorizationState.Granted;
 
     private static AuthorizationSourceDto Source(PermissionRecord record, bool determines)
         => new(record.UserGroupGuid, State(record), DeterminesEffectiveState: determines);
 
     private static AuthorizationSourceDto Source(AccessRecord record, bool determines, Guid? partitionGuid)
-        => new(record.UserGroupGuid, State(record), record.AccessType, partitionGuid, determines);
+        => new(record.UserGroupGuid, AuthorizationState.Granted, record.AccessType, partitionGuid, determines);
 
     private sealed record PermissionRecord(ActionType ActionType, bool IsDenied, Guid? UserGroupGuid);
-    private sealed record AccessRecord(Guid PartitionGuid, PartitionAccessType AccessType, bool IsDenied, Guid? UserGroupGuid);
+    private sealed record AccessRecord(Guid PartitionGuid, PartitionAccessType AccessType, Guid? UserGroupGuid);
     private sealed record PartitionParentRow(Guid Guid, Guid? ParentPartitionGuid);
 }

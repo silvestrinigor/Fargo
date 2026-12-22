@@ -27,7 +27,7 @@ public class ActorAuthorizationResolverTests
     [Fact]
     public void ReadGrant_IsReadableButNotWritable()
     {
-        var result = Resolve(actor: [new(A, PartitionAccessType.Read, false)]);
+        var result = Resolve(actor: [new(A, PartitionAccessType.Read)]);
 
         Assert.Contains(A, result.ReadablePartitionGuids);
         Assert.DoesNotContain(A, result.WritablePartitionGuids);
@@ -36,7 +36,7 @@ public class ActorAuthorizationResolverTests
     [Fact]
     public void ReadAndWriteGrant_IsReadableAndWritable()
     {
-        var result = Resolve(actor: [new(A, PartitionAccessType.ReadAndWrite, false)]);
+        var result = Resolve(actor: [new(A, PartitionAccessType.ReadAndWrite)]);
 
         Assert.Contains(A, result.ReadablePartitionGuids);
         Assert.Contains(A, result.WritablePartitionGuids);
@@ -45,7 +45,7 @@ public class ActorAuthorizationResolverTests
     [Fact]
     public void Access_FlowsDownToDescendants()
     {
-        var result = Resolve(actor: [new(Root, PartitionAccessType.ReadAndWrite, false)]);
+        var result = Resolve(actor: [new(Root, PartitionAccessType.ReadAndWrite)]);
 
         Assert.Contains(B, result.ReadablePartitionGuids);
         Assert.Contains(B, result.WritablePartitionGuids);
@@ -56,71 +56,38 @@ public class ActorAuthorizationResolverTests
     {
         var result = Resolve(group:
         [
-            new(A, PartitionAccessType.Read, false),
-            new(A, PartitionAccessType.ReadAndWrite, false),
+            new(A, PartitionAccessType.Read),
+            new(A, PartitionAccessType.ReadAndWrite),
         ]);
 
         Assert.Contains(A, result.WritablePartitionGuids);
     }
 
     [Fact]
-    public void DenyOnDescendant_OverridesGrantInheritedFromAncestor()
+    public void ActorRecord_OverridesGroupRecordForTheSamePartition()
     {
-        var result = Resolve(actor:
-        [
-            new(Root, PartitionAccessType.ReadAndWrite, false),
-            new(B, PartitionAccessType.ReadAndWrite, true),
-        ]);
-
-        Assert.Contains(A, result.ReadablePartitionGuids);
-        Assert.DoesNotContain(B, result.ReadablePartitionGuids);
-    }
-
-    [Fact]
-    public void ActorDeny_OverridesGroupGrant()
-    {
+        // The actor's own record wins over its groups', so a narrower actor grant caps a wider group grant.
         var result = Resolve(
-            actor: [new(A, PartitionAccessType.ReadAndWrite, true)],
-            group: [new(A, PartitionAccessType.ReadAndWrite, false)]);
-
-        Assert.DoesNotContain(A, result.ReadablePartitionGuids);
-    }
-
-    [Fact]
-    public void ActorGrant_OverridesGroupDeny()
-    {
-        var result = Resolve(
-            actor: [new(A, PartitionAccessType.ReadAndWrite, false)],
-            group: [new(A, PartitionAccessType.ReadAndWrite, true)]);
-
-        Assert.Contains(A, result.WritablePartitionGuids);
-    }
-
-    [Fact]
-    public void GroupGrant_AppliesWhenActorHasNoRecord()
-    {
-        var result = Resolve(group: [new(A, PartitionAccessType.Read, false)]);
+            actor: [new(A, PartitionAccessType.Read)],
+            group: [new(A, PartitionAccessType.ReadAndWrite)]);
 
         Assert.Contains(A, result.ReadablePartitionGuids);
         Assert.DoesNotContain(A, result.WritablePartitionGuids);
     }
 
     [Fact]
-    public void GroupDeny_WinsOverGroupGrant()
+    public void GroupGrant_AppliesWhenActorHasNoRecord()
     {
-        var result = Resolve(group:
-        [
-            new(A, PartitionAccessType.ReadAndWrite, false),
-            new(A, PartitionAccessType.ReadAndWrite, true),
-        ]);
+        var result = Resolve(group: [new(A, PartitionAccessType.Read)]);
 
-        Assert.DoesNotContain(A, result.ReadablePartitionGuids);
+        Assert.Contains(A, result.ReadablePartitionGuids);
+        Assert.DoesNotContain(A, result.WritablePartitionGuids);
     }
 
     [Fact]
     public void GrantedPartitions_AreTheDirectGrantsOnly()
     {
-        var result = Resolve(actor: [new(A, PartitionAccessType.ReadAndWrite, false)]);
+        var result = Resolve(actor: [new(A, PartitionAccessType.ReadAndWrite)]);
 
         Assert.Contains(A, result.GrantedPartitionGuids);
         Assert.DoesNotContain(B, result.GrantedPartitionGuids);

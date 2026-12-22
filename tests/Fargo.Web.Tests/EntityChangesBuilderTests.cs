@@ -108,21 +108,21 @@ public class EntityChangesBuilderTests
     }
 
     [Fact]
-    public void PartitionAccessStates_ShouldSendReadAndDeny()
+    public void PartitionAccessStates_ShouldSendGrantsAndClearedAsRemoval()
     {
         var original = User();
         original.PartitionAccessStates[PartitionA] = new(
             new NamedReference(PartitionA, "A"), AuthorizationStateView.Granted, 2);
         var edited = original.Copy();
         edited.PartitionAccessStates[PartitionA] = new(
-            new NamedReference(PartitionA, "A"), AuthorizationStateView.Denied, 2);
+            new NamedReference(PartitionA, "A"), AuthorizationStateView.Undefined, 2);
         edited.PartitionAccessStates[PartitionB] = new(
             new NamedReference(PartitionB, "B"), AuthorizationStateView.Granted, 1);
 
-        var set = UserChangesBuilder.Build(original, edited, UserTabs.Partitions).Partitions?.PartitionAccessesToSet;
+        var partitions = UserChangesBuilder.Build(original, edited, UserTabs.Partitions).Partitions;
 
-        Assert.Contains(set!, x => x.PartitionGuid == PartitionA && x.Deny is true);
-        Assert.Contains(set!, x => x.PartitionGuid == PartitionB && x.AccessType == 1 && x.Deny is false);
+        Assert.Contains(partitions?.PartitionAccessesToSet!, x => x.PartitionGuid == PartitionB && x.AccessType == 1);
+        Assert.Contains(partitions?.PartitionAccessesToRemove!, x => x == PartitionA);
     }
 
     [Fact]

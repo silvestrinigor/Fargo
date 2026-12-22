@@ -31,8 +31,8 @@ public static class ServiceAccountDtoMappings
         account.Actor.IsActive,
         account.Actor.PermissionGrants.Where(grant => !grant.IsDenied).Select(grant => grant.ActionType).ToArray(),
         account.Actor.Partitions.Select(partition => partition.PartitionGuid).ToArray(),
-        account.Actor.PartitionAccesses.Where(access => !access.IsDenied).Select(access => access.PartitionGuid).ToArray(),
+        account.Actor.PartitionAccesses.Select(access => access.PartitionGuid).ToArray(),
         account.Actor.PermissionGrants.Select(grant => new PermissionRuleDto(grant.ActionType, grant.IsDenied)).ToArray(),
         account.Actor.PartitionAccesses.Select(access => new PartitionAccessRuleDto(
-            access.PartitionGuid, access.AccessType, access.IsDenied)).ToArray());
+            access.PartitionGuid, access.AccessType)).ToArray());
 }

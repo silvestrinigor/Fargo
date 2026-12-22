@@ -11,10 +11,6 @@
                           Disabled="Disabled" OnClick="() => SetAsync(effective.Partition, AuthorizationStateView.Undefined, 2)">
                 @T["State_Undefined"]
             </FluentButton>
-            <FluentButton Appearance="@(current.State == AuthorizationStateView.Denied ? Appearance.Accent : Appearance.Outline)"
-                          Disabled="Disabled" OnClick="() => SetAsync(effective.Partition, AuthorizationStateView.Denied, 2)">
-                @T["State_Denied"]
-            </FluentButton>
             <FluentButton Appearance="@(current.State == AuthorizationStateView.Granted && current.AccessType == 1 ? Appearance.Accent : Appearance.Outline)"
                           Disabled="Disabled" OnClick="() => SetAsync(effective.Partition, AuthorizationStateView.Granted, 1)">
                 @T["Access_Read"]

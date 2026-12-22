@@ -268,10 +268,6 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("access_type");
 
-                    b.Property<bool>("IsDenied")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_denied");
-
                     b.HasKey("ActorGuid", "PartitionGuid")
                         .HasName("pk_actor_partition_accesses");
 
@@ -702,10 +698,6 @@ namespace Fargo.Infrastructure.Migrations
                     b.Property<int>("AccessType")
                         .HasColumnType("integer")
                         .HasColumnName("access_type");
-
-                    b.Property<bool>("IsDenied")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_denied");
 
                     b.HasKey("UserGroupGuid", "PartitionGuid")
                         .HasName("pk_user_group_partition_accesses");

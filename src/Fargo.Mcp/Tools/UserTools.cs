@@ -189,7 +189,7 @@ public static class UserTools
     }
 
     [McpServerTool(Name = "fargo_users_set_partitions")]
-    [Description("Change the partitions of a user in one request: the partitions it belongs to (membership) and the partitions it can access, each granted Read or ReadAndWrite or explicitly denied. At least one list is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the permission to update.")]
+    [Description("Change the partitions of a user in one request: the partitions it belongs to (membership) and the partitions it can access, each granted Read or ReadAndWrite. Access only grants; to withdraw access, clear the record. At least one list is required. The caller needs access to every partition it touches. Requires the ChangeUserPartitions permission, which is separate from the permission to update.")]
     public static async Task<string> SetUserPartitionsAsync(
         FargoApiClient client,
         FargoAuthenticator authenticator,
@@ -198,7 +198,6 @@ public static class UserTools
         [Description("GUIDs of partitions to remove from the membership.")] Guid[]? partitionsToRemove = null,
         [Description("GUIDs of partitions to grant read-only access to.")] Guid[]? partitionsToGrantRead = null,
         [Description("GUIDs of partitions to grant read and write access to.")] Guid[]? partitionsToGrantWrite = null,
-        [Description("GUIDs of partitions to explicitly deny access to.")] Guid[]? partitionsToDenyAccess = null,
         [Description("GUIDs of partitions to clear the access record of.")] Guid[]? partitionAccessesToRemove = null,
         CancellationToken cancellationToken = default)
     {
@@ -208,7 +207,7 @@ public static class UserTools
         {
             PartitionsToAdd = ToolInput.ToGuidList(partitionsToAdd),
             PartitionsToRemove = ToolInput.ToGuidList(partitionsToRemove),
-            PartitionAccessesToSet = ToolInput.ToAccessChanges(partitionsToGrantRead, partitionsToGrantWrite, partitionsToDenyAccess),
+            PartitionAccessesToSet = ToolInput.ToAccessChanges(partitionsToGrantRead, partitionsToGrantWrite),
             PartitionAccessesToRemove = ToolInput.ToGuidList(partitionAccessesToRemove)
         };
 

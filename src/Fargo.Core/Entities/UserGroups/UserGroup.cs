@@ -94,7 +94,7 @@ public class UserGroup : Entity, IConcurrencyVersioned
     /// <summary>
     /// Does nothing if the access already exists.
     /// </summary>
-    public void AddPartitionAccess(Partition partition, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite, bool isDenied = false)
+    public void AddPartitionAccess(Partition partition, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite)
     {
         ArgumentNullException.ThrowIfNull(partition);
 
@@ -104,15 +104,15 @@ public class UserGroup : Entity, IConcurrencyVersioned
 
         if (existing is null)
         {
-            partitionAccesses.Add(new UserGroupPartitionAccess(this, partition, accessType, isDenied));
+            partitionAccesses.Add(new UserGroupPartitionAccess(this, partition, accessType));
         }
         else
         {
-            existing.Set(accessType, isDenied);
+            existing.Set(accessType);
         }
     }
 
-    internal void AddPartitionAccess(Guid partitionGuid, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite, bool isDenied = false)
+    internal void AddPartitionAccess(Guid partitionGuid, PartitionAccessType accessType = PartitionAccessType.ReadAndWrite)
     {
         if (partitionGuid == Guid.Empty)
         {
@@ -125,11 +125,11 @@ public class UserGroup : Entity, IConcurrencyVersioned
 
         if (existing is null)
         {
-            partitionAccesses.Add(new UserGroupPartitionAccess(this, partitionGuid, accessType, isDenied));
+            partitionAccesses.Add(new UserGroupPartitionAccess(this, partitionGuid, accessType));
         }
         else
         {
-            existing.Set(accessType, isDenied);
+            existing.Set(accessType);
         }
     }
 

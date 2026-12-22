@@ -29,7 +29,7 @@ public sealed class ActorAuthorizationLoader(FargoDbContext context) : IActorAut
         var ownAccesses = await context.Set<ActorPartitionAccess>()
             .AsNoTracking()
             .Where(access => access.ActorGuid == actorGuid)
-            .Select(access => new PartitionAccessRecord(access.PartitionGuid, access.AccessType, access.IsDenied))
+            .Select(access => new PartitionAccessRecord(access.PartitionGuid, access.AccessType))
             .ToListAsync(cancellationToken);
 
         var ownPermissions = await context.Set<ActorPermission>()
@@ -51,7 +51,7 @@ public sealed class ActorAuthorizationLoader(FargoDbContext context) : IActorAut
                 groupAccesses = await context.Set<UserGroupPartitionAccess>()
                     .AsNoTracking()
                     .Where(access => groupGuids.Contains(access.UserGroupGuid))
-                    .Select(access => new PartitionAccessRecord(access.PartitionGuid, access.AccessType, access.IsDenied))
+                    .Select(access => new PartitionAccessRecord(access.PartitionGuid, access.AccessType))
                     .ToListAsync(cancellationToken);
 
                 groupPermissions = await context.Set<UserGroupPermission>()
@@ -79,7 +79,7 @@ public sealed class ActorAuthorizationLoader(FargoDbContext context) : IActorAut
     }
 
     // The record partitions and all of their descendants, each with its parent, so the resolver can expand access
-    // down the hierarchy and apply denies along each path.
+    // down the hierarchy.
     private async Task<IReadOnlyDictionary<Guid, Guid?>> SubtreeParentsAsync(Guid[] rootGuids, CancellationToken cancellationToken)
     {
         FormattableString query = $"""

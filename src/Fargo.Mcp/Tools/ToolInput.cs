@@ -66,27 +66,22 @@ internal static class ToolInput
 
     /// <summary>
     /// Builds the partition-access set-list shared by the user, user-group and service-account set-partitions
-    /// tools from read, write and deny GUID lists. <c>accessType</c> mirrors PartitionAccessType (Read = 1,
-    /// ReadAndWrite = 2); a deny is sent as a ReadAndWrite record.
+    /// tools from read and write GUID lists. <c>accessType</c> mirrors PartitionAccessType (Read = 1,
+    /// ReadAndWrite = 2). A record only ever grants access.
     /// </summary>
     public static List<Client.Models.PartitionAccessChange>? ToAccessChanges(
-        Guid[]? grantRead, Guid[]? grantWrite, Guid[]? deny)
+        Guid[]? grantRead, Guid[]? grantWrite)
     {
         var changes = new List<Client.Models.PartitionAccessChange>();
 
         foreach (var guid in grantRead ?? [])
         {
-            changes.Add(new Client.Models.PartitionAccessChange { PartitionGuid = guid, AccessType = 1, Deny = false });
+            changes.Add(new Client.Models.PartitionAccessChange { PartitionGuid = guid, AccessType = 1 });
         }
 
         foreach (var guid in grantWrite ?? [])
         {
-            changes.Add(new Client.Models.PartitionAccessChange { PartitionGuid = guid, AccessType = 2, Deny = false });
-        }
-
-        foreach (var guid in deny ?? [])
-        {
-            changes.Add(new Client.Models.PartitionAccessChange { PartitionGuid = guid, AccessType = 2, Deny = true });
+            changes.Add(new Client.Models.PartitionAccessChange { PartitionGuid = guid, AccessType = 2 });
         }
 
         return changes.Count > 0 ? changes : null;

@@ -15,23 +15,18 @@ internal static class PartitionAccessOptions
     public static List<Guid?>? ToGuidList(Guid[]? values)
         => values is { Length: > 0 } ? [.. values.Select(v => (Guid?)v)] : null;
 
-    public static List<PartitionAccessChange>? ToAccessChanges(Guid[]? grantRead, Guid[]? grantWrite, Guid[]? deny)
+    public static List<PartitionAccessChange>? ToAccessChanges(Guid[]? grantRead, Guid[]? grantWrite)
     {
         var changes = new List<PartitionAccessChange>();
 
         foreach (var guid in grantRead ?? [])
         {
-            changes.Add(new PartitionAccessChange { PartitionGuid = guid, AccessType = ReadAccessType, Deny = false });
+            changes.Add(new PartitionAccessChange { PartitionGuid = guid, AccessType = ReadAccessType });
         }
 
         foreach (var guid in grantWrite ?? [])
         {
-            changes.Add(new PartitionAccessChange { PartitionGuid = guid, AccessType = ReadAndWriteAccessType, Deny = false });
-        }
-
-        foreach (var guid in deny ?? [])
-        {
-            changes.Add(new PartitionAccessChange { PartitionGuid = guid, AccessType = ReadAndWriteAccessType, Deny = true });
+            changes.Add(new PartitionAccessChange { PartitionGuid = guid, AccessType = ReadAndWriteAccessType });
         }
 
         return changes.Count > 0 ? changes : null;

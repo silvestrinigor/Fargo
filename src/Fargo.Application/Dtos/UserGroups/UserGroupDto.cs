@@ -31,9 +31,9 @@ public static class UserGroupDtoMappings
         userGroup.ParentUserGroupGuid,
         userGroup.PermissionGrants.Where(grant => !grant.IsDenied).Select(grant => grant.ActionType).ToArray(),
         userGroup.Partitions.Select(partition => partition.PartitionGuid).ToArray(),
-        userGroup.PartitionAccesses.Where(access => !access.IsDenied).Select(partition => partition.PartitionGuid).ToArray(),
+        userGroup.PartitionAccesses.Select(partition => partition.PartitionGuid).ToArray(),
         userGroup.PermissionGrants.Select(grant => new PermissionRuleDto(grant.ActionType, grant.IsDenied)).ToArray(),
         userGroup.PartitionAccesses.Select(access => new PartitionAccessRuleDto(
-            access.PartitionGuid, access.AccessType, access.IsDenied)).ToArray()
+            access.PartitionGuid, access.AccessType)).ToArray()
     );
 }

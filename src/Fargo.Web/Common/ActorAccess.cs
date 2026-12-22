@@ -61,10 +61,10 @@ public static class ActorAccessChanges
             {
                 PartitionsToAdd = add,
                 PartitionsToRemove = remove,
-                // Access type and explicit deny are set in the dedicated access editor; here a newly
-                // granted access defaults to read and write.
+                // Access type is set in the dedicated access editor; here a newly granted
+                // access defaults to read and write. Access only ever grants.
                 PartitionAccessesToSet = addAccess
-                    .Select(g => new PartitionAccessChange { PartitionGuid = g, AccessType = 2, Deny = false })
+                    .Select(g => new PartitionAccessChange { PartitionGuid = g, AccessType = 2 })
                     .ToList(),
                 PartitionAccessesToRemove = removeAccess
             };

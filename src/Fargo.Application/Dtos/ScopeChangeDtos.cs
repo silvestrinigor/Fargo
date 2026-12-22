@@ -13,14 +13,12 @@ public sealed record UserGroupsChangeDto(
 );
 
 /// <summary>
-/// One partition-access change: the partition, how much it grants (<see cref="AccessType"/>) and whether it is
-/// an explicit deny rather than a grant. A deny overrides access the target would otherwise inherit from a user
-/// group.
+/// One partition-access change: the partition and how much it grants (<see cref="AccessType"/>). A partition access
+/// only ever grants; to withdraw access, clear the record instead.
 /// </summary>
 public sealed record PartitionAccessChange(
     Guid PartitionGuid,
-    PartitionAccessType AccessType = PartitionAccessType.ReadAndWrite,
-    bool Deny = false
+    PartitionAccessType AccessType = PartitionAccessType.ReadAndWrite
 );
 
 /// <summary>

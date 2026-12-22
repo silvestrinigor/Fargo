@@ -323,14 +323,14 @@ public sealed class UserService(
                 accessRules.TryGetValue(guid, out var rule);
                 var state = rule is null
                     ? AuthorizationStateView.Undefined
-                    : rule.Deny is true ? AuthorizationStateView.Denied : AuthorizationStateView.Granted;
+                    : AuthorizationStateView.Granted;
                 var item = visiblePartitions.FirstOrDefault(x => x.Guid == guid);
                 return new PartitionAuthorizationView(
                     new NamedReference(guid, item?.Name),
                     state,
                     rule?.AccessType,
                     state,
-                    rule?.Deny is true ? null : rule?.AccessType,
+                    rule?.AccessType,
                     false,
                     false);
             })]);
@@ -340,7 +340,7 @@ public sealed class UserService(
             .Select(x => x.Permission)
             .ToList();
         var directAccesses = (dto.PartitionAccessRules ?? [])
-            .Where(x => x.PartitionGuid.HasValue && x.Deny is not true)
+            .Where(x => x.PartitionGuid.HasValue)
             .Select(x => x.PartitionGuid)
             .ToList();
 

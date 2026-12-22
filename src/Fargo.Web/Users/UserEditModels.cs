@@ -176,7 +176,7 @@ public static class UserChangesBuilder
             var after = edited.PartitionAccessStates.GetValueOrDefault(key);
             if (Equals(before, after)) continue;
 
-            if (after is null || after.State == AuthorizationStateView.Undefined)
+            if (after is null || after.State != AuthorizationStateView.Granted)
             {
                 remove.Add(key);
             }
@@ -186,7 +186,6 @@ public static class UserChangesBuilder
                 {
                     PartitionGuid = key,
                     AccessType = after.AccessType,
-                    Deny = after.State == AuthorizationStateView.Denied,
                 });
             }
         }

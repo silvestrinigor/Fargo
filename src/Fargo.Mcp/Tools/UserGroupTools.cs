@@ -142,7 +142,6 @@ public static class UserGroupTools
         [Description("GUIDs of partitions to remove from the membership.")] Guid[]? partitionsToRemove = null,
         [Description("GUIDs of partitions to grant read-only access to.")] Guid[]? partitionsToGrantRead = null,
         [Description("GUIDs of partitions to grant read and write access to.")] Guid[]? partitionsToGrantWrite = null,
-        [Description("GUIDs of partitions to explicitly deny access to.")] Guid[]? partitionsToDenyAccess = null,
         [Description("GUIDs of partitions to clear the access record of.")] Guid[]? partitionAccessesToRemove = null,
         CancellationToken cancellationToken = default)
     {
@@ -152,7 +151,7 @@ public static class UserGroupTools
         {
             PartitionsToAdd = ToolInput.ToGuidList(partitionsToAdd),
             PartitionsToRemove = ToolInput.ToGuidList(partitionsToRemove),
-            PartitionAccessesToSet = ToolInput.ToAccessChanges(partitionsToGrantRead, partitionsToGrantWrite, partitionsToDenyAccess),
+            PartitionAccessesToSet = ToolInput.ToAccessChanges(partitionsToGrantRead, partitionsToGrantWrite),
             PartitionAccessesToRemove = ToolInput.ToGuidList(partitionAccessesToRemove)
         };
 

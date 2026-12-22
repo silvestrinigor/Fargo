@@ -96,24 +96,6 @@ public class UserSetPartitionsCommandHandlerTests
 
         var access = Assert.Single(target.Actor.PartitionAccesses, a => a.PartitionGuid == readOnly.Guid);
         Assert.Equal(PartitionAccessType.Read, access.AccessType);
-        Assert.False(access.IsDenied);
-    }
-
-    [Fact]
-    public async Task HandleAsync_WhenDenyingAccess_ShouldStoreDeniedRecord()
-    {
-        var denied = Existing(NewPartition("denied"));
-        ActorCanReach(denied);
-        var target = NewTarget();
-        Existing(target);
-
-        await CreateHandler().HandleAsync(new UserSetPartitionsCommand(
-            target.ActorGuid,
-            new PartitionsChangeDto(
-                PartitionAccessesToSet: [new PartitionAccessChange(denied.Guid, PartitionAccessType.ReadAndWrite, Deny: true)])));
-
-        var access = Assert.Single(target.Actor.PartitionAccesses, a => a.PartitionGuid == denied.Guid);
-        Assert.True(access.IsDenied);
     }
 
     [Fact]

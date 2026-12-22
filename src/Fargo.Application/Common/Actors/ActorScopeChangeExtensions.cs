@@ -146,7 +146,7 @@ public sealed record PartitionsChangePlan(
         IPartitionRepository partitionRepository,
         Action<Partition> addMembership,
         Action<Guid> removeMembership,
-        Action<Partition, PartitionAccessType, bool> setAccess,
+        Action<Partition, PartitionAccessType> setAccess,
         Action<Guid> removeAccess,
         CancellationToken cancellationToken = default)
     {
@@ -164,7 +164,7 @@ public sealed record PartitionsChangePlan(
         {
             var partition = await ResolveAsync(actor, partitionRepository, access.PartitionGuid, cancellationToken);
 
-            setAccess(partition, access.AccessType, access.Deny);
+            setAccess(partition, access.AccessType);
         }
 
         foreach (var guid in AccessesToRemove)
@@ -182,7 +182,7 @@ public sealed record PartitionsChangePlan(
         Action<Partition> addMembership,
         Action<Guid> removeMembership,
         CancellationToken cancellationToken = default)
-        => ApplyAsync(actor, partitionRepository, addMembership, removeMembership, (_, _, _) => { }, _ => { }, cancellationToken);
+        => ApplyAsync(actor, partitionRepository, addMembership, removeMembership, (_, _) => { }, _ => { }, cancellationToken);
 
     private static async Task<Partition> ResolveAsync(
         ResolvedActor actor, IPartitionRepository partitionRepository, Guid partitionGuid, CancellationToken cancellationToken)
