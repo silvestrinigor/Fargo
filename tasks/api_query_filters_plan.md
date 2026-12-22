@@ -204,14 +204,11 @@ Add, for consistency:
 
 ## 5. Notes for the API team
 
-- **Pre-existing client drift (do this first).** The checked-in OpenAPI json and
-  Kiota client are already stale versus the server: partition-access `Deny` was
-  removed server-side (migration `RemovePartitionAccessDeny`) but still exists in
-  `PartitionAccessRuleDto` / `PartitionAccessChange` in the generated client, and
-  `UserService.GetGroupAsync` still reads it. A full client regen therefore needs
-  a dedicated commit that also drops those web `Deny` branches. Until then,
-  filter work lands as targeted client additions (the way Partitions `guids`
-  did) rather than full regens, and the committed json lags the client.
+- **Client drift resynced.** The generated client and OpenAPI json were stale
+  versus the server (partition-access `Deny`, removed by migration
+  `RemovePartitionAccessDeny`, still lingered in `PartitionAccessRuleDto` /
+  `PartitionAccessChange`). Resynced by regeneration; no consumer code changed,
+  since web/CLI/MCP never read that field. Full regens are safe again.
 - Every filter is **access-scoped**; never leak rows the caller cannot read,
   and compute access-dependent buckets (`ungrouped`, `withoutVisibleGroup`,
   "root = no visible parent") on the server.

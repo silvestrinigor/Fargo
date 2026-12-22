@@ -8,7 +8,7 @@ using System;
 namespace Fargo.Client.Models
 {
     /// <summary>
-    /// One partition-access rule stored directly on an actor or user group, with its access level and grant/deny state.
+    /// One partition-access rule stored directly on an actor or user group, with its access level. A rule only grants.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class PartitionAccessRuleDto : IAdditionalDataHolder, IParsable
@@ -17,8 +17,6 @@ namespace Fargo.Client.Models
         public int? AccessType { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The deny property</summary>
-        public bool? Deny { get; set; }
         /// <summary>The partitionGuid property</summary>
         public Guid? PartitionGuid { get; set; }
         /// <summary>
@@ -47,7 +45,6 @@ namespace Fargo.Client.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "accessType", n => { AccessType = n.GetIntValue(); } },
-                { "deny", n => { Deny = n.GetBoolValue(); } },
                 { "partitionGuid", n => { PartitionGuid = n.GetGuidValue(); } },
             };
         }
@@ -59,7 +56,6 @@ namespace Fargo.Client.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("accessType", AccessType);
-            writer.WriteBoolValue("deny", Deny);
             writer.WriteGuidValue("partitionGuid", PartitionGuid);
             writer.WriteAdditionalData(AdditionalData);
         }

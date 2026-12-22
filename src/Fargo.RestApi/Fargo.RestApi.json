@@ -7491,6 +7491,17 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "guids",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
           }
         ],
         "responses": {
@@ -15365,19 +15376,14 @@
           },
           "accessType": {
             "$ref": "#/components/schemas/PartitionAccessType"
-          },
-          "deny": {
-            "type": "boolean",
-            "default": false
           }
         },
-        "description": "One partition-access change: the partition, how much it grants (PartitionAccessType PartitionAccessChange.AccessType) and whether it is\r\nan explicit deny rather than a grant. A deny overrides access the target would otherwise inherit from a user\r\ngroup."
+        "description": "One partition-access change: the partition and how much it grants (PartitionAccessType PartitionAccessChange.AccessType). A partition access\r\nonly ever grants; to withdraw access, clear the record instead."
       },
       "PartitionAccessRuleDto": {
         "required": [
           "partitionGuid",
-          "accessType",
-          "deny"
+          "accessType"
         ],
         "type": "object",
         "properties": {
@@ -15387,12 +15393,9 @@
           },
           "accessType": {
             "$ref": "#/components/schemas/PartitionAccessType"
-          },
-          "deny": {
-            "type": "boolean"
           }
         },
-        "description": "One partition-access rule stored directly on an actor or user group, with its access level and grant/deny state."
+        "description": "One partition-access rule stored directly on an actor or user group, with its access level. A rule only grants."
       },
       "PartitionAccessType": {
         "type": "integer"
