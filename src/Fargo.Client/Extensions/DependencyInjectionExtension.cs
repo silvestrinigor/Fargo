@@ -15,8 +15,8 @@ public static class DependencyInjectionExtension
     /// </summary>
     /// <remarks>
     /// The real-time service has its own address: register it with <c>AddFargoRealtimeClient</c> or create a
-    /// <c>FargoRealtimeClient</c> directly. It registers the token provider the real-time client uses. A per-process override of the API address, such as an <c>--api-server</c>
-    /// option, is set on <see cref="ClientConnectionContext.ApiAddressOverride"/> before the first request.
+    /// <c>FargoRealtimeClient</c> directly. It registers the token provider the real-time client uses. A per-process override of the API address
+    /// is set on <see cref="ClientConnectionContext.ApiAddressOverride"/> before the first request.
     /// </remarks>
     public static IServiceCollection AddFargo(this IServiceCollection services, Uri apiAddress)
     {

@@ -27,11 +27,18 @@ public static class ApiErrorReporter
             case UnauthorizedApiException unauthorized:
                 WriteProblem(unauthorized);
 
+                WriteGuidance(
+                    unauthorized,
+                    "Authentication is required or your session has expired. "
+                    + "Run 'fargo identity login', or pass --username and --password.");
+
                 WriteVerboseDetails(unauthorized);
                 return 1;
 
             case ForbiddenApiException forbidden:
                 WriteProblem(forbidden);
+
+                WriteGuidance(forbidden, "You do not have permission to perform this action.");
 
                 WriteVerboseDetails(forbidden);
                 return 1;
@@ -39,13 +46,55 @@ public static class ApiErrorReporter
             case BadRequestApiException badRequest:
                 WriteProblem(badRequest);
 
+                WriteGuidance(
+                    badRequest,
+                    "The server rejected the request. Check the command arguments and try again.");
+
                 WriteValidationErrors(badRequest);
 
                 WriteVerboseDetails(badRequest);
                 return 1;
 
+            case NotFoundApiException notFound:
+                WriteProblem(notFound);
+
+                WriteGuidance(
+                    notFound,
+                    "The requested resource does not exist or you do not have access to it.");
+
+                WriteVerboseDetails(notFound);
+                return 1;
+
+            case ConflictApiException conflict:
+                WriteProblem(conflict);
+
+                WriteGuidance(
+                    conflict,
+                    "The request conflicts with the current state of the resource.");
+
+                if (conflict.RetryAfter is { } conflictRetryAfter)
+                {
+                    Console.Error.WriteLine(
+                        $"Try again in {Math.Ceiling(conflictRetryAfter.TotalSeconds):0} second(s).");
+                }
+
+                WriteVerboseDetails(conflict);
+                return 1;
+
+            case UnprocessableEntityApiException unprocessable:
+                WriteProblem(unprocessable);
+
+                WriteGuidance(
+                    unprocessable,
+                    "The server understood the request but cannot process it.");
+
+                WriteVerboseDetails(unprocessable);
+                return 1;
+
             case TooManyRequestsApiException tooMany:
                 WriteProblem(tooMany);
+
+                WriteGuidance(tooMany, "Too many requests. Wait a moment and try again.");
 
                 if (tooMany.RetryAfter is { } retryAfter)
                 {
@@ -134,6 +183,17 @@ public static class ApiErrorReporter
         Console.Error.WriteLine(
             "Could not connect to the Fargo API. Make sure it is running and the configured API URL "
             + "is correct (check 'fargo config show' or pass --api-server <url>).");
+    }
+
+    // The server's "detail" carries the specific, actionable explanation when it has one. Without a detail the
+    // response is only a generic status (a bare "Unauthorized", or no body at all), so the CLI supplies its own
+    // guidance here; the Fargo.Client library itself stays free of CLI wording.
+    private static void WriteGuidance(FargoApiException exception, string guidance)
+    {
+        if (string.IsNullOrWhiteSpace(exception.Problem?.Detail))
+        {
+            Console.Error.WriteLine(guidance);
+        }
     }
 
     private static void WriteValidationErrors(FargoApiException exception)

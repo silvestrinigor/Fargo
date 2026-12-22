@@ -5,8 +5,10 @@ namespace Fargo.Client.ErrorHandling;
 
 /// <summary>
 /// Converts non-success responses into typed <see cref="FargoApiException"/>s: 400, 401, 403, 404, 409,
-/// 422 and 429 have dedicated types and any other error status gets the generic one. The message is the
-/// problem details' detail (prefixed by its title when present); without a detail, a default.
+/// 422 and 429 have dedicated types and any other error status gets the generic one. The message is taken
+/// from the server: the problem details' detail (prefixed by its title when present), the title alone, or
+/// a factual status line when the response carries no problem body. It adds no guidance of its own, so a
+/// consumer composes any guidance from the exception type and <see cref="FargoProblemDetails"/>.
 /// </summary>
 public sealed class ProblemDetailsHandler : DelegatingHandler
 {
@@ -31,67 +33,18 @@ public sealed class ProblemDetailsHandler : DelegatingHandler
         var problem = await TryReadProblemDetailsAsync(response, cancellationToken)
             .ConfigureAwait(false);
 
+        var message = BuildMessage(problem, response);
+
         throw response.StatusCode switch
         {
-            HttpStatusCode.BadRequest => new BadRequestApiException(
-                                problem,
-                                BuildMessage(
-                                    problem,
-                                    defaultMessage:
-                                    "Bad request (400): the server rejected the request. "
-                                    + "Check the command arguments and try again.")),
-            HttpStatusCode.Unauthorized => new UnauthorizedApiException(
-                                problem,
-                                BuildMessage(
-                                    problem,
-                                    defaultMessage:
-                                    "Unauthorized (401): authentication is required or your "
-                                    + "session has expired. Run 'fargo identity login' or "
-                                    + "provide --username and --password.")),
-            HttpStatusCode.Forbidden => new ForbiddenApiException(
-                                problem,
-                                BuildMessage(
-                                    problem,
-                                    defaultMessage:
-                                    "Forbidden (403): you do not have permission to perform "
-                                    + "this action.")),
-            HttpStatusCode.NotFound => new NotFoundApiException(
-                                problem,
-                                BuildMessage(
-                                    problem,
-                                    defaultMessage:
-                                    "Not found (404): the requested resource does not exist "
-                                    + "or you do not have access to it.")),
-            HttpStatusCode.Conflict => new ConflictApiException(
-                                problem,
-                                BuildMessage(
-                                    problem,
-                                    defaultMessage:
-                                    "Conflict (409): the request conflicts with the current "
-                                    + "state of the resource."),
-                                ReadRetryAfter(response)),
-            HttpStatusCode.UnprocessableEntity => new UnprocessableEntityApiException(
-                                problem,
-                                BuildMessage(
-                                    problem,
-                                    defaultMessage:
-                                    "Unprocessable request (422): the server understood the "
-                                    + "request but cannot process it.")),
-            HttpStatusCode.TooManyRequests => new TooManyRequestsApiException(
-                                problem,
-                                BuildMessage(
-                                    problem,
-                                    defaultMessage:
-                                    "Too many requests (429): wait a moment and try again."),
-                                ReadRetryAfter(response)),
-            _ => new FargoApiException(
-                                status,
-                                problem,
-                                BuildMessage(
-                                    problem,
-                                    defaultMessage:
-                                    $"The server returned an error ({status} "
-                                    + $"{response.ReasonPhrase}).")),
+            HttpStatusCode.BadRequest => new BadRequestApiException(problem, message),
+            HttpStatusCode.Unauthorized => new UnauthorizedApiException(problem, message),
+            HttpStatusCode.Forbidden => new ForbiddenApiException(problem, message),
+            HttpStatusCode.NotFound => new NotFoundApiException(problem, message),
+            HttpStatusCode.Conflict => new ConflictApiException(problem, message, ReadRetryAfter(response)),
+            HttpStatusCode.UnprocessableEntity => new UnprocessableEntityApiException(problem, message),
+            HttpStatusCode.TooManyRequests => new TooManyRequestsApiException(problem, message, ReadRetryAfter(response)),
+            _ => new FargoApiException(status, problem, message),
         };
     }
 
@@ -163,30 +116,27 @@ public sealed class ProblemDetailsHandler : DelegatingHandler
         }
     }
 
-    private static string BuildMessage(
-        FargoProblemDetails? problem,
-        string defaultMessage)
+    // The message mirrors the server's response and invents nothing: the detail (prefixed by the title when
+    // the server sent both), the title alone, or a factual "<status> <reason>" line when there is no problem
+    // body. Actionable guidance is the consumer's job, keyed on the exception type and the problem details.
+    private static string BuildMessage(FargoProblemDetails? problem, HttpResponseMessage response)
     {
-        if (problem is null)
+        var hasTitle = !string.IsNullOrWhiteSpace(problem?.Title);
+        var hasDetail = !string.IsNullOrWhiteSpace(problem?.Detail);
+
+        if (hasDetail)
         {
-            return defaultMessage;
+            return hasTitle ? $"{problem!.Title} {problem.Detail}" : problem!.Detail!;
         }
 
-        var hasTitle = !string.IsNullOrWhiteSpace(problem.Title);
-        var hasDetail = !string.IsNullOrWhiteSpace(problem.Detail);
-
-        // The server's "detail" carries the specific, actionable explanation
-        // (e.g. "The provided credentials are invalid."). A bare response from
-        // the authentication/authorization middleware only has a generic status
-        // title (e.g. "Unauthorized") with no detail, in which case the
-        // actionable default guidance is more helpful.
-        if (!hasDetail)
+        if (hasTitle)
         {
-            return defaultMessage;
+            return problem!.Title!;
         }
 
-        return hasTitle
-            ? $"{problem.Title} {problem.Detail}"
-            : problem.Detail!;
+        var status = (int)response.StatusCode;
+        var reason = response.ReasonPhrase;
+
+        return string.IsNullOrWhiteSpace(reason) ? status.ToString() : $"{status} {reason}";
     }
 }

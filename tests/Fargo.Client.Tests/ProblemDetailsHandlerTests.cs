@@ -116,6 +116,37 @@ public class ProblemDetailsHandlerTests
         Assert.Equal("5", exception.Problem?.GetParameters()["retryAfterSeconds"]);
     }
 
+    [Fact]
+    public async Task SendAsync_WhenTheResponseHasNoProblemBody_ShouldUseAFactualStatusMessageWithNoGuidance()
+    {
+        var exception = await Assert.ThrowsAsync<UnauthorizedApiException>(
+            () => SendAsync(new HttpResponseMessage(HttpStatusCode.Unauthorized)));
+
+        Assert.Equal("401 Unauthorized", exception.Message);
+
+        // The client invents no guidance of its own; a host (e.g. the CLI) adds that.
+        foreach (var leak in new[] { "fargo", "--", "command", "login" })
+        {
+            Assert.DoesNotContain(leak, exception.Message, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
+    public async Task SendAsync_WhenTheProblemHasOnlyATitle_ShouldUseTheTitleAsTheMessage()
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.Unauthorized)
+        {
+            Content = new StringContent(
+                """{"title":"Unauthorized","status":401}""",
+                Encoding.UTF8,
+                "application/problem+json"),
+        };
+
+        var exception = await Assert.ThrowsAsync<UnauthorizedApiException>(() => SendAsync(response));
+
+        Assert.Equal("Unauthorized", exception.Message);
+    }
+
     private static async Task<HttpResponseMessage> SendAsync(HttpResponseMessage response)
     {
         var handler = new ProblemDetailsHandler { InnerHandler = new StubHandler(response) };
