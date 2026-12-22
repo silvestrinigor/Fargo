@@ -116,19 +116,24 @@
             Assignments.FirstOrDefault(x => x.Permission == permission.Value)?.DirectState ?? AuthorizationStateView.Undefined);
 
     /// <returns>
-    /// <c>Full</c> when every permission in the area has <paramref name="option"/>; <c>Partial</c> when only some do,
-    /// which marks the area as customized.
+    /// <c>Full</c> when every permission in the area has <paramref name="option"/>; <c>Partial</c> when the area is
+    /// mixed (its permissions are not all in the same state), which marks every option of a customized area as gray.
     /// </returns>
     private (bool Full, bool Partial) AreaState(IEnumerable<PermissionInfo> permissions, AuthorizationStateView option)
     {
         var total = 0;
         var matching = 0;
+        var mixed = false;
+        AuthorizationStateView? first = null;
         foreach (var permission in permissions)
         {
             total++;
-            if (CurrentState(permission) == option) matching++;
+            var state = CurrentState(permission);
+            if (first is null) first = state;
+            else if (state != first) mixed = true;
+            if (state == option) matching++;
         }
-        return (total > 0 && matching == total, matching > 0 && matching < total);
+        return (total > 0 && matching == total, mixed);
     }
 
     private RenderFragment StateControls(
