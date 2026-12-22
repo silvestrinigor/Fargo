@@ -48,7 +48,7 @@ namespace Fargo.Client.V1.Partitions
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public PartitionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/partitions{?childOfAnyOfThesePartitions*,limit*,page*,search*,sort*}", pathParameters)
+        public PartitionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/partitions{?childOfAnyOfThesePartitions*,guids*,limit*,page*,search*,sort*}", pathParameters)
         {
         }
         /// <summary>
@@ -56,7 +56,7 @@ namespace Fargo.Client.V1.Partitions
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public PartitionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/partitions{?childOfAnyOfThesePartitions*,limit*,page*,search*,sort*}", rawUrl)
+        public PartitionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/partitions{?childOfAnyOfThesePartitions*,guids*,limit*,page*,search*,sort*}", rawUrl)
         {
         }
         /// <summary>
@@ -190,6 +190,19 @@ namespace Fargo.Client.V1.Partitions
             #pragma warning disable CS1591
             [QueryParameter("childOfAnyOfThesePartitions")]
             public Guid?[] ChildOfAnyOfThesePartitions { get; set; }
+            #pragma warning restore CS1591
+#endif
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            #pragma warning disable CS1591
+            [QueryParameter("guids")]
+            public Guid?[]? Guids { get; set; }
+            #pragma warning restore CS1591
+#nullable restore
+#else
+            #pragma warning disable CS1591
+            [QueryParameter("guids")]
+            public Guid?[] Guids { get; set; }
             #pragma warning restore CS1591
 #endif
             #pragma warning disable CS1591

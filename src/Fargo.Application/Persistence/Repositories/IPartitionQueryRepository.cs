@@ -16,5 +16,6 @@ public interface IPartitionQueryRepository
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
         string? search = null,
+        IReadOnlyCollection<Guid>? guids = null,
         CancellationToken cancellationToken = default);
 }

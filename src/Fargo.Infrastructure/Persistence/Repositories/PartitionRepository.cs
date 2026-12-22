@@ -65,6 +65,7 @@ public sealed class PartitionRepository(FargoDbContext context) : IPartitionRepo
         IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
         Sort? sort = null,
         string? search = null,
+        IReadOnlyCollection<Guid>? guids = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -73,6 +74,12 @@ public sealed class PartitionRepository(FargoDbContext context) : IPartitionRepo
                 childOfAnyOfThesePartitions);
 
         queryFiltered = ApplySearch(queryFiltered, search);
+
+        // The API binds a missing guids parameter to an empty array, so empty means "no filter".
+        if (guids is { Count: > 0 })
+        {
+            queryFiltered = queryFiltered.Where(p => guids.Contains(p.Guid));
+        }
 
         var totalCount = await queryFiltered.CountAsync(cancellationToken);
 
