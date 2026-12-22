@@ -230,7 +230,7 @@
                          Selected="@(user.Guid == SelectedUserGuid)"
                          SelectedChanged="@(selected => SelectUserAsync(user.Guid, selected))">
             <FluentIcon Slot="start"
-                        Value="@(user.IsAdmin ? (Icon)new FilledIcons.Size16.Person() : new RegularIcons.Size16.Person())"
+                        Value="@(new RegularIcons.Size16.Person())"
                         Color="Color.Custom" CustomColor="currentColor" />
             @* A user can be dragged onto a group to move there; a user shown under a restricted group cannot be moved. *@
             <span class="fargo-tree-label"

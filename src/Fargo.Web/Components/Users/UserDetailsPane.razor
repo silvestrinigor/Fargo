@@ -6,7 +6,7 @@
 @inject IStringLocalizer<CommonText> C
 
 <header class="fargo-pane-header">
-    <FluentIcon Value="@(User.IsAdmin ? (Icon)new FilledIcons.Size24.Person() : new RegularIcons.Size24.Person())"
+    <FluentIcon Value="@(new RegularIcons.Size24.Person())"
                 Color="Color.Custom" CustomColor="currentColor" />
     <h1>@User.Nameid</h1>
     @if (!User.IsActive)
