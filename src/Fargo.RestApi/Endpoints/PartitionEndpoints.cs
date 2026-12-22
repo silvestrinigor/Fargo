@@ -74,7 +74,6 @@ public static class PartitionEndpoints
         Guid[]? childOfAnyOfThesePartitions,
         Sort? sort,
         string? search,
-        Guid[]? guids,
         IQueryHandler<PartitionsQuery, PagedResult<PartitionDto>> handler,
         CancellationToken cancellationToken)
     {
@@ -86,8 +85,7 @@ public static class PartitionEndpoints
             withPagination,
             childOfAnyOfThesePartitions,
             sort,
-            search,
-            guids);
+            search);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 

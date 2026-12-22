@@ -15,76 +15,50 @@ public class NameResolverTests
 {
     private static readonly Guid Known = Guid.NewGuid();
     private static readonly Guid Hidden = Guid.NewGuid();
-    private static readonly Guid Broken = Guid.NewGuid();
-    private static readonly Guid OutsideAccess = Guid.NewGuid();
 
     [Fact]
-    public async Task Partitions_ShouldTellAvailableRestrictedAndUnavailableApart()
+    public async Task Resolve_ReturnsTheNameOfWhatCameBackAndRestrictsTheRest()
     {
         var handler = new ApiHandler();
-        await using var provider = await BuildAsync(handler, readPartitions: true);
-
-        var names = await provider.GetRequiredService<NameResolver>().PartitionsAsync([Known, Hidden, Broken, OutsideAccess]);
-
-        Assert.Equal(ResolvedName.Available("Warehouse A"), names[Known]);
-        Assert.Equal(ReferenceState.Restricted, names[Hidden].State);
-        Assert.Equal(ReferenceState.Unavailable, names[Broken].State);
-        Assert.Equal(ReferenceState.Restricted, names[OutsideAccess].State);
-    }
-
-    [Fact]
-    public async Task APartitionOutsideTheUsersAccess_ShouldBeRestrictedWithoutARequest()
-    {
-        var handler = new ApiHandler();
-        await using var provider = await BuildAsync(handler, readPartitions: true);
-
-        await provider.GetRequiredService<NameResolver>().PartitionsAsync([OutsideAccess]);
-
-        Assert.Equal(0, handler.Calls(OutsideAccess));
-    }
-
-    [Fact]
-    public async Task WithoutReadPartition_EveryPartitionShouldBeHiddenWithoutARequest()
-    {
-        var handler = new ApiHandler();
-        await using var provider = await BuildAsync(handler, readPartitions: false);
+        await using var provider = await BuildAsync(handler);
 
         var names = await provider.GetRequiredService<NameResolver>().PartitionsAsync([Known, Hidden]);
 
-        Assert.All(names.Values, n => Assert.Equal(ReferenceState.NoPermission, n.State));
-        Assert.Equal(0, handler.Calls(Known));
-    }
-
-    [Fact]
-    public async Task AvailableAndRestrictedOutcomes_ShouldBeCachedButFailuresNot()
-    {
-        var handler = new ApiHandler();
-        await using var provider = await BuildAsync(handler, readPartitions: true);
-        var resolver = provider.GetRequiredService<NameResolver>();
-
-        await resolver.PartitionsAsync([Known, Hidden, Broken]);
-        await resolver.PartitionsAsync([Known, Hidden, Broken]);
-
-        Assert.Equal(1, handler.Calls(Known));
-        Assert.Equal(1, handler.Calls(Hidden));
-        Assert.Equal(2, handler.Calls(Broken));
-    }
-
-    [Fact]
-    public async Task AnArticleTheUserCannotSee_ShouldBeRestricted()
-    {
-        var handler = new ApiHandler();
-        await using var provider = await BuildAsync(handler, readPartitions: true);
-
-        var names = await provider.GetRequiredService<NameResolver>().ArticlesAsync([Hidden]);
-
+        Assert.Equal(ResolvedName.Available("Warehouse A"), names[Known]);
         Assert.Equal(ReferenceState.Restricted, names[Hidden].State);
     }
 
-    private static async Task<ServiceProvider> BuildAsync(ApiHandler handler, bool readPartitions)
+    [Fact]
+    public async Task ResolvedOutcomes_AreCached_AvailableAndRestrictedAlike()
     {
-        handler.ReadPartitions = readPartitions;
+        var handler = new ApiHandler();
+        await using var provider = await BuildAsync(handler);
+        var resolver = provider.GetRequiredService<NameResolver>();
 
+        await resolver.PartitionsAsync([Known, Hidden]);
+        await resolver.PartitionsAsync([Known, Hidden]);
+
+        // Both outcomes are cached after the first request, so the second resolve reads nothing.
+        Assert.Equal(1, handler.ResolveCalls);
+    }
+
+    [Fact]
+    public async Task AFailedRequest_IsNotCached_SoTheNextViewTriesAgain()
+    {
+        var handler = new ApiHandler { Fail = true };
+        await using var provider = await BuildAsync(handler);
+        var resolver = provider.GetRequiredService<NameResolver>();
+
+        var first = await resolver.PartitionsAsync([Known]);
+        var second = await resolver.PartitionsAsync([Known]);
+
+        Assert.Equal(ReferenceState.Restricted, first[Known].State);
+        Assert.Equal(ReferenceState.Restricted, second[Known].State);
+        Assert.Equal(2, handler.ResolveCalls);
+    }
+
+    private static async Task<ServiceProvider> BuildAsync(ApiHandler handler)
+    {
         var services = new ServiceCollection();
 
         services.AddLogging();
@@ -96,7 +70,6 @@ public class NameResolverTests
         services.AddSingleton<UserFargoClients>();
         services.AddSingleton<AuthenticationStateProvider, SignedIn>();
         services.AddSingleton<CurrentUserApi>();
-        services.AddSingleton<UserAccessService>();
         services.AddSingleton<NameResolver>();
 
         var provider = services.BuildServiceProvider();
@@ -116,49 +89,35 @@ public class NameResolverTests
                 new ClaimsIdentity([new Claim(AuthConstants.SessionIdClaim, SessionId)], "test"))));
     }
 
-    // Known can be read, Hidden is out of reach (404), Broken fails (500). OutsideAccess is not in the user's access.
+    // Resolves through GET /entities/by-guids: Known comes back with a name, everything else is left out.
+    // With Fail set, the request errors so the resolver treats the batch as restricted without caching it.
     private sealed class ApiHandler : HttpMessageHandler
     {
-        private readonly List<string> paths = [];
+        private int resolveCalls;
 
-        public bool ReadPartitions { get; set; }
+        public bool Fail { get; init; }
 
-        public int Calls(Guid guid)
-        {
-            lock (paths)
-            {
-                return paths.Count(p => p.EndsWith(guid.ToString(), StringComparison.OrdinalIgnoreCase));
-            }
-        }
+        public int ResolveCalls => resolveCalls;
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var path = request.RequestUri!.AbsolutePath;
-
-            lock (paths)
+            if (!request.RequestUri!.AbsolutePath.EndsWith("/entities/by-guids", StringComparison.OrdinalIgnoreCase))
             {
-                paths.Add(path);
+                return Json(HttpStatusCode.NotFound, """{"title":"Not found","status":404}""", "application/problem+json");
             }
 
-            if (path.EndsWith("/identity/access", StringComparison.OrdinalIgnoreCase))
-            {
-                var permissions = ReadPartitions ? $"[{FargoPermissions.ReadPartition}]" : "[]";
+            Interlocked.Increment(ref resolveCalls);
 
-                return Json(HttpStatusCode.OK,
-                    $$"""{"permissions":{{permissions}},"partitions":["{{Known}}","{{Hidden}}","{{Broken}}"]}""");
-            }
-
-            if (path.EndsWith(Known.ToString(), StringComparison.OrdinalIgnoreCase))
-            {
-                return Json(HttpStatusCode.OK, $$"""{"guid":"{{Known}}","name":"Warehouse A"}""");
-            }
-
-            if (path.EndsWith(Broken.ToString(), StringComparison.OrdinalIgnoreCase))
+            if (Fail)
             {
                 return Json(HttpStatusCode.InternalServerError, """{"title":"Boom","status":500}""", "application/problem+json");
             }
 
-            return Json(HttpStatusCode.NotFound, """{"title":"Not found","status":404}""", "application/problem+json");
+            return Json(HttpStatusCode.OK,
+                $$"""
+                {"items":[{"guid":"{{Known}}","entityType":4,"name":"Warehouse A","description":"","partitionGuids":[]}],
+                "totalCount":1,"page":1,"limit":100,"hasNextPage":false,"hasPreviousPage":false,"totalPages":1}
+                """);
         }
 
         private static Task<HttpResponseMessage> Json(HttpStatusCode status, string body, string type = "application/json")

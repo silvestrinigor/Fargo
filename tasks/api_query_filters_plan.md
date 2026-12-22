@@ -29,8 +29,9 @@ These are the baseline. Where an endpoint lacks one, it is a gap (section 3).
    signed field (`-occurredat`, `nameid`) as the events already do.
 2. **`search`** wherever a row has a human-readable name or id (nameid, name,
    client id, description).
-3. **`guids` bulk lookup** on every entity, so many rows resolve in one request
-   (name resolution, hydrating a selection).
+3. **Bulk lookup by id** lives in one place, `GET /entities/by-guids`, which
+   resolves any kind to its name/description (name resolution, hydrating a
+   selection) — not a `guids` filter repeated on every entity path.
 4. **`isActive`** (nullable bool) on every entity that has an active/inactive
    state; omit the filter to get both.
 5. **Hierarchy filters** on every tree entity: `parent<Entity>Guid` (direct
@@ -97,9 +98,11 @@ UI knows whether to draw an expand chevron.
 **Partitions form a hierarchy too**, with the same access-orphan case as groups:
 a visible partition whose parent is a partition the caller cannot see. Loaded
 lazily, level by level — never fetch the whole set.
-Have: `childOfAnyOfThesePartitions`, `search`, `sort`, `page`, `limit`, **`guids`** (done).
+Have: `childOfAnyOfThesePartitions`, `search`, `sort`, `page`, `limit`.
 Add:
-- ~~**`guids`** (array)~~ **DONE** — bulk lookup, through all layers + client + test.
+- **No per-entity `guids`.** Bulk lookup by id is centralized in
+  `/entities/by-guids` (see below), not scattered on each entity path. (The
+  partitions `guids` filter added earlier was reverted for this.)
 - **`rootsOnly`** (bool) — **true roots only: partitions with no parent**, paged.
   First query when the tree opens. **P0.**
 - **`withoutVisibleParentPartition`** (bool, access-scoped) — partitions with a
@@ -145,9 +148,15 @@ Add:
 - **`periodStart` / `periodEnd`** — by created/placed date. **P2.**
 - **`childOfAnyOfThesePartitions`** *(if partition-scoped)*. **P2.**
 
-### Entities (partition contents) — `/v1/entities`
+### Entities (partition contents + by-id resolve) — `/v1/entities`
 Have: `partitionGuid`, `types`, `search`, `sort`, `page`, `limit`.
 Add:
+- **`GET /entities/by-guids`** **DONE** — the unified bulk resolver: pass any
+  mix of entity ids and get back each one's kind, name, description and
+  partitions, access-scoped; ids the caller cannot access are left out
+  (→ restricted on the client). This is the one place bulk-by-id lives, so the
+  per-entity list endpoints stay focused on their own filters. Backs the web
+  `NameResolver`.
 - **`includeDescendents`** (bool) — include entities in descendant partitions,
   matching the inventory endpoint's flag. **P2.**
 
@@ -164,7 +173,8 @@ Add, for consistency:
 
 ## 3. Cross-cutting consistency gaps (quick wins)
 
-- **`guids`** missing on **Partitions**. (P0)
+- **Bulk lookup by id** is centralized in `GET /entities/by-guids` (DONE), not
+  a `guids` filter per entity. (done)
 - **`search`** missing on **ServiceAccounts**. (P1)
 - **`sort`** missing on **ServiceAccounts** and **SupplyOrders**. (P1)
 - **`isActive`** missing on **Users, UserGroups, Articles, ServiceAccounts**
