@@ -15,7 +15,8 @@ public sealed record UserGroupsQuery(
     string? Search = null,
     IReadOnlyCollection<Guid>? Guids = null,
     Guid? ParentUserGroupGuid = null,
-    bool? RootsOnly = null
+    bool? RootsOnly = null,
+    bool? WithoutVisibleParentGroup = null
 ) : IQuery<PagedResult<UserGroupSummaryDto>>;
 
 public sealed class UserGroupsQueryHandler(
@@ -47,6 +48,7 @@ public sealed class UserGroupsQueryHandler(
             query.Guids,
             query.ParentUserGroupGuid,
             query.RootsOnly,
+            query.WithoutVisibleParentGroup,
             cancellationToken);
 
         return userGroups;

@@ -29,6 +29,7 @@ public interface IUserQueryRepository
         IReadOnlyCollection<Guid>? guids = null,
         IReadOnlyCollection<Guid>? userGroupGuids = null,
         bool? ungrouped = null,
+        bool? withoutVisibleGroup = null,
         CancellationToken cancellationToken = default
     );
 }

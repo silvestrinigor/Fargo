@@ -153,4 +153,50 @@ public class UserListQueryTests(PostgresFixture postgres) : IClassFixture<Postgr
         Assert.Contains(loner.Guid, guids);
         Assert.DoesNotContain(member.Guid, guids);
     }
+
+    [Fact]
+    public async Task GetManyInfo_WithoutVisibleGroup_ReturnsUsersWhoseEveryGroupIsHidden()
+    {
+        var token = Guid.NewGuid().ToString("N")[..10];
+        UserGroup hiddenGroup, visibleGroup;
+        Actor hiddenOnly, hasVisible;
+        Partition visible;
+
+        await using (var context = postgres.CreateContext())
+        {
+            var global = await context.Partitions.FirstAsync(p => p.Guid == FargoCoreWellKnowGuids.GlobalPartitionGuid);
+            visible = Partition.CreatePartition(new Name($"p{token}"), global);
+
+            hiddenGroup = UserGroup.CreateUserGroup(new Nameid($"h{token}"));   // global only, not visible
+            visibleGroup = UserGroup.CreateUserGroup(new Nameid($"v{token}"));
+            visibleGroup.AddPartition(visible);
+
+            // Both users are reachable (in 'visible'); they differ only in whether their group is visible.
+            hiddenOnly = Actor.NewUser(new Nameid($"m{token}"));
+            hiddenOnly.AddPartition(visible);
+            hiddenOnly.User!.AddUserGroup(hiddenGroup);
+
+            hasVisible = Actor.NewUser(new Nameid($"g{token}"));
+            hasVisible.AddPartition(visible);
+            hasVisible.User!.AddUserGroup(visibleGroup);
+
+            context.Partitions.Add(visible);
+            context.UserGroups.AddRange(hiddenGroup, visibleGroup);
+            context.Actors.AddRange(hiddenOnly, hasVisible);
+
+            await context.SaveChangesAsync();
+        }
+
+        await using var read = postgres.CreateContext();
+
+        var page = await new UserRepository(read).GetManyInfoAsync(
+            new Pagination(new Page(1), new Limit(50)),
+            childOfAnyOfThesePartitions: [visible.Guid],
+            withoutVisibleGroup: true);
+
+        var guids = page.Items.Select(u => u.Guid).ToList();
+
+        Assert.Contains(hiddenOnly.Guid, guids);     // only membership is a hidden group
+        Assert.DoesNotContain(hasVisible.Guid, guids); // belongs to a visible group
+    }
 }

@@ -85,6 +85,7 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
         IReadOnlyCollection<Guid>? guids = null,
         IReadOnlyCollection<Guid>? userGroupGuids = null,
         bool? ungrouped = null,
+        bool? withoutVisibleGroup = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -111,6 +112,18 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
         if (ungrouped == true)
         {
             queryFiltered = queryFiltered.Where(u => u.UserGroupMemberships.Count == 0);
+        }
+
+        // Users who belong to groups but to none the actor can see: the "in groups you can't see" root bucket.
+        if (withoutVisibleGroup == true)
+        {
+            var accessibleGroups = UserGroupRepository
+                .ApplyPartitionFilter(context.UserGroups.AsNoTracking(), childOfAnyOfThesePartitions)
+                .Select(g => g.Guid);
+
+            queryFiltered = queryFiltered.Where(u =>
+                u.UserGroupMemberships.Count > 0
+                && !u.UserGroupMemberships.Any(m => accessibleGroups.Contains(m.UserGroupGuid)));
         }
 
         var totalCount = await queryFiltered.CountAsync(cancellationToken);

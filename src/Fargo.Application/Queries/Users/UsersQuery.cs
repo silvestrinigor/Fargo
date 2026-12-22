@@ -15,7 +15,8 @@ public sealed record UsersQuery(
     string? Search = null,
     IReadOnlyCollection<Guid>? Guids = null,
     IReadOnlyCollection<Guid>? UserGroupGuids = null,
-    bool? Ungrouped = null
+    bool? Ungrouped = null,
+    bool? WithoutVisibleGroup = null
 ) : IQuery<PagedResult<UserSummaryDto>>;
 
 public sealed class UsersQueryHandler(
@@ -46,6 +47,7 @@ public sealed class UsersQueryHandler(
             query.Guids,
             query.UserGroupGuids,
             query.Ungrouped,
+            query.WithoutVisibleGroup,
             cancellationToken);
 
         return users;

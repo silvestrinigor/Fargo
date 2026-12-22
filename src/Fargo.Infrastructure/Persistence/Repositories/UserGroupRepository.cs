@@ -88,6 +88,7 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
         IReadOnlyCollection<Guid>? guids = null,
         Guid? parentUserGroupGuid = null,
         bool? rootsOnly = null,
+        bool? withoutVisibleParentGroup = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -111,6 +112,17 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
         else if (rootsOnly == true)
         {
             queryFiltered = queryFiltered.Where(g => g.ParentUserGroupGuid == null);
+        }
+
+        // Groups whose parent exists but is not one the actor can see (an access-orphan): shown at the top of the
+        // tree next to the true roots. The accessible set is the same partition filter applied to the parent.
+        if (withoutVisibleParentGroup == true)
+        {
+            var accessible = ApplyPartitionFilter(userGroups.AsNoTracking(), childOfAnyOfThesePartitions)
+                .Select(g => g.Guid);
+
+            queryFiltered = queryFiltered.Where(g =>
+                g.ParentUserGroupGuid != null && !accessible.Contains(g.ParentUserGroupGuid.Value));
         }
 
         var totalCount = await queryFiltered.CountAsync(cancellationToken);

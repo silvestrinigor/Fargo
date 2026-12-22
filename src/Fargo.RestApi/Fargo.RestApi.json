@@ -5385,7 +5385,7 @@
           "Users"
         ],
         "summary": "Gets multiple users",
-        "description": "Retrieves a paginated list of users, including the total number of matching entries. Filter by userGroupGuids for the members of one or more groups, or by ungrouped=true for users in no group at all.",
+        "description": "Retrieves a paginated list of users, including the total number of matching entries. Filter by userGroupGuids for the members of one or more groups, by ungrouped=true for users in no group at all, or by withoutVisibleGroup=true for users whose every group is one the caller cannot see.",
         "operationId": "GetUsers",
         "parameters": [
           {
@@ -5461,6 +5461,13 @@
           },
           {
             "name": "ungrouped",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "withoutVisibleGroup",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -6529,7 +6536,7 @@
           "UserGroups"
         ],
         "summary": "Gets multiple user groups",
-        "description": "Retrieves a paginated list of user groups, including the total number of matching entries. Filter by parentUserGroupGuid for the direct children of one group, or by rootsOnly=true for the groups that have no parent; parentUserGroupGuid wins when both are given.",
+        "description": "Retrieves a paginated list of user groups, including the total number of matching entries. Filter by parentUserGroupGuid for the direct children of one group, by rootsOnly=true for the groups that have no parent (parentUserGroupGuid wins when both are given), or by withoutVisibleParentGroup=true for the groups whose parent is one the caller cannot see.",
         "operationId": "GetUserGroups",
         "parameters": [
           {
@@ -6602,6 +6609,13 @@
           },
           {
             "name": "rootsOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "withoutVisibleParentGroup",
             "in": "query",
             "schema": {
               "type": "boolean"

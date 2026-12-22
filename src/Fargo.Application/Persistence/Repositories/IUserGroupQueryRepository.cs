@@ -18,5 +18,6 @@ public interface IUserGroupQueryRepository
         IReadOnlyCollection<Guid>? guids = null,
         Guid? parentUserGroupGuid = null,
         bool? rootsOnly = null,
+        bool? withoutVisibleParentGroup = null,
         CancellationToken cancellationToken = default);
 }

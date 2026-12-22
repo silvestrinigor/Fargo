@@ -67,8 +67,9 @@ Add:
 - **`isActive`** (bool) — active/inactive filter. **P1.**
 
 Required summary field: `hasHiddenMembership` (bool, access-scoped) on the user
-summary, so a member row can show the lock without the client holding the full
-visible-group set.
+summary — **deferred**. The lazy tree works without it (a user row can omit the
+lock), the way the item tree shows a chevron for any container and reveals
+"empty" on expand. Revisit only if the lock indicator is wanted.
 
 ### User groups — `/v1/user-groups`
 **User groups form a hierarchy: a group can be nested inside another group.** A
@@ -90,9 +91,9 @@ Add:
   `childOfAnyOfThesePartitions`; for subtree search and counts. **P2.**
 - **`isActive`** (bool). **P1.**
 
-Required summary fields (so the lazy tree needs no probe queries):
-`childGroupCount` and `memberCount` on the group summary (access-scoped), so the
-UI knows whether to draw an expand chevron.
+Required summary fields (`childGroupCount`, `memberCount`) — **deferred**, same
+reasoning as the item tree: show an expand chevron for any group and reveal its
+children or "empty" on expand, so no per-row count query is needed.
 
 ### Partitions — `/v1/partitions`
 **Partitions form a hierarchy too**, with the same access-orphan case as groups:
@@ -191,12 +192,12 @@ Add, for consistency:
 ## 4. Priority summary
 
 **P0 — unblocks the Users lazy tree and batch name resolution**
-- Users: `userGroupGuids`, `ungrouped`, `withoutVisibleGroup`, and the
-  `hasHiddenMembership` summary field.
-- UserGroups: `rootsOnly`, `withoutVisibleParentGroup`, `parentUserGroupGuid`,
-  and the `childGroupCount` / `memberCount` summary fields.
+- Users: `userGroupGuids`, `ungrouped`, `withoutVisibleGroup` — **DONE**
+  (summary `hasHiddenMembership` deferred).
+- UserGroups: `rootsOnly`, `parentUserGroupGuid`, `withoutVisibleParentGroup` —
+  **DONE** (summary `childGroupCount` / `memberCount` deferred).
 - Partitions: `guids`, `rootsOnly`, `withoutVisibleParentPartition`,
-  `parentPartitionGuid`, and the `childPartitionCount` summary field.
+  `parentPartitionGuid` (and `childPartitionCount` deferred).
 
 **P1 — removes remaining client-side filtering / full loads**
 - Users: `descendantOfUserGroupGuids`, `isActive`.
