@@ -108,24 +108,6 @@
                                         <PartitionName Guid="parentGuid" State="ReferenceState.Restricted" />
                                     }
                                 </dd>
-
-                                <dt>@T["Field_Children"]</dt>
-                                <dd>
-                                    @if (Children.Count == 0)
-                                    {
-                                        <span>@T["Details_NoChildren"]</span>
-                                    }
-                                    else
-                                    {
-                                        <p class="muted">@T.Plural(Children.Count, "Children_Count")</p>
-                                        <ul class="partition-list">
-                                            @foreach (var child in Children)
-                                            {
-                                                <li><PartitionName Guid="child.Guid" Name="@child.Name" State="ReferenceState.Available" /></li>
-                                            }
-                                        </ul>
-                                    }
-                                </dd>
                             </dl>
                         </section>
                     </div>
