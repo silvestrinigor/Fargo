@@ -214,7 +214,11 @@
 
     private void Stop() => _cts?.Cancel();
 
-    public void Dispose() => _cts?.Dispose();
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
 
     private sealed class DisplayMessage
     {

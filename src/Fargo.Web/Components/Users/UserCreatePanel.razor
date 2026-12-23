@@ -325,6 +325,12 @@
 
             return found.Where(p => _access!.Partitions.Contains(p.Guid)).Take(8).ToList();
         }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return [];
+        }
         catch (Exception ex) when (ex is FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
         {
             return [];

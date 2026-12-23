@@ -101,6 +101,7 @@
   <data name="Inventory_Hint" xml:space="preserve"><value>Counts include the items inside containers within this one.</value></data>
   <data name="Usage_Lost" xml:space="preserve"><value>Lost: {0}, not counted in the capacity</value></data>
   <data name="Usage_Direct" xml:space="preserve"><value>The capacity counts what is directly inside this container. The list below counts every level.</value></data>
+  <data name="Usage_None" xml:space="preserve"><value>No capacity information for this container.</value></data>
   <data name="Band_None" xml:space="preserve"><value>Under 50% of the maximum</value></data>
   <data name="Band_Half" xml:space="preserve"><value>50% of the maximum or more</value></data>
   <data name="Band_High" xml:space="preserve"><value>High: 80% of the maximum or more</value></data>

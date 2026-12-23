@@ -39,6 +39,7 @@ else
             @if (_item is not null && _edit is not null && _original is not null)
             {
                 <ItemEditForm Item="_item" Article="_article" Original="_original" Model="_edit"
+                              CanEditGeneral="_access.CanEditItems"
                               CanChangePartitions="_access.CanChangeItemPartitions" CanSearchPartitions="_access.CanReadPartitions"
                               PartitionSearch="SearchPartitionsAsync" AccessiblePartitions="_access.Partitions"
                               @bind-ActiveTab="_tab" Saving="_saving" Error="@_editError" ServerErrors="_editServerErrors"
@@ -51,7 +52,8 @@ else
                     @if (_item is not null)
                     {
                         <ItemDetailsPane Item="_item" Article="_article" @bind-ActiveTab="_tab" Notice="@_notice" OnDismissNotice="@(() => _notice = null)" Busy="_busy"
-                                         CanEdit="_access.CanChangeItemPartitions" OnEdit="StartEdit"
+                                         ReloadToken="_detailsVersion"
+                                         CanEdit="_access.CanEditAnyItemPart" OnEdit="StartEdit"
                                          CanMarkLost="_access.CanMarkItemsLost" CanFix="_access.CanFixItems" CanMove="_access.CanMoveItems"
                                          CanAssemble="_access.CanAssembleKits" CanDelete="_access.CanDeleteItems"
                                          CanReadHistory="_access.CanReadItemEvents"
@@ -75,6 +77,8 @@ else
     private IReadOnlyList<Guid> _openPath = [];
 
     private Guid? _shownGuid;
+    // Bumped only when the details are (re)fetched, so the pane reloads then but not after partition names resolve.
+    private int _detailsVersion;
     private DetailsState _detailsState = DetailsState.Empty;
     private ItemDetails? _item;
     private ItemArticle? _article;
@@ -312,7 +316,7 @@ else
         }
 
         var dialog = await Dialogs.ShowConfirmationAsync(
-            T["Tree_MoveMessage", request.ItemLabel, request.ContainerLabel], T["Move_Button"], C["Action_Cancel"], T["Tree_MoveTitle"]);
+            T["Tree_MoveMessage", request.ItemLabel, request.ContainerLabel ?? string.Empty], T["Move_Button"], C["Action_Cancel"], T["Tree_MoveTitle"]);
 
         if ((await dialog.Result).Cancelled)
         {
@@ -417,6 +421,7 @@ else
             }
 
             _item = item;
+            _detailsVersion++;
             _detailsState = item is null ? DetailsState.NotFound : DetailsState.Ready;
 
             if (item is not null)

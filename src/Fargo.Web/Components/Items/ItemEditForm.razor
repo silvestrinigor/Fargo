@@ -14,12 +14,12 @@
                 <SectionHeader Title="@T["Section_Naming"]" Help="ItemHelp.General" />
                 <div class="fargo-field">
                     <FluentTextField @bind-Value="Model.Name" Label="@T["Field_Name"]" Immediate="true"
-                                     Disabled="Saving" Maxlength="100" />
+                                     Disabled="@(!CanEditGeneral || Saving)" Maxlength="100" />
                     <ValidationMessage For="() => Model.Name" />
                 </div>
                 <div class="fargo-field">
                     <FluentTextArea @bind-Value="Model.Description" Label="@T["Field_Description"]" Immediate="true" Rows="4"
-                                    Disabled="Saving" Maxlength="500" Resize="TextAreaResize.Vertical" />
+                                    Disabled="@(!CanEditGeneral || Saving)" Maxlength="500" Resize="TextAreaResize.Vertical" />
                     <ValidationMessage For="() => Model.Description" />
                 </div>
                 <p class="fargo-hint">@T["Edit_NamingHint"]</p>
@@ -46,6 +46,8 @@
     [Parameter, EditorRequired] public ItemEditModel Model { get; set; } = default!;
 
     [Parameter] public bool CanChangePartitions { get; set; }
+
+    [Parameter] public bool CanEditGeneral { get; set; }
 
     [Parameter] public bool CanSearchPartitions { get; set; }
 

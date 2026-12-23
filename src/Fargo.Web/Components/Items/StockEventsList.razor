@@ -1,4 +1,6 @@
 @inject NameResolver Names
+@inject NavigationManager Navigation
+@inject Fargo.Web.Authentication.CurrentUserApi CurrentUserApi
 @inject IStringLocalizer<ItemText> T
 @inject IStringLocalizer<HistoryText> H
 @* The stock events of a container, newest first: the event type, the article, the signed quantity, when it happened
@@ -90,8 +92,15 @@ else
 
             await ResolveAsync(page.Entries);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            if (CurrentUserApi.IsSessionExpired(ex))
+            {
+                Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+                return;
+            }
+
             _error = true;
         }
         finally

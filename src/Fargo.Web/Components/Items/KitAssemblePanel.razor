@@ -319,15 +319,7 @@
     }
     private async Task SubmitAsync()
     {
-        var fields = Current switch
-        {
-            Step.Kit => new[] { nameof(KitAssembleModel.Kit) },
-            Step.Components => [nameof(KitAssembleModel.Components)],
-            Step.Container => [nameof(KitAssembleModel.Container)],
-            _ => []
-        };
-
-        if (!StepValidation.Validate(_editContext, _messages, _model, fields))
+        if (!ValidateStep(Current))
         {
             return;
         }
@@ -339,8 +331,29 @@
             return;
         }
 
+        // The last step: validate every step and open the first one with an error.
+        foreach (var step in Steps)
+        {
+            if (!ValidateStep(step))
+            {
+                _index = Steps.IndexOf(step);
+
+                return;
+            }
+        }
+
         await AssembleAsync();
     }
+
+    private bool ValidateStep(Step step) => StepValidation.Validate(_editContext, _messages, _model, FieldsOf(step));
+
+    private static IReadOnlyList<string> FieldsOf(Step step) => step switch
+    {
+        Step.Kit => [nameof(KitAssembleModel.Kit)],
+        Step.Components => [nameof(KitAssembleModel.Components)],
+        Step.Container => [nameof(KitAssembleModel.Container)],
+        _ => []
+    };
 
     private async Task AssembleAsync()
     {

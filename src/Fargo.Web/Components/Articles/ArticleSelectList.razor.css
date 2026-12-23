@@ -68,7 +68,7 @@
     width: 18px;
     height: 18px;
     border: 1px solid var(--fargo-text-muted);
-    border-radius: 3px;
+    border-radius: var(--control-corner-radius, 4px);
 }
 
 .row.selected .mark {

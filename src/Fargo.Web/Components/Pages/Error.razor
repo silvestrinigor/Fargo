@@ -1,12 +1,14 @@
 @page "/Error"
 @attribute [ExcludeFromInteractiveRouting]
 @using System.Diagnostics
+@using Microsoft.Extensions.Hosting
 @inject IStringLocalizer<PageText> T
+@inject IHostEnvironment Env
 
 <PageTitle>@T["Error_PageTitle"]</PageTitle>
 
-<h1 class="text-danger">@T["Error_Title"]</h1>
-<h2 class="text-danger">@T["Error_Message"]</h2>
+<h1>@T["Error_Title"]</h1>
+<h2>@T["Error_Message"]</h2>
 
 @if (ShowRequestId)
 {
@@ -15,9 +17,12 @@
     </p>
 }
 
-<h3>@T["Error_DevelopmentTitle"]</h3>
-<p>@T["Error_DevelopmentP1"]</p>
-<p>@T["Error_DevelopmentP2"]</p>
+@if (Env.IsDevelopment())
+{
+    <h3>@T["Error_DevelopmentTitle"]</h3>
+    <p>@T["Error_DevelopmentP1"]</p>
+    <p>@T["Error_DevelopmentP2"]</p>
+}
 
 @code{
     [CascadingParameter]

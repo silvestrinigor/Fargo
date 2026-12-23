@@ -29,7 +29,7 @@
     <ChildContent>
         @* The whole tree is the drop surface: releasing anywhere over it drops onto the highlighted group. *@
         <div @ondragover:preventDefault="true" @ondrop="OnTreeDropAsync" @ondrop:preventDefault="true">
-        <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
+        <FluentTreeView @key="Tree" Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
             @if (!CanReadGroups)
             {
                 @* Without the permission to read groups there is no group dimension: a flat list of users. *@

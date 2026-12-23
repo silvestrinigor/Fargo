@@ -76,7 +76,7 @@ else
                                     Deleting="_deleting"
                                     OnDelete="DeleteAsync"
                                     CanReadHistory="_access.CanReadArticleEvents"
-                                    Notice="@_notice" OnDismissNotice="@(() => _notice = null)"
+                                    Notice="@_notice" NoticeKind="_noticeKind" OnDismissNotice="@(() => _notice = null)"
                                     @bind-ActiveTab="_viewTab"
                                     NoArticles="@(!_listLoading && _listError is null && _items.Count == 0)" />
             }
@@ -101,6 +101,7 @@ else
     private string? _editError;
     private IReadOnlyDictionary<string, IReadOnlyList<string>>? _editServerErrors;
     private string? _notice;
+    private StatusMessage.StatusKind _noticeKind = StatusMessage.StatusKind.Info;
     private bool _changingActive;
     private bool _deleting;
 
@@ -175,6 +176,7 @@ else
             // Leaving an article ends its edit; ConfirmLeaveAsync already asked about unsaved changes.
             CloseEdit();
             _notice = _pendingNotice;
+            _noticeKind = StatusMessage.StatusKind.Info;
             _pendingNotice = null;
 
             await LoadDetailsAsync();
@@ -311,6 +313,7 @@ else
         {
             CloseEdit();
             _notice = T["Notice_Saved"];
+            _noticeKind = StatusMessage.StatusKind.Info;
 
             await LoadDetailsAsync();
 
@@ -393,6 +396,7 @@ else
         catch (Exception ex) when (IsHandled(ex, out var message))
         {
             _notice = T[activate ? "Activate_Failed" : "Deactivate_Failed", message];
+            _noticeKind = StatusMessage.StatusKind.Error;
             _changingActive = false;
 
             return;
@@ -415,6 +419,7 @@ else
         await LoadDetailsAsync();
 
         _notice = activate ? T["Notice_Activated"] : T["Notice_Deactivated"];
+        _noticeKind = StatusMessage.StatusKind.Info;
     }
 
     private async Task DeleteAsync()
@@ -446,6 +451,7 @@ else
         {
             // The API refuses an article with items or one another article is built from, and says which.
             _notice = T["Delete_Failed", message];
+            _noticeKind = StatusMessage.StatusKind.Error;
             _deleting = false;
 
             return;

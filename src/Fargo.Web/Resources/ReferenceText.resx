@@ -38,10 +38,12 @@
   <data name="Reference_Restricted_UserGroup" xml:space="preserve"><value>Restricted user group</value></data>
   <data name="Reference_Restricted_Item" xml:space="preserve"><value>Restricted item</value></data>
   <data name="Reference_Restricted_ServiceAccount" xml:space="preserve"><value>Restricted service account</value></data>
+  <data name="Reference_Restricted_SupplyOrder" xml:space="preserve"><value>Restricted supply order</value></data>
   <data name="Reference_Hidden_User" xml:space="preserve"><value>Hidden user</value></data>
   <data name="Reference_Hidden_UserGroup" xml:space="preserve"><value>Hidden user group</value></data>
   <data name="Reference_Hidden_Item" xml:space="preserve"><value>Hidden item</value></data>
   <data name="Reference_Hidden_ServiceAccount" xml:space="preserve"><value>Hidden service account</value></data>
+  <data name="Reference_Hidden_SupplyOrder" xml:space="preserve"><value>Hidden supply order</value></data>
   <data name="Help_Restricted_User_Title" xml:space="preserve"><value>Restricted user</value></data>
   <data name="Help_Restricted_User_P1" xml:space="preserve"><value>You cannot see this user: it is in a partition you cannot access, or it no longer exists. Ask an administrator for access if you need it.</value></data>
   <data name="Help_Restricted_UserGroup_Title" xml:space="preserve"><value>Restricted user group</value></data>

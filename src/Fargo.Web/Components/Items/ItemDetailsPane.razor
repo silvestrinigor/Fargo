@@ -217,7 +217,7 @@
     private readonly Dictionary<Guid, ItemArticle> _articles = [];
     private CancellationTokenSource _cts = new();
     private Guid _shownItem;
-    private ItemDetails? _shownDetails;
+    private int _shownReloadToken = -1;
     // Changes with every reload of the item, so the stock events are read again after one is recorded.
     private int _stockVersion;
     private IReadOnlyList<ItemListItem>? _path;
@@ -273,12 +273,16 @@
 
     [Parameter] public string? Notice { get; set; }
 
+    /// <summary>Changes when the details are (re)fetched, so the pane reloads path and contents only then.</summary>
+    [Parameter] public int ReloadToken { get; set; }
+
     [Parameter] public EventCallback OnDismissNotice { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
-        // A new item, or the same item after a change: read its path and open topic again.
-        if (_shownItem == Item.Guid && ReferenceEquals(_shownDetails, Item))
+        // A new item, or the same item after it was re-fetched: read its path and open topic again. A reference
+        // change that only resolved partition names keeps the same ReloadToken, so it does not reload here.
+        if (_shownItem == Item.Guid && _shownReloadToken == ReloadToken)
         {
             return;
         }
@@ -288,7 +292,7 @@
         _stockVersion++;
 
         _shownItem = Item.Guid;
-        _shownDetails = Item;
+        _shownReloadToken = ReloadToken;
         _cts.Cancel();
         _cts = new CancellationTokenSource();
         _path = null;

@@ -106,6 +106,11 @@ public sealed record UserAccess(IReadOnlySet<int> Permissions, IReadOnlySet<Guid
 
     public bool CanChangeItemPartitions => Has(FargoPermissions.ChangeItemPartitions);
 
+    public bool CanEditItems => Has(FargoPermissions.EditItem);
+
+    /// <summary>Whether any topic of an item can be edited, which decides if the Edit button shows.</summary>
+    public bool CanEditAnyItemPart => CanEditItems || CanChangeItemPartitions;
+
     public bool CanAssembleKits => Has(FargoPermissions.AssembleArticle);
 
     public bool CanReadItemEvents => Has(FargoPermissions.ReadItemEvents);

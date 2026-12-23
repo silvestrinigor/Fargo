@@ -141,7 +141,7 @@
                     <p class="fargo-hint">@T["Password_ExpirationHint"]</p>
                     <div class="fargo-inline">
                         <FluentNumberField TValue="int?" @bind-Value="_expirationDays" Min="1" Max="3650" Immediate="true"
-                                           Label="@T["Password_ExpirationDaysLabel"]" Disabled="_passwordBusy" Style="width: 200px;" />
+                                           Label="@T["Password_ExpirationDaysLabel"]" Disabled="_passwordBusy" Style="min-width: 200px;" />
                         <FluentButton Appearance="Appearance.Outline" Loading="_passwordBusy" Disabled="@(_passwordBusy || _expirationDays is null or < 1 or > 3650)"
                                       OnClick="() => SetExpirationAsync(_expirationDays)">
                             @T["Password_SetExpiration"]
@@ -159,7 +159,7 @@
                     <SectionHeader Title="@T["Section_PasswordReset"]" Help="UserHelp.PasswordReset" />
                     <div class="fargo-inline">
                         <FluentTextField @bind-Value="_newPassword" TextFieldType="TextFieldType.Password" Immediate="true" Maxlength="512"
-                                         Label="@T["Password_NewLabel"]" autocomplete="new-password" Disabled="_passwordBusy" Style="width: 280px;" />
+                                         Label="@T["Password_NewLabel"]" autocomplete="new-password" Disabled="_passwordBusy" Style="min-width: 280px;" />
                         <FluentButton Appearance="Appearance.Outline" Loading="_passwordBusy"
                                       Disabled="@(_passwordBusy || (_newPassword?.Length ?? 0) < 9)" OnClick="ResetPasswordAsync">
                             @T["Password_Reset"]

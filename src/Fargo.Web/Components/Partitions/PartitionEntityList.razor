@@ -43,7 +43,7 @@
                         <span class="entity-title">
                             @if (row.TitleState != ReferenceState.Available)
                             {
-                                <span class="muted">@ReferenceHelp.Label(R, EntityKind.Article, row.TitleState)</span>
+                                <span class="muted">@PlaceholderLabel(row)</span>
                             }
                             else if (row.Href is not null)
                             {
@@ -108,6 +108,31 @@
         PartitionEntityKind.ServiceAccount => new RegularIcons.Size16.Bot(),
         PartitionEntityKind.SupplyOrder => new RegularIcons.Size16.Receipt(),
         _ => row.Admin ? new RegularIcons.Size16.PeopleTeam() : new RegularIcons.Size16.People()
+    };
+
+    // So a restricted or hidden row is worded for its own kind, not always as an article. Supply orders have no
+    // EntityKind of their own (they have no page), so their placeholder text is read straight from the resources.
+    private string PlaceholderLabel(PartitionEntityRow row)
+    {
+        if (row.Kind == PartitionEntityKind.SupplyOrder
+            && row.TitleState is ReferenceState.Restricted or ReferenceState.NoPermission)
+        {
+            var state = row.TitleState == ReferenceState.NoPermission ? "Hidden" : "Restricted";
+
+            return R[$"Reference_{state}_SupplyOrder"];
+        }
+
+        return ReferenceHelp.Label(R, EntityKindOf(row.Kind), row.TitleState);
+    }
+
+    private static EntityKind EntityKindOf(PartitionEntityKind kind) => kind switch
+    {
+        PartitionEntityKind.Article => EntityKind.Article,
+        PartitionEntityKind.Item => EntityKind.Item,
+        PartitionEntityKind.User => EntityKind.User,
+        PartitionEntityKind.UserGroup => EntityKind.UserGroup,
+        PartitionEntityKind.ServiceAccount => EntityKind.ServiceAccount,
+        _ => EntityKind.Article
     };
 
     protected override Task OnInitializedAsync() => LoadAsync(reset: true);
