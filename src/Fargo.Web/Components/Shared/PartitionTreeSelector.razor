@@ -19,6 +19,11 @@ else
 
 @code {
     private string? _search;
+
+    // What the user opened by hand. A search also opens the path to each match (Filter.Open); both keep a node open,
+    // so manually expanded nodes no longer snap shut on the next render (which hid deeper levels).
+    private readonly HashSet<Guid> _expanded = [];
+
     private PartitionTreeFilter Filter => Tree.Filter(_search);
 
     [Parameter, EditorRequired] public PartitionTree Tree { get; set; } = PartitionTree.Empty;
@@ -28,7 +33,8 @@ else
     [Parameter] public EventCallback OnChanged { get; set; }
 
     private RenderFragment Node(PartitionItem partition) => @<FluentTreeItem @key="partition.Guid"
-        Expanded="@(partition.IsGlobal || Filter.Open.Contains(partition.Guid))">
+        Expanded="@IsOpen(partition)"
+        ExpandedChanged="@(open => SetOpen(partition, open))">
         <FluentCheckbox Value="@Selected.Any(x => x.Guid == partition.Guid)"
                         ValueChanged="@(value => ToggleAsync(partition, value))"
                         Disabled="@(Disabled || (Selected.Any(x => x.Guid == partition.Guid) && Accessible is not null && !Accessible.Contains(partition.Guid)))"
@@ -38,6 +44,21 @@ else
             @Node(child)
         }
     </FluentTreeItem>;
+
+    private bool IsOpen(PartitionItem partition)
+        => partition.IsGlobal || _expanded.Contains(partition.Guid) || Filter.Open.Contains(partition.Guid);
+
+    private void SetOpen(PartitionItem partition, bool open)
+    {
+        if (open)
+        {
+            _expanded.Add(partition.Guid);
+        }
+        else if (!partition.IsGlobal)
+        {
+            _expanded.Remove(partition.Guid);
+        }
+    }
 
     private async Task ToggleAsync(PartitionItem partition, bool selected)
     {

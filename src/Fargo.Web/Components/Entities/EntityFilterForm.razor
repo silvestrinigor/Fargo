@@ -18,9 +18,12 @@
             <FluentStack Orientation="Orientation.Vertical" VerticalGap="4">
                 @foreach (var option in _options)
                 {
-                    <FluentCheckbox Value="@_selectedTypes.Contains(option.Type)"
-                                    ValueChanged="@(value => ToggleTypeAsync(option.Type, value))"
-                                    Label="@T[option.LabelKey]" />
+                    <div class="type-option">
+                        <FluentIcon Value="@IconFor(option.Type)" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                        <FluentCheckbox Value="@_selectedTypes.Contains(option.Type)"
+                                        ValueChanged="@(value => ToggleTypeAsync(option.Type, value))"
+                                        Label="@T[option.LabelKey]" />
+                    </div>
                 }
             </FluentStack>
         }
@@ -80,6 +83,15 @@
 
         await LoadTreeAsync();
     }
+
+    private static Icon IconFor(int type) => type switch
+    {
+        0 => new RegularIcons.Size20.Box(),
+        1 => new RegularIcons.Size20.BoxMultiple(),
+        2 => new RegularIcons.Size20.People(),
+        3 => new RegularIcons.Size20.PeopleTeam(),
+        _ => new RegularIcons.Size20.Receipt()
+    };
 
     private static IReadOnlyList<TypeOption> OptionsFor(UserAccess access)
     {

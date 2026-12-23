@@ -10,8 +10,22 @@
 <section class="entity-section">
     <SectionHeader Title="@T["Entities_Title"]" Help="Help" />
 
-    <FluentSearch Value="@_search" ValueChanged="SearchChangedAsync" Immediate="true" ImmediateDelay="300"
-                  Placeholder="@T["Entities_Search"]" aria-label="@T["Entities_Search"]" Style="width: 100%;" />
+    @if (ManualSearch)
+    {
+        <div class="entity-search">
+            <FluentSearch Value="@_searchInput" ValueChanged="@(value => _searchInput = value)"
+                          @onkeydown="SearchKeyDownAsync"
+                          Placeholder="@T["Entities_Search"]" aria-label="@T["Entities_Search"]" Style="flex: 1;" />
+            <FluentButton Appearance="Appearance.Accent" Disabled="_loading" OnClick="ApplySearchAsync">
+                @T["Entities_SearchAction"]
+            </FluentButton>
+        </div>
+    }
+    else
+    {
+        <FluentSearch Value="@_search" ValueChanged="SearchChangedAsync" Immediate="true" ImmediateDelay="300"
+                      Placeholder="@T["Entities_Search"]" aria-label="@T["Entities_Search"]" Style="width: 100%;" />
+    }
 
     <div class="entity-summary" aria-live="polite">
         @if (!_loading && _error is null)
@@ -68,7 +82,34 @@
             }
         </ul>
 
-        @if (_hasNextPage)
+        @if (Paged)
+        {
+            @if (TotalPages > 1)
+            {
+                <nav class="entity-pager" aria-label="@T["Entities_Pagination"]">
+                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_loading || _page <= 1)"
+                                  Title="@T["Entities_Previous"]" aria-label="@T["Entities_Previous"]"
+                                  OnClick="@(() => GoToPageAsync(_page - 1))">
+                        <FluentIcon Value="@(new RegularIcons.Size16.ChevronLeft())" Color="Color.Custom" CustomColor="currentColor" />
+                    </FluentButton>
+                    @foreach (var number in PageNumbers())
+                    {
+                        <FluentButton Appearance="@(number == _page ? Appearance.Accent : Appearance.Stealth)"
+                                      Disabled="@(_loading || number == _page)"
+                                      aria-current="@(number == _page ? "page" : null)"
+                                      OnClick="@(() => GoToPageAsync(number))">
+                            @number
+                        </FluentButton>
+                    }
+                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_loading || _page >= TotalPages)"
+                                  Title="@T["Entities_Next"]" aria-label="@T["Entities_Next"]"
+                                  OnClick="@(() => GoToPageAsync(_page + 1))">
+                        <FluentIcon Value="@(new RegularIcons.Size16.ChevronRight())" Color="Color.Custom" CustomColor="currentColor" />
+                    </FluentButton>
+                </nav>
+            }
+        }
+        else if (_hasNextPage)
         {
             <div class="entity-more">
                 <FluentButton Appearance="Appearance.Outline" Loading="_loading" Disabled="_loading" OnClick="LoadMoreAsync">
@@ -98,6 +139,16 @@
 
     [Parameter] public HelpTopic? Help { get; set; }
 
+    /// <summary>Show numbered pages instead of a "load more" button, keeping only the current page in memory.</summary>
+    [Parameter] public bool Paged { get; set; }
+
+    /// <summary>Search when the button is pressed instead of as the user types.</summary>
+    [Parameter] public bool ManualSearch { get; set; }
+
+    private string? _searchInput;
+
+    private int TotalPages => Math.Max(1, (_total + PageSize - 1) / PageSize);
+
     private bool _initialized;
     private IReadOnlyCollection<Guid>? _appliedPartitions;
     private IReadOnlyCollection<int>? _appliedTypes;
@@ -114,7 +165,7 @@
         _appliedPartitions = PartitionGuids;
         _appliedTypes = Types;
 
-        await LoadAsync(reset: true);
+        await LoadPageAsync(1, append: false);
     }
 
     private static bool SameSet<T>(IReadOnlyCollection<T>? a, IReadOnlyCollection<T>? b)
@@ -181,17 +232,51 @@
     {
         _search = value;
 
-        await LoadAsync(reset: true);
+        await LoadPageAsync(1, append: false);
     }
 
-    private Task LoadMoreAsync() => LoadAsync(reset: false);
+    private async Task SearchKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await ApplySearchAsync();
+        }
+    }
 
-    private async Task LoadAsync(bool reset)
+    private async Task ApplySearchAsync()
+    {
+        _search = _searchInput;
+
+        await LoadPageAsync(1, append: false);
+    }
+
+    private Task LoadMoreAsync() => LoadPageAsync(_page + 1, append: true);
+
+    private Task GoToPageAsync(int page)
+    {
+        var target = Math.Clamp(page, 1, TotalPages);
+
+        return target == _page ? Task.CompletedTask : LoadPageAsync(target, append: false);
+    }
+
+    // The window of page numbers shown around the current page.
+    private IEnumerable<int> PageNumbers()
+    {
+        const int window = 2;
+        var start = Math.Max(1, _page - window);
+        var end = Math.Min(TotalPages, _page + window);
+
+        for (var page = start; page <= end; page++)
+        {
+            yield return page;
+        }
+    }
+
+    private async Task LoadPageAsync(int page, bool append)
     {
         _cts?.Cancel();
 
         var cts = _cts = new CancellationTokenSource();
-        var page = reset ? 1 : _page + 1;
 
         _loading = true;
         _error = null;
@@ -205,7 +290,8 @@
                 return;
             }
 
-            if (reset)
+            // Not appended means the current page replaces the previous one, so only one page is ever held.
+            if (!append)
             {
                 _rows.Clear();
             }
