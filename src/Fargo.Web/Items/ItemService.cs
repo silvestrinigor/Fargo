@@ -1,4 +1,4 @@
-﻿using Fargo.Client.ErrorHandling;
+using Fargo.Client.ErrorHandling;
 using Fargo.Client.Models;
 using Fargo.Web.Authentication;
 using Fargo.Web.Common;
@@ -110,7 +110,7 @@ public sealed class ItemService(CurrentUserApi api, NameResolver nameResolver, U
             .Select(e => new HistoryEntry(e.Guid!.Value, e.EventType ?? 0, e.OccurredAt, e.ActorGuid))
             .ToList();
 
-        return new HistoryPage(entries, result?.HasNextPage ?? false);
+        return new HistoryPage(entries, result?.TotalCount ?? entries.Count, result?.HasNextPage ?? false);
     }
 
     public async Task<IReadOnlyList<ContainerInventoryLine>> GetInventoryAsync(Guid containerGuid, CancellationToken cancellationToken = default)

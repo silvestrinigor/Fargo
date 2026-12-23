@@ -196,6 +196,7 @@
                     {
                         <EntityHistory @key="Group.Guid"
                                        LoadPage="@(page => UserApi.GetUserGroupHistoryAsync(Group.Guid, page, HistoryPageSize))"
+                                   PageSize="HistoryPageSize"
                                        Label="@(value => UserLabels.UserGroupEventType(T, value))" />
                     }
                 </section>

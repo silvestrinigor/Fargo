@@ -8,9 +8,9 @@ namespace Fargo.Web.Common;
 public sealed record HistoryEntry(Guid Guid, int EventType, DateTimeOffset? OccurredAt, Guid? ActorGuid);
 
 /// <summary>
-/// One page of history entries, newest first, with whether older ones remain.
+/// One page of history entries, newest first, with the total number of events and whether older ones remain.
 /// </summary>
-public sealed record HistoryPage(IReadOnlyList<HistoryEntry> Entries, bool HasNextPage)
+public sealed record HistoryPage(IReadOnlyList<HistoryEntry> Entries, int TotalCount, bool HasNextPage)
 {
-    public static readonly HistoryPage Empty = new([], false);
+    public static readonly HistoryPage Empty = new([], 0, false);
 }

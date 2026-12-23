@@ -119,6 +119,6 @@ public sealed class StockEventService(CurrentUserApi api)
                 e.CorrelationGuid))
             .ToList();
 
-        return new StockEventPage(entries, result?.HasNextPage ?? false);
+        return new StockEventPage(entries, result?.TotalCount ?? entries.Count, result?.HasNextPage ?? false);
     }
 }

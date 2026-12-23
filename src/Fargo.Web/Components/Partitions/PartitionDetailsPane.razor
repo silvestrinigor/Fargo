@@ -123,7 +123,7 @@
                             }
                             else
                             {
-                                <PartitionEntityList @key="Partition.Guid" PartitionGuids="@(new[] { Partition.Guid })" Help="@(Partition.IsGlobal ? PartitionHelp.EntitiesGlobal : PartitionHelp.Entities)" />
+                                <PartitionEntityList @key="Partition.Guid" PartitionGuids="@(new[] { Partition.Guid })" Paged="true" Help="@(Partition.IsGlobal ? PartitionHelp.EntitiesGlobal : PartitionHelp.Entities)" />
                             }
                         }
                     </div>
@@ -138,6 +138,7 @@
                                 {
                                     <EntityHistory @key="Partition.Guid"
                                                    LoadPage="@(page => PartitionApi.GetHistoryAsync(Partition.Guid, page, HistoryPageSize))"
+                                   PageSize="HistoryPageSize"
                                                    Label="@(value => PartitionLabels.EventType(T, value))" />
                                 }
                             </section>

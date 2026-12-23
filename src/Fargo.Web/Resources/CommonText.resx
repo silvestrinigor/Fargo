@@ -13,6 +13,9 @@
   <data name="Color_None" xml:space="preserve"><value>No color</value></data>
   <data name="Action_Save" xml:space="preserve"><value>Save</value></data>
   <data name="Action_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Pager_Label" xml:space="preserve"><value>Pages</value></data>
+  <data name="Pager_Previous" xml:space="preserve"><value>Previous page</value></data>
+  <data name="Pager_Next" xml:space="preserve"><value>Next page</value></data>
   <data name="Action_Back" xml:space="preserve"><value>Back</value></data>
   <data name="Action_Dismiss" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Action_Create" xml:space="preserve"><value>Create</value></data>

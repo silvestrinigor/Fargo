@@ -32,18 +32,31 @@ else
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
 
+    /// <summary>Label each partition with its full path (default) or with just its name.</summary>
+    [Parameter] public bool ShowPath { get; set; } = true;
+
+    /// <summary>Emphasise the selected partitions and mute the rest.</summary>
+    [Parameter] public bool HighlightSelection { get; set; }
+
     private RenderFragment Node(PartitionItem partition) => @<FluentTreeItem @key="partition.Guid"
         Expanded="@IsOpen(partition)"
         ExpandedChanged="@(open => SetOpen(partition, open))">
-        <FluentCheckbox Value="@Selected.Any(x => x.Guid == partition.Guid)"
+        <FluentCheckbox Value="@IsSelected(partition)"
+                        Class="@HighlightClass(partition)"
                         ValueChanged="@(value => ToggleAsync(partition, value))"
-                        Disabled="@(Disabled || (Selected.Any(x => x.Guid == partition.Guid) && Accessible is not null && !Accessible.Contains(partition.Guid)))"
-                        Label="@Tree.PathText(partition.Guid)" />
+                        Disabled="@(Disabled || (IsSelected(partition) && Accessible is not null && !Accessible.Contains(partition.Guid)))"
+                        Label="@(ShowPath ? Tree.PathText(partition.Guid) : partition.Name)" />
         @foreach (var child in Tree.ChildrenOf(partition.Guid).Where(x => Filter.Visible.Contains(x.Guid)))
         {
             @Node(child)
         }
     </FluentTreeItem>;
+
+    private bool IsSelected(PartitionItem partition) => Selected.Any(x => x.Guid == partition.Guid);
+
+    // Emphasise the selected partitions and mute the rest, only when the caller asks (the Entities filter).
+    private string? HighlightClass(PartitionItem partition)
+        => HighlightSelection ? (IsSelected(partition) ? "fargo-partition-on" : "fargo-partition-off") : null;
 
     private bool IsOpen(PartitionItem partition)
         => partition.IsGlobal || _expanded.Contains(partition.Guid) || Filter.Open.Contains(partition.Guid);

@@ -399,6 +399,27 @@ html body .fargo-tree fluent-tree-item[data-pinned] fluent-tree-item {
     padding: 12px;
 }
 
+/* Numbered page navigation (Shared/Pager): a centred, wrapping row of page buttons. */
+.fargo-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+}
+
+/* Partition tree selector in a filter: the chosen partitions stand out, the rest recede. The label colour follows
+   the neutral token the checkbox reads. */
+.fargo-partition-on {
+    --neutral-foreground-rest: var(--fargo-text-strong);
+    font-weight: 600;
+}
+
+.fargo-partition-off {
+    --neutral-foreground-rest: var(--fargo-text-muted);
+}
+
 /* ----- Entity pages: the shared master-detail layout of users, items and service accounts ----- */
 
 /* Fills the content area. The divider sits halfway: 16px on each side, the same step as the content padding. */

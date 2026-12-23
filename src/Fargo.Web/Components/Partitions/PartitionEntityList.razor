@@ -7,7 +7,7 @@
 @inject IStringLocalizer<PartitionText> T
 @inject IStringLocalizer<ReferenceText> R
 
-<section class="entity-section @(Paged ? "entity-section--filled" : null)">
+<section class="entity-section @(Fill ? "entity-section--filled" : null)">
     <SectionHeader Title="@T["Entities_Title"]" Help="Help" />
 
     @if (!ExternalSearch)
@@ -73,30 +73,7 @@
 
         @if (Paged)
         {
-            @if (TotalPages > 1)
-            {
-                <nav class="entity-pager" aria-label="@T["Entities_Pagination"]">
-                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_loading || _page <= 1)"
-                                  Title="@T["Entities_Previous"]" aria-label="@T["Entities_Previous"]"
-                                  OnClick="@(() => GoToPageAsync(_page - 1))">
-                        <FluentIcon Value="@(new RegularIcons.Size16.ChevronLeft())" Color="Color.Custom" CustomColor="currentColor" />
-                    </FluentButton>
-                    @foreach (var number in PageNumbers())
-                    {
-                        <FluentButton Appearance="@(number == _page ? Appearance.Accent : Appearance.Stealth)"
-                                      Disabled="@(_loading || number == _page)"
-                                      aria-current="@(number == _page ? "page" : null)"
-                                      OnClick="@(() => GoToPageAsync(number))">
-                            @number
-                        </FluentButton>
-                    }
-                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_loading || _page >= TotalPages)"
-                                  Title="@T["Entities_Next"]" aria-label="@T["Entities_Next"]"
-                                  OnClick="@(() => GoToPageAsync(_page + 1))">
-                        <FluentIcon Value="@(new RegularIcons.Size16.ChevronRight())" Color="Color.Custom" CustomColor="currentColor" />
-                    </FluentButton>
-                </nav>
-            }
+            <Pager Page="_page" TotalPages="TotalPages" Disabled="_loading" OnPage="GoToPageAsync" />
         }
         else if (_hasNextPage)
         {
@@ -130,6 +107,9 @@
 
     /// <summary>Show numbered pages instead of a "load more" button, keeping only the current page in memory.</summary>
     [Parameter] public bool Paged { get; set; }
+
+    /// <summary>Fill the pane height and scroll only the row list, keeping the pager in view (the explorer layout).</summary>
+    [Parameter] public bool Fill { get; set; }
 
     /// <summary>
     /// The search text is supplied from outside (the filter form) instead of an internal search box. When set, the
@@ -248,19 +228,6 @@
         var target = Math.Clamp(page, 1, TotalPages);
 
         return target == _page ? Task.CompletedTask : LoadPageAsync(target, append: false);
-    }
-
-    // The window of page numbers shown around the current page.
-    private IEnumerable<int> PageNumbers()
-    {
-        const int window = 2;
-        var start = Math.Max(1, _page - window);
-        var end = Math.Min(TotalPages, _page + window);
-
-        for (var page = start; page <= end; page++)
-        {
-            yield return page;
-        }
     }
 
     private async Task LoadPageAsync(int page, bool append)

@@ -176,6 +176,7 @@
                             <SectionHeader Title="@T["Section_StockEvents"]" Help="ItemHelp.StockEvents" />
                             <StockEventsList @key="@($"{Item.Guid}/{_stockVersion}")"
                                              LoadPage="@(page => StockApi.ListAsync(Item.Guid, page, MovementPageSize))"
+                                             PageSize="MovementPageSize"
                                              Label="@(value => StockEventLabels.EventType(T, value))" />
                         </section>
                     }
@@ -200,6 +201,7 @@
                     {
                         <EntityHistory @key="Item.Guid"
                                        LoadPage="@(page => ItemApi.GetHistoryAsync(Item.Guid, page, HistoryPageSize))"
+                                   PageSize="HistoryPageSize"
                                        Label="@(value => ItemLabels.EventType(T, value))" />
                     }
                 </section>

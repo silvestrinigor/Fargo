@@ -1,14 +1,14 @@
 @inject NameResolver Names
 @inject IStringLocalizer<HistoryText> T
 @* An entity's events, newest first, one line each: the event type, when it happened and who caused it. The page
-   passes a loader bound to its service and a label function for the entity's event types. Loaded lazily: the
-   component is mounted only when its topic is open. *@
+   passes a loader bound to its service and a label function for the entity's event types. One page is held at a
+   time and the pager moves between them. Loaded lazily: the component is mounted only when its topic is open. *@
 
 @if (_error is not null)
 {
     <StatusMessage Kind="StatusMessage.StatusKind.Error">@T["Error"]</StatusMessage>
 }
-else if (_loading)
+else if (_loading && _entries.Count == 0)
 {
     <FluentProgressRing Width="20px" />
 }
@@ -28,12 +28,7 @@ else
         }
     </ol>
 
-    @if (_hasNext)
-    {
-        <FluentButton Appearance="Appearance.Outline" Loading="_loadingMore" Disabled="_loadingMore" OnClick="LoadMoreAsync">
-            @T["LoadMore"]
-        </FluentButton>
-    }
+    <Pager Page="_page" TotalPages="TotalPages" Disabled="_loading" OnPage="GoToPageAsync" />
 }
 
 @code {
@@ -43,22 +38,43 @@ else
     /// <summary>Words one numeric event type for display.</summary>
     [Parameter, EditorRequired] public Func<int, string> Label { get; set; } = default!;
 
+    /// <summary>The page size the loader uses, so the number of pages can be shown.</summary>
+    [Parameter] public int PageSize { get; set; } = 50;
+
     private readonly List<HistoryEntry> _entries = [];
     private readonly Dictionary<Guid, ResolvedName> _actors = [];
     private bool _loading = true;
-    private bool _loadingMore;
-    private bool _hasNext;
     private string? _error;
     private int _page = 1;
+    private int _total;
 
-    protected override async Task OnInitializedAsync()
+    private int TotalPages => Math.Max(1, (_total + PageSize - 1) / PageSize);
+
+    protected override Task OnInitializedAsync() => LoadAsync(1);
+
+    private Task GoToPageAsync(int page)
     {
+        var target = Math.Clamp(page, 1, TotalPages);
+
+        return target == _page ? Task.CompletedTask : LoadAsync(target);
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        _loading = true;
+        _error = null;
+
         try
         {
-            var first = await LoadPage(_page);
-            _entries.AddRange(first.Entries);
-            _hasNext = first.HasNextPage;
-            await ResolveActorsAsync(first.Entries);
+            var result = await LoadPage(page);
+
+            // Replaced, not appended, so only one page is ever held in memory.
+            _entries.Clear();
+            _entries.AddRange(result.Entries);
+            _total = result.TotalCount;
+            _page = page;
+
+            await ResolveActorsAsync(result.Entries);
         }
         catch (Exception)
         {
@@ -67,28 +83,6 @@ else
         finally
         {
             _loading = false;
-        }
-    }
-
-    private async Task LoadMoreAsync()
-    {
-        _loadingMore = true;
-
-        try
-        {
-            var next = await LoadPage(_page + 1);
-            _page++;
-            _entries.AddRange(next.Entries);
-            _hasNext = next.HasNextPage;
-            await ResolveActorsAsync(next.Entries);
-        }
-        catch (Exception)
-        {
-            _error = T["Error"];
-        }
-        finally
-        {
-            _loadingMore = false;
         }
     }
 

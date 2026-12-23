@@ -135,4 +135,4 @@ public sealed record StockEventEntry(
     Guid? ActorGuid,
     Guid? CorrelationGuid);
 
-public sealed record StockEventPage(IReadOnlyList<StockEventEntry> Entries, bool HasNextPage);
+public sealed record StockEventPage(IReadOnlyList<StockEventEntry> Entries, int TotalCount, bool HasNextPage);

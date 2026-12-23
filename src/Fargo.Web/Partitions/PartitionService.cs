@@ -33,7 +33,7 @@ public sealed class PartitionService(CurrentUserApi api, NameResolver nameResolv
             .Select(e => new HistoryEntry(e.Guid!.Value, e.EventType ?? 0, e.OccurredAt, e.ActorGuid))
             .ToList();
 
-        return new HistoryPage(entries, result?.HasNextPage ?? false);
+        return new HistoryPage(entries, result?.TotalCount ?? entries.Count, result?.HasNextPage ?? false);
     }
 
     /// <summary>The largest page the API returns.</summary>

@@ -33,15 +33,6 @@
     padding: 8px;
 }
 
-.entity-pager {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 8px;
-}
-
 .entity-list {
     margin: 0;
     padding: 0;
