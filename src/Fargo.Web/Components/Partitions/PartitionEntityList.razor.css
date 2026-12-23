@@ -6,6 +6,8 @@
     border: 1px solid var(--fargo-border);
     border-radius: var(--control-corner-radius, 4px);
     background: var(--fargo-surface);
+    /* The pinned pager sits on the card, so it takes the card's surface rather than the content background. */
+    --fargo-pager-bg: var(--fargo-surface);
 }
 
 /* The explorer fills the pane and scrolls only the row list, so the pager stays in view without scrolling. */

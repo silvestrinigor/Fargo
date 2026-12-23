@@ -399,14 +399,20 @@ html body .fargo-tree fluent-tree-item[data-pinned] fluent-tree-item {
     padding: 12px;
 }
 
-/* Numbered page navigation (Shared/Pager): a centred, wrapping row of page buttons. */
+/* Numbered page navigation (Shared/Pager): a centred, wrapping row of page buttons, pinned to the bottom of its
+   scroll container so the pages stay in view without scrolling. The background follows the surrounding surface. */
 .fargo-pager {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 4px;
     padding: 8px;
+    background: var(--fargo-pager-bg, var(--fargo-bg));
+    border-top: 1px solid var(--fargo-border);
 }
 
 /* Partition tree selector in a filter: the chosen partitions stand out, the rest recede. The label colour follows
