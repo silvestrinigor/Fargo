@@ -7,21 +7,10 @@
 @inject IStringLocalizer<PartitionText> T
 @inject IStringLocalizer<ReferenceText> R
 
-<section class="entity-section">
+<section class="entity-section @(Paged ? "entity-section--filled" : null)">
     <SectionHeader Title="@T["Entities_Title"]" Help="Help" />
 
-    @if (ManualSearch)
-    {
-        <div class="entity-search">
-            <FluentSearch Value="@_searchInput" ValueChanged="@(value => _searchInput = value)"
-                          @onkeydown="SearchKeyDownAsync"
-                          Placeholder="@T["Entities_Search"]" aria-label="@T["Entities_Search"]" Style="flex: 1;" />
-            <FluentButton Appearance="Appearance.Accent" Disabled="_loading" OnClick="ApplySearchAsync">
-                @T["Entities_SearchAction"]
-            </FluentButton>
-        </div>
-    }
-    else
+    @if (!ExternalSearch)
     {
         <FluentSearch Value="@_search" ValueChanged="SearchChangedAsync" Immediate="true" ImmediateDelay="300"
                       Placeholder="@T["Entities_Search"]" aria-label="@T["Entities_Search"]" Style="width: 100%;" />
@@ -142,10 +131,16 @@
     /// <summary>Show numbered pages instead of a "load more" button, keeping only the current page in memory.</summary>
     [Parameter] public bool Paged { get; set; }
 
-    /// <summary>Search when the button is pressed instead of as the user types.</summary>
-    [Parameter] public bool ManualSearch { get; set; }
+    /// <summary>
+    /// The search text is supplied from outside (the filter form) instead of an internal search box. When set, the
+    /// list hides its own search field and re-queries whenever <see cref="Search"/> changes.
+    /// </summary>
+    [Parameter] public bool ExternalSearch { get; set; }
 
-    private string? _searchInput;
+    /// <summary>The external search text, used only when <see cref="ExternalSearch"/> is true.</summary>
+    [Parameter] public string? Search { get; set; }
+
+    private string? _appliedSearch;
 
     private int TotalPages => Math.Max(1, (_total + PageSize - 1) / PageSize);
 
@@ -156,7 +151,12 @@
     // The explorer changes the filters on the same instance, so re-query whenever they change, not only on first load.
     protected override async Task OnParametersSetAsync()
     {
-        if (_initialized && SameSet(_appliedPartitions, PartitionGuids) && SameSet(_appliedTypes, Types))
+        var changed = !_initialized
+            || !SameSet(_appliedPartitions, PartitionGuids)
+            || !SameSet(_appliedTypes, Types)
+            || (ExternalSearch && _appliedSearch != Search);
+
+        if (!changed)
         {
             return;
         }
@@ -164,6 +164,12 @@
         _initialized = true;
         _appliedPartitions = PartitionGuids;
         _appliedTypes = Types;
+
+        if (ExternalSearch)
+        {
+            _appliedSearch = Search;
+            _search = Search;
+        }
 
         await LoadPageAsync(1, append: false);
     }
@@ -231,21 +237,6 @@
     private async Task SearchChangedAsync(string? value)
     {
         _search = value;
-
-        await LoadPageAsync(1, append: false);
-    }
-
-    private async Task SearchKeyDownAsync(KeyboardEventArgs e)
-    {
-        if (e.Key == "Enter")
-        {
-            await ApplySearchAsync();
-        }
-    }
-
-    private async Task ApplySearchAsync()
-    {
-        _search = _searchInput;
 
         await LoadPageAsync(1, append: false);
     }

@@ -8,6 +8,18 @@
     background: var(--fargo-surface);
 }
 
+/* The explorer fills the pane and scrolls only the row list, so the pager stays in view without scrolling. */
+.entity-section--filled {
+    height: 100%;
+    min-height: 0;
+}
+
+.entity-section--filled .entity-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
 .entity-summary {
     min-height: 20px;
     font-size: 12px;
@@ -19,12 +31,6 @@
     display: flex;
     justify-content: center;
     padding: 8px;
-}
-
-.entity-search {
-    display: flex;
-    align-items: center;
-    gap: 8px;
 }
 
 .entity-pager {

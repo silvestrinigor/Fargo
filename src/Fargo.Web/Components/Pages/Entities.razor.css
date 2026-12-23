@@ -1,0 +1,12 @@
+/* The results pane itself does not scroll; the row list inside the list component does, so the pager stays in view. */
+.entities-results {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-block: 16px;
+}
+
+.entities-results ::deep .entity-section {
+    flex: 1;
+    min-height: 0;
+}

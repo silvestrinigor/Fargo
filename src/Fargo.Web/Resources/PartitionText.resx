@@ -100,7 +100,6 @@
   <data name="Entities_NoPermission" xml:space="preserve"><value>You do not have permission to see any kind of entity.</value></data>
   <data name="Entities_NoMatch" xml:space="preserve"><value>Nothing matches the search.</value></data>
   <data name="Entities_LoadMore" xml:space="preserve"><value>Load more</value></data>
-  <data name="Entities_SearchAction" xml:space="preserve"><value>Search</value></data>
   <data name="Entities_Pagination" xml:space="preserve"><value>Result pages</value></data>
   <data name="Entities_Previous" xml:space="preserve"><value>Previous page</value></data>
   <data name="Entities_Next" xml:space="preserve"><value>Next page</value></data>

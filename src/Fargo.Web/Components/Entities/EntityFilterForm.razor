@@ -1,4 +1,4 @@
-@* Left pane of the Entities explorer: choose the kinds and the partitions to list. *@
+@* Left pane of the Entities explorer: choose the kinds, partitions and search text, applied only on Search. *@
 @using Fargo.Client.ErrorHandling
 @using Fargo.Web.Entities
 @implements IDisposable
@@ -7,6 +7,14 @@
 @inject IStringLocalizer<EntitiesText> T
 
 <div class="entity-filters">
+    <section>
+        <SectionHeader Title="@T["Filter_Search"]" Help="EntityHelp.Filters" />
+        <FluentSearch Value="@_searchInput" ValueChanged="@(value => _searchInput = value)"
+                      @onkeydown="SearchKeyDownAsync"
+                      Placeholder="@T["Filter_SearchPlaceholder"]" aria-label="@T["Filter_SearchPlaceholder"]"
+                      Style="width: 100%;" />
+    </section>
+
     <section>
         <SectionHeader Title="@T["Filter_Types"]" Help="EntityHelp.Filters" />
         @if (_options.Count == 0)
@@ -21,7 +29,7 @@
                     <div class="type-option">
                         <FluentIcon Value="@IconFor(option.Type)" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
                         <FluentCheckbox Value="@_selectedTypes.Contains(option.Type)"
-                                        ValueChanged="@(value => ToggleTypeAsync(option.Type, value))"
+                                        ValueChanged="@(value => ToggleType(option.Type, value))"
                                         Label="@T[option.LabelKey]" />
                     </div>
                 }
@@ -45,22 +53,28 @@
             {
                 <p class="fargo-muted">@T["Filter_PartitionsAll"]</p>
             }
-            <PartitionTreeSelector Tree="_tree" Selected="_selectedPartitions" OnChanged="EmitAsync" />
+            <PartitionTreeSelector Tree="_tree" Selected="_selectedPartitions" OnChanged="OnSelectionChanged" />
         }
     </section>
 
-    @if (_selectedTypes.Count > 0 || _selectedPartitions.Count > 0)
-    {
-        <FluentButton Appearance="Appearance.Stealth" OnClick="ResetAsync">
-            <FluentIcon Value="@(new RegularIcons.Size16.ArrowUndo())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
-            @T["Filter_Reset"]
+    <div class="filter-actions">
+        <FluentButton Appearance="Appearance.Accent" OnClick="ApplyAsync">
+            @T["Filter_SearchAction"]
         </FluentButton>
-    }
+        @if (HasInput)
+        {
+            <FluentButton Appearance="Appearance.Stealth" OnClick="Reset">
+                <FluentIcon Value="@(new RegularIcons.Size16.ArrowUndo())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @T["Filter_Reset"]
+            </FluentButton>
+        }
+    </div>
 </div>
 
 @code {
     private readonly List<int> _selectedTypes = [];
     private readonly List<NamedReference> _selectedPartitions = [];
+    private string? _searchInput;
     private IReadOnlyList<TypeOption> _options = [];
     private PartitionTree _tree = PartitionTree.Empty;
     private bool _loadingTree = true;
@@ -69,7 +83,11 @@
 
     [Parameter, EditorRequired] public UserAccess Access { get; set; } = UserAccess.None;
 
-    [Parameter] public EventCallback<EntityFilter> OnChanged { get; set; }
+    /// <summary>Raised only when the user presses Search; carries the kinds, partitions and search text to apply.</summary>
+    [Parameter] public EventCallback<EntityFilter> OnApply { get; set; }
+
+    private bool HasInput
+        => _selectedTypes.Count > 0 || _selectedPartitions.Count > 0 || !string.IsNullOrWhiteSpace(_searchInput);
 
     protected override async Task OnInitializedAsync()
     {
@@ -126,7 +144,8 @@
         return options;
     }
 
-    private async Task ToggleTypeAsync(int type, bool selected)
+    // Toggling a kind or a partition only updates the pending selection; nothing is listed until Search is pressed.
+    private void ToggleType(int type, bool selected)
     {
         if (selected)
         {
@@ -139,20 +158,35 @@
         {
             _selectedTypes.Remove(type);
         }
-
-        await EmitAsync();
     }
 
-    private async Task ResetAsync()
+    private void OnSelectionChanged()
+    {
+        // The selector mutates _selectedPartitions in place; this re-renders the hint and the actions.
+    }
+
+    private async Task SearchKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await ApplyAsync();
+        }
+    }
+
+    private Task ApplyAsync()
+    {
+        var search = string.IsNullOrWhiteSpace(_searchInput) ? null : _searchInput.Trim();
+
+        return OnApply.InvokeAsync(new EntityFilter(
+            [.. _selectedTypes], [.. _selectedPartitions.Select(p => p.Guid)], search));
+    }
+
+    private void Reset()
     {
         _selectedTypes.Clear();
         _selectedPartitions.Clear();
-
-        await EmitAsync();
+        _searchInput = null;
     }
-
-    private Task EmitAsync()
-        => OnChanged.InvokeAsync(new EntityFilter([.. _selectedTypes], [.. _selectedPartitions.Select(p => p.Guid)]));
 
     private async Task LoadTreeAsync()
     {

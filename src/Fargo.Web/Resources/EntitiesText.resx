@@ -8,6 +8,10 @@
   <data name="Page_NoPermission" xml:space="preserve"><value>You do not have permission to read any kind of entity.</value></data>
   <data name="Page_FilterLabel" xml:space="preserve"><value>Entity filters</value></data>
   <data name="Page_ResultsLabel" xml:space="preserve"><value>Entity results</value></data>
+  <data name="Results_Prompt" xml:space="preserve"><value>Choose the filters and press Search to list entities.</value></data>
+  <data name="Filter_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Filter_SearchPlaceholder" xml:space="preserve"><value>Search by name, description or reference</value></data>
+  <data name="Filter_SearchAction" xml:space="preserve"><value>Search</value></data>
   <data name="Filter_Types" xml:space="preserve"><value>Entity types</value></data>
   <data name="Filter_Partitions" xml:space="preserve"><value>Partitions</value></data>
   <data name="Filter_PartitionsAll" xml:space="preserve"><value>All partitions you can access.</value></data>

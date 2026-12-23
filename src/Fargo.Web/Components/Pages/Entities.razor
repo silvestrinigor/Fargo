@@ -20,12 +20,19 @@ else
 {
     <div class="fargo-layout">
         <aside class="fargo-layout-list" aria-label="@T["Page_FilterLabel"]">
-            <EntityFilterForm Access="_access" OnChanged="ApplyFilter" />
+            <EntityFilterForm Access="_access" OnApply="ApplyFilter" />
         </aside>
 
-        <section class="fargo-layout-details" aria-label="@T["Page_ResultsLabel"]">
-            <PartitionEntityList PartitionGuids="_filter.PartitionGuids" Types="_filter.Types"
-                                 Paged="true" ManualSearch="true" Help="EntityHelp.Results" />
+        <section class="fargo-layout-details entities-results" aria-label="@T["Page_ResultsLabel"]">
+            @if (!_applied)
+            {
+                <StatusMessage>@T["Results_Prompt"]</StatusMessage>
+            }
+            else
+            {
+                <PartitionEntityList PartitionGuids="_filter.PartitionGuids" Types="_filter.Types"
+                                     Paged="true" ExternalSearch="true" Search="@_filter.Search" Help="EntityHelp.Results" />
+            }
         </section>
     </div>
 }
@@ -35,6 +42,7 @@ else
     private bool _canRead;
     private UserAccess _access = UserAccess.None;
     private EntityFilter _filter = EntityFilter.All;
+    private bool _applied;
 
     protected override async Task OnInitializedAsync()
     {
@@ -65,5 +73,9 @@ else
         _checked = true;
     }
 
-    private void ApplyFilter(EntityFilter filter) => _filter = filter;
+    private void ApplyFilter(EntityFilter filter)
+    {
+        _filter = filter;
+        _applied = true;
+    }
 }
