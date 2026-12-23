@@ -1,6 +1,7 @@
 using Fargo.Core.Common;
 using Fargo.Core.Exceptions.Actors;
 using Fargo.Core.Exceptions.Articles;
+using Fargo.Core.Exceptions.Entities;
 using Fargo.Core.Exceptions.Items;
 using Fargo.Core.Exceptions.Settings;
 using Fargo.Core.Exceptions.SupplyOrders;
@@ -61,6 +62,7 @@ public sealed class CoreExceptionHandler(
         ItemNotActiveFargoCoreException ex => new() { ["status"] = ex.Status.ToString() },
         ItemNotConsumedFargoCoreException ex => new() { ["status"] = ex.Status.ToString() },
         ItemContainerMaxQuantityExceededFargoCoreException ex => new() { ["maxQuantity"] = ex.MaxQuantity },
+        EntityPartitionLimitExceededFargoCoreException ex => new() { ["max"] = ex.Max },
         ItemContainerMaxMassExceededFargoCoreException ex => new()
         {
             ["maxMass"] = (double)ex.MaxMass.Value,

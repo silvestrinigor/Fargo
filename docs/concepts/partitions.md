@@ -124,6 +124,9 @@ partition creates entities in the global partition alone, and an actor granted p
 the global partition.
 
 An actor with no partition granted cannot create an entity without naming a partition: the request fails with `403`.
+
+An entity may belong to at most **100 partitions**, counting the global partition. A change that would place it in
+more is refused; this is a fixed limit that protects performance, not a setting.
 ## Why this matters beyond reads
 
 Partitions are enforced on both reads and writes:

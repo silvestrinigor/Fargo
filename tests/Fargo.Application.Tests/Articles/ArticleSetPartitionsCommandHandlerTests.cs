@@ -9,6 +9,7 @@ using Fargo.Core.Entities.Actors.Users;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Events;
+using Fargo.Core.Exceptions.Entities;
 using Fargo.Core.Informations;
 using NSubstitute;
 
@@ -70,6 +71,50 @@ public class ArticleSetPartitionsCommandHandlerTests
 
         Assert.Contains(toAdd.Guid, target.PartitionGuids);
         Assert.DoesNotContain(toRemove.Guid, target.PartitionGuids);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenSwappingAtTheMembershipLimit_ShouldSucceed()
+    {
+        // Fill the target to the limit (it already holds the global partition).
+        var held = Enumerable.Range(0, RelationLimits.MaxPartitionMemberships - 1)
+            .Select(i => Existing(NewPartition($"held{i}")))
+            .ToList();
+        var toAdd = Existing(NewPartition("to-add"));
+        ActorCanReach([.. held, toAdd]);
+
+        var target = NewTarget();
+        held.ForEach(target.AddPartition);
+        Existing(target);
+
+        var toRemove = held[0];
+
+        // Removals run before additions, so swapping one for another at the limit is not refused.
+        await CreateHandler().HandleAsync(new ArticleSetPartitionsCommand(
+            target.Guid,
+            new PartitionMembershipsChangeDto(PartitionsToAdd: [toAdd.Guid], PartitionsToRemove: [toRemove.Guid])));
+
+        Assert.Equal(RelationLimits.MaxPartitionMemberships, target.PartitionGuids.Count);
+        Assert.Contains(toAdd.Guid, target.PartitionGuids);
+        Assert.DoesNotContain(toRemove.Guid, target.PartitionGuids);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenAddingBeyondTheMembershipLimit_ShouldThrow()
+    {
+        var held = Enumerable.Range(0, RelationLimits.MaxPartitionMemberships - 1)
+            .Select(i => Existing(NewPartition($"held{i}")))
+            .ToList();
+        var extra = Existing(NewPartition("extra"));
+        ActorCanReach([.. held, extra]);
+
+        var target = NewTarget();
+        held.ForEach(target.AddPartition);
+        Existing(target);
+
+        await Assert.ThrowsAsync<EntityPartitionLimitExceededFargoCoreException>(
+            () => CreateHandler().HandleAsync(new ArticleSetPartitionsCommand(
+                target.Guid, new PartitionMembershipsChangeDto(PartitionsToAdd: [extra.Guid]))));
     }
 
     [Fact]

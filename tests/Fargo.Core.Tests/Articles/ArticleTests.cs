@@ -1,6 +1,7 @@
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Partitions;
+using Fargo.Core.Exceptions.Entities;
 using Fargo.Core.Informations;
 using UnitsNet;
 
@@ -215,6 +216,63 @@ public class ArticleTests
         article.RemovePartition(partition.Guid);
 
         Assert.DoesNotContain(partition.Guid, article.PartitionGuids);
+    }
+
+    [Fact]
+    public void AddPartition_WhenAtLimit_ShouldThrow()
+    {
+        var article = Article.NewArticle(Aname);
+        var global = Partition.CreateGlobalPartition(default);
+
+        // The fresh article already holds the global partition, so the limit is reached after (limit - 1) more.
+        var extra = Enumerable.Range(0, RelationLimits.MaxPartitionMemberships)
+            .Select(i => Partition.CreatePartition(new Name($"P{i}"), global))
+            .ToList();
+
+        for (var i = 0; i < RelationLimits.MaxPartitionMemberships - 1; i++)
+        {
+            article.AddPartition(extra[i]);
+        }
+
+        Assert.Equal(RelationLimits.MaxPartitionMemberships, article.PartitionGuids.Count);
+        Assert.Throws<EntityPartitionLimitExceededFargoCoreException>(
+            () => article.AddPartition(extra[^1]));
+    }
+
+    [Fact]
+    public void AddPartition_WhenAtLimitAndAlreadyAMember_ShouldBeIdempotent()
+    {
+        var article = Article.NewArticle(Aname);
+        var global = Partition.CreateGlobalPartition(default);
+        var extra = Enumerable.Range(0, RelationLimits.MaxPartitionMemberships - 1)
+            .Select(i => Partition.CreatePartition(new Name($"P{i}"), global))
+            .ToList();
+        extra.ForEach(article.AddPartition);
+
+        // Re-adding one it already has at the limit is a no-op, not a limit error.
+        article.AddPartition(extra[0]);
+
+        Assert.Equal(RelationLimits.MaxPartitionMemberships, article.PartitionGuids.Count);
+    }
+
+    [Fact]
+    public void AddPartition_AfterRemovingAtLimit_ShouldSucceed()
+    {
+        var article = Article.NewArticle(Aname);
+        var global = Partition.CreateGlobalPartition(default);
+        var extra = Enumerable.Range(0, RelationLimits.MaxPartitionMemberships)
+            .Select(i => Partition.CreatePartition(new Name($"P{i}"), global))
+            .ToList();
+        for (var i = 0; i < RelationLimits.MaxPartitionMemberships - 1; i++)
+        {
+            article.AddPartition(extra[i]);
+        }
+
+        article.RemovePartition(extra[0].Guid);
+        article.AddPartition(extra[^1]);
+
+        Assert.Equal(RelationLimits.MaxPartitionMemberships, article.PartitionGuids.Count);
+        Assert.Contains(extra[^1].Guid, article.PartitionGuids);
     }
 
     [Fact]

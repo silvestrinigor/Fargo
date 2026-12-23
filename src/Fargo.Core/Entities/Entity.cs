@@ -47,6 +47,9 @@ public abstract class Entity : IPartitionedGuidsReadOnly
     /// Places the entity in the partition. Idempotent: does nothing if it is already a member.
     /// </summary>
     /// <exception cref="Common.FargoCoreException">A kind-specific rule forbids the change.</exception>
+    /// <exception cref="Exceptions.Entities.EntityPartitionLimitExceededFargoCoreException">
+    /// Adding would exceed <see cref="Common.RelationLimits.MaxPartitionMemberships"/>.
+    /// </exception>
     public void AddPartition(Partition partition)
     {
         ArgumentNullException.ThrowIfNull(partition);
@@ -57,6 +60,8 @@ public abstract class Entity : IPartitionedGuidsReadOnly
         {
             return;
         }
+
+        ThrowIfPartitionLimitReached();
 
         partitions.Add(new EntityPartition(this, partition));
     }
@@ -73,6 +78,8 @@ public abstract class Entity : IPartitionedGuidsReadOnly
         {
             return;
         }
+
+        ThrowIfPartitionLimitReached();
 
         partitions.Add(new EntityPartition(this, partitionGuid));
     }
@@ -93,6 +100,15 @@ public abstract class Entity : IPartitionedGuidsReadOnly
     /// </summary>
     protected virtual void ValidateAddPartition(Partition partition)
     {
+    }
+
+    private void ThrowIfPartitionLimitReached()
+    {
+        if (partitions.Count >= Common.RelationLimits.MaxPartitionMemberships)
+        {
+            throw new Exceptions.Entities.EntityPartitionLimitExceededFargoCoreException(
+                Common.RelationLimits.MaxPartitionMemberships);
+        }
     }
 
     /// <summary>

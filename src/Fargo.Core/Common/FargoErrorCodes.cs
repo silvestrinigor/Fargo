@@ -58,6 +58,7 @@ public static class FargoErrorCodes
     public const string ActorSystemCannotBeModified = "Actor.SystemCannotBeModified";
     public const string ActorNotSystem = "Actor.NotSystem";
     public const string EntityNotFound = "Entity.NotFound";
+    public const string EntityPartitionLimitExceeded = "Entity.PartitionLimitExceeded";
     public const string IdentityInvalidCredentials = "Identity.InvalidCredentials";
     public const string IdentityPasswordChangeRequired = "Identity.PasswordChangeRequired";
     public const string IdentityTooManyAttempts = "Identity.TooManyAttempts";
@@ -244,6 +245,7 @@ public static class FargoErrorCodes
         new(ActorSystemCannotBeModified, "The built-in System actor cannot be modified or deleted.", []),
         new(ActorNotSystem, "The operation can only be performed by the built-in System actor.", []),
         new(EntityNotFound, "An entity does not exist or the caller cannot see it.", ["entityType"]),
+        new(EntityPartitionLimitExceeded, "An entity cannot belong to more than the allowed number of partitions.", ["max"]),
         new(IdentityInvalidCredentials, "The user name or password is wrong.", []),
         new(IdentityPasswordChangeRequired, "The user must change the password before signing in.", []),
         new(IdentityTooManyAttempts, "Too many sign-in attempts; wait before trying again.", ["retryAfterSeconds"]),

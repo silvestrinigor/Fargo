@@ -139,7 +139,8 @@ public sealed record PartitionsChangePlan(
 
     /// <remarks>
     /// The actor needs access to every partition it touches, for removals as well as additions.
-    /// Memberships are applied first, then accesses.
+    /// Removals are applied before additions, so swapping one membership for another while at the membership limit
+    /// is not refused by a transient over-count. Accesses are applied after memberships.
     /// </remarks>
     public async Task ApplyAsync(
         ResolvedActor actor,
@@ -150,14 +151,14 @@ public sealed record PartitionsChangePlan(
         Action<Guid> removeAccess,
         CancellationToken cancellationToken = default)
     {
-        foreach (var guid in MembershipsToAdd)
-        {
-            addMembership(await ResolveAsync(actor, partitionRepository, guid, cancellationToken));
-        }
-
         foreach (var guid in MembershipsToRemove)
         {
             removeMembership((await ResolveAsync(actor, partitionRepository, guid, cancellationToken)).Guid);
+        }
+
+        foreach (var guid in MembershipsToAdd)
+        {
+            addMembership(await ResolveAsync(actor, partitionRepository, guid, cancellationToken));
         }
 
         foreach (var access in AccessesToSet)

@@ -70,6 +70,7 @@ Example:
 | `Actor.SystemCannotBeModified` | The built-in System actor cannot be modified or deleted. | - |
 | `Actor.NotSystem` | The operation can only be performed by the built-in System actor. | - |
 | `Entity.NotFound` | An entity does not exist or the caller cannot see it. | `entityType` |
+| `Entity.PartitionLimitExceeded` | An entity cannot belong to more than the allowed number of partitions. | `max` |
 | `Identity.InvalidCredentials` | The user name or password is wrong. | - |
 | `Identity.PasswordChangeRequired` | The user must change the password before signing in. | - |
 | `Identity.TooManyAttempts` | Too many sign-in attempts; wait before trying again. | `retryAfterSeconds` |

@@ -44,6 +44,7 @@
   <data name="ApiError_Actor_UserGroupChangeEmpty" xml:space="preserve"><value>A user group change must add or remove at least one user group.</value></data>
   <data name="ApiError_Actor_PartitionChangeEmpty" xml:space="preserve"><value>A partition change must add or remove at least one partition.</value></data>
   <data name="ApiError_Entity_NotFound" xml:space="preserve"><value>It does not exist, or you have no access to it.</value></data>
+  <data name="ApiError_Entity_PartitionLimitExceeded" xml:space="preserve"><value>An entity cannot belong to more than {max} partitions.</value></data>
   <data name="ApiError_Identity_InvalidCredentials" xml:space="preserve"><value>The user name or password is wrong.</value></data>
   <data name="ApiError_Identity_PasswordChangeRequired" xml:space="preserve"><value>The user must change the password before signing in.</value></data>
   <data name="ApiError_Identity_TooManyAttempts" xml:space="preserve"><value>Too many sign-in attempts. Try again in {retryAfterSeconds} seconds.</value></data>
