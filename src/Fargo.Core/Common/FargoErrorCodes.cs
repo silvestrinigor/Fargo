@@ -97,6 +97,7 @@ public static class FargoErrorCodes
     public const string PartitionCircularHierarchy = "Partition.CircularHierarchy";
     public const string PartitionHasChildren = "Partition.HasChildren";
     public const string PartitionParentRequired = "Partition.ParentRequired";
+    public const string PartitionLimitReached = "Partition.LimitReached";
 
     // Users and user groups.
     public const string UserNameidInUse = "User.NameidInUse";
@@ -282,6 +283,7 @@ public static class FargoErrorCodes
         new(PartitionCircularHierarchy, "The new parent is below the partition, which would make a loop.", []),
         new(PartitionHasChildren, "The partition has child partitions, so it cannot be deleted.", []),
         new(PartitionParentRequired, "No parent partition was given and the caller cannot access the default global partition.", []),
+        new(PartitionLimitReached, "The maximum number of partitions has been reached.", ["max"]),
 
         new(UserNameidInUse, "The Nameid is already used by another user.", ["nameid"]),
         new(UserAdminCannotBeDeactivated, "The admin user cannot be deactivated.", []),

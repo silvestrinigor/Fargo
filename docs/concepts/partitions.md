@@ -127,6 +127,9 @@ An actor with no partition granted cannot create an entity without naming a part
 
 An entity may belong to at most **100 partitions**, counting the global partition. A change that would place it in
 more is refused; this is a fixed limit that protects performance, not a setting.
+
+The system holds at most **1000 partitions** in total, counting the global partition. Creating one past that limit is
+refused; this too is a fixed limit, not a setting.
 ## Why this matters beyond reads
 
 Partitions are enforced on both reads and writes:

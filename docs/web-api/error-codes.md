@@ -105,6 +105,7 @@ Example:
 | `Partition.CircularHierarchy` | The new parent is below the partition, which would make a loop. | - |
 | `Partition.HasChildren` | The partition has child partitions, so it cannot be deleted. | - |
 | `Partition.ParentRequired` | No parent partition was given and the caller cannot access the default global partition. | - |
+| `Partition.LimitReached` | The maximum number of partitions has been reached. | `max` |
 | `User.NameidInUse` | The Nameid is already used by another user. | `nameid` |
 | `User.AdminCannotBeDeactivated` | The admin user cannot be deactivated. | - |
 | `User.AdminPermissionCannotBeRevoked` | A permission cannot be revoked from the admin user. | `actionType` |

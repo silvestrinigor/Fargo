@@ -3,6 +3,7 @@ using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Exceptions.Actors;
 using Fargo.Application.Exceptions.Identity;
 using Fargo.Application.Exceptions.Items;
+using Fargo.Application.Exceptions.Partitions;
 using Fargo.Application.Exceptions.ServiceAccounts;
 using Fargo.Application.Exceptions.Settings;
 using Fargo.Application.Exceptions.Stock;
@@ -217,6 +218,7 @@ public sealed class ApplicationExceptionHandler(IProblemDetailsService problemDe
         },
         InvalidSortFieldFargoApplicationException ex => new() { ["field"] = ex.Field, ["allowedFields"] = ex.AllowedFields },
         ServiceAccountClientIdUnavailableFargoApplicationException ex => new() { ["clientId"] = ex.ClientId },
+        PartitionLimitReachedFargoApplicationException ex => new() { ["max"] = ex.Max },
         _ => [],
     };
 }

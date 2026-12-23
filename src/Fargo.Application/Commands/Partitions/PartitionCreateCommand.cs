@@ -2,6 +2,7 @@ using Fargo.Application.Abstractions;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Partitions;
+using Fargo.Application.Exceptions.Partitions;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Partitions;
@@ -27,6 +28,13 @@ public sealed class PartitionCreateCommandHandler(
         var actor = await actorRepository.ResolveCurrentActorOrThrowAsync(currentActor, cancellationToken);
 
         actor.ThrowIfPermissionDenied(ActionType.CreatePartition);
+
+        // A fixed ceiling on how many partitions may exist, so the tree never grows large enough to degrade
+        // queries. A soft check: a race could overshoot by one or two, which is harmless for a guardrail.
+        if (await partitionRepository.CountAsync(cancellationToken) >= SystemLimits.MaxPartitions)
+        {
+            throw new PartitionLimitReachedFargoApplicationException(SystemLimits.MaxPartitions);
+        }
 
         // When the caller does not specify a parent, default to the global
         // partition. The actor must have access to the global partition to use

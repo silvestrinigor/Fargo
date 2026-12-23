@@ -2,6 +2,7 @@ using Fargo.Application.Commands.Partitions;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Dtos.Partitions;
+using Fargo.Application.Exceptions.Partitions;
 using Fargo.Application.Persistence;
 using Fargo.Application.Tests.Common;
 using Fargo.Core.Common;
@@ -43,6 +44,35 @@ public class PartitionCreateCommandHandlerTests
         var command = new PartitionCreateCommand(new PartitionCreateDto(new Name("Child")));
 
         await CreateHandler().HandleAsync(command);
+
+        partitionRepository.Received(1).Add(Arg.Any<Partition>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenPartitionLimitReached_ShouldThrowAndNotAdd()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreatePartition]);
+        partitionRepository.GetByGuidAsync(FargoCoreWellKnowGuids.GlobalPartitionGuid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Partition?>(GlobalPartition()));
+        partitionRepository.CountAsync(Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(SystemLimits.MaxPartitions));
+
+        await Assert.ThrowsAsync<PartitionLimitReachedFargoApplicationException>(
+            () => CreateHandler().HandleAsync(new PartitionCreateCommand(new PartitionCreateDto(new Name("Child")))));
+
+        partitionRepository.DidNotReceive().Add(Arg.Any<Partition>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenJustBelowThePartitionLimit_ShouldAdd()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreatePartition]);
+        partitionRepository.GetByGuidAsync(FargoCoreWellKnowGuids.GlobalPartitionGuid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Partition?>(GlobalPartition()));
+        partitionRepository.CountAsync(Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(SystemLimits.MaxPartitions - 1));
+
+        await CreateHandler().HandleAsync(new PartitionCreateCommand(new PartitionCreateDto(new Name("Child"))));
 
         partitionRepository.Received(1).Add(Arg.Any<Partition>());
     }

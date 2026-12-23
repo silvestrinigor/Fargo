@@ -197,4 +197,7 @@ public sealed class PartitionRepository(FargoDbContext context) : IPartitionRepo
 
         return false;
     }
+
+    public Task<int> CountAsync(CancellationToken cancellationToken = default)
+        => context.Partitions.CountAsync(cancellationToken);
 }

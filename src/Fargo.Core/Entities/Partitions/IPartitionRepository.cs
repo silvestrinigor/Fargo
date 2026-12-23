@@ -21,6 +21,11 @@ public interface IPartitionRepository
     Task<bool> HasChildrenAsync(Guid partitionGuid, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// The number of partitions that exist, counting the global partition.
+    /// </summary>
+    Task<int> CountAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Acquires a single global advisory lock that serializes partition re-parenting across the
     /// whole tree.
     /// </summary>

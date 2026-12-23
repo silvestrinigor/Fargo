@@ -79,6 +79,7 @@
   <data name="ApiError_Partition_CircularHierarchy" xml:space="preserve"><value>The new parent is below the partition, which would make a loop.</value></data>
   <data name="ApiError_Partition_HasChildren" xml:space="preserve"><value>The partition has child partitions, so it cannot be deleted.</value></data>
   <data name="ApiError_Partition_ParentRequired" xml:space="preserve"><value>No parent partition was given and the caller cannot access the default global partition.</value></data>
+  <data name="ApiError_Partition_LimitReached" xml:space="preserve"><value>The maximum number of partitions ({max}) has been reached.</value></data>
   <data name="ApiError_User_NameidInUse" xml:space="preserve"><value>The user name &quot;{nameid}&quot; is already used.</value></data>
   <data name="ApiError_User_AdminCannotBeDeactivated" xml:space="preserve"><value>The admin user cannot be deactivated.</value></data>
   <data name="ApiError_User_AdminPermissionCannotBeRevoked" xml:space="preserve"><value>A permission cannot be revoked from the admin user.</value></data>
