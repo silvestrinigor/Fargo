@@ -65,7 +65,8 @@ dd {
 
 dd ul, section > ul {
     margin: 0;
-    padding-inline-start: 18px;
+    padding-inline-start: 0;
+    list-style: none;
 }
 
 a {
