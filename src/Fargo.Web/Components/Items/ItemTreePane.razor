@@ -20,6 +20,7 @@
           NoMatchText="@T["Tree_NoMatch"]"
           ClearSearchText="@T["Tree_ClearSearch"]">
     <ChildContent>
+        <TreeRootDrop Visible="CanDropOnRoot" Text="@T["Tree_DropOnRoot"]" OnDrop="OnDropOnRootAsync" />
         <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
             @foreach (var item in _roots.Items)
             {
@@ -462,6 +463,22 @@
         {
             await OnMove.InvokeAsync(new ItemMoveRequest(moved, Label(moved), target.Guid, Label(target)));
         }
+    }
+
+    // Only an item inside a container can be taken out of it to the top level.
+    private bool CanDropOnRoot => CanMove && _draggingGuid is { } dragging && Find(dragging) is { ParentGuid: not null };
+
+    private async Task OnDropOnRootAsync()
+    {
+        if (!CanDropOnRoot || _draggingGuid is not { } moved)
+        {
+            return;
+        }
+
+        _draggingGuid = null;
+        _dropTargetGuid = null;
+
+        await OnMove.InvokeAsync(new ItemMoveRequest(moved, Label(moved), null, null));
     }
 
     // An item can move into a container that is not itself, not its current container, and not one of the containers

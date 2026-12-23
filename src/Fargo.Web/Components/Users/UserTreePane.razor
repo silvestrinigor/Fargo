@@ -27,6 +27,7 @@
         }
     </Tools>
     <ChildContent>
+        <TreeRootDrop Visible="CanDropOnRoot" Text="@T["Tree_DropOnRoot"]" OnDrop="OnDropOnRootAsync" />
         <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
             @if (!CanReadGroups)
             {
@@ -331,6 +332,37 @@
 
             await OnMoveUser.InvokeAsync(new UserMoveRequest(
                 draggedUser, moved.Nameid, from == Guid.Empty ? null : from, fromName, target, to.Nameid));
+        }
+    }
+
+    // A group under a visible parent can go to the top (one under a hidden parent is already shown there), and a user
+    // dragged from a group can leave it.
+    private bool CanDropOnRoot
+        => (_dragGroup is { } group && CanMoveGroups && Tree.Groups.Find(group) is { IsAdmin: false, ParentGuid: { } parent }
+                && Tree.Groups.Contains(parent))
+            || (_dragUser is not null && CanMoveUsers && _dragUserFrom != Guid.Empty);
+
+    private async Task OnDropOnRootAsync()
+    {
+        if (!CanDropOnRoot)
+        {
+            return;
+        }
+
+        var group = _dragGroup;
+        var user = _dragUser;
+        var from = _dragUserFrom;
+
+        OnDragEnd();
+
+        if (group is { } dragged)
+        {
+            await OnMoveGroup.InvokeAsync(new UserGroupMoveRequest(dragged, Tree.Groups.Find(dragged)!.Nameid, null, null));
+        }
+        else if (user is { } draggedUser)
+        {
+            await OnMoveUser.InvokeAsync(new UserMoveRequest(
+                draggedUser, Tree.FindUser(draggedUser)!.Nameid, from, Tree.Groups.Find(from)?.Nameid, null, null));
         }
     }
 

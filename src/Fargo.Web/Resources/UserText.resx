@@ -12,6 +12,9 @@
   <data name="Tree_MoveButton" xml:space="preserve"><value>Move</value></data>
   <data name="Tree_MoveGroupTitle" xml:space="preserve"><value>Move group?</value></data>
   <data name="Tree_MoveGroupMessage" xml:space="preserve"><value>Move group "{0}" under "{1}"?</value></data>
+  <data name="Tree_MoveGroupToRootMessage" xml:space="preserve"><value>Move group "{0}" to the top level?</value></data>
+  <data name="Tree_RemoveUserMessage" xml:space="preserve"><value>Remove "{0}" from group "{1}"?</value></data>
+  <data name="Tree_DropOnRoot" xml:space="preserve"><value>Drop here to move it to the top level</value></data>
   <data name="Tree_MoveUserTitle" xml:space="preserve"><value>Move user?</value></data>
   <data name="Tree_MoveUserMessage" xml:space="preserve"><value>Move "{0}" from group "{1}" to "{2}"?</value></data>
   <data name="Tree_AddUserMessage" xml:space="preserve"><value>Add "{0}" to group "{1}"?</value></data>

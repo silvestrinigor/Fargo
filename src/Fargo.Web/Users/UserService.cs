@@ -570,19 +570,26 @@ public sealed class UserService(
         }
     }
 
-    /// <summary>Moves a user group under a new parent (its own endpoint and permission).</summary>
-    public Task MoveGroupAsync(Guid groupGuid, Guid newParentGuid, CancellationToken cancellationToken = default)
-        => SaveGroupAsync(groupGuid, new UserGroupChanges(NewParentGuid: newParentGuid), cancellationToken);
+    /// <summary>
+    /// Moves a user group under a new parent (its own endpoint and permission), or to the top when the parent is
+    /// <see langword="null"/>.
+    /// </summary>
+    public Task MoveGroupAsync(Guid groupGuid, Guid? newParentGuid, CancellationToken cancellationToken = default)
+        => SaveGroupAsync(
+            groupGuid,
+            newParentGuid is { } parent ? new UserGroupChanges(NewParentGuid: parent) : new UserGroupChanges(RemoveParent: true),
+            cancellationToken);
 
     /// <summary>
     /// Moves a user into a group: adds the target membership and, when the user was dragged from a group rather than
-    /// the ungrouped root, removes that one. The user's other memberships stay.
+    /// the ungrouped root, removes that one. Without a target group the user only leaves the one it was dragged from.
+    /// The user's other memberships stay.
     /// </summary>
     public Task MoveUserToGroupAsync(
-        Guid userGuid, Guid? fromGroupGuid, Guid toGroupGuid, CancellationToken cancellationToken = default)
+        Guid userGuid, Guid? fromGroupGuid, Guid? toGroupGuid, CancellationToken cancellationToken = default)
         => SaveUserAsync(userGuid, new UserChanges(Groups: new UserGroupsChangeDto
         {
-            UserGroupsToAdd = [toGroupGuid],
+            UserGroupsToAdd = toGroupGuid is { } to ? [to] : [],
             UserGroupsToRemove = fromGroupGuid is { } from ? [from] : []
         }), cancellationToken);
 

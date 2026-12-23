@@ -293,11 +293,21 @@ else
         await SendAsync(() => ItemApi.MoveAsync(item.Guid, move.Container, move.EnforceLimits), T["Notice_Moved"], after: null);
     }
 
-    // A drop in the tree: confirm, then move the dragged item into the container it was dropped on.
+    // A drop in the tree: confirm, then move the dragged item into the container it was dropped on, or take it out of its
+    // container when it was dropped on the top level.
     private async Task MoveItemAsync(ItemMoveRequest request)
     {
         if (_busy)
         {
+            return;
+        }
+
+        if (request.ContainerGuid is not { } container)
+        {
+            await ConfirmAndRunAsync(
+                T["Remove_Title", request.ItemLabel], T["Remove_Message"], T["Move_Remove"],
+                () => ItemApi.RemoveFromContainerAsync(request.ItemGuid), T["Notice_Removed"]);
+
             return;
         }
 
@@ -310,7 +320,7 @@ else
         }
 
         await SendAsync(
-            () => ItemApi.MoveAsync(request.ItemGuid, request.ContainerGuid, enforceLimits: false), T["Notice_Moved"], after: null);
+            () => ItemApi.MoveAsync(request.ItemGuid, container, enforceLimits: false), T["Notice_Moved"], after: null);
     }
 
     private async Task ConfirmAndRunAsync(string title, string message, string confirm, Func<Task> action, string done, string? after = null)

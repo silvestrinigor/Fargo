@@ -62,17 +62,19 @@ public sealed record UserGroupQuery(
     bool WithoutVisibleParentGroup = false);
 
 /// <summary>
-/// A request to move a user group under a new parent, raised when it is dropped onto another group in the tree.
+/// A request to move a user group under a new parent, raised when it is dropped onto another group in the tree. Without a
+/// parent the group was dropped on the top level and loses its parent.
 /// </summary>
-public sealed record UserGroupMoveRequest(Guid GroupGuid, string GroupName, Guid NewParentGuid, string NewParentName);
+public sealed record UserGroupMoveRequest(Guid GroupGuid, string GroupName, Guid? NewParentGuid, string? NewParentName);
 
 /// <summary>
 /// A request to move a user into a group, raised when the user is dropped onto a group in the tree. When
 /// <paramref name="FromGroupGuid"/> is set, the membership it was dragged from is removed; otherwise the user was
-/// ungrouped and is only added.
+/// ungrouped and is only added. Without <paramref name="ToGroupGuid"/> the user was dropped on the top level and only
+/// leaves the group it was dragged from.
 /// </summary>
 public sealed record UserMoveRequest(
-    Guid UserGuid, string UserName, Guid? FromGroupGuid, string? FromGroupName, Guid ToGroupGuid, string ToGroupName);
+    Guid UserGuid, string UserName, Guid? FromGroupGuid, string? FromGroupName, Guid? ToGroupGuid, string? ToGroupName);
 
 /// <param name="PasswordExpiration">How long a new password lasts, in the API's <c>TimeSpan</c> text, or none.</param>
 /// <param name="RequirePasswordChangeAt">When the current password expires, or <see langword="null"/> when it does not.</param>

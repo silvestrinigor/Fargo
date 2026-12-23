@@ -344,22 +344,29 @@ else
                 after: _tree.Groups.VisibleParentOf(group.Guid) is { } parent ? $"/user-groups/{parent.Guid}" : "/users")
             : Task.CompletedTask;
 
-    // A group dropped onto another in the tree: confirm, then reparent it.
+    // A group dropped onto another in the tree, or on the top level: confirm, then reparent it or remove its parent.
     private Task MoveGroupTreeAsync(UserGroupMoveRequest request)
         => RunActionAsync(
             T["Tree_MoveGroupTitle"],
-            T["Tree_MoveGroupMessage", request.GroupName, request.NewParentName],
+            request.NewParentName is { } parent
+                ? T["Tree_MoveGroupMessage", request.GroupName, parent]
+                : T["Tree_MoveGroupToRootMessage", request.GroupName],
             T["Tree_MoveButton"],
             () => UserApi.MoveGroupAsync(request.GroupGuid, request.NewParentGuid),
             T["Notice_Moved"], reload: true);
 
-    // A user dropped onto a group in the tree: confirm, then move the membership (or add it when ungrouped).
+    // A user dropped onto a group in the tree: confirm, then move the membership (or add it when ungrouped). Dropped on the
+    // top level, the user only leaves the group it was dragged from.
     private Task MoveUserTreeAsync(UserMoveRequest request)
         => RunActionAsync(
             T["Tree_MoveUserTitle"],
-            request.FromGroupName is { } from
-                ? T["Tree_MoveUserMessage", request.UserName, from, request.ToGroupName]
-                : T["Tree_AddUserMessage", request.UserName, request.ToGroupName],
+            (request.FromGroupName, request.ToGroupName) switch
+            {
+                ({ } from, { } to) => T["Tree_MoveUserMessage", request.UserName, from, to],
+                (null, { } to) => T["Tree_AddUserMessage", request.UserName, to],
+                ({ } from, null) => T["Tree_RemoveUserMessage", request.UserName, from],
+                _ => string.Empty
+            },
             T["Tree_MoveButton"],
             () => UserApi.MoveUserToGroupAsync(request.UserGuid, request.FromGroupGuid, request.ToGroupGuid),
             T["Notice_Moved"], reload: true);
