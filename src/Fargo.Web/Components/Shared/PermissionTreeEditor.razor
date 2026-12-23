@@ -81,6 +81,16 @@
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
 
+    // A details view opens only the All row, with each area closed, so the tree fits on the screen. An edit form opens
+    // every area.
+    protected override void OnInitialized()
+    {
+        if (ReadOnly)
+        {
+            _expanded.Clear();
+        }
+    }
+
     private IEnumerable<PermissionInfo> AllPermissions => PermissionCatalog.Groups.SelectMany(x => x.Permissions);
 
     private IReadOnlyList<PermissionGroup> VisibleGroups => PermissionCatalog.Groups
