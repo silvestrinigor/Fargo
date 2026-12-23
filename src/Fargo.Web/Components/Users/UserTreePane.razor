@@ -62,7 +62,7 @@
                 }
             }
         </FluentTreeView>
-        <TreeRootDrop Visible="CanDropOnRoot" Text="@T["Tree_DropOnRoot"]" OnDrop="OnDropOnRootAsync" />
+        <TreeRootDrop Visible="CanDropOnRoot" Text="@T["Tree_DropOnRoot"]" OnDrop="OnDropOnRootAsync" OnEnter="ClearDropTarget" />
     </ChildContent>
 </TreePane>
 
@@ -303,6 +303,9 @@
         _dragUser = null;
         _dropGroup = null;
     }
+
+    // The empty space below the tree was entered, so no group is the target any more.
+    private void ClearDropTarget() => _dropGroup = null;
 
     private void OnDragEnterGroup(Guid target)
         => _dropGroup = (_dragGroup is { } g && CanDropGroup(g, target)) || (_dragUser is { } u && CanDropUser(u, _dragUserFrom, target))

@@ -34,7 +34,7 @@
                 </FluentButton>
             </div>
         }
-        <TreeRootDrop Visible="CanDropOnRoot" Text="@T["Tree_DropOnRoot"]" OnDrop="OnDropOnRootAsync" />
+        <TreeRootDrop Visible="CanDropOnRoot" Text="@T["Tree_DropOnRoot"]" OnDrop="OnDropOnRootAsync" OnEnter="ClearDropTarget" />
     </ChildContent>
 </TreePane>
 
@@ -445,6 +445,9 @@
         _draggingGuid = null;
         _dropTargetGuid = null;
     }
+
+    // The empty space below the tree was entered, so no row is the target any more.
+    private void ClearDropTarget() => _dropTargetGuid = null;
 
     private void OnDragEnter(ItemListItem target)
         => _dropTargetGuid = _draggingGuid is { } dragging && IsValidDrop(dragging, target) ? target.Guid : null;

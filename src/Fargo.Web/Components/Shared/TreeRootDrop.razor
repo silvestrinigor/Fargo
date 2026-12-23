@@ -1,10 +1,11 @@
-@* A strip shown above a tree while something that is not at the top is dragged. Dropping on it moves that entity to
-   the top level, the one place a tree row cannot offer as a target. *@
+@* A strip below a tree that fills the empty space under it, shown while something that is not at the top is dragged.
+   Dropping on it moves that entity to the top level, the one place a tree row cannot offer as a target. Entering it also
+   tells the tree to drop its own drop-target highlight, so a row does not stay highlighted over the empty space. *@
 @if (Visible)
 {
     <div class="root-drop"
          data-drop="@(_over ? "true" : null)"
-         @ondragenter="() => _over = true"
+         @ondragenter="OnEnterAsync"
          @ondragenter:preventDefault="true"
          @ondragover:preventDefault="true"
          @ondragleave="() => _over = false"
@@ -23,12 +24,22 @@
 
     [Parameter] public EventCallback OnDrop { get; set; }
 
+    /// <summary>Raised when a drag enters the zone, so the tree can clear the highlight on the row the pointer left.</summary>
+    [Parameter] public EventCallback OnEnter { get; set; }
+
     protected override void OnParametersSet()
     {
         if (!Visible)
         {
             _over = false;
         }
+    }
+
+    private async Task OnEnterAsync()
+    {
+        _over = true;
+
+        await OnEnter.InvokeAsync();
     }
 
     private async Task DropAsync()
