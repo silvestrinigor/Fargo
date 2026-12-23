@@ -325,25 +325,9 @@ html body .fargo-tree:not(.fargo-tree-selfselect) fluent-tree-item:not([disabled
 }
 
 /* Trees that drive selection themselves (partitions, items) highlight from data-selected, tied to the route, so the
-   highlight follows the open entity instead of Fluent's own selected attribute, which the re-renders leave stuck. The
-   short accent selection bar is painted into the same row background (the positioning-region is exactly one row tall),
-   so it marks only the selected row and can never spill into that row's expanded children. */
+   highlight follows the open entity instead of Fluent's own selected attribute, which the re-renders leave stuck. */
 html body .fargo-tree.fargo-tree-selfselect fluent-tree-item:not([disabled])[data-selected]::part(positioning-region) {
-    background:
-        linear-gradient(var(--accent-fill-rest), var(--accent-fill-rest)) left center / 3px 50% no-repeat,
-        var(--neutral-fill-secondary-rest);
-}
-
-/* Fluent's built-in selected bar comes from its own [selected] attribute, which lingers on a stale row after a
-   re-render or a move. It is hidden, and the bar above (from data-selected) is shown instead, so the bar and the
-   highlight always point at the same row. */
-html body .fargo-tree.fargo-tree-selfselect fluent-tree-item::after {
-    display: none;
-}
-
-/* A row Fluent still marks [selected] but the route no longer points at keeps neither highlight nor bar. */
-html body .fargo-tree.fargo-tree-selfselect fluent-tree-item[selected]:not([data-selected])::part(positioning-region) {
-    background: transparent;
+    background: var(--neutral-fill-secondary-rest);
 }
 
 /* The label is the drag handle and the drop zone for moving a partition under a new parent. It fills the row so the
