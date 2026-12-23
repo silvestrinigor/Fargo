@@ -1,4 +1,4 @@
-using Fargo.Application.Abstractions;
+﻿using Fargo.Application.Abstractions;
 using Fargo.Application.Common;
 using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Paging;
@@ -11,6 +11,8 @@ namespace Fargo.Application.Queries.Items;
 
 /// <param name="ParentContainer">Only items placed directly inside this container. It wins over <paramref name="RootsOnly"/>.</param>
 /// <param name="RootsOnly">When <see langword="true"/>, only items that are in no container.</param>
+/// <param name="ArticleGuid">Only items of this article.</param>
+/// <param name="Search">Matched against the item's own name; an item without a name never matches.</param>
 public sealed record ItemsQuery(
     Pagination WithPagination,
     IReadOnlyCollection<Guid>? ChildOfAnyOfThesePartitions = null,
@@ -20,7 +22,8 @@ public sealed record ItemsQuery(
     DateTimeOffset? ExpiresBefore = null,
     IReadOnlyCollection<Guid>? Guids = null,
     Guid? ParentContainer = null,
-    bool? RootsOnly = null
+    bool? RootsOnly = null,
+    Guid? ArticleGuid = null
 ) : IQuery<PagedResult<ItemSummaryDto>>;
 
 public sealed class ItemsQueryHandler(
@@ -55,6 +58,7 @@ public sealed class ItemsQueryHandler(
             query.Guids,
             query.ParentContainer,
             query.RootsOnly,
+            query.ArticleGuid,
             cancellationToken
         );
 

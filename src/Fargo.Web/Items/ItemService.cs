@@ -1,4 +1,4 @@
-using Fargo.Client.ErrorHandling;
+﻿using Fargo.Client.ErrorHandling;
 using Fargo.Client.Models;
 using Fargo.Web.Authentication;
 using Fargo.Web.Common;
@@ -34,6 +34,7 @@ public sealed class ItemService(CurrentUserApi api, NameResolver nameResolver, U
             request.QueryParameters.Status = query.Status;
             request.QueryParameters.ParentContainer = query.ParentContainer;
             request.QueryParameters.RootsOnly = query.RootsOnly ? true : null;
+            request.QueryParameters.ArticleGuid = query.ArticleGuid;
             request.QueryParameters.Page = page;
             request.QueryParameters.Limit = limit;
         }, cancellationToken);

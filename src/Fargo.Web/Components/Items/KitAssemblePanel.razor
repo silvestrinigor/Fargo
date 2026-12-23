@@ -1,4 +1,4 @@
-@* Assembles a kit item inside the create dialog: the kit article, then the component items, which go inside the new
+﻿@* Assembles a kit item inside the create dialog: the kit article, then the component items, which go inside the new
    kit item, then its partitions. The API checks that the items match the components of the kit. *@
 @using Fargo.Client.ErrorHandling
 @using Fargo.Web.Articles
@@ -72,7 +72,7 @@
                                         <h3>@T["Assemble_Component", component.Name, component.Quantity ?? "1"]</h3>
                                         @if (component.Items.Count == 0)
                                         {
-                                            <p class="fargo-hint">@(component.Searchable ? T["Assemble_NoItems"] : T["Assemble_NotSearchable"])</p>
+                                            <p class="fargo-hint">@T["Assemble_NoItems"]</p>
                                         }
                                         else
                                         {
@@ -157,7 +157,7 @@
     private const int EventTracking = 2;
     private const int ItemsPerComponent = 50;
 
-    private sealed record Component(Guid ArticleGuid, string Name, string? Quantity, bool Searchable, IReadOnlyList<ItemListItem> Items);
+    private sealed record Component(Guid ArticleGuid, string Name, string? Quantity, IReadOnlyList<ItemListItem> Items);
 
     private readonly KitAssembleModel _model = new();
     private EditContext _editContext = default!;
@@ -278,11 +278,11 @@
                 }
                 else if (source is not null)
                 {
-                    components.Add(await ComponentAsync(source.Guid, source.Name, source.ExternalId, packOf?.Quantity, token));
+                    components.Add(await ComponentAsync(source.Guid, source.Name, packOf?.Quantity, token));
                 }
                 else if (packOf is not null)
                 {
-                    components.Add(new Component(packOf.Guid, T["Picker_RestrictedArticle"], packOf.Quantity, false, []));
+                    components.Add(new Component(packOf.Guid, T["Picker_RestrictedArticle"], packOf.Quantity, []));
                 }
             }
             else
@@ -292,8 +292,8 @@
                     var componentArticle = await ArticleApi.GetAsync(line.Guid, token);
 
                     components.Add(componentArticle is null
-                        ? new Component(line.Guid, T["Picker_RestrictedArticle"], line.Quantity, false, [])
-                        : await ComponentAsync(componentArticle.Guid, componentArticle.Name, componentArticle.ExternalId, line.Quantity, token));
+                        ? new Component(line.Guid, T["Picker_RestrictedArticle"], line.Quantity, [])
+                        : await ComponentAsync(componentArticle.Guid, componentArticle.Name, line.Quantity, token));
                 }
             }
 
@@ -311,20 +311,12 @@
         }
     }
 
-    private async Task<Component> ComponentAsync(Guid articleGuid, string name, string? externalId, string? quantity, CancellationToken token)
+    private async Task<Component> ComponentAsync(Guid articleGuid, string name, string? quantity, CancellationToken token)
     {
-        IReadOnlyList<ItemListItem> items = [];
+        var page = await ItemApi.GetPageAsync(new ItemQuery(Status: ItemStatuses.Active, ArticleGuid: articleGuid), 1, ItemsPerComponent, token);
 
-        if (!string.IsNullOrWhiteSpace(externalId))
-        {
-            var page = await ItemApi.GetPageAsync(new ItemQuery(externalId, ItemStatuses.Active), 1, ItemsPerComponent, token);
-
-            items = page.Items.Where(i => i.ArticleGuid == articleGuid).ToList();
-        }
-
-        return new Component(articleGuid, name, quantity, !string.IsNullOrWhiteSpace(externalId), items);
+        return new Component(articleGuid, name, quantity, page.Items);
     }
-
     private async Task SubmitAsync()
     {
         var fields = Current switch

@@ -1,4 +1,4 @@
-using Fargo.Application.Common.Paging;
+﻿using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Items;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Core.Entities.Articles;
@@ -510,6 +510,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         IReadOnlyCollection<Guid>? guids = null,
         Guid? parentContainer = null,
         bool? rootsOnly = null,
+        Guid? articleGuid = null,
         CancellationToken cancellationToken = default)
     {
         var queryFiltered = ApplyPartitionFilter(
@@ -522,6 +523,11 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         if (guids is { Count: > 0 })
         {
             queryFiltered = queryFiltered.Where(i => guids.Contains(i.Guid));
+        }
+
+        if (articleGuid is { } article)
+        {
+            queryFiltered = queryFiltered.Where(i => i.ArticleGuid == article);
         }
 
         // A given container wins over the roots-only flag.
@@ -573,8 +579,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             sort ?? DefaultSort);
     }
 
-    // Items have no text field of their own; a search matches the external id
-    // of the item's article (case-insensitive substring).
+    // A search matches the item's own name (case-insensitive substring). An item without a name never matches;
+    // the article, including its external id, is not searched.
     internal static IQueryable<Item> ApplySearch(IQueryable<Item> query, string? search)
     {
         if (string.IsNullOrWhiteSpace(search))
@@ -585,7 +591,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
 
         return query.Where(i =>
-            EF.Functions.ILike((string)i.Article.ExternalId!, pattern, SearchPattern.EscapeChar));
+            EF.Functions.ILike((string)i.Name!, pattern, SearchPattern.EscapeChar));
     }
 
     internal static IQueryable<Item> ApplyPartitionFilter(

@@ -1,4 +1,4 @@
-using Fargo.Web.Common;
+﻿using Fargo.Web.Common;
 
 namespace Fargo.Web.Items;
 
@@ -38,13 +38,15 @@ public sealed record ItemMoveRequest(Guid ItemGuid, string ItemLabel, Guid Conta
 /// What a list of items asks for. <paramref name="ParentContainer"/> lists the items inside one container;
 /// <paramref name="RootsOnly"/> the items in no container.
 /// </summary>
-/// <param name="Search">Matched against the external id of the article.</param>
+/// <param name="Search">Matched against the name of the item. An item without a name never matches.</param>
 /// <param name="Status">An <c>ItemStatus</c> number, or <see langword="null"/> for every status.</param>
+/// <param name="ArticleGuid">Only the items of this article.</param>
 public sealed record ItemQuery(
     string? Search = null,
     int? Status = null,
     Guid? ParentContainer = null,
-    bool RootsOnly = false);
+    bool RootsOnly = false,
+    Guid? ArticleGuid = null);
 
 /// <summary>
 /// The article of an item, as the item rows show it.

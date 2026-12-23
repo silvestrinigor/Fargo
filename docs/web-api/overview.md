@@ -1,4 +1,4 @@
-# Web API Overview
+﻿# Web API Overview
 
 The Fargo Web API is a REST API over HTTP that returns JSON. This page explains
 the conventions that apply across all endpoints. For the full, generated list of
@@ -98,7 +98,7 @@ List endpoints accept two optional query parameters:
   omitted, each resource keeps its natural default order.
 - `search` — case-insensitive text matched as a substring against the resource's
   natural text field(s): article/partition name and description, user and user
-  group nameid, and the article external id for items. The total count reflects the
+  group nameid, and the item name for items. The total count reflects the
   search filter.
 
 Example: `GET /v1/articles?search=bolt&sort=-name&page=1&limit=20`.

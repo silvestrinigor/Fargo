@@ -1,4 +1,4 @@
-using Fargo.Application.Abstractions;
+﻿using Fargo.Application.Abstractions;
 using Fargo.Application.Commands.Items;
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos;
@@ -55,7 +55,7 @@ public static class ItemEndpoints
         group.MapGet("/", GetManyItem)
             .WithName("GetItems")
             .WithSummary("Gets multiple items")
-            .WithDescription("Retrieves a paginated list of items, including the total number of matching entries. Filter by status to list the lost items (a lost item is in no container; its lostFromContainerGuid says where it was). Filter by expiresBefore (an instant, inclusive) to list the items that expire at or before it: use the current time for the items that already expired, or a later one for those that expire soon. An item expires at its producedAt plus the shelf life of its article; an item without a production date, or whose article has no shelf life, never expires and never matches. Sort by expiresat to list the items that expire first.")
+            .WithDescription("Retrieves a paginated list of items, including the total number of matching entries. Filter by status to list the lost items (a lost item is in no container; its lostFromContainerGuid says where it was). Filter by expiresBefore (an instant, inclusive) to list the items that expire at or before it: use the current time for the items that already expired, or a later one for those that expire soon. An item expires at its producedAt plus the shelf life of its article; an item without a production date, or whose article has no shelf life, never expires and never matches. Sort by expiresat to list the items that expire first. Filter by articleGuid to list the items of one article. The search matches the item's own name, case-insensitively; an item without a name never matches, and the article is not searched.")
             .Produces<PagedResult<ItemSummaryDto>>(StatusCodes.Status200OK);
 
         group.MapPost("/", CreateItem)
@@ -202,6 +202,7 @@ public static class ItemEndpoints
         Guid[]? guids,
         Guid? parentContainer,
         bool? rootsOnly,
+        Guid? articleGuid,
         IQueryHandler<ItemsQuery, PagedResult<ItemSummaryDto>> handler,
         CancellationToken cancellationToken
     )
@@ -219,7 +220,8 @@ public static class ItemEndpoints
             expiresBefore,
             guids,
             parentContainer,
-            rootsOnly);
+            rootsOnly,
+            articleGuid);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 

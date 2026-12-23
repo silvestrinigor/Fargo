@@ -1,4 +1,4 @@
-using Fargo.Cli.Output;
+﻿using Fargo.Cli.Output;
 using Fargo.Client;
 using Fargo.Client.Models;
 using System.CommandLine;
@@ -50,7 +50,7 @@ public sealed class ListItemsCommand : Command
 
         var searchOption = new Option<string?>("--search")
         {
-            Description = "Case-insensitive text to match against the article external id of the item."
+            Description = "Case-insensitive text to match against the item name. Items without a name never match."
         };
 
         Add(pageOption);
@@ -80,6 +80,11 @@ public sealed class ListItemsCommand : Command
             Description = "Only show items that are in no container."
         };
 
+        var articleOption = new Option<Guid?>("--article")
+        {
+            Description = "Only show items of this article GUID."
+        };
+
         Add(searchOption);
 
         Add(statusOption);
@@ -89,6 +94,8 @@ public sealed class ListItemsCommand : Command
         Add(parentContainerOption);
 
         Add(rootsOnlyOption);
+
+        Add(articleOption);
 
         SetAction(async (parseResult, cancellationToken) =>
         {
@@ -101,6 +108,7 @@ public sealed class ListItemsCommand : Command
             var partitions = parseResult.GetValue(partitionsOption);
             var parentContainer = parseResult.GetValue(parentContainerOption);
             var rootsOnly = parseResult.GetValue(rootsOnlyOption);
+            var article = parseResult.GetValue(articleOption);
 
             await PagedListView.RunAsync(
                 page,
@@ -140,6 +148,11 @@ public sealed class ListItemsCommand : Command
                         if (rootsOnly)
                         {
                             request.QueryParameters.RootsOnly = true;
+                        }
+
+                        if (article.HasValue)
+                        {
+                            request.QueryParameters.ArticleGuid = article.Value;
                         }
 
                         if (partitions is { Length: > 0 })

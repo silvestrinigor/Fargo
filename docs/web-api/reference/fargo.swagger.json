@@ -1547,7 +1547,7 @@
           "Items"
         ],
         "summary": "Gets multiple items",
-        "description": "Retrieves a paginated list of items, including the total number of matching entries. Filter by status to list the lost items (a lost item is in no container; its lostFromContainerGuid says where it was). Filter by expiresBefore (an instant, inclusive) to list the items that expire at or before it: use the current time for the items that already expired, or a later one for those that expire soon. An item expires at its producedAt plus the shelf life of its article; an item without a production date, or whose article has no shelf life, never expires and never matches. Sort by expiresat to list the items that expire first.",
+        "description": "Retrieves a paginated list of items, including the total number of matching entries. Filter by status to list the lost items (a lost item is in no container; its lostFromContainerGuid says where it was). Filter by expiresBefore (an instant, inclusive) to list the items that expire at or before it: use the current time for the items that already expired, or a later one for those that expire soon. An item expires at its producedAt plus the shelf life of its article; an item without a production date, or whose article has no shelf life, never expires and never matches. Sort by expiresat to list the items that expire first. Filter by articleGuid to list the items of one article. The search matches the item's own name, case-insensitively; an item without a name never matches, and the article is not searched.",
         "operationId": "GetItems",
         "produces": [
           "application/problem+json",
@@ -1620,6 +1620,12 @@
             "in": "query",
             "name": "rootsOnly",
             "type": "boolean"
+          },
+          {
+            "in": "query",
+            "name": "articleGuid",
+            "type": "string",
+            "format": "uuid"
           }
         ],
         "responses": {
@@ -4043,7 +4049,7 @@
           "Users"
         ],
         "summary": "Gets multiple users",
-        "description": "Retrieves a paginated list of users, including the total number of matching entries.",
+        "description": "Retrieves a paginated list of users, including the total number of matching entries. Filter by userGroupGuids for the members of one or more groups, by ungrouped=true for users in no group at all, or by withoutVisibleGroup=true for users whose every group is one the caller cannot see.",
         "operationId": "GetUsers",
         "produces": [
           "application/problem+json",
@@ -4093,6 +4099,26 @@
               "format": "uuid"
             },
             "collectionFormat": "multi"
+          },
+          {
+            "in": "query",
+            "name": "userGroupGuids",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "in": "query",
+            "name": "ungrouped",
+            "type": "boolean"
+          },
+          {
+            "in": "query",
+            "name": "withoutVisibleGroup",
+            "type": "boolean"
           }
         ],
         "responses": {
@@ -4898,7 +4924,7 @@
           "UserGroups"
         ],
         "summary": "Gets multiple user groups",
-        "description": "Retrieves a paginated list of user groups, including the total number of matching entries.",
+        "description": "Retrieves a paginated list of user groups, including the total number of matching entries. Filter by parentUserGroupGuid for the direct children of one group, by rootsOnly=true for the groups that have no parent (parentUserGroupGuid wins when both are given), or by withoutVisibleParentGroup=true for the groups whose parent is one the caller cannot see.",
         "operationId": "GetUserGroups",
         "produces": [
           "application/problem+json",
@@ -4948,6 +4974,22 @@
               "format": "uuid"
             },
             "collectionFormat": "multi"
+          },
+          {
+            "in": "query",
+            "name": "parentUserGroupGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "rootsOnly",
+            "type": "boolean"
+          },
+          {
+            "in": "query",
+            "name": "withoutVisibleParentGroup",
+            "type": "boolean"
           }
         ],
         "responses": {
@@ -5989,6 +6031,85 @@
             "description": "Not Found",
             "schema": {
               "$ref": "#/definitions/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
+    "/v1/entities/by-guids": {
+      "get": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Resolves the shared information of many entities by id",
+        "description": "Retrieves the kind-independent information of the given entities in one request: kind, optional name, description and partitions. Takes any entity kind, including partitions. Returns only the entities the caller can access (a partition of theirs holds the entity); the rest are left out, so a missing id means hidden, deleted or out of access alike. Use it to resolve many references to their names at once instead of one request per id.",
+        "operationId": "GetEntitiesByGuids",
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "guids",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PagedResultOfEntityDto"
             }
           }
         }
@@ -11143,6 +11264,54 @@
         }
       }
     },
+    "PagedResultOfEntityDto": {
+      "type": "object",
+      "required": [
+        "items",
+        "totalCount",
+        "page",
+        "limit"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EntityDto"
+          }
+        },
+        "totalCount": {
+          "description": "Matches across all pages, ignoring pagination.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "page": {
+          "description": "1-based.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "limit": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "totalPages": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "hasNextPage": {
+          "type": "boolean"
+        },
+        "hasPreviousPage": {
+          "type": "boolean"
+        }
+      }
+    },
     "PagedResultOfItemEventDto": {
       "type": "object",
       "required": [
@@ -11793,7 +11962,7 @@
     },
     "PartitionAccessChange": {
       "type": "object",
-      "description": "One partition-access change: the partition, how much it grants (PartitionAccessType PartitionAccessChange.AccessType) and whether it is\r\nan explicit deny rather than a grant. A deny overrides access the target would otherwise inherit from a user\r\ngroup.",
+      "description": "One partition-access change: the partition and how much it grants (PartitionAccessType PartitionAccessChange.AccessType). A partition access\r\nonly ever grants; to withdraw access, clear the record instead.",
       "required": [
         "partitionGuid"
       ],
@@ -11804,20 +11973,15 @@
         },
         "accessType": {
           "$ref": "#/definitions/PartitionAccessType"
-        },
-        "deny": {
-          "type": "boolean",
-          "default": false
         }
       }
     },
     "PartitionAccessRuleDto": {
       "type": "object",
-      "description": "One partition-access rule stored directly on an actor or user group, with its access level and grant/deny state.",
+      "description": "One partition-access rule stored directly on an actor or user group, with its access level. A rule only grants.",
       "required": [
         "partitionGuid",
-        "accessType",
-        "deny"
+        "accessType"
       ],
       "properties": {
         "partitionGuid": {
@@ -11826,9 +11990,6 @@
         },
         "accessType": {
           "$ref": "#/definitions/PartitionAccessType"
-        },
-        "deny": {
-          "type": "boolean"
         }
       }
     },

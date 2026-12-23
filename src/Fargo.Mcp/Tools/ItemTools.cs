@@ -1,4 +1,4 @@
-using Fargo.Client;
+﻿using Fargo.Client;
 using Fargo.Client.Models;
 using Fargo.Mcp.Authentication;
 using ModelContextProtocol.Server;
@@ -17,12 +17,13 @@ public static class ItemTools
         [Description("Page number to retrieve, starting at 1.")] int? page = null,
         [Description("Maximum number of items to return per page.")] int? limit = null,
         [Description("Only return items that belong to any of these partition GUIDs.")] Guid[]? partitions = null,
-        [Description("Case-insensitive text to match against the article external id of the item.")] string? search = null,
+        [Description("Case-insensitive text to match against the item name. Items without a name never match.")] string? search = null,
         [Description("Sort field, optionally prefixed with '-' for descending (e.g. -guid). Fields: guid, article, parentcontainer, isfixed, expiresat.")] string? sort = null,
         [Description("Only return items with this status id: 1 active, 2 lost. A lost item keeps its container but does not count as stock. Lost items are hidden unless you pass status 2.")] int? status = null,
         [Description("Only return items that expire at or before this instant (ISO 8601 UTC): use the current time for the items that already expired, or a later one for those that expire soon. An item without a production date, or whose article has no shelf life, never expires. Sort by expiresat to see the first to expire.")] DateTimeOffset? expiresBefore = null,
         [Description("Only return items placed directly inside this container item GUID. It wins over rootsOnly.")] Guid? parentContainer = null,
         [Description("When true, only return items that are in no container.")] bool? rootsOnly = null,
+        [Description("Only return items of this article GUID.")] Guid? articleGuid = null,
         CancellationToken cancellationToken = default)
     {
         await authenticator.EnsureAuthenticatedAsync(cancellationToken);
@@ -73,6 +74,11 @@ public static class ItemTools
             if (rootsOnly.HasValue)
             {
                 request.QueryParameters.RootsOnly = rootsOnly.Value;
+            }
+
+            if (articleGuid.HasValue)
+            {
+                request.QueryParameters.ArticleGuid = articleGuid.Value;
             }
         }, cancellationToken);
 

@@ -1,4 +1,4 @@
-using Fargo.Application.Common.Paging;
+﻿using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Items;
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
@@ -115,5 +115,49 @@ public class ItemListQueryTests(PostgresFixture postgres) : IClassFixture<Postgr
             rootsOnly: true);
 
         Assert.Equal([inside.Guid], page.Items.Select(i => i.Guid));
+    }
+
+    [Fact]
+    public async Task GetManyInfo_WithASearch_ShouldMatchTheItemNameAndNotTheArticle()
+    {
+        var token = Guid.NewGuid().ToString("N");
+        var article = Article.NewArticle(new Name($"Article {token}"));
+        article.ExternalId = new ExternalId($"EXT-{token}");
+        var named = Item.CreateItem(article);
+        named.SetName($"Shelf {token}");
+        var unnamed = Item.CreateItem(article);
+
+        await using (var seed = postgres.CreateContext())
+        {
+            seed.AddRange(article, named, unnamed);
+
+            await seed.SaveChangesAsync();
+        }
+
+        await using var context = postgres.CreateContext();
+        var repository = new ItemRepository(context);
+
+        var byName = await repository.GetManyInfoOrderedByGuidAsync(new Pagination(), search: $"shelf {token}");
+        var byExternalId = await repository.GetManyInfoOrderedByGuidAsync(new Pagination(), search: $"EXT-{token}");
+        var byArticleName = await repository.GetManyInfoOrderedByGuidAsync(new Pagination(), search: $"Article {token}");
+
+        Assert.Equal([named.Guid], byName.Items.Select(i => i.Guid));
+        Assert.Empty(byExternalId.Items);
+        Assert.Empty(byArticleName.Items);
+    }
+
+    [Fact]
+    public async Task GetManyInfo_WithAnArticle_ShouldReturnOnlyItsItems()
+    {
+        var (box, inside, loose, otherBox) = await SaveTreeAsync();
+
+        await using var context = postgres.CreateContext();
+
+        var page = await new ItemRepository(context).GetManyInfoOrderedByGuidAsync(
+            new Pagination(),
+            guids: [box.Guid, inside.Guid, loose.Guid, otherBox.Guid],
+            articleGuid: box.ArticleGuid);
+
+        Assert.Equivalent(new[] { box.Guid, otherBox.Guid }, page.Items.Select(i => i.Guid));
     }
 }

@@ -1,4 +1,4 @@
-using Fargo.Application.Common.Paging;
+﻿using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Items;
 using Fargo.Core.Entities.Items;
 
@@ -50,6 +50,7 @@ public interface IItemQueryRepository
         IReadOnlyCollection<Guid>? guids = null,
         Guid? parentContainer = null,
         bool? rootsOnly = null,
+        Guid? articleGuid = null,
         CancellationToken cancellationToken = default
     );
 
