@@ -1,0 +1,68 @@
+@page "/entities"
+@attribute [Authorize]
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Entities
+@inject UserAccessService Access
+@inject NavigationManager Navigation
+@inject IStringLocalizer<EntitiesText> T
+
+<PageTitle>@T["Page_Title"]</PageTitle>
+
+@if (!_checked)
+{
+    <div class="fargo-center"><FluentProgressRing /></div>
+}
+else if (!_canRead)
+{
+    <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Page_NoPermission"]</StatusMessage>
+}
+else
+{
+    <div class="fargo-layout">
+        <aside class="fargo-layout-list" aria-label="@T["Page_FilterLabel"]">
+            <EntityFilterForm Access="_access" OnChanged="ApplyFilter" />
+        </aside>
+
+        <section class="fargo-layout-details" aria-label="@T["Page_ResultsLabel"]">
+            <PartitionEntityList PartitionGuids="_filter.PartitionGuids" Types="_filter.Types" Help="EntityHelp.Results" />
+        </section>
+    </div>
+}
+
+@code {
+    private bool _checked;
+    private bool _canRead;
+    private UserAccess _access = UserAccess.None;
+    private EntityFilter _filter = EntityFilter.All;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The app is prerendered once before it turns interactive; reading access then would call the API twice.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            _access = await Access.GetAsync();
+            _canRead = _access.CanReadArticles || _access.CanReadItems || _access.CanReadUsers
+                || _access.CanReadServiceAccounts || _access.CanReadUserGroups || _access.CanReadSupplyOrders;
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception)
+        {
+            // Without an answer from the API, offer nothing: the API enforces access anyway.
+            _canRead = false;
+        }
+
+        _checked = true;
+    }
+
+    private void ApplyFilter(EntityFilter filter) => _filter = filter;
+}

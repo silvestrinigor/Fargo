@@ -18,10 +18,9 @@ public static class EntityEndpoints
 
         group.MapGet("/", GetEntities)
             .WithName("GetEntities")
-            .WithSummary("Gets the entities placed in a partition")
-            .WithDescription("Retrieves one paginated list of the entities of every kind placed directly in the partition given by partitionGuid: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.")
-            .Produces<PagedResult<PartitionEntityDto>>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .WithSummary("Gets the entities placed in partitions")
+            .WithDescription("Retrieves one paginated list of the entities of every kind placed directly in the given partitions: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Pass partitionGuids to list from specific partitions; omit it to list from every partition the caller can access. A requested partition the caller cannot access is left out. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.")
+            .Produces<PagedResult<PartitionEntityDto>>(StatusCodes.Status200OK);
 
         group.MapGet("/{entityGuid:guid}", GetEntity)
             .WithName("GetEntity")
@@ -55,25 +54,25 @@ public static class EntityEndpoints
         return TypedResults.Ok(response);
     }
 
-    private static async Task<Results<Ok<PagedResult<PartitionEntityDto>>, NotFound>> GetEntities(
-        Guid partitionGuid,
+    private static async Task<Ok<PagedResult<PartitionEntityDto>>> GetEntities(
+        Guid[]? partitionGuids,
         Page? page,
         Limit? limit,
         EntityType[]? types,
         Sort? sort,
         string? search,
-        IQueryHandler<PartitionEntitiesQuery, PagedResult<PartitionEntityDto>?> handler,
+        IQueryHandler<PartitionEntitiesQuery, PagedResult<PartitionEntityDto>> handler,
         CancellationToken cancellationToken)
     {
         var withPagination = new Pagination(
             page ?? Page.FirstPage,
             limit ?? Limit.MaxLimit);
 
-        var query = new PartitionEntitiesQuery(partitionGuid, withPagination, types, sort, search);
+        var query = new PartitionEntitiesQuery(withPagination, partitionGuids, types, sort, search);
 
         var response = await handler.HandleAsync(query, cancellationToken);
 
-        return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
+        return TypedResults.Ok(response);
     }
 
     private static async Task<Results<Ok<EntityDto>, NotFound>> GetEntity(

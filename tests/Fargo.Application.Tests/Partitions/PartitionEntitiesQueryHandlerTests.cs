@@ -29,24 +29,82 @@ public class PartitionEntitiesQueryHandlerTests
             userRepository, currentActor.Guid, permissions: [ActionType.ReadArticle], partitionAccesses: [PartitionGuid]);
 
         await Assert.ThrowsAsync<ActorPermissionDeniedFargoApplicationException>(
-            () => CreateHandler().HandleAsync(new PartitionEntitiesQuery(PartitionGuid, new Pagination())));
+            () => CreateHandler().HandleAsync(new PartitionEntitiesQuery(new Pagination(), PartitionGuids: [PartitionGuid])));
 
         await DidNotQueryAsync();
     }
 
     [Fact]
-    public async Task HandleAsync_WhenTheActorHasNoAccessToThePartition_ShouldReturnNullAndNotQuery()
+    public async Task HandleAsync_WhenTheActorHasNoAccessToTheRequestedPartition_ShouldQueryWithNoPartitions()
     {
+        // The actor can read, but only a different partition than the one requested.
         ActorTestFactory.ConfigureUserActor(
             userRepository,
             currentActor.Guid,
             permissions: [ActionType.ReadPartition, ActionType.ReadArticle],
             partitionAccesses: [Guid.NewGuid()]);
+        StubRepository();
 
-        var result = await CreateHandler().HandleAsync(new PartitionEntitiesQuery(PartitionGuid, new Pagination()));
+        await CreateHandler().HandleAsync(new PartitionEntitiesQuery(new Pagination(), PartitionGuids: [PartitionGuid]));
 
-        Assert.Null(result);
-        await DidNotQueryAsync();
+        await repository.Received(1).GetManyInfoAsync(
+            Arg.Is<IReadOnlyCollection<Guid>>(p => p != null && p.Count == 0),
+            Arg.Any<IReadOnlySet<EntityType>>(),
+            Arg.Any<IReadOnlySet<ActorType>>(),
+            Arg.Any<Pagination>(),
+            Arg.Any<Sort?>(),
+            Arg.Any<string?>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenNoPartitionIsRequested_ShouldQueryEveryPartitionTheActorCanAccess()
+    {
+        var other = Guid.NewGuid();
+
+        ActorTestFactory.ConfigureUserActor(
+            userRepository,
+            currentActor.Guid,
+            permissions: [ActionType.ReadPartition, ActionType.ReadArticle],
+            partitionAccesses: [PartitionGuid, other]);
+        StubRepository();
+
+        await CreateHandler().HandleAsync(new PartitionEntitiesQuery(new Pagination()));
+
+        await repository.Received(1).GetManyInfoAsync(
+            Arg.Is<IReadOnlyCollection<Guid>>(p => p != null && p.Count == 2 && p.Contains(PartitionGuid) && p.Contains(other)),
+            Arg.Any<IReadOnlySet<EntityType>>(),
+            Arg.Any<IReadOnlySet<ActorType>>(),
+            Arg.Any<Pagination>(),
+            Arg.Any<Sort?>(),
+            Arg.Any<string?>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenPartitionsAreRequested_ShouldKeepOnlyThoseTheActorCanAccess()
+    {
+        var accessible = Guid.NewGuid();
+        var forbidden = Guid.NewGuid();
+
+        ActorTestFactory.ConfigureUserActor(
+            userRepository,
+            currentActor.Guid,
+            permissions: [ActionType.ReadPartition, ActionType.ReadArticle],
+            partitionAccesses: [accessible]);
+        StubRepository();
+
+        await CreateHandler().HandleAsync(
+            new PartitionEntitiesQuery(new Pagination(), PartitionGuids: [accessible, forbidden]));
+
+        await repository.Received(1).GetManyInfoAsync(
+            Arg.Is<IReadOnlyCollection<Guid>>(p => p != null && p.Count == 1 && p.Contains(accessible)),
+            Arg.Any<IReadOnlySet<EntityType>>(),
+            Arg.Any<IReadOnlySet<ActorType>>(),
+            Arg.Any<Pagination>(),
+            Arg.Any<Sort?>(),
+            Arg.Any<string?>(),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -54,10 +112,10 @@ public class PartitionEntitiesQueryHandlerTests
     {
         ConfigureActor(ActionType.ReadArticle, ActionType.ReadUserGroup);
 
-        await CreateHandler().HandleAsync(new PartitionEntitiesQuery(PartitionGuid, new Pagination()));
+        await CreateHandler().HandleAsync(new PartitionEntitiesQuery(new Pagination(), PartitionGuids: [PartitionGuid]));
 
         await repository.Received(1).GetManyInfoAsync(
-            PartitionGuid,
+            OnlyPartition,
             Arg.Is<IReadOnlySet<EntityType>>(t => t != null && t.SetEquals(new[] { EntityType.Article, EntityType.UserGroup })),
             Arg.Is<IReadOnlySet<ActorType>>(a => a != null && a.Count == 0),
             Arg.Any<Pagination>(),
@@ -73,10 +131,10 @@ public class PartitionEntitiesQueryHandlerTests
     {
         ConfigureActor(permission);
 
-        await CreateHandler().HandleAsync(new PartitionEntitiesQuery(PartitionGuid, new Pagination()));
+        await CreateHandler().HandleAsync(new PartitionEntitiesQuery(new Pagination(), PartitionGuids: [PartitionGuid]));
 
         await repository.Received(1).GetManyInfoAsync(
-            PartitionGuid,
+            OnlyPartition,
             Arg.Is<IReadOnlySet<EntityType>>(t => t != null && t.SetEquals(new[] { EntityType.Actor })),
             Arg.Is<IReadOnlySet<ActorType>>(a => a != null && a.SetEquals(new[] { expected })),
             Arg.Any<Pagination>(),
@@ -91,10 +149,10 @@ public class PartitionEntitiesQueryHandlerTests
         ConfigureActor(ActionType.ReadArticle, ActionType.ReadItem);
 
         await CreateHandler().HandleAsync(new PartitionEntitiesQuery(
-            PartitionGuid, new Pagination(), Types: [EntityType.Item, EntityType.UserGroup, EntityType.Partition]));
+            new Pagination(), PartitionGuids: [PartitionGuid], Types: [EntityType.Item, EntityType.UserGroup, EntityType.Partition]));
 
         await repository.Received(1).GetManyInfoAsync(
-            PartitionGuid,
+            OnlyPartition,
             Arg.Is<IReadOnlySet<EntityType>>(t => t != null && t.SetEquals(new[] { EntityType.Item })),
             Arg.Any<IReadOnlySet<ActorType>>(),
             Arg.Any<Pagination>(),
@@ -111,10 +169,11 @@ public class PartitionEntitiesQueryHandlerTests
         var pagination = new Pagination(new Page(2), new Limit(10));
         var sort = new Sort("type", SortDirection.Descending);
 
-        await CreateHandler().HandleAsync(new PartitionEntitiesQuery(PartitionGuid, pagination, Sort: sort, Search: "bolt"));
+        await CreateHandler().HandleAsync(
+            new PartitionEntitiesQuery(pagination, PartitionGuids: [PartitionGuid], Sort: sort, Search: "bolt"));
 
         await repository.Received(1).GetManyInfoAsync(
-            PartitionGuid,
+            OnlyPartition,
             Arg.Any<IReadOnlySet<EntityType>>(),
             Arg.Any<IReadOnlySet<ActorType>>(),
             pagination,
@@ -122,6 +181,9 @@ public class PartitionEntitiesQueryHandlerTests
             "bolt",
             Arg.Any<CancellationToken>());
     }
+
+    private static IReadOnlyCollection<Guid> OnlyPartition
+        => Arg.Is<IReadOnlyCollection<Guid>>(p => p != null && p.Count == 1 && p.Contains(PartitionGuid));
 
     private void ConfigureActor(params ActionType[] permissions)
     {
@@ -131,8 +193,12 @@ public class PartitionEntitiesQueryHandlerTests
             permissions: [ActionType.ReadPartition, .. permissions],
             partitionAccesses: [PartitionGuid]);
 
-        repository.GetManyInfoAsync(
-                Arg.Any<Guid>(),
+        StubRepository();
+    }
+
+    private void StubRepository()
+        => repository.GetManyInfoAsync(
+                Arg.Any<IReadOnlyCollection<Guid>>(),
                 Arg.Any<IReadOnlySet<EntityType>>(),
                 Arg.Any<IReadOnlySet<ActorType>>(),
                 Arg.Any<Pagination>(),
@@ -140,8 +206,7 @@ public class PartitionEntitiesQueryHandlerTests
                 Arg.Any<string?>(),
                 Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new PagedResult<PartitionEntityDto>([], 0, 1, 10)));
-    }
 
     private Task DidNotQueryAsync()
-        => repository.DidNotReceiveWithAnyArgs().GetManyInfoAsync(default, default!, default!, default!);
+        => repository.DidNotReceiveWithAnyArgs().GetManyInfoAsync(default!, default!, default!, default!);
 }

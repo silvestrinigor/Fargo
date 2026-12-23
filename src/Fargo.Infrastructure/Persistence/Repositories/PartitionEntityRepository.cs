@@ -10,9 +10,9 @@ using System.Linq.Expressions;
 namespace Fargo.Infrastructure.Persistence.Repositories;
 
 /// <summary>
-/// Lists the entities of every kind placed in a partition as one ordered, paged sequence. Each kind is a query of its
-/// own, filtered with the same partition and search rules as that kind's list, and the queries are combined with a
-/// single <c>UNION ALL</c> so that ordering, counting and paging happen in the database.
+/// Lists the entities of every kind placed in the given partitions as one ordered, paged sequence. Each kind is a
+/// query of its own, filtered with the same partition and search rules as that kind's list, and the queries are
+/// combined with a single <c>UNION ALL</c> so that ordering, counting and paging happen in the database.
 /// </summary>
 public sealed class PartitionEntityRepository(FargoDbContext context) : IPartitionEntityQueryRepository
 {
@@ -26,7 +26,7 @@ public sealed class PartitionEntityRepository(FargoDbContext context) : IPartiti
         };
 
     public async Task<PagedResult<PartitionEntityDto>> GetManyInfoAsync(
-        Guid partitionGuid,
+        IReadOnlyCollection<Guid> partitionGuids,
         IReadOnlySet<EntityType> types,
         IReadOnlySet<ActorType> actorTypes,
         Pagination pagination,
@@ -34,8 +34,6 @@ public sealed class PartitionEntityRepository(FargoDbContext context) : IPartiti
         string? search = null,
         CancellationToken cancellationToken = default)
     {
-        IReadOnlyCollection<Guid> partitionGuids = [partitionGuid];
-
         IQueryable<Row>? combined = null;
 
         foreach (var type in types.Order())

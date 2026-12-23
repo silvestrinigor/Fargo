@@ -6,7 +6,8 @@ using Fargo.Web.Common;
 namespace Fargo.Web.Partitions;
 
 /// <summary>
-/// Lists the entities of every kind placed in a partition, as one list, for the Entities topic of the Partitions page.
+/// Lists the entities of every kind placed in one or more partitions as one list, for the Entities topic of the
+/// Partitions page and for the Entities explorer. Passing no partition lists every partition the user can access.
 /// </summary>
 /// <remarks>
 /// The partition endpoint returns only the guid and kind of each entity, in order. This service then reads the details
@@ -24,7 +25,8 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
     private const int SupplyOrderType = 5;
 
     public async Task<PartitionEntityPage> ListAsync(
-        Guid partitionGuid,
+        IReadOnlyCollection<Guid>? partitionGuids,
+        IReadOnlyCollection<int>? types,
         string? search,
         int page,
         int limit,
@@ -35,7 +37,12 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
 
         var result = await client.V1.Entities.GetAsync(request =>
         {
-            request.QueryParameters.PartitionGuid = partitionGuid;
+            request.QueryParameters.PartitionGuids = partitionGuids is { Count: > 0 }
+                ? [.. partitionGuids.Select(g => (Guid?)g)]
+                : null;
+            request.QueryParameters.Types = types is { Count: > 0 }
+                ? [.. types.Select(t => (int?)t)]
+                : null;
             request.QueryParameters.Search = text;
             request.QueryParameters.Page = page;
             request.QueryParameters.Limit = limit;

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Entities - Fargo</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>You do not have permission to read any kind of entity.</value></data>
+  <data name="Page_FilterLabel" xml:space="preserve"><value>Entity filters</value></data>
+  <data name="Page_ResultsLabel" xml:space="preserve"><value>Entity results</value></data>
+  <data name="Filter_Types" xml:space="preserve"><value>Entity types</value></data>
+  <data name="Filter_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Filter_PartitionsAll" xml:space="preserve"><value>All partitions you can access.</value></data>
+  <data name="Filter_PartitionsError" xml:space="preserve"><value>The partitions could not be loaded.</value></data>
+  <data name="Filter_Reset" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Type_Article" xml:space="preserve"><value>Articles</value></data>
+  <data name="Type_Item" xml:space="preserve"><value>Items</value></data>
+  <data name="Type_Actor" xml:space="preserve"><value>Users and service accounts</value></data>
+  <data name="Type_UserGroup" xml:space="preserve"><value>User groups</value></data>
+  <data name="Type_SupplyOrder" xml:space="preserve"><value>Supply orders</value></data>
+  <data name="Help_Filters_Title" xml:space="preserve"><value>Filters</value></data>
+  <data name="Help_Filters_P1" xml:space="preserve"><value>Narrow the list to the kinds and partitions you choose. With nothing selected, every kind you may read and every partition you can access is listed.</value></data>
+  <data name="Help_Filters_P2" xml:space="preserve"><value>Choosing more than one partition lists the entities placed directly in any of them. Entities in child partitions are not included.</value></data>
+  <data name="Help_Results_Title" xml:space="preserve"><value>Results</value></data>
+  <data name="Help_Results_P1" xml:space="preserve"><value>Every entity matching the filters, of every kind, as one list. Open an entity to see and change its details.</value></data>
+  <data name="Help_Results_P2" xml:space="preserve"><value>An entity you cannot read is shown without a link. Use the search to match by name the way each kind's own list does.</value></data>
+</root>

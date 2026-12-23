@@ -1,0 +1,12 @@
+.entity-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 16px;
+}
+
+.entity-filters section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}

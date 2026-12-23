@@ -47,3 +47,6 @@ public sealed class SystemText;
 
 /// <summary>The AI chat assistant panel and page.</summary>
 public sealed class ChatText;
+
+/// <summary>The Entities explorer: its filter form and result list.</summary>
+public sealed class EntitiesText;

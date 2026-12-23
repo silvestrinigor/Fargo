@@ -91,9 +91,39 @@
     private string? _error;
     private CancellationTokenSource? _cts;
 
-    [Parameter, EditorRequired] public Guid PartitionGuid { get; set; }
+    [Parameter] public IReadOnlyCollection<Guid>? PartitionGuids { get; set; }
+
+    /// <summary>The entity-type numbers (API <c>EntityType</c>) to list, or null/empty for every kind.</summary>
+    [Parameter] public IReadOnlyCollection<int>? Types { get; set; }
 
     [Parameter] public HelpTopic? Help { get; set; }
+
+    private bool _initialized;
+    private IReadOnlyCollection<Guid>? _appliedPartitions;
+    private IReadOnlyCollection<int>? _appliedTypes;
+
+    // The explorer changes the filters on the same instance, so re-query whenever they change, not only on first load.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_initialized && SameSet(_appliedPartitions, PartitionGuids) && SameSet(_appliedTypes, Types))
+        {
+            return;
+        }
+
+        _initialized = true;
+        _appliedPartitions = PartitionGuids;
+        _appliedTypes = Types;
+
+        await LoadAsync(reset: true);
+    }
+
+    private static bool SameSet<T>(IReadOnlyCollection<T>? a, IReadOnlyCollection<T>? b)
+    {
+        var left = a ?? [];
+        var right = b ?? [];
+
+        return left.Count == right.Count && !left.Except(right).Any();
+    }
 
     // The same icons as the list of each kind: an article, and an item through its article, by article type.
     private static RenderFragment RowIcon(PartitionEntityRow row) => row.Kind switch
@@ -135,7 +165,7 @@
         _ => EntityKind.Article
     };
 
-    protected override Task OnInitializedAsync() => LoadAsync(reset: true);
+
 
     // Only the statuses that matter are tagged: a lost or consumed item.
     private string? ItemStatusText(PartitionEntityRow row)
@@ -168,7 +198,7 @@
 
         try
         {
-            var result = await EntitiesApi.ListAsync(PartitionGuid, _search, page, PageSize, cts.Token);
+            var result = await EntitiesApi.ListAsync(PartitionGuids, Types, _search, page, PageSize, cts.Token);
 
             if (cts.IsCancellationRequested)
             {

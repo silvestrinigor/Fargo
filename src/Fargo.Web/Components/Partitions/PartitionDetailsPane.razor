@@ -123,7 +123,7 @@
                             }
                             else
                             {
-                                <PartitionEntityList @key="Partition.Guid" PartitionGuid="Partition.Guid" Help="@(Partition.IsGlobal ? PartitionHelp.EntitiesGlobal : PartitionHelp.Entities)" />
+                                <PartitionEntityList @key="Partition.Guid" PartitionGuids="@(new[] { Partition.Guid })" Help="@(Partition.IsGlobal ? PartitionHelp.EntitiesGlobal : PartitionHelp.Entities)" />
                             }
                         }
                     </div>

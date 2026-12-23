@@ -1,4 +1,4 @@
-﻿using Fargo.Client.Authentication;
+using Fargo.Client.Authentication;
 using Fargo.Client.Extensions;
 using Fargo.Client.Factories;
 using Fargo.Web.Authentication;
@@ -27,14 +27,49 @@ public class PartitionEntitiesServiceTests
         var handler = new ApiHandler();
         await using var provider = await BuildAsync(handler);
 
-        await provider.GetRequiredService<PartitionEntitiesService>().ListAsync(PartitionGuid, " bolt ", 2, 50);
+        await provider.GetRequiredService<PartitionEntitiesService>().ListAsync([PartitionGuid], null, " bolt ", 2, 50);
 
         var request = Assert.Single(handler.Requests, r => r.AbsolutePath == "/v1/entities");
         var query = HttpUtility.ParseQueryString(request.Query);
-        Assert.Equal(PartitionGuid.ToString(), query["partitionGuid"]);
+        Assert.Equal(PartitionGuid.ToString(), query["partitionGuids"]);
         Assert.Equal("bolt", query["search"]);
         Assert.Equal("2", query["page"]);
         Assert.Equal("50", query["limit"]);
+    }
+
+    [Fact]
+    public async Task ShouldSendEveryRequestedTypeAndPartition()
+    {
+        var other = Guid.NewGuid();
+        var handler = new ApiHandler();
+        await using var provider = await BuildAsync(handler);
+
+        await provider.GetRequiredService<PartitionEntitiesService>().ListAsync([PartitionGuid, other], [0, 1], null, 1, 50);
+
+        var request = Assert.Single(handler.Requests, r => r.AbsolutePath == "/v1/entities");
+        var query = HttpUtility.ParseQueryString(request.Query);
+
+        var partitions = query.GetValues("partitionGuids");
+        Assert.NotNull(partitions);
+        Assert.Equal([PartitionGuid.ToString(), other.ToString()], partitions);
+
+        var types = query.GetValues("types");
+        Assert.NotNull(types);
+        Assert.Equal(["0", "1"], types);
+    }
+
+    [Fact]
+    public async Task ShouldOmitThePartitionAndTypeFiltersWhenNoneAreGiven()
+    {
+        var handler = new ApiHandler();
+        await using var provider = await BuildAsync(handler);
+
+        await provider.GetRequiredService<PartitionEntitiesService>().ListAsync(null, null, null, 1, 50);
+
+        var request = Assert.Single(handler.Requests, r => r.AbsolutePath == "/v1/entities");
+        var query = HttpUtility.ParseQueryString(request.Query);
+        Assert.Null(query["partitionGuids"]);
+        Assert.Null(query["types"]);
     }
 
     [Theory]
@@ -46,7 +81,7 @@ public class PartitionEntitiesServiceTests
         var handler = new ApiHandler();
         await using var provider = await BuildAsync(handler);
 
-        await provider.GetRequiredService<PartitionEntitiesService>().ListAsync(PartitionGuid, null, 1, 50);
+        await provider.GetRequiredService<PartitionEntitiesService>().ListAsync([PartitionGuid], null, null, 1, 50);
 
         var request = Assert.Single(handler.Requests, r => r.AbsolutePath == path);
         var guids = HttpUtility.ParseQueryString(request.Query).GetValues("guids");
@@ -60,7 +95,7 @@ public class PartitionEntitiesServiceTests
         var handler = new ApiHandler();
         await using var provider = await BuildAsync(handler);
 
-        await provider.GetRequiredService<PartitionEntitiesService>().ListAsync(PartitionGuid, null, 1, 50);
+        await provider.GetRequiredService<PartitionEntitiesService>().ListAsync([PartitionGuid], null, null, 1, 50);
 
         Assert.DoesNotContain(handler.Requests, r => r.AbsolutePath is "/v1/user-groups" or "/v1/supply-orders");
     }
@@ -70,7 +105,7 @@ public class PartitionEntitiesServiceTests
     {
         await using var provider = await BuildAsync(new ApiHandler());
 
-        var page = await provider.GetRequiredService<PartitionEntitiesService>().ListAsync(PartitionGuid, null, 1, 50);
+        var page = await provider.GetRequiredService<PartitionEntitiesService>().ListAsync([PartitionGuid], null, null, 1, 50);
 
         Assert.Equal([ItemGuid, UserGuid, ServiceAccountGuid], page.Rows.Select(r => r.Guid));
         Assert.Equal(7, page.TotalCount);
@@ -95,7 +130,7 @@ public class PartitionEntitiesServiceTests
     {
         await using var provider = await BuildAsync(new ApiHandler());
 
-        var page = await provider.GetRequiredService<PartitionEntitiesService>().ListAsync(PartitionGuid, null, 1, 50);
+        var page = await provider.GetRequiredService<PartitionEntitiesService>().ListAsync([PartitionGuid], null, null, 1, 50);
 
         var row = page.Rows[2];
         Assert.Equal(PartitionEntityKind.User, row.Kind);

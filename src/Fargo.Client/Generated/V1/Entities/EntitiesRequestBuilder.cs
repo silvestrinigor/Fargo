@@ -54,7 +54,7 @@ namespace Fargo.Client.V1.Entities
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EntitiesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/entities?partitionGuid={partitionGuid}{&limit*,page*,search*,sort*,types*}", pathParameters)
+        public EntitiesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/entities{?limit*,page*,partitionGuids*,search*,sort*,types*}", pathParameters)
         {
         }
         /// <summary>
@@ -62,11 +62,11 @@ namespace Fargo.Client.V1.Entities
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EntitiesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/entities?partitionGuid={partitionGuid}{&limit*,page*,search*,sort*,types*}", rawUrl)
+        public EntitiesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/entities{?limit*,page*,partitionGuids*,search*,sort*,types*}", rawUrl)
         {
         }
         /// <summary>
-        /// Retrieves one paginated list of the entities of every kind placed directly in the partition given by partitionGuid: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind&apos;s own list matches it. Sort by name or type.
+        /// Retrieves one paginated list of the entities of every kind placed directly in the given partitions: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Pass partitionGuids to list from specific partitions; omit it to list from every partition the caller can access. A requested partition the caller cannot access is left out. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind&apos;s own list matches it. Sort by name or type.
         /// </summary>
         /// <returns>A <see cref="global::Fargo.Client.Models.PagedResultOfPartitionEntityDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -74,7 +74,6 @@ namespace Fargo.Client.V1.Entities
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 400 status code</exception>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 401 status code</exception>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 403 status code</exception>
-        /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 404 status code</exception>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Fargo.Client.Models.ProblemDetails">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -92,14 +91,13 @@ namespace Fargo.Client.V1.Entities
                 { "400", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "401", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "403", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
-                { "404", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "429", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "500", global::Fargo.Client.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Fargo.Client.Models.PagedResultOfPartitionEntityDto>(requestInfo, global::Fargo.Client.Models.PagedResultOfPartitionEntityDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieves one paginated list of the entities of every kind placed directly in the partition given by partitionGuid: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind&apos;s own list matches it. Sort by name or type.
+        /// Retrieves one paginated list of the entities of every kind placed directly in the given partitions: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Pass partitionGuids to list from specific partitions; omit it to list from every partition the caller can access. A requested partition the caller cannot access is left out. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind&apos;s own list matches it. Sort by name or type.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -127,7 +125,7 @@ namespace Fargo.Client.V1.Entities
             return new global::Fargo.Client.V1.Entities.EntitiesRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieves one paginated list of the entities of every kind placed directly in the partition given by partitionGuid: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind&apos;s own list matches it. Sort by name or type.
+        /// Retrieves one paginated list of the entities of every kind placed directly in the given partitions: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Pass partitionGuids to list from specific partitions; omit it to list from every partition the caller can access. A requested partition the caller cannot access is left out. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind&apos;s own list matches it. Sort by name or type.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class EntitiesRequestBuilderGetQueryParameters 
@@ -140,10 +138,19 @@ namespace Fargo.Client.V1.Entities
             [QueryParameter("page")]
             public int? Page { get; set; }
             #pragma warning restore CS1591
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
             #pragma warning disable CS1591
-            [QueryParameter("partitionGuid")]
-            public Guid? PartitionGuid { get; set; }
+            [QueryParameter("partitionGuids")]
+            public Guid?[]? PartitionGuids { get; set; }
             #pragma warning restore CS1591
+#nullable restore
+#else
+            #pragma warning disable CS1591
+            [QueryParameter("partitionGuids")]
+            public Guid?[] PartitionGuids { get; set; }
+            #pragma warning restore CS1591
+#endif
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
             #pragma warning disable CS1591

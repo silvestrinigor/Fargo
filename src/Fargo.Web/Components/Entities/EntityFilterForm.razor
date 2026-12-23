@@ -1,0 +1,194 @@
+@* Left pane of the Entities explorer: choose the kinds and the partitions to list. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Entities
+@implements IDisposable
+@inject PartitionService PartitionApi
+@inject NavigationManager Navigation
+@inject IStringLocalizer<EntitiesText> T
+
+<div class="entity-filters">
+    <section>
+        <SectionHeader Title="@T["Filter_Types"]" Help="EntityHelp.Filters" />
+        @if (_options.Count == 0)
+        {
+            <p class="fargo-muted">@T["Page_NoPermission"]</p>
+        }
+        else
+        {
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="4">
+                @foreach (var option in _options)
+                {
+                    <FluentCheckbox Value="@_selectedTypes.Contains(option.Type)"
+                                    ValueChanged="@(value => ToggleTypeAsync(option.Type, value))"
+                                    Label="@T[option.LabelKey]" />
+                }
+            </FluentStack>
+        }
+    </section>
+
+    <section>
+        <SectionHeader Title="@T["Filter_Partitions"]" Help="EntityHelp.Filters" />
+        @if (_loadingTree)
+        {
+            <FluentProgressRing Width="20px" />
+        }
+        else if (_treeError is not null)
+        {
+            <StatusMessage Kind="StatusMessage.StatusKind.Warning">@_treeError</StatusMessage>
+        }
+        else
+        {
+            @if (_selectedPartitions.Count == 0)
+            {
+                <p class="fargo-muted">@T["Filter_PartitionsAll"]</p>
+            }
+            <PartitionTreeSelector Tree="_tree" Selected="_selectedPartitions" OnChanged="EmitAsync" />
+        }
+    </section>
+
+    @if (_selectedTypes.Count > 0 || _selectedPartitions.Count > 0)
+    {
+        <FluentButton Appearance="Appearance.Stealth" OnClick="ResetAsync">
+            <FluentIcon Value="@(new RegularIcons.Size16.ArrowUndo())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+            @T["Filter_Reset"]
+        </FluentButton>
+    }
+</div>
+
+@code {
+    private readonly List<int> _selectedTypes = [];
+    private readonly List<NamedReference> _selectedPartitions = [];
+    private IReadOnlyList<TypeOption> _options = [];
+    private PartitionTree _tree = PartitionTree.Empty;
+    private bool _loadingTree = true;
+    private string? _treeError;
+    private CancellationTokenSource? _cts;
+
+    [Parameter, EditorRequired] public UserAccess Access { get; set; } = UserAccess.None;
+
+    [Parameter] public EventCallback<EntityFilter> OnChanged { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _options = OptionsFor(Access);
+
+        // The app is prerendered once before it turns interactive; reading the tree then would call the API twice.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        await LoadTreeAsync();
+    }
+
+    private static IReadOnlyList<TypeOption> OptionsFor(UserAccess access)
+    {
+        List<TypeOption> options = [];
+
+        // The numbers are the API EntityType values. A user and a service account are both an Actor (2).
+        if (access.CanReadArticles)
+        {
+            options.Add(new TypeOption(0, "Type_Article"));
+        }
+
+        if (access.CanReadItems)
+        {
+            options.Add(new TypeOption(1, "Type_Item"));
+        }
+
+        if (access.CanReadUsers || access.CanReadServiceAccounts)
+        {
+            options.Add(new TypeOption(2, "Type_Actor"));
+        }
+
+        if (access.CanReadUserGroups)
+        {
+            options.Add(new TypeOption(3, "Type_UserGroup"));
+        }
+
+        if (access.CanReadSupplyOrders)
+        {
+            options.Add(new TypeOption(5, "Type_SupplyOrder"));
+        }
+
+        return options;
+    }
+
+    private async Task ToggleTypeAsync(int type, bool selected)
+    {
+        if (selected)
+        {
+            if (!_selectedTypes.Contains(type))
+            {
+                _selectedTypes.Add(type);
+            }
+        }
+        else
+        {
+            _selectedTypes.Remove(type);
+        }
+
+        await EmitAsync();
+    }
+
+    private async Task ResetAsync()
+    {
+        _selectedTypes.Clear();
+        _selectedPartitions.Clear();
+
+        await EmitAsync();
+    }
+
+    private Task EmitAsync()
+        => OnChanged.InvokeAsync(new EntityFilter([.. _selectedTypes], [.. _selectedPartitions.Select(p => p.Guid)]));
+
+    private async Task LoadTreeAsync()
+    {
+        _cts?.Cancel();
+
+        var cts = _cts = new CancellationTokenSource();
+
+        _loadingTree = true;
+        _treeError = null;
+
+        try
+        {
+            var partitions = await PartitionApi.GetAllAsync(cts.Token);
+
+            if (!cts.IsCancellationRequested)
+            {
+                _tree = new PartitionTree(partitions);
+            }
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _treeError = T["Filter_PartitionsError"];
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(_cts, cts))
+            {
+                _loadingTree = false;
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+
+    private sealed record TypeOption(int Type, string LabelKey);
+}

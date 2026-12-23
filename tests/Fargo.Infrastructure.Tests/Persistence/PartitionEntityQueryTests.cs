@@ -126,7 +126,7 @@ public class PartitionEntityQueryTests(PostgresFixture postgres) : IClassFixture
         await using var context = postgres.CreateContext();
 
         var page = await new PartitionEntityRepository(context).GetManyInfoAsync(
-            Guid.NewGuid(), AllKinds, BothActors, Everything);
+            [Guid.NewGuid()], AllKinds, BothActors, Everything);
 
         Assert.Empty(page.Items);
         Assert.Equal(0, page.TotalCount);
@@ -209,7 +209,7 @@ public class PartitionEntityQueryTests(PostgresFixture postgres) : IClassFixture
         await using var context = postgres.CreateContext();
 
         return await new PartitionEntityRepository(context).GetManyInfoAsync(
-            FargoCoreWellKnowGuids.GlobalPartitionGuid,
+            [FargoCoreWellKnowGuids.GlobalPartitionGuid],
             types,
             actorTypes,
             pagination ?? Everything,

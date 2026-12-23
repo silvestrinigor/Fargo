@@ -18,6 +18,6 @@ public static class PartitionServiceCollectionExtensions
         .AddFargoQueryHandler<PartitionSingleQuery, PartitionDto?, PartitionSingleQueryHandler>()
         .AddFargoQueryHandler<PartitionsQuery, PagedResult<PartitionDto>, PartitionsQueryHandler>()
         .AddFargoQueryHandler<PartitionEventsQuery, PagedResult<PartitionEventDto>, PartitionEventsQueryHandler>()
-        .AddFargoQueryHandler<PartitionEntitiesQuery, PagedResult<PartitionEntityDto>?, PartitionEntitiesQueryHandler>();
+        .AddFargoQueryHandler<PartitionEntitiesQuery, PagedResult<PartitionEntityDto>, PartitionEntitiesQueryHandler>();
     }
 }

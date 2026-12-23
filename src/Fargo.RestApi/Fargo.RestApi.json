@@ -7794,17 +7794,19 @@
         "tags": [
           "Entities"
         ],
-        "summary": "Gets the entities placed in a partition",
-        "description": "Retrieves one paginated list of the entities of every kind placed directly in the partition given by partitionGuid: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.",
+        "summary": "Gets the entities placed in partitions",
+        "description": "Retrieves one paginated list of the entities of every kind placed directly in the given partitions: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Pass partitionGuids to list from specific partitions; omit it to list from every partition the caller can access. A requested partition the caller cannot access is left out. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.",
         "operationId": "GetEntities",
         "parameters": [
           {
-            "name": "partitionGuid",
+            "name": "partitionGuids",
             "in": "query",
-            "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           },
           {
@@ -7908,16 +7910,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PagedResultOfPartitionEntityDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
