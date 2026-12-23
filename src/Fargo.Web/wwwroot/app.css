@@ -325,33 +325,23 @@ html body .fargo-tree:not(.fargo-tree-selfselect) fluent-tree-item:not([disabled
 }
 
 /* Trees that drive selection themselves (partitions, items) highlight from data-selected, tied to the route, so the
-   highlight follows the open entity instead of Fluent's own selected attribute, which the re-renders leave stuck. */
+   highlight follows the open entity instead of Fluent's own selected attribute, which the re-renders leave stuck. The
+   short accent selection bar is painted into the same row background (the positioning-region is exactly one row tall),
+   so it marks only the selected row and can never spill into that row's expanded children. */
 html body .fargo-tree.fargo-tree-selfselect fluent-tree-item:not([disabled])[data-selected]::part(positioning-region) {
-    background: var(--neutral-fill-secondary-rest);
+    background:
+        linear-gradient(var(--accent-fill-rest), var(--accent-fill-rest)) left center / 3px 50% no-repeat,
+        var(--neutral-fill-secondary-rest);
 }
 
 /* Fluent's built-in selected bar comes from its own [selected] attribute, which lingers on a stale row after a
-   re-render or a move. It is hidden, and the bar below is drawn from data-selected instead, so the bar and the
+   re-render or a move. It is hidden, and the bar above (from data-selected) is shown instead, so the bar and the
    highlight always point at the same row. */
 html body .fargo-tree.fargo-tree-selfselect fluent-tree-item::after {
     display: none;
 }
 
-/* The selection bar, with Fluent's own look: a short rounded accent bar at the row's inline-start, drawn from
-   data-selected so it stays on the route row. */
-html body .fargo-tree.fargo-tree-selfselect fluent-tree-item[data-selected]::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    top: 25%;
-    width: 3px;
-    height: 50%;
-    border-radius: var(--control-corner-radius, 4px);
-    background: var(--accent-fill-rest);
-    z-index: 1;
-}
-
-/* A row Fluent still marks [selected] but the route no longer points at keeps no highlight. */
+/* A row Fluent still marks [selected] but the route no longer points at keeps neither highlight nor bar. */
 html body .fargo-tree.fargo-tree-selfselect fluent-tree-item[selected]:not([data-selected])::part(positioning-region) {
     background: transparent;
 }
