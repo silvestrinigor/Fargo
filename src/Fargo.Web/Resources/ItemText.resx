@@ -199,7 +199,7 @@
   <data name="Assemble_Failed" xml:space="preserve"><value>The kit was not assembled: {0}</value></data>
   <data name="Help_Tree_Title" xml:space="preserve"><value>Items</value></data>
   <data name="Help_Tree_P1" xml:space="preserve"><value>An item is one physical unit of an article. A container holds the items inside it; open it to load them.</value></data>
-  <data name="Help_Tree_P2" xml:space="preserve"><value>The search matches the name of the item; an item without a name is not found. A search lists the matching items without their containers.</value></data>
+  <data name="Help_Tree_P2" xml:space="preserve"><value>The search matches the name of the item; an item without a name is not found. Each match is shown inside the containers that hold it.</value></data>
   <data name="Help_General_Title" xml:space="preserve"><value>Item</value></data>
   <data name="Help_General_P1" xml:space="preserve"><value>An item is one unit of an article, tracked on its own: where it is, when it was produced and when it expires.</value></data>
   <data name="Help_General_P2" xml:space="preserve"><value>A lost item still exists but does not count as available stock. A consumed item was used up, for example a disassembled kit.</value></data>

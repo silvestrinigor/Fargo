@@ -35,6 +35,7 @@ public sealed class ItemService(CurrentUserApi api, NameResolver nameResolver, U
             request.QueryParameters.ParentContainer = query.ParentContainer;
             request.QueryParameters.RootsOnly = query.RootsOnly ? true : null;
             request.QueryParameters.ArticleGuid = query.ArticleGuid;
+            request.QueryParameters.Guids = query.Guids is { Count: > 0 } ? [.. query.Guids.Select(g => (Guid?)g)] : null;
             request.QueryParameters.Page = page;
             request.QueryParameters.Limit = limit;
         }, cancellationToken);

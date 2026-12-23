@@ -1,5 +1,5 @@
 @* The items as a tree: the items in no container at the top, each container holding its items, which load the first
-   time it is opened. A search shows a flat list of the matching items instead. *@
+   time it is opened. A search shows each matching item in its place: inside the containers that hold it, up to the top or up to a container the user cannot see. *@
 @using Fargo.Client.ErrorHandling
 @using Fargo.Web.Items
 @inject ItemService ItemApi
@@ -43,6 +43,13 @@
     // The children of each opened container, by container. The roots are kept apart.
     private readonly Dictionary<Guid, Level> _children = [];
     private readonly HashSet<Guid> _expanded = [];
+
+    // While searching: the containers shown open so the matches are in sight, the matches read so far, and the containers
+    // above them that were read (or found restricted) on the way to the top.
+    private readonly HashSet<Guid> _searchOpen = [];
+    private readonly Dictionary<Guid, ItemListItem> _ancestors = [];
+    private readonly HashSet<Guid> _restricted = [];
+    private Level _matches = new();
     private readonly Dictionary<Guid, ItemArticle> _articles = [];
     private Level _roots = new();
     private string? _search;
@@ -86,6 +93,8 @@
 
     private bool IsFiltered => !string.IsNullOrWhiteSpace(_search);
 
+    private bool IsOpen(ItemListItem item) => IsFiltered ? _searchOpen.Contains(item.Guid) : _expanded.Contains(item.Guid);
+
     private string Summary => IsFiltered ? T.Plural(_roots.Total, "Tree_Matches") : T.Plural(_roots.Total, "Tree_RootCount");
 
     protected override async Task OnParametersSetAsync()
@@ -110,7 +119,7 @@
                          data-selected="@(item.Guid == SelectedGuid ? "true" : null)"
                          data-dragging="@(_draggingGuid == item.Guid ? "true" : null)"
                          data-drop="@(_dropTargetGuid == item.Guid ? "true" : null)"
-                         Expanded="@(item.IsContainer && !IsFiltered && _expanded.Contains(item.Guid))"
+                         Expanded="@(item.IsContainer && IsOpen(item))"
                          ExpandedChanged="@(open => ExpandedChangedAsync(item, open))"
                          Selected="@(item.Guid == SelectedGuid)"
                          SelectedChanged="@(selected => SelectAsync(item.Guid, selected))">
@@ -129,7 +138,7 @@
                 <ItemLabel ItemGuid="item.Guid" Article="Article(item)" ItemName="@item.Name" ShowIcon="false" />
             </span>
             @Badges(item)
-            @if (item.IsContainer && !IsFiltered)
+            @if (item.IsContainer)
             {
                 @if (_children.TryGetValue(item.Guid, out var level) && level.Loaded)
                 {
@@ -183,7 +192,18 @@
         var open = IsFiltered ? [] : _expanded.ToList();
 
         _children.Clear();
+        _searchOpen.Clear();
+        _ancestors.Clear();
+        _restricted.Clear();
+        _matches = new Level();
         _roots = new Level();
+
+        if (IsFiltered)
+        {
+            await LoadMatchesAsync(1, token);
+
+            return;
+        }
 
         await LoadLevelAsync(null, _roots, 1, token);
 
@@ -216,7 +236,7 @@
 
         var query = container is { } guid
             ? new ItemQuery(ParentContainer: guid)
-            : new ItemQuery(_search, RootsOnly: !IsFiltered);
+            : new ItemQuery(RootsOnly: true);
 
         try
         {
@@ -248,6 +268,106 @@
         }
     }
 
+    // A search reads the matching items page by page, then the containers above them, so each match shows inside the
+    // containers that hold it. The climb stops at an item in no container, or at a container the user cannot see.
+    private async Task LoadMatchesAsync(int page, CancellationToken token)
+    {
+        _roots.Loading = true;
+        _roots.Error = null;
+
+        try
+        {
+            var result = await ItemApi.GetPageAsync(new ItemQuery(_search), page, PageSize, token);
+
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _matches.Items.AddRange(result.Items.Where(i => _matches.Items.All(e => e.Guid != i.Guid)));
+            _matches.Page = page;
+            _matches.Total = result.TotalCount;
+            _matches.HasNext = result.HasNextPage;
+
+            await ReadAncestorsAsync(token);
+
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            var nodes = _matches.Items.Concat(_ancestors.Values).DistinctBy(i => i.Guid).ToList();
+
+            await LoadArticlesAsync(nodes, token);
+
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            PlaceInTree(nodes);
+
+            _roots.Total = _matches.Total;
+            _roots.HasNext = _matches.HasNext;
+            _roots.Page = page;
+            _roots.Loaded = true;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex) when (ex is HttpRequestException or FargoApiException and not UnauthorizedApiException)
+        {
+            _roots.Error = T["Tree_LoadFailed"];
+        }
+        finally
+        {
+            _roots.Loading = false;
+        }
+    }
+
+    // Reads the container of every item whose container is not known yet, one level at a time, until none is left. A
+    // container the list does not return is hidden from the user, so its items stand at the top.
+    private async Task ReadAncestorsAsync(CancellationToken token)
+    {
+        for (var depth = 0; depth < ItemSearchTree.MaxDepth; depth++)
+        {
+            var wanted = ItemSearchTree.MissingParents(_matches.Items.Concat(_ancestors.Values), _restricted);
+
+            if (wanted.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var batch in wanted.Chunk(PageSize))
+            {
+                var result = await ItemApi.GetPageAsync(new ItemQuery(Guids: batch), 1, batch.Length, token);
+
+                foreach (var container in result.Items)
+                {
+                    _ancestors[container.Guid] = container;
+                }
+
+                _restricted.UnionWith(batch.Where(g => !_ancestors.ContainsKey(g)));
+            }
+        }
+    }
+
+    private void PlaceInTree(IReadOnlyList<ItemListItem> nodes)
+    {
+        var placement = ItemSearchTree.Place(nodes);
+
+        _roots.Items.Clear();
+        _roots.Items.AddRange(placement.Roots);
+        _children.Clear();
+        _searchOpen.Clear();
+        _searchOpen.UnionWith(placement.Open);
+
+        foreach (var (container, items) in placement.Children)
+        {
+            var level = _children[container] = new Level { Loaded = true };
+            level.Items.AddRange(items);
+        }
+    }
     private async Task LoadArticlesAsync(IEnumerable<ItemListItem> items, CancellationToken token)
     {
         var missing = items.Select(i => i.ArticleGuid).Where(g => !_articles.ContainsKey(g)).Distinct().ToList();
@@ -262,9 +382,18 @@
             _articles[guid] = article;
         }
     }
-
     private async Task LoadMoreAsync(Guid? container)
     {
+        if (container is null && IsFiltered)
+        {
+            if (!_roots.Loading)
+            {
+                await LoadMatchesAsync(_matches.Page + 1, _cts.Token);
+            }
+
+            return;
+        }
+
         var level = container is { } guid ? _children.GetValueOrDefault(guid) : _roots;
 
         if (level is null || level.Loading)
@@ -277,14 +406,16 @@
 
     private async Task ExpandedChangedAsync(ItemListItem item, bool open)
     {
+        var opened = IsFiltered ? _searchOpen : _expanded;
+
         if (!open)
         {
-            _expanded.Remove(item.Guid);
+            opened.Remove(item.Guid);
 
             return;
         }
 
-        _expanded.Add(item.Guid);
+        opened.Add(item.Guid);
 
         await LoadChildrenAsync(item.Guid, _cts.Token);
     }

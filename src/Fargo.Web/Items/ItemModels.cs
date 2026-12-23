@@ -41,12 +41,14 @@ public sealed record ItemMoveRequest(Guid ItemGuid, string ItemLabel, Guid Conta
 /// <param name="Search">Matched against the name of the item. An item without a name never matches.</param>
 /// <param name="Status">An <c>ItemStatus</c> number, or <see langword="null"/> for every status.</param>
 /// <param name="ArticleGuid">Only the items of this article.</param>
+/// <param name="Guids">Only these items, such as the containers above a search match.</param>
 public sealed record ItemQuery(
     string? Search = null,
     int? Status = null,
     Guid? ParentContainer = null,
     bool RootsOnly = false,
-    Guid? ArticleGuid = null);
+    Guid? ArticleGuid = null,
+    IReadOnlyCollection<Guid>? Guids = null);
 
 /// <summary>
 /// The article of an item, as the item rows show it.
