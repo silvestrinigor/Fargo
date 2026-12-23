@@ -52,7 +52,7 @@ public class IdempotencyPipelineIntegrationTests(PostgresFixture postgres) : ICl
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private ServiceProvider BuildProvider(FakeItemCreateHandler handler)
+    private ServiceProvider BuildProvider(FakeItemCreateHandler handler, ICurrentActor? currentActor = null)
     {
         var services = new ServiceCollection();
 
@@ -70,7 +70,7 @@ public class IdempotencyPipelineIntegrationTests(PostgresFixture postgres) : ICl
 
         services.AddScoped<IIdempotencyRecordRepository>(sp => new IdempotencyRecordRepository(sp.GetRequiredService<FargoDbContext>()));
 
-        services.AddScoped<ICurrentActor>(_ => new TestActor(actorGuid));
+        services.AddScoped<ICurrentActor>(_ => currentActor ?? new TestActor(actorGuid));
 
         services.AddSingleton(handler);
 
@@ -207,7 +207,9 @@ public class IdempotencyPipelineIntegrationTests(PostgresFixture postgres) : ICl
         await using var provider = BuildProvider(handler);
         await SendAsync(provider, Key1);
 
-        await using (var scope = provider.CreateAsyncScope())
+        // The purge is a system-only command, as the maintenance service runs it; invoke it as the System actor.
+        await using var systemProvider = BuildProvider(handler, new SystemTestActor());
+        await using (var scope = systemProvider.CreateAsyncScope())
         {
             var purge = scope.ServiceProvider
                 .GetRequiredService<ICommandHandler<PurgeExpiredIdempotencyKeysCommand, int>>();
@@ -229,6 +231,15 @@ public class IdempotencyPipelineIntegrationTests(PostgresFixture postgres) : ICl
         public Guid Guid { get; } = guid;
 
         public ActorType ActorType => ActorType.User;
+
+        public bool IsAuthenticated => true;
+    }
+
+    private sealed class SystemTestActor : ICurrentActor
+    {
+        public Guid Guid => FargoCoreWellKnowGuids.SystemActorGuid;
+
+        public ActorType ActorType => ActorType.System;
 
         public bool IsAuthenticated => true;
     }
