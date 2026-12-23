@@ -30,8 +30,6 @@
   <data name="Tree_Matches_One" xml:space="preserve"><value>{0} match</value></data>
   <data name="Tree_Matches_Other" xml:space="preserve"><value>{0} matches</value></data>
   <data name="Badge_Inactive" xml:space="preserve"><value>Inactive</value></data>
-  <data name="Badge_Administrator" xml:space="preserve"><value>Administrator</value></data>
-  <data name="Badge_AdminGroup" xml:space="preserve"><value>Administrators group</value></data>
   <data name="Details_SelectOne" xml:space="preserve"><value>Select a user or a group to see its details.</value></data>
   <data name="Details_NothingYet" xml:space="preserve"><value>There is nothing to show yet. Create a user or a group with New.</value></data>
   <data name="Details_UserNotAvailable" xml:space="preserve"><value>This user is not available. It does not exist, or it is in a partition you have no access to.</value></data>

@@ -56,10 +56,6 @@
                         </span>
                         <span class="entity-detail">@DetailLine(row)</span>
                     </span>
-                    @if (row.Admin)
-                    {
-                        <span class="entity-badge">@T[$"Entities_Kind_{row.Kind}_Admin"]</span>
-                    }
                     @if (row.Inactive)
                     {
                         <span class="entity-badge">@T["Entities_Inactive"]</span>

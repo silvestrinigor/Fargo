@@ -115,8 +115,6 @@
   <data name="Entities_Item_Lost" xml:space="preserve"><value>Lost</value></data>
   <data name="Entities_Item_Consumed" xml:space="preserve"><value>Consumed in a kit</value></data>
   <data name="Entities_Item_StatusExpires" xml:space="preserve"><value>{0}, expires {1}</value></data>
-  <data name="Entities_Kind_User_Admin" xml:space="preserve"><value>Administrator</value></data>
-  <data name="Entities_Kind_UserGroup_Admin" xml:space="preserve"><value>Administrators group</value></data>
   <data name="Help_EntitiesGlobal_Title" xml:space="preserve"><value>Entities in a partition</value></data>
   <data name="Help_EntitiesGlobal_P1" xml:space="preserve"><value>Every entity is placed in the global partition, so these lists hold every entity you can see.</value></data>
   <data name="Help_EntitiesGlobal_P2" xml:space="preserve"><value>Those in a child partition are listed in the child.</value></data>
