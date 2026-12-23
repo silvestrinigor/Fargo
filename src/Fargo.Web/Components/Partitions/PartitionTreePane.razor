@@ -27,12 +27,15 @@
     <ChildContent>
         @* Keyed on the tree instance so a reload after a move rebuilds the view from scratch: moving a keyed tree
            item between parents otherwise leaves stale nodes in the Fluent tree web component. *@
+        @* The whole tree is the drop surface: releasing anywhere over it drops onto the highlighted partition. *@
+        <div @ondragover:preventDefault="true" @ondrop="OnTreeDropAsync" @ondrop:preventDefault="true">
         <FluentTreeView @key="Tree" Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
             @foreach (var root in Tree.Roots.Where(r => Filter.Visible.Contains(r.Guid)))
             {
                 @Node(root)
             }
         </FluentTreeView>
+        </div>
     </ChildContent>
 </TreePane>
 @code {
@@ -120,10 +123,7 @@
                   @ondragstart="() => OnDragStart(partition)"
                   @ondragend="OnDragEnd"
                   @ondragenter="() => OnDragEnter(partition)"
-                  @ondragenter:preventDefault="true"
-                  @ondragover:preventDefault="true"
-                  @ondrop="() => OnDropAsync(partition)"
-                  @ondrop:preventDefault="true">@partition.Name</span>
+                  @ondragenter:preventDefault="true">@partition.Name</span>
             @foreach (var child in Tree.ChildrenOf(partition.Guid).Where(c => Filter.Visible.Contains(c.Guid)))
             {
                 @Node(child)
@@ -196,19 +196,17 @@
     private void OnDragEnter(PartitionItem target)
         => _dropTargetGuid = _draggingGuid is { } dragging && IsValidDrop(dragging, target.Guid) ? target.Guid : null;
 
-    private async Task OnDropAsync(PartitionItem target)
+    // Dropping anywhere over the tree moves the dragged partition under the partition currently highlighted (the last
+    // valid one the pointer entered), so the drop lands even when the pointer is not exactly over that row's label. A
+    // cancelled drag (Escape) fires no drop, so nothing moves.
+    private async Task OnTreeDropAsync()
     {
-        if (_draggingGuid is not { } moved)
+        if (_draggingGuid is { } moved && _dropTargetGuid is { } target && IsValidDrop(moved, target))
         {
-            return;
-        }
+            _draggingGuid = null;
+            _dropTargetGuid = null;
 
-        _draggingGuid = null;
-        _dropTargetGuid = null;
-
-        if (IsValidDrop(moved, target.Guid))
-        {
-            await OnMove.InvokeAsync(new PartitionMoveRequest(moved, target.Guid));
+            await OnMove.InvokeAsync(new PartitionMoveRequest(moved, target));
         }
     }
 

@@ -20,12 +20,16 @@
           NoMatchText="@T["Tree_NoMatch"]"
           ClearSearchText="@T["Tree_ClearSearch"]">
     <ChildContent>
-        <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
-            @foreach (var item in _roots.Items)
-            {
-                @Node(item)
-            }
-        </FluentTreeView>
+        @* The whole tree is the drop surface: releasing anywhere over it drops onto the highlighted row, so the drop
+           lands even when the pointer is not exactly over that row's label. *@
+        <div @ondragover:preventDefault="true" @ondrop="OnTreeDropAsync" @ondrop:preventDefault="true">
+            <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
+                @foreach (var item in _roots.Items)
+                {
+                    @Node(item)
+                }
+            </FluentTreeView>
+        </div>
         @if (_roots.HasNext)
         {
             <div class="fargo-list-more">
@@ -132,10 +136,7 @@
                   @ondragstart="() => OnDragStart(item)"
                   @ondragend="OnDragEnd"
                   @ondragenter="() => OnDragEnter(item)"
-                  @ondragenter:preventDefault="true"
-                  @ondragover:preventDefault="true"
-                  @ondrop="() => OnDropAsync(item)"
-                  @ondrop:preventDefault="true">
+                  @ondragenter:preventDefault="true">
                 <ItemLabel ItemGuid="item.Guid" Article="Article(item)" ItemName="@item.Name" ShowIcon="false" />
             </span>
             @Badges(item)
@@ -452,18 +453,17 @@
     private void OnDragEnter(ItemListItem target)
         => _dropTargetGuid = _draggingGuid is { } dragging && IsValidDrop(dragging, target) ? target.Guid : null;
 
-    private async Task OnDropAsync(ItemListItem target)
+    // Dropping anywhere over the tree moves the dragged item onto the row currently highlighted (the last valid row the
+    // pointer entered), so the drop lands even when the pointer is not exactly over that row's label. A cancelled drag
+    // (Escape) fires no drop, so nothing moves.
+    private async Task OnTreeDropAsync()
     {
-        if (_draggingGuid is not { } moved)
+        if (_draggingGuid is { } moved && _dropTargetGuid is { } targetGuid
+            && Find(targetGuid) is { } target && IsValidDrop(moved, target))
         {
-            return;
-        }
+            _draggingGuid = null;
+            _dropTargetGuid = null;
 
-        _draggingGuid = null;
-        _dropTargetGuid = null;
-
-        if (IsValidDrop(moved, target))
-        {
             await OnMove.InvokeAsync(new ItemMoveRequest(moved, Label(moved), target.Guid, Label(target)));
         }
     }

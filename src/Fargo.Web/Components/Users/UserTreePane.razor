@@ -27,6 +27,8 @@
         }
     </Tools>
     <ChildContent>
+        @* The whole tree is the drop surface: releasing anywhere over it drops onto the highlighted group. *@
+        <div @ondragover:preventDefault="true" @ondrop="OnTreeDropAsync" @ondrop:preventDefault="true">
         <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
             @if (!CanReadGroups)
             {
@@ -62,6 +64,7 @@
                 }
             }
         </FluentTreeView>
+        </div>
         <TreeRootDrop Visible="CanDropOnRoot" Text="@T["Tree_DropOnRoot"]" OnDrop="OnDropOnRootAsync" OnEnter="ClearDropTarget" />
     </ChildContent>
 </TreePane>
@@ -202,10 +205,7 @@
                   @ondragstart="() => OnDragGroupStart(group.Guid)"
                   @ondragend="OnDragEnd"
                   @ondragenter="() => OnDragEnterGroup(group.Guid)"
-                  @ondragenter:preventDefault="true"
-                  @ondragover:preventDefault="true"
-                  @ondrop="() => OnDropOnGroupAsync(group.Guid)"
-                  @ondrop:preventDefault="true">@group.Nameid</span>
+                  @ondragenter:preventDefault="true">@group.Nameid</span>
             @if (!group.IsActive)
             {
                 <span slot="end" class="fargo-tree-badge">@T["Badge_Inactive"]</span>
@@ -312,8 +312,16 @@
             ? target
             : null;
 
-    private async Task OnDropOnGroupAsync(Guid target)
+    // Dropping anywhere over the tree moves the dragged group or user onto the group currently highlighted (the last
+    // valid one the pointer entered), so the drop lands even when the pointer is not exactly over that group's label.
+    // A cancelled drag (Escape) fires no drop, so nothing moves.
+    private async Task OnTreeDropAsync()
     {
+        if (_dropGroup is not { } target)
+        {
+            return;
+        }
+
         var group = _dragGroup;
         var user = _dragUser;
         var from = _dragUserFrom;
