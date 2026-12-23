@@ -149,9 +149,13 @@ public sealed class UserRepository(FargoDbContext context) : IUserRepository, IU
             return query;
         }
 
-        var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
+        var term = search.Trim();
+        var pattern = $"%{SearchPattern.Escape(term)}%";
+        var isGuid = Guid.TryParse(term, out var guid);
 
-        return query.Where(u => EF.Functions.ILike((string)u.Actor.Name, pattern, SearchPattern.EscapeChar));
+        return query.Where(u =>
+            EF.Functions.ILike((string)u.Actor.Name, pattern, SearchPattern.EscapeChar)
+            || (isGuid && u.ActorGuid == guid));
     }
 
     private static IQueryable<User> IncludeAggregate(IQueryable<User> query)

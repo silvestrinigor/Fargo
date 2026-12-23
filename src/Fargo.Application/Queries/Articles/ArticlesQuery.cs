@@ -9,7 +9,7 @@ using Fargo.Core.Entities.Actors;
 namespace Fargo.Application.Queries.Articles;
 
 /// <param name="Sort">For example <c>name</c> or <c>-name</c>.</param>
-/// <param name="Search">Case-insensitive match against the name or description.</param>
+/// <param name="Search">Case-insensitive match against the name or description, the exact external id, or a full GUID.</param>
 public sealed record ArticlesQuery(
     Pagination WithPagination,
     IReadOnlyCollection<Guid>? ChildOfAnyOfThesePartitions = null,

@@ -101,6 +101,28 @@ public class UserListQueryTests(PostgresFixture postgres) : IClassFixture<Postgr
     }
 
     [Fact]
+    public async Task GetManyInfo_ShouldMatchByFullGuid()
+    {
+        var actor = Actor.NewUser(new Nameid($"gid-{Guid.NewGuid():N}"[..20]));
+
+        await using (var context = postgres.CreateContext())
+        {
+            context.Actors.Add(actor);
+
+            await context.SaveChangesAsync();
+        }
+
+        await using var readContext = postgres.CreateContext();
+
+        var page = await new UserRepository(readContext).GetManyInfoAsync(
+            new Pagination(new Page(1), new Limit(50)),
+            search: actor.Guid.ToString());
+
+        var summary = Assert.Single(page.Items);
+        Assert.Equal(actor.Guid, summary.Guid);
+    }
+
+    [Fact]
     public async Task GetManyInfo_UserGroupGuids_ReturnsOnlyMembersOfThoseGroups()
     {
         var token = Guid.NewGuid().ToString("N")[..10];

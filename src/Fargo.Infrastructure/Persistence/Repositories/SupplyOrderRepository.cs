@@ -104,10 +104,13 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
             return query;
         }
 
-        var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
+        var term = search.Trim();
+        var pattern = $"%{SearchPattern.Escape(term)}%";
+        var isGuid = Guid.TryParse(term, out var guid);
 
         return query.Where(o =>
             EF.Functions.ILike((string)o.Name, pattern, SearchPattern.EscapeChar)
-            || EF.Functions.ILike((string)o.Description, pattern, SearchPattern.EscapeChar));
+            || EF.Functions.ILike((string)o.Description, pattern, SearchPattern.EscapeChar)
+            || (isGuid && o.Guid == guid));
     }
 }

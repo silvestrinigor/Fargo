@@ -97,11 +97,14 @@ public sealed class PartitionRepository(FargoDbContext context) : IPartitionRepo
             return query;
         }
 
-        var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
+        var term = search.Trim();
+        var pattern = $"%{SearchPattern.Escape(term)}%";
+        var isGuid = Guid.TryParse(term, out var guid);
 
         return query.Where(p =>
             EF.Functions.ILike((string)p.Name, pattern, SearchPattern.EscapeChar)
-            || EF.Functions.ILike((string)p.Description, pattern, SearchPattern.EscapeChar));
+            || EF.Functions.ILike((string)p.Description, pattern, SearchPattern.EscapeChar)
+            || (isGuid && p.Guid == guid));
     }
 
     public async Task<IReadOnlyCollection<Guid>> GetDescendantGuidsAsync(

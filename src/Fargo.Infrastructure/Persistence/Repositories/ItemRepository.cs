@@ -588,10 +588,13 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             return query;
         }
 
-        var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
+        var term = search.Trim();
+        var pattern = $"%{SearchPattern.Escape(term)}%";
+        var isGuid = Guid.TryParse(term, out var guid);
 
         return query.Where(i =>
-            EF.Functions.ILike((string)i.Name!, pattern, SearchPattern.EscapeChar));
+            EF.Functions.ILike((string)i.Name!, pattern, SearchPattern.EscapeChar)
+            || (isGuid && i.Guid == guid));
     }
 
     internal static IQueryable<Item> ApplyPartitionFilter(

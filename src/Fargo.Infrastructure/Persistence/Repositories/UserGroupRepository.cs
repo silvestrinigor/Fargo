@@ -148,11 +148,14 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
             return query;
         }
 
-        var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
+        var term = search.Trim();
+        var pattern = $"%{SearchPattern.Escape(term)}%";
+        var isGuid = Guid.TryParse(term, out var guid);
 
         return query.Where(g =>
             EF.Functions.ILike((string)g.Name, pattern, SearchPattern.EscapeChar)
-            || EF.Functions.ILike((string)g.Description, pattern, SearchPattern.EscapeChar));
+            || EF.Functions.ILike((string)g.Description, pattern, SearchPattern.EscapeChar)
+            || (isGuid && g.Guid == guid));
     }
 
     internal static IQueryable<UserGroup> ApplyPartitionFilter(

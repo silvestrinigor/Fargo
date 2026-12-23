@@ -165,16 +165,9 @@ public sealed class PartitionEntityRepository(FargoDbContext context) : IPartiti
 
         if (actorTypes.Contains(ActorType.Service))
         {
-            var accounts = ServiceAccountRepository
-                .ApplyPartitionFilter(context.ServiceAccounts.AsNoTracking(), partitionGuids);
-
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
-
-                accounts = accounts.Where(account =>
-                    EF.Functions.ILike((string)account.Actor.Name, pattern, SearchPattern.EscapeChar));
-            }
+            var accounts = ServiceAccountRepository.ApplySearch(
+                ServiceAccountRepository.ApplyPartitionFilter(context.ServiceAccounts.AsNoTracking(), partitionGuids),
+                search);
 
             sources.Add(accounts.Select(account => new Row
             {

@@ -10,7 +10,7 @@ using Fargo.Core.Entities.SupplyOrders;
 namespace Fargo.Application.Queries.SupplyOrders;
 
 /// <summary>
-/// The text search is case-insensitive over the reference and description.
+/// The text search is case-insensitive over the reference and description, or matches a full GUID.
 /// </summary>
 public sealed record SupplyOrdersQuery(
     Pagination WithPagination,

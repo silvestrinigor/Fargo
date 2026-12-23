@@ -137,6 +137,22 @@ public sealed class ServiceAccountRepository(FargoDbContext context)
     // Restricts the query to service accounts whose partition membership
     // intersects the actor's accessible partitions, mirroring how users are
     // filtered. A null partition set means no filter (unscoped read).
+    internal static IQueryable<ServiceAccount> ApplySearch(IQueryable<ServiceAccount> query, string? search)
+    {
+        if (string.IsNullOrWhiteSpace(search))
+        {
+            return query;
+        }
+
+        var term = search.Trim();
+        var pattern = $"%{SearchPattern.Escape(term)}%";
+        var isGuid = Guid.TryParse(term, out var guid);
+
+        return query.Where(a =>
+            EF.Functions.ILike((string)a.Actor.Name, pattern, SearchPattern.EscapeChar)
+            || (isGuid && a.ActorGuid == guid));
+    }
+
     internal static IQueryable<ServiceAccount> ApplyPartitionFilter(
         IQueryable<ServiceAccount> query,
         IReadOnlyCollection<Guid>? partitionGuids)

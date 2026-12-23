@@ -155,11 +155,16 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             return query;
         }
 
-        var pattern = $"%{SearchPattern.Escape(search.Trim())}%";
+        var term = search.Trim();
+        var pattern = $"%{SearchPattern.Escape(term)}%";
+        var isGuid = Guid.TryParse(term, out var guid);
+        var isExternalId = ExternalId.TryParse(term, null, out var externalId);
 
         return query.Where(a =>
             EF.Functions.ILike((string)a.Name, pattern, SearchPattern.EscapeChar)
-            || EF.Functions.ILike((string)a.Description, pattern, SearchPattern.EscapeChar));
+            || EF.Functions.ILike((string)a.Description, pattern, SearchPattern.EscapeChar)
+            || (isExternalId && a.ExternalId == externalId)
+            || (isGuid && a.Guid == guid));
     }
 
     internal static IQueryable<Article> ApplyPartitionFilter(

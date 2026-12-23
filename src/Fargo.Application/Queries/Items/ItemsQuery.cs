@@ -12,7 +12,7 @@ namespace Fargo.Application.Queries.Items;
 /// <param name="ParentContainer">Only items placed directly inside this container. It wins over <paramref name="RootsOnly"/>.</param>
 /// <param name="RootsOnly">When <see langword="true"/>, only items that are in no container.</param>
 /// <param name="ArticleGuid">Only items of this article.</param>
-/// <param name="Search">Matched against the item's own name; an item without a name never matches.</param>
+/// <param name="Search">Matched against the item's own name (an item without a name never matches), or a full GUID.</param>
 public sealed record ItemsQuery(
     Pagination WithPagination,
     IReadOnlyCollection<Guid>? ChildOfAnyOfThesePartitions = null,

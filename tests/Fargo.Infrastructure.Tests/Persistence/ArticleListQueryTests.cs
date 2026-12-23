@@ -78,4 +78,76 @@ public class ArticleListQueryTests(PostgresFixture postgres) : IClassFixture<Pos
         Assert.True(summary.IsActive);
         Assert.Equal(1, page.TotalCount);
     }
+
+    [Fact]
+    public async Task GetManyInfo_ShouldMatchByFullGuid()
+    {
+        var article = Article.NewArticle(new Name($"Guid search {Guid.NewGuid()}"));
+
+        await using (var context = postgres.CreateContext())
+        {
+            context.Articles.Add(article);
+
+            await context.SaveChangesAsync();
+        }
+
+        await using var readContext = postgres.CreateContext();
+
+        var page = await new ArticleRepository(readContext).GetManyInfoOrderedByGuidAsync(
+            new Pagination(new Page(1), new Limit(50)),
+            search: article.Guid.ToString());
+
+        var summary = Assert.Single(page.Items);
+        Assert.Equal(article.Guid, summary.Guid);
+    }
+
+    [Fact]
+    public async Task GetManyInfo_ShouldMatchByExternalId()
+    {
+        var externalId = $"EXT-{Guid.NewGuid():N}";
+        var article = Article.NewArticle(new Name($"Ext search {Guid.NewGuid()}"));
+        article.ExternalId = new ExternalId(externalId);
+
+        await using (var context = postgres.CreateContext())
+        {
+            context.Articles.Add(article);
+
+            await context.SaveChangesAsync();
+        }
+
+        await using var readContext = postgres.CreateContext();
+
+        var page = await new ArticleRepository(readContext).GetManyInfoOrderedByGuidAsync(
+            new Pagination(new Page(1), new Limit(50)),
+            search: externalId);
+
+        var summary = Assert.Single(page.Items);
+        Assert.Equal(article.Guid, summary.Guid);
+    }
+
+    [Fact]
+    public async Task GetManyInfo_ShouldMatchAnExternalIdThatIsItselfAGuid()
+    {
+        // The search term is a GUID, but it is this article's external id, not its primary key. The external-id
+        // text match still runs, so the article is found even though no entity has that primary GUID.
+        var externalGuid = Guid.NewGuid();
+        var article = Article.NewArticle(new Name($"Ext guid search {Guid.NewGuid()}"));
+        article.ExternalId = new ExternalId(externalGuid.ToString());
+
+        await using (var context = postgres.CreateContext())
+        {
+            context.Articles.Add(article);
+
+            await context.SaveChangesAsync();
+        }
+
+        await using var readContext = postgres.CreateContext();
+
+        var page = await new ArticleRepository(readContext).GetManyInfoOrderedByGuidAsync(
+            new Pagination(new Page(1), new Limit(50)),
+            search: externalGuid.ToString());
+
+        var summary = Assert.Single(page.Items);
+        Assert.Equal(article.Guid, summary.Guid);
+    }
 }

@@ -12,7 +12,7 @@ public interface ISupplyOrderQueryRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// <paramref name="search"/> is a case-insensitive match over the reference and description.
+    /// <paramref name="search"/> is a case-insensitive match over the reference and description, or a full GUID.
     /// </summary>
     Task<PagedResult<SupplyOrderSummaryDto>> GetManyInfoAsync(
         Pagination pagination,
