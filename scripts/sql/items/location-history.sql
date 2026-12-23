@@ -14,8 +14,8 @@ SELECT concat_ws(' ', CASE WHEN :{?item} THEN NULL ELSE 'Set the item: \set item
 
 \if :{?item} \\
 SELECT
-    lower(h.valid_period) AS from_time,
-    upper(h.valid_period) AS to_time,
+    h.valid_from AS from_time,
+    h.valid_to AS to_time,
     h.parent_item_container_guid AS container_guid,
     carticle.name AS container_article,
     h.removed_from_containers
@@ -23,5 +23,5 @@ FROM item_parent_container_history h
 LEFT JOIN items c ON c.guid = h.parent_item_container_guid
 LEFT JOIN entities carticle ON carticle.guid = c.article_guid
 WHERE h.item_guid = :'item'::uuid
-ORDER BY lower(h.valid_period), h.id;
+ORDER BY h.valid_from, h.id;
 \endif

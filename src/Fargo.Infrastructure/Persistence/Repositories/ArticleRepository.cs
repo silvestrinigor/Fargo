@@ -319,8 +319,8 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
                 FROM item_parent_container_history AS child
                 INNER JOIN item_parent_container_history AS lost
                     ON lost.item_guid = child.parent_item_container_guid
-                   AND lost.valid_period @> {at}::timestamptz
-                WHERE child.valid_period @> {at}::timestamptz
+                   AND lost.valid_from <= {at}::timestamptz AND (lost.valid_to IS NULL OR lost.valid_to > {at}::timestamptz)
+                WHERE child.valid_from <= {at}::timestamptz AND (child.valid_to IS NULL OR child.valid_to > {at}::timestamptz)
                   AND lost.status = {(short)ItemStatus.Lost}
 
                 UNION ALL
@@ -329,22 +329,21 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
                 FROM item_parent_container_history AS descendant
                 INNER JOIN lost_subtree AS ancestor
                     ON descendant.parent_item_container_guid = ancestor.guid
-                WHERE descendant.valid_period @> {at}::timestamptz
+                WHERE descendant.valid_from <= {at}::timestamptz AND (descendant.valid_to IS NULL OR descendant.valid_to > {at}::timestamptz)
             )
-            -- COUNT(*) is safe (not COUNT(DISTINCT item_guid)): the non-overlap
-            -- exclusion constraint guarantees at most one history row per item
-            -- satisfies valid_period @> at, so each item is counted exactly once.
+            -- COUNT(DISTINCT history.item_guid): the close-then-open trigger keeps at most one history row per
+            -- item matching the instant, so DISTINCT is a safety net now that the exclusion constraint is gone.
             SELECT
-                (COUNT(*) FILTER (WHERE history.status = {(short)ItemStatus.Active}
+                (COUNT(DISTINCT history.item_guid) FILTER (WHERE history.status = {(short)ItemStatus.Active}
                     AND history.item_guid NOT IN (SELECT guid FROM lost_subtree)))::int AS active,
-                (COUNT(*) FILTER (WHERE history.status = {(short)ItemStatus.Lost}
+                (COUNT(DISTINCT history.item_guid) FILTER (WHERE history.status = {(short)ItemStatus.Lost}
                     OR (history.status = {(short)ItemStatus.Active}
                         AND history.item_guid IN (SELECT guid FROM lost_subtree))))::int AS lost
             FROM item_parent_container_history AS history
             INNER JOIN items AS item
                 ON item.guid = history.item_guid
             WHERE item.article_guid = {articleGuid}
-              AND history.valid_period @> {at}::timestamptz
+              AND history.valid_from <= {at}::timestamptz AND (history.valid_to IS NULL OR history.valid_to > {at}::timestamptz)
             """;
 
             // ToListAsync executes the SQL as-is; SingleAsync would compose it as
@@ -374,7 +373,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
             FROM container_set AS parent
             INNER JOIN item_parent_container_history AS child
                 ON child.parent_item_container_guid = parent.guid
-               AND child.valid_period @> {at}::timestamptz
+               AND child.valid_from <= {at}::timestamptz AND (child.valid_to IS NULL OR child.valid_to > {at}::timestamptz)
             INNER JOIN items AS child_item
                 ON child_item.guid = child.item_guid
             INNER JOIN articles AS child_article
@@ -383,12 +382,12 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
               AND child_article.article_type = {(int)ArticleType.Container}
               AND child.status <> {(short)ItemStatus.Consumed}
         )
-        -- COUNT(*) is safe here too: the non-overlap constraint means at most one
-        -- history row per item matches valid_period @> at, and container_set
-        -- contains distinct container guids, so no item is double-counted.
+        -- COUNT(DISTINCT history.item_guid): at most one history row per item matches the instant (the
+        -- close-then-open trigger keeps periods non-overlapping), and container_set holds distinct container
+        -- guids, so DISTINCT is a safety net now that the exclusion constraint is gone.
         SELECT
-            (COUNT(*) FILTER (WHERE history.status = {(short)ItemStatus.Active} AND NOT cs.in_lost))::int AS active,
-            (COUNT(*) FILTER (WHERE history.status = {(short)ItemStatus.Lost}
+            (COUNT(DISTINCT history.item_guid) FILTER (WHERE history.status = {(short)ItemStatus.Active} AND NOT cs.in_lost))::int AS active,
+            (COUNT(DISTINCT history.item_guid) FILTER (WHERE history.status = {(short)ItemStatus.Lost}
                 OR (history.status = {(short)ItemStatus.Active} AND cs.in_lost)))::int AS lost
         FROM item_parent_container_history AS history
         INNER JOIN items AS item
@@ -396,7 +395,7 @@ public sealed class ArticleRepository(FargoDbContext context) : IArticleReposito
         INNER JOIN container_set AS cs
             ON cs.guid = history.parent_item_container_guid
         WHERE item.article_guid = {articleGuid}
-          AND history.valid_period @> {at}::timestamptz
+          AND history.valid_from <= {at}::timestamptz AND (history.valid_to IS NULL OR history.valid_to > {at}::timestamptz)
         """;
 
         var itemCounts = await context.Database

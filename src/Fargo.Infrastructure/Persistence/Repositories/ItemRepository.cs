@@ -667,11 +667,11 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         // Walk the containment chain as it existed at the given instant.
         //
         // For each item in the chain, the parent is taken from the row of
-        // item_parent_container_history whose validity period contains the
-        // instant (valid_period @> at). Starting from the queried item, the
-        // recursion follows that historical parent outward until an item has no
-        // historical parent (it was a root at that instant) or no history row
-        // covering the instant (the chain ends).
+        // item_parent_container_history whose period contains the instant
+        // (valid_from <= at and valid_to is null or > at). Starting from the
+        // queried item, the recursion follows that historical parent outward
+        // until an item has no historical parent (it was a root at that instant)
+        // or no history row covering the instant (the chain ends).
         FormattableString query = $"""
         WITH RECURSIVE item_location AS
         (
@@ -681,7 +681,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                 0 AS depth
             FROM item_parent_container_history AS history
             WHERE history.item_guid = {itemGuid}
-            AND history.valid_period @> {at}::timestamptz
+            AND history.valid_from <= {at}::timestamptz AND (history.valid_to IS NULL OR history.valid_to > {at}::timestamptz)
 
             UNION ALL
 
@@ -692,7 +692,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             FROM item_parent_container_history AS parent_history
             INNER JOIN item_location AS child
                 ON parent_history.item_guid = child.parent_item_container_guid
-            WHERE parent_history.valid_period @> {at}::timestamptz
+            WHERE parent_history.valid_from <= {at}::timestamptz AND (parent_history.valid_to IS NULL OR parent_history.valid_to > {at}::timestamptz)
         )
         SELECT guid
         FROM item_location
@@ -819,7 +819,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         // Reconstruct the inventory of a container as it was at a specific instant.
         //
         // Containment at the instant is taken from item_parent_container_history
-        // (the history row whose validity period contains the instant). The
+        // (the history row whose period contains the instant). The
         // "container set" is the set of container items whose direct contents are
         // counted: when descendants are included it is the root container plus
         // every descendant container that was nested in it at the instant;
@@ -843,7 +843,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
             FROM container_set AS parent
             INNER JOIN item_parent_container_history AS child
                 ON child.parent_item_container_guid = parent.guid
-               AND child.valid_period @> {at}::timestamptz
+               AND child.valid_from <= {at}::timestamptz AND (child.valid_to IS NULL OR child.valid_to > {at}::timestamptz)
             INNER JOIN items AS child_item
                 ON child_item.guid = child.item_guid
             INNER JOIN articles AS child_article
@@ -860,7 +860,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
                 ON cs.guid = history.parent_item_container_guid
             INNER JOIN items AS contained_item
                 ON contained_item.guid = history.item_guid
-            WHERE history.valid_period @> {at}::timestamptz
+            WHERE history.valid_from <= {at}::timestamptz AND (history.valid_to IS NULL OR history.valid_to > {at}::timestamptz)
               AND history.status = {(short)ItemStatus.Active}
               AND ({articleFilter}::uuid[] IS NULL OR contained_item.article_guid = ANY({articleFilter}::uuid[]))
         )

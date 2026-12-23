@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using NpgsqlTypes;
 
 #nullable disable
 
@@ -1067,20 +1066,24 @@ namespace Fargo.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("removed_from_containers");
 
-                    b.Property<NpgsqlRange<DateTimeOffset>>("ValidPeriod")
+                    b.Property<DateTimeOffset>("ValidFrom")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("tstzrange")
-                        .HasColumnName("valid_period")
-                        .HasDefaultValueSql("tstzrange(now(), 'infinity', '[)')");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_from")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<DateTimeOffset?>("ValidTo")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_to");
 
                     b.HasKey("Id")
                         .HasName("pk_item_parent_container_history");
 
-                    b.HasIndex("ItemGuid")
-                        .HasDatabaseName("ix_item_parent_container_history_item_guid");
+                    b.HasIndex("ItemGuid", "ValidFrom")
+                        .HasDatabaseName("ix_item_parent_container_history_item_guid_valid_from");
 
-                    b.HasIndex("ParentItemContainerGuid")
-                        .HasDatabaseName("ix_item_parent_container_history_parent_item_container_guid");
+                    b.HasIndex("ParentItemContainerGuid", "ValidFrom")
+                        .HasDatabaseName("ix_item_parent_container_history_parent_item_container_guid_va");
 
                     b.ToTable("item_parent_container_history", (string)null);
                 });

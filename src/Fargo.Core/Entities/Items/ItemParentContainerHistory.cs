@@ -14,9 +14,10 @@ namespace Fargo.Core.Entities.Items;
 /// plus a chain of closed ones.
 /// </para>
 /// <para>
-/// Periods of one item must never overlap; a GiST exclusion constraint enforces this in the
-/// database. To find the container at an instant, select the row whose period contains it; for
-/// the timeline, order by <see cref="PeriodStart"/>.
+/// Periods of one item never overlap: the trigger closes the open period before opening the
+/// next, so the invariant holds by construction. To find the container at an instant, select the
+/// row whose period contains it (<c>PeriodStart &lt;= at &lt; PeriodEnd</c>); for the timeline,
+/// order by <see cref="PeriodStart"/>.
 /// </para>
 /// </remarks>
 public class ItemParentContainerHistory

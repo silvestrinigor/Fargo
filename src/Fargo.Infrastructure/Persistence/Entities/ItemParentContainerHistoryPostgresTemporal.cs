@@ -1,34 +1,30 @@
 using Fargo.Core.Entities.Items;
-using NpgsqlTypes;
 
 namespace Fargo.Infrastructure.Persistence.Entities;
 
 /// <summary>
-/// Stores the validity period as a single <c>tstzrange</c> column, which the GiST exclusion constraint
-/// against overlapping periods needs, and projects its bounds onto the domain's start and end.
+/// Stores the containment period as a start instant and an open-ended upper bound, and projects them onto
+/// the domain's period bounds.
 /// </summary>
 /// <remarks>
-/// The range is half-open <c>[lower, upper)</c>. A current period has an upper bound of "infinity"; the
-/// trigger on <c>items</c> closes it at the instant of a container change and inserts a new open row. Rows
-/// are therefore written only by the database, never appended from application code.
+/// The period is half-open <c>[ValidFrom, ValidTo)</c>. A current period has a <see langword="null"/>
+/// <see cref="ValidTo"/>; the trigger on <c>items</c> closes it at the instant of a container change and
+/// inserts a new open row. Rows are written only by the database, never appended from application code.
 /// </remarks>
 public class ItemParentContainerHistoryPostgresTemporal : ItemParentContainerHistory
 {
-    /// <summary>
-    /// Surrogate key: an item has many history rows over time, and non-overlap per item is enforced by the
-    /// exclusion constraint, not by this key.
-    /// </summary>
     public int Id { get; set; }
 
+    public DateTimeOffset ValidFrom { get; set; }
+
     /// <summary>
-    /// The upper bound is "infinity" while the row is current, and the instant of the next container change
-    /// once closed.
+    /// Exclusive upper bound, or <see langword="null"/> while this row is the item's current state.
     /// </summary>
-    public NpgsqlRange<DateTimeOffset> ValidPeriod { get; set; }
+    public DateTimeOffset? ValidTo { get; set; }
 
-    public override DateTimeOffset PeriodStart => ValidPeriod.LowerBound;
+    public override DateTimeOffset PeriodStart => ValidFrom;
 
-    public override DateTimeOffset PeriodEnd => ValidPeriod.UpperBound;
+    public override DateTimeOffset PeriodEnd => ValidTo ?? DateTimeOffset.MaxValue;
 
     // Used by EF Core to materialize rows; the period is supplied by the database.
     public ItemParentContainerHistoryPostgresTemporal(Guid itemGuid, Guid? parentItemContainerGuid) : base(itemGuid, parentItemContainerGuid)
