@@ -561,6 +561,13 @@ html body .fargo-tree fluent-tree-item[data-pinned] fluent-tree-item {
     list-style: none;
 }
 
+/* A member row: the user or user group icon, then the name. */
+.fargo-member {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 .fargo-fields {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

@@ -48,6 +48,8 @@
   <data name="Group_DeleteHasChildren" xml:space="preserve"><value>A group with child groups cannot be deleted. Move or delete its children first.</value></data>
   <data name="Group_NoParent" xml:space="preserve"><value>None: this group is at the top of the hierarchy.</value></data>
   <data name="Group_NoParentOption" xml:space="preserve"><value>No parent (top of the hierarchy)</value></data>
+  <data name="Member_Group" xml:space="preserve"><value>User group</value></data>
+  <data name="Member_User" xml:space="preserve"><value>User</value></data>
   <data name="Group_NoMembers" xml:space="preserve"><value>This group has no members.</value></data>
   <data name="User_NoGroups" xml:space="preserve"><value>Not a member of any group.</value></data>
   <data name="Tab_General" xml:space="preserve"><value>General</value></data>

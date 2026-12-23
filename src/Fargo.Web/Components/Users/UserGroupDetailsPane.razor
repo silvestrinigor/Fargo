@@ -121,16 +121,27 @@
         <div class="fargo-tab-content">
             <section class="fargo-section">
                 <SectionHeader Title="@T["Section_Members"]" Help="UserHelp.Members" />
-                @if (Members.Count == 0)
+                @if (Members.Count == 0 && Children.Count == 0)
                 {
                     <p class="fargo-muted">@T["Group_NoMembers"]</p>
                 }
                 else
                 {
+                    @* The child groups first, then the users; the icon tells which is which. *@
                     <ul class="fargo-ref-list">
+                        @foreach (var child in Children)
+                        {
+                            <li class="fargo-member">
+                                <FluentIcon Value="@(child.IsAdmin ? (Icon)new RegularIcons.Size16.PeopleTeam() : new RegularIcons.Size16.People())"
+                                            Color="Color.Custom" CustomColor="currentColor" aria-label="@T["Member_Group"]" />
+                                <a href="/user-groups/@child.Guid">@child.Nameid</a>
+                            </li>
+                        }
                         @foreach (var user in Members)
                         {
-                            <li>
+                            <li class="fargo-member">
+                                <FluentIcon Value="@(new RegularIcons.Size16.Person())"
+                                            Color="Color.Custom" CustomColor="currentColor" aria-label="@T["Member_User"]" />
                                 <a href="/users/@user.Guid">@user.Nameid</a>
                                 @if (user.FullName is { } name)
                                 {
