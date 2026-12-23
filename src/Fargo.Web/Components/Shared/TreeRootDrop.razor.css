@@ -1,5 +1,12 @@
+/* Sits at the bottom of the tree and grows to fill the empty space below it, so an entity can be dropped anywhere in
+   that area to move it to the top level. Only rendered while a droppable entity is dragged. */
 .root-drop {
-    margin-bottom: 4px;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    margin-top: 4px;
     padding: 8px;
     border: 1px dashed var(--fargo-border);
     border-radius: var(--control-corner-radius, 4px);

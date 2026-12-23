@@ -27,7 +27,6 @@
         }
     </Tools>
     <ChildContent>
-        <TreeRootDrop Visible="CanDropOnRoot" Text="@T["Tree_DropOnRoot"]" OnDrop="OnDropOnRootAsync" />
         <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
             @if (!CanReadGroups)
             {
@@ -63,6 +62,7 @@
                 }
             }
         </FluentTreeView>
+        <TreeRootDrop Visible="CanDropOnRoot" Text="@T["Tree_DropOnRoot"]" OnDrop="OnDropOnRootAsync" />
     </ChildContent>
 </TreePane>
 

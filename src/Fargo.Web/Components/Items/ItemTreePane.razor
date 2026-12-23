@@ -20,7 +20,6 @@
           NoMatchText="@T["Tree_NoMatch"]"
           ClearSearchText="@T["Tree_ClearSearch"]">
     <ChildContent>
-        <TreeRootDrop Visible="CanDropOnRoot" Text="@T["Tree_DropOnRoot"]" OnDrop="OnDropOnRootAsync" />
         <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Tree_Title"]">
             @foreach (var item in _roots.Items)
             {
@@ -35,6 +34,7 @@
                 </FluentButton>
             </div>
         }
+        <TreeRootDrop Visible="CanDropOnRoot" Text="@T["Tree_DropOnRoot"]" OnDrop="OnDropOnRootAsync" />
     </ChildContent>
 </TreePane>
 
