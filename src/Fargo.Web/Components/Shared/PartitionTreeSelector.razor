@@ -9,7 +9,7 @@
 }
 else
 {
-    <FluentTreeView>
+    <FluentTreeView Class="@(HighlightSelection ? "fargo-tree-selector" : null)">
         @foreach (var root in Tree.Roots.Where(x => Filter.Visible.Contains(x.Guid)))
         {
             @Node(root)

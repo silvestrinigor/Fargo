@@ -330,6 +330,14 @@ html body .fargo-tree.fargo-tree-selfselect fluent-tree-item:not([disabled])[dat
     background: var(--neutral-fill-secondary-rest);
 }
 
+/* The Entities filter tree selects only through its checkboxes, so Fluent's own row selection has no meaning here.
+   Keep every row's background the colour of the filter area behind it: no selected and no hover highlight. */
+html body .fargo-tree-selector fluent-tree-item::part(positioning-region),
+html body .fargo-tree-selector fluent-tree-item:not([disabled])[selected]::part(positioning-region),
+html body .fargo-tree-selector fluent-tree-item:not([disabled])::part(positioning-region):hover {
+    background: transparent;
+}
+
 /* The label is the drag handle and the drop zone for moving a partition under a new parent. It fills the row so the
    drop area matches the highlight drawn on the whole row. */
 .fargo-tree-label {
