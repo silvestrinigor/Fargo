@@ -1,4 +1,4 @@
-using Fargo.Client;
+﻿using Fargo.Client;
 using Fargo.Client.ErrorHandling;
 using Fargo.Web.Authentication;
 using Fargo.Web.Common;
@@ -137,7 +137,8 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
                 ReferenceState.Available,
                 Blank(a.Description),
                 Inactive: a.IsActive == false,
-                Href: $"/articles/{a.Guid}"))];
+                Href: $"/articles/{a.Guid}",
+                ArticleType: a.ArticleType))];
     }
 
     private async Task<IReadOnlyList<PartitionEntityRow>> ItemsAsync(
@@ -154,6 +155,8 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
         var names = await nameResolver.ArticlesAsync(
             items.Where(i => i.ArticleGuid.HasValue).Select(i => i.ArticleGuid!.Value), cancellationToken);
 
+        var types = await ArticleTypesAsync(client, items, cancellationToken);
+
         return [.. items.Select(i =>
         {
             var name = i.ArticleGuid is { } article && names.TryGetValue(article, out var resolved)
@@ -167,10 +170,39 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
                 name.State,
                 ItemStatus: i.Status,
                 ExpiresAt: i.ExpiresAt,
-                Href: $"/items/{i.Guid}");
+                Href: $"/items/{i.Guid}",
+                ArticleType: i.ArticleGuid is { } typed && types.TryGetValue(typed, out var type) ? type : null);
         })];
     }
 
+    // The icon of an item is the one of its article's type. A failed read only leaves the default icon.
+    private static async Task<Dictionary<Guid, int?>> ArticleTypesAsync(
+        FargoApiClient client, IReadOnlyList<Fargo.Client.Models.ItemSummaryDto> items, CancellationToken cancellationToken)
+    {
+        Guid?[] guids = [.. items.Where(i => i.ArticleGuid.HasValue).Select(i => (Guid?)i.ArticleGuid!.Value).Distinct()];
+
+        if (guids.Length == 0)
+        {
+            return [];
+        }
+
+        try
+        {
+            var result = await client.V1.Articles.GetAsync(request =>
+            {
+                request.QueryParameters.Guids = guids;
+                request.QueryParameters.Limit = guids.Length;
+            }, cancellationToken);
+
+            return (result?.Items ?? [])
+                .Where(a => a.Guid.HasValue)
+                .ToDictionary(a => a.Guid!.Value, a => a.ArticleType);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or FargoApiException and not UnauthorizedApiException)
+        {
+            return [];
+        }
+    }
     private static async Task<IReadOnlyList<PartitionEntityRow>> UsersAsync(
         FargoApiClient client, Guid?[] guids, CancellationToken cancellationToken)
     {

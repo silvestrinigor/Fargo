@@ -1,4 +1,4 @@
-using Fargo.Client.Authentication;
+﻿using Fargo.Client.Authentication;
 using Fargo.Client.Extensions;
 using Fargo.Client.Factories;
 using Fargo.Web.Authentication;
@@ -62,7 +62,7 @@ public class PartitionEntitiesServiceTests
 
         await provider.GetRequiredService<PartitionEntitiesService>().ListAsync(PartitionGuid, null, 1, 50);
 
-        Assert.DoesNotContain(handler.Requests, r => r.AbsolutePath is "/v1/articles" or "/v1/user-groups" or "/v1/supply-orders");
+        Assert.DoesNotContain(handler.Requests, r => r.AbsolutePath is "/v1/user-groups" or "/v1/supply-orders");
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public class PartitionEntitiesServiceTests
                 "/v1/identity/access" => $$"""{"permissions":[208,408],"partitions":[]}""",
                 "/v1/items" => $$"""{"items":[{"guid":"{{ItemGuid}}","articleGuid":"{{ArticleGuid}}","status":2,"isFixed":false}],"totalCount":1,"hasNextPage":false}""",
                 "/v1/users" => $$"""{"items":[{"guid":"{{UserGuid}}","nameid":"alice","firstName":"Alice","lastName":"Smith","isActive":false,"isAdmin":false}],"totalCount":1,"hasNextPage":false}""",
-                var path when path == $"/v1/articles/{ArticleGuid}" => $$"""{"guid":"{{ArticleGuid}}","name":"Bolt"}""",
+                "/v1/entities/by-guids" => $$"""{"items":[{"guid":"{{ArticleGuid}}","entityType":0,"name":"Bolt"}],"totalCount":1,"hasNextPage":false}""",
                 _ => """{"items":[],"totalCount":0,"hasNextPage":false}"""
             };
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)

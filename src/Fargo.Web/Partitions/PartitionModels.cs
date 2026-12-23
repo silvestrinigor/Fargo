@@ -1,4 +1,4 @@
-using Fargo.Web.Common;
+﻿using Fargo.Web.Common;
 
 namespace Fargo.Web.Partitions;
 
@@ -72,6 +72,7 @@ public enum PartitionEntityKind
 /// <param name="Detail">A second line, such as the full name of a user.</param>
 /// <param name="ItemStatus">For an item, the <c>ItemStatus</c> number of the API contract.</param>
 /// <param name="Href">The page of the entity, when Fargo.Web has one.</param>
+/// <param name="ArticleType">For an article, or an item through its article, the <c>ArticleType</c> number that picks the icon.</param>
 public sealed record PartitionEntityRow(
     Guid Guid,
     PartitionEntityKind Kind,
@@ -82,7 +83,8 @@ public sealed record PartitionEntityRow(
     bool Admin = false,
     int? ItemStatus = null,
     DateTimeOffset? ExpiresAt = null,
-    string? Href = null);
+    string? Href = null,
+    int? ArticleType = null);
 
 /// <summary>One page of the entities of a partition.</summary>
 public sealed record PartitionEntityPage(IReadOnlyList<PartitionEntityRow> Rows, int TotalCount, bool HasNextPage);
