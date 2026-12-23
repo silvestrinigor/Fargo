@@ -13,6 +13,7 @@
   <data name="Tree_MoveTitle" xml:space="preserve"><value>Move item?</value></data>
   <data name="Tree_DropOnRoot" xml:space="preserve"><value>Drop here to take it out of its container</value></data>
   <data name="Tree_MoveMessage" xml:space="preserve"><value>Move "{0}" into "{1}"?</value></data>
+  <data name="Tree_RemoveMessage" xml:space="preserve"><value>Take "{0}" out of its container? The item stays, outside any container.</value></data>
   <data name="Tree_SearchPlaceholder" xml:space="preserve"><value>Search items</value></data>
   <data name="Tree_Empty" xml:space="preserve"><value>There are no items you can see yet.</value></data>
   <data name="Tree_NoMatch" xml:space="preserve"><value>No item matches the search.</value></data>

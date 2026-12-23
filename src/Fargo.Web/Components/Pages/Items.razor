@@ -305,7 +305,7 @@ else
         if (request.ContainerGuid is not { } container)
         {
             await ConfirmAndRunAsync(
-                T["Remove_Title", request.ItemLabel], T["Remove_Message"], T["Move_Remove"],
+                T["Tree_MoveTitle"], T["Tree_RemoveMessage", request.ItemLabel], T["Move_Remove"],
                 () => ItemApi.RemoveFromContainerAsync(request.ItemGuid), T["Notice_Removed"]);
 
             return;
