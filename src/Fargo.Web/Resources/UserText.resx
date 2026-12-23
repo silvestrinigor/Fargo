@@ -45,10 +45,7 @@
   <data name="Group_DeleteHasChildren" xml:space="preserve"><value>A group with child groups cannot be deleted. Move or delete its children first.</value></data>
   <data name="Group_NoParent" xml:space="preserve"><value>None: this group is at the top of the hierarchy.</value></data>
   <data name="Group_NoParentOption" xml:space="preserve"><value>No parent (top of the hierarchy)</value></data>
-  <data name="Group_NoMembers" xml:space="preserve"><value>No user you can see is a member of this group.</value></data>
-  <data name="Group_MemberCount_One" xml:space="preserve"><value>{0} member you can see</value></data>
-  <data name="Group_MemberCount_Other" xml:space="preserve"><value>{0} members you can see</value></data>
-  <data name="Group_MembersHint" xml:space="preserve"><value>Membership is changed on each user, in its Groups topic.</value></data>
+  <data name="Group_NoMembers" xml:space="preserve"><value>This group has no members.</value></data>
   <data name="User_NoGroups" xml:space="preserve"><value>Not a member of any group.</value></data>
   <data name="Tab_General" xml:space="preserve"><value>General</value></data>
   <data name="Tab_Groups" xml:space="preserve"><value>Groups</value></data>
@@ -193,7 +190,7 @@
   <data name="Help_Hierarchy_Title" xml:space="preserve"><value>Group hierarchy</value></data>
   <data name="Help_Hierarchy_P1" xml:space="preserve"><value>A group inherits what its parent groups grant. It cannot be its own parent or sit below one of its descendants.</value></data>
   <data name="Help_Members_Title" xml:space="preserve"><value>Members</value></data>
-  <data name="Help_Members_P1" xml:space="preserve"><value>The users you can see in this group. Change membership on each user, in its Groups topic.</value></data>
+  <data name="Help_Members_P1" xml:space="preserve"><value>The users in this group.</value></data>
   <data name="Help_GroupPermissions_Title" xml:space="preserve"><value>Group permissions</value></data>
   <data name="Help_GroupPermissions_P1" xml:space="preserve"><value>Permissions this group grants to its members and to the members of its child groups. The administrators group always keeps its permissions.</value></data>
   <data name="Help_GroupPartitions_Title" xml:space="preserve"><value>Group partitions</value></data>

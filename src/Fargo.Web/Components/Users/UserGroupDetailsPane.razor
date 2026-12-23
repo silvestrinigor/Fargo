@@ -127,7 +127,6 @@
                 }
                 else
                 {
-                    <p class="fargo-hint">@T.Plural(Members.Count, "Group_MemberCount")</p>
                     <ul class="fargo-ref-list">
                         @foreach (var user in Members)
                         {
@@ -141,7 +140,6 @@
                         }
                     </ul>
                 }
-                <p class="fargo-hint">@T["Group_MembersHint"]</p>
             </section>
         </div>
     </FluentTab>
