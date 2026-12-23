@@ -1,6 +1,6 @@
 @inject IStringLocalizer<ReferenceText> T
-@* A referenced entity: its icon and name, linked when it has a page. When the user cannot see it, a lock and a short
-   text with an explanation instead, never a link and never its identifier. *@
+@* A referenced entity: its icon and name, linked when it has a page. When the user cannot see it, a short text
+   instead, never a link and never its identifier. *@
 @if (State == ReferenceState.Available)
 {
     <span class="reference">
@@ -25,12 +25,7 @@ else if (State == ReferenceState.Loading)
 else
 {
     <span class="reference muted">
-        <FluentIcon Value="@(new RegularIcons.Size16.LockClosed())" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
         <span>@ReferenceHelp.Label(T, Kind, State)</span>
-        @if (ReferenceHelp.Topic(Kind, State) is { } topic)
-        {
-            <InfoButton Topic="topic" />
-        }
     </span>
 }
 

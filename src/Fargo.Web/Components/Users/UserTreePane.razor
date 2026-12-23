@@ -54,8 +54,6 @@
                                     Text="@T["Tree_RestrictedGroup", group.ShortId]"
                                     Expanded="@IsOpen(group.Guid)"
                                     ExpandedChanged="@(open => SetOpen(group.Guid, open))">
-                        <FluentIcon Slot="start" Value="@(new RegularIcons.Size16.LockClosed())" Color="Color.Custom" CustomColor="currentColor" />
-                        <span slot="end"><InfoButton Topic="UserHelp.RestrictedGroup" /></span>
                         @foreach (var user in group.Users.Where(u => Filter.VisibleUsers.Contains(u.Guid)))
                         {
                             @UserNode(user, group.Guid, restricted: true)
@@ -245,12 +243,6 @@
             @if (!user.IsActive)
             {
                 <span slot="end" class="fargo-tree-badge">@T["Badge_Inactive"]</span>
-            }
-            @if (!restricted && Tree.HasHiddenMembership(user))
-            {
-                <span slot="end" class="fargo-tree-lock" title="@T["Tree_HasHiddenGroups"]" aria-label="@T["Tree_HasHiddenGroups"]">
-                    <FluentIcon Value="@(new RegularIcons.Size16.LockClosed())" Color="Color.Custom" CustomColor="currentColor" />
-                </span>
             }
         </FluentTreeItem>;
 
