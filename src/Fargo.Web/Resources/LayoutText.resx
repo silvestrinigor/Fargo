@@ -30,6 +30,7 @@
   <data name="Nav_Home" xml:space="preserve"><value>Home</value></data>
   <data name="Nav_Articles" xml:space="preserve"><value>Articles</value></data>
   <data name="Header_AccountSettings" xml:space="preserve"><value>Account settings</value></data>
+  <data name="Header_Preferences" xml:space="preserve"><value>Preferences</value></data>
   <data name="Header_SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Header_Home" xml:space="preserve"><value>Go to the home page</value></data>
   <data name="Header_UserMenu" xml:space="preserve"><value>Open the user menu</value></data>
@@ -53,9 +54,5 @@
   <data name="Create_Option_StockEvent_Description" xml:space="preserve"><value>Add, remove, move, or mark lost or found the stock of an event-tracked article in a container.</value></data>
   <data name="Create_Option_ServiceAccount" xml:space="preserve"><value>Service account</value></data>
   <data name="Create_Option_ServiceAccount_Description" xml:space="preserve"><value>An account for another system, with a client id and a secret.</value></data>
-  <data name="Header_Theme" xml:space="preserve"><value>Appearance</value></data>
-  <data name="Header_ThemeSystem" xml:space="preserve"><value>Match system</value></data>
-  <data name="Header_ThemeLight" xml:space="preserve"><value>Light</value></data>
-  <data name="Header_ThemeDark" xml:space="preserve"><value>Dark</value></data>
   <data name="Nav_System" xml:space="preserve"><value>System</value></data>
 </root>

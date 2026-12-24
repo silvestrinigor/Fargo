@@ -1,0 +1,40 @@
+.preferences-page {
+    display: flex;
+    justify-content: center;
+    height: 100%;
+    overflow-y: auto;
+    /* Reserve the scrollbar space always, so the centered column does not shift sideways. */
+    scrollbar-gutter: stable;
+}
+
+.preferences-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 720px;
+}
+
+.preferences-page h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--fargo-text-strong);
+}
+
+section {
+    padding: 16px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius, 4px);
+    background: var(--fargo-surface);
+}
+
+.appearance-modes {
+    margin-top: 12px;
+}
+
+.mode-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}

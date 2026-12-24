@@ -1,0 +1,52 @@
+@page "/account/preferences"
+@layout AccountLayout
+@attribute [Authorize]
+@implements IDisposable
+@inject ThemeState Theme
+@inject IStringLocalizer<PreferencesText> T
+
+<PageTitle>@T["Preferences_PageTitle"]</PageTitle>
+
+<div class="preferences-page">
+    <div class="preferences-column">
+        <h1>@T["Preferences_Title"]</h1>
+
+        <section>
+            <SectionHeader Title="@T["Appearance_Section"]" Help="PreferencesHelp.Appearance" />
+
+            <FluentRadioGroup TValue="DesignThemeModes" Value="Theme.Mode" ValueChanged="SetMode"
+                              Orientation="Orientation.Vertical" Class="appearance-modes"
+                              aria-label="@T["Appearance_Mode"]">
+                <FluentRadio TValue="DesignThemeModes" Value="DesignThemeModes.System">
+                    <span class="mode-option">
+                        <FluentIcon Value="@(new RegularIcons.Size20.CircleHalfFill())" Color="Color.Neutral" />
+                        @T["Appearance_System"]
+                    </span>
+                </FluentRadio>
+                <FluentRadio TValue="DesignThemeModes" Value="DesignThemeModes.Light">
+                    <span class="mode-option">
+                        <FluentIcon Value="@(new RegularIcons.Size20.WeatherSunny())" Color="Color.Neutral" />
+                        @T["Appearance_Light"]
+                    </span>
+                </FluentRadio>
+                <FluentRadio TValue="DesignThemeModes" Value="DesignThemeModes.Dark">
+                    <span class="mode-option">
+                        <FluentIcon Value="@(new RegularIcons.Size20.WeatherMoon())" Color="Color.Neutral" />
+                        @T["Appearance_Dark"]
+                    </span>
+                </FluentRadio>
+            </FluentRadioGroup>
+        </section>
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized() => Theme.Changed += OnThemeChanged;
+
+    // The layout owns FluentDesignTheme, which applies and persists the mode; this only records the choice.
+    private void SetMode(DesignThemeModes mode) => Theme.Set(mode);
+
+    private void OnThemeChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Theme.Changed -= OnThemeChanged;
+}
