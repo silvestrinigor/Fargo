@@ -39,6 +39,7 @@
   <data name="Nav_Users" xml:space="preserve"><value>Users</value></data>
   <data name="Nav_Items" xml:space="preserve"><value>Items</value></data>
   <data name="Nav_Entities" xml:space="preserve"><value>Entities</value></data>
+  <data name="Nav_Events" xml:space="preserve"><value>Events</value></data>
   <data name="Nav_ServiceAccounts" xml:space="preserve"><value>Service accounts</value></data>
   <data name="Create_Option_User" xml:space="preserve"><value>User</value></data>
   <data name="Create_Option_User_Description" xml:space="preserve"><value>An account that signs in and acts, with its own permissions and groups.</value></data>

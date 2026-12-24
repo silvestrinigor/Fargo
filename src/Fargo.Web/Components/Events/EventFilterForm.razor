@@ -1,0 +1,320 @@
+@* Left pane of the Events explorer: choose the kinds, the event type, one entity and a period, applied only on
+   Search. The event type appears once a single kind is chosen. *@
+@using Fargo.Web.Authentication
+@using Fargo.Web.Common
+@using Fargo.Web.Events
+@inject EventTypeText Types
+@inject NameResolver Names
+@inject IStringLocalizer<EventsText> T
+
+<div class="event-filters">
+    <section>
+        <SectionHeader Title="@T["Filter_Entity"]" Help="EventHelp.Entity" />
+        @if (_entityGuid is null)
+        {
+            <p class="fargo-muted">@T["Filter_EntityAll"]</p>
+            <EventEntityPicker OnSelected="OnEntitySelected" />
+        }
+        else
+        {
+            <div class="event-chip">
+                <FluentIcon Value="@EntityIcon()" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                <span class="event-chip-name">@(_entityName ?? "…")</span>
+                <FluentButton Appearance="Appearance.Stealth" Title="@T["Filter_EntityRemove"]"
+                              aria-label="@T["Filter_EntityRemove"]" OnClick="ClearEntity">
+                    <FluentIcon Value="@(new RegularIcons.Size16.Dismiss())" Color="Color.Custom" CustomColor="currentColor" />
+                </FluentButton>
+            </div>
+        }
+    </section>
+
+    <section>
+        <SectionHeader Title="@T["Filter_Kinds"]" Help="EventHelp.Filters" />
+        @if (_availableKinds.Count == 0)
+        {
+            <p class="fargo-muted">@T["Page_NoPermission"]</p>
+        }
+        else
+        {
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="4">
+                @foreach (var kind in _availableKinds)
+                {
+                    <FluentCheckbox Value="@_selectedKinds.Contains(kind)"
+                                    ValueChanged="@(value => ToggleKind(kind, value))"
+                                    Label="@Types.KindLabel(kind)" />
+                }
+            </FluentStack>
+        }
+    </section>
+
+    @if (_selectedKinds.Count == 1)
+    {
+        <section>
+            <SectionHeader Title="@T["Filter_EventType"]" Help="EventHelp.Filters" />
+            <FluentRadioGroup Value="_eventType" ValueChanged="OnEventTypeChanged" TValue="int?"
+                              Orientation="Orientation.Vertical">
+                <FluentRadio Value="@((int?)null)">@T["Filter_EventTypeAll"]</FluentRadio>
+                @foreach (var option in Types.TypeOptions(_selectedKinds[0]))
+                {
+                    <FluentRadio Value="@((int?)option.Value)">@option.Label</FluentRadio>
+                }
+            </FluentRadioGroup>
+        </section>
+    }
+
+    <section>
+        <SectionHeader Title="@T["Filter_Period"]" Help="EventHelp.Filters" />
+        <FluentDatePicker @bind-Value="_fromDate" Label="@T["Filter_PeriodFrom"]" />
+        <FluentDatePicker @bind-Value="_toDate" Label="@T["Filter_PeriodTo"]" />
+        @if (_periodInvalid)
+        {
+            <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Filter_PeriodInvalid"]</StatusMessage>
+        }
+    </section>
+
+    @if (_correlationGuid is not null)
+    {
+        <section>
+            <SectionHeader Title="@T["Filter_Correlation"]" Help="EventHelp.Results" />
+            <div class="event-chip">
+                <FluentIcon Value="@(new RegularIcons.Size16.BranchFork())" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                <span class="event-chip-name">@_correlationGuid</span>
+                <FluentButton Appearance="Appearance.Stealth" Title="@T["Filter_CorrelationRemove"]"
+                              aria-label="@T["Filter_CorrelationRemove"]" OnClick="ClearCorrelation">
+                    <FluentIcon Value="@(new RegularIcons.Size16.Dismiss())" Color="Color.Custom" CustomColor="currentColor" />
+                </FluentButton>
+            </div>
+        </section>
+    }
+
+    <div class="filter-actions">
+        <FluentButton Appearance="Appearance.Accent" OnClick="ApplyAsync">@T["Filter_Search"]</FluentButton>
+        @if (HasInput)
+        {
+            <FluentButton Appearance="Appearance.Stealth" OnClick="ResetAsync">
+                <FluentIcon Value="@(new RegularIcons.Size16.ArrowUndo())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @T["Filter_Reset"]
+            </FluentButton>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly List<EventKind> _selectedKinds = [];
+    private int? _eventType;
+    private Guid? _entityGuid;
+    private EntityKind? _entityKind;
+    private string? _entityName;
+    private DateTime? _fromDate;
+    private DateTime? _toDate;
+    private Guid? _correlationGuid;
+    private bool _periodInvalid;
+
+    private IReadOnlyList<EventKind> _availableKinds = [];
+    private EventFilter _applied = EventFilter.Empty;
+
+    [Parameter, EditorRequired] public UserAccess Access { get; set; } = UserAccess.None;
+
+    /// <summary>The filter to show on load, from the URL, so a linked view opens with its filters set.</summary>
+    [Parameter] public EventFilter Initial { get; set; } = EventFilter.Empty;
+
+    /// <summary>Raised on Search with the filter to apply.</summary>
+    [Parameter] public EventCallback<EventFilter> OnApply { get; set; }
+
+    private bool HasInput
+        => _selectedKinds.Count > 0 || _eventType is not null || _entityGuid is not null
+        || _fromDate is not null || _toDate is not null || _correlationGuid is not null;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Re-read the form from the URL filter only when it actually changes, so typing is not overwritten.
+        if (_applied == Initial)
+        {
+            return;
+        }
+
+        _applied = Initial;
+
+        _selectedKinds.Clear();
+        _selectedKinds.AddRange(Initial.Kinds);
+        _eventType = Initial.EventType;
+        _entityGuid = Initial.EntityGuid;
+        _entityKind = Initial.EntityKind;
+        _correlationGuid = Initial.CorrelationGuid;
+        _fromDate = Initial.From?.ToLocalTime().Date;
+        _toDate = Initial.To?.ToLocalTime().Date;
+        _periodInvalid = false;
+
+        UpdateAvailableKinds();
+
+        if (_entityGuid is { } guid)
+        {
+            await ResolveEntityNameAsync(guid);
+        }
+        else
+        {
+            _entityName = null;
+        }
+    }
+
+    private void UpdateAvailableKinds()
+    {
+        List<EventKind> permitted = [];
+
+        if (Access.CanReadArticleEvents)
+        {
+            permitted.Add(EventKind.Article);
+        }
+
+        if (Access.CanReadItemEvents)
+        {
+            permitted.Add(EventKind.Item);
+            permitted.Add(EventKind.Stock);
+        }
+
+        if (Access.CanReadPartitionEvents)
+        {
+            permitted.Add(EventKind.Partition);
+        }
+
+        if (Access.CanReadUserEvents)
+        {
+            permitted.Add(EventKind.User);
+        }
+
+        if (Access.CanReadUserGroupEvents)
+        {
+            permitted.Add(EventKind.UserGroup);
+        }
+
+        if (Access.CanReadServiceAccountEvents)
+        {
+            permitted.Add(EventKind.ServiceAccount);
+        }
+
+        // A chosen entity narrows the kinds to the ones it can have events for.
+        if (_entityKind is { } entityKind)
+        {
+            var allowed = EventLabels.KindsFor(entityKind);
+
+            permitted = [.. permitted.Where(allowed.Contains)];
+        }
+
+        _availableKinds = permitted;
+        _selectedKinds.RemoveAll(k => !permitted.Contains(k));
+
+        if (_selectedKinds.Count != 1)
+        {
+            _eventType = null;
+        }
+    }
+
+    private void ToggleKind(EventKind kind, bool selected)
+    {
+        if (selected)
+        {
+            if (!_selectedKinds.Contains(kind))
+            {
+                _selectedKinds.Add(kind);
+            }
+        }
+        else
+        {
+            _selectedKinds.Remove(kind);
+        }
+
+        if (_selectedKinds.Count != 1)
+        {
+            _eventType = null;
+        }
+    }
+
+    private void OnEventTypeChanged(int? value) => _eventType = value;
+
+    private async Task OnEntitySelected(EntitySelection selection)
+    {
+        _entityGuid = selection.Guid;
+        _entityKind = selection.Kind;
+        _entityName = selection.Name;
+
+        UpdateAvailableKinds();
+
+        await Task.CompletedTask;
+    }
+
+    private void ClearEntity()
+    {
+        _entityGuid = null;
+        _entityKind = null;
+        _entityName = null;
+
+        UpdateAvailableKinds();
+    }
+
+    private void ClearCorrelation() => _correlationGuid = null;
+
+    private Icon EntityIcon() => _entityKind switch
+    {
+        EntityKind.Partition => new RegularIcons.Size16.Globe(),
+        EntityKind.Item => new RegularIcons.Size16.Box(),
+        EntityKind.User => new RegularIcons.Size16.Person(),
+        EntityKind.UserGroup => new RegularIcons.Size16.People(),
+        EntityKind.ServiceAccount => new RegularIcons.Size16.Bot(),
+        _ => new RegularIcons.Size16.Box()
+    };
+
+    private async Task ResolveEntityNameAsync(Guid guid)
+    {
+        var names = await Names.EntitiesAsync([guid]);
+
+        _entityName = names.TryGetValue(guid, out var resolved) && resolved is { State: ReferenceState.Available, Name: { } name }
+            ? name
+            : null;
+    }
+
+    private Task ApplyAsync()
+    {
+        _periodInvalid = false;
+
+        var from = _fromDate is { } f ? DateTime.SpecifyKind(f.Date, DateTimeKind.Local).ToUniversalTime() : (DateTimeOffset?)null;
+        // The "to" date is inclusive of the whole local day.
+        var to = _toDate is { } t
+            ? DateTime.SpecifyKind(t.Date.AddDays(1).AddTicks(-1), DateTimeKind.Local).ToUniversalTime()
+            : (DateTimeOffset?)null;
+
+        if (from is not null && to is not null && from > to)
+        {
+            _periodInvalid = true;
+
+            return Task.CompletedTask;
+        }
+
+        var filter = new EventFilter(
+            [.. _selectedKinds],
+            _selectedKinds.Count == 1 ? _eventType : null,
+            _entityGuid,
+            _entityKind,
+            from,
+            to,
+            _correlationGuid);
+
+        return OnApply.InvokeAsync(filter);
+    }
+
+    private Task ResetAsync()
+    {
+        _selectedKinds.Clear();
+        _eventType = null;
+        _entityGuid = null;
+        _entityKind = null;
+        _entityName = null;
+        _fromDate = null;
+        _toDate = null;
+        _correlationGuid = null;
+        _periodInvalid = false;
+
+        UpdateAvailableKinds();
+
+        return OnApply.InvokeAsync(EventFilter.Empty);
+    }
+}

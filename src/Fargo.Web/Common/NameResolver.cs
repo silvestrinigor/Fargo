@@ -60,6 +60,14 @@ public sealed class NameResolver(CurrentUserApi api)
         IEnumerable<Guid> guids, CancellationToken cancellationToken = default)
         => ResolveAsync(guids, cancellationToken);
 
+    /// <summary>
+    /// The names of entities of mixed kinds, such as the subjects of a cross-kind event list. The kind-independent
+    /// endpoint resolves every kind the same way, so the caller does not need to know each entity's kind.
+    /// </summary>
+    public Task<IReadOnlyDictionary<Guid, ResolvedName>> EntitiesAsync(
+        IEnumerable<Guid> guids, CancellationToken cancellationToken = default)
+        => ResolveAsync(guids, cancellationToken);
+
     private async Task<IReadOnlyDictionary<Guid, ResolvedName>> ResolveAsync(
         IEnumerable<Guid> guids, CancellationToken cancellationToken)
     {

@@ -50,6 +50,14 @@
                 @T["Nav_Entities"]
             </FluentNavLink>
         }
+        @if (_canReadEvents)
+        {
+            <FluentNavLink Href="/events"
+                           Match="NavLinkMatch.Prefix"
+                           Icon="@(new RegularIcons.Size20.History())">
+                @T["Nav_Events"]
+            </FluentNavLink>
+        }
         @if (_canReadServiceAccounts)
         {
             <FluentNavLink Href="/service-accounts"
@@ -86,6 +94,7 @@
     private bool _canReadItems;
     private bool _canReadServiceAccounts;
     private bool _canReadEntities;
+    private bool _canReadEvents;
     private bool _canReadSystem;
     private bool _chatEnabled;
 
@@ -104,6 +113,8 @@
             _canReadServiceAccounts = access.CanReadServiceAccounts;
             _canReadEntities = access.CanReadArticles || access.CanReadItems || access.CanReadUsers
                 || access.CanReadServiceAccounts || access.CanReadUserGroups || access.CanReadSupplyOrders;
+            _canReadEvents = access.CanReadArticleEvents || access.CanReadItemEvents || access.CanReadPartitionEvents
+                || access.CanReadUserEvents || access.CanReadUserGroupEvents || access.CanReadServiceAccountEvents;
             _canReadSystem = access.CanReadSystem;
         }
         catch (Exception)
@@ -115,6 +126,7 @@
             _canReadItems = false;
             _canReadServiceAccounts = false;
             _canReadEntities = false;
+            _canReadEvents = false;
             _canReadSystem = false;
         }
     }

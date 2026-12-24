@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Events - Fargo</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>You do not have permission to read any kind of event.</value></data>
+  <data name="Page_FilterLabel" xml:space="preserve"><value>Event filters</value></data>
+  <data name="Page_ResultsLabel" xml:space="preserve"><value>Event results</value></data>
+  <data name="Results_Prompt" xml:space="preserve"><value>Choose the filters and press Search to list events.</value></data>
+  <data name="Results_Count_One" xml:space="preserve"><value>{0} event</value></data>
+  <data name="Results_Count_Other" xml:space="preserve"><value>{0} events</value></data>
+  <data name="Results_Empty" xml:space="preserve"><value>No events match the filters.</value></data>
+  <data name="Results_Error" xml:space="preserve"><value>The events could not be loaded.</value></data>
+  <data name="Results_Related" xml:space="preserve"><value>Related events</value></data>
+  <data name="Results_By" xml:space="preserve"><value>by {0}</value></data>
+  <data name="Results_Actor_System" xml:space="preserve"><value>System</value></data>
+  <data name="Results_Actor_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Results_StockArticle" xml:space="preserve"><value>Article:</value></data>
+  <data name="Filter_Kinds" xml:space="preserve"><value>Event kinds</value></data>
+  <data name="Filter_EventType" xml:space="preserve"><value>Event type</value></data>
+  <data name="Filter_EventTypeAll" xml:space="preserve"><value>Any type</value></data>
+  <data name="Filter_Entity" xml:space="preserve"><value>Entity</value></data>
+  <data name="Filter_EntityAll" xml:space="preserve"><value>Events of any entity.</value></data>
+  <data name="Filter_EntityRemove" xml:space="preserve"><value>Clear the entity</value></data>
+  <data name="Filter_Period" xml:space="preserve"><value>Period</value></data>
+  <data name="Filter_PeriodFrom" xml:space="preserve"><value>From</value></data>
+  <data name="Filter_PeriodTo" xml:space="preserve"><value>To</value></data>
+  <data name="Filter_PeriodInvalid" xml:space="preserve"><value>The start of the period must be before its end.</value></data>
+  <data name="Filter_Correlation" xml:space="preserve"><value>One operation</value></data>
+  <data name="Filter_CorrelationRemove" xml:space="preserve"><value>Clear the operation</value></data>
+  <data name="Filter_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Filter_Reset" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Picker_Placeholder" xml:space="preserve"><value>Search for an entity by name</value></data>
+  <data name="Picker_Empty" xml:space="preserve"><value>No entity matches.</value></data>
+  <data name="Picker_Error" xml:space="preserve"><value>The entities could not be loaded.</value></data>
+  <data name="Kind_Article" xml:space="preserve"><value>Articles</value></data>
+  <data name="Kind_Item" xml:space="preserve"><value>Items</value></data>
+  <data name="Kind_Stock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Kind_Partition" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Kind_User" xml:space="preserve"><value>Users</value></data>
+  <data name="Kind_UserGroup" xml:space="preserve"><value>User groups</value></data>
+  <data name="Kind_ServiceAccount" xml:space="preserve"><value>Service accounts</value></data>
+  <data name="Help_Filters_Title" xml:space="preserve"><value>Filters</value></data>
+  <data name="Help_Filters_P1" xml:space="preserve"><value>Narrow the timeline to the kinds, the period and the entity you choose. With nothing selected, every kind you may read is listed, newest first.</value></data>
+  <data name="Help_Filters_P2" xml:space="preserve"><value>The event type can be chosen once a single kind is selected, because the types differ from one kind to the next.</value></data>
+  <data name="Help_Entity_Title" xml:space="preserve"><value>Entity</value></data>
+  <data name="Help_Entity_P1" xml:space="preserve"><value>Pick one entity to see only its events. An article also shows the stock movements of its containers, and a container also shows its own stock.</value></data>
+  <data name="Help_Entity_P2" xml:space="preserve"><value>You can only pick an entity you can see. Search by name, the way each kind's own list matches it.</value></data>
+  <data name="Help_Results_Title" xml:space="preserve"><value>Results</value></data>
+  <data name="Help_Results_P1" xml:space="preserve"><value>Every event matching the filters, of every kind, newest first. Each row links to the entity the event happened to.</value></data>
+  <data name="Help_Results_P2" xml:space="preserve"><value>Events that belong to one operation, such as a stock move or a kit assembly, share a link. Use "Related events" on a row to see them together.</value></data>
+</root>

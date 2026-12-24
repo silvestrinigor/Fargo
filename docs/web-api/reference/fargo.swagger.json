@@ -3482,6 +3482,120 @@
         }
       }
     },
+    "/v1/events": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Gets events of every kind",
+        "description": "Retrieves one paginated list of events across every kind, oldest first by default, including the total number of matching entries. Pass kinds to limit which kinds are listed (article, user, user group, service account, partition, container for item events, stock); omit it to list every kind the caller may read. A kind the caller has no permission to read is left out, so an actor that can read none gets an empty page. Each kind is access-filtered the way its own list is: article and partition events by partition access, item and stock events by container access, actor events by the actor's partitions. Each entry holds the kind, the kind's own event type number (word it with that kind's metadata catalog), the entity the event happened to (entityGuid, the container for a stock event), the stocked article for a stock event, the actor, the instant and an optional correlation. Read the kind-specific details from that kind's endpoint, filtering by entityGuid. Filter by entityGuid to one entity's events (for a stock event this matches the container or the article). Filter by correlationGuid to one operation, which only applies to item and stock events, so the other kinds are left out when it is set. eventType filters by the kind's own event type number and is only allowed with exactly one kind (400 otherwise). periodStart and periodEnd are inclusive. Use sort to order the list: occurredat or kind, prefixed with - for descending.",
+        "operationId": "GetEvents",
+        "produces": [
+          "application/problem+json",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1
+          },
+          {
+            "in": "query",
+            "name": "kinds",
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/EventType"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "in": "query",
+            "name": "eventType",
+            "type": "integer",
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$"
+          },
+          {
+            "in": "query",
+            "name": "entityGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "correlationGuid",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "periodStart",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "periodEnd",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ProblemDetails"
+            }
+          },
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PagedResultOfEventSummaryDto"
+            }
+          }
+        }
+      }
+    },
     "/v1/system/settings": {
       "get": {
         "tags": [
@@ -5873,8 +5987,8 @@
         "tags": [
           "Entities"
         ],
-        "summary": "Gets the entities placed in a partition",
-        "description": "Retrieves one paginated list of the entities of every kind placed directly in the partition given by partitionGuid: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.",
+        "summary": "Gets the entities placed in partitions",
+        "description": "Retrieves one paginated list of the entities of every kind placed directly in the given partitions: articles, items, users, user groups, service accounts and supply orders. Entities in child partitions are not listed. Pass partitionGuids to list from specific partitions; omit it to list from every partition the caller can access. A requested partition the caller cannot access is left out. Each entry holds only the guid and the kind (EntityType); read the details from the endpoint of that kind, filtering by guids. Users and service accounts are both of kind Actor, so look an actor up in both lists. Partitions are never listed. Kinds the caller has no permission to read are left out. The search is matched the way each kind's own list matches it. Sort by name or type.",
         "operationId": "GetEntities",
         "produces": [
           "application/problem+json",
@@ -5883,10 +5997,13 @@
         "parameters": [
           {
             "in": "query",
-            "name": "partitionGuid",
-            "required": true,
-            "type": "string",
-            "format": "uuid"
+            "name": "partitionGuids",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "collectionFormat": "multi"
           },
           {
             "in": "query",
@@ -5958,12 +6075,6 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/PagedResultOfPartitionEntityDto"
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "$ref": "#/definitions/ProblemDetails"
             }
           }
         }
@@ -10369,6 +10480,63 @@
         }
       }
     },
+    "EventSummaryDto": {
+      "type": "object",
+      "description": "One event of any kind, light enough to list across kinds in one timeline. It says what happened, to which\r\nentity, when and by whom; read the kind-specific details (changed fields, quantities, moved-from and moved-to\r\ncontainers, capacity bands) from that kind's own endpoint, filtering by Guid EventSummaryDto.EntityGuid.",
+      "required": [
+        "guid",
+        "kind",
+        "eventType",
+        "entityGuid",
+        "articleGuid",
+        "actorGuid",
+        "occurredAt",
+        "correlationGuid"
+      ],
+      "properties": {
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "kind": {
+          "$ref": "#/definitions/EventType"
+        },
+        "eventType": {
+          "description": "The kind's own event type number (an `ArticleEventType`, `StockEventType` and so on, by\r\nEventType EventSummaryDto.Kind). A client words it with the metadata catalog of that kind.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "entityGuid": {
+          "type": "string",
+          "description": "The entity the event happened to: the article, item, partition, user, user group or service account, and the\r\ncontainer for a stock event.",
+          "format": "uuid"
+        },
+        "articleGuid": {
+          "type": "string",
+          "description": "The stocked article, set only for a stock event; `null` otherwise.",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "actorGuid": {
+          "type": "string",
+          "description": "The actor that caused the event, or the system actor. The guid is not a link: it may name an actor that no\r\nlonger exists.",
+          "format": "uuid"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "correlationGuid": {
+          "type": "string",
+          "description": "Joins the events of one operation (the two halves of a stock move, a kit assembly, an item event and the stock\r\nevents of its containers). Set only on item and stock events. `null` when the event stands alone.",
+          "format": "uuid",
+          "x-nullable": true
+        }
+      }
+    },
+    "EventType": {
+      "type": "integer"
+    },
     "ExternalId": {
       "type": "string",
       "maxLength": 128,
@@ -11277,6 +11445,54 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/EntityDto"
+          }
+        },
+        "totalCount": {
+          "description": "Matches across all pages, ignoring pagination.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "page": {
+          "description": "1-based.",
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "limit": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "sort": {
+          "allOf": [
+            {
+              "x-nullable": true
+            }
+          ]
+        },
+        "totalPages": {
+          "format": "int32",
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "hasNextPage": {
+          "type": "boolean"
+        },
+        "hasPreviousPage": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PagedResultOfEventSummaryDto": {
+      "type": "object",
+      "required": [
+        "items",
+        "totalCount",
+        "page",
+        "limit"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EventSummaryDto"
           }
         },
         "totalCount": {
@@ -13773,6 +13989,9 @@
     },
     {
       "name": "StockEvents"
+    },
+    {
+      "name": "Events"
     },
     {
       "name": "System"

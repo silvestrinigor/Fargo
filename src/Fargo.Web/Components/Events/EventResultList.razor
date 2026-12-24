@@ -1,0 +1,197 @@
+@* The events matching the filter, newest first, one row each: the kind icon, what happened, the entity it happened
+   to, when and by whom, and a link to the operation's related events. One page is held at a time. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Common
+@using Fargo.Web.Events
+@implements IDisposable
+@inject EventService Events
+@inject EventTypeText Types
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<EventsText> T
+@inject IStringLocalizer<Fargo.Web.Resources.ReferenceText> R
+
+<section class="event-section">
+    <SectionHeader Title="@T["Page_ResultsLabel"]" Help="EventHelp.Results" />
+
+    <div class="event-summary" aria-live="polite">
+        @if (!_loading && _error is null)
+        {
+            <span>@T.Plural(_total, "Results_Count")</span>
+        }
+    </div>
+
+    @if (_loading && _rows.Count == 0)
+    {
+        <div class="event-center"><FluentProgressRing Width="24px" /></div>
+    }
+    else if (_error is not null)
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Error">@_error</StatusMessage>
+    }
+    else if (_rows.Count == 0)
+    {
+        <p class="fargo-muted">@T["Results_Empty"]</p>
+    }
+    else
+    {
+        <ul class="event-list">
+            @foreach (var row in _rows)
+            {
+                <li class="event-row">
+                    <FluentIcon Value="@IconOf(row.Kind)" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                    <div class="event-text">
+                        <span class="event-headline">
+                            <span class="event-type">@Types.TypeLabel(row.Kind, row.EventType)</span>
+                            <EntityReference Kind="EventLabels.ReferenceKind(row.Kind)"
+                                             Name="@(row.Entity.Name)"
+                                             State="row.Entity.State"
+                                             Href="@row.EntityHref" />
+                        </span>
+                        @if (row.Kind == EventKind.Stock && row.Article is { } article)
+                        {
+                            <span class="event-detail">
+                                <span class="fargo-muted">@T["Results_StockArticle"]</span>
+                                <EntityReference Kind="EntityKind.Article"
+                                                 Name="@(article.Name)"
+                                                 State="article.State"
+                                                 Href="@row.ArticleHref" />
+                            </span>
+                        }
+                        <span class="event-meta fargo-muted">
+                            @When(row) @T["Results_By", Actor(row)]
+                        </span>
+                    </div>
+                    @if (row.CorrelationGuid is { } correlation)
+                    {
+                        <FluentButton Appearance="Appearance.Stealth" OnClick="() => OnRelated.InvokeAsync(correlation)">
+                            <FluentIcon Value="@(new RegularIcons.Size16.BranchFork())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                            @T["Results_Related"]
+                        </FluentButton>
+                    }
+                </li>
+            }
+        </ul>
+
+        <Pager Page="_page" TotalPages="TotalPages" Disabled="_loading" OnPage="GoToPageAsync" />
+    }
+</section>
+
+@code {
+    private const int PageSize = 50;
+
+    private readonly List<EventRow> _rows = [];
+    private int _page = 1;
+    private int _total;
+    private bool _loading = true;
+    private string? _error;
+    private EventFilter? _applied;
+    private CancellationTokenSource? _cts;
+
+    [Parameter, EditorRequired] public EventFilter Filter { get; set; } = EventFilter.Empty;
+
+    /// <summary>Raised when the user asks for the events of one operation (a correlation).</summary>
+    [Parameter] public EventCallback<Guid> OnRelated { get; set; }
+
+    private int TotalPages => Math.Max(1, (_total + PageSize - 1) / PageSize);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_applied == Filter)
+        {
+            return;
+        }
+
+        _applied = Filter;
+
+        await LoadAsync(1);
+    }
+
+    private static Icon IconOf(EventKind kind) => kind switch
+    {
+        EventKind.Article => new RegularIcons.Size20.Box(),
+        EventKind.Item => new RegularIcons.Size20.BoxMultiple(),
+        EventKind.Stock => new RegularIcons.Size20.Archive(),
+        EventKind.Partition => new RegularIcons.Size20.Globe(),
+        EventKind.User => new RegularIcons.Size20.Person(),
+        EventKind.UserGroup => new RegularIcons.Size20.People(),
+        EventKind.ServiceAccount => new RegularIcons.Size20.Bot(),
+        _ => new RegularIcons.Size20.History()
+    };
+
+    private string When(EventRow row)
+        => row.OccurredAt?.ToLocalTime().ToString("g") ?? string.Empty;
+
+    private string Actor(EventRow row)
+    {
+        if (row.ActorGuid == WellKnownActors.System)
+        {
+            return T["Results_Actor_System"];
+        }
+
+        return row.Actor is { State: ReferenceState.Available, Name: { } name }
+            ? name
+            : T["Results_Actor_Unknown"];
+    }
+
+    private Task GoToPageAsync(int page)
+    {
+        var target = Math.Clamp(page, 1, TotalPages);
+
+        return target == _page ? Task.CompletedTask : LoadAsync(target);
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        _cts?.Cancel();
+
+        var cts = _cts = new CancellationTokenSource();
+
+        _loading = true;
+        _error = null;
+
+        try
+        {
+            var result = await Events.ListAsync(Filter, page, PageSize, cts.Token);
+
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            // One page is held at a time; the pager moves between them.
+            _rows.Clear();
+            _rows.AddRange(result.Rows);
+            _page = page;
+            _total = result.TotalCount;
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _error = Errors.Message(ex);
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(_cts, cts))
+            {
+                _loading = false;
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}

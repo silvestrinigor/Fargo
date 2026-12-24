@@ -24,6 +24,9 @@ public sealed class ApiErrorText;
 /// <summary>The account page and the page that renews an expired password.</summary>
 public sealed class AccountText;
 
+/// <summary>The preferences page, where the user picks the appearance mode.</summary>
+public sealed class PreferencesText;
+
 /// <summary>The partitions tree, details, edit form, create form and their help texts.</summary>
 public sealed class PartitionText;
 
@@ -50,3 +53,6 @@ public sealed class ChatText;
 
 /// <summary>The Entities explorer: its filter form and result list.</summary>
 public sealed class EntitiesText;
+
+/// <summary>The Events explorer: its filter form, entity picker and result list.</summary>
+public sealed class EventsText;

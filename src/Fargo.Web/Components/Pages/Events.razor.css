@@ -1,0 +1,12 @@
+/* The results pane itself does not scroll; the row list inside the list component does, so the pager stays in view. */
+.events-results {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-block: 16px;
+}
+
+.events-results ::deep .event-section {
+    flex: 1;
+    min-height: 0;
+}

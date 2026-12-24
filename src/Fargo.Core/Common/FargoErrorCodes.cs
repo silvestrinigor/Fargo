@@ -35,6 +35,7 @@ public static class FargoErrorCodes
     // Requests and values.
     public const string RequestInvalid = "Request.Invalid";
     public const string RequestSortFieldInvalid = "Request.SortFieldInvalid";
+    public const string RequestEventTypeNeedsSingleKind = "Request.EventTypeNeedsSingleKind";
     public const string ValueInvalid = "Value.Invalid";
     public const string ValueNotString = "Value.NotString";
     public const string ValueNotInteger = "Value.NotInteger";
@@ -224,6 +225,7 @@ public static class FargoErrorCodes
 
         new(RequestInvalid, "The request could not be read, for example malformed JSON.", []),
         new(RequestSortFieldInvalid, "A list cannot be sorted by the requested field.", ["field", "allowedFields"]),
+        new(RequestEventTypeNeedsSingleKind, "The event type filter can only be used with exactly one event kind.", []),
         new(ValueInvalid, "A value is not valid for its field.", ["type"]),
         new(ValueNotString, "A value must be text.", ["type"]),
         new(ValueNotInteger, "A value must be a whole number.", ["type"]),

@@ -1,0 +1,50 @@
+.event-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    /* No bottom padding: the sticky actions bar reaches the container's bottom edge. Its own padding keeps spacing. */
+    padding: 16px 16px 0;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+}
+
+.event-filters section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.event-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 4px 4px 12px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius);
+    background: var(--fargo-surface);
+    min-width: 0;
+}
+
+.event-chip-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.filter-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding: 8px 0 16px;
+    background: var(--fargo-bg);
+    border-top: 1px solid var(--fargo-border);
+}

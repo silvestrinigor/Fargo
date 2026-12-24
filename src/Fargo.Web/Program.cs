@@ -113,6 +113,10 @@ builder.Services.AddScoped<PartitionService>();
 
 builder.Services.AddScoped<PartitionEntitiesService>();
 
+builder.Services.AddScoped<Fargo.Web.Events.EventService>();
+
+builder.Services.AddScoped<Fargo.Web.Events.EventTypeText>();
+
 builder.Services.AddScoped<UserService>();
 
 builder.Services.AddScoped<ItemService>();

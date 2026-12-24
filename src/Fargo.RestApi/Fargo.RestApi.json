@@ -4649,6 +4649,160 @@
         }
       }
     },
+    "/v1/events": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Gets events of every kind",
+        "description": "Retrieves one paginated list of events across every kind, oldest first by default, including the total number of matching entries. Pass kinds to limit which kinds are listed (article, user, user group, service account, partition, container for item events, stock); omit it to list every kind the caller may read. A kind the caller has no permission to read is left out, so an actor that can read none gets an empty page. Each kind is access-filtered the way its own list is: article and partition events by partition access, item and stock events by container access, actor events by the actor's partitions. Each entry holds the kind, the kind's own event type number (word it with that kind's metadata catalog), the entity the event happened to (entityGuid, the container for a stock event), the stocked article for a stock event, the actor, the instant and an optional correlation. Read the kind-specific details from that kind's endpoint, filtering by entityGuid. Filter by entityGuid to one entity's events (for a stock event this matches the container or the article). Filter by correlationGuid to one operation, which only applies to item and stock events, so the other kinds are left out when it is set. eventType filters by the kind's own event type number and is only allowed with exactly one kind (400 otherwise). periodStart and periodEnd are inclusive. Use sort to order the list: occurredat or kind, prefixed with - for descending.",
+        "operationId": "GetEvents",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "default": 1000
+            }
+          },
+          {
+            "name": "kinds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/EventType"
+              }
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "entityGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "correlationGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "periodStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "periodEnd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfEventSummaryDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/system/settings": {
       "get": {
         "tags": [
@@ -13559,6 +13713,72 @@
         },
         "description": "Whether one integration-event routing key is written to the outbox. Domain events are always stored regardless."
       },
+      "EventSummaryDto": {
+        "required": [
+          "guid",
+          "kind",
+          "eventType",
+          "entityGuid",
+          "articleGuid",
+          "actorGuid",
+          "occurredAt",
+          "correlationGuid"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "description": "The event kind, which also says which per-kind endpoint holds its details.",
+            "$ref": "#/components/schemas/EventType"
+          },
+          "eventType": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The kind's own event type number (an `ArticleEventType`, `StockEventType` and so on, by\r\nEventType EventSummaryDto.Kind). A client words it with the metadata catalog of that kind.",
+            "format": "int32"
+          },
+          "entityGuid": {
+            "type": "string",
+            "description": "The entity the event happened to: the article, item, partition, user, user group or service account, and the\r\ncontainer for a stock event.",
+            "format": "uuid"
+          },
+          "articleGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The stocked article, set only for a stock event; `null` otherwise.",
+            "format": "uuid"
+          },
+          "actorGuid": {
+            "type": "string",
+            "description": "The actor that caused the event, or the system actor. The guid is not a link: it may name an actor that no\r\nlonger exists.",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "correlationGuid": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Joins the events of one operation (the two halves of a stock move, a kit assembly, an item event and the stock\r\nevents of its containers). Set only on item and stock events. `null` when the event stands alone.",
+            "format": "uuid"
+          }
+        },
+        "description": "One event of any kind, light enough to list across kinds in one timeline. It says what happened, to which\r\nentity, when and by whom; read the kind-specific details (changed fields, quantities, moved-from and moved-to\r\ncontainers, capacity bands) from that kind's own endpoint, filtering by Guid EventSummaryDto.EntityGuid."
+      },
+      "EventType": {
+        "type": "integer"
+      },
       "ExternalId": {
         "maxLength": 128,
         "minLength": 1,
@@ -14609,6 +14829,74 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EntityDto"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Matches across all pages, ignoring pagination.",
+            "format": "int32"
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "1-based.",
+            "format": "int32"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sort": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The order applied to the items, which is the default order when the request sent none.",
+                "$ref": "#/components/schemas/Sort"
+              }
+            ]
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PagedResultOfEventSummaryDto": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventSummaryDto"
             }
           },
           "totalCount": {
@@ -17524,6 +17812,9 @@
     },
     {
       "name": "StockEvents"
+    },
+    {
+      "name": "Events"
     },
     {
       "name": "System"

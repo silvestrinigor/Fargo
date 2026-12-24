@@ -1,0 +1,169 @@
+@* Finds one entity to filter the events by: articles, items, users, service accounts and user groups through the
+   entities endpoint, and partitions by name. Restricted entities cannot be chosen. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Common
+@using Fargo.Web.Events
+@using Fargo.Web.Partitions
+@implements IDisposable
+@inject PartitionEntitiesService EntitiesApi
+@inject PartitionService PartitionApi
+@inject NavigationManager Navigation
+@inject IStringLocalizer<EventsText> T
+
+<div class="event-entity-picker">
+    <FluentSearch Value="@_search" ValueChanged="SearchChangedAsync" Immediate="true" ImmediateDelay="300"
+                  Placeholder="@T["Picker_Placeholder"]" aria-label="@T["Picker_Placeholder"]" Style="width: 100%;" />
+
+    @if (_loading)
+    {
+        <div class="event-picker-status"><FluentProgressRing Width="20px" /></div>
+    }
+    else if (_error is not null)
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Warning">@_error</StatusMessage>
+    }
+    else if (_results.Count > 0)
+    {
+        <ul class="event-picker-results">
+            @foreach (var result in _results)
+            {
+                <li>
+                    <button type="button" class="event-picker-option" @onclick="() => Choose(result)">
+                        <FluentIcon Value="@IconOf(result.Kind)" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                        <span>@result.Name</span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+    else if (!string.IsNullOrWhiteSpace(_search))
+    {
+        <p class="fargo-muted">@T["Picker_Empty"]</p>
+    }
+</div>
+
+@code {
+    private string? _search;
+    private bool _loading;
+    private string? _error;
+    private readonly List<EntitySelection> _results = [];
+    private CancellationTokenSource? _cts;
+
+    /// <summary>Raised when the user picks an entity from the results.</summary>
+    [Parameter] public EventCallback<EntitySelection> OnSelected { get; set; }
+
+    private static Icon IconOf(EntityKind kind) => kind switch
+    {
+        EntityKind.Partition => new RegularIcons.Size16.Globe(),
+        EntityKind.Item => new RegularIcons.Size16.Box(),
+        EntityKind.User => new RegularIcons.Size16.Person(),
+        EntityKind.UserGroup => new RegularIcons.Size16.People(),
+        EntityKind.ServiceAccount => new RegularIcons.Size16.Bot(),
+        _ => new RegularIcons.Size16.Box()
+    };
+
+    private async Task SearchChangedAsync(string? value)
+    {
+        _search = value;
+
+        await SearchAsync();
+    }
+
+    private async Task Choose(EntitySelection selection)
+    {
+        _search = null;
+        _results.Clear();
+
+        await OnSelected.InvokeAsync(selection);
+    }
+
+    private async Task SearchAsync()
+    {
+        _cts?.Cancel();
+
+        var text = _search?.Trim();
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            _results.Clear();
+            _loading = false;
+
+            return;
+        }
+
+        var cts = _cts = new CancellationTokenSource();
+
+        _loading = true;
+        _error = null;
+
+        try
+        {
+            // The partitioned kinds come from the entities endpoint; partitions are matched in the browser from the
+            // tree the app already loads, since they are not listed by that endpoint.
+            var entitiesTask = EntitiesApi.ListAsync(null, EntityTypes, text, 1, 8, cts.Token);
+            var partitionsTask = PartitionApi.GetAllAsync(cts.Token);
+
+            await Task.WhenAll(entitiesTask, partitionsTask);
+
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            List<EntitySelection> found = [];
+
+            found.AddRange(partitionsTask.Result
+                .Where(p => p.Name.Contains(text, StringComparison.OrdinalIgnoreCase))
+                .Take(8)
+                .Select(p => new EntitySelection(p.Guid, EntityKind.Partition, p.Name)));
+
+            found.AddRange(entitiesTask.Result.Rows
+                .Where(r => r.TitleState == ReferenceState.Available && r.Title is not null && KindOf(r.Kind) is not null)
+                .Select(r => new EntitySelection(r.Guid, KindOf(r.Kind)!.Value, r.Title!)));
+
+            _results.Clear();
+            _results.AddRange(found);
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _error = T["Picker_Error"];
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(_cts, cts))
+            {
+                _loading = false;
+            }
+        }
+    }
+
+    // The entity-type numbers to search: article, item, actor and user group. Supply orders have no event kind.
+    private static readonly IReadOnlyCollection<int> EntityTypes = [0, 1, 2, 3];
+
+    private static EntityKind? KindOf(PartitionEntityKind kind) => kind switch
+    {
+        PartitionEntityKind.Article => EntityKind.Article,
+        PartitionEntityKind.Item => EntityKind.Item,
+        PartitionEntityKind.User => EntityKind.User,
+        PartitionEntityKind.UserGroup => EntityKind.UserGroup,
+        PartitionEntityKind.ServiceAccount => EntityKind.ServiceAccount,
+        _ => null
+    };
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}

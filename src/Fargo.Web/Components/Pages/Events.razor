@@ -1,0 +1,89 @@
+@page "/events"
+@attribute [Authorize]
+@using Fargo.Web.Common
+@using Fargo.Web.Events
+@inject UserAccessService Access
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Fargo.Web.Resources.EventsText> T
+
+<PageTitle>@T["Page_Title"]</PageTitle>
+
+@if (!_checked)
+{
+    <div class="fargo-center"><FluentProgressRing /></div>
+}
+else if (!_canRead)
+{
+    <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Page_NoPermission"]</StatusMessage>
+}
+else
+{
+    <div class="fargo-layout">
+        <aside class="fargo-layout-list" aria-label="@T["Page_FilterLabel"]">
+            <EventFilterForm Access="_access" Initial="_filter" OnApply="ApplyFilter" />
+        </aside>
+
+        <section class="fargo-layout-details events-results" aria-label="@T["Page_ResultsLabel"]">
+            <EventResultList Filter="_filter" OnRelated="ShowRelated" />
+        </section>
+    </div>
+}
+
+@code {
+    private bool _checked;
+    private bool _canRead;
+    private UserAccess _access = UserAccess.None;
+    private EventFilter _filter = EventFilter.Empty;
+
+    [SupplyParameterFromQuery(Name = "kinds")] public string? KindsQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "type")] public int? TypeQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "entity")] public Guid? EntityQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "from")] public string? FromQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "to")] public string? ToQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "correlation")] public Guid? CorrelationQuery { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The app is prerendered once before it turns interactive; reading access then would call the API twice.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            _access = await Access.GetAsync();
+            _canRead = _access.CanReadArticleEvents || _access.CanReadItemEvents || _access.CanReadPartitionEvents
+                || _access.CanReadUserEvents || _access.CanReadUserGroupEvents || _access.CanReadServiceAccountEvents;
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception)
+        {
+            // Without an answer from the API, offer nothing: the API enforces access anyway.
+            _canRead = false;
+        }
+
+        _checked = true;
+    }
+
+    protected override void OnParametersSet()
+        => _filter = EventFilter.FromQuery(KindsQuery, TypeQuery, EntityQuery, FromQuery, ToQuery, CorrelationQuery);
+
+    // Searching and "Related events" change the URL, so a filtered view is linkable and the browser history works.
+    private void ApplyFilter(EventFilter filter)
+        => Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("events", filter.ToQuery()));
+
+    private void ShowRelated(Guid correlationGuid)
+        => Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(
+            "events", new EventFilter([], CorrelationGuid: correlationGuid).ToQuery()));
+}
