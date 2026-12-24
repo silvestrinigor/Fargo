@@ -330,6 +330,12 @@ html body .fargo-tree.fargo-tree-selfselect fluent-tree-item:not([disabled])[dat
     background: var(--neutral-fill-secondary-rest);
 }
 
+/* Fluent draws a 3px vertical accent bar beside the selected row (:host([selected])::after). The row's gray highlight
+   already marks the selection, so hide the bar to keep the grayscale tree and list clean. */
+html body .fargo-tree fluent-tree-item[selected]::after {
+    display: none;
+}
+
 /* The Entities filter tree selects only through its checkboxes, so Fluent's own row selection has no meaning here.
    Keep every row's background the colour of the filter area behind it: no selected and no hover highlight. */
 html body .fargo-tree-selector fluent-tree-item::part(positioning-region),
