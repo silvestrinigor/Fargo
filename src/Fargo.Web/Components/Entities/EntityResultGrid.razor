@@ -1,0 +1,210 @@
+@* The entities matching the filters as a sortable, paged table: name and kind, with the icon, link and status of
+   each. Sorting (name or kind) and paging run on the server. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Common
+@using Fargo.Web.Partitions
+@inject PartitionEntitiesService EntitiesApi
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<Fargo.Web.Resources.PartitionText> T
+@inject IStringLocalizer<Fargo.Web.Resources.ReferenceText> R
+
+<section class="entity-section">
+    <SectionHeader Title="@T["Entities_Title"]" Help="Help" />
+
+    <div class="entity-summary" aria-live="polite">
+        @if (_error is null)
+        {
+            <span>@T.Plural(_pagination.TotalItemCount ?? 0, "Entities_Count")</span>
+        }
+    </div>
+
+    @if (_error is not null)
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Error">@_error</StatusMessage>
+    }
+
+    <div class="entity-grid-wrap">
+        <FluentDataGrid @ref="_grid" TGridItem="PartitionEntityRow" ItemsProvider="LoadAsync" Pagination="_pagination"
+                        GridTemplateColumns="2fr 1fr" Style="width: 100%;" EmptyContent="@_empty">
+            <TemplateColumn @ref="_nameColumn" Title="@T["Entities_Col_Name"]" Sortable="true"
+                            IsDefaultSortColumn="true" InitialSortDirection="SortDirection.Ascending">
+                <div class="entity-cell-name">
+                    @RowIcon(context)
+                    @if (context.TitleState != ReferenceState.Available)
+                    {
+                        <span class="fargo-muted">@PlaceholderLabel(context)</span>
+                    }
+                    else if (context.Href is not null)
+                    {
+                        <a href="@context.Href">@context.Title</a>
+                    }
+                    else
+                    {
+                        <span>@context.Title</span>
+                    }
+                    @if (context.Inactive)
+                    {
+                        <span class="entity-badge">@T["Entities_Inactive"]</span>
+                    }
+                    @if (ItemStatusText(context) is { } status)
+                    {
+                        <span class="entity-badge">@status</span>
+                    }
+                </div>
+            </TemplateColumn>
+            <TemplateColumn @ref="_kindColumn" Title="@T["Entities_Col_Kind"]" Sortable="true">
+                @T[$"Entities_Kind_{context.Kind}"]
+            </TemplateColumn>
+        </FluentDataGrid>
+
+        <FluentPaginator State="_pagination" />
+    </div>
+</section>
+
+@code {
+    private const int PageSize = 50;
+
+    private readonly PaginationState _pagination = new() { ItemsPerPage = PageSize };
+    private FluentDataGrid<PartitionEntityRow>? _grid;
+    private TemplateColumn<PartitionEntityRow>? _nameColumn;
+    private TemplateColumn<PartitionEntityRow>? _kindColumn;
+    private string? _error;
+    private RenderFragment _empty = default!;
+
+    private IReadOnlyCollection<Guid>? _appliedPartitions;
+    private IReadOnlyCollection<int>? _appliedTypes;
+    private string? _appliedSearch;
+    private bool _initialized;
+
+    [Parameter] public IReadOnlyCollection<Guid>? PartitionGuids { get; set; }
+
+    /// <summary>The entity-type numbers (API <c>EntityType</c>) to list, or null/empty for every kind.</summary>
+    [Parameter] public IReadOnlyCollection<int>? Types { get; set; }
+
+    [Parameter] public string? Search { get; set; }
+
+    [Parameter] public HelpTopic? Help { get; set; }
+
+    protected override void OnInitialized()
+        => _empty = @<p class="fargo-muted">@(string.IsNullOrWhiteSpace(Search) ? T["Entities_Empty"] : T["Entities_NoMatch"])</p>;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var changed = !_initialized
+            || !SameSet(_appliedPartitions, PartitionGuids)
+            || !SameSet(_appliedTypes, Types)
+            || _appliedSearch != Search;
+
+        if (!changed)
+        {
+            return;
+        }
+
+        _initialized = true;
+        _appliedPartitions = PartitionGuids;
+        _appliedTypes = Types;
+        _appliedSearch = Search;
+
+        await _pagination.SetCurrentPageIndexAsync(0);
+
+        if (_grid is not null)
+        {
+            await _grid.RefreshDataAsync();
+        }
+    }
+
+    private async ValueTask<GridItemsProviderResult<PartitionEntityRow>> LoadAsync(
+        GridItemsProviderRequest<PartitionEntityRow> request)
+    {
+        var page = request.StartIndex / PageSize + 1;
+
+        try
+        {
+            var result = await EntitiesApi.ListAsync(PartitionGuids, Types, Search, page, PageSize, SortFor(request), request.CancellationToken);
+
+            _error = null;
+
+            return GridItemsProviderResult.From(result.Rows.ToList(), result.TotalCount);
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return GridItemsProviderResult.From(new List<PartitionEntityRow>(), 0);
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            _error = Errors.Message(ex);
+
+            await InvokeAsync(StateHasChanged);
+
+            return GridItemsProviderResult.From(new List<PartitionEntityRow>(), 0);
+        }
+    }
+
+    private string? SortFor(GridItemsProviderRequest<PartitionEntityRow> request)
+    {
+        if (request.SortByColumn == _kindColumn)
+        {
+            return request.SortByAscending ? "type" : "-type";
+        }
+
+        return request.SortByAscending ? "name" : "-name";
+    }
+
+    private static bool SameSet<T>(IReadOnlyCollection<T>? a, IReadOnlyCollection<T>? b)
+    {
+        var left = a ?? [];
+        var right = b ?? [];
+
+        return left.Count == right.Count && !left.Except(right).Any();
+    }
+
+    private static RenderFragment RowIcon(PartitionEntityRow row) => row.Kind switch
+    {
+        PartitionEntityKind.Article or PartitionEntityKind.Item => @<ArticleTypeIcon Type="row.ArticleType" />,
+        _ => @<FluentIcon Value="@IconOf(row)" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+    };
+
+    private static Icon IconOf(PartitionEntityRow row) => row.Kind switch
+    {
+        PartitionEntityKind.User => new RegularIcons.Size16.Person(),
+        PartitionEntityKind.ServiceAccount => new RegularIcons.Size16.Bot(),
+        PartitionEntityKind.SupplyOrder => new RegularIcons.Size16.Receipt(),
+        _ => row.Admin ? new RegularIcons.Size16.PeopleTeam() : new RegularIcons.Size16.People()
+    };
+
+    private string PlaceholderLabel(PartitionEntityRow row)
+    {
+        if (row.Kind == PartitionEntityKind.SupplyOrder
+            && row.TitleState is ReferenceState.Restricted or ReferenceState.NoPermission)
+        {
+            var state = row.TitleState == ReferenceState.NoPermission ? "Hidden" : "Restricted";
+
+            return R[$"Reference_{state}_SupplyOrder"];
+        }
+
+        return ReferenceHelp.Label(R, EntityKindOf(row.Kind), row.TitleState);
+    }
+
+    private static EntityKind EntityKindOf(PartitionEntityKind kind) => kind switch
+    {
+        PartitionEntityKind.Article => EntityKind.Article,
+        PartitionEntityKind.Item => EntityKind.Item,
+        PartitionEntityKind.User => EntityKind.User,
+        PartitionEntityKind.UserGroup => EntityKind.UserGroup,
+        PartitionEntityKind.ServiceAccount => EntityKind.ServiceAccount,
+        _ => EntityKind.Article
+    };
+
+    private string? ItemStatusText(PartitionEntityRow row)
+        => row.Kind == PartitionEntityKind.Item
+            ? row.ItemStatus switch
+            {
+                2 => T["Entities_Item_Lost"].Value,
+                3 => T["Entities_Item_Consumed"].Value,
+                _ => null
+            }
+            : null;
+}

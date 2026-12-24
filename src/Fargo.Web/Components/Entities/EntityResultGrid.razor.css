@@ -1,0 +1,47 @@
+.entity-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.entity-summary {
+    color: var(--fargo-text-muted);
+    font-size: 0.875rem;
+}
+
+/* The grid scrolls; the paginator stays below it in view. */
+.entity-grid-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+}
+
+.entity-grid-wrap ::deep [role="grid"] {
+    overflow: auto;
+}
+
+.entity-cell-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.entity-cell-name a,
+.entity-cell-name > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.entity-badge {
+    padding: 1px 8px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius);
+    font-size: 0.75rem;
+    color: var(--fargo-text-muted);
+}

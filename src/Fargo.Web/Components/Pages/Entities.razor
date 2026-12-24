@@ -30,8 +30,8 @@ else
             }
             else
             {
-                <PartitionEntityList PartitionGuids="_filter.PartitionGuids" Types="_filter.Types"
-                                     Paged="true" Fill="true" ExternalSearch="true" Search="@_filter.Search" Help="EntityHelp.Results" />
+                <EntityResultGrid PartitionGuids="_filter.PartitionGuids" Types="_filter.Types"
+                                  Search="@_filter.Search" Help="EntityHelp.Results" />
             }
         </section>
     </div>

@@ -30,6 +30,7 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
         string? search,
         int page,
         int limit,
+        string? sort = null,
         CancellationToken cancellationToken = default)
     {
         var client = await api.GetClientAsync();
@@ -44,6 +45,7 @@ public sealed class PartitionEntitiesService(CurrentUserApi api, NameResolver na
                 ? [.. types.Select(t => (int?)t)]
                 : null;
             request.QueryParameters.Search = text;
+            request.QueryParameters.Sort = sort;
             request.QueryParameters.Page = page;
             request.QueryParameters.Limit = limit;
         }, cancellationToken);

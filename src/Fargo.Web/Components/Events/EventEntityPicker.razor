@@ -100,7 +100,7 @@
         {
             // The partitioned kinds come from the entities endpoint; partitions are matched in the browser from the
             // tree the app already loads, since they are not listed by that endpoint.
-            var entitiesTask = EntitiesApi.ListAsync(null, EntityTypes, text, 1, 8, cts.Token);
+            var entitiesTask = EntitiesApi.ListAsync(null, EntityTypes, text, 1, 8, cancellationToken: cts.Token);
             var partitionsTask = PartitionApi.GetAllAsync(cts.Token);
 
             await Task.WhenAll(entitiesTask, partitionsTask);

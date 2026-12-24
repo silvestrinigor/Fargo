@@ -16,7 +16,7 @@ namespace Fargo.Web.Events;
 public sealed class EventService(CurrentUserApi api, NameResolver nameResolver)
 {
     public async Task<EventPage> ListAsync(
-        EventFilter filter, int page, int limit, CancellationToken cancellationToken = default)
+        EventFilter filter, string? sort, int page, int limit, CancellationToken cancellationToken = default)
     {
         var client = await api.GetClientAsync();
 
@@ -30,7 +30,7 @@ public sealed class EventService(CurrentUserApi api, NameResolver nameResolver)
             request.QueryParameters.CorrelationGuid = filter.CorrelationGuid;
             request.QueryParameters.PeriodStart = filter.From;
             request.QueryParameters.PeriodEnd = filter.To;
-            request.QueryParameters.Sort = "-occurredat";
+            request.QueryParameters.Sort = string.IsNullOrWhiteSpace(sort) ? "-occurredat" : sort;
             request.QueryParameters.Page = page;
             request.QueryParameters.Limit = limit;
         }, cancellationToken);

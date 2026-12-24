@@ -24,7 +24,14 @@ else
         </aside>
 
         <section class="fargo-layout-details events-results" aria-label="@T["Page_ResultsLabel"]">
-            <EventResultList Filter="_filter" OnRelated="ShowRelated" />
+            @if (!_applied)
+            {
+                <StatusMessage>@T["Results_Prompt"]</StatusMessage>
+            }
+            else
+            {
+                <EventResultList Filter="_filter" OnRelated="ShowRelated" />
+            }
         </section>
     </div>
 }
@@ -32,6 +39,7 @@ else
 @code {
     private bool _checked;
     private bool _canRead;
+    private bool _applied;
     private UserAccess _access = UserAccess.None;
     private EventFilter _filter = EventFilter.Empty;
 
@@ -77,13 +85,25 @@ else
     }
 
     protected override void OnParametersSet()
-        => _filter = EventFilter.FromQuery(KindsQuery, TypeQuery, EntityQuery, FromQuery, ToQuery, CorrelationQuery);
+    {
+        _filter = EventFilter.FromQuery(KindsQuery, TypeQuery, EntityQuery, FromQuery, ToQuery, CorrelationQuery);
+
+        // A deep link or "Related events" arrives with filters in the URL, so show results at once; a fresh visit
+        // with no filters waits for the Search button.
+        _applied = _applied || _filter.HasAny;
+    }
 
     // Searching and "Related events" change the URL, so a filtered view is linkable and the browser history works.
     private void ApplyFilter(EventFilter filter)
-        => Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("events", filter.ToQuery()));
+    {
+        _applied = true;
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("events", filter.ToQuery()));
+    }
 
     private void ShowRelated(Guid correlationGuid)
-        => Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(
+    {
+        _applied = true;
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(
             "events", new EventFilter([], CorrelationGuid: correlationGuid).ToQuery()));
+    }
 }

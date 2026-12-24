@@ -241,7 +241,7 @@
 
         try
         {
-            var result = await EntitiesApi.ListAsync(PartitionGuids, Types, _search, page, PageSize, cts.Token);
+            var result = await EntitiesApi.ListAsync(PartitionGuids, Types, _search, page, PageSize, cancellationToken: cts.Token);
 
             if (cts.IsCancellationRequested)
             {

@@ -14,6 +14,11 @@
   <data name="Results_Empty" xml:space="preserve"><value>No events match the filters.</value></data>
   <data name="Results_Error" xml:space="preserve"><value>The events could not be loaded.</value></data>
   <data name="Results_Related" xml:space="preserve"><value>Related events</value></data>
+  <data name="Results_Col_Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Results_Col_What" xml:space="preserve"><value>Event</value></data>
+  <data name="Results_Col_Entity" xml:space="preserve"><value>Entity</value></data>
+  <data name="Results_Col_When" xml:space="preserve"><value>When</value></data>
+  <data name="Results_Col_By" xml:space="preserve"><value>By</value></data>
   <data name="Results_By" xml:space="preserve"><value>by {0}</value></data>
   <data name="Results_Actor_System" xml:space="preserve"><value>System</value></data>
   <data name="Results_Actor_Unknown" xml:space="preserve"><value>Unknown</value></data>

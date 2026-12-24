@@ -101,6 +101,8 @@
   <data name="Entities_NoMatch" xml:space="preserve"><value>Nothing matches the search.</value></data>
   <data name="Entities_LoadMore" xml:space="preserve"><value>Load more</value></data>
   <data name="Entities_Title" xml:space="preserve"><value>Entities</value></data>
+  <data name="Entities_Col_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Entities_Col_Kind" xml:space="preserve"><value>Kind</value></data>
   <data name="Entities_Search" xml:space="preserve"><value>Search by name, description or reference</value></data>
   <data name="Entities_Count_One" xml:space="preserve"><value>{0} entity</value></data>
   <data name="Entities_Count_Other" xml:space="preserve"><value>{0} entities</value></data>
