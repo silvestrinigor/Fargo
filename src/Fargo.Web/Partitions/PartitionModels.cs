@@ -1,4 +1,4 @@
-﻿using Fargo.Web.Common;
+using Fargo.Web.Common;
 
 namespace Fargo.Web.Partitions;
 

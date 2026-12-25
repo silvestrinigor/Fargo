@@ -1,5 +1,4 @@
 using Fargo.Core.Entities.Actors;
-using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Entities.UserGroups;
 using Fargo.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;

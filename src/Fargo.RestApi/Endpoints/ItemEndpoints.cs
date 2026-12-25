@@ -1,4 +1,4 @@
-﻿using Fargo.Application.Abstractions;
+using Fargo.Application.Abstractions;
 using Fargo.Application.Commands.Items;
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos;

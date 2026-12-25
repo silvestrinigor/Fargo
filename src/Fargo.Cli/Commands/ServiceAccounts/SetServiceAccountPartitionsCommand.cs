@@ -1,4 +1,3 @@
-using Fargo.Cli.Commands;
 using Fargo.Cli.Output;
 using Fargo.Client;
 using Fargo.Client.Models;

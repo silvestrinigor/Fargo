@@ -1,7 +1,6 @@
 using Fargo.Core.Common;
 using Fargo.Core.Entities.Articles;
 using Fargo.Core.Entities.Items;
-using Fargo.Core.Entities.Partitions;
 using Fargo.Core.Exceptions.SupplyOrders;
 using Fargo.Core.Informations;
 using UnitsNet;

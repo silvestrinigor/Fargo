@@ -1,4 +1,3 @@
-using Fargo.Application.Dtos;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.UserGroups;
 using Fargo.Core.Informations;

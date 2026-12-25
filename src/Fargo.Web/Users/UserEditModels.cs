@@ -138,11 +138,23 @@ public static class UserChangesBuilder
         {
             var before = original.PermissionStates.GetValueOrDefault(key, AuthorizationStateView.Undefined);
             var after = edited.PermissionStates.GetValueOrDefault(key, AuthorizationStateView.Undefined);
-            if (before == after) continue;
+            if (before == after)
+            {
+                continue;
+            }
 
-            if (after == AuthorizationStateView.Granted) grant.Add(key);
-            else if (after == AuthorizationStateView.Denied) deny.Add(key);
-            else remove.Add(key);
+            if (after == AuthorizationStateView.Granted)
+            {
+                grant.Add(key);
+            }
+            else if (after == AuthorizationStateView.Denied)
+            {
+                deny.Add(key);
+            }
+            else
+            {
+                remove.Add(key);
+            }
         }
 
         return grant.Count + deny.Count + remove.Count == 0
@@ -174,7 +186,10 @@ public static class UserChangesBuilder
         {
             var before = original.PartitionAccessStates.GetValueOrDefault(key);
             var after = edited.PartitionAccessStates.GetValueOrDefault(key);
-            if (Equals(before, after)) continue;
+            if (Equals(before, after))
+            {
+                continue;
+            }
 
             if (after is null || after.State != AuthorizationStateView.Granted)
             {

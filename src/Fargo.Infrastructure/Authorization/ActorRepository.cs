@@ -1,6 +1,4 @@
 using Fargo.Core.Entities.Actors;
-using Fargo.Core.Entities.Actors.ServiceAccounts;
-using Fargo.Core.Entities.Actors.Users;
 using Fargo.Infrastructure.Caching;
 
 namespace Fargo.Infrastructure.Authorization;

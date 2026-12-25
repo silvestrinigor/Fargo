@@ -1,5 +1,3 @@
-using Fargo.Core.Common;
-
 namespace Fargo.Core.Settings;
 
 /// <summary>

@@ -1,4 +1,4 @@
-﻿using Fargo.Client;
+using Fargo.Client;
 using Fargo.Client.ErrorHandling;
 using Fargo.Web.Authentication;
 using Fargo.Web.Common;

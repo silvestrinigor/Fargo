@@ -1,8 +1,7 @@
 using Fargo.Core.Common;
 using Fargo.Core.Entities.UserGroups;
-using NSubstitute;
-
 using Fargo.Core.Informations;
+using NSubstitute;
 
 namespace Fargo.Core.Tests.UserGroups;
 

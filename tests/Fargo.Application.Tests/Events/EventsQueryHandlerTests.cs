@@ -1,4 +1,3 @@
-using Fargo.Application.Common.Actors;
 using Fargo.Application.Common.Exceptions;
 using Fargo.Application.Common.Paging;
 using Fargo.Application.Dtos.Events;

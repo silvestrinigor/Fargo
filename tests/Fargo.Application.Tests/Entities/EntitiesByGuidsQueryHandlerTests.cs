@@ -3,7 +3,6 @@ using Fargo.Application.Dtos.Entities;
 using Fargo.Application.Persistence.Repositories;
 using Fargo.Application.Queries.Entities;
 using Fargo.Application.Tests.Common;
-using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
 using NSubstitute;
 

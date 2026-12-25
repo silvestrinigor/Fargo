@@ -3,7 +3,6 @@ using Fargo.Application.Queries.Settings;
 using Fargo.Application.Tests.Common;
 using Fargo.Core.Entities.Actors;
 using Fargo.Core.Entities.Actors.Users;
-using Fargo.Core.Events;
 using Fargo.Core.Settings;
 using NSubstitute;
 
