@@ -1,0 +1,79 @@
+@* Every detail the events explorer holds about one event, in a read-only dialog: the kind, the kind's own type, the
+   entity it happened to, the stocked article for a stock event, the actor, the exact instant, whether it belongs to
+   a larger operation, and the event's own identifier. *@
+@implements IDialogContentComponent<EventDetailsContent>
+@using Fargo.Web.Common
+@using Fargo.Web.Events
+@inject EventTypeText Types
+@inject IStringLocalizer<EventsText> T
+
+<dl class="fargo-dl">
+    <dt>@T["Results_Col_Kind"]</dt>
+    <dd>@Types.KindLabel(Row.Kind)</dd>
+
+    <dt>@T["Results_Col_What"]</dt>
+    <dd>@Types.TypeLabel(Row.Kind, Row.EventType)</dd>
+
+    <dt>@T["Results_Col_Entity"]</dt>
+    <dd>
+        <EntityReference Kind="EventLabels.ReferenceKind(Row.Kind)" Name="@Row.Entity.Name"
+                         State="Row.Entity.State" Href="@Row.EntityHref" />
+    </dd>
+
+    @if (Row.Kind == EventKind.Stock && Row.Article is { } article)
+    {
+        <dt>@T["Details_Field_Article"]</dt>
+        <dd>
+            <EntityReference Kind="EntityKind.Article" Name="@article.Name"
+                             State="article.State" Href="@Row.ArticleHref" />
+        </dd>
+    }
+
+    <dt>@T["Results_Col_By"]</dt>
+    <dd>@Actor()</dd>
+
+    <dt>@T["Results_Col_When"]</dt>
+    <dd>@When()</dd>
+
+    <dt>@T["Details_Field_Operation"]</dt>
+    <dd>
+        @if (Row.CorrelationGuid is { } correlation)
+        {
+            <span class="event-details-operation">
+                <span>@T["Details_Operation_Part"]</span>
+                <FluentButton Appearance="Appearance.Stealth" OnClick="() => Content.OnRelated.InvokeAsync(correlation)">
+                    <FluentIcon Value="@(new RegularIcons.Size16.BranchFork())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                    @T["Results_Related"]
+                </FluentButton>
+            </span>
+        }
+        else
+        {
+            <span class="fargo-muted">@T["Details_Operation_Standalone"]</span>
+        }
+    </dd>
+
+    <dt>@T["Details_Field_Id"]</dt>
+    <dd class="fargo-mono">@Identifiers.Display(Row.Guid)</dd>
+</dl>
+
+@code {
+    [Parameter] public EventDetailsContent Content { get; set; } = default!;
+
+    private EventRow Row => Content.Row;
+
+    private string Actor()
+    {
+        if (Row.ActorGuid == WellKnownActors.System)
+        {
+            return T["Results_Actor_System"];
+        }
+
+        return Row.Actor is { State: ReferenceState.Available, Name: { } name }
+            ? name
+            : T["Results_Actor_Unknown"];
+    }
+
+    private string When()
+        => Row.OccurredAt?.ToLocalTime().ToString("F") ?? string.Empty;
+}

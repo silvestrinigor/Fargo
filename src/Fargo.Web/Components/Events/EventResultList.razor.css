@@ -35,6 +35,13 @@
     gap: 8px;
 }
 
+.event-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    justify-content: flex-end;
+}
+
 .event-cell-entity {
     display: flex;
     flex-direction: column;

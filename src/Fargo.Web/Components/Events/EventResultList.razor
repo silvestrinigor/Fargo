@@ -7,6 +7,7 @@
 @inject EventTypeText Types
 @inject NavigationManager Navigation
 @inject ApiErrors Errors
+@inject IDialogService Dialogs
 @inject IStringLocalizer<EventsText> T
 
 <section class="event-section">
@@ -60,13 +61,19 @@
                     @Actor(context)
                 </TemplateColumn>
                 <TemplateColumn Title="" Align="Align.End">
-                    @if (context.CorrelationGuid is { } correlation)
-                    {
-                        <FluentButton Appearance="Appearance.Stealth" OnClick="() => OnRelated.InvokeAsync(correlation)">
-                            <FluentIcon Value="@(new RegularIcons.Size16.BranchFork())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
-                            @T["Results_Related"]
+                    <div class="event-row-actions">
+                        @if (context.CorrelationGuid is { } correlation)
+                        {
+                            <FluentButton Appearance="Appearance.Stealth" OnClick="() => OnRelated.InvokeAsync(correlation)">
+                                <FluentIcon Value="@(new RegularIcons.Size16.BranchFork())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                                @T["Results_Related"]
+                            </FluentButton>
+                        }
+                        <FluentButton Appearance="Appearance.Stealth" Title="@T["Results_Details"]" aria-label="@T["Results_Details"]"
+                                      OnClick="() => ShowDetailsAsync(context)">
+                            <FluentIcon Value="@(new RegularIcons.Size16.Info())" Color="Color.Custom" CustomColor="currentColor" />
                         </FluentButton>
-                    }
+                    </div>
                 </TemplateColumn>
             </FluentDataGrid>
         </div>
@@ -85,6 +92,7 @@
     private string? _error;
     private EventFilter? _applied;
     private RenderFragment _empty = default!;
+    private IDialogReference? _detailsDialog;
 
     [Parameter, EditorRequired] public EventFilter Filter { get; set; } = EventFilter.Empty;
 
@@ -149,6 +157,35 @@
 
         // The default column is When, newest first.
         return request.SortByAscending ? "occurredat" : "-occurredat";
+    }
+
+    private async Task ShowDetailsAsync(EventRow row)
+    {
+        var parameters = new DialogParameters
+        {
+            Title = T["Details_Title"],
+            Width = "min(560px, 95vw)",
+            TrapFocus = true,
+            PrimaryAction = T["Details_Close"],
+            SecondaryAction = null,
+        };
+
+        var content = new EventDetailsContent(row, EventCallback.Factory.Create<Guid>(this, RelatedFromDialogAsync));
+
+        _detailsDialog = await Dialogs.ShowDialogAsync<EventDetailsDialog>(content, parameters);
+
+        await _detailsDialog.Result;
+    }
+
+    // The dialog asks for the events of the same operation: close it first, then let the page re-query the list.
+    private async Task RelatedFromDialogAsync(Guid correlation)
+    {
+        if (_detailsDialog is not null)
+        {
+            await _detailsDialog.CloseAsync();
+        }
+
+        await OnRelated.InvokeAsync(correlation);
     }
 
     private static Icon IconOf(EventKind kind) => kind switch

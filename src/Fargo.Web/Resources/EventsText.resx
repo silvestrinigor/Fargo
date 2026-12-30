@@ -23,6 +23,14 @@
   <data name="Results_Actor_System" xml:space="preserve"><value>System</value></data>
   <data name="Results_Actor_Unknown" xml:space="preserve"><value>Unknown</value></data>
   <data name="Results_StockArticle" xml:space="preserve"><value>Article:</value></data>
+  <data name="Results_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Details_Title" xml:space="preserve"><value>Event details</value></data>
+  <data name="Details_Field_Article" xml:space="preserve"><value>Article</value></data>
+  <data name="Details_Field_Operation" xml:space="preserve"><value>Operation</value></data>
+  <data name="Details_Operation_Part" xml:space="preserve"><value>Part of a larger operation</value></data>
+  <data name="Details_Operation_Standalone" xml:space="preserve"><value>Stands alone</value></data>
+  <data name="Details_Field_Id" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Details_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Filter_Kinds" xml:space="preserve"><value>Event kinds</value></data>
   <data name="Filter_EventType" xml:space="preserve"><value>Event type</value></data>
   <data name="Filter_EventTypeAll" xml:space="preserve"><value>Any type</value></data>
