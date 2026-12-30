@@ -20,14 +20,13 @@
     min-height: 0;
 }
 
-/* The grid fills the pane and scrolls on its own so the paginator below stays in view.
-   min-height: 0 lets this flex item shrink past its content (the library sets flex: 1 on
-   the grid) instead of overflowing and pushing the paginator out of the clipped pane.
-   align-content: start stops the grid's own rows from stretching to fill when few match. */
-.event-grid-wrap ::deep .fluent-data-grid {
+/* The grid keeps its natural height inside this scroller instead of stretching its rows to fill the pane: the
+   library sets flex: 1 on the grid, which a plain block container ignores, so the grid's own height: max-content
+   wins. The scroller takes the remaining space and scrolls a long list, so the paginator below stays in view. */
+.event-grid-scroll {
+    flex: 1;
     min-height: 0;
     overflow: auto;
-    align-content: start;
 }
 
 .event-cell-kind {

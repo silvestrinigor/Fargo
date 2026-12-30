@@ -25,49 +25,51 @@
     }
 
     <div class="event-grid-wrap">
-        <FluentDataGrid @ref="_grid" TGridItem="EventRow" ItemsProvider="LoadAsync" Pagination="_pagination"
-                        GridTemplateColumns="0.9fr 1fr 2fr 1.2fr 1fr auto" Style="width: 100%;"
-                        EmptyContent="@_empty">
-            <TemplateColumn @ref="_kindColumn" Title="@T["Results_Col_Kind"]" Sortable="true">
-                <span class="event-cell-kind">
-                    <FluentIcon Value="@IconOf(context.Kind)" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
-                    <span>@Types.KindLabel(context.Kind)</span>
-                </span>
-            </TemplateColumn>
-            <TemplateColumn Title="@T["Results_Col_What"]">
-                @Types.TypeLabel(context.Kind, context.EventType)
-            </TemplateColumn>
-            <TemplateColumn Title="@T["Results_Col_Entity"]">
-                <div class="event-cell-entity">
-                    <EntityReference Kind="EventLabels.ReferenceKind(context.Kind)"
-                                     Name="@(context.Entity.Name)" State="context.Entity.State" Href="@context.EntityHref" />
-                    @if (context.Kind == EventKind.Stock && context.Article is { } article)
+        <div class="event-grid-scroll">
+            <FluentDataGrid @ref="_grid" TGridItem="EventRow" ItemsProvider="LoadAsync" Pagination="_pagination"
+                            GridTemplateColumns="0.9fr 1fr 2fr 1.2fr 1fr auto" Style="width: 100%;"
+                            EmptyContent="@_empty">
+                <TemplateColumn @ref="_kindColumn" Title="@T["Results_Col_Kind"]" Sortable="true">
+                    <span class="event-cell-kind">
+                        <FluentIcon Value="@IconOf(context.Kind)" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                        <span>@Types.KindLabel(context.Kind)</span>
+                    </span>
+                </TemplateColumn>
+                <TemplateColumn Title="@T["Results_Col_What"]">
+                    @Types.TypeLabel(context.Kind, context.EventType)
+                </TemplateColumn>
+                <TemplateColumn Title="@T["Results_Col_Entity"]">
+                    <div class="event-cell-entity">
+                        <EntityReference Kind="EventLabels.ReferenceKind(context.Kind)"
+                                         Name="@(context.Entity.Name)" State="context.Entity.State" Href="@context.EntityHref" />
+                        @if (context.Kind == EventKind.Stock && context.Article is { } article)
+                        {
+                            <span class="event-detail fargo-muted">
+                                @T["Results_StockArticle"]
+                                <EntityReference Kind="EntityKind.Article" Name="@(article.Name)"
+                                                 State="article.State" Href="@context.ArticleHref" />
+                            </span>
+                        }
+                    </div>
+                </TemplateColumn>
+                <TemplateColumn @ref="_whenColumn" Title="@T["Results_Col_When"]" Sortable="true"
+                                IsDefaultSortColumn="true" InitialSortDirection="SortDirection.Descending">
+                    @When(context)
+                </TemplateColumn>
+                <TemplateColumn Title="@T["Results_Col_By"]">
+                    @Actor(context)
+                </TemplateColumn>
+                <TemplateColumn Title="" Align="Align.End">
+                    @if (context.CorrelationGuid is { } correlation)
                     {
-                        <span class="event-detail fargo-muted">
-                            @T["Results_StockArticle"]
-                            <EntityReference Kind="EntityKind.Article" Name="@(article.Name)"
-                                             State="article.State" Href="@context.ArticleHref" />
-                        </span>
+                        <FluentButton Appearance="Appearance.Stealth" OnClick="() => OnRelated.InvokeAsync(correlation)">
+                            <FluentIcon Value="@(new RegularIcons.Size16.BranchFork())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                            @T["Results_Related"]
+                        </FluentButton>
                     }
-                </div>
-            </TemplateColumn>
-            <TemplateColumn @ref="_whenColumn" Title="@T["Results_Col_When"]" Sortable="true"
-                            IsDefaultSortColumn="true" InitialSortDirection="SortDirection.Descending">
-                @When(context)
-            </TemplateColumn>
-            <TemplateColumn Title="@T["Results_Col_By"]">
-                @Actor(context)
-            </TemplateColumn>
-            <TemplateColumn Title="" Align="Align.End">
-                @if (context.CorrelationGuid is { } correlation)
-                {
-                    <FluentButton Appearance="Appearance.Stealth" OnClick="() => OnRelated.InvokeAsync(correlation)">
-                        <FluentIcon Value="@(new RegularIcons.Size16.BranchFork())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
-                        @T["Results_Related"]
-                    </FluentButton>
-                }
-            </TemplateColumn>
-        </FluentDataGrid>
+                </TemplateColumn>
+            </FluentDataGrid>
+        </div>
 
         <FluentPaginator State="_pagination" />
     </div>
