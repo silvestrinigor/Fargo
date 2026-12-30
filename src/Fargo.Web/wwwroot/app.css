@@ -331,8 +331,9 @@ html body .fargo-tree.fargo-tree-selfselect fluent-tree-item:not([disabled])[dat
 }
 
 /* Fluent draws a 3px vertical accent bar beside the selected row (:host([selected])::after). The row's gray highlight
-   already marks the selection, so hide the bar to keep the grayscale tree and list clean. */
-html body .fargo-tree fluent-tree-item[selected]::after {
+   already marks the selection, so hide the bar on every tree (entity trees and lists, and the partition filter
+   selector) to keep the grayscale design: no accent bar anywhere. */
+html body fluent-tree-item[selected]::after {
     display: none;
 }
 
