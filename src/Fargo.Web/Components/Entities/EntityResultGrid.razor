@@ -60,7 +60,7 @@
             </FluentDataGrid>
         </div>
 
-        <FluentPaginator State="_pagination" />
+        <Pager Page="_pagination.CurrentPageIndex + 1" TotalPages="PageCount" OnPage="GoToPageAsync" />
     </div>
 </section>
 
@@ -73,6 +73,11 @@
     private TemplateColumn<PartitionEntityRow>? _kindColumn;
     private string? _error;
     private RenderFragment _empty = default!;
+
+    // Pages of the current result, driving the numbered pager; the grid re-queries when the page index changes.
+    private int PageCount => Math.Max(1, ((_pagination.TotalItemCount ?? 0) + PageSize - 1) / PageSize);
+
+    private Task GoToPageAsync(int page) => _pagination.SetCurrentPageIndexAsync(page - 1);
 
     private IReadOnlyCollection<Guid>? _appliedPartitions;
     private IReadOnlyCollection<int>? _appliedTypes;
