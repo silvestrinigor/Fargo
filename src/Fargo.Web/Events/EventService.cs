@@ -1,3 +1,4 @@
+using Fargo.Client;
 using Fargo.Client.ErrorHandling;
 using Fargo.Web.Authentication;
 using Fargo.Web.Common;
@@ -39,8 +40,17 @@ public sealed class EventService(CurrentUserApi api, NameResolver nameResolver)
             .Where(e => e.Guid.HasValue && e.EntityGuid.HasValue && EventLabels.FromApiKind(e.Kind) is not null)
             .ToList();
 
+        // The subject of an item or stock event is an item, which has no name of its own, so it shows the name of
+        // its article, read from the item details like the Entities list. The cross-kind entities endpoint returns
+        // an item without a name, which would otherwise read as restricted even when the user can see it.
+        var itemNames = await ItemNamesAsync(
+            client,
+            [.. dtos.Where(e => IsItemSubject(e.Kind)).Select(e => e.EntityGuid!.Value).Distinct()],
+            cancellationToken);
+
+        // Every other kind (article, partition, actor, user group) carries its own name in the shared name cache.
         var entityNames = await nameResolver.EntitiesAsync(
-            dtos.Select(e => e.EntityGuid!.Value), cancellationToken);
+            dtos.Where(e => !IsItemSubject(e.Kind)).Select(e => e.EntityGuid!.Value), cancellationToken);
 
         var articleNames = await nameResolver.ArticlesAsync(
             dtos.Where(e => e.ArticleGuid.HasValue).Select(e => e.ArticleGuid!.Value), cancellationToken);
@@ -52,7 +62,9 @@ public sealed class EventService(CurrentUserApi api, NameResolver nameResolver)
         {
             var kind = EventLabels.FromApiKind(e.Kind)!.Value;
             var entityGuid = e.EntityGuid!.Value;
-            var entity = entityNames.TryGetValue(entityGuid, out var name) ? name : ResolvedName.Restricted;
+            var entity = kind is EventKind.Item or EventKind.Stock
+                ? (itemNames.TryGetValue(entityGuid, out var itemName) ? itemName : ResolvedName.Restricted)
+                : (entityNames.TryGetValue(entityGuid, out var name) ? name : ResolvedName.Restricted);
 
             var article = e.ArticleGuid is { } articleGuid && articleNames.TryGetValue(articleGuid, out var resolved)
                 ? resolved
@@ -78,5 +90,45 @@ public sealed class EventService(CurrentUserApi api, NameResolver nameResolver)
         }).ToList();
 
         return new EventPage(rows, result?.TotalCount ?? rows.Count, result?.HasNextPage ?? false);
+    }
+
+    private static bool IsItemSubject(int? apiKind)
+        => EventLabels.FromApiKind(apiKind) is EventKind.Item or EventKind.Stock;
+
+    /// <summary>
+    /// The display name of each item by guid, which is the name of its article. Items the user cannot read are
+    /// left out and shown restricted; a failed read leaves every requested item restricted until the next view.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<Guid, ResolvedName>> ItemNamesAsync(
+        FargoApiClient client, IReadOnlyCollection<Guid> itemGuids, CancellationToken cancellationToken)
+    {
+        if (itemGuids.Count == 0)
+        {
+            return new Dictionary<Guid, ResolvedName>();
+        }
+
+        try
+        {
+            var result = await client.V1.Items.GetAsync(request =>
+            {
+                request.QueryParameters.Guids = [.. itemGuids.Select(g => (Guid?)g)];
+                request.QueryParameters.Limit = itemGuids.Count;
+            }, cancellationToken);
+
+            var items = (result?.Items ?? [])
+                .Where(i => i.Guid.HasValue && i.ArticleGuid.HasValue)
+                .ToList();
+
+            var articleNames = await nameResolver.ArticlesAsync(
+                items.Select(i => i.ArticleGuid!.Value), cancellationToken);
+
+            return items.ToDictionary(
+                i => i.Guid!.Value,
+                i => articleNames.TryGetValue(i.ArticleGuid!.Value, out var name) ? name : ResolvedName.Restricted);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or FargoApiException and not UnauthorizedApiException)
+        {
+            return new Dictionary<Guid, ResolvedName>();
+        }
     }
 }
