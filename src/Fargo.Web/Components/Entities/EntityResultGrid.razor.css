@@ -20,8 +20,14 @@
     min-height: 0;
 }
 
-.entity-grid-wrap ::deep [role="grid"] {
+/* The grid fills the pane and scrolls on its own so the paginator below stays in view.
+   min-height: 0 lets this flex item shrink past its content (the library sets flex: 1 on
+   the grid) instead of overflowing and pushing the paginator out of the clipped pane.
+   align-content: start stops the grid's own rows from stretching to fill when few match. */
+.entity-grid-wrap ::deep .fluent-data-grid {
+    min-height: 0;
     overflow: auto;
+    align-content: start;
 }
 
 .entity-cell-name {
