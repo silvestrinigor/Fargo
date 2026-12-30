@@ -141,6 +141,70 @@ tracking-mode rule. See `StockCalculationScenario.cs`.
 Each assertion is logged individually; the process exits non-zero if any check
 fails.
 
+## Multi-container stock-movement scenario
+
+Toggle with `Workflow:RunStockMovementScenario`. Moves event-tracked stock across
+three containers (C nested inside B) over a chain of transfers, going beyond the
+item-events scenario's two-container single move. See `StockMovementScenario.cs`.
+
+Movement plan (net per container; article total on the right):
+
+```
+E1 add    +100 -> A     A=100                  total=100
+E2 move 60  A -> B      A=40,  B=60             total=100
+E3 move 25  B -> C      A=40,  B=35, C=25       total=100
+E4 move 15  A -> C      A=25,  B=35, C=40       total=100
+E5 remove 10 from C     A=25,  B=35, C=30       total=90
+```
+
+29. **Live net & nested roll-up**: article total = 90; A = 25, B direct = 35,
+    C = 30; and because C is nested in B, B with descendants = 65.
+30. **Point-in-time** (`at`): the net at each step is reconstructed — 0 before
+    any event, A = 100 after the add, A = 40 / B = 60 after the first transfer,
+    B direct = 35 / B-with-nested-C = 60 after the second, and the total stays
+    100 mid-chain (moves net zero).
+31. **Correlation & totals**: each of the three transfers groups its two events
+    (`StockMovedTo` + `StockMovedFrom`) under its own correlation, and the
+    article has 8 stock events in all (1 add + 3 moves × 2 + 1 remove).
+
+## Service-account lifecycle scenario
+
+Toggle with `Workflow:RunServiceAccountScenario`. Creates a service account,
+authenticates as it with its client credentials, and drives its lifecycle. See
+`ServiceAccountScenario.cs`.
+
+32. **Create & read-back**: a service account is created with `ReadArticle` and
+    access to a zone partition; the client secret is returned once on creation,
+    and the read endpoint reflects the client id, active state and permission
+    without ever exposing the secret.
+33. **Permission gate**: authenticated via `POST /v1/identity/service-token`, the
+    account can read an article in its zone but is denied creating one; after the
+    admin grants `CreateArticle`, a freshly issued token can create one.
+34. **Secret rotation**: rotating the secret returns a new one and invalidates
+    the old — a token exchange with the old secret is rejected, the new secret
+    succeeds.
+35. **Deactivation & delete**: a deactivated account can no longer exchange a
+    token, and after deletion it can no longer be read (404).
+
+## User-account lifecycle scenario
+
+Toggle with `Workflow:RunUserAccountLifecycleScenario`. Covers the user-account
+lifecycle that the identity scenario does not: dynamic group membership,
+password reset/change, password expiration, and activation. See
+`UserAccountLifecycleScenario.cs`.
+
+36. **Group membership effect**: a user denied article creation gains it after
+    the admin adds it to a group (verified by logging in as the user and through
+    `GET /v1/users/{guid}/resolved-authorization`), then loses it again when the
+    admin removes it from the group.
+37. **Password reset & change**: the admin resets the password (the old one stops
+    working), the user changes the reset password to its own, and the changed
+    password then logs in.
+38. **Password expiration**: the admin sets and then clears the default
+    password-expiration period.
+39. **Activation gates login**: a deactivated user cannot log in; once
+    reactivated it can again.
+
 This is an internal driver, not a shipped artifact. It is not packaged and has
 no independent version.
 
@@ -206,6 +270,9 @@ not in code:
 | `RunInventoryScenarios` | When `true`, also run the inventory calculation scenario |
 | `RunArticlePropertyScenarios` | When `true`, also run the article-property coverage scenario |
 | `RunStockEventScenarios` | When `true`, also run the event-tracked item-events scenario |
+| `RunStockMovementScenario` | When `true`, also run the multi-container stock-movement scenario |
+| `RunServiceAccountScenario` | When `true`, also run the service-account lifecycle scenario |
+| `RunUserAccountLifecycleScenario` | When `true`, also run the user-account lifecycle scenario |
 
 The settings are bound and **validated at startup** (`ValidateOnStart`); a
 missing or invalid value fails the run with a clear message.

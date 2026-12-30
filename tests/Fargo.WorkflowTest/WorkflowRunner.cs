@@ -73,6 +73,12 @@ public sealed class WorkflowRunner
 
         Log.Info($"Large-tree scenario: {(_options.RunLargeTreeScenario ? "enabled" : "disabled")}");
 
+        Log.Info($"Service-account scenario: {(_options.RunServiceAccountScenario ? "enabled" : "disabled")}");
+
+        Log.Info($"User-lifecycle scenario: {(_options.RunUserAccountLifecycleScenario ? "enabled" : "disabled")}");
+
+        Log.Info($"Stock-movement scenario: {(_options.RunStockMovementScenario ? "enabled" : "disabled")}");
+
         Log.Info($"Run tag          : {_runTag}");
 
         var check = new Check();
@@ -126,6 +132,29 @@ public sealed class WorkflowRunner
         {
             var itemEvents = new StockEventScenario(_client, _runTag, check);
             await itemEvents.RunAsync(cancellationToken);
+        }
+
+        // --- Multi-container event stock-movement scenario ---
+        if (_options.RunStockMovementScenario)
+        {
+            var stockMovement = new StockMovementScenario(_client, _runTag, check);
+            await stockMovement.RunAsync(cancellationToken);
+        }
+
+        // --- Service-account lifecycle scenario ---
+        if (_options.RunServiceAccountScenario)
+        {
+            var clientBuilder = new FargoClientBuilder(_options.Server);
+            var serviceAccount = new ServiceAccountScenario(_client, clientBuilder, _runTag, check);
+            await serviceAccount.RunAsync(cancellationToken);
+        }
+
+        // --- User-account lifecycle scenario ---
+        if (_options.RunUserAccountLifecycleScenario)
+        {
+            var clientBuilder = new FargoClientBuilder(_options.Server);
+            var userLifecycle = new UserAccountLifecycleScenario(_client, clientBuilder, _options, _runTag, check);
+            await userLifecycle.RunAsync(cancellationToken);
         }
 
         // --- Large-tree stress / integration scenario ---

@@ -107,6 +107,30 @@ public sealed class WorkflowOptions
     public bool RunStockCalculationScenario { get; init; } = true;
 
     /// <summary>
+    /// When true, the workflow runs the service-account lifecycle scenario:
+    /// creating a service account with scoped permissions and partition access,
+    /// authenticating as it with its client credentials, checking an allowed and
+    /// a denied operation, rotating its secret, deactivating and deleting it.
+    /// </summary>
+    public bool RunServiceAccountScenario { get; init; } = true;
+
+    /// <summary>
+    /// When true, the workflow runs the user-account lifecycle scenario: dynamic
+    /// group membership and its effect on access, an admin password reset
+    /// followed by the user's own change, password-expiration set/clear, and
+    /// deactivation/reactivation gating login.
+    /// </summary>
+    public bool RunUserAccountLifecycleScenario { get; init; } = true;
+
+    /// <summary>
+    /// When true, the workflow runs the multi-container stock-movement scenario:
+    /// event-tracked stock moved across three containers (two nested) over a
+    /// chain of transfers, verified through nested roll-up, point-in-time
+    /// reconstruction at each step, and per-transfer correlation grouping.
+    /// </summary>
+    public bool RunStockMovementScenario { get; init; } = true;
+
+    /// <summary>
     /// Fan-out (number of child partitions created per non-leaf partition) for
     /// the large-tree scenario. Combined with <see cref="PartitionTreeDepth"/>
     /// this drives the total number of partitions created.

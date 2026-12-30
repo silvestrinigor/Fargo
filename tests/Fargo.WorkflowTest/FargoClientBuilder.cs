@@ -50,4 +50,43 @@ internal sealed class FargoClientBuilder(Uri server)
 
         return client;
     }
+
+    /// <summary>
+    /// Exchanges service-account client credentials for a short-lived access
+    /// token and returns a client whose requests carry it. Throws when the
+    /// exchange does not yield a token.
+    /// </summary>
+    /// <remarks>
+    /// Service tokens are not refreshable (the API issues no refresh token), so
+    /// a placeholder refresh token is stored; the default access-token source
+    /// sends the stored token as is and never tries to refresh it.
+    /// </remarks>
+    public async Task<FargoApiClient> CreateServiceAccountClientAsync(
+        string clientId,
+        string clientSecret,
+        CancellationToken cancellationToken)
+    {
+        var services = new ServiceCollection();
+        services.AddFargo(_server);
+        var provider = services.BuildServiceProvider();
+
+        var client = provider.GetRequiredService<FargoApiClient>();
+        var tokenStore = provider.GetRequiredService<ITokenStore>();
+
+        var token = await client.V1.Identity.ServiceToken.PostAsync(
+            new ServiceTokenRequestDto { ClientId = clientId, ClientSecret = clientSecret },
+            cancellationToken: cancellationToken);
+
+        if (token?.AccessToken is null || token.ExpiresAt is null)
+        {
+            throw new InvalidOperationException(
+                $"Service-token exchange for '{clientId}' did not return an access token.");
+        }
+
+        await tokenStore.SetAsync(
+            new AuthTokens(token.AccessToken, string.Empty, token.ExpiresAt.Value),
+            cancellationToken);
+
+        return client;
+    }
 }
