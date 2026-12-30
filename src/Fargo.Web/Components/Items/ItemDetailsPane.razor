@@ -169,18 +169,8 @@
                 {
                     <ContainerStock Loaded="_contentsLoaded" Error="@_contentsError" Usage="_usage"
                                     Inventory="_inventory" Articles="_articles" />
-
-                    @if (CanReadStockEvents)
-                    {
-                        <section class="fargo-section">
-                            <SectionHeader Title="@T["Section_StockEvents"]" Help="ItemHelp.StockEvents" />
-                            <StockEventsList @key="@($"{Item.Guid}/{_stockVersion}")"
-                                             LoadPage="@(page => StockApi.ListAsync(Item.Guid, page, MovementPageSize))"
-                                             PageSize="MovementPageSize"
-                                             Label="@(value => StockEventLabels.EventType(T, value))" />
-                        </section>
-                    }
-                }            </div>
+                }
+            </div>
         </FluentTab>
     }
     <FluentTab Id="@ItemTabs.Partitions" Label="@T["Tab_Partitions"]">
@@ -191,20 +181,37 @@
             </section>
         </div>
     </FluentTab>
-    @if (CanReadHistory)
+    @if (CanReadHistory || (Item.IsContainer && CanReadStockEvents))
     {
         <FluentTab Id="@ItemTabs.History" Label="@T["Tab_History"]">
             <div class="fargo-tab-content">
-                <section class="fargo-section">
-                    <SectionHeader Title="@C["Section_Events"]" Help="ItemHelp.History" />
-                    @if (ActiveTab == ItemTabs.History)
-                    {
-                        <EntityHistory @key="Item.Guid"
-                                       LoadPage="@(page => ItemApi.GetHistoryAsync(Item.Guid, page, HistoryPageSize))"
-                                   PageSize="HistoryPageSize"
-                                       Label="@(value => ItemLabels.EventType(T, value))" />
-                    }
-                </section>
+                @if (CanReadHistory)
+                {
+                    <section class="fargo-section">
+                        <SectionHeader Title="@C["Section_Events"]" Help="ItemHelp.History" />
+                        @if (ActiveTab == ItemTabs.History)
+                        {
+                            <EntityHistory @key="Item.Guid"
+                                           LoadPage="@(page => ItemApi.GetHistoryAsync(Item.Guid, page, HistoryPageSize))"
+                                           PageSize="HistoryPageSize"
+                                           Label="@(value => ItemLabels.EventType(T, value))" />
+                        }
+                    </section>
+                }
+
+                @if (Item.IsContainer && CanReadStockEvents)
+                {
+                    <section class="fargo-section">
+                        <SectionHeader Title="@T["Section_StockEvents"]" Help="ItemHelp.StockEvents" />
+                        @if (ActiveTab == ItemTabs.History)
+                        {
+                            <StockEventsList @key="@($"{Item.Guid}/{_stockVersion}")"
+                                             LoadPage="@(page => StockApi.ListAsync(Item.Guid, page, MovementPageSize))"
+                                             PageSize="MovementPageSize"
+                                             Label="@(value => StockEventLabels.EventType(T, value))" />
+                        }
+                    </section>
+                }
             </div>
         </FluentTab>
     }

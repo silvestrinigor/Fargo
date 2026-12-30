@@ -212,7 +212,7 @@
   <data name="Help_Move_P1" xml:space="preserve"><value>Choose a container to move the item into. A fixed item cannot be moved, and an item cannot go inside itself.</value></data>
   <data name="Help_Contents_Title" xml:space="preserve"><value>Contents</value></data>
   <data name="Help_Contents_P1" xml:space="preserve"><value>What the container holds, counted per article. The capacity compares the mass and volume inside with the container's maximum.</value></data>
-  <data name="Help_Contents_P2" xml:space="preserve"><value>Each bar is the share of the maximum in use; a striped bar means the container is over its maximum. Lost items take no capacity, so they appear as their own line. Stock events list what was added, removed, moved, lost or found in this container, newest first.</value></data>
+  <data name="Help_Contents_P2" xml:space="preserve"><value>Each bar is the share of the maximum in use; a striped bar means the container is over its maximum. Lost items take no capacity, so they appear as their own line.</value></data>
   <data name="Help_Partitions_Title" xml:space="preserve"><value>Partitions</value></data>
   <data name="Help_Partitions_P1" xml:space="preserve"><value>Partitions decide who can see and change the item.</value></data>
   <data name="Help_History_Title" xml:space="preserve"><value>Movements</value></data>
