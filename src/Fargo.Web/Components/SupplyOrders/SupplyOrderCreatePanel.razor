@@ -1,6 +1,8 @@
-@* Creates a draft supply order inside the create dialog: its reference, an optional note, the container goods will be
-   received into, and its partitions. Lines are added afterwards while the order is a draft. *@
+@* Creates a draft supply order inside the create dialog: its reference, an optional note, the articles to order with
+   their quantities, the container goods will be received into, and its partitions. More lines can be added afterwards
+   while the order is a draft. *@
 @using Fargo.Client.ErrorHandling
+@using Fargo.Web.Articles
 @using Fargo.Web.Items
 @using Fargo.Web.SupplyOrders
 @inject SupplyOrderService SupplyApi
@@ -47,10 +49,51 @@
                         <ValidationMessage For="() => _model.Reference" />
                     </div>
                     <div class="fargo-field">
-                        <FluentTextArea @bind-Value="_model.Description" Label="@T["Field_Description"]" Immediate="true" Rows="4"
+                        <FluentTextArea @bind-Value="_model.Description" Label="@T["Field_Description"]" Immediate="true" Rows="3"
                                         Disabled="_saving" Maxlength="500" Resize="TextAreaResize.Vertical" />
                         <ValidationMessage For="() => _model.Description" />
                     </div>
+                </section>
+
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Lines"]" Help="SupplyOrderHelp.Lines" />
+
+                    @if (_model.Lines.Count > 0)
+                    {
+                        <ul class="supply-line-chips">
+                            @foreach (var line in _model.Lines)
+                            {
+                                <li>
+                                    <span class="supply-line-chip-name">@line.ArticleName</span>
+                                    <span class="fargo-muted">@Format(line.Quantity)</span>
+                                    <FluentButton Appearance="Appearance.Stealth" Disabled="_saving" Title="@T["Action_Delete"]" aria-label="@T["Action_Delete"]"
+                                                  OnClick="() => RemoveLine(line)">
+                                        <FluentIcon Value="@(new RegularIcons.Size16.Dismiss())" Color="Color.Custom" CustomColor="currentColor" />
+                                    </FluentButton>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    @if (_access.CanReadArticles)
+                    {
+                        <div class="supply-line-add">
+                            @if (_lineError is not null)
+                            {
+                                <StatusMessage Kind="StatusMessage.StatusKind.Error">@_lineError</StatusMessage>
+                            }
+                            <ArticleSelectList Selected="@(_lineArticle is { } a ? [a.Guid] : [])" Unavailable="LineArticleReason"
+                                               Disabled="_saving" OnToggle="ChooseLineArticle" />
+                            <div class="supply-line-add-row">
+                                <FluentNumberField TValue="double?" @bind-Value="_lineQuantity" Min="0" Step="0.01" Disabled="_saving"
+                                                   Placeholder="@T["Col_Ordered"]" aria-label="@T["Col_Ordered"]" />
+                                <FluentButton Appearance="Appearance.Outline" Disabled="@(_saving || _lineArticle is null || _lineQuantity is not > 0)" OnClick="AddLine">
+                                    @T["Lines_AddButton"]
+                                </FluentButton>
+                            </div>
+                        </div>
+                    }
+                    <p class="fargo-hint">@T["Create_LinesHint"]</p>
                 </section>
 
                 <section class="fargo-section">
@@ -66,8 +109,6 @@
                                      Search="SearchPartitionsAsync" Disabled="_saving" EmptyText="@T["Create_PartitionsDefault"]"
                                      OnChanged="TrackInput" />
                 </section>
-
-                <p class="fargo-hint">@T["Create_LinesHint"]</p>
             </div>
 
             <div class="fargo-create-actions">
@@ -79,12 +120,18 @@
 </div>
 
 @code {
+    private const int EntityTracking = 1;
+
     private readonly SupplyOrderCreateModel _model = new();
     private EditContext _editContext = default!;
     private ValidationMessageStore _messages = default!;
     private UserAccess? _access;
     private List<string> _formErrors = [];
     private bool _saving;
+
+    private ArticlePick? _lineArticle;
+    private double? _lineQuantity;
+    private string? _lineError;
 
     [Parameter, EditorRequired] public CreateSession Session { get; set; } = default!;
 
@@ -120,6 +167,52 @@
         _model.ReceivingContainer = choice;
         TrackInput();
     }
+
+    private string? LineArticleReason(ArticleListItem article)
+        => article.IsActive ? null : T["Line_ArticleInactive"].Value;
+
+    private void ChooseLineArticle(ArticlePick pick)
+    {
+        _lineArticle = _lineArticle?.Guid == pick.Guid ? null : pick;
+        _lineError = null;
+    }
+
+    private void AddLine()
+    {
+        if (_lineArticle is not { } article || _lineQuantity is not { } qty || qty <= 0)
+        {
+            return;
+        }
+
+        if (_model.Lines.Any(l => l.ArticleGuid == article.Guid))
+        {
+            _lineError = T["Lines_AlreadyAdded"];
+
+            return;
+        }
+
+        if (article.TrackingMode == EntityTracking && qty != Math.Floor(qty))
+        {
+            _lineError = T["Lines_WholeRequired"];
+
+            return;
+        }
+
+        _model.Lines.Add(new SupplyOrderDraftLine(article.Guid, article.Name, qty));
+        _lineArticle = null;
+        _lineQuantity = null;
+        _lineError = null;
+        TrackInput();
+    }
+
+    private void RemoveLine(SupplyOrderDraftLine line)
+    {
+        _model.Lines.Remove(line);
+        TrackInput();
+    }
+
+    private static string Format(double value)
+        => value.ToString(value == Math.Floor(value) ? "0.##" : "0.####", System.Globalization.CultureInfo.CurrentCulture);
 
     private async Task CreateAsync()
     {

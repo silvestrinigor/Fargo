@@ -32,48 +32,54 @@ else
 {
     <div class="fargo-layout">
         <aside class="fargo-layout-list" aria-label="@T["Page_ListLabel"]">
-            <div class="supply-list-controls">
-                <SectionHeader Title="@T["Page_Title"]" Help="SupplyOrderHelp.List" />
-                <FluentSearch Value="@_search" ValueChanged="SearchAsync" Immediate="true" ImmediateDelay="300"
-                              Placeholder="@T["List_SearchPlaceholder"]" aria-label="@T["List_SearchPlaceholder"]" Style="width: 100%;" />
-                <FluentSelect TOption="string" Value="@_statusText" ValueChanged="OnStatusChangedAsync" aria-label="@T["List_StatusFilter"]" Style="width: 100%;">
-                    <FluentOption Value="">@T["List_StatusAll"]</FluentOption>
-                    @foreach (var status in SupplyOrderStatuses.All)
-                    {
-                        <FluentOption Value="@status.ToString()">@SupplyOrderLabels.Status(T, status)</FluentOption>
-                    }
-                </FluentSelect>
-            </div>
+            <TreePane Title="@T["Page_Title"]"
+                      Help="SupplyOrderHelp.List"
+                      Search="@_search"
+                      SearchChanged="SearchChangedAsync"
+                      SearchDelay="300"
+                      SearchPlaceholder="@T["List_SearchPlaceholder"]"
+                      Summary="@T["List_Summary", _total]"
+                      Loading="_listLoading"
+                      Error="@_listError"
+                      IsEmpty="@(_orders.Count == 0)"
+                      EmptyText="@T["List_Empty"]"
+                      NoMatchText="@T["List_NoMatch"]"
+                      ClearSearchText="@T["List_ClearSearch"]">
+                <Filters>
+                    <FluentSelect TOption="string" Value="@_statusText" ValueChanged="OnStatusChangedAsync"
+                                  aria-label="@T["List_StatusFilter"]" Style="width: 100%;">
+                        <FluentOption Value="">@T["List_StatusAll"]</FluentOption>
+                        @foreach (var status in SupplyOrderStatuses.All)
+                        {
+                            <FluentOption Value="@status.ToString()">@SupplyOrderLabels.Status(T, status)</FluentOption>
+                        }
+                    </FluentSelect>
+                </Filters>
+                <ChildContent>
+                    <FluentTreeView Class="fargo-tree fargo-tree-selfselect" aria-label="@T["Page_ListLabel"]">
+                        @foreach (var order in _orders)
+                        {
+                            <FluentTreeItem @key="order.Guid"
+                                            data-selected="@(order.Guid == SupplyOrderGuid ? "true" : null)"
+                                            Selected="@(order.Guid == SupplyOrderGuid)"
+                                            SelectedChanged="@(selected => SelectedChangedAsync(order.Guid, selected))">
+                                <span slot="start"><FluentIcon Value="@(new RegularIcons.Size20.ClipboardTextLtr())" Color="Color.Custom" CustomColor="currentColor" /></span>
+                                <span class="fargo-tree-label" @onclick="@(() => Navigation.NavigateTo($"/supply-orders/{order.Guid}"))">@order.Reference</span>
+                                <span slot="end" class="fargo-tree-badge">@SupplyOrderLabels.Status(T, order.Status)</span>
+                            </FluentTreeItem>
+                        }
+                    </FluentTreeView>
 
-            @if (_listLoading)
-            {
-                <div class="fargo-center"><FluentProgressRing /></div>
-            }
-            else if (_listError is not null)
-            {
-                <StatusMessage Kind="StatusMessage.StatusKind.Error">@_listError</StatusMessage>
-            }
-            else if (_orders.Count == 0)
-            {
-                <StatusMessage>@T["List_Empty"]</StatusMessage>
-            }
-            else
-            {
-                <ul class="supply-list">
-                    @foreach (var order in _orders)
+                    @if (_hasNext)
                     {
-                        <li>
-                            <button type="button" class="supply-list-item @(order.Guid == SupplyOrderGuid ? "selected" : null)"
-                                    @onclick="@(() => Navigation.NavigateTo($"/supply-orders/{order.Guid}"))">
-                                <span class="supply-list-ref">@order.Reference</span>
-                                <span class="supply-list-status">@SupplyOrderLabels.Status(T, order.Status)</span>
-                            </button>
-                        </li>
+                        <div class="fargo-list-more">
+                            <FluentButton Appearance="Appearance.Outline" Loading="_listLoadingMore" Disabled="_listLoadingMore" OnClick="LoadMoreAsync">
+                                @T["List_LoadMore"]
+                            </FluentButton>
+                        </div>
                     }
-                </ul>
-
-                <Pager Page="_page" TotalPages="_totalPages" Disabled="_listLoading" OnPage="GoToPageAsync" />
-            }
+                </ChildContent>
+            </TreePane>
         </aside>
 
         <section class="fargo-layout-details" aria-label="@T["Page_DetailsLabel"]">
@@ -81,238 +87,245 @@ else
                            EmptyText="@T["Details_SelectOne"]" NotFoundText="@T["Details_NotAvailable"]" ForbiddenText="@T["Details_NoAccess"]">
                 @if (_order is { } order)
                 {
-                    <div class="fargo-pane-header">
-                        <FluentIcon Value="@(new RegularIcons.Size24.ClipboardTextLtr())" Color="Color.Custom" CustomColor="currentColor" />
-                        <h1>@order.Reference</h1>
-                        <span class="supply-status-badge">@SupplyOrderLabels.Status(T, order.Status)</span>
-                    </div>
+                    <div class="details-pane">
+                        <header class="details-header">
+                            <FluentIcon Value="@(new RegularIcons.Size24.ClipboardTextLtr())" Color="Color.Custom" CustomColor="currentColor" />
+                            <h1>@order.Reference</h1>
+                            <span class="details-badge">@SupplyOrderLabels.Status(T, order.Status)</span>
 
-                    @if (_notice is not null)
-                    {
-                        <StatusMessage OnDismiss="@(() => _notice = null)">@_notice</StatusMessage>
-                    }
-                    @if (_actionError is not null)
-                    {
-                        <StatusMessage Kind="StatusMessage.StatusKind.Error" OnDismiss="@(() => _actionError = null)">@_actionError</StatusMessage>
-                    }
-
-                    @if (_receiving)
-                    {
-                        <section class="fargo-section">
-                            <SectionHeader Title="@T["Receive_Title"]" Help="SupplyOrderHelp.Receive" />
-                            @if (_receiveError is not null)
+                            @if (!_receiving)
                             {
-                                <StatusMessage Kind="StatusMessage.StatusKind.Error">@_receiveError</StatusMessage>
+                                <div class="details-actions">
+                                    @if (_access.CanPlaceSupplyOrders && SupplyOrderStatuses.CanPlace(order.Status))
+                                    {
+                                        <FluentButton Appearance="Appearance.Accent" Disabled="_busy" OnClick="PlaceAsync">@T["Action_Place"]</FluentButton>
+                                    }
+                                    @if (_access.CanReceiveSupplyOrders && SupplyOrderStatuses.CanReceive(order.Status))
+                                    {
+                                        <FluentButton Appearance="Appearance.Outline" Disabled="_busy" OnClick="StartReceive">@T["Action_Receive"]</FluentButton>
+                                    }
+                                    @if (_access.CanCloseSupplyOrders && SupplyOrderStatuses.CanClose(order.Status))
+                                    {
+                                        <FluentButton Appearance="Appearance.Outline" Disabled="_busy" OnClick="CloseAsync">@T["Action_Close"]</FluentButton>
+                                    }
+                                    @if (_access.CanCancelSupplyOrders && SupplyOrderStatuses.CanCancel(order.Status))
+                                    {
+                                        <FluentButton Appearance="Appearance.Outline" Disabled="_busy" OnClick="CancelAsync">@T["Action_Cancel"]</FluentButton>
+                                    }
+                                </div>
                             }
-                            <table class="supply-table">
-                                <thead>
-                                    <tr>
-                                        <th>@T["Col_Article"]</th>
-                                        <th>@T["Col_Outstanding"]</th>
-                                        <th>@T["Col_Receive"]</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
+                        </header>
+
+                        @if (_notice is not null)
+                        {
+                            <StatusMessage OnDismiss="@(() => _notice = null)">@_notice</StatusMessage>
+                        }
+                        @if (_actionError is not null)
+                        {
+                            <StatusMessage Kind="StatusMessage.StatusKind.Error" OnDismiss="@(() => _actionError = null)">@_actionError</StatusMessage>
+                        }
+
+                        @if (_receiving)
+                        {
+                            <section>
+                                <SectionHeader Title="@T["Receive_Title"]" Help="SupplyOrderHelp.Receive" />
+                                @if (_receiveError is not null)
+                                {
+                                    <StatusMessage Kind="StatusMessage.StatusKind.Error">@_receiveError</StatusMessage>
+                                }
+                                <ul class="supply-lines">
                                     @foreach (var line in order.Lines)
                                     {
                                         var articleGuid = line.ArticleGuid;
-                                        <tr>
-                                            <td>@ArticleName(articleGuid)</td>
-                                            <td>@Format(line.Outstanding)</td>
-                                            <td>
+                                        <li class="supply-line">
+                                            <span class="supply-line-name">@ArticleName(articleGuid)</span>
+                                            <span class="supply-line-stat"><span class="muted">@T["Col_Outstanding"]</span> @Format(line.Outstanding)</span>
+                                            <span class="supply-line-field">
                                                 <FluentNumberField TValue="double" Value="@_receiveQuantities.GetValueOrDefault(articleGuid)"
-                                                                   ValueChanged="@(v => _receiveQuantities[articleGuid] = v)" Min="0" Step="0.01" Disabled="_busy" />
-                                            </td>
-                                        </tr>
+                                                                   ValueChanged="@(v => _receiveQuantities[articleGuid] = v)" Min="0" Step="0.01" Disabled="_busy"
+                                                                   Label="@T["Col_Receive"]" />
+                                            </span>
+                                        </li>
                                     }
-                                </tbody>
-                            </table>
-                            <div class="fargo-field">
-                                <FluentSwitch @bind-Value="_enforceMass" Label="@T["Receive_EnforceMass"]" Disabled="_busy" />
-                                <FluentSwitch @bind-Value="_enforceVolume" Label="@T["Receive_EnforceVolume"]" Disabled="_busy" />
-                            </div>
-                            <p class="fargo-hint">@T["Receive_Hint"]</p>
-                            <div class="supply-actions">
-                                <FluentButton Appearance="Appearance.Accent" Loading="_busy" Disabled="_busy" OnClick="SubmitReceiveAsync">@T["Action_Receive"]</FluentButton>
-                                <FluentButton Appearance="Appearance.Outline" Disabled="_busy" OnClick="CancelReceive">@C["Action_Cancel"]</FluentButton>
-                            </div>
-                        </section>
-                    }
-                    else
-                    {
-                        <div class="supply-actions">
-                            @if (_access.CanPlaceSupplyOrders && SupplyOrderStatuses.CanPlace(order.Status))
-                            {
-                                <FluentButton Appearance="Appearance.Accent" Disabled="_busy" OnClick="PlaceAsync">@T["Action_Place"]</FluentButton>
-                            }
-                            @if (_access.CanReceiveSupplyOrders && SupplyOrderStatuses.CanReceive(order.Status))
-                            {
-                                <FluentButton Appearance="Appearance.Outline" Disabled="_busy" OnClick="StartReceive">@T["Action_Receive"]</FluentButton>
-                            }
-                            @if (_access.CanCloseSupplyOrders && SupplyOrderStatuses.CanClose(order.Status))
-                            {
-                                <FluentButton Appearance="Appearance.Outline" Disabled="_busy" OnClick="CloseAsync">@T["Action_Close"]</FluentButton>
-                            }
-                            @if (_access.CanCancelSupplyOrders && SupplyOrderStatuses.CanCancel(order.Status))
-                            {
-                                <FluentButton Appearance="Appearance.Outline" Disabled="_busy" OnClick="CancelAsync">@T["Action_Cancel"]</FluentButton>
-                            }
-                        </div>
+                                </ul>
+                                <div class="supply-receive-options">
+                                    <FluentSwitch @bind-Value="_enforceMass" Label="@T["Receive_EnforceMass"]" Disabled="_busy" />
+                                    <FluentSwitch @bind-Value="_enforceVolume" Label="@T["Receive_EnforceVolume"]" Disabled="_busy" />
+                                </div>
+                                <p class="muted">@T["Receive_Hint"]</p>
+                                <div class="details-actions-row">
+                                    <FluentButton Appearance="Appearance.Accent" Loading="_busy" Disabled="_busy" OnClick="SubmitReceiveAsync">@T["Action_Receive"]</FluentButton>
+                                    <FluentButton Appearance="Appearance.Outline" Disabled="_busy" OnClick="CancelReceive">@C["Action_Cancel"]</FluentButton>
+                                </div>
+                            </section>
+                        }
+                        else
+                        {
+                            <FluentTabs @bind-ActiveTabId="_tab">
+                                <FluentTab Id="@SupplyOrderTabs.General" Label="@T["Tab_General"]">
+                                    <div class="tab-content">
+                                        <section>
+                                            <SectionHeader Title="@T["Section_General"]" Help="SupplyOrderHelp.General" />
+                                            <dl>
+                                                <dt>@T["Field_Description"]</dt>
+                                                <dd>@(string.IsNullOrWhiteSpace(order.Description) ? C["Value_None"].Value : order.Description)</dd>
+                                                <dt>@T["Field_ReceivingContainer"]</dt>
+                                                <dd>@ContainerDisplay(order)</dd>
+                                                <dt>@T["Field_CreatedAt"]</dt>
+                                                <dd>@order.CreatedAt.ToLocalTime().ToString("g")</dd>
+                                                <dt>@T["Field_PlacedAt"]</dt>
+                                                <dd>@(order.PlacedAt is { } placed ? placed.ToLocalTime().ToString("g") : T["Value_NotPlaced"].Value)</dd>
+                                                <dt>@T["Field_Identifier"]</dt>
+                                                <dd class="mono">@Identifiers.Display(order.Guid)</dd>
+                                            </dl>
+                                        </section>
+                                    </div>
+                                </FluentTab>
 
-                        <FluentTabs @bind-ActiveTabId="_tab">
-                            <FluentTab Id="@SupplyOrderTabs.General" Label="@T["Tab_General"]">
-                                <section class="fargo-section">
-                                    <SectionHeader Title="@T["Section_General"]" Help="SupplyOrderHelp.General" />
-                                    <dl class="fargo-dl">
-                                        <dt>@T["Field_Identifier"]</dt>
-                                        <dd class="fargo-mono">@Identifiers.Display(order.Guid)</dd>
-                                        <dt>@T["Field_Description"]</dt>
-                                        <dd>@(string.IsNullOrWhiteSpace(order.Description) ? T["Value_None"] : order.Description)</dd>
-                                        <dt>@T["Field_CreatedAt"]</dt>
-                                        <dd>@order.CreatedAt.ToLocalTime().ToString("g")</dd>
-                                        <dt>@T["Field_PlacedAt"]</dt>
-                                        <dd>@(order.PlacedAt is { } placed ? placed.ToLocalTime().ToString("g") : T["Value_NotPlaced"].Value)</dd>
-                                        <dt>@T["Field_ReceivingContainer"]</dt>
-                                        <dd>@ContainerDisplay(order)</dd>
-                                    </dl>
-                                </section>
-                            </FluentTab>
-
-                            <FluentTab Id="@SupplyOrderTabs.Lines" Label="@T["Tab_Lines"]">
-                                <section class="fargo-section">
-                                    <SectionHeader Title="@T["Section_Lines"]" Help="SupplyOrderHelp.Lines" />
-
-                                    @if (order.Lines.Count == 0)
-                                    {
-                                        <StatusMessage>@T["Lines_Empty"]</StatusMessage>
-                                    }
-                                    else
-                                    {
-                                        <table class="supply-table">
-                                            <thead>
-                                                <tr>
-                                                    <th>@T["Col_Article"]</th>
-                                                    <th>@T["Col_Ordered"]</th>
-                                                    <th>@T["Col_Received"]</th>
-                                                    <th>@T["Col_Outstanding"]</th>
-                                                    @if (_canEditDraft)
+                                <FluentTab Id="@SupplyOrderTabs.Lines" Label="@T["Tab_Lines"]">
+                                    <div class="tab-content">
+                                        <section>
+                                            <SectionHeader Title="@T["Section_Lines"]" Help="SupplyOrderHelp.Lines" />
+                                            @if (order.Lines.Count == 0)
+                                            {
+                                                <p class="muted">@T["Lines_Empty"]</p>
+                                            }
+                                            else
+                                            {
+                                                <ul class="supply-lines">
+                                                    @foreach (var line in order.Lines)
                                                     {
-                                                        <th></th>
-                                                    }
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var line in order.Lines)
-                                                {
-                                                    var articleGuid = line.ArticleGuid;
-                                                    <tr>
-                                                        <td>
-                                                            @ArticleName(articleGuid)
-                                                            @if (line.OverReceived)
-                                                            {
-                                                                <span class="supply-flag">@T["Line_OverReceived"]</span>
-                                                            }
-                                                        </td>
-                                                        <td>
+                                                        var articleGuid = line.ArticleGuid;
+                                                        <li class="supply-line">
+                                                            <span class="supply-line-name">
+                                                                @ArticleName(articleGuid)
+                                                                @if (line.OverReceived)
+                                                                {
+                                                                    <span class="supply-flag">@T["Line_OverReceived"]</span>
+                                                                }
+                                                            </span>
                                                             @if (_canEditDraft)
                                                             {
-                                                                <FluentNumberField TValue="double" Value="@_lineEdits.GetValueOrDefault(articleGuid, line.Ordered)"
-                                                                                   ValueChanged="@(v => _lineEdits[articleGuid] = v)" Min="0" Step="0.01" Disabled="_busy" />
+                                                                <span class="supply-line-field">
+                                                                    <FluentNumberField TValue="double" Value="@_lineEdits.GetValueOrDefault(articleGuid, line.Ordered)"
+                                                                                       ValueChanged="@(v => _lineEdits[articleGuid] = v)" Min="0" Step="0.01" Disabled="_busy"
+                                                                                       Label="@T["Col_Ordered"]" />
+                                                                </span>
+                                                                <span class="supply-line-actions">
+                                                                    <FluentButton Appearance="Appearance.Stealth" Disabled="_busy" Title="@C["Action_Save"]" aria-label="@C["Action_Save"]"
+                                                                                  OnClick="() => ChangeLineAsync(articleGuid)">
+                                                                        <FluentIcon Value="@(new RegularIcons.Size16.Checkmark())" Color="Color.Custom" CustomColor="currentColor" />
+                                                                    </FluentButton>
+                                                                    <FluentButton Appearance="Appearance.Stealth" Disabled="_busy" Title="@T["Action_Delete"]" aria-label="@T["Action_Delete"]"
+                                                                                  OnClick="() => RemoveLineAsync(articleGuid)">
+                                                                        <FluentIcon Value="@(new RegularIcons.Size16.Delete())" Color="Color.Custom" CustomColor="currentColor" />
+                                                                    </FluentButton>
+                                                                </span>
                                                             }
                                                             else
                                                             {
-                                                                @Format(line.Ordered)
-                                                            }
-                                                        </td>
-                                                        <td>@Format(line.Received)</td>
-                                                        <td>@Format(line.Outstanding)</td>
-                                                        @if (_canEditDraft)
-                                                        {
-                                                            <td class="supply-row-actions">
-                                                                <FluentButton Appearance="Appearance.Stealth" Disabled="_busy" OnClick="() => ChangeLineAsync(articleGuid)">@C["Action_Save"]</FluentButton>
-                                                                <FluentButton Appearance="Appearance.Stealth" Disabled="_busy" OnClick="() => RemoveLineAsync(articleGuid)"
-                                                                              Title="@C["Action_Delete"]" aria-label="@C["Action_Delete"]">
-                                                                    <FluentIcon Value="@(new RegularIcons.Size16.Delete())" Color="Color.Custom" CustomColor="currentColor" />
-                                                                </FluentButton>
-                                                            </td>
-                                                        }
-                                                    </tr>
-                                                }
-                                            </tbody>
-                                        </table>
-                                    }
-
-                                    @if (_canEditDraft && _access.CanReadArticles)
-                                    {
-                                        <div class="supply-add-line">
-                                            <SectionHeader Title="@T["Lines_Add"]" />
-                                            <ArticleSelectList Selected="@(_addArticle is { } a ? [a.Guid] : [])" Unavailable="AddArticleReason"
-                                                               Disabled="_busy" OnToggle="ChooseAddArticle" />
-                                            <div class="supply-add-line-row">
-                                                <FluentNumberField TValue="double?" @bind-Value="_addQuantity" Min="0" Step="0.01" Disabled="_busy"
-                                                                   Placeholder="@T["Col_Ordered"]" aria-label="@T["Col_Ordered"]" />
-                                                <FluentButton Appearance="Appearance.Accent" Disabled="@(_busy || _addArticle is null || _addQuantity is not > 0)" OnClick="AddLineAsync">@T["Lines_AddButton"]</FluentButton>
-                                            </div>
-                                        </div>
-                                    }
-                                </section>
-
-                                @if (_canEditDraft)
-                                {
-                                    <section class="fargo-section">
-                                        <SectionHeader Title="@T["Section_ReceivingContainer"]" Help="SupplyOrderHelp.General" />
-                                        <ContainerPicker Value="@_containerChoice" ValueChanged="SetContainerAsync" NoneText="@T["Value_NoContainer"]" Disabled="_busy" />
-                                    </section>
-                                }
-                            </FluentTab>
-
-                            <FluentTab Id="@SupplyOrderTabs.Receipts" Label="@T["Tab_Receipts"]">
-                                <section class="fargo-section">
-                                    <SectionHeader Title="@T["Section_Receipts"]" Help="SupplyOrderHelp.Receipts" />
-                                    @if (_receipts is null)
-                                    {
-                                        <div class="fargo-center"><FluentProgressRing Width="24px" /></div>
-                                    }
-                                    else if (_receipts.Count == 0)
-                                    {
-                                        <StatusMessage>@T["Receipts_Empty"]</StatusMessage>
-                                    }
-                                    else
-                                    {
-                                        @foreach (var receipt in _receipts)
-                                        {
-                                            <FluentCard class="supply-receipt">
-                                                <div class="supply-receipt-head">
-                                                    <strong>@receipt.ReceivedAt.ToLocalTime().ToString("g")</strong>
-                                                    <span class="fargo-muted">@ActorName(receipt.ActorGuid)</span>
-                                                </div>
-                                                <ul class="supply-receipt-lines">
-                                                    @foreach (var line in receipt.Lines)
-                                                    {
-                                                        <li>
-                                                            <span>@ArticleName(line.ArticleGuid)</span>
-                                                            <span class="fargo-muted">@Format(line.Quantity)</span>
-                                                            @if (line.CreatedItemGuids.Count > 0)
-                                                            {
-                                                                <span class="fargo-muted">@T["Receipts_ItemsCreated", line.CreatedItemGuids.Count]</span>
+                                                                <span class="supply-line-stat"><span class="muted">@T["Col_Ordered"]</span> @Format(line.Ordered)</span>
+                                                                <span class="supply-line-stat"><span class="muted">@T["Col_Received"]</span> @Format(line.Received)</span>
+                                                                <span class="supply-line-stat"><span class="muted">@T["Col_Outstanding"]</span> @Format(line.Outstanding)</span>
                                                             }
                                                         </li>
                                                     }
                                                 </ul>
-                                            </FluentCard>
-                                        }
-                                    }
-                                </section>
-                            </FluentTab>
+                                            }
 
-                            <FluentTab Id="@SupplyOrderTabs.Partitions" Label="@T["Tab_Partitions"]">
-                                <section class="fargo-section">
-                                    <SectionHeader Title="@T["Section_Partitions"]" Help="SupplyOrderHelp.Partitions" />
-                                    <PartitionList Partitions="order.Partitions" EmptyText="@T["Partitions_Empty"]" />
-                                </section>
-                            </FluentTab>
-                        </FluentTabs>
-                    }
+                                            @if (_canEditDraft && _access.CanReadArticles)
+                                            {
+                                                <div class="supply-line-add">
+                                                    <h3 class="supply-subhead">@T["Lines_Add"]</h3>
+                                                    <ArticleSelectList Selected="@(_addArticle is { } a ? [a.Guid] : [])" Unavailable="AddArticleReason"
+                                                                       Disabled="_busy" OnToggle="ChooseAddArticle" />
+                                                    <div class="supply-line-add-row">
+                                                        <FluentNumberField TValue="double?" @bind-Value="_addQuantity" Min="0" Step="0.01" Disabled="_busy"
+                                                                           Placeholder="@T["Col_Ordered"]" aria-label="@T["Col_Ordered"]" />
+                                                        <FluentButton Appearance="Appearance.Outline" Disabled="@(_busy || _addArticle is null || _addQuantity is not > 0)" OnClick="AddLineAsync">
+                                                            @T["Lines_AddButton"]
+                                                        </FluentButton>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </section>
+
+                                        @if (_canEditDraft)
+                                        {
+                                            <section>
+                                                <SectionHeader Title="@T["Section_ReceivingContainer"]" Help="SupplyOrderHelp.General" />
+                                                <ContainerPicker Value="@_containerChoice" ValueChanged="SetContainerAsync" NoneText="@T["Value_NoContainer"]" Disabled="_busy" />
+                                            </section>
+                                        }
+                                    </div>
+                                </FluentTab>
+
+                                <FluentTab Id="@SupplyOrderTabs.Receipts" Label="@T["Tab_Receipts"]">
+                                    <div class="tab-content">
+                                        <section>
+                                            <SectionHeader Title="@T["Section_Receipts"]" Help="SupplyOrderHelp.Receipts" />
+                                            @if (_receipts is null)
+                                            {
+                                                <div class="details-center"><FluentProgressRing Width="24px" /></div>
+                                            }
+                                            else if (_receipts.Count == 0)
+                                            {
+                                                <p class="muted">@T["Receipts_Empty"]</p>
+                                            }
+                                            else
+                                            {
+                                                <ul class="supply-receipts">
+                                                    @foreach (var receipt in _receipts)
+                                                    {
+                                                        <li class="supply-receipt">
+                                                            <div class="supply-receipt-head">
+                                                                <strong>@receipt.ReceivedAt.ToLocalTime().ToString("g")</strong>
+                                                                <span class="muted">@ActorName(receipt.ActorGuid)</span>
+                                                            </div>
+                                                            <ul class="supply-receipt-lines">
+                                                                @foreach (var line in receipt.Lines)
+                                                                {
+                                                                    <li>
+                                                                        <span>@ArticleName(line.ArticleGuid)</span>
+                                                                        <span class="muted">@Format(line.Quantity)</span>
+                                                                        @if (line.CreatedItemGuids.Count > 0)
+                                                                        {
+                                                                            <span class="muted">@T["Receipts_ItemsCreated", line.CreatedItemGuids.Count]</span>
+                                                                        }
+                                                                    </li>
+                                                                }
+                                                            </ul>
+                                                        </li>
+                                                    }
+                                                </ul>
+                                            }
+                                        </section>
+                                    </div>
+                                </FluentTab>
+
+                                <FluentTab Id="@SupplyOrderTabs.Partitions" Label="@T["Tab_Partitions"]">
+                                    <div class="tab-content">
+                                        <section>
+                                            <SectionHeader Title="@T["Section_Partitions"]" Help="SupplyOrderHelp.Partitions" />
+                                            @if (order.Partitions.Count == 0)
+                                            {
+                                                <p class="muted">@T["Partitions_Empty"]</p>
+                                            }
+                                            else
+                                            {
+                                                <ul class="partition-list">
+                                                    @foreach (var partition in order.Partitions)
+                                                    {
+                                                        <li><PartitionName Guid="partition.Guid" Name="@partition.Name" State="partition.State" /></li>
+                                                    }
+                                                </ul>
+                                            }
+                                        </section>
+                                    </div>
+                                </FluentTab>
+                            </FluentTabs>
+                        }
+                    </div>
                 }
             </DetailsStatus>
         </section>
@@ -329,10 +342,12 @@ else
 
     private string? _search;
     private int? _statusFilter;
-    private int _page = 1;
-    private int _totalPages = 1;
+    private int _page;
+    private int _total;
+    private bool _hasNext;
     private readonly List<SupplyOrderListItem> _orders = [];
     private bool _listLoading;
+    private bool _listLoadingMore;
     private string? _listError;
 
     private Guid? _shownGuid;
@@ -389,7 +404,7 @@ else
 
         if (_access.CanReadSupplyOrders)
         {
-            await LoadListAsync();
+            await LoadListAsync(reset: true);
         }
 
         Created.Created += OnEntityCreatedAsync;
@@ -412,41 +427,49 @@ else
         }
     }
 
-    private async Task SearchAsync(string? value)
+    private Task SearchChangedAsync(string? value)
     {
         _search = value;
-        _page = 1;
 
-        await LoadListAsync();
+        return LoadListAsync(reset: true);
     }
 
-    private async Task OnStatusChangedAsync(string? value)
+    private Task OnStatusChangedAsync(string? value)
     {
         _statusFilter = int.TryParse(value, out var status) ? status : null;
-        _page = 1;
 
-        await LoadListAsync();
+        return LoadListAsync(reset: true);
     }
 
-    private Task GoToPageAsync(int page)
-    {
-        _page = page;
+    private Task LoadMoreAsync() => LoadListAsync(reset: false);
 
-        return LoadListAsync();
-    }
-
-    private async Task LoadListAsync()
+    private async Task LoadListAsync(bool reset)
     {
-        _listLoading = true;
+        if (reset)
+        {
+            _page = 0;
+            _listLoading = true;
+        }
+        else
+        {
+            _listLoadingMore = true;
+        }
+
         _listError = null;
 
         try
         {
-            var result = await SupplyApi.GetPageAsync(new SupplyOrderQuery(_statusFilter, _search), _page, Limit);
+            var result = await SupplyApi.GetPageAsync(new SupplyOrderQuery(_statusFilter, _search), _page + 1, Limit);
 
-            _orders.Clear();
+            if (reset)
+            {
+                _orders.Clear();
+            }
+
             _orders.AddRange(result.Items);
-            _totalPages = Math.Max(1, (int)Math.Ceiling(result.TotalCount / (double)Limit));
+            _page++;
+            _total = result.TotalCount;
+            _hasNext = result.HasNextPage;
         }
         catch (Exception ex) when (IsHandled(ex, out var message))
         {
@@ -455,6 +478,17 @@ else
         finally
         {
             _listLoading = false;
+            _listLoadingMore = false;
+        }
+    }
+
+    private async Task SelectedChangedAsync(Guid guid, bool selected)
+    {
+        if (selected && guid != SupplyOrderGuid)
+        {
+            Navigation.NavigateTo($"/supply-orders/{guid}");
+
+            await Task.CompletedTask;
         }
     }
 
@@ -669,7 +703,7 @@ else
                 builder.CloseElement();
                 break;
             case ReferenceState.Loading:
-                builder.AddContent(4, C["State_Loading"]);
+                builder.AddContent(4, T["State_Loading"]);
                 break;
             default:
                 builder.AddContent(5, T["Container_Restricted"]);
@@ -729,7 +763,7 @@ else
 
         if (reloadList)
         {
-            await LoadListAsync();
+            await LoadListAsync(reset: true);
         }
 
         await LoadDetailsAsync();
@@ -864,7 +898,7 @@ else
         _receiving = false;
         _pendingNotice = T["Notice_Received"];
 
-        await LoadListAsync();
+        await LoadListAsync(reset: true);
         await LoadDetailsAsync();
 
         _notice = _pendingNotice;
@@ -897,7 +931,7 @@ else
 
         return InvokeAsync(async () =>
         {
-            await LoadListAsync();
+            await LoadListAsync(reset: true);
             StateHasChanged();
         });
     }

@@ -101,6 +101,11 @@ public sealed class SupplyOrderService(CurrentUserApi api, NameResolver nameReso
                 Reference = model.Reference?.Trim(),
                 Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description,
                 ReceivingContainerGuid = model.ReceivingContainer?.Guid,
+                Lines = model.Lines.Count == 0
+                    ? null
+                    : model.Lines
+                        .Select(l => new SupplyOrderLineCreateDto { ArticleGuid = l.ArticleGuid, OrderedQuantity = new Scalar { Double = l.Quantity } })
+                        .ToList(),
                 PartitionsToAdd = model.Partitions.Select(p => (Guid?)p.Guid).ToList()
             },
             cancellationToken: cancellationToken);

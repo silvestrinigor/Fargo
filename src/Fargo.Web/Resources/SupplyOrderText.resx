@@ -12,6 +12,10 @@
   <data name="List_StatusFilter" xml:space="preserve"><value>Filter by status</value></data>
   <data name="List_StatusAll" xml:space="preserve"><value>All statuses</value></data>
   <data name="List_Empty" xml:space="preserve"><value>No supply orders match.</value></data>
+  <data name="List_NoMatch" xml:space="preserve"><value>No supply order matches your search.</value></data>
+  <data name="List_ClearSearch" xml:space="preserve"><value>Clear search</value></data>
+  <data name="List_LoadMore" xml:space="preserve"><value>Load more</value></data>
+  <data name="List_Summary" xml:space="preserve"><value>{0} supply orders</value></data>
   <data name="Details_SelectOne" xml:space="preserve"><value>Select a supply order to see its details.</value></data>
   <data name="Details_NotAvailable" xml:space="preserve"><value>This supply order is not available.</value></data>
   <data name="Details_NoAccess" xml:space="preserve"><value>You do not have access to this supply order.</value></data>
@@ -46,11 +50,15 @@
   <data name="Lines_Empty" xml:space="preserve"><value>This order has no lines yet.</value></data>
   <data name="Lines_Add" xml:space="preserve"><value>Add a line</value></data>
   <data name="Lines_AddButton" xml:space="preserve"><value>Add line</value></data>
+  <data name="Lines_AlreadyAdded" xml:space="preserve"><value>That article is already on the order.</value></data>
+  <data name="Lines_WholeRequired" xml:space="preserve"><value>An entity-tracked article must be ordered in whole units.</value></data>
   <data name="Receipts_Empty" xml:space="preserve"><value>Nothing has been received yet.</value></data>
   <data name="Receipts_ItemsCreated" xml:space="preserve"><value>{0} items created</value></data>
   <data name="Partitions_Empty" xml:space="preserve"><value>This order is in no partition.</value></data>
   <data name="Article_Restricted" xml:space="preserve"><value>Restricted article</value></data>
   <data name="Actor_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Action_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="State_Loading" xml:space="preserve"><value>Loading...</value></data>
   <data name="Action_Place" xml:space="preserve"><value>Place</value></data>
   <data name="Action_Receive" xml:space="preserve"><value>Receive</value></data>
   <data name="Action_Close" xml:space="preserve"><value>Close</value></data>

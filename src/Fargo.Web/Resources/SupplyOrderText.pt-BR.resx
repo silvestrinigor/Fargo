@@ -12,6 +12,10 @@
   <data name="List_StatusFilter" xml:space="preserve"><value>Filtrar por status</value></data>
   <data name="List_StatusAll" xml:space="preserve"><value>Todos os status</value></data>
   <data name="List_Empty" xml:space="preserve"><value>Nenhum pedido de suprimento corresponde.</value></data>
+  <data name="List_NoMatch" xml:space="preserve"><value>Nenhum pedido de suprimento corresponde à sua busca.</value></data>
+  <data name="List_ClearSearch" xml:space="preserve"><value>Limpar busca</value></data>
+  <data name="List_LoadMore" xml:space="preserve"><value>Carregar mais</value></data>
+  <data name="List_Summary" xml:space="preserve"><value>{0} pedidos de suprimento</value></data>
   <data name="Details_SelectOne" xml:space="preserve"><value>Selecione um pedido de suprimento para ver os detalhes.</value></data>
   <data name="Details_NotAvailable" xml:space="preserve"><value>Este pedido de suprimento não está disponível.</value></data>
   <data name="Details_NoAccess" xml:space="preserve"><value>Você não tem acesso a este pedido de suprimento.</value></data>
@@ -46,11 +50,15 @@
   <data name="Lines_Empty" xml:space="preserve"><value>Este pedido ainda não tem linhas.</value></data>
   <data name="Lines_Add" xml:space="preserve"><value>Adicionar uma linha</value></data>
   <data name="Lines_AddButton" xml:space="preserve"><value>Adicionar linha</value></data>
+  <data name="Lines_AlreadyAdded" xml:space="preserve"><value>Esse artigo já está no pedido.</value></data>
+  <data name="Lines_WholeRequired" xml:space="preserve"><value>Um artigo rastreado por entidade deve ser pedido em unidades inteiras.</value></data>
   <data name="Receipts_Empty" xml:space="preserve"><value>Nada foi recebido ainda.</value></data>
   <data name="Receipts_ItemsCreated" xml:space="preserve"><value>{0} itens criados</value></data>
   <data name="Partitions_Empty" xml:space="preserve"><value>Este pedido não está em nenhuma partição.</value></data>
   <data name="Article_Restricted" xml:space="preserve"><value>Artigo restrito</value></data>
   <data name="Actor_Unknown" xml:space="preserve"><value>Desconhecido</value></data>
+  <data name="Action_Delete" xml:space="preserve"><value>Excluir</value></data>
+  <data name="State_Loading" xml:space="preserve"><value>Carregando...</value></data>
   <data name="Action_Place" xml:space="preserve"><value>Enviar</value></data>
   <data name="Action_Receive" xml:space="preserve"><value>Receber</value></data>
   <data name="Action_Close" xml:space="preserve"><value>Fechar</value></data>
