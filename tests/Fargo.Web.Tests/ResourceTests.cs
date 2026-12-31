@@ -78,6 +78,16 @@ public partial class ResourceTests
     }
 
     [Fact]
+    public void EveryAuditLogType_ShouldHaveACommandLabel()
+    {
+        var keys = Entries(Path.Combine(ResourcesDirectory(), "AuditText.resx"));
+
+        var missing = Enum.GetNames<Fargo.Core.Audits.AuditLogType>().Where(name => !keys.ContainsKey($"Command_{name}"));
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
     public void EveryResourceMarker_ShouldResolveFromTheAssembly()
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");

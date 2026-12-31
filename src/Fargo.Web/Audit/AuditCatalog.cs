@@ -1,4 +1,7 @@
 using Fargo.Web.Authentication;
+using Fargo.Web.Resources;
+using Microsoft.Extensions.Localization;
+using System.Text.RegularExpressions;
 
 namespace Fargo.Web.Audit;
 
@@ -9,8 +12,16 @@ public sealed record CatalogItem(int Id, string Name);
 /// The audit-log-type and source-type catalogs, which name the numeric codes an audit log carries. Scoped, so the
 /// two lists are read once per circuit and shared by the result list, the filter form and the details dialog.
 /// </summary>
-public sealed class AuditCatalog(CurrentUserApi api)
+/// <remarks>
+/// Command types are worded from <c>Resources/AuditText.resx</c> (<c>Command_{Name}</c>, where <c>Name</c> is the
+/// API's audit-log-type name, such as <c>UserDelete</c>). A type with no resource entry falls back to its name with
+/// spaces inserted, so a command added on the server still reads sensibly before it is translated.
+/// </remarks>
+public sealed partial class AuditCatalog(CurrentUserApi api, IStringLocalizer<AuditText> text)
 {
+    [GeneratedRegex(@"(?<=[a-z0-9])(?=[A-Z])")]
+    private static partial Regex WordBoundary();
+
     private readonly SemaphoreSlim _gate = new(1, 1);
     private IReadOnlyList<CatalogItem>? _types;
     private IReadOnlyList<CatalogItem>? _sources;
@@ -47,13 +58,32 @@ public sealed class AuditCatalog(CurrentUserApi api)
             var types = await client.V1.Metadata.AuditLogTypes.GetAsync(cancellationToken: cancellationToken) ?? [];
             var sources = await client.V1.Metadata.AuditSourceTypes.GetAsync(cancellationToken: cancellationToken) ?? [];
 
-            _types = Map(types);
+            _types = MapTypes(types);
             _sources = Map(sources);
         }
         finally
         {
             _gate.Release();
         }
+    }
+
+    // Command types are worded through AuditText; a type with no entry falls back to its spaced-out name.
+    private IReadOnlyList<CatalogItem> MapTypes(IEnumerable<Fargo.Client.Models.CatalogEntryDto> entries)
+        => [.. entries
+            .Where(e => e.Id.HasValue)
+            .Select(e => new CatalogItem(e.Id!.Value, TypeLabel(e.Name, e.Id!.Value)))
+            .OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)];
+
+    private string TypeLabel(string? apiName, int code)
+    {
+        if (string.IsNullOrWhiteSpace(apiName))
+        {
+            return code.ToString();
+        }
+
+        var localized = text[$"Command_{apiName}"];
+
+        return localized.ResourceNotFound ? WordBoundary().Replace(apiName, " ") : localized.Value;
     }
 
     private static IReadOnlyList<CatalogItem> Map(IEnumerable<Fargo.Client.Models.CatalogEntryDto> entries)

@@ -52,4 +52,76 @@
   <data name="Help_Results_Title" xml:space="preserve"><value>Results</value></data>
   <data name="Help_Results_P1" xml:space="preserve"><value>Every command that changed data, newest first: what ran it, who ran it, from where and when. Open Details for the full data each command captured.</value></data>
   <data name="Help_Results_P2" xml:space="preserve"><value>Audit logs are a permanent record: they are never edited, and they are removed only with the actor that created them.</value></data>
+  <data name="Command_ArticleCreate" xml:space="preserve"><value>Create article</value></data>
+  <data name="Command_ArticleUpdate" xml:space="preserve"><value>Update article</value></data>
+  <data name="Command_ArticleSetActive" xml:space="preserve"><value>Set article active</value></data>
+  <data name="Command_ArticleSetPartitions" xml:space="preserve"><value>Set article partitions</value></data>
+  <data name="Command_ArticleDelete" xml:space="preserve"><value>Delete article</value></data>
+  <data name="Command_ItemAssemble" xml:space="preserve"><value>Assemble item</value></data>
+  <data name="Command_ItemDisassemble" xml:space="preserve"><value>Disassemble item</value></data>
+  <data name="Command_ArticleCreateVariation" xml:space="preserve"><value>Create variation article</value></data>
+  <data name="Command_ArticleCreatePack" xml:space="preserve"><value>Create pack article</value></data>
+  <data name="Command_ArticleCreateKit" xml:space="preserve"><value>Create kit article</value></data>
+  <data name="Command_ArticleCreateContainer" xml:space="preserve"><value>Create container article</value></data>
+  <data name="Command_ItemCreate" xml:space="preserve"><value>Create item</value></data>
+  <data name="Command_ItemSetPartitions" xml:space="preserve"><value>Set item partitions</value></data>
+  <data name="Command_ItemSetLocation" xml:space="preserve"><value>Set item location</value></data>
+  <data name="Command_ItemRemoveFromContainer" xml:space="preserve"><value>Remove item from container</value></data>
+  <data name="Command_ItemDelete" xml:space="preserve"><value>Delete item</value></data>
+  <data name="Command_ItemSetLost" xml:space="preserve"><value>Mark item as lost</value></data>
+  <data name="Command_ItemSetFixed" xml:space="preserve"><value>Mark item as found</value></data>
+  <data name="Command_ItemUpdate" xml:space="preserve"><value>Update item</value></data>
+  <data name="Command_PartitionCreate" xml:space="preserve"><value>Create partition</value></data>
+  <data name="Command_PartitionUpdate" xml:space="preserve"><value>Update partition</value></data>
+  <data name="Command_PartitionSetParent" xml:space="preserve"><value>Set partition parent</value></data>
+  <data name="Command_PartitionDelete" xml:space="preserve"><value>Delete partition</value></data>
+  <data name="Command_UserCreate" xml:space="preserve"><value>Create user</value></data>
+  <data name="Command_UserUpdate" xml:space="preserve"><value>Update user</value></data>
+  <data name="Command_UserSetActive" xml:space="preserve"><value>Set user active</value></data>
+  <data name="Command_UserSetPermissions" xml:space="preserve"><value>Set user permissions</value></data>
+  <data name="Command_UserSetUserGroups" xml:space="preserve"><value>Set user groups</value></data>
+  <data name="Command_UserSetPartitions" xml:space="preserve"><value>Set user partitions</value></data>
+  <data name="Command_UserResetPassword" xml:space="preserve"><value>Reset user password</value></data>
+  <data name="Command_UserSetPasswordExpiration" xml:space="preserve"><value>Set user password expiration</value></data>
+  <data name="Command_UserRemovePasswordExpiration" xml:space="preserve"><value>Remove user password expiration</value></data>
+  <data name="Command_UserDelete" xml:space="preserve"><value>Delete user</value></data>
+  <data name="Command_UserGroupCreate" xml:space="preserve"><value>Create user group</value></data>
+  <data name="Command_UserGroupUpdate" xml:space="preserve"><value>Update user group</value></data>
+  <data name="Command_UserGroupSetActive" xml:space="preserve"><value>Set user group active</value></data>
+  <data name="Command_UserGroupSetPermissions" xml:space="preserve"><value>Set user group permissions</value></data>
+  <data name="Command_UserGroupSetPartitions" xml:space="preserve"><value>Set user group partitions</value></data>
+  <data name="Command_UserGroupSetParent" xml:space="preserve"><value>Set user group parent</value></data>
+  <data name="Command_UserGroupRemoveParent" xml:space="preserve"><value>Remove user group parent</value></data>
+  <data name="Command_UserGroupDelete" xml:space="preserve"><value>Delete user group</value></data>
+  <data name="Command_ServiceAccountCreate" xml:space="preserve"><value>Create service account</value></data>
+  <data name="Command_ServiceAccountUpdate" xml:space="preserve"><value>Update service account</value></data>
+  <data name="Command_ServiceAccountSetActive" xml:space="preserve"><value>Set service account active</value></data>
+  <data name="Command_ServiceAccountSetPermissions" xml:space="preserve"><value>Set service account permissions</value></data>
+  <data name="Command_ServiceAccountSetPartitions" xml:space="preserve"><value>Set service account partitions</value></data>
+  <data name="Command_ServiceAccountDelete" xml:space="preserve"><value>Delete service account</value></data>
+  <data name="Command_ServiceAccountRotateSecret" xml:space="preserve"><value>Rotate service account secret</value></data>
+  <data name="Command_IdentityLogin" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Command_IdentityLogout" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Command_IdentityRefresh" xml:space="preserve"><value>Refresh session</value></data>
+  <data name="Command_IdentityPasswordChange" xml:space="preserve"><value>Change password</value></data>
+  <data name="Command_ServiceToken" xml:space="preserve"><value>Issue service token</value></data>
+  <data name="Command_InitializeSystem" xml:space="preserve"><value>Initialize system</value></data>
+  <data name="Command_SettingSet" xml:space="preserve"><value>Change setting</value></data>
+  <data name="Command_EventPublicationSet" xml:space="preserve"><value>Change event publication</value></data>
+  <data name="Command_SupplyOrderCreate" xml:space="preserve"><value>Create supply order</value></data>
+  <data name="Command_SupplyOrderAddLine" xml:space="preserve"><value>Add supply order line</value></data>
+  <data name="Command_SupplyOrderChangeLineQuantity" xml:space="preserve"><value>Change supply order line quantity</value></data>
+  <data name="Command_SupplyOrderRemoveLine" xml:space="preserve"><value>Remove supply order line</value></data>
+  <data name="Command_SupplyOrderSetReceivingContainer" xml:space="preserve"><value>Set supply order receiving container</value></data>
+  <data name="Command_SupplyOrderPlace" xml:space="preserve"><value>Place supply order</value></data>
+  <data name="Command_SupplyOrderReceive" xml:space="preserve"><value>Receive supply order</value></data>
+  <data name="Command_SupplyOrderCancel" xml:space="preserve"><value>Cancel supply order</value></data>
+  <data name="Command_SupplyOrderClose" xml:space="preserve"><value>Close supply order</value></data>
+  <data name="Command_StockAdd" xml:space="preserve"><value>Add stock</value></data>
+  <data name="Command_StockRemove" xml:space="preserve"><value>Remove stock</value></data>
+  <data name="Command_StockMove" xml:space="preserve"><value>Move stock</value></data>
+  <data name="Command_StockMarkLost" xml:space="preserve"><value>Mark stock lost</value></data>
+  <data name="Command_StockMarkFound" xml:space="preserve"><value>Mark stock found</value></data>
+  <data name="Command_StockAssemble" xml:space="preserve"><value>Assemble stock</value></data>
+  <data name="Command_StockDisassemble" xml:space="preserve"><value>Disassemble stock</value></data>
 </root>
