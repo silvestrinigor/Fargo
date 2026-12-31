@@ -15,7 +15,7 @@
     <div class="audit-summary" aria-live="polite">
         @if (_error is null)
         {
-            <span>@T.Plural(_pagination.TotalItemCount ?? 0, "Results_Count")</span>
+            <span>@T.Plural(_totalItems, "Results_Count")</span>
         }
     </div>
 
@@ -76,8 +76,9 @@
     private string? _error;
     private AuditFilter? _applied;
     private RenderFragment _empty = default!;
+    private int _totalItems;
 
-    private int PageCount => Math.Max(1, ((_pagination.TotalItemCount ?? 0) + PageSize - 1) / PageSize);
+    private int PageCount => Math.Max(1, (_totalItems + PageSize - 1) / PageSize);
 
     private Task GoToPageAsync(int page) => _pagination.SetCurrentPageIndexAsync(page - 1);
 
@@ -112,6 +113,10 @@
             var result = await Audit.ListAsync(Filter, SortFor(request), page, PageSize, request.CancellationToken);
 
             _error = null;
+            _totalItems = result.TotalCount;
+
+            // The grid sets the pagination total only after this returns, so re-render now to show the pager and count.
+            await InvokeAsync(StateHasChanged);
 
             return GridItemsProviderResult.From(result.Rows.ToList(), result.TotalCount);
         }
