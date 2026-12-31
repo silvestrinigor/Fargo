@@ -7,8 +7,14 @@ Fargo HTTP API through the real `Fargo.Client` client and runs two scenarios.
 
 1. **Authenticate** as the seeded admin user.
 2. **Create container articles + items** (articles of `ArticleType.Container`,
-   each with one concrete container item).
-3. **Create product articles**, each with several concrete items.
+   each with one concrete container item). Each container article is created with
+   full detail (colour, mass, the three dimensions, shelf life, external id, unit
+   value score and a generous maximum mass); the first one is read back and every
+   value asserted to round-trip.
+3. **Create product articles**, each with several concrete items. Each product
+   article is created entity-tracked with full detail (colour, mass, the three
+   dimensions, shelf life, a unique external id and unit value score); the first
+   one is read back and every value asserted to round-trip.
 4. **Place** every item into a starting container (round-robin).
 5. **Relocate** items between containers with a seeded sequence of random moves
    (`PATCH /v1/items/{guid}` with `ParentItemContainerGuid`).
@@ -205,6 +211,54 @@ password reset/change, password expiration, and activation. See
 39. **Activation gates login**: a deactivated user cannot log in; once
     reactivated it can again.
 
+## Article update scenario
+
+Toggle with `Workflow:RunArticleUpdateScenario`. Edits an article's mutable
+detail through `PATCH /v1/articles/{guid}`, complementing the article-property
+scenario, which only covers creation. See `ArticleUpdateScenario.cs`.
+
+40. **Edit then clear**: an article is created fully populated, then a PATCH
+    changes every mutable value (name, description, colour, mass, all three
+    dimensions, shelf life, external id and unit value score) — each change is
+    asserted on read-back. A second PATCH clears the optional values with the
+    `Remove*` flags (and the per-axis dimension remove flags); each value comes
+    back `null`, while the name (which has no remove flag) is left unchanged.
+
+## Container restriction scenario
+
+Toggle with `Workflow:RunContainerRestrictionScenario`. Proves container
+restrictions through the item set-location endpoint
+(`PUT /v1/items/{guid}/location` with the `enforceMaxMass` / `enforceMaxVolume`
+flags). See `ContainerRestrictionScenario.cs`.
+
+41. **Maximum mass**: with a 25 kg container and 10 kg units, placing the first
+    two (10, then 20 kg) is allowed; a third (30 kg) is rejected (400) when
+    `enforceMaxMass` is set, and the same placement succeeds when it is not —
+    the limit is off by default.
+42. **Maximum volume**: with a 1.5 m³ container and 1 m³ units, the first unit is
+    allowed; a second (2 m³) is rejected (400) when `enforceMaxVolume` is set, and
+    allowed through when it is not.
+43. **Allowed-articles list**: a container accepts only one article, at most two
+    units of it. The first two allowed units go in; a third is rejected (400) for
+    exceeding the per-article maximum quantity, and an article that is not on the
+    list is rejected (400). The allow-list is always enforced, independent of the
+    mass/volume flags.
+
+## Item shelf-life / expiry scenario
+
+Toggle with `Workflow:RunItemExpiryScenario`. Verifies how an item's expiry is
+derived from its production date and its article's shelf life. See
+`ItemExpiryScenario.cs`.
+
+44. **Expiry from shelf life**: for an article with a 30-day shelf life, an item
+    given a production date expires exactly that date plus 30 days; an item
+    created with `producedNow` is dated by the server and also expires; an item
+    with no production date records none and never expires.
+45. **No shelf life, no expiry**: a dated item of an article without a shelf life
+    records its production date but has no expiry.
+46. **Production-date conflict**: creating an item with both `producedAt` and
+    `producedNow` is rejected (400).
+
 This is an internal driver, not a shipped artifact. It is not packaged and has
 no independent version.
 
@@ -269,6 +323,9 @@ not in code:
 | `RunIdentityScenarios` | When `true`, also run the identity/authorization scenario |
 | `RunInventoryScenarios` | When `true`, also run the inventory calculation scenario |
 | `RunArticlePropertyScenarios` | When `true`, also run the article-property coverage scenario |
+| `RunArticleUpdateScenario` | When `true`, also run the article-update (edit/clear) scenario |
+| `RunContainerRestrictionScenario` | When `true`, also run the container-restriction scenario |
+| `RunItemExpiryScenario` | When `true`, also run the item shelf-life / expiry scenario |
 | `RunStockEventScenarios` | When `true`, also run the event-tracked item-events scenario |
 | `RunStockMovementScenario` | When `true`, also run the multi-container stock-movement scenario |
 | `RunServiceAccountScenario` | When `true`, also run the service-account lifecycle scenario |

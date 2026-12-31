@@ -84,6 +84,33 @@ public sealed class WorkflowOptions
     public bool RunArticlePropertyScenarios { get; init; } = true;
 
     /// <summary>
+    /// When true, the workflow runs the article-update scenario: it creates an
+    /// article, edits its mutable detail (name, description, mass, dimensions,
+    /// shelf life, color, external id and unit value score) through
+    /// <c>PATCH /v1/articles/{guid}</c>, and then clears the optional values with
+    /// the <c>Remove*</c> flags, asserting each change round-trips on read-back.
+    /// </summary>
+    public bool RunArticleUpdateScenario { get; init; } = true;
+
+    /// <summary>
+    /// When true, the workflow runs the container-restriction scenario: it creates
+    /// containers with a maximum mass, a maximum volume and an allowed-articles
+    /// list, then proves a placement within the limit succeeds, one over the limit
+    /// is rejected when the matching enforce flag is set (and allowed through when
+    /// it is not), and a disallowed article is always rejected.
+    /// </summary>
+    public bool RunContainerRestrictionScenario { get; init; } = true;
+
+    /// <summary>
+    /// When true, the workflow runs the item shelf-life / expiry scenario: it
+    /// verifies an item's <c>ExpiresAt</c> is its production date plus the
+    /// article's shelf life, that an item with no production date or no shelf life
+    /// never expires, and that giving both a production date and "produced now" is
+    /// rejected.
+    /// </summary>
+    public bool RunItemExpiryScenario { get; init; } = true;
+
+    /// <summary>
     /// When true, the workflow runs the event-tracked item-events scenario:
     /// creating an event-tracked article, recording add/move/remove stock
     /// events, and verifying the computed event-based inventory.

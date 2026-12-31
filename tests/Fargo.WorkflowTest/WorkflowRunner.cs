@@ -20,6 +20,8 @@ namespace Fargo.WorkflowTest;
 /// </summary>
 public sealed class WorkflowRunner
 {
+    private const int TrackingEntity = 1;
+
     private readonly FargoApiClient _client;
     private readonly ITokenStore _tokenStore;
     private readonly WorkflowOptions _options;
@@ -69,6 +71,12 @@ public sealed class WorkflowRunner
 
         Log.Info($"Article props scenario: {(_options.RunArticlePropertyScenarios ? "enabled" : "disabled")}");
 
+        Log.Info($"Article update scenario: {(_options.RunArticleUpdateScenario ? "enabled" : "disabled")}");
+
+        Log.Info($"Container restriction scenario: {(_options.RunContainerRestrictionScenario ? "enabled" : "disabled")}");
+
+        Log.Info($"Item expiry scenario: {(_options.RunItemExpiryScenario ? "enabled" : "disabled")}");
+
         Log.Info($"Item events scenario: {(_options.RunStockEventScenarios ? "enabled" : "disabled")}");
 
         Log.Info($"Large-tree scenario: {(_options.RunLargeTreeScenario ? "enabled" : "disabled")}");
@@ -86,9 +94,9 @@ public sealed class WorkflowRunner
         await LoginAsync(cancellationToken);
 
         // --- Inventory scenario ---
-        var containers = await CreateContainersAsync(cancellationToken);
+        var containers = await CreateContainersAsync(check, cancellationToken);
 
-        var items = await CreateProductItemsAsync(cancellationToken);
+        var items = await CreateProductItemsAsync(check, cancellationToken);
 
         await PlaceItemsInitiallyAsync(items, containers, cancellationToken);
 
@@ -125,6 +133,27 @@ public sealed class WorkflowRunner
         {
             var articleProps = new ArticlePropertiesScenario(_client, _runTag, check);
             await articleProps.RunAsync(cancellationToken);
+        }
+
+        // --- Article update / edit scenario ---
+        if (_options.RunArticleUpdateScenario)
+        {
+            var articleUpdate = new ArticleUpdateScenario(_client, _runTag, check);
+            await articleUpdate.RunAsync(cancellationToken);
+        }
+
+        // --- Container restriction scenario ---
+        if (_options.RunContainerRestrictionScenario)
+        {
+            var containerRestriction = new ContainerRestrictionScenario(_client, _runTag, check);
+            await containerRestriction.RunAsync(cancellationToken);
+        }
+
+        // --- Item shelf-life / expiry scenario ---
+        if (_options.RunItemExpiryScenario)
+        {
+            var itemExpiry = new ItemExpiryScenario(_client, _runTag, check);
+            await itemExpiry.RunAsync(cancellationToken);
         }
 
         // --- Event-tracked item-events scenario ---
@@ -226,7 +255,7 @@ public sealed class WorkflowRunner
         Log.Success($"Logged in. Token valid until {auth.ExpiresAt.Value:u}.");
     }
 
-    private async Task<List<ContainerRef>> CreateContainersAsync(CancellationToken cancellationToken)
+    private async Task<List<ContainerRef>> CreateContainersAsync(Check check, CancellationToken cancellationToken)
     {
         Log.Step($"Creating {_options.Containers} container articles + items");
 
@@ -235,12 +264,27 @@ public sealed class WorkflowRunner
         for (var i = 1; i <= _options.Containers; i++)
         {
             var name = $"Container-{i:D2}";
+            var externalId = SampleData.Ean13($"container-{i}-{_runTag}");
 
             var articleGuid = await _client.V1.Articles.Container.PostAsync(
                 new ArticleCreateContainerDto
                 {
                     Name = name,
                     Description = $"Storage container #{i} created by the workflow test.",
+                    Color = SampleData.Color(i),
+                    Mass = FormattableString.Invariant($"{(5.0 + i):0.##} kg"),
+                    Dimension = new ArticleDimensionDto
+                    {
+                        LengthX = FormattableString.Invariant($"{40 + i} cm"),
+                        LengthY = FormattableString.Invariant($"{50 + i} cm"),
+                        LengthZ = FormattableString.Invariant($"{60 + i} cm"),
+                    },
+                    ShelfLife = "365.00:00:00",
+                    ExternalId = externalId,
+                    UnitValueScore = ((i - 1) % 10) + 1,
+                    // A generous cap: the inventory moves below never enforce limits, so
+                    // this only proves the maximum round-trips, not that it is applied.
+                    MaxMass = "1000 kg",
                 },
                 cancellationToken: cancellationToken)
                 ?? throw new InvalidOperationException($"Failed to create container article '{name}'.");
@@ -253,12 +297,46 @@ public sealed class WorkflowRunner
             containers.Add(new ContainerRef(name, articleGuid, itemGuid));
 
             Log.Success($"{name}: article {Short(articleGuid)}, item {Short(itemGuid)}");
+
+            if (i == 1)
+            {
+                await AssertContainerDetailAsync(check, articleGuid, name, externalId, cancellationToken);
+            }
         }
 
         return containers;
     }
 
-    private async Task<List<ItemRef>> CreateProductItemsAsync(CancellationToken cancellationToken)
+    private async Task AssertContainerDetailAsync(
+        Check check,
+        Guid articleGuid,
+        string name,
+        string externalId,
+        CancellationToken cancellationToken)
+    {
+        var dto = await _client.V1.Articles[articleGuid].GetAsync(cancellationToken: cancellationToken);
+        check.That(dto is not null, "container article is retrievable");
+
+        check.Equal(name, dto?.Name, "container name round-trips");
+
+        check.Equal(SampleData.Color(1), dto?.Color, "container color round-trips");
+
+        check.Equal("365.00:00:00", dto?.ShelfLife, "container shelf life round-trips");
+
+        check.Equal(externalId, dto?.ExternalId, "container external id round-trips");
+
+        check.Equal(1, dto?.UnitValueScore, "container unit value score round-trips");
+
+        check.That(dto?.Mass is not null, "container mass is set");
+
+        check.That(dto?.Dimension?.LengthX is not null, "container dimension X is set");
+
+        check.That(dto?.Container is not null, "container payload present");
+
+        check.That(dto?.Container?.MaxMass is not null, "container max mass round-trips");
+    }
+
+    private async Task<List<ItemRef>> CreateProductItemsAsync(Check check, CancellationToken cancellationToken)
     {
         Log.Step($"Creating {_options.Articles} product articles with {_options.ItemsPerArticle} items each");
 
@@ -267,15 +345,34 @@ public sealed class WorkflowRunner
         for (var a = 1; a <= _options.Articles; a++)
         {
             var articleName = $"Product-{a:D2}";
+            var externalId = SampleData.Ean13($"product-{a}-{_runTag}");
 
+            // Entity-tracked so the per-item placement and move path below stays valid.
             var articleGuid = await _client.V1.Articles.PostAsync(
                 new ArticleCreateDto
                 {
                     Name = articleName,
                     Description = $"Product article #{a} created by the workflow test.",
+                    TrackingMode = TrackingEntity,
+                    Color = SampleData.Color(a),
+                    Mass = FormattableString.Invariant($"{(0.5 * a + 1):0.##} kg"),
+                    Dimension = new ArticleDimensionDto
+                    {
+                        LengthX = FormattableString.Invariant($"{10 + a} cm"),
+                        LengthY = FormattableString.Invariant($"{20 + a} cm"),
+                        LengthZ = FormattableString.Invariant($"{30 + a} cm"),
+                    },
+                    ShelfLife = "90.00:00:00",
+                    ExternalId = externalId,
+                    UnitValueScore = ((a - 1) % 10) + 1,
                 },
                 cancellationToken: cancellationToken)
                 ?? throw new InvalidOperationException($"Failed to create product article '{articleName}'.");
+
+            if (a == 1)
+            {
+                await AssertProductDetailAsync(check, articleGuid, articleName, externalId, cancellationToken);
+            }
 
             for (var n = 1; n <= _options.ItemsPerArticle; n++)
             {
@@ -293,6 +390,40 @@ public sealed class WorkflowRunner
 
         Log.Info($"Total product items created: {items.Count}");
         return items;
+    }
+
+    private async Task AssertProductDetailAsync(
+        Check check,
+        Guid articleGuid,
+        string name,
+        string externalId,
+        CancellationToken cancellationToken)
+    {
+        var dto = await _client.V1.Articles[articleGuid].GetAsync(cancellationToken: cancellationToken);
+        check.That(dto is not null, "product article is retrievable");
+
+        check.Equal(name, dto?.Name, "product name round-trips");
+
+        check.Equal("Product article #1 created by the workflow test.", dto?.Description,
+            "product description round-trips");
+
+        check.Equal(TrackingEntity, dto?.TrackingMode, "product tracking mode is Entity");
+
+        check.Equal(SampleData.Color(1), dto?.Color, "product color round-trips");
+
+        check.Equal("90.00:00:00", dto?.ShelfLife, "product shelf life round-trips");
+
+        check.Equal(externalId, dto?.ExternalId, "product external id round-trips");
+
+        check.Equal(1, dto?.UnitValueScore, "product unit value score round-trips");
+
+        check.That(dto?.Mass is not null, "product mass is set");
+
+        check.That(dto?.Dimension?.LengthX is not null, "product dimension X is set");
+
+        check.That(dto?.Dimension?.LengthY is not null, "product dimension Y is set");
+
+        check.That(dto?.Dimension?.LengthZ is not null, "product dimension Z is set");
     }
 
     private async Task PlaceItemsInitiallyAsync(
