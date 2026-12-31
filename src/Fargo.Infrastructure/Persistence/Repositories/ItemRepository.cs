@@ -15,6 +15,8 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
     {
         return context.Items
         .Include(item => item.Article)
+            .ThenInclude(article => article.Container)
+                .ThenInclude(container => container!.AllowedArticles)
         .Include(item => item.Partitions)
         .Include(item => item.ParentItemContainer)
             .ThenInclude(parent => parent!.Article)
