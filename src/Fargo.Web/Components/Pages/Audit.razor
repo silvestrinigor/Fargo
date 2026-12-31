@@ -25,7 +25,14 @@ else
         </aside>
 
         <section class="fargo-layout-details audit-results" aria-label="@T["Page_ResultsLabel"]">
-            <AuditResultList Filter="_filter" />
+            @if (!_applied)
+            {
+                <StatusMessage>@T["Results_Prompt"]</StatusMessage>
+            }
+            else
+            {
+                <AuditResultList Filter="_filter" />
+            }
         </section>
     </div>
 }
@@ -33,6 +40,7 @@ else
 @code {
     private bool _checked;
     private bool _canRead;
+    private bool _applied;
     private AuditFilter _filter = AuditFilter.Empty;
 
     [SupplyParameterFromQuery(Name = "actor")] public Guid? ActorQuery { get; set; }
@@ -76,9 +84,17 @@ else
     }
 
     protected override void OnParametersSet()
-        => _filter = AuditFilter.FromQuery(ActorQuery, ActorTypeQuery, TypeQuery, SourceQuery, FromQuery, ToQuery);
+    {
+        _filter = AuditFilter.FromQuery(ActorQuery, ActorTypeQuery, TypeQuery, SourceQuery, FromQuery, ToQuery);
+
+        // A deep link with filters in the URL shows results at once; a fresh visit waits for the Search button.
+        _applied = _applied || _filter.HasAny;
+    }
 
     // Searching changes the URL, so a filtered view is linkable and the browser history works.
     private void ApplyFilter(AuditFilter filter)
-        => Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("audit", filter.ToQuery()));
+    {
+        _applied = true;
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("audit", filter.ToQuery()));
+    }
 }
