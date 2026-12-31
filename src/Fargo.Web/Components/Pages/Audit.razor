@@ -1,0 +1,84 @@
+@page "/audit"
+@attribute [Authorize]
+@using Fargo.Web.Audit
+@using Fargo.Web.Common
+@using Fargo.Web.Components.Audit
+@inject UserAccessService Access
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Fargo.Web.Resources.AuditText> T
+
+<PageTitle>@T["Page_Title"]</PageTitle>
+
+@if (!_checked)
+{
+    <div class="fargo-center"><FluentProgressRing /></div>
+}
+else if (!_canRead)
+{
+    <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Page_NoPermission"]</StatusMessage>
+}
+else
+{
+    <div class="fargo-layout">
+        <aside class="fargo-layout-list" aria-label="@T["Page_FilterLabel"]">
+            <AuditFilterForm Initial="_filter" OnApply="ApplyFilter" />
+        </aside>
+
+        <section class="fargo-layout-details audit-results" aria-label="@T["Page_ResultsLabel"]">
+            <AuditResultList Filter="_filter" />
+        </section>
+    </div>
+}
+
+@code {
+    private bool _checked;
+    private bool _canRead;
+    private AuditFilter _filter = AuditFilter.Empty;
+
+    [SupplyParameterFromQuery(Name = "actor")] public Guid? ActorQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "actorType")] public int? ActorTypeQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "type")] public int? TypeQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "source")] public int? SourceQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "from")] public string? FromQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "to")] public string? ToQuery { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The app is prerendered once before it turns interactive; reading access then would call the API twice.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            var access = await Access.GetAsync();
+            _canRead = access.CanReadAuditLogs;
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception)
+        {
+            // Without an answer from the API, offer nothing: the API enforces access anyway.
+            _canRead = false;
+        }
+
+        _checked = true;
+    }
+
+    protected override void OnParametersSet()
+        => _filter = AuditFilter.FromQuery(ActorQuery, ActorTypeQuery, TypeQuery, SourceQuery, FromQuery, ToQuery);
+
+    // Searching changes the URL, so a filtered view is linkable and the browser history works.
+    private void ApplyFilter(AuditFilter filter)
+        => Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("audit", filter.ToQuery()));
+}

@@ -1,0 +1,166 @@
+@* The audit logs matching the filter as a sortable, paged table: the command, the actor, the source, the origin
+   address and when, with a details action per row. Sorting and paging run on the server. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Audit
+@using Fargo.Web.Common
+@inject AuditService Audit
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IDialogService Dialogs
+@inject IStringLocalizer<AuditText> T
+
+<section class="audit-section">
+    <SectionHeader Title="@T["Page_ResultsLabel"]" Help="AuditHelp.Results" />
+
+    <div class="audit-summary" aria-live="polite">
+        @if (_error is null)
+        {
+            <span>@T.Plural(_pagination.TotalItemCount ?? 0, "Results_Count")</span>
+        }
+    </div>
+
+    @if (_error is not null)
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Error">@_error</StatusMessage>
+    }
+
+    <div class="audit-grid-wrap">
+        <div class="audit-grid-scroll">
+            <FluentDataGrid @ref="_grid" TGridItem="AuditRow" ItemsProvider="LoadAsync" Pagination="_pagination"
+                            GridTemplateColumns="1.4fr 1.2fr 1fr 1fr 1.2fr auto" Style="width: 100%;"
+                            EmptyContent="@_empty">
+                <TemplateColumn @ref="_typeColumn" Title="@T["Results_Col_Type"]" Sortable="true">
+                    @context.TypeLabel
+                </TemplateColumn>
+                <TemplateColumn @ref="_actorColumn" Title="@T["Results_Col_Actor"]" Sortable="true">
+                    @if (context.ActorGuid == WellKnownActors.System)
+                    {
+                        <span>@T["Actor_System"]</span>
+                    }
+                    else
+                    {
+                        <EntityReference Kind="EntityKind.User" Name="@context.Actor.Name" State="context.Actor.State" />
+                    }
+                </TemplateColumn>
+                <TemplateColumn Title="@T["Results_Col_Source"]">
+                    @context.SourceLabel
+                </TemplateColumn>
+                <TemplateColumn Title="@T["Results_Col_Ip"]">
+                    @(string.IsNullOrWhiteSpace(context.IpAddress) ? "—" : context.IpAddress)
+                </TemplateColumn>
+                <TemplateColumn @ref="_whenColumn" Title="@T["Results_Col_When"]" Sortable="true"
+                                IsDefaultSortColumn="true" InitialSortDirection="SortDirection.Descending">
+                    @When(context)
+                </TemplateColumn>
+                <TemplateColumn Title="" Align="Align.End">
+                    <FluentButton Appearance="Appearance.Stealth" Title="@T["Results_Details"]" aria-label="@T["Results_Details"]"
+                                  OnClick="() => ShowDetailsAsync(context)">
+                        <FluentIcon Value="@(new RegularIcons.Size16.Info())" Color="Color.Custom" CustomColor="currentColor" />
+                    </FluentButton>
+                </TemplateColumn>
+            </FluentDataGrid>
+        </div>
+
+        <Pager Page="_pagination.CurrentPageIndex + 1" TotalPages="PageCount" OnPage="GoToPageAsync" />
+    </div>
+</section>
+
+@code {
+    private const int PageSize = 50;
+
+    private readonly PaginationState _pagination = new() { ItemsPerPage = PageSize };
+    private FluentDataGrid<AuditRow>? _grid;
+    private TemplateColumn<AuditRow>? _typeColumn;
+    private TemplateColumn<AuditRow>? _actorColumn;
+    private TemplateColumn<AuditRow>? _whenColumn;
+    private string? _error;
+    private AuditFilter? _applied;
+    private RenderFragment _empty = default!;
+
+    private int PageCount => Math.Max(1, ((_pagination.TotalItemCount ?? 0) + PageSize - 1) / PageSize);
+
+    private Task GoToPageAsync(int page) => _pagination.SetCurrentPageIndexAsync(page - 1);
+
+    [Parameter, EditorRequired] public AuditFilter Filter { get; set; } = AuditFilter.Empty;
+
+    protected override void OnInitialized()
+        => _empty = @<p class="fargo-muted">@T["Results_Empty"]</p>;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_applied == Filter)
+        {
+            return;
+        }
+
+        _applied = Filter;
+
+        await _pagination.SetCurrentPageIndexAsync(0);
+
+        if (_grid is not null)
+        {
+            await _grid.RefreshDataAsync();
+        }
+    }
+
+    private async ValueTask<GridItemsProviderResult<AuditRow>> LoadAsync(GridItemsProviderRequest<AuditRow> request)
+    {
+        var page = request.StartIndex / PageSize + 1;
+
+        try
+        {
+            var result = await Audit.ListAsync(Filter, SortFor(request), page, PageSize, request.CancellationToken);
+
+            _error = null;
+
+            return GridItemsProviderResult.From(result.Rows.ToList(), result.TotalCount);
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return GridItemsProviderResult.From(new List<AuditRow>(), 0);
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            _error = Errors.Message(ex);
+
+            await InvokeAsync(StateHasChanged);
+
+            return GridItemsProviderResult.From(new List<AuditRow>(), 0);
+        }
+    }
+
+    private string? SortFor(GridItemsProviderRequest<AuditRow> request)
+    {
+        if (request.SortByColumn == _typeColumn)
+        {
+            return request.SortByAscending ? "auditlogtype" : "-auditlogtype";
+        }
+
+        if (request.SortByColumn == _actorColumn)
+        {
+            return request.SortByAscending ? "actorguid" : "-actorguid";
+        }
+
+        // The default column is When, newest first.
+        return request.SortByAscending ? "occurredat" : "-occurredat";
+    }
+
+    private string When(AuditRow row)
+        => row.OccurredAt?.ToLocalTime().ToString("g") ?? string.Empty;
+
+    private Task ShowDetailsAsync(AuditRow row)
+    {
+        var parameters = new DialogParameters
+        {
+            Title = T["Details_Title"],
+            Width = "min(620px, 95vw)",
+            TrapFocus = true,
+            PrimaryAction = T["Details_Close"],
+            SecondaryAction = null,
+        };
+
+        return Dialogs.ShowDialogAsync<AuditDetailsDialog>(new AuditDetailsContent(row), parameters);
+    }
+}

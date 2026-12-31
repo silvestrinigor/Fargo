@@ -1,0 +1,29 @@
+.audit-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.audit-summary {
+    color: var(--fargo-text-muted);
+    font-size: 0.875rem;
+}
+
+/* The grid fills the pane and scrolls on its own so the paginator below stays in view. */
+.audit-grid-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+}
+
+/* The grid keeps its natural height inside this scroller instead of stretching its rows to fill the pane: the
+   library sets flex: 1 on the grid, which a plain block container ignores, so height: max-content wins. */
+.audit-grid-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}

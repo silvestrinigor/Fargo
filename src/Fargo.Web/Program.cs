@@ -117,6 +117,10 @@ builder.Services.AddScoped<Fargo.Web.Events.EventService>();
 
 builder.Services.AddScoped<Fargo.Web.Events.EventTypeText>();
 
+builder.Services.AddScoped<Fargo.Web.Audit.AuditService>();
+
+builder.Services.AddScoped<Fargo.Web.Audit.AuditCatalog>();
+
 builder.Services.AddScoped<UserService>();
 
 builder.Services.AddScoped<ItemService>();

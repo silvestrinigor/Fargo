@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Audit - Fargo</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>You do not have permission to read the audit log.</value></data>
+  <data name="Page_FilterLabel" xml:space="preserve"><value>Audit filters</value></data>
+  <data name="Page_ResultsLabel" xml:space="preserve"><value>Audit results</value></data>
+  <data name="Results_Count_One" xml:space="preserve"><value>{0} entry</value></data>
+  <data name="Results_Count_Other" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="Results_Empty" xml:space="preserve"><value>No audit logs match the filters.</value></data>
+  <data name="Results_Col_Type" xml:space="preserve"><value>Command</value></data>
+  <data name="Results_Col_Actor" xml:space="preserve"><value>Actor</value></data>
+  <data name="Results_Col_Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Results_Col_Ip" xml:space="preserve"><value>Origin</value></data>
+  <data name="Results_Col_When" xml:space="preserve"><value>When</value></data>
+  <data name="Results_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Actor_System" xml:space="preserve"><value>System</value></data>
+  <data name="Value_None" xml:space="preserve"><value>None</value></data>
+  <data name="Details_Title" xml:space="preserve"><value>Audit log details</value></data>
+  <data name="Details_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Details_Field_Id" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Details_Metadata" xml:space="preserve"><value>Captured data</value></data>
+  <data name="Details_MetadataEmpty" xml:space="preserve"><value>This command captured no additional data.</value></data>
+  <data name="Filter_Actor" xml:space="preserve"><value>Actor</value></data>
+  <data name="Filter_ActorAll" xml:space="preserve"><value>Commands of any actor.</value></data>
+  <data name="Filter_ActorRemove" xml:space="preserve"><value>Clear the actor</value></data>
+  <data name="Filter_ActorPlaceholder" xml:space="preserve"><value>Search for a user or service account by name</value></data>
+  <data name="Filter_ActorEmpty" xml:space="preserve"><value>No actor matches.</value></data>
+  <data name="Filter_ActorError" xml:space="preserve"><value>The actors could not be loaded.</value></data>
+  <data name="Filter_ActorType" xml:space="preserve"><value>Actor type</value></data>
+  <data name="Filter_ActorTypeAll" xml:space="preserve"><value>Any actor type</value></data>
+  <data name="ActorType_User" xml:space="preserve"><value>User</value></data>
+  <data name="ActorType_Service" xml:space="preserve"><value>Service account</value></data>
+  <data name="ActorType_System" xml:space="preserve"><value>System</value></data>
+  <data name="Filter_Type" xml:space="preserve"><value>Command</value></data>
+  <data name="Filter_TypeAll" xml:space="preserve"><value>Any command</value></data>
+  <data name="Filter_Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Filter_SourceAll" xml:space="preserve"><value>Any source</value></data>
+  <data name="Filter_Period" xml:space="preserve"><value>Period</value></data>
+  <data name="Filter_PeriodFrom" xml:space="preserve"><value>From</value></data>
+  <data name="Filter_PeriodTo" xml:space="preserve"><value>To</value></data>
+  <data name="Filter_PeriodInvalid" xml:space="preserve"><value>The start of the period must be before its end.</value></data>
+  <data name="Filter_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Filter_Reset" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Help_Filters_Title" xml:space="preserve"><value>Filters</value></data>
+  <data name="Help_Filters_P1" xml:space="preserve"><value>Narrow the audit log to one actor, an actor type, a command, a source and a period. With nothing selected, every entry you may read is listed, newest first.</value></data>
+  <data name="Help_Filters_P2" xml:space="preserve"><value>You see the entries of actors you can access and of the application itself. The source says how the command arrived, such as a request to the API.</value></data>
+  <data name="Help_Results_Title" xml:space="preserve"><value>Results</value></data>
+  <data name="Help_Results_P1" xml:space="preserve"><value>Every command that changed data, newest first: what ran it, who ran it, from where and when. Open Details for the full data each command captured.</value></data>
+  <data name="Help_Results_P2" xml:space="preserve"><value>Audit logs are a permanent record: they are never edited, and they are removed only with the actor that created them.</value></data>
+</root>

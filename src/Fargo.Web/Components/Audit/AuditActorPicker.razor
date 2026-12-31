@@ -1,0 +1,138 @@
+@* Finds one actor (a user or a service account) to filter the audit logs by, through the entities endpoint.
+   Restricted actors cannot be chosen. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Audit
+@using Fargo.Web.Common
+@using Fargo.Web.Partitions
+@implements IDisposable
+@inject PartitionEntitiesService EntitiesApi
+@inject NavigationManager Navigation
+@inject IStringLocalizer<AuditText> T
+
+<div class="audit-actor-picker">
+    <FluentSearch Value="@_search" ValueChanged="SearchChangedAsync" Immediate="true" ImmediateDelay="300"
+                  Placeholder="@T["Filter_ActorPlaceholder"]" aria-label="@T["Filter_ActorPlaceholder"]" Style="width: 100%;" />
+
+    @if (_loading)
+    {
+        <div class="audit-picker-status"><FluentProgressRing Width="20px" /></div>
+    }
+    else if (_error is not null)
+    {
+        <StatusMessage Kind="StatusMessage.StatusKind.Warning">@_error</StatusMessage>
+    }
+    else if (_results.Count > 0)
+    {
+        <ul class="audit-picker-results">
+            @foreach (var result in _results)
+            {
+                <li>
+                    <button type="button" class="audit-picker-option" @onclick="() => Choose(result)">
+                        <FluentIcon Value="@IconOf(result.Kind)" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                        <span>@result.Title</span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+    else if (!string.IsNullOrWhiteSpace(_search))
+    {
+        <p class="fargo-muted">@T["Filter_ActorEmpty"]</p>
+    }
+</div>
+
+@code {
+    // The entity-type number of an actor (user or service account).
+    private const int ActorEntityType = 2;
+
+    private string? _search;
+    private bool _loading;
+    private string? _error;
+    private readonly List<PartitionEntityRow> _results = [];
+    private CancellationTokenSource? _cts;
+
+    /// <summary>Raised when the user picks an actor from the results.</summary>
+    [Parameter] public EventCallback<AuditActorChoice> OnSelected { get; set; }
+
+    private static Icon IconOf(PartitionEntityKind kind) => kind switch
+    {
+        PartitionEntityKind.ServiceAccount => new RegularIcons.Size16.Bot(),
+        _ => new RegularIcons.Size16.Person()
+    };
+
+    private async Task SearchChangedAsync(string? value)
+    {
+        _search = value;
+
+        await SearchAsync();
+    }
+
+    private async Task Choose(PartitionEntityRow row)
+    {
+        _search = null;
+        _results.Clear();
+
+        await OnSelected.InvokeAsync(new AuditActorChoice(row.Guid, row.Title ?? string.Empty));
+    }
+
+    private async Task SearchAsync()
+    {
+        _cts?.Cancel();
+
+        var text = _search?.Trim();
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            _results.Clear();
+            _loading = false;
+
+            return;
+        }
+
+        var cts = _cts = new CancellationTokenSource();
+
+        _loading = true;
+        _error = null;
+
+        try
+        {
+            var result = await EntitiesApi.ListAsync(null, [ActorEntityType], text, 1, 8, cancellationToken: cts.Token);
+
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _results.Clear();
+            _results.AddRange(result.Rows.Where(r => r.TitleState == ReferenceState.Available && r.Title is not null));
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _error = T["Filter_ActorError"];
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(_cts, cts))
+            {
+                _loading = false;
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}

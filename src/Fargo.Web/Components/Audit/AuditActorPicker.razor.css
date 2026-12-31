@@ -1,0 +1,54 @@
+.audit-actor-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.audit-picker-status {
+    display: flex;
+    justify-content: center;
+    padding: 8px;
+}
+
+.audit-picker-results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius);
+    overflow: hidden;
+}
+
+.audit-picker-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--fargo-border);
+    color: var(--fargo-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    min-width: 0;
+}
+
+.audit-picker-results li:last-child .audit-picker-option {
+    border-bottom: none;
+}
+
+.audit-picker-option:hover,
+.audit-picker-option:focus-visible {
+    background: var(--fargo-surface);
+}
+
+.audit-picker-option span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

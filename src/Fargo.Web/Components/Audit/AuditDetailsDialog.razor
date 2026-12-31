@@ -1,0 +1,62 @@
+@* Every detail of one audit log, read-only: the command, the actor who ran it, the source, the origin address, the
+   exact instant, the log's own identifier, and every field the command captured. *@
+@implements IDialogContentComponent<AuditDetailsContent>
+@using Fargo.Web.Audit
+@using Fargo.Web.Common
+@inject IStringLocalizer<AuditText> T
+
+<dl class="fargo-dl">
+    <dt>@T["Results_Col_Type"]</dt>
+    <dd>@Row.TypeLabel</dd>
+
+    <dt>@T["Results_Col_Actor"]</dt>
+    <dd>
+        @if (Row.ActorGuid == WellKnownActors.System)
+        {
+            <span>@T["Actor_System"]</span>
+        }
+        else
+        {
+            <EntityReference Kind="EntityKind.User" Name="@Row.Actor.Name" State="Row.Actor.State" />
+        }
+    </dd>
+
+    <dt>@T["Results_Col_Source"]</dt>
+    <dd>@Row.SourceLabel</dd>
+
+    <dt>@T["Results_Col_Ip"]</dt>
+    <dd>@(string.IsNullOrWhiteSpace(Row.IpAddress) ? T["Value_None"] : Row.IpAddress)</dd>
+
+    <dt>@T["Results_Col_When"]</dt>
+    <dd>@When()</dd>
+
+    <dt>@T["Details_Field_Id"]</dt>
+    <dd class="fargo-mono">@Identifiers.Display(Row.Guid)</dd>
+</dl>
+
+<section class="audit-details-metadata">
+    <h3 class="audit-details-heading">@T["Details_Metadata"]</h3>
+    @if (Row.Metadata.Count == 0)
+    {
+        <p class="fargo-muted">@T["Details_MetadataEmpty"]</p>
+    }
+    else
+    {
+        <dl class="fargo-dl">
+            @foreach (var entry in Row.Metadata)
+            {
+                <dt>@entry.Key</dt>
+                <dd class="audit-details-value">@entry.Value</dd>
+            }
+        </dl>
+    }
+</section>
+
+@code {
+    [Parameter] public AuditDetailsContent Content { get; set; } = default!;
+
+    private AuditRow Row => Content.Row;
+
+    private string When()
+        => Row.OccurredAt?.ToLocalTime().ToString("F") ?? string.Empty;
+}

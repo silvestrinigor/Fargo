@@ -127,6 +127,8 @@ public sealed record UserAccess(IReadOnlySet<int> Permissions, IReadOnlySet<Guid
 
     public bool CanReadSystem => Has(FargoPermissions.ReadSystem);
 
+    public bool CanReadAuditLogs => Has(FargoPermissions.ReadAuditLogs);
+
     public bool CanEditSystem => Has(FargoPermissions.EditSystem);
 
     public bool CanCreateServiceAccounts => Has(FargoPermissions.CreateServiceAccount);

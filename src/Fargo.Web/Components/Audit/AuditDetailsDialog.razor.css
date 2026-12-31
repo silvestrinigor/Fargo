@@ -1,0 +1,15 @@
+.audit-details-metadata {
+    margin-top: 16px;
+    border-top: 1px solid var(--fargo-border);
+    padding-top: 12px;
+}
+
+.audit-details-heading {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.audit-details-value {
+    overflow-wrap: anywhere;
+}

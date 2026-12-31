@@ -56,3 +56,6 @@ public sealed class EntitiesText;
 
 /// <summary>The Events explorer: its filter form, entity picker and result list.</summary>
 public sealed class EventsText;
+
+/// <summary>The Audit explorer: its filter form, actor picker, result list and details dialog.</summary>
+public sealed class AuditText;

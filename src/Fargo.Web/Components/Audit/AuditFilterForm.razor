@@ -1,0 +1,218 @@
+@* Left pane of the Audit explorer: choose one actor, an actor type, a command type, a source and a period, applied
+   only on Search. *@
+@using Fargo.Web.Audit
+@using Fargo.Web.Common
+@inject AuditCatalog Catalog
+@inject NameResolver Names
+@inject IStringLocalizer<AuditText> T
+
+<div class="audit-filters">
+    <section>
+        <SectionHeader Title="@T["Filter_Actor"]" Help="AuditHelp.Filters" />
+        @if (_actorGuid is null)
+        {
+            <p class="fargo-muted">@T["Filter_ActorAll"]</p>
+            <AuditActorPicker OnSelected="OnActorSelected" />
+        }
+        else
+        {
+            <div class="audit-chip">
+                <FluentIcon Value="@(new RegularIcons.Size16.Person())" Color="Color.Custom" CustomColor="currentColor" aria-hidden="true" />
+                <span class="audit-chip-name">@(_actorName ?? "…")</span>
+                <FluentButton Appearance="Appearance.Stealth" Title="@T["Filter_ActorRemove"]"
+                              aria-label="@T["Filter_ActorRemove"]" OnClick="ClearActor">
+                    <FluentIcon Value="@(new RegularIcons.Size16.Dismiss())" Color="Color.Custom" CustomColor="currentColor" />
+                </FluentButton>
+            </div>
+        }
+    </section>
+
+    <section>
+        <SectionHeader Title="@T["Filter_ActorType"]" Help="AuditHelp.Filters" />
+        <FluentSelect TOption="string" @bind-Value="_actorTypeValue" Width="100%">
+            <FluentOption TOption="string" Value="">@T["Filter_ActorTypeAll"]</FluentOption>
+            <FluentOption TOption="string" Value="1">@T["ActorType_User"]</FluentOption>
+            <FluentOption TOption="string" Value="2">@T["ActorType_Service"]</FluentOption>
+            <FluentOption TOption="string" Value="3">@T["ActorType_System"]</FluentOption>
+        </FluentSelect>
+    </section>
+
+    <section>
+        <SectionHeader Title="@T["Filter_Type"]" Help="AuditHelp.Filters" />
+        <FluentSelect TOption="string" @bind-Value="_typeValue" Width="100%">
+            <FluentOption TOption="string" Value="">@T["Filter_TypeAll"]</FluentOption>
+            @foreach (var type in Catalog.Types)
+            {
+                <FluentOption TOption="string" Value="@type.Id.ToString()">@type.Name</FluentOption>
+            }
+        </FluentSelect>
+    </section>
+
+    <section>
+        <SectionHeader Title="@T["Filter_Source"]" Help="AuditHelp.Filters" />
+        <FluentSelect TOption="string" @bind-Value="_sourceValue" Width="100%">
+            <FluentOption TOption="string" Value="">@T["Filter_SourceAll"]</FluentOption>
+            @foreach (var source in Catalog.Sources)
+            {
+                <FluentOption TOption="string" Value="@source.Id.ToString()">@source.Name</FluentOption>
+            }
+        </FluentSelect>
+    </section>
+
+    <section>
+        <SectionHeader Title="@T["Filter_Period"]" Help="AuditHelp.Filters" />
+        <FluentDatePicker @bind-Value="_fromDate" Label="@T["Filter_PeriodFrom"]" />
+        <FluentDatePicker @bind-Value="_toDate" Label="@T["Filter_PeriodTo"]" />
+        @if (_periodInvalid)
+        {
+            <StatusMessage Kind="StatusMessage.StatusKind.Warning">@T["Filter_PeriodInvalid"]</StatusMessage>
+        }
+    </section>
+
+    <div class="filter-actions">
+        <FluentButton Appearance="Appearance.Accent" OnClick="ApplyAsync">@T["Filter_Search"]</FluentButton>
+        @if (HasInput)
+        {
+            <FluentButton Appearance="Appearance.Stealth" OnClick="ResetAsync">
+                <FluentIcon Value="@(new RegularIcons.Size16.ArrowUndo())" Color="Color.Custom" CustomColor="currentColor" Slot="start" />
+                @T["Filter_Reset"]
+            </FluentButton>
+        }
+    </div>
+</div>
+
+@code {
+    private Guid? _actorGuid;
+    private string? _actorName;
+    private string? _actorTypeValue;
+    private string? _typeValue;
+    private string? _sourceValue;
+    private DateTime? _fromDate;
+    private DateTime? _toDate;
+    private bool _periodInvalid;
+
+    private AuditFilter _applied = AuditFilter.Empty;
+
+    /// <summary>The filter to show on load, from the URL, so a linked view opens with its filters set.</summary>
+    [Parameter] public AuditFilter Initial { get; set; } = AuditFilter.Empty;
+
+    /// <summary>Raised on Search with the filter to apply.</summary>
+    [Parameter] public EventCallback<AuditFilter> OnApply { get; set; }
+
+    private bool HasInput
+        => _actorGuid is not null || !string.IsNullOrEmpty(_actorTypeValue) || !string.IsNullOrEmpty(_typeValue)
+        || !string.IsNullOrEmpty(_sourceValue) || _fromDate is not null || _toDate is not null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await Catalog.EnsureLoadedAsync();
+        }
+        catch (Exception)
+        {
+            // Without the catalog the selects only miss their options; the list still works and the API still filters.
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Re-read the form from the URL filter only when it actually changes, so a choice is not overwritten.
+        if (_applied == Initial)
+        {
+            return;
+        }
+
+        _applied = Initial;
+
+        _actorGuid = Initial.ActorGuid;
+        _actorTypeValue = Initial.ActorType?.ToString();
+        _typeValue = Initial.AuditLogType?.ToString();
+        _sourceValue = Initial.SourceType?.ToString();
+        _fromDate = Initial.From?.ToLocalTime().Date;
+        _toDate = Initial.To?.ToLocalTime().Date;
+        _periodInvalid = false;
+
+        if (_actorGuid is { } guid)
+        {
+            await ResolveActorNameAsync(guid);
+        }
+        else
+        {
+            _actorName = null;
+        }
+    }
+
+    private void OnActorSelected(AuditActorChoice choice)
+    {
+        _actorGuid = choice.Guid;
+        _actorName = choice.Name;
+    }
+
+    private void ClearActor()
+    {
+        _actorGuid = null;
+        _actorName = null;
+    }
+
+    private async Task ResolveActorNameAsync(Guid guid)
+    {
+        if (guid == WellKnownActors.System)
+        {
+            _actorName = T["ActorType_System"];
+
+            return;
+        }
+
+        var names = await Names.ActorsAsync([guid]);
+
+        _actorName = names.TryGetValue(guid, out var resolved) && resolved is { State: ReferenceState.Available, Name: { } name }
+            ? name
+            : null;
+    }
+
+    private Task ApplyAsync()
+    {
+        _periodInvalid = false;
+
+        var from = _fromDate is { } f ? DateTime.SpecifyKind(f.Date, DateTimeKind.Local).ToUniversalTime() : (DateTimeOffset?)null;
+        // The "to" date is inclusive of the whole local day.
+        var to = _toDate is { } t
+            ? DateTime.SpecifyKind(t.Date.AddDays(1).AddTicks(-1), DateTimeKind.Local).ToUniversalTime()
+            : (DateTimeOffset?)null;
+
+        if (from is not null && to is not null && from > to)
+        {
+            _periodInvalid = true;
+
+            return Task.CompletedTask;
+        }
+
+        var filter = new AuditFilter(
+            _actorGuid,
+            ParseInt(_actorTypeValue),
+            ParseInt(_typeValue),
+            ParseInt(_sourceValue),
+            from,
+            to);
+
+        return OnApply.InvokeAsync(filter);
+    }
+
+    private Task ResetAsync()
+    {
+        _actorGuid = null;
+        _actorName = null;
+        _actorTypeValue = null;
+        _typeValue = null;
+        _sourceValue = null;
+        _fromDate = null;
+        _toDate = null;
+        _periodInvalid = false;
+
+        return OnApply.InvokeAsync(AuditFilter.Empty);
+    }
+
+    private static int? ParseInt(string? value)
+        => int.TryParse(value, out var parsed) ? parsed : null;
+}
