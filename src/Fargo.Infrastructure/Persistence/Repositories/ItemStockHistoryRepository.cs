@@ -26,7 +26,7 @@ public sealed class ItemStockHistoryRepository(FargoDbContext context) : IItemSt
             query = $"SELECT pg_advisory_xact_lock({ArticleStockLockClass}, hashtext({articleGuid}::text))";
         }
 
-        await context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+        await context.Database.ExecuteSqlAsync(query, cancellationToken);
     }
 
     public Task<DateTimeOffset?> GetHorizonAsync(Guid articleGuid, CancellationToken cancellationToken = default)

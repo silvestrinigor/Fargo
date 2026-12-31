@@ -202,7 +202,7 @@ public class IdempotencyRecordRepositoryTests(PostgresFixture postgres) : IClass
 
         await using (var context = postgres.CreateContext())
         {
-            await context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM actors WHERE guid = {actorGuid}");
+            await context.Database.ExecuteSqlAsync($"DELETE FROM actors WHERE guid = {actorGuid}");
         }
 
         Assert.Equal(0, await CountAsync());

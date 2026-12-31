@@ -227,6 +227,6 @@ internal static class ContainerMetricsCalculator
             calculated_at = EXCLUDED.calculated_at;
         """;
 
-        await context.Database.ExecuteSqlInterpolatedAsync(statement, cancellationToken);
+        await context.Database.ExecuteSqlAsync(statement, cancellationToken);
     }
 }

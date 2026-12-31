@@ -25,7 +25,7 @@ public sealed class PartitionRepository(FargoDbContext context) : IPartitionRepo
         // decorator); otherwise it would release after this statement.
         FormattableString query = $"SELECT pg_advisory_xact_lock({HierarchyLockKey})";
 
-        await context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+        await context.Database.ExecuteSqlAsync(query, cancellationToken);
     }
 
     public Task<Partition?> GetByGuidAsync(Guid entityGuid, CancellationToken cancellationToken = default)

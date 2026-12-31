@@ -49,7 +49,7 @@ public sealed class ContainerMetricsRepository(FargoDbContext context) : IContai
         ON CONFLICT DO NOTHING;
         """;
 
-        await context.Database.ExecuteSqlInterpolatedAsync(statement, cancellationToken);
+        await context.Database.ExecuteSqlAsync(statement, cancellationToken);
     }
 
     public async Task<IReadOnlyCollection<Guid>> RecalculateAsync(
@@ -219,7 +219,7 @@ public sealed class ContainerMetricsRepository(FargoDbContext context) : IContai
         WHERE metrics.container_guid = reported.container_guid;
         """;
 
-        await context.Database.ExecuteSqlInterpolatedAsync(statement, cancellationToken);
+        await context.Database.ExecuteSqlAsync(statement, cancellationToken);
     }
 
     private sealed record CapacityStateRow(Guid ContainerGuid, double? MaxMassValue, short? MaxMassUnit, short? LastReportedBand);

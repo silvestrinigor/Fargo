@@ -18,7 +18,7 @@ public sealed class IdempotencyRecordRepository(FargoDbContext context) : IIdemp
     /// raw query repeats the table name of <see cref="IdempotencyRecordConfiguration.TableName"/>.
     /// </remarks>
     public Task<int> PurgeExpiredAsync(DateTimeOffset now, int batchSize, CancellationToken cancellationToken = default)
-        => context.Database.ExecuteSqlInterpolatedAsync(
+        => context.Database.ExecuteSqlAsync(
             $"""
             DELETE FROM idempotency_keys
             WHERE ctid IN (

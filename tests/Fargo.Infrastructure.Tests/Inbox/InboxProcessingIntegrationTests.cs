@@ -206,7 +206,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
         // The worker crashed after the command committed and before the row was marked processed.
         await using (var context = postgres.CreateContext())
         {
-            await context.Database.ExecuteSqlInterpolatedAsync(
+            await context.Database.ExecuteSqlAsync(
                 $"UPDATE inbox_messages SET status = 1, processed_at = NULL WHERE message_id = {envelope.MessageId}");
         }
 
@@ -353,7 +353,7 @@ public class InboxProcessingIntegrationTests(PostgresFixture postgres) : IClassF
 
         await using var context = postgres.CreateContext();
         var pendingId = Guid.NewGuid();
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"INSERT INTO inbox_messages (message_id, actor_guid, message_type, status, received_at) VALUES ({pendingId}, {actorGuid}, 'ItemLost', 1, now() - interval '30 days')");
 
         await using var scope = provider.CreateAsyncScope();

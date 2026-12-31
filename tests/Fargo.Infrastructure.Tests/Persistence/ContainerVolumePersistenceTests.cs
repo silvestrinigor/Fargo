@@ -92,7 +92,7 @@ public class ContainerVolumePersistenceTests(PostgresFixture postgres) : IClassF
 
         var guids = containers.Select(c => c.Guid).ToArray();
 
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"DELETE FROM item_container_metrics_dirty WHERE container_guid = ANY({guids}::uuid[])");
     }
 
@@ -181,7 +181,7 @@ public class ContainerVolumePersistenceTests(PostgresFixture postgres) : IClassF
 
         await using (var context = postgres.CreateContext())
         {
-            await context.Database.ExecuteSqlInterpolatedAsync(
+            await context.Database.ExecuteSqlAsync(
                 $"UPDATE item_container_metrics SET direct_contained_volume_in_cubic_millimeters = 123000000000 WHERE container_guid = {floor.Guid}");
         }
 

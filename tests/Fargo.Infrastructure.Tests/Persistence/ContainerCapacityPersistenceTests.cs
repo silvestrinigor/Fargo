@@ -251,7 +251,7 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
         await using (var context = postgres.CreateContext())
         {
             // 6 kg of 6.5 kg is 92%.
-            await context.Database.ExecuteSqlInterpolatedAsync(
+            await context.Database.ExecuteSqlAsync(
                 $"UPDATE article_containers SET max_mass_value = 6.5 WHERE article_guid = {shelf.ArticleGuid}");
         }
 
@@ -275,7 +275,7 @@ public class ContainerCapacityPersistenceTests(PostgresFixture postgres) : IClas
 
         await using (var context = postgres.CreateContext())
         {
-            await context.Database.ExecuteSqlInterpolatedAsync(
+            await context.Database.ExecuteSqlAsync(
                 $"UPDATE article_containers SET max_mass_value = NULL, max_mass_unit = NULL WHERE article_guid = {shelf.ArticleGuid}");
         }
 

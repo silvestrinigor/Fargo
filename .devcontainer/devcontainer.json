@@ -1,6 +1,6 @@
 {
 	"name": "C# (.NET)",
-	"image": "mcr.microsoft.com/dotnet/sdk:10.0",
+	"image": "mcr.microsoft.com/dotnet/sdk:11.0",
 	"customizations": {
         "vscode": {
             "extensions": [
@@ -18,8 +18,8 @@
         "ghcr.io/devcontainers/features/common-utils:2": {},
         "ghcr.io/devcontainers/features/dotnet:2": {
             "version": "none",
-            "dotnetRuntimeVersions": "10.0",
-            "aspNetCoreRuntimeVersions": "10.0"
+            "dotnetRuntimeVersions": "11.0",
+            "aspNetCoreRuntimeVersions": "11.0"
         },
         "ghcr.io/dotnet/aspire-devcontainer-feature/dotnetaspire:1": {}
 	},

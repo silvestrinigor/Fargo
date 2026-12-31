@@ -21,7 +21,7 @@ public sealed class InboxMessageRepository(FargoDbContext context) : IInboxMessa
     {
         var received = (int)InboxMessageStatus.Received;
 
-        var inserted = await context.Database.ExecuteSqlInterpolatedAsync(
+        var inserted = await context.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO inbox_messages (message_id, actor_guid, message_type, status, correlation_id, received_at)
             VALUES ({messageId}, {actorGuid}, {messageType}, {received}, {correlationId}::text, {now})
@@ -50,7 +50,7 @@ public sealed class InboxMessageRepository(FargoDbContext context) : IInboxMessa
     {
         var processed = (int)InboxMessageStatus.Processed;
 
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"UPDATE inbox_messages SET status = {processed}, processed_at = {now}, error = NULL WHERE message_id = {messageId}",
             cancellationToken);
     }
@@ -60,7 +60,7 @@ public sealed class InboxMessageRepository(FargoDbContext context) : IInboxMessa
     {
         var failed = (int)InboxMessageStatus.Failed;
 
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"UPDATE inbox_messages SET status = {failed}, processed_at = {now}, error = {error} WHERE message_id = {messageId}",
             cancellationToken);
     }

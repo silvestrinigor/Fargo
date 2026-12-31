@@ -95,7 +95,7 @@ public sealed class RetentionRepository(FargoDbContext context) : IRetentionRepo
             """;
         }
 
-        return context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+        return context.Database.ExecuteSqlAsync(query, cancellationToken);
     }
 
     public Task<int> DeleteAuditLogsBeforeAsync(
@@ -115,7 +115,7 @@ public sealed class RetentionRepository(FargoDbContext context) : IRetentionRepo
         )
         """;
 
-        return context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+        return context.Database.ExecuteSqlAsync(query, cancellationToken);
     }
 
     public Task<bool> AnyEventBeforeAsync(

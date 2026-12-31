@@ -196,7 +196,7 @@ public static class OpenApiSchemaTransformers
         {
             schema.Type = JsonSchemaType.String;
             schema.Pattern = @"^#[0-9a-fA-F]{6}$";
-            schema.Example = JsonValue.Create("#FFFFFF");
+            schema.Examples = [JsonValue.Create("#FFFFFF")];
         }
 
         // Mass, length and volume are text: a number and a unit, such as "2.5 kg".
@@ -234,7 +234,7 @@ public static class OpenApiSchemaTransformers
     private static void ApplyMeasurement(OpenApiSchema schema, string example, string units, string catalog)
     {
         schema.Type = JsonSchemaType.String;
-        schema.Example = JsonValue.Create(example);
+        schema.Examples = [JsonValue.Create(example)];
         schema.Description = $"A number and a unit, written as text, for example \"{example}\". Units: {units}. The unit is accepted in any case and the space is optional; responses use the spelling shown here. Listed by GET /v1/metadata/{catalog}.";
     }
     public static void ApplyFargoParameters(OpenApiSchema schema, Type? parameterType)
@@ -244,7 +244,7 @@ public static class OpenApiSchemaTransformers
             schema.Type = JsonSchemaType.String;
             schema.MinLength = ExternalId.MinLength;
             schema.MaxLength = ExternalId.MaxLength;
-            schema.Example = JsonValue.Create("7891234567895");
+            schema.Examples = [JsonValue.Create("7891234567895")];
         }
 
         if (parameterType == typeof(Page?))

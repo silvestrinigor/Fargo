@@ -113,7 +113,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         // Transaction-scoped: released when the surrounding transaction ends, so callers are transactional commands.
         FormattableString query = $"SELECT pg_advisory_xact_lock({ContainerCapacityLockClass}, hashtext({itemContainerGuid}::text))";
 
-        await context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+        await context.Database.ExecuteSqlAsync(query, cancellationToken);
     }
 
     public async Task<ContentsMass> GetContentsMassAsync(
@@ -315,7 +315,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         // decorator); otherwise it would release after this statement.
         FormattableString query = $"SELECT pg_advisory_xact_lock({ContainmentLockKey})";
 
-        await context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+        await context.Database.ExecuteSqlAsync(query, cancellationToken);
     }
 
     public async Task<IReadOnlyCollection<ContainedItem>> GetContainedItemsAsync(
@@ -376,7 +376,7 @@ public sealed class ItemRepository(FargoDbContext context) : IItemRepository, II
         // Transaction-scoped: released when the surrounding transaction ends, so callers are transactional commands.
         FormattableString query = $"SELECT pg_advisory_xact_lock({ArticleStockInContainerLockClass}, hashtext({articleGuid}::text || {itemContainerGuid}::text))";
 
-        await context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+        await context.Database.ExecuteSqlAsync(query, cancellationToken);
     }
 
     public async Task<IReadOnlyList<Item>> GetConsumedComponentsAsync(

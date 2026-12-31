@@ -22,7 +22,11 @@ public sealed class CurrentUserApi(AuthenticationStateProvider authentication, U
             return sessionId;
         }
 
+        // Cached for the circuit: a Blazor Server sign-out tears down the circuit, so the session cannot change
+        // under a live instance. Subscribing to AuthenticationStateChanged would add no correctness here.
+#pragma warning disable BL0013
         var state = await authentication.GetAuthenticationStateAsync();
+#pragma warning restore BL0013
 
         sessionId = state.User.FindFirstValue(AuthConstants.SessionIdClaim)
             ?? throw new NoSessionException();

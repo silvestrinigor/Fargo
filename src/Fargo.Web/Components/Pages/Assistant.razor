@@ -135,7 +135,6 @@
     private void OnBusyChanged(bool busy)
     {
         _busy = busy;
-        StateHasChanged();
     }
 
     // Leaving while a reply streams cancels it, and a reply is saved only when it ends, so the turn would be lost.

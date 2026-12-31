@@ -103,7 +103,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
 
         var guids = containers.Select(c => c.Guid).ToArray();
 
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"DELETE FROM item_container_metrics_dirty WHERE container_guid = ANY({guids}::uuid[])");
     }
 
@@ -363,7 +363,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
 
         await using (var context = postgres.CreateContext())
         {
-            await context.Database.ExecuteSqlInterpolatedAsync(
+            await context.Database.ExecuteSqlAsync(
                 $"UPDATE item_container_metrics SET direct_contained_mass_in_grams = 123 WHERE container_guid = {bin.Guid}");
         }
 
@@ -437,7 +437,7 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
         var oldest = DateTimeOffset.UtcNow.AddHours(-3);
 
         await using var context = postgres.CreateContext();
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"UPDATE item_container_metrics SET calculated_at = {oldest} WHERE container_guid = {crate.Guid}");
 
         var contents = await new ItemRepository(context).GetContainerContentsAsync(shelf.Guid);
@@ -549,9 +549,9 @@ public class ContainerMetricsPersistenceTests(PostgresFixture postgres) : IClass
 
         await using (var context = postgres.CreateContext())
         {
-            await context.Database.ExecuteSqlInterpolatedAsync(
+            await context.Database.ExecuteSqlAsync(
                 $"UPDATE item_container_metrics SET direct_contained_mass_in_grams = 999999 WHERE container_guid = {corrupted.Guid}");
-            await context.Database.ExecuteSqlInterpolatedAsync(
+            await context.Database.ExecuteSqlAsync(
                 $"DELETE FROM item_container_metrics WHERE container_guid = {missing.Guid}");
         }
 

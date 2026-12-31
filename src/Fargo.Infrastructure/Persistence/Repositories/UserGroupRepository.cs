@@ -32,7 +32,7 @@ public sealed class UserGroupRepository(FargoDbContext context) : IUserGroupRepo
         // decorator); otherwise it would release after this statement.
         FormattableString query = $"SELECT pg_advisory_xact_lock({HierarchyLockKey})";
 
-        await context.Database.ExecuteSqlInterpolatedAsync(query, cancellationToken);
+        await context.Database.ExecuteSqlAsync(query, cancellationToken);
     }
 
     public Task<UserGroup?> GetByGuidAsync(Guid entityGuid, CancellationToken cancellationToken = default)
