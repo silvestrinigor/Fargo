@@ -12,4 +12,6 @@ namespace Fargo.Web.Account;
 public static class PreferencesHelp
 {
     public static readonly HelpTopic Appearance = HelpTopic.Localized<PreferencesText>("Appearance", 2);
+
+    public static readonly HelpTopic Language = HelpTopic.Localized<PreferencesText>("Language", 2);
 }

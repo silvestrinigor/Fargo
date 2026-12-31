@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Itens - Fargo</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>Você não tem permissão para ler itens.</value></data>
+  <data name="Page_TreeLabel" xml:space="preserve"><value>Itens</value></data>
+  <data name="Page_DetailsLabel" xml:space="preserve"><value>Detalhes</value></data>
+  <data name="Item_Label" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="Tree_Title" xml:space="preserve"><value>Itens</value></data>
+  <data name="Tree_MoveTitle" xml:space="preserve"><value>Mover o item?</value></data>
+  <data name="Tree_DropOnRoot" xml:space="preserve"><value>Solte aqui para tirá-lo do contêiner</value></data>
+  <data name="Tree_MoveMessage" xml:space="preserve"><value>Mover "{0}" para dentro de "{1}"?</value></data>
+  <data name="Tree_RemoveMessage" xml:space="preserve"><value>Tirar "{0}" do contêiner? O item permanece, fora de qualquer contêiner.</value></data>
+  <data name="Tree_SearchPlaceholder" xml:space="preserve"><value>Pesquisar itens</value></data>
+  <data name="Tree_Empty" xml:space="preserve"><value>Ainda não há itens que você possa ver.</value></data>
+  <data name="Tree_NoMatch" xml:space="preserve"><value>Nenhum item corresponde à pesquisa.</value></data>
+  <data name="Tree_ClearSearch" xml:space="preserve"><value>Limpar pesquisa</value></data>
+  <data name="Tree_LoadMore" xml:space="preserve"><value>Carregar mais</value></data>
+  <data name="Tree_LoadMoreInside" xml:space="preserve"><value>Carregar mais itens...</value></data>
+  <data name="Tree_Loading" xml:space="preserve"><value>Carregando...</value></data>
+  <data name="Tree_ContainerEmpty" xml:space="preserve"><value>Vazio</value></data>
+  <data name="Tree_LoadFailed" xml:space="preserve"><value>Não foi possível carregar os itens.</value></data>
+  <data name="Tree_RootCount_One" xml:space="preserve"><value>{0} item fora de contêineres</value></data>
+  <data name="Tree_RootCount_Other" xml:space="preserve"><value>{0} itens fora de contêineres</value></data>
+  <data name="Tree_Matches_One" xml:space="preserve"><value>{0} item correspondente</value></data>
+  <data name="Tree_Matches_Other" xml:space="preserve"><value>{0} itens correspondentes</value></data>
+  <data name="Status_Active" xml:space="preserve"><value>Ativo</value></data>
+  <data name="Status_Lost" xml:space="preserve"><value>Perdido</value></data>
+  <data name="Status_Consumed" xml:space="preserve"><value>Consumido</value></data>
+  <data name="Status_Unknown" xml:space="preserve"><value>Status desconhecido</value></data>
+  <data name="Badge_Fixed" xml:space="preserve"><value>Fixado</value></data>
+  <data name="Badge_Expired" xml:space="preserve"><value>Vencido</value></data>
+  <data name="Badge_InsideLost" xml:space="preserve"><value>Dentro de um contêiner perdido</value></data>
+  <data name="Details_SelectOne" xml:space="preserve"><value>Selecione um item para ver os detalhes.</value></data>
+  <data name="Details_NotAvailable" xml:space="preserve"><value>Este item não está disponível. Ele não existe ou está em uma partição à qual você não tem acesso.</value></data>
+  <data name="Details_NoAccess" xml:space="preserve"><value>Você não tem permissão para ver este item.</value></data>
+  <data name="Action_Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Action_MarkLost" xml:space="preserve"><value>Marcar como perdido</value></data>
+  <data name="Action_MarkFound" xml:space="preserve"><value>Marcar como encontrado</value></data>
+  <data name="Action_Fix" xml:space="preserve"><value>Fixar no lugar</value></data>
+  <data name="Action_Unfix" xml:space="preserve"><value>Desafixar</value></data>
+  <data name="Action_Disassemble" xml:space="preserve"><value>Desmontar</value></data>
+  <data name="Action_Delete" xml:space="preserve"><value>Excluir</value></data>
+  <data name="Action_Failed" xml:space="preserve"><value>A ação falhou: {0}</value></data>
+  <data name="Tab_General" xml:space="preserve"><value>Geral</value></data>
+  <data name="Tab_Location" xml:space="preserve"><value>Localização</value></data>
+  <data name="Tab_Contents" xml:space="preserve"><value>Conteúdo</value></data>
+  <data name="Tab_Partitions" xml:space="preserve"><value>Partições</value></data>
+  <data name="Tab_History" xml:space="preserve"><value>Histórico</value></data>
+  <data name="Event_CapacityChanged" xml:space="preserve"><value>Capacidade alterada</value></data>
+  <data name="Event_PartitionsChanged" xml:space="preserve"><value>Partições alteradas</value></data>
+  <data name="Event_Created" xml:space="preserve"><value>Criado</value></data>
+  <data name="Event_Moved" xml:space="preserve"><value>Movido</value></data>
+  <data name="Event_Lost" xml:space="preserve"><value>Perdido</value></data>
+  <data name="Event_Found" xml:space="preserve"><value>Encontrado</value></data>
+  <data name="Event_Expired" xml:space="preserve"><value>Vencido</value></data>
+  <data name="Event_Consumed" xml:space="preserve"><value>Consumido</value></data>
+  <data name="Event_Restored" xml:space="preserve"><value>Restaurado</value></data>
+  <data name="Event_Fixed" xml:space="preserve"><value>Fixado no lugar</value></data>
+  <data name="Event_Unfixed" xml:space="preserve"><value>Liberado</value></data>
+  <data name="Event_Unknown" xml:space="preserve"><value>Alterado</value></data>
+  <data name="Section_Identification" xml:space="preserve"><value>Identificação</value></data>
+  <data name="Section_Location" xml:space="preserve"><value>Onde está</value></data>
+  <data name="Section_Move" xml:space="preserve"><value>Mover</value></data>
+  <data name="Section_Usage" xml:space="preserve"><value>Capacidade em uso</value></data>
+  <data name="Section_Inventory" xml:space="preserve"><value>O que contém</value></data>
+  <data name="Section_Partitions" xml:space="preserve"><value>Partições</value></data>
+  <data name="Section_Naming" xml:space="preserve"><value>Nome e observação</value></data>
+  <data name="Section_Movements" xml:space="preserve"><value>Movimentações</value></data>
+  <data name="Field_Article" xml:space="preserve"><value>Artigo</value></data>
+  <data name="Field_Name" xml:space="preserve"><value>Nome</value></data>
+  <data name="Field_Description" xml:space="preserve"><value>Descrição</value></data>
+  <data name="Field_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Field_Container" xml:space="preserve"><value>Contêiner</value></data>
+  <data name="Field_IsContainer" xml:space="preserve"><value>É um contêiner</value></data>
+  <data name="Field_Fixed" xml:space="preserve"><value>Fixado no lugar</value></data>
+  <data name="Field_ProducedAt" xml:space="preserve"><value>Produzido</value></data>
+  <data name="Field_ExpiresAt" xml:space="preserve"><value>Vence</value></data>
+  <data name="Field_Identifier" xml:space="preserve"><value>Identificador</value></data>
+  <data name="Value_Yes" xml:space="preserve"><value>Sim</value></data>
+  <data name="Value_No" xml:space="preserve"><value>Não</value></data>
+  <data name="Fixed_Yes" xml:space="preserve"><value>Sim: não pode ser movido até ser desafixado</value></data>
+  <data name="Expires_Never" xml:space="preserve"><value>Não vence</value></data>
+  <data name="Loading" xml:space="preserve"><value>Carregando...</value></data>
+  <data name="Location_None" xml:space="preserve"><value>Não está em um contêiner.</value></data>
+  <data name="Location_LoadFailed" xml:space="preserve"><value>Não foi possível carregar os contêineres.</value></data>
+  <data name="Move_Fixed" xml:space="preserve"><value>Um item fixado não pode ser movido. Desafixe-o primeiro.</value></data>
+  <data name="Move_ChooseContainer" xml:space="preserve"><value>Escolha o contêiner para onde movê-lo.</value></data>
+  <data name="Move_EnforceLimits" xml:space="preserve"><value>Recusar a movimentação se o contêiner ultrapassar sua massa ou volume máximo</value></data>
+  <data name="Move_Button" xml:space="preserve"><value>Mover para cá</value></data>
+  <data name="Move_Remove" xml:space="preserve"><value>Tirar do contêiner</value></data>
+  <data name="Usage_Mass" xml:space="preserve"><value>Massa</value></data>
+  <data name="Usage_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Usage_NoMaximum" xml:space="preserve"><value>{0} (sem máximo)</value></data>
+  <data name="Usage_OfMaximum" xml:space="preserve"><value>{0} de {1} ({2}%)</value></data>
+  <data name="Usage_Incomplete" xml:space="preserve"><value>Alguns itens dentro não têm massa ou volume, então o uso real pode ser maior.</value></data>
+  <data name="Inventory_Empty" xml:space="preserve"><value>O contêiner está vazio.</value></data>
+  <data name="Inventory_Hint" xml:space="preserve"><value>As contagens incluem os itens dentro de contêineres contidos neste.</value></data>
+  <data name="Usage_Lost" xml:space="preserve"><value>Perdido: {0}, não contado na capacidade</value></data>
+  <data name="Usage_Direct" xml:space="preserve"><value>A capacidade conta o que está diretamente dentro deste contêiner. A lista abaixo conta todos os níveis.</value></data>
+  <data name="Usage_None" xml:space="preserve"><value>Nenhuma informação de capacidade para este contêiner.</value></data>
+  <data name="Band_None" xml:space="preserve"><value>Abaixo de 50% do máximo</value></data>
+  <data name="Band_Half" xml:space="preserve"><value>50% do máximo ou mais</value></data>
+  <data name="Band_High" xml:space="preserve"><value>Alto: 80% do máximo ou mais</value></data>
+  <data name="Band_Critical" xml:space="preserve"><value>Crítico: 90% do máximo ou mais</value></data>
+  <data name="Band_Reached" xml:space="preserve"><value>Cheio: o máximo foi atingido</value></data>
+  <data name="Band_Exceeded" xml:space="preserve"><value>Acima da capacidade: acima do máximo</value></data>
+  <data name="Band_Unknown" xml:space="preserve"><value>Nível desconhecido</value></data>
+  <data name="Inventory_Items_One" xml:space="preserve"><value>1 item</value></data>
+  <data name="Inventory_Items_Other" xml:space="preserve"><value>{0} itens</value></data>
+  <data name="Inventory_Quantity" xml:space="preserve"><value>{0} em estoque</value></data>
+  <data name="Inventory_ShowMore" xml:space="preserve"><value>Mostrar mais {0}</value></data>
+  <data name="Contents_LoadFailed" xml:space="preserve"><value>Não foi possível carregar o conteúdo.</value></data>
+  <data name="Partitions_None" xml:space="preserve"><value>Não colocado em nenhuma partição.</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>O item não foi movido.</value></data>
+  <data name="History_MovedInto" xml:space="preserve"><value>Movido para dentro de</value></data>
+  <data name="History_Container" xml:space="preserve"><value>contêiner {0}</value></data>
+  <data name="History_TakenOut" xml:space="preserve"><value>Retirado do contêiner</value></data>
+  <data name="History_LoadFailed" xml:space="preserve"><value>Não foi possível carregar o histórico.</value></data>
+  <data name="Picker_Chosen" xml:space="preserve"><value>Contêiner:</value></data>
+  <data name="Picker_None" xml:space="preserve"><value>Nenhum</value></data>
+  <data name="Picker_Clear" xml:space="preserve"><value>Limpar</value></data>
+  <data name="Picker_SearchPlaceholder" xml:space="preserve"><value>Pesquisar contêineres por nome do item</value></data>
+  <data name="Picker_PathLabel" xml:space="preserve"><value>Contêineres acima</value></data>
+  <data name="Picker_Top" xml:space="preserve"><value>Topo</value></data>
+  <data name="Picker_PutHere" xml:space="preserve"><value>Escolher {0}</value></data>
+  <data name="Picker_Open" xml:space="preserve"><value>Abrir {0}</value></data>
+  <data name="Picker_Excluded" xml:space="preserve"><value>Um item não pode ficar dentro de si mesmo.</value></data>
+  <data name="Picker_NoContainers" xml:space="preserve"><value>Nenhum contêiner aqui.</value></data>
+  <data name="Picker_LoadMore" xml:space="preserve"><value>Carregar mais</value></data>
+  <data name="Picker_LoadFailed" xml:space="preserve"><value>Não foi possível carregar os contêineres.</value></data>
+  <data name="Picker_RestrictedArticle" xml:space="preserve"><value>Artigo restrito</value></data>
+  <data name="Edit_Title" xml:space="preserve"><value>Editar {0}</value></data>
+  <data name="Edit_NamingHint" xml:space="preserve"><value>Ambos são opcionais. Um nome definido aqui aparece no lugar do nome do artigo; deixe em branco para mostrar o artigo.</value></data>
+  <data name="Save_Failed" xml:space="preserve"><value>As alterações não foram salvas: {0}</value></data>
+  <data name="Notice_Saved" xml:space="preserve"><value>Salvo.</value></data>
+  <data name="Notice_Created" xml:space="preserve"><value>Item criado.</value></data>
+  <data name="Notice_Lost" xml:space="preserve"><value>Marcado como perdido.</value></data>
+  <data name="Notice_Found" xml:space="preserve"><value>Marcado como encontrado.</value></data>
+  <data name="Notice_Fixed" xml:space="preserve"><value>Fixado no lugar.</value></data>
+  <data name="Notice_Unfixed" xml:space="preserve"><value>Desafixado.</value></data>
+  <data name="Notice_Disassembled" xml:space="preserve"><value>Desmontado. Seus componentes estão livres novamente.</value></data>
+  <data name="Notice_Removed" xml:space="preserve"><value>Retirado do contêiner.</value></data>
+  <data name="Notice_Moved" xml:space="preserve"><value>Movido.</value></data>
+  <data name="Notice_Deleted" xml:space="preserve"><value>Item excluído.</value></data>
+  <data name="Discard_Title" xml:space="preserve"><value>Descartar as alterações?</value></data>
+  <data name="Discard_Message" xml:space="preserve"><value>As alterações que você fez não estão salvas.</value></data>
+  <data name="Discard_Confirm" xml:space="preserve"><value>Descartar</value></data>
+  <data name="Discard_Keep" xml:space="preserve"><value>Continuar editando</value></data>
+  <data name="Lost_Title" xml:space="preserve"><value>Marcar {0} como perdido?</value></data>
+  <data name="Lost_Message" xml:space="preserve"><value>O item e tudo o que está dentro dele contam como perdidos até que seja encontrado.</value></data>
+  <data name="Found_Title" xml:space="preserve"><value>Marcar {0} como encontrado?</value></data>
+  <data name="Found_Message" xml:space="preserve"><value>O item volta a contar como estoque ativo.</value></data>
+  <data name="Fix_Title" xml:space="preserve"><value>Fixar {0} no lugar?</value></data>
+  <data name="Fix_Message" xml:space="preserve"><value>Um item fixado não pode ser movido até ser desafixado.</value></data>
+  <data name="Unfix_Title" xml:space="preserve"><value>Desafixar {0}?</value></data>
+  <data name="Unfix_Message" xml:space="preserve"><value>O item pode ser movido novamente.</value></data>
+  <data name="Disassemble_Title" xml:space="preserve"><value>Desmontar {0}?</value></data>
+  <data name="Disassemble_Message" xml:space="preserve"><value>O item de kit ou pacote é consumido e seus itens componentes ficam livres novamente.</value></data>
+  <data name="Remove_Title" xml:space="preserve"><value>Tirar {0} do contêiner?</value></data>
+  <data name="Remove_Message" xml:space="preserve"><value>O item permanece, fora de qualquer contêiner.</value></data>
+  <data name="Delete_Title" xml:space="preserve"><value>Excluir {0}?</value></data>
+  <data name="Delete_Message" xml:space="preserve"><value>O item é removido definitivamente.</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>Novo item</value></data>
+  <data name="Create_StepsLabel" xml:space="preserve"><value>Etapas</value></data>
+  <data name="Create_Step_Article" xml:space="preserve"><value>Artigo</value></data>
+  <data name="Create_Step_Location" xml:space="preserve"><value>Localização</value></data>
+  <data name="Create_Step_Details" xml:space="preserve"><value>Produção</value></data>
+  <data name="Create_Step_Partitions" xml:space="preserve"><value>Partições</value></data>
+  <data name="Create_ChooseArticle" xml:space="preserve"><value>Qual é o artigo?</value></data>
+  <data name="Create_ChosenArticle" xml:space="preserve"><value>Escolhido: {0}</value></data>
+  <data name="Create_KitIsAssembled" xml:space="preserve"><value>Um kit é montado a partir de seus itens componentes: use Kit montado.</value></data>
+  <data name="Create_EventTracked" xml:space="preserve"><value>Rastreado por eventos: seu estoque é registrado como movimentações, não como itens.</value></data>
+  <data name="Create_WhereIsIt" xml:space="preserve"><value>Onde está?</value></data>
+  <data name="Create_NoContainer" xml:space="preserve"><value>Não está em um contêiner</value></data>
+  <data name="Create_Production" xml:space="preserve"><value>Produção</value></data>
+  <data name="Create_ProducedNow" xml:space="preserve"><value>Produzido agora</value></data>
+  <data name="Create_ProducedOn" xml:space="preserve"><value>Produzido em</value></data>
+  <data name="Create_ProductionHint" xml:space="preserve"><value>A data de produção inicia a vida útil do artigo, se ele tiver uma.</value></data>
+  <data name="Create_PartitionsDefault" xml:space="preserve"><value>Nenhuma partição escolhida.</value></data>
+  <data name="Create_NamingHint" xml:space="preserve"><value>Ambos são opcionais. Um nome definido aqui aparece no lugar do nome do artigo nas listas.</value></data>
+  <data name="Create_Failed" xml:space="preserve"><value>O item não foi criado: {0}</value></data>
+  <data name="Assemble_Title" xml:space="preserve"><value>Montar um kit</value></data>
+  <data name="Assemble_Step_Kit" xml:space="preserve"><value>Kit</value></data>
+  <data name="Assemble_Step_Components" xml:space="preserve"><value>Componentes</value></data>
+  <data name="Assemble_Step_Container" xml:space="preserve"><value>Contêiner</value></data>
+  <data name="Assemble_Step_Partitions" xml:space="preserve"><value>Partições</value></data>
+  <data name="Assemble_ChooseKit" xml:space="preserve"><value>Qual é o kit?</value></data>
+  <data name="Assemble_NotAKit" xml:space="preserve"><value>Não é um artigo de kit ou pacote.</value></data>
+  <data name="Assemble_PackEventTracked" xml:space="preserve"><value>Um pacote rastreado por eventos não é montado a partir de itens.</value></data>
+  <data name="Assemble_ChooseItems" xml:space="preserve"><value>Escolha os itens componentes</value></data>
+  <data name="Assemble_ChooseContainer" xml:space="preserve"><value>Qual contêiner guarda o estoque?</value></data>
+  <data name="Assemble_ContainerHint" xml:space="preserve"><value>Escolha o contêiner que guarda o estoque de origem. Um item de pacote é criado ali, consumindo dele as unidades de estoque de origem do pacote.</value></data>
+  <data name="Assemble_Component" xml:space="preserve"><value>{0} (quantidade {1})</value></data>
+  <data name="Assemble_NoItems" xml:space="preserve"><value>Nenhum item ativo deste artigo que você possa ver.</value></data>
+  <data name="Assemble_InContainer" xml:space="preserve"><value>em um contêiner</value></data>
+  <data name="Assemble_Button" xml:space="preserve"><value>Montar</value></data>
+  <data name="Assemble_LoadFailed" xml:space="preserve"><value>Não foi possível carregar os componentes: {0}</value></data>
+  <data name="Assemble_Failed" xml:space="preserve"><value>O kit não foi montado: {0}</value></data>
+  <data name="Help_Tree_Title" xml:space="preserve"><value>Itens</value></data>
+  <data name="Help_Tree_P1" xml:space="preserve"><value>Um item é uma unidade física de um artigo. Um contêiner guarda os itens dentro dele; abra-o para carregá-los.</value></data>
+  <data name="Help_Tree_P2" xml:space="preserve"><value>A pesquisa corresponde ao nome do item; um item sem nome não é encontrado. Cada correspondência é mostrada dentro dos contêineres que a guardam.</value></data>
+  <data name="Help_General_Title" xml:space="preserve"><value>Item</value></data>
+  <data name="Help_General_P1" xml:space="preserve"><value>Um item é uma unidade de um artigo, rastreada individualmente: onde está, quando foi produzido e quando vence.</value></data>
+  <data name="Help_General_P2" xml:space="preserve"><value>Um item perdido ainda existe, mas não conta como estoque disponível. Um item consumido foi usado, por exemplo um kit desmontado.</value></data>
+  <data name="Help_Location_Title" xml:space="preserve"><value>Localização</value></data>
+  <data name="Help_Location_P1" xml:space="preserve"><value>O caminho vai do contêiner mais externo para dentro. Mover um contêiner move tudo o que está dentro dele.</value></data>
+  <data name="Help_Move_Title" xml:space="preserve"><value>Movendo um item</value></data>
+  <data name="Help_Move_P1" xml:space="preserve"><value>Escolha um contêiner para onde mover o item. Um item fixado não pode ser movido, e um item não pode ficar dentro de si mesmo.</value></data>
+  <data name="Help_Contents_Title" xml:space="preserve"><value>Conteúdo</value></data>
+  <data name="Help_Contents_P1" xml:space="preserve"><value>O que o contêiner guarda, contado por artigo. A capacidade compara a massa e o volume internos com o máximo do contêiner.</value></data>
+  <data name="Help_Contents_P2" xml:space="preserve"><value>Cada barra é a fração do máximo em uso; uma barra listrada significa que o contêiner está acima do seu máximo. Itens perdidos não ocupam capacidade, por isso aparecem em sua própria linha.</value></data>
+  <data name="Help_Partitions_Title" xml:space="preserve"><value>Partições</value></data>
+  <data name="Help_Partitions_P1" xml:space="preserve"><value>As partições decidem quem pode ver e alterar o item.</value></data>
+  <data name="Help_History_Title" xml:space="preserve"><value>Movimentações</value></data>
+  <data name="Help_History_P1" xml:space="preserve"><value>Toda vez que o item entrou em um contêiner ou foi retirado, do mais recente para o mais antigo.</value></data>
+  <data name="Help_Create_Title" xml:space="preserve"><value>Novo item</value></data>
+  <data name="Help_Create_P1" xml:space="preserve"><value>Um item de um artigo por criação. Escolha o artigo e, opcionalmente, seu contêiner e a data de produção.</value></data>
+  <data name="Help_Create_P2" xml:space="preserve"><value>Os kits são montados a partir de seus itens componentes com Kit montado, e artigos rastreados por eventos não têm itens.</value></data>
+  <data name="Help_Assemble_Title" xml:space="preserve"><value>Montar um kit</value></data>
+  <data name="Help_Assemble_P1" xml:space="preserve"><value>Um item de kit é construído a partir de itens de seus artigos componentes, que vão para dentro dele.</value></data>
+  <data name="Help_Assemble_P2" xml:space="preserve"><value>Desmontar o kit depois o consome e libera os componentes.</value></data>
+  <data name="Section_StockEvents" xml:space="preserve"><value>Eventos de estoque</value></data>
+  <data name="StockEvents_Empty" xml:space="preserve"><value>Nenhum evento de estoque.</value></data>
+  <data name="StockEvent_Title" xml:space="preserve"><value>Registrar evento de estoque</value></data>
+  <data name="StockEvent_NoPermission" xml:space="preserve"><value>Você não pode registrar eventos de estoque.</value></data>
+  <data name="StockEvent_Step_Kind" xml:space="preserve"><value>Evento</value></data>
+  <data name="StockEvent_Step_Article" xml:space="preserve"><value>Artigo</value></data>
+  <data name="StockEvent_Step_Where" xml:space="preserve"><value>Onde</value></data>
+  <data name="StockEvent_Step_Details" xml:space="preserve"><value>Detalhes</value></data>
+  <data name="StockEvent_Kind" xml:space="preserve"><value>Evento</value></data>
+  <data name="StockEvent_Article" xml:space="preserve"><value>Artigo</value></data>
+  <data name="StockEvent_Container" xml:space="preserve"><value>Contêiner</value></data>
+  <data name="StockEvent_Source" xml:space="preserve"><value>Contêiner de origem</value></data>
+  <data name="StockEvent_ChooseContainer" xml:space="preserve"><value>Escolha um contêiner</value></data>
+  <data name="StockEvent_Details" xml:space="preserve"><value>Detalhes</value></data>
+  <data name="StockEvent_Quantity" xml:space="preserve"><value>Quantidade</value></data>
+  <data name="StockEvent_Now" xml:space="preserve"><value>Agora</value></data>
+  <data name="StockEvent_OnDate" xml:space="preserve"><value>Em data</value></data>
+  <data name="StockEvent_Destination" xml:space="preserve"><value>Contêiner de destino</value></data>
+  <data name="StockEvent_ChooseDestination" xml:space="preserve"><value>Escolha um contêiner</value></data>
+  <data name="StockEvent_EnforceLimits" xml:space="preserve"><value>Rejeitar se ultrapassar os limites do contêiner</value></data>
+  <data name="StockEvent_Button" xml:space="preserve"><value>Registrar evento</value></data>
+  <data name="StockEvent_Recorded" xml:space="preserve"><value>Evento de estoque registrado.</value></data>
+  <data name="StockEvent_Failed" xml:space="preserve"><value>Não foi possível registrar o evento: {0}</value></data>
+  <data name="StockEvent_NotEventTracked" xml:space="preserve"><value>Não é um artigo rastreado por eventos.</value></data>
+  <data name="StockEvent_EventTrackedHint" xml:space="preserve"><value>Os eventos de estoque aplicam-se a artigos rastreados por eventos, cujo estoque é uma quantidade no contêiner, e não itens individuais.</value></data>
+  <data name="StockKind_Add" xml:space="preserve"><value>Adicionar</value></data>
+  <data name="StockKind_Remove" xml:space="preserve"><value>Remover</value></data>
+  <data name="StockKind_Move" xml:space="preserve"><value>Mover</value></data>
+  <data name="StockKind_Lost" xml:space="preserve"><value>Marcar como perdido</value></data>
+  <data name="StockKind_Found" xml:space="preserve"><value>Marcar como encontrado</value></data>
+  <data name="StockType_Added" xml:space="preserve"><value>Adicionado</value></data>
+  <data name="StockType_Removed" xml:space="preserve"><value>Removido</value></data>
+  <data name="StockType_MovedTo" xml:space="preserve"><value>Movido para fora</value></data>
+  <data name="StockType_MovedFrom" xml:space="preserve"><value>Movido para dentro</value></data>
+  <data name="StockType_Lost" xml:space="preserve"><value>Perdido</value></data>
+  <data name="StockType_Found" xml:space="preserve"><value>Encontrado</value></data>
+  <data name="StockType_Consumed" xml:space="preserve"><value>Consumido</value></data>
+  <data name="StockType_Produced" xml:space="preserve"><value>Produzido</value></data>
+  <data name="StockType_OpeningBalance" xml:space="preserve"><value>Saldo inicial</value></data>
+  <data name="StockType_Unknown" xml:space="preserve"><value>Evento de estoque</value></data>
+  <data name="Help_StockEvents_Title" xml:space="preserve"><value>Eventos de estoque</value></data>
+  <data name="Help_StockEvents_P1" xml:space="preserve"><value>Artigos rastreados por eventos não têm itens individuais. Seu estoque é uma quantidade guardada em um contêiner e alterada por eventos de estoque: adicionado, removido, movido, perdido ou encontrado.</value></data>
+  <data name="Help_StockEvents_P2" xml:space="preserve"><value>Os eventos são um registro permanente: nunca são editados ou excluídos. Uma movimentação aparece como dois eventos, um saindo da origem e um entrando no destino.</value></data>
+</root>

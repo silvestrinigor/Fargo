@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Preferences_PageTitle" xml:space="preserve"><value>Preferências - Fargo</value></data>
+  <data name="Preferences_Title" xml:space="preserve"><value>Preferências</value></data>
+  <data name="Appearance_Section" xml:space="preserve"><value>Aparência</value></data>
+  <data name="Appearance_Mode" xml:space="preserve"><value>Tema</value></data>
+  <data name="Appearance_System" xml:space="preserve"><value>Acompanhar o sistema</value></data>
+  <data name="Appearance_Light" xml:space="preserve"><value>Claro</value></data>
+  <data name="Appearance_Dark" xml:space="preserve"><value>Escuro</value></data>
+  <data name="Help_Appearance_Title" xml:space="preserve"><value>Aparência</value></data>
+  <data name="Help_Appearance_P1" xml:space="preserve"><value>Escolha a aparência do Fargo: um tema claro, um tema escuro ou acompanhe a configuração do seu dispositivo.</value></data>
+  <data name="Help_Appearance_P2" xml:space="preserve"><value>A escolha é mantida neste dispositivo, então ela se aplica na próxima vez que você abrir o Fargo aqui.</value></data>
+  <data name="Language_Section" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Language_Label" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Help_Language_Title" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Help_Language_P1" xml:space="preserve"><value>Escolha o idioma em que o Fargo é exibido. Cada opção está escrita em seu próprio idioma.</value></data>
+  <data name="Help_Language_P2" xml:space="preserve"><value>A escolha é mantida em um cookie neste dispositivo e a página é recarregada para aplicá-la.</value></data>
+</root>

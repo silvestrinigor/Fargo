@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Editor_Label" xml:space="preserve"><value>Permissões</value></data>
+  <data name="Editor_None" xml:space="preserve"><value>Nenhuma permissão concedida diretamente.</value></data>
+  <data name="Editor_Count_One" xml:space="preserve"><value>{0} permissão concedida diretamente</value></data>
+  <data name="Editor_Count_Other" xml:space="preserve"><value>{0} permissões concedidas diretamente</value></data>
+  <data name="Editor_NoPermissionToChange" xml:space="preserve"><value>Você não tem permissão para alterar as permissões.</value></data>
+  <data name="Editor_SelectAll" xml:space="preserve"><value>Selecionar tudo em {0}</value></data>
+  <data name="Editor_ClearAll" xml:space="preserve"><value>Limpar tudo em {0}</value></data>
+  <data name="Editor_GroupCount" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="Group_Articles" xml:space="preserve"><value>Artigos</value></data>
+  <data name="Group_Items" xml:space="preserve"><value>Itens</value></data>
+  <data name="Group_Partitions" xml:space="preserve"><value>Partições</value></data>
+  <data name="Group_Users" xml:space="preserve"><value>Usuários</value></data>
+  <data name="Group_UserGroups" xml:space="preserve"><value>Grupos de usuários</value></data>
+  <data name="Group_ServiceAccounts" xml:space="preserve"><value>Contas de serviço</value></data>
+  <data name="Group_SupplyOrders" xml:space="preserve"><value>Pedidos de suprimento</value></data>
+  <data name="Group_System" xml:space="preserve"><value>Auditoria e configurações</value></data>
+  <data name="Permission_Unknown" xml:space="preserve"><value>Permissão desconhecida</value></data>
+  <data name="Permission_ReadArticle" xml:space="preserve"><value>Ler artigos</value></data>
+  <data name="Permission_CreateArticle" xml:space="preserve"><value>Criar artigos</value></data>
+  <data name="Permission_EditArticle" xml:space="preserve"><value>Editar artigos</value></data>
+  <data name="Permission_ActivateArticle" xml:space="preserve"><value>Ativar e desativar artigos</value></data>
+  <data name="Permission_ChangeArticlePartitions" xml:space="preserve"><value>Alterar as partições de artigos</value></data>
+  <data name="Permission_DeleteArticle" xml:space="preserve"><value>Excluir artigos</value></data>
+  <data name="Permission_AssembleArticle" xml:space="preserve"><value>Montar e desmontar kits</value></data>
+  <data name="Permission_ReadArticleEvents" xml:space="preserve"><value>Ler o histórico de artigos</value></data>
+  <data name="Permission_ReadItem" xml:space="preserve"><value>Ler itens</value></data>
+  <data name="Permission_CreateItem" xml:space="preserve"><value>Criar itens</value></data>
+  <data name="Permission_EditItem" xml:space="preserve"><value>Editar itens</value></data>
+  <data name="Permission_MoveItem" xml:space="preserve"><value>Mover itens entre contêineres</value></data>
+  <data name="Permission_MarkItemLost" xml:space="preserve"><value>Marcar itens como perdidos ou encontrados</value></data>
+  <data name="Permission_FixItem" xml:space="preserve"><value>Fixar e desafixar itens</value></data>
+  <data name="Permission_ChangeItemPartitions" xml:space="preserve"><value>Alterar as partições de itens</value></data>
+  <data name="Permission_DeleteItem" xml:space="preserve"><value>Excluir itens</value></data>
+  <data name="Permission_ReadItemEvents" xml:space="preserve"><value>Ler o histórico de itens</value></data>
+  <data name="Permission_ReadPartition" xml:space="preserve"><value>Ler partições</value></data>
+  <data name="Permission_CreatePartition" xml:space="preserve"><value>Criar partições</value></data>
+  <data name="Permission_EditPartition" xml:space="preserve"><value>Editar partições</value></data>
+  <data name="Permission_ChangePartitionParent" xml:space="preserve"><value>Mover partições</value></data>
+  <data name="Permission_DeletePartition" xml:space="preserve"><value>Excluir partições</value></data>
+  <data name="Permission_ReadPartitionEvents" xml:space="preserve"><value>Ler o histórico de partições</value></data>
+  <data name="Permission_ReadUser" xml:space="preserve"><value>Ler usuários</value></data>
+  <data name="Permission_CreateUser" xml:space="preserve"><value>Criar usuários</value></data>
+  <data name="Permission_EditUser" xml:space="preserve"><value>Editar usuários</value></data>
+  <data name="Permission_ActivateUser" xml:space="preserve"><value>Ativar e desativar usuários</value></data>
+  <data name="Permission_ChangeAnotherUserPassword" xml:space="preserve"><value>Alterar as senhas de outros usuários</value></data>
+  <data name="Permission_ChangeUserGroupMembers" xml:space="preserve"><value>Alterar os grupos de usuários</value></data>
+  <data name="Permission_ChangeUserPermissions" xml:space="preserve"><value>Alterar as permissões de usuários</value></data>
+  <data name="Permission_ChangeUserPartitions" xml:space="preserve"><value>Alterar as partições de usuários</value></data>
+  <data name="Permission_DeleteUser" xml:space="preserve"><value>Excluir usuários</value></data>
+  <data name="Permission_ReadUserEvents" xml:space="preserve"><value>Ler o histórico de usuários</value></data>
+  <data name="Permission_ReadUserGroup" xml:space="preserve"><value>Ler grupos de usuários</value></data>
+  <data name="Permission_CreateUserGroup" xml:space="preserve"><value>Criar grupos de usuários</value></data>
+  <data name="Permission_EditUserGroup" xml:space="preserve"><value>Editar grupos de usuários</value></data>
+  <data name="Permission_ActivateUserGroup" xml:space="preserve"><value>Ativar e desativar grupos de usuários</value></data>
+  <data name="Permission_ChangeUserGroupParent" xml:space="preserve"><value>Mover grupos de usuários</value></data>
+  <data name="Permission_ChangeUserGroupPermissions" xml:space="preserve"><value>Alterar as permissões de grupos de usuários</value></data>
+  <data name="Permission_ChangeUserGroupPartitions" xml:space="preserve"><value>Alterar as partições de grupos de usuários</value></data>
+  <data name="Permission_DeleteUserGroup" xml:space="preserve"><value>Excluir grupos de usuários</value></data>
+  <data name="Permission_ReadUserGroupEvents" xml:space="preserve"><value>Ler o histórico de grupos de usuários</value></data>
+  <data name="Permission_ReadServiceAccount" xml:space="preserve"><value>Ler contas de serviço</value></data>
+  <data name="Permission_CreateServiceAccount" xml:space="preserve"><value>Criar contas de serviço</value></data>
+  <data name="Permission_EditServiceAccount" xml:space="preserve"><value>Editar contas de serviço</value></data>
+  <data name="Permission_ActivateServiceAccount" xml:space="preserve"><value>Ativar e desativar contas de serviço</value></data>
+  <data name="Permission_RotateServiceAccountSecret" xml:space="preserve"><value>Rotacionar os segredos de contas de serviço</value></data>
+  <data name="Permission_ChangeServiceAccountPermissions" xml:space="preserve"><value>Alterar as permissões de contas de serviço</value></data>
+  <data name="Permission_ChangeServiceAccountPartitions" xml:space="preserve"><value>Alterar as partições de contas de serviço</value></data>
+  <data name="Permission_DeleteServiceAccount" xml:space="preserve"><value>Excluir contas de serviço</value></data>
+  <data name="Permission_ReadServiceAccountEvents" xml:space="preserve"><value>Ler o histórico de contas de serviço</value></data>
+  <data name="Permission_ReadSupplyOrders" xml:space="preserve"><value>Ler pedidos de suprimento</value></data>
+  <data name="Permission_CreateSupplyOrder" xml:space="preserve"><value>Criar pedidos de suprimento</value></data>
+  <data name="Permission_EditSupplyOrder" xml:space="preserve"><value>Editar pedidos de suprimento</value></data>
+  <data name="Permission_PlaceSupplyOrder" xml:space="preserve"><value>Realizar pedidos de suprimento</value></data>
+  <data name="Permission_ReceiveSupplyOrder" xml:space="preserve"><value>Receber pedidos de suprimento</value></data>
+  <data name="Permission_CancelSupplyOrder" xml:space="preserve"><value>Cancelar pedidos de suprimento</value></data>
+  <data name="Permission_CloseSupplyOrder" xml:space="preserve"><value>Fechar pedidos de suprimento</value></data>
+  <data name="Permission_ReadAuditLogs" xml:space="preserve"><value>Ler o log de auditoria</value></data>
+  <data name="Permission_ReadSystem" xml:space="preserve"><value>Ler as configurações</value></data>
+  <data name="Permission_EditSystem" xml:space="preserve"><value>Editar as configurações</value></data>
+  <data name="State_Granted" xml:space="preserve"><value>Concedida</value></data>
+  <data name="State_Denied" xml:space="preserve"><value>Negada</value></data>
+  <data name="State_Undefined" xml:space="preserve"><value>Indefinida</value></data>
+  <data name="State_ImplicitGroup" xml:space="preserve"><value>via grupo de usuários</value></data>
+  <data name="State_Direct" xml:space="preserve"><value>Direta: {0}</value></data>
+  <data name="State_NoPartitions" xml:space="preserve"><value>Nenhuma partição visível.</value></data>
+  <data name="Access_Read" xml:space="preserve"><value>Leitura</value></data>
+  <data name="Access_Write" xml:space="preserve"><value>Escrita</value></data>
+  <data name="Access_ReadWrite" xml:space="preserve"><value>Leitura e escrita</value></data>
+  <data name="Access_Inherited" xml:space="preserve"><value>herdado de uma partição ancestral</value></data>
+  <data name="Tree_Label" xml:space="preserve"><value>Permissões</value></data>
+  <data name="Tree_Search" xml:space="preserve"><value>Pesquisar permissões</value></data>
+  <data name="Tree_Privilege" xml:space="preserve"><value>Permissão</value></data>
+  <data name="Tree_InheritedFrom" xml:space="preserve"><value>Herdada de</value></data>
+  <data name="Tree_All" xml:space="preserve"><value>Todas as permissões</value></data>
+  <data name="Tree_NoMatch" xml:space="preserve"><value>Nenhuma permissão corresponde à pesquisa.</value></data>
+  <data name="Tree_None" xml:space="preserve"><value>—</value></data>
+  <data name="Tree_UserGroup" xml:space="preserve"><value>Grupo de usuários</value></data>
+  <data name="Tree_SetArea" xml:space="preserve"><value>Definir todas as permissões nesta área como {0}</value></data>
+  <data name="Tree_SetPermission" xml:space="preserve"><value>Definir {1} como {0}</value></data>
+  <data name="Tree_Expand" xml:space="preserve"><value>Expandir {0}</value></data>
+  <data name="Tree_Collapse" xml:space="preserve"><value>Recolher {0}</value></data>
+</root>

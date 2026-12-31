@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Auditoria - Fargo</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>Você não tem permissão para ler o log de auditoria.</value></data>
+  <data name="Page_FilterLabel" xml:space="preserve"><value>Filtros de auditoria</value></data>
+  <data name="Page_ResultsLabel" xml:space="preserve"><value>Resultados de auditoria</value></data>
+  <data name="Results_Prompt" xml:space="preserve"><value>Escolha os filtros e pressione Pesquisar para listar os logs de auditoria.</value></data>
+  <data name="Results_Count_One" xml:space="preserve"><value>{0} entrada</value></data>
+  <data name="Results_Count_Other" xml:space="preserve"><value>{0} entradas</value></data>
+  <data name="Results_Empty" xml:space="preserve"><value>Nenhum log de auditoria corresponde aos filtros.</value></data>
+  <data name="Results_Col_Type" xml:space="preserve"><value>Comando</value></data>
+  <data name="Results_Col_Actor" xml:space="preserve"><value>Ator</value></data>
+  <data name="Results_Col_Source" xml:space="preserve"><value>Fonte</value></data>
+  <data name="Results_Col_Ip" xml:space="preserve"><value>Origem</value></data>
+  <data name="Results_Col_When" xml:space="preserve"><value>Quando</value></data>
+  <data name="Results_Details" xml:space="preserve"><value>Detalhes</value></data>
+  <data name="Actor_System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Value_None" xml:space="preserve"><value>Nenhum</value></data>
+  <data name="Details_Title" xml:space="preserve"><value>Detalhes do log de auditoria</value></data>
+  <data name="Details_Close" xml:space="preserve"><value>Fechar</value></data>
+  <data name="Details_Field_Id" xml:space="preserve"><value>Identificador</value></data>
+  <data name="Details_Metadata" xml:space="preserve"><value>Dados capturados</value></data>
+  <data name="Details_MetadataEmpty" xml:space="preserve"><value>Este comando não capturou dados adicionais.</value></data>
+  <data name="Filter_Actor" xml:space="preserve"><value>Ator</value></data>
+  <data name="Filter_ActorAll" xml:space="preserve"><value>Comandos de qualquer ator.</value></data>
+  <data name="Filter_ActorRemove" xml:space="preserve"><value>Limpar o ator</value></data>
+  <data name="Filter_ActorPlaceholder" xml:space="preserve"><value>Pesquise um usuário ou conta de serviço pelo nome</value></data>
+  <data name="Filter_ActorEmpty" xml:space="preserve"><value>Nenhum ator corresponde.</value></data>
+  <data name="Filter_ActorError" xml:space="preserve"><value>Não foi possível carregar os atores.</value></data>
+  <data name="Filter_ActorType" xml:space="preserve"><value>Tipo de ator</value></data>
+  <data name="Filter_ActorTypeAll" xml:space="preserve"><value>Qualquer tipo de ator</value></data>
+  <data name="ActorType_User" xml:space="preserve"><value>Usuário</value></data>
+  <data name="ActorType_Service" xml:space="preserve"><value>Conta de serviço</value></data>
+  <data name="ActorType_System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Filter_Type" xml:space="preserve"><value>Comando</value></data>
+  <data name="Filter_TypeAll" xml:space="preserve"><value>Qualquer comando</value></data>
+  <data name="Filter_Source" xml:space="preserve"><value>Fonte</value></data>
+  <data name="Filter_SourceAll" xml:space="preserve"><value>Qualquer fonte</value></data>
+  <data name="Filter_Period" xml:space="preserve"><value>Período</value></data>
+  <data name="Filter_PeriodFrom" xml:space="preserve"><value>De</value></data>
+  <data name="Filter_PeriodTo" xml:space="preserve"><value>Até</value></data>
+  <data name="Filter_PeriodInvalid" xml:space="preserve"><value>O início do período deve ser anterior ao seu fim.</value></data>
+  <data name="Filter_Search" xml:space="preserve"><value>Pesquisar</value></data>
+  <data name="Filter_Reset" xml:space="preserve"><value>Limpar filtros</value></data>
+  <data name="Help_Filters_Title" xml:space="preserve"><value>Filtros</value></data>
+  <data name="Help_Filters_P1" xml:space="preserve"><value>Restrinja o log de auditoria a um ator, um tipo de ator, um comando, uma fonte e um período. Sem nada selecionado, todas as entradas que você pode ler são listadas, da mais recente para a mais antiga.</value></data>
+  <data name="Help_Filters_P2" xml:space="preserve"><value>Você vê as entradas dos atores que pode acessar e do próprio aplicativo. A fonte indica como o comando chegou, como uma requisição à API.</value></data>
+  <data name="Help_Results_Title" xml:space="preserve"><value>Resultados</value></data>
+  <data name="Help_Results_P1" xml:space="preserve"><value>Cada comando que alterou dados, do mais recente para o mais antigo: o que o executou, quem o executou, de onde e quando. Abra Detalhes para ver todos os dados que cada comando capturou.</value></data>
+  <data name="Help_Results_P2" xml:space="preserve"><value>Os logs de auditoria são um registro permanente: nunca são editados e só são removidos junto com o ator que os criou.</value></data>
+</root>

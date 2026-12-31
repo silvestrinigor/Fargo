@@ -14,4 +14,9 @@
   <data name="Help_Appearance_Title" xml:space="preserve"><value>Appearance</value></data>
   <data name="Help_Appearance_P1" xml:space="preserve"><value>Choose how Fargo looks: a light theme, a dark theme, or match the setting of your device.</value></data>
   <data name="Help_Appearance_P2" xml:space="preserve"><value>The choice is kept on this device, so it applies the next time you open Fargo here.</value></data>
+  <data name="Language_Section" xml:space="preserve"><value>Language</value></data>
+  <data name="Language_Label" xml:space="preserve"><value>Language</value></data>
+  <data name="Help_Language_Title" xml:space="preserve"><value>Language</value></data>
+  <data name="Help_Language_P1" xml:space="preserve"><value>Choose the language Fargo is shown in. Each option is written in its own language.</value></data>
+  <data name="Help_Language_P2" xml:space="preserve"><value>The choice is kept in a cookie on this device and the page reloads to apply it.</value></data>
 </root>

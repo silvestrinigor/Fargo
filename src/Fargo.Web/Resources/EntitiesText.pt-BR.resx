@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Entidades - Fargo</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>Você não tem permissão para ler nenhum tipo de entidade.</value></data>
+  <data name="Page_FilterLabel" xml:space="preserve"><value>Filtros de entidade</value></data>
+  <data name="Page_ResultsLabel" xml:space="preserve"><value>Resultados de entidade</value></data>
+  <data name="Results_Prompt" xml:space="preserve"><value>Escolha os filtros e pressione Pesquisar para listar as entidades.</value></data>
+  <data name="Filter_Search" xml:space="preserve"><value>Pesquisar</value></data>
+  <data name="Filter_SearchPlaceholder" xml:space="preserve"><value>Pesquisar por nome, descrição ou referência</value></data>
+  <data name="Filter_SearchAction" xml:space="preserve"><value>Pesquisar</value></data>
+  <data name="Filter_Types" xml:space="preserve"><value>Tipos de entidade</value></data>
+  <data name="Filter_Partitions" xml:space="preserve"><value>Partições</value></data>
+  <data name="Filter_PartitionsAll" xml:space="preserve"><value>Todas as partições que você pode acessar.</value></data>
+  <data name="Filter_PartitionsError" xml:space="preserve"><value>Não foi possível carregar as partições.</value></data>
+  <data name="Filter_Reset" xml:space="preserve"><value>Limpar filtros</value></data>
+  <data name="Type_Article" xml:space="preserve"><value>Artigos</value></data>
+  <data name="Type_Item" xml:space="preserve"><value>Itens</value></data>
+  <data name="Type_Actor" xml:space="preserve"><value>Usuários e contas de serviço</value></data>
+  <data name="Type_UserGroup" xml:space="preserve"><value>Grupos de usuários</value></data>
+  <data name="Type_SupplyOrder" xml:space="preserve"><value>Pedidos de suprimento</value></data>
+  <data name="Help_Filters_Title" xml:space="preserve"><value>Filtros</value></data>
+  <data name="Help_Filters_P1" xml:space="preserve"><value>Restrinja a lista aos tipos e partições que você escolher. Sem nada selecionado, são listados todos os tipos que você pode ler e todas as partições que você pode acessar.</value></data>
+  <data name="Help_Filters_P2" xml:space="preserve"><value>Escolher mais de uma partição lista as entidades colocadas diretamente em qualquer uma delas. As entidades em partições filhas não são incluídas.</value></data>
+  <data name="Help_Results_Title" xml:space="preserve"><value>Resultados</value></data>
+  <data name="Help_Results_P1" xml:space="preserve"><value>Todas as entidades que correspondem aos filtros, de todos os tipos, em uma única lista. Abra uma entidade para ver e alterar seus detalhes.</value></data>
+  <data name="Help_Results_P2" xml:space="preserve"><value>Uma entidade que você não pode ler é mostrada sem link. Use a pesquisa para corresponder por nome da mesma forma que a lista própria de cada tipo faz.</value></data>
+</root>

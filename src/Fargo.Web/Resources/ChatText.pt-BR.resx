@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav_Assistant" xml:space="preserve"><value>Assistente</value></data>
+  <data name="Page_Title" xml:space="preserve"><value>Assistente</value></data>
+  <data name="Page_Heading" xml:space="preserve"><value>Assistente</value></data>
+  <data name="Help_Assistant_Title" xml:space="preserve"><value>Sobre o assistente</value></data>
+  <data name="Help_Assistant_P1" xml:space="preserve"><value>Pergunte em linguagem simples sobre seus artigos, itens e partições. O assistente lê dados em tempo real para responder.</value></data>
+  <data name="Help_Assistant_P2" xml:space="preserve"><value>Ele lê com as suas próprias permissões e não pode alterar nada. Ele só vê o que você tem permissão para ver.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>O assistente não está disponível. Ele não foi habilitado para este ambiente.</value></data>
+  <data name="Empty_Prompt" xml:space="preserve"><value>Faça uma pergunta para começar, por exemplo "Liste minhas partições" ou "Quantos itens do artigo X estão em estoque?".</value></data>
+  <data name="Input_Placeholder" xml:space="preserve"><value>Pergunte sobre seu inventário...</value></data>
+  <data name="Input_Label" xml:space="preserve"><value>Sua mensagem</value></data>
+  <data name="Send" xml:space="preserve"><value>Enviar</value></data>
+  <data name="Stop" xml:space="preserve"><value>Parar</value></data>
+  <data name="New" xml:space="preserve"><value>Novo chat</value></data>
+  <data name="Empty_List" xml:space="preserve"><value>Nenhuma conversa ainda.</value></data>
+  <data name="Untitled" xml:space="preserve"><value>Sem título</value></data>
+  <data name="Rename" xml:space="preserve"><value>Renomear</value></data>
+  <data name="Rename_Save" xml:space="preserve"><value>Salvar</value></data>
+  <data name="Rename_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Delete" xml:space="preserve"><value>Excluir</value></data>
+  <data name="Delete_Title" xml:space="preserve"><value>Excluir a conversa?</value></data>
+  <data name="Delete_Message" xml:space="preserve"><value>"{0}" será removida. Isso não pode ser desfeito.</value></data>
+  <data name="Delete_Confirm" xml:space="preserve"><value>Excluir</value></data>
+  <data name="Delete_Keep" xml:space="preserve"><value>Manter</value></data>
+  <data name="Time_Now" xml:space="preserve"><value>agora mesmo</value></data>
+  <data name="Time_Minutes" xml:space="preserve"><value>há {0} min</value></data>
+  <data name="Time_Hours" xml:space="preserve"><value>há {0} h</value></data>
+  <data name="Time_Days" xml:space="preserve"><value>há {0} d</value></data>
+  <data name="Clear" xml:space="preserve"><value>Limpar a conversa</value></data>
+  <data name="Sender_You" xml:space="preserve"><value>Você</value></data>
+  <data name="Sender_Assistant" xml:space="preserve"><value>Assistente</value></data>
+  <data name="Thinking" xml:space="preserve"><value>Pensando...</value></data>
+  <data name="Tools_Used_One" xml:space="preserve"><value>Leu 1 fonte de dados</value></data>
+  <data name="Tools_Used_Other" xml:space="preserve"><value>Leu {0} fontes de dados</value></data>
+  <data name="Error_Generic" xml:space="preserve"><value>Erro: o assistente não conseguiu concluir a solicitação. Tente novamente.</value></data>
+  <data name="Error_Stopped" xml:space="preserve"><value>Interrompido.</value></data>
+  <data name="Error_RateLimited" xml:space="preserve"><value>Erro: muitas mensagens. Aguarde um momento e tente novamente.</value></data>
+  <data name="Error_TooLong" xml:space="preserve"><value>Erro: a mensagem é muito longa. Encurte-a e tente novamente.</value></data>
+  <data name="Error_Blocked" xml:space="preserve"><value>Erro: a solicitação foi bloqueada pela verificação de segurança.</value></data>
+  <data name="Error_EmptyReply" xml:space="preserve"><value>Erro: o assistente retornou uma resposta vazia. O serviço de IA pode estar inacessível ou bloqueado nesta rede.</value></data>
+  <data name="Link_NewTab" xml:space="preserve"><value>Abrir {0} em uma nova aba</value></data>
+  <data name="Conversation_NewTab" xml:space="preserve"><value>Abrir em uma nova aba</value></data>
+  <data name="Leave_Title" xml:space="preserve"><value>Sair enquanto o assistente está respondendo?</value></data>
+  <data name="Leave_Message" xml:space="preserve"><value>A resposta ainda está sendo escrita. Se você sair agora, ela será interrompida e não salva. Abra o link em uma nova aba para mantê-la em andamento.</value></data>
+  <data name="Leave_Confirm" xml:space="preserve"><value>Sair</value></data>
+  <data name="Leave_Stay" xml:space="preserve"><value>Ficar</value></data>
+</root>

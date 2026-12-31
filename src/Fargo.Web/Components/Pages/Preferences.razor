@@ -2,7 +2,12 @@
 @layout AccountLayout
 @attribute [Authorize]
 @implements IDisposable
+@using System.Globalization
+@using Microsoft.AspNetCore.Builder
+@using Microsoft.Extensions.Options
 @inject ThemeState Theme
+@inject NavigationManager Navigation
+@inject IOptions<RequestLocalizationOptions> Localization
 @inject IStringLocalizer<PreferencesText> T
 
 <PageTitle>@T["Preferences_PageTitle"]</PageTitle>
@@ -37,14 +42,64 @@
                 </FluentRadio>
             </FluentRadioGroup>
         </section>
+
+        <section>
+            <SectionHeader Title="@T["Language_Section"]" Help="PreferencesHelp.Language" />
+
+            @* Blazor Server fixes the culture per circuit, so the choice goes through /culture/set (cookie + reload)
+               rather than in-circuit state. Each option is labelled in its own language. *@
+            <FluentRadioGroup TValue="string" Value="@_currentCulture" ValueChanged="SetCulture"
+                              Orientation="Orientation.Vertical" Class="language-modes"
+                              aria-label="@T["Language_Label"]">
+                @foreach (var culture in _cultures)
+                {
+                    <FluentRadio TValue="string" Value="@culture">
+                        <span class="mode-option">
+                            <FluentIcon Value="@(new RegularIcons.Size20.LocalLanguage())" Color="Color.Neutral" />
+                            @DisplayName(culture)
+                        </span>
+                    </FluentRadio>
+                }
+            </FluentRadioGroup>
+        </section>
     </div>
 </div>
 
 @code {
-    protected override void OnInitialized() => Theme.Changed += OnThemeChanged;
+    private IReadOnlyList<string> _cultures = [];
+    private string _currentCulture = Cultures.Default;
+
+    protected override void OnInitialized()
+    {
+        Theme.Changed += OnThemeChanged;
+
+        _cultures = [.. (Localization.Value.SupportedUICultures ?? []).Select(c => c.Name)];
+        _currentCulture = CultureInfo.CurrentUICulture.Name;
+    }
 
     // The layout owns FluentDesignTheme, which applies and persists the mode; this only records the choice.
     private void SetMode(DesignThemeModes mode) => Theme.Set(mode);
+
+    private void SetCulture(string culture)
+    {
+        if (string.Equals(culture, _currentCulture, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        Navigation.NavigateTo($"/culture/set?culture={Uri.EscapeDataString(culture)}&redirectUri=/account/preferences", forceLoad: true);
+    }
+
+    private static string DisplayName(string culture)
+    {
+        if (Cultures.IsPseudo(CultureInfo.GetCultureInfo(culture)))
+        {
+            return "Pseudo (qps-Ploc)";
+        }
+
+        var info = CultureInfo.GetCultureInfo(culture);
+        return info.TextInfo.ToTitleCase(info.NativeName);
+    }
 
     private void OnThemeChanged() => InvokeAsync(StateHasChanged);
 

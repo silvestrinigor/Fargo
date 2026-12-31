@@ -37,6 +37,9 @@ public class AccountTests
     [Fact]
     public void Model_ShouldRefuseAMismatchedConfirmationAndAnUnchangedPassword()
     {
+        // Assert against the neutral (English) validation text, so the test is stable whatever the machine culture.
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.InvariantCulture;
+
         var model = new ChangePasswordModel { CurrentPassword = "Abcdef1!x", NewPassword = "Abcdef1!x", ConfirmPassword = "other" };
 
         var errors = Validate(model);

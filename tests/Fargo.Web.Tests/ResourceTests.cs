@@ -1,4 +1,5 @@
 using Fargo.Core.Common;
+using Fargo.Web.Localization;
 using Fargo.Web.Resources;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -42,6 +43,27 @@ public partial class ResourceTests
                 Assert.True(neutral.ContainsKey(key), $"{Path.GetFileName(culture)} has '{key}', which {file} has not.");
                 Assert.Equal(Placeholders(neutral[key]), Placeholders(value));
             }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Files))]
+    public void EveryShippedCulture_ShouldTranslateEveryNeutralKey(string file)
+    {
+        var neutral = Entries(Path.Combine(ResourcesDirectory(), file));
+        var name = Path.GetFileNameWithoutExtension(file);
+
+        foreach (var culture in Cultures.Shipped.Where(c => !string.Equals(c, Cultures.Default, StringComparison.OrdinalIgnoreCase)))
+        {
+            var path = Path.Combine(ResourcesDirectory(), $"{name}.{culture}.resx");
+            Assert.True(File.Exists(path), $"Shipped culture '{culture}' has no {name}.{culture}.resx.");
+
+            var translated = Entries(path);
+            var missing = neutral.Keys
+                .Where(key => !translated.TryGetValue(key, out var value) || string.IsNullOrWhiteSpace(value))
+                .Select(key => $"{name}.{culture}: {key}");
+
+            Assert.Empty(missing);
         }
     }
 

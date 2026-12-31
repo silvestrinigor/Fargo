@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Create_Option_Article" xml:space="preserve"><value>Artigo</value></data>
+  <data name="Create_Option_Article_Description" xml:space="preserve"><value>Uma definição de produto: o que toda unidade de um produto tem em comum.</value></data>
+  <data name="Create_WhatToCreate" xml:space="preserve"><value>O que você quer criar?</value></data>
+  <data name="Create_ChooseAnother" xml:space="preserve"><value>Escolher outra entidade</value></data>
+  <data name="Create_AllEntities" xml:space="preserve"><value>Todas as entidades</value></data>
+  <data name="Create_Crumb" xml:space="preserve"><value>Criar / {0}</value></data>
+  <data name="New_Title" xml:space="preserve"><value>Criar uma nova entidade</value></data>
+  <data name="New_Label" xml:space="preserve"><value>Novo</value></data>
+  <data name="Create_DialogTitle" xml:space="preserve"><value>Criar</value></data>
+  <data name="Create_DiscardMessage" xml:space="preserve"><value>O que você inseriu não foi salvo.</value></data>
+  <data name="Create_DiscardConfirm" xml:space="preserve"><value>Descartar</value></data>
+  <data name="Create_DiscardKeep" xml:space="preserve"><value>Continuar editando</value></data>
+  <data name="Create_DiscardTitle" xml:space="preserve"><value>Descartar a nova entidade?</value></data>
+  <data name="Reconnect_Rejoining" xml:space="preserve"><value>Reconectando ao servidor...</value></data>
+  <data name="Reconnect_RetryingIn" xml:space="preserve"><value>Falha ao reconectar... tentando novamente em {0} segundos.</value></data>
+  <data name="Reconnect_Failed" xml:space="preserve"><value>Falha ao reconectar.</value></data>
+  <data name="Reconnect_FailedHint" xml:space="preserve"><value>Tente novamente ou recarregue a página.</value></data>
+  <data name="Reconnect_Retry" xml:space="preserve"><value>Tentar novamente</value></data>
+  <data name="Reconnect_Paused" xml:space="preserve"><value>A sessão foi pausada pelo servidor.</value></data>
+  <data name="Reconnect_Resume" xml:space="preserve"><value>Retomar</value></data>
+  <data name="Reconnect_ResumeFailed" xml:space="preserve"><value>Falha ao retomar a sessão.</value></data>
+  <data name="Reconnect_ResumeFailedHint" xml:space="preserve"><value>Recarregue a página.</value></data>
+  <data name="Nav_Title" xml:space="preserve"><value>Navegação</value></data>
+  <data name="Nav_Home" xml:space="preserve"><value>Início</value></data>
+  <data name="Nav_Articles" xml:space="preserve"><value>Artigos</value></data>
+  <data name="Header_AccountSettings" xml:space="preserve"><value>Configurações da conta</value></data>
+  <data name="Header_Preferences" xml:space="preserve"><value>Preferências</value></data>
+  <data name="Header_SignOut" xml:space="preserve"><value>Sair</value></data>
+  <data name="Header_Home" xml:space="preserve"><value>Ir para a página inicial</value></data>
+  <data name="Header_UserMenu" xml:space="preserve"><value>Abrir o menu do usuário</value></data>
+  <data name="Create_Option_Partition" xml:space="preserve"><value>Partição</value></data>
+  <data name="Create_Option_Partition_Description" xml:space="preserve"><value>Um nó da hierarquia que decide quem pode ver e alterar os dados nele.</value></data>
+  <data name="Nav_Partitions" xml:space="preserve"><value>Partições</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>Usuários</value></data>
+  <data name="Nav_Items" xml:space="preserve"><value>Itens</value></data>
+  <data name="Nav_Entities" xml:space="preserve"><value>Entidades</value></data>
+  <data name="Nav_Events" xml:space="preserve"><value>Eventos</value></data>
+  <data name="Nav_Audit" xml:space="preserve"><value>Auditoria</value></data>
+  <data name="Nav_ServiceAccounts" xml:space="preserve"><value>Contas de serviço</value></data>
+  <data name="Create_Option_User" xml:space="preserve"><value>Usuário</value></data>
+  <data name="Create_Option_User_Description" xml:space="preserve"><value>Uma conta que entra e age, com suas próprias permissões e grupos.</value></data>
+  <data name="Create_Option_UserGroup" xml:space="preserve"><value>Grupo de usuários</value></data>
+  <data name="Create_Option_UserGroup_Description" xml:space="preserve"><value>Um conjunto de usuários que compartilham permissões e acesso a partições.</value></data>
+  <data name="Create_Option_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Create_Option_Item_Description" xml:space="preserve"><value>Uma unidade física de um artigo, colocada em um contêiner ou sozinha.</value></data>
+  <data name="Create_Option_Kit" xml:space="preserve"><value>Kit montado</value></data>
+  <data name="Create_Option_Kit_Description" xml:space="preserve"><value>Um item de kit montado a partir de itens componentes, que ele passa a conter.</value></data>
+  <data name="Create_Option_StockEvent" xml:space="preserve"><value>Evento de estoque</value></data>
+  <data name="Create_Option_StockEvent_Description" xml:space="preserve"><value>Adicione, remova, mova ou marque como perdido ou encontrado o estoque de um artigo rastreado por eventos em um contêiner.</value></data>
+  <data name="Create_Option_ServiceAccount" xml:space="preserve"><value>Conta de serviço</value></data>
+  <data name="Create_Option_ServiceAccount_Description" xml:space="preserve"><value>Uma conta para outro sistema, com um id de cliente e um segredo.</value></data>
+  <data name="Nav_System" xml:space="preserve"><value>Sistema</value></data>
+</root>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Login_PageTitle" xml:space="preserve"><value>Entrar - Fargo</value></data>
+  <data name="Login_Subtitle" xml:space="preserve"><value>Entre para continuar</value></data>
+  <data name="Login_Username" xml:space="preserve"><value>Nome de usuário</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Senha</value></data>
+  <data name="Login_SignIn" xml:space="preserve"><value>Entrar</value></data>
+  <data name="Login_Expired" xml:space="preserve"><value>Sua sessão de login expirou. Entre novamente.</value></data>
+  <data name="Login_Incorrect" xml:space="preserve"><value>Nome de usuário ou senha incorretos.</value></data>
+  <data name="Login_TooMany" xml:space="preserve"><value>Tentativas de login em excesso.</value></data>
+  <data name="Login_TooManyWait" xml:space="preserve"><value>Tentativas de login em excesso. Tente novamente em {0} segundos.</value></data>
+  <data name="Login_Failed" xml:space="preserve"><value>Falha ao entrar. Tente novamente.</value></data>
+  <data name="Login_Unavailable" xml:space="preserve"><value>O servidor Fargo está indisponível. Tente novamente.</value></data>
+  <data name="Home_PageTitle" xml:space="preserve"><value>Início - Fargo</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Bem-vindo</value></data>
+  <data name="Home_WelcomeName" xml:space="preserve"><value>Bem-vindo, {0}</value></data>
+  <data name="Home_SignedIn" xml:space="preserve"><value>Você está conectado ao Fargo.</value></data>
+  <data name="Home_ComingSoon" xml:space="preserve"><value>Inventário, itens e administração aparecerão aqui conforme recursos forem adicionados.</value></data>
+  <data name="NotFound_Title" xml:space="preserve"><value>Não encontrado</value></data>
+  <data name="NotFound_Message" xml:space="preserve"><value>Desculpe, o conteúdo que você procura não existe.</value></data>
+  <data name="Error_PageTitle" xml:space="preserve"><value>Erro</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>Erro.</value></data>
+  <data name="Error_Message" xml:space="preserve"><value>Ocorreu um erro ao processar sua solicitação.</value></data>
+  <data name="Error_RequestId" xml:space="preserve"><value>ID da solicitação:</value></data>
+  <data name="Error_DevelopmentTitle" xml:space="preserve"><value>Modo de desenvolvimento</value></data>
+  <data name="Error_DevelopmentP1" xml:space="preserve"><value>Mudar para o ambiente de desenvolvimento exibirá informações mais detalhadas sobre o erro ocorrido.</value></data>
+  <data name="Error_DevelopmentP2" xml:space="preserve"><value>O ambiente de desenvolvimento não deve ser habilitado em aplicativos implantados: ele pode mostrar informações sensíveis de exceções aos usuários finais. Para depuração local, defina a variável de ambiente ASPNETCORE_ENVIRONMENT como Development e reinicie o aplicativo.</value></data>
+  <data name="Login_PasswordChanged" xml:space="preserve"><value>Sua senha foi alterada. Entre com a nova senha.</value></data>
+</root>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Account_PageTitle" xml:space="preserve"><value>Configurações da conta - Fargo</value></data>
+  <data name="Account_Title" xml:space="preserve"><value>Configurações da conta</value></data>
+  <data name="Tab_Profile" xml:space="preserve"><value>Perfil</value></data>
+  <data name="Tab_Password" xml:space="preserve"><value>Senha</value></data>
+  <data name="Profile_Section" xml:space="preserve"><value>Sua conta</value></data>
+  <data name="Profile_Username" xml:space="preserve"><value>Nome de usuário</value></data>
+  <data name="Profile_Name" xml:space="preserve"><value>Nome</value></data>
+  <data name="Profile_Description" xml:space="preserve"><value>Descrição</value></data>
+  <data name="Profile_Administrator" xml:space="preserve"><value>Administrador</value></data>
+  <data name="Profile_Permissions" xml:space="preserve"><value>Permissões</value></data>
+  <data name="Profile_Partitions" xml:space="preserve"><value>Partições acessíveis</value></data>
+  <data name="Profile_PasswordChange" xml:space="preserve"><value>Alteração de senha</value></data>
+  <data name="Profile_Identifier" xml:space="preserve"><value>Identificador</value></data>
+  <data name="Profile_NotSet" xml:space="preserve"><value>Não definido</value></data>
+  <data name="Profile_Yes" xml:space="preserve"><value>Sim</value></data>
+  <data name="Profile_No" xml:space="preserve"><value>Não</value></data>
+  <data name="Profile_PasswordRequiredFrom" xml:space="preserve"><value>Obrigatória a partir de {0}</value></data>
+  <data name="Profile_PasswordNotRequired" xml:space="preserve"><value>Não obrigatória</value></data>
+  <data name="Profile_NotFound" xml:space="preserve"><value>Não foi possível encontrar a sua conta.</value></data>
+  <data name="Password_Section" xml:space="preserve"><value>Alterar senha</value></data>
+  <data name="Password_Current" xml:space="preserve"><value>Senha atual</value></data>
+  <data name="Password_New" xml:space="preserve"><value>Nova senha</value></data>
+  <data name="Password_Confirm" xml:space="preserve"><value>Confirme a nova senha</value></data>
+  <data name="Password_Rules" xml:space="preserve"><value>Uma senha tem de 9 a 512 caracteres, sem espaços, com pelo menos uma letra, um dígito e um caractere especial.</value></data>
+  <data name="Password_Submit" xml:space="preserve"><value>Alterar senha</value></data>
+  <data name="Password_Done" xml:space="preserve"><value>Senha alterada. Você está sendo desconectado; entre novamente com a nova senha.</value></data>
+  <data name="Password_CurrentWrong" xml:space="preserve"><value>A senha atual não está correta.</value></data>
+  <data name="Error_Prefix" xml:space="preserve"><value>Erro: {0}</value></data>
+  <data name="Leave_Message" xml:space="preserve"><value>A senha que você digitou não foi salva.</value></data>
+  <data name="Leave_Confirm" xml:space="preserve"><value>Descartar</value></data>
+  <data name="Leave_Keep" xml:space="preserve"><value>Continuar editando</value></data>
+  <data name="Leave_Title" xml:space="preserve"><value>Descartar alterações?</value></data>
+  <data name="Renew_PageTitle" xml:space="preserve"><value>Altere sua senha - Fargo</value></data>
+  <data name="Renew_Title" xml:space="preserve"><value>Altere sua senha</value></data>
+  <data name="Renew_Expired" xml:space="preserve"><value>Sua senha expirou. Escolha uma nova para entrar.</value></data>
+  <data name="Renew_Username" xml:space="preserve"><value>Nome de usuário</value></data>
+  <data name="Renew_Submit" xml:space="preserve"><value>Alterar senha</value></data>
+  <data name="Renew_BackToSignIn" xml:space="preserve"><value>Voltar para entrar</value></data>
+  <data name="Renew_Done" xml:space="preserve"><value>Sua senha foi alterada. Entre com a nova senha.</value></data>
+  <data name="Help_Profile_Title" xml:space="preserve"><value>Sua conta</value></data>
+  <data name="Help_Profile_P1" xml:space="preserve"><value>Seu nome de usuário identifica você quando entra e no histórico de alterações.</value></data>
+  <data name="Help_Profile_P2" xml:space="preserve"><value>Suas permissões e partições vêm do seu usuário e grupos. Para alterá-las, ou o seu nome ou descrição, peça a um administrador.</value></data>
+  <data name="Help_Password_Title" xml:space="preserve"><value>Alterando sua senha</value></data>
+  <data name="Help_Password_P1" xml:space="preserve"><value>Uma senha tem de 9 a 512 caracteres, sem espaços, com pelo menos uma letra, um dígito e um caractere especial.</value></data>
+  <data name="Help_Password_P2" xml:space="preserve"><value>Você deve inserir sua senha atual. Após a alteração, todas as suas sessões são encerradas, incluindo esta, e você entra novamente com a nova senha.</value></data>
+</root>

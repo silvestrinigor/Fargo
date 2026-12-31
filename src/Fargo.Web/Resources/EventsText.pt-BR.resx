@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Eventos - Fargo</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>Você não tem permissão para ler nenhum tipo de evento.</value></data>
+  <data name="Page_FilterLabel" xml:space="preserve"><value>Filtros de eventos</value></data>
+  <data name="Page_ResultsLabel" xml:space="preserve"><value>Resultados de eventos</value></data>
+  <data name="Results_Prompt" xml:space="preserve"><value>Escolha os filtros e pressione Pesquisar para listar eventos.</value></data>
+  <data name="Results_Count_One" xml:space="preserve"><value>{0} evento</value></data>
+  <data name="Results_Count_Other" xml:space="preserve"><value>{0} eventos</value></data>
+  <data name="Results_Empty" xml:space="preserve"><value>Nenhum evento corresponde aos filtros.</value></data>
+  <data name="Results_Error" xml:space="preserve"><value>Não foi possível carregar os eventos.</value></data>
+  <data name="Results_Related" xml:space="preserve"><value>Eventos relacionados</value></data>
+  <data name="Results_Col_Kind" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Results_Col_What" xml:space="preserve"><value>Evento</value></data>
+  <data name="Results_Col_Entity" xml:space="preserve"><value>Entidade</value></data>
+  <data name="Results_Col_When" xml:space="preserve"><value>Quando</value></data>
+  <data name="Results_Col_By" xml:space="preserve"><value>Por</value></data>
+  <data name="Results_By" xml:space="preserve"><value>por {0}</value></data>
+  <data name="Results_Actor_System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Results_Actor_Unknown" xml:space="preserve"><value>Desconhecido</value></data>
+  <data name="Results_StockArticle" xml:space="preserve"><value>Artigo:</value></data>
+  <data name="Results_Details" xml:space="preserve"><value>Detalhes</value></data>
+  <data name="Details_Title" xml:space="preserve"><value>Detalhes do evento</value></data>
+  <data name="Details_Field_Article" xml:space="preserve"><value>Artigo</value></data>
+  <data name="Details_Field_Operation" xml:space="preserve"><value>Operação</value></data>
+  <data name="Details_Operation_Part" xml:space="preserve"><value>Parte de uma operação maior</value></data>
+  <data name="Details_Operation_Standalone" xml:space="preserve"><value>Independente</value></data>
+  <data name="Details_Field_Id" xml:space="preserve"><value>Identificador</value></data>
+  <data name="Details_Close" xml:space="preserve"><value>Fechar</value></data>
+  <data name="Filter_Kinds" xml:space="preserve"><value>Tipos de evento</value></data>
+  <data name="Filter_EventType" xml:space="preserve"><value>Tipo de evento</value></data>
+  <data name="Filter_EventTypeAll" xml:space="preserve"><value>Qualquer tipo</value></data>
+  <data name="Filter_Entity" xml:space="preserve"><value>Entidade</value></data>
+  <data name="Filter_EntityAll" xml:space="preserve"><value>Eventos de qualquer entidade.</value></data>
+  <data name="Filter_EntityRemove" xml:space="preserve"><value>Limpar a entidade</value></data>
+  <data name="Filter_Period" xml:space="preserve"><value>Período</value></data>
+  <data name="Filter_PeriodFrom" xml:space="preserve"><value>De</value></data>
+  <data name="Filter_PeriodTo" xml:space="preserve"><value>Até</value></data>
+  <data name="Filter_PeriodInvalid" xml:space="preserve"><value>O início do período deve ser anterior ao seu fim.</value></data>
+  <data name="Filter_Correlation" xml:space="preserve"><value>Uma operação</value></data>
+  <data name="Filter_CorrelationRemove" xml:space="preserve"><value>Limpar a operação</value></data>
+  <data name="Filter_Search" xml:space="preserve"><value>Pesquisar</value></data>
+  <data name="Filter_Reset" xml:space="preserve"><value>Limpar filtros</value></data>
+  <data name="Picker_Placeholder" xml:space="preserve"><value>Pesquisar uma entidade pelo nome</value></data>
+  <data name="Picker_Empty" xml:space="preserve"><value>Nenhuma entidade corresponde.</value></data>
+  <data name="Picker_Error" xml:space="preserve"><value>Não foi possível carregar as entidades.</value></data>
+  <data name="Kind_Article" xml:space="preserve"><value>Artigos</value></data>
+  <data name="Kind_Item" xml:space="preserve"><value>Itens</value></data>
+  <data name="Kind_Stock" xml:space="preserve"><value>Estoque</value></data>
+  <data name="Kind_Partition" xml:space="preserve"><value>Partições</value></data>
+  <data name="Kind_User" xml:space="preserve"><value>Usuários</value></data>
+  <data name="Kind_UserGroup" xml:space="preserve"><value>Grupos de usuários</value></data>
+  <data name="Kind_ServiceAccount" xml:space="preserve"><value>Contas de serviço</value></data>
+  <data name="Help_Filters_Title" xml:space="preserve"><value>Filtros</value></data>
+  <data name="Help_Filters_P1" xml:space="preserve"><value>Restrinja a linha do tempo aos tipos, ao período e à entidade que você escolher. Sem nada selecionado, todos os tipos que você pode ler são listados, do mais recente ao mais antigo.</value></data>
+  <data name="Help_Filters_P2" xml:space="preserve"><value>O tipo de evento pode ser escolhido quando um único tipo está selecionado, porque os tipos diferem de um tipo de evento para o seguinte.</value></data>
+  <data name="Help_Entity_Title" xml:space="preserve"><value>Entidade</value></data>
+  <data name="Help_Entity_P1" xml:space="preserve"><value>Escolha uma entidade para ver apenas os seus eventos. Um artigo também mostra as movimentações de estoque dos seus contêineres, e um contêiner também mostra o seu próprio estoque.</value></data>
+  <data name="Help_Entity_P2" xml:space="preserve"><value>Você só pode escolher uma entidade que consiga ver. Pesquise pelo nome, da mesma forma que a lista de cada tipo o corresponde.</value></data>
+  <data name="Help_Results_Title" xml:space="preserve"><value>Resultados</value></data>
+  <data name="Help_Results_P1" xml:space="preserve"><value>Todos os eventos que correspondem aos filtros, de todos os tipos, do mais recente ao mais antigo. Cada linha leva à entidade à qual o evento aconteceu.</value></data>
+  <data name="Help_Results_P2" xml:space="preserve"><value>Eventos que pertencem a uma operação, como uma movimentação de estoque ou a montagem de um kit, compartilham um vínculo. Use "Eventos relacionados" em uma linha para vê-los juntos.</value></data>
+</root>

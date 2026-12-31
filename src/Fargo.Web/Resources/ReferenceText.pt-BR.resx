@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Reference_Loading" xml:space="preserve"><value>Carregando...</value></data>
+  <data name="Reference_Restricted_Article" xml:space="preserve"><value>Artigo restrito</value></data>
+  <data name="Reference_Restricted_Partition" xml:space="preserve"><value>Partição restrita</value></data>
+  <data name="Reference_Hidden_Article" xml:space="preserve"><value>Artigo oculto</value></data>
+  <data name="Reference_Hidden_Partition" xml:space="preserve"><value>Partição oculta</value></data>
+  <data name="Reference_Unavailable" xml:space="preserve"><value>Nome indisponível</value></data>
+  <data name="Help_Restricted_Article_Title" xml:space="preserve"><value>Artigo restrito</value></data>
+  <data name="Help_Restricted_Article_P1" xml:space="preserve"><value>Você não pode ver este artigo: ele está em uma partição que você não pode acessar, ou não existe mais. Peça acesso a um administrador se precisar.</value></data>
+  <data name="Help_Restricted_Partition_Title" xml:space="preserve"><value>Partição restrita</value></data>
+  <data name="Help_Restricted_Partition_P1" xml:space="preserve"><value>Você não pode ver esta partição: ela está fora do seu acesso, ou não existe mais. Peça acesso a um administrador se precisar.</value></data>
+  <data name="Help_Hidden_Article_Title" xml:space="preserve"><value>Artigo oculto</value></data>
+  <data name="Help_Hidden_Article_P1" xml:space="preserve"><value>Você não tem permissão para ler artigos, portanto os nomes deles não podem ser mostrados. Peça a um administrador se precisar.</value></data>
+  <data name="Help_Hidden_Partition_Title" xml:space="preserve"><value>Partição oculta</value></data>
+  <data name="Help_Hidden_Partition_P1" xml:space="preserve"><value>Você não tem permissão para ler partições, portanto os nomes delas não podem ser mostrados. Peça a um administrador se precisar.</value></data>
+  <data name="Help_Unavailable_Title" xml:space="preserve"><value>Nome indisponível</value></data>
+  <data name="Help_Unavailable_P1" xml:space="preserve"><value>Não foi possível ler o nome desta vez, por exemplo porque o servidor não respondeu. Abra a página novamente para tentar de novo.</value></data>
+  <data name="Summary_Components" xml:space="preserve"><value>Componentes restritos: {0} de {1}.</value></data>
+  <data name="Summary_AllowedArticles" xml:space="preserve"><value>Artigos permitidos restritos: {0} de {1}.</value></data>
+  <data name="Summary_Partitions" xml:space="preserve"><value>Partições restritas: {0} de {1}.</value></data>
+  <data name="Partitions_NoPermissionToChange" xml:space="preserve"><value>Você não tem permissão para alterar as partições.</value></data>
+  <data name="Partitions_InaccessibleStay" xml:space="preserve"><value>As partições às quais você não tem acesso permanecem: alterá-las exige acesso a elas.</value></data>
+  <data name="Partitions_NotRestricted" xml:space="preserve"><value>Não restrito a nenhuma partição.</value></data>
+  <data name="Partitions_ListLabel" xml:space="preserve"><value>Partições</value></data>
+  <data name="Partitions_Remove" xml:space="preserve"><value>Remover {0}</value></data>
+  <data name="Partitions_RemoveThis" xml:space="preserve"><value>Remover esta partição</value></data>
+  <data name="Partitions_SearchPlaceholder" xml:space="preserve"><value>Pesquisar partições para adicionar</value></data>
+  <data name="Partitions_ResultsLabel" xml:space="preserve"><value>Partições para adicionar</value></data>
+  <data name="Partitions_Add" xml:space="preserve"><value>Adicionar</value></data>
+  <data name="Partitions_NoMatch" xml:space="preserve"><value>Nenhuma partição para adicionar corresponde à pesquisa.</value></data>
+  <data name="Partitions_SearchNeedsPermission" xml:space="preserve"><value>Adicionar uma partição exige a permissão para ler partições.</value></data>
+  <data name="Reference_Restricted_User" xml:space="preserve"><value>Usuário restrito</value></data>
+  <data name="Reference_Restricted_UserGroup" xml:space="preserve"><value>Grupo de usuários restrito</value></data>
+  <data name="Reference_Restricted_Item" xml:space="preserve"><value>Item restrito</value></data>
+  <data name="Reference_Restricted_ServiceAccount" xml:space="preserve"><value>Conta de serviço restrita</value></data>
+  <data name="Reference_Restricted_SupplyOrder" xml:space="preserve"><value>pedido de suprimento restrito</value></data>
+  <data name="Reference_Hidden_User" xml:space="preserve"><value>Usuário oculto</value></data>
+  <data name="Reference_Hidden_UserGroup" xml:space="preserve"><value>Grupo de usuários oculto</value></data>
+  <data name="Reference_Hidden_Item" xml:space="preserve"><value>Item oculto</value></data>
+  <data name="Reference_Hidden_ServiceAccount" xml:space="preserve"><value>Conta de serviço oculta</value></data>
+  <data name="Reference_Hidden_SupplyOrder" xml:space="preserve"><value>pedido de suprimento oculto</value></data>
+  <data name="Help_Restricted_User_Title" xml:space="preserve"><value>Usuário restrito</value></data>
+  <data name="Help_Restricted_User_P1" xml:space="preserve"><value>Você não pode ver este usuário: ele está em uma partição que você não pode acessar, ou não existe mais. Peça acesso a um administrador se precisar.</value></data>
+  <data name="Help_Restricted_UserGroup_Title" xml:space="preserve"><value>Grupo de usuários restrito</value></data>
+  <data name="Help_Restricted_UserGroup_P1" xml:space="preserve"><value>Você não pode ver este grupo de usuários: ele está em uma partição que você não pode acessar, ou não existe mais. Seus membros continuam mantendo o que ele concede.</value></data>
+  <data name="Help_Restricted_Item_Title" xml:space="preserve"><value>Item restrito</value></data>
+  <data name="Help_Restricted_Item_P1" xml:space="preserve"><value>Você não pode ver este item: ele está em uma partição que você não pode acessar, ou não existe mais. Peça acesso a um administrador se precisar.</value></data>
+  <data name="Help_Restricted_ServiceAccount_Title" xml:space="preserve"><value>Conta de serviço restrita</value></data>
+  <data name="Help_Restricted_ServiceAccount_P1" xml:space="preserve"><value>Você não pode ver esta conta de serviço: ela está em uma partição que você não pode acessar, ou não existe mais. Peça acesso a um administrador se precisar.</value></data>
+  <data name="Help_Hidden_User_Title" xml:space="preserve"><value>Usuário oculto</value></data>
+  <data name="Help_Hidden_User_P1" xml:space="preserve"><value>Você não tem permissão para ler usuários, portanto os nomes deles não podem ser mostrados. Peça a um administrador se precisar.</value></data>
+  <data name="Help_Hidden_UserGroup_Title" xml:space="preserve"><value>Grupo de usuários oculto</value></data>
+  <data name="Help_Hidden_UserGroup_P1" xml:space="preserve"><value>Você não tem permissão para ler grupos de usuários, portanto os nomes deles não podem ser mostrados. Peça a um administrador se precisar.</value></data>
+  <data name="Help_Hidden_Item_Title" xml:space="preserve"><value>Item oculto</value></data>
+  <data name="Help_Hidden_Item_P1" xml:space="preserve"><value>Você não tem permissão para ler itens, portanto eles não podem ser mostrados. Peça a um administrador se precisar.</value></data>
+  <data name="Help_Hidden_ServiceAccount_Title" xml:space="preserve"><value>Conta de serviço oculta</value></data>
+  <data name="Help_Hidden_ServiceAccount_P1" xml:space="preserve"><value>Você não tem permissão para ler contas de serviço, portanto os nomes delas não podem ser mostrados. Peça a um administrador se precisar.</value></data>
+  <data name="Summary_Groups" xml:space="preserve"><value>Grupos de usuários restritos: {0} de {1}.</value></data>
+  <data name="Access_Partitions_Title" xml:space="preserve"><value>Partições às quais pertence</value></data>
+  <data name="Access_Partitions_Empty" xml:space="preserve"><value>Não colocado em nenhuma partição.</value></data>
+  <data name="Access_Accesses_Title" xml:space="preserve"><value>Partições que pode alcançar</value></data>
+  <data name="Access_Accesses_Empty" xml:space="preserve"><value>Nenhum acesso a partição concedido diretamente.</value></data>
+  <data name="Help_RestrictedGroupNode_Title" xml:space="preserve"><value>Grupo que você não pode ver</value></data>
+  <data name="Help_RestrictedGroupNode_P1" xml:space="preserve"><value>Estes usuários pertencem a um grupo em uma partição que você não pode acessar, portanto o grupo é mostrado apenas pelo seu identificador. Peça acesso a um administrador para vê-lo.</value></data>
+</root>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NameRequired" xml:space="preserve"><value>O nome é obrigatório.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>O nome pode ter no máximo 100 caracteres.</value></data>
+  <data name="DescriptionTooLong" xml:space="preserve"><value>A descrição pode ter no máximo 500 caracteres.</value></data>
+  <data name="ExternalIdTooLong" xml:space="preserve"><value>O ID externo pode ter no máximo 128 caracteres.</value></data>
+  <data name="ShelfLifeRange" xml:space="preserve"><value>A validade está entre 1 e 36500 dias.</value></data>
+  <data name="UnitValueScoreRange" xml:space="preserve"><value>A pontuação de valor unitário está entre 1 e 10.</value></data>
+  <data name="ColorFormat" xml:space="preserve"><value>Escreva a cor como # e seis dígitos hexadecimais, por exemplo #1A2B3C.</value></data>
+  <data name="TrackingModeRequired" xml:space="preserve"><value>Escolha como o estoque é rastreado.</value></data>
+  <data name="SourceVariationRequired" xml:space="preserve"><value>Escolha o artigo do qual isto é uma variação.</value></data>
+  <data name="SourcePackRequired" xml:space="preserve"><value>Escolha o artigo do qual o pacote é feito.</value></data>
+  <data name="PackQuantityPositive" xml:space="preserve"><value>A quantidade por pacote deve ser maior que 0.</value></data>
+  <data name="KitComponentsRequired" xml:space="preserve"><value>Adicione pelo menos um componente.</value></data>
+  <data name="KitQuantityPositive" xml:space="preserve"><value>Todo componente precisa de uma quantidade maior que 0.</value></data>
+  <data name="KitEntityQuantityWhole" xml:space="preserve"><value>Componentes rastreados por entidade são contados como itens, portanto sua quantidade deve ser um número inteiro.</value></data>
+  <data name="PackEntityQuantityWhole" xml:space="preserve"><value>A origem é rastreada por entidade e contada como itens, portanto a quantidade por pacote deve ser um número inteiro.</value></data>
+  <data name="VariationOfContainer" xml:space="preserve"><value>Um contêiner não pode ter variações. Crie outro artigo de contêiner.</value></data>
+  <data name="KitSameTracking" xml:space="preserve"><value>Todos os componentes devem ser rastreados da mesma forma (todos por entidade ou todos por evento).</value></data>
+  <data name="AllowedMaxQuantityEntityOnly" xml:space="preserve"><value>Uma quantidade máxima só é permitida para um artigo rastreado por entidade.</value></data>
+  <data name="AllowedMaxQuantityPositive" xml:space="preserve"><value>Uma quantidade máxima deve ser maior que 0.</value></data>
+  <data name="MeasureInvalid" xml:space="preserve"><value>Informe um número e uma unidade, por exemplo &quot;{0}&quot;. Unidades: {1}.</value></data>
+  <data name="UsernameRequired" xml:space="preserve"><value>O nome de usuário é obrigatório.</value></data>
+  <data name="PasswordRequired" xml:space="preserve"><value>A senha é obrigatória.</value></data>
+  <data name="CurrentPasswordRequired" xml:space="preserve"><value>A senha atual é obrigatória.</value></data>
+  <data name="NewPasswordRequired" xml:space="preserve"><value>A nova senha é obrigatória.</value></data>
+  <data name="PasswordLength" xml:space="preserve"><value>A senha deve ter entre {0} e {1} caracteres.</value></data>
+  <data name="PasswordNoSpaces" xml:space="preserve"><value>A senha não pode conter espaços.</value></data>
+  <data name="PasswordLetter" xml:space="preserve"><value>A senha deve conter pelo menos uma letra.</value></data>
+  <data name="PasswordDigit" xml:space="preserve"><value>A senha deve conter pelo menos um dígito.</value></data>
+  <data name="PasswordSpecial" xml:space="preserve"><value>A senha deve conter pelo menos um caractere especial.</value></data>
+  <data name="PasswordMustDiffer" xml:space="preserve"><value>A nova senha deve ser diferente da atual.</value></data>
+  <data name="PasswordConfirmMismatch" xml:space="preserve"><value>A confirmação não corresponde à nova senha.</value></data>
+  <data name="ParentPartitionRequired" xml:space="preserve"><value>Escolha a partição pai.</value></data>
+  <data name="NameidRequired" xml:space="preserve"><value>O nameid é obrigatório.</value></data>
+  <data name="NameidFormat" xml:space="preserve"><value>Use de 3 a 100 letras, dígitos, &apos;.&apos;, &apos;_&apos; ou &apos;-&apos;, começando e terminando com uma letra ou dígito, sem dois de &apos;.&apos;, &apos;_&apos; e &apos;-&apos; seguidos.</value></data>
+  <data name="FirstNameTooLong" xml:space="preserve"><value>O primeiro nome pode ter no máximo 50 caracteres.</value></data>
+  <data name="LastNameTooLong" xml:space="preserve"><value>O sobrenome pode ter no máximo 100 caracteres.</value></data>
+  <data name="NameCannotBeCleared" xml:space="preserve"><value>Um nome não pode ser removido depois de definido. Altere-o em vez disso.</value></data>
+  <data name="UserPasswordLength" xml:space="preserve"><value>A senha deve ter entre 9 e 512 caracteres.</value></data>
+  <data name="PasswordExpirationRange" xml:space="preserve"><value>A expiração está entre 1 e 3650 dias.</value></data>
+  <data name="ArticleRequired" xml:space="preserve"><value>Escolha o artigo.</value></data>
+  <data name="KitArticleRequired" xml:space="preserve"><value>Escolha o artigo do kit.</value></data>
+  <data name="KitItemsRequired" xml:space="preserve"><value>Escolha pelo menos um item de componente.</value></data>
+  <data name="ContainerRequired" xml:space="preserve"><value>Escolha o contêiner que contém o estoque.</value></data>
+  <data name="StockEventArticleRequired" xml:space="preserve"><value>Escolha um artigo.</value></data>
+  <data name="StockEventArticleNotEventTracked" xml:space="preserve"><value>Escolha um artigo rastreado por evento.</value></data>
+  <data name="StockEventQuantityPositive" xml:space="preserve"><value>Informe uma quantidade maior que zero.</value></data>
+  <data name="StockEventContainerRequired" xml:space="preserve"><value>Escolha um contêiner.</value></data>
+  <data name="StockEventDestinationRequired" xml:space="preserve"><value>Escolha um contêiner de destino.</value></data>
+  <data name="StockEventSameContainer" xml:space="preserve"><value>Escolha um destino diferente da origem.</value></data>
+  <data name="StockEventDateRequired" xml:space="preserve"><value>Escolha uma data.</value></data>
+</root>

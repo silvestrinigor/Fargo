@@ -189,6 +189,9 @@ public class ArticleCreateTests
     [Fact]
     public void AKit_ShouldNeedComponentsTrackedTheSameWay()
     {
+        // Assert against the neutral (English) validation text, so the test is stable whatever the machine culture.
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.InvariantCulture;
+
         var empty = new ArticleCreateModel { Type = ArticleCreateModel.KitType, Name = "Kit" };
         var mixed = new ArticleCreateModel { Type = ArticleCreateModel.KitType, Name = "Kit" };
         mixed.KitComponents.Add(new KitLine(EntityArticle));

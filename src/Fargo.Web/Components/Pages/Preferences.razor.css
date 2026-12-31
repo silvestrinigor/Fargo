@@ -33,6 +33,10 @@ section {
     margin-top: 12px;
 }
 
+.language-modes {
+    margin-top: 12px;
+}
+
 .mode-option {
     display: inline-flex;
     align-items: center;
