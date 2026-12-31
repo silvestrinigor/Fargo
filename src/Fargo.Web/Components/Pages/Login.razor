@@ -40,9 +40,7 @@
 
                 @if (_error is not null)
                 {
-                    <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false">
-                        @_error
-                    </FluentMessageBar>
+                    <StatusMessage Kind="StatusMessage.StatusKind.Error">@_error</StatusMessage>
                 }
 
                 <FluentButton Type="ButtonType.Submit"
