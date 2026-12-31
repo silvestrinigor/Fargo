@@ -170,7 +170,6 @@ public static class FargoErrorCodes
     public const string StockContainerRequired = "Stock.ContainerRequired";
 
     // Supply orders.
-    public const string SupplyOrderArticleNotEventTracked = "SupplyOrder.ArticleNotEventTracked";
     public const string SupplyOrderArticleAlreadyOnOrder = "SupplyOrder.ArticleAlreadyOnOrder";
     public const string SupplyOrderNotDraft = "SupplyOrder.NotDraft";
     public const string SupplyOrderNoLines = "SupplyOrder.NoLines";
@@ -183,6 +182,7 @@ public static class FargoErrorCodes
     public const string SupplyOrderNotEditable = "SupplyOrder.NotEditable";
     public const string SupplyOrderReceivedQuantityNotPositive = "SupplyOrder.ReceivedQuantityNotPositive";
     public const string SupplyOrderLineQuantityNotPositive = "SupplyOrder.LineQuantityNotPositive";
+    public const string SupplyOrderOrderedQuantityNotWhole = "SupplyOrder.OrderedQuantityNotWhole";
     public const string SupplyOrderReceiveNoLines = "SupplyOrder.ReceiveNoLines";
     public const string SupplyOrderReceivedQuantityNotWhole = "SupplyOrder.ReceivedQuantityNotWhole";
 
@@ -352,7 +352,6 @@ public static class FargoErrorCodes
         new(StockMoveContainersRequired, "A stock move needs an origin and a destination container.", []),
         new(StockContainerRequired, "Event-tracked stock must be inside a container.", []),
 
-        new(SupplyOrderArticleNotEventTracked, "Only an event-tracked article can be on a supply order.", []),
         new(SupplyOrderArticleAlreadyOnOrder, "The article is already on the supply order.", []),
         new(SupplyOrderNotDraft, "Only a draft order can be placed.", ["status"]),
         new(SupplyOrderNoLines, "A supply order needs at least one line before it can be placed.", []),
@@ -365,6 +364,7 @@ public static class FargoErrorCodes
         new(SupplyOrderNotEditable, "An order in this status cannot be modified.", ["status"]),
         new(SupplyOrderReceivedQuantityNotPositive, "The received quantity must be greater than zero.", []),
         new(SupplyOrderLineQuantityNotPositive, "The quantity of a supply order line must be greater than zero.", []),
+        new(SupplyOrderOrderedQuantityNotWhole, "The ordered quantity of an entity-tracked article must be a whole number.", []),
         new(SupplyOrderReceiveNoLines, "A receive operation must include at least one line.", []),
         new(SupplyOrderReceivedQuantityNotWhole, "The received quantity of an entity-tracked article must be a positive whole number.", []),
 

@@ -11886,6 +11886,102 @@
         }
       }
     },
+    "/v1/supply-orders/{supplyOrderGuid}/receipts": {
+      "get": {
+        "tags": [
+          "SupplyOrders"
+        ],
+        "summary": "Gets the receipts of a supply order",
+        "description": "Retrieves the receiving operations recorded against the order, oldest first. Each receipt lists what was taken in, when, by whom and into which container, and for entity-tracked articles the identifiers of the items it created.",
+        "operationId": "GetSupplyOrderReceipts",
+        "parameters": [
+          {
+            "name": "supplyOrderGuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SupplyOrderReceiptDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/supply-orders/{supplyOrderGuid}/lines/{articleGuid}": {
       "post": {
         "tags": [
@@ -17112,6 +17208,77 @@
         "properties": {
           "orderedQuantity": {
             "$ref": "#/components/schemas/Scalar"
+          }
+        }
+      },
+      "SupplyOrderReceiptDto": {
+        "required": [
+          "guid",
+          "supplyOrderGuid",
+          "receivingContainerGuid",
+          "receivedAt",
+          "actorGuid",
+          "correlationGuid",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "supplyOrderGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receivingContainerGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actorGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "correlationGuid": {
+            "type": "string",
+            "description": "Shared with the stock and item events the same operation produced.",
+            "format": "uuid"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupplyOrderReceiptLineDto"
+            }
+          }
+        },
+        "description": "One recorded receiving operation against a supply order: what was taken in, when, by whom and into which\r\ncontainer."
+      },
+      "SupplyOrderReceiptLineDto": {
+        "required": [
+          "articleGuid",
+          "quantity",
+          "createdItemGuids"
+        ],
+        "type": "object",
+        "properties": {
+          "articleGuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Scalar"
+          },
+          "createdItemGuids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The items created for an entity-tracked article, one per received unit; empty for an event-tracked article."
           }
         }
       },

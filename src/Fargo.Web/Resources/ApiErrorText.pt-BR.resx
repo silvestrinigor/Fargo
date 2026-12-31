@@ -155,6 +155,7 @@
   <data name="ApiError_SupplyOrder_NotEditable" xml:space="preserve"><value>Não é possível modificar um pedido com este status.</value></data>
   <data name="ApiError_SupplyOrder_ReceivedQuantityNotPositive" xml:space="preserve"><value>A quantidade recebida deve ser maior que zero.</value></data>
   <data name="ApiError_SupplyOrder_LineQuantityNotPositive" xml:space="preserve"><value>A quantidade de uma linha de pedido de suprimento deve ser maior que zero.</value></data>
+  <data name="ApiError_SupplyOrder_OrderedQuantityNotWhole" xml:space="preserve"><value>A quantidade pedida de um artigo rastreado por entidade deve ser um número inteiro.</value></data>
   <data name="ApiError_SupplyOrder_ReceiveNoLines" xml:space="preserve"><value>Uma operação de recebimento deve incluir pelo menos uma linha.</value></data>
   <data name="ApiError_SupplyOrder_ReceivedQuantityNotWhole" xml:space="preserve"><value>A quantidade recebida de um artigo rastreado por entidade deve ser um número inteiro positivo.</value></data>
   <data name="ApiError_Setting_RetentionOutOfRange" xml:space="preserve"><value>O valor deve estar entre {minDays} e {maxDays} dias.</value></data>

@@ -37,5 +37,11 @@ public sealed class SupplyOrderConfiguration : IEntityTypeConfiguration<SupplyOr
         .WithOne(x => x.SupplyOrder)
         .HasForeignKey(x => x.SupplyOrderGuid)
         .OnDelete(DeleteBehavior.Cascade);
+
+        builder
+        .HasMany(x => x.Receipts)
+        .WithOne(x => x.SupplyOrder)
+        .HasForeignKey(x => x.SupplyOrderGuid)
+        .OnDelete(DeleteBehavior.Cascade);
     }
 }

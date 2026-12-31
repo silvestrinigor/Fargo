@@ -15,6 +15,8 @@ public static class CreatedKinds
 
     public const string Item = "item";
 
+    public const string SupplyOrder = "supply-order";
+
     public const string ServiceAccount = "service-account";
 
     public const string StockEvent = "stock-event";

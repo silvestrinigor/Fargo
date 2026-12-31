@@ -9,6 +9,8 @@
       href: ../concepts/overview.md
     - name: Articles and Items
       href: ../concepts/articles-and-items.md
+    - name: Supply Orders
+      href: ../concepts/supply-orders.md
     - name: Partitions
       href: ../concepts/partitions.md
     - name: Users and User Groups

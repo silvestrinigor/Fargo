@@ -72,6 +72,10 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
 
     public DbSet<SupplyOrderLine> SupplyOrderLines { get; set; }
 
+    public DbSet<SupplyOrderReceipt> SupplyOrderReceipts { get; set; }
+
+    public DbSet<SupplyOrderReceiptLine> SupplyOrderReceiptLines { get; set; }
+
     public DbSet<OutboxMessage> OutboxMessages { get; set; }
 
     public DbSet<AuthorizationStamp> AuthorizationStamps { get; set; }
@@ -180,6 +184,8 @@ public class FargoDbContext(DbContextOptions<FargoDbContext> options) : DbContex
         .ApplyConfiguration(new StockEventConfiguration())
         .ApplyConfiguration(new SupplyOrderConfiguration())
         .ApplyConfiguration(new SupplyOrderLineConfiguration())
+        .ApplyConfiguration(new SupplyOrderReceiptConfiguration())
+        .ApplyConfiguration(new SupplyOrderReceiptLineConfiguration())
         .ApplyConfiguration(new OutboxMessageConfiguration())
         .ApplyConfiguration(new AuthorizationStampConfiguration())
         .ApplyConfiguration(new IdempotencyRecordConfiguration())

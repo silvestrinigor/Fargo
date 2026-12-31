@@ -70,6 +70,60 @@ public class SupplyOrderReceiveCommandHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_EventTracked_ShouldRecordReceiptWithoutItemGuids()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReceiveSupplyOrder]);
+        var article = Article.NewArticle(new Name("Bulk sand"), ArticleTrackingMode.Event);
+        var order = PlacedOrder(article, Qty(100));
+
+        await CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(order.Guid, new SupplyOrderReceiveDto(
+            [new SupplyOrderReceiveLineDto(article.Guid, Qty(40.5))])));
+
+        var receipt = Assert.Single(order.Receipts);
+        Assert.Equal(order.ReceivingContainerGuid, receipt.ReceivingContainerGuid);
+        var line = Assert.Single(receipt.Lines);
+        Assert.Equal(article.Guid, line.ArticleGuid);
+        Assert.Equal(40.5d, line.Quantity.Value);
+        Assert.Empty(line.CreatedItemGuids);
+    }
+
+    [Fact]
+    public async Task HandleAsync_EntityTracked_ShouldCreateItemsAndRecordReceiptWithTheirGuids()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReceiveSupplyOrder]);
+        var article = Article.NewArticle(new Name("Serial widget"), ArticleTrackingMode.Entity);
+        var order = PlacedOrder(article, Qty(3));
+
+        var created = new List<Item>();
+        itemRepository.When(r => r.Add(Arg.Any<Item>())).Do(call => created.Add(call.Arg<Item>()));
+
+        await CreateHandler().HandleAsync(new SupplyOrderReceiveCommand(order.Guid, new SupplyOrderReceiveDto(
+            [new SupplyOrderReceiveLineDto(article.Guid, Qty(3))])));
+
+        itemRepository.Received(3).Add(Arg.Any<Item>());
+
+        var receipt = Assert.Single(order.Receipts);
+        var line = Assert.Single(receipt.Lines);
+        Assert.Equal(3, line.CreatedItemGuids.Length);
+        Assert.Equal(created.Select(i => i.Guid).OrderBy(g => g), line.CreatedItemGuids.OrderBy(g => g));
+        Assert.Equal(SupplyOrderStatus.Received, order.Status);
+    }
+
+    [Fact]
+    public async Task HandleAsync_EntityTrackedWithFractionalQuantity_ShouldThrow()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReceiveSupplyOrder]);
+        var article = Article.NewArticle(new Name("Serial widget"), ArticleTrackingMode.Entity);
+        var order = PlacedOrder(article, Qty(3));
+
+        await Assert.ThrowsAnyAsync<FargoApplicationException>(() => CreateHandler().HandleAsync(
+            new SupplyOrderReceiveCommand(order.Guid, new SupplyOrderReceiveDto(
+                [new SupplyOrderReceiveLineDto(article.Guid, Qty(1.5))]))));
+
+        Assert.Empty(order.Receipts);
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenFullyReceived_ShouldSetStatusReceived()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.ReceiveSupplyOrder]);

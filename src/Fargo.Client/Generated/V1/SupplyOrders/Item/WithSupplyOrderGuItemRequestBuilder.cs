@@ -5,6 +5,7 @@ using Fargo.Client.V1.SupplyOrders.Item.Cancel;
 using Fargo.Client.V1.SupplyOrders.Item.Close;
 using Fargo.Client.V1.SupplyOrders.Item.Lines;
 using Fargo.Client.V1.SupplyOrders.Item.Place;
+using Fargo.Client.V1.SupplyOrders.Item.Receipts;
 using Fargo.Client.V1.SupplyOrders.Item.Receive;
 using Fargo.Client.V1.SupplyOrders.Item.ReceivingContainer;
 using Microsoft.Kiota.Abstractions.Extensions;
@@ -42,6 +43,11 @@ namespace Fargo.Client.V1.SupplyOrders.Item
         public global::Fargo.Client.V1.SupplyOrders.Item.Place.PlaceRequestBuilder Place
         {
             get => new global::Fargo.Client.V1.SupplyOrders.Item.Place.PlaceRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The receipts property</summary>
+        public global::Fargo.Client.V1.SupplyOrders.Item.Receipts.ReceiptsRequestBuilder Receipts
+        {
+            get => new global::Fargo.Client.V1.SupplyOrders.Item.Receipts.ReceiptsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The receive property</summary>
         public global::Fargo.Client.V1.SupplyOrders.Item.Receive.ReceiveRequestBuilder Receive

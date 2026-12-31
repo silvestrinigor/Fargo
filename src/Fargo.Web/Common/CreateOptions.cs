@@ -3,6 +3,7 @@ using Fargo.Web.Components.Articles;
 using Fargo.Web.Components.Items;
 using Fargo.Web.Components.Partitions;
 using Fargo.Web.Components.ServiceAccounts;
+using Fargo.Web.Components.SupplyOrders;
 using Fargo.Web.Components.Users;
 using Fargo.Web.Items;
 using Microsoft.FluentUI.AspNetCore.Components;
@@ -87,7 +88,13 @@ public static class CreateOptions
             "Create_Option_ServiceAccount_Description",
             () => new RegularIcons.Size24.Bot(),
             FargoPermissions.CreateServiceAccount,
-            typeof(ServiceAccountCreatePanel))
+            typeof(ServiceAccountCreatePanel)),
+        new(
+            "Create_Option_SupplyOrder",
+            "Create_Option_SupplyOrder_Description",
+            () => new RegularIcons.Size24.ClipboardTextLtr(),
+            FargoPermissions.CreateSupplyOrder,
+            typeof(SupplyOrderCreatePanel))
     ];
 
     public static CreateOption Partition => All.Single(option => option.Form == typeof(PartitionCreatePanel));

@@ -37,6 +37,27 @@ public sealed class SupplyOrderRepository(FargoDbContext context)
             .SingleOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyCollection<SupplyOrderReceiptDto>?> GetReceiptsAsync(
+        Guid supplyOrderGuid,
+        IReadOnlyCollection<Guid>? childOfAnyOfThesePartitions = null,
+        CancellationToken cancellationToken = default)
+    {
+        var orderAccessible = await ApplyPartitionFilter(context.SupplyOrders.AsNoTracking(), childOfAnyOfThesePartitions)
+            .AnyAsync(order => order.Guid == supplyOrderGuid, cancellationToken);
+
+        if (!orderAccessible)
+        {
+            return null;
+        }
+
+        return await context.SupplyOrderReceipts.AsNoTracking()
+            .Where(receipt => receipt.SupplyOrderGuid == supplyOrderGuid)
+            .OrderBy(receipt => receipt.ReceivedAt)
+            .AsSplitQuery()
+            .Select(SupplyOrderReceiptDtoMappings.Projection)
+            .ToListAsync(cancellationToken);
+    }
+
     private static readonly Sort DefaultSort = new("createdat", SortDirection.Ascending);
 
     private static readonly IReadOnlyDictionary<string, Expression<Func<SupplyOrder, object?>>> SupplyOrderSortFields =

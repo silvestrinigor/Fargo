@@ -39,6 +39,7 @@
   <data name="Nav_Partitions" xml:space="preserve"><value>Partições</value></data>
   <data name="Nav_Users" xml:space="preserve"><value>Usuários</value></data>
   <data name="Nav_Items" xml:space="preserve"><value>Itens</value></data>
+  <data name="Nav_SupplyOrders" xml:space="preserve"><value>Pedidos de suprimento</value></data>
   <data name="Nav_Entities" xml:space="preserve"><value>Entidades</value></data>
   <data name="Nav_Events" xml:space="preserve"><value>Eventos</value></data>
   <data name="Nav_Audit" xml:space="preserve"><value>Auditoria</value></data>
@@ -48,6 +49,8 @@
   <data name="Create_Option_UserGroup" xml:space="preserve"><value>Grupo de usuários</value></data>
   <data name="Create_Option_UserGroup_Description" xml:space="preserve"><value>Um conjunto de usuários que compartilham permissões e acesso a partições.</value></data>
   <data name="Create_Option_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Create_Option_SupplyOrder" xml:space="preserve"><value>Pedido de suprimento</value></data>
+  <data name="Create_Option_SupplyOrder_Description" xml:space="preserve"><value>Um documento do estoque que você espera receber, com as mercadorias registradas conforme chegam.</value></data>
   <data name="Create_Option_Item_Description" xml:space="preserve"><value>Uma unidade física de um artigo, colocada em um contêiner ou sozinha.</value></data>
   <data name="Create_Option_Kit" xml:space="preserve"><value>Kit montado</value></data>
   <data name="Create_Option_Kit_Description" xml:space="preserve"><value>Um item de kit montado a partir de itens componentes, que ele passa a conter.</value></data>

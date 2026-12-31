@@ -56,13 +56,13 @@ public sealed class SupplyOrderLine
 
         ArgumentNullException.ThrowIfNull(article);
 
-        ValidateOrderedQuantity(orderedQuantity);
-
         SupplyOrder = supplyOrder;
         SupplyOrderGuid = supplyOrder.Guid;
 
         Article = article;
         ArticleGuid = article.Guid;
+
+        ValidateOrderedQuantity(orderedQuantity);
 
         OrderedQuantity = orderedQuantity;
         ReceivedQuantity = 0.Amount();
@@ -88,13 +88,24 @@ public sealed class SupplyOrderLine
         ReceivedQuantity += quantity;
     }
 
-    private static void ValidateOrderedQuantity(Scalar orderedQuantity)
+    // Entity-tracked stock is received as individual items, so an entity-tracked line can only be ordered in whole
+    // units. Event-tracked stock is an aggregate quantity and may be fractional.
+    private void ValidateOrderedQuantity(Scalar orderedQuantity)
     {
         if (orderedQuantity <= 0.Amount())
         {
             throw new FargoCoreException(
                 FargoErrorCodes.SupplyOrderLineQuantityNotPositive,
                 "A supply order line quantity must be greater than zero.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        if (Article.TrackingMode == ArticleTrackingMode.Entity
+            && orderedQuantity.Value != Math.Floor(orderedQuantity.Value))
+        {
+            throw new FargoCoreException(
+                FargoErrorCodes.SupplyOrderOrderedQuantityNotWhole,
+                $"The ordered quantity for entity-tracked article '{ArticleGuid}' must be a whole number.",
                 FargoErrorType.InvalidOperation);
         }
     }

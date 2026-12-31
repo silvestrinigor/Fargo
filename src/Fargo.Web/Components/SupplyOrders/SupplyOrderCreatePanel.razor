@@ -1,0 +1,174 @@
+@* Creates a draft supply order inside the create dialog: its reference, an optional note, the container goods will be
+   received into, and its partitions. Lines are added afterwards while the order is a draft. *@
+@using Fargo.Client.ErrorHandling
+@using Fargo.Web.Items
+@using Fargo.Web.SupplyOrders
+@inject SupplyOrderService SupplyApi
+@inject PartitionService PartitionApi
+@inject UserAccessService Access
+@inject CreatedEntities Created
+@inject NavigationManager Navigation
+@inject ApiErrors Errors
+@inject IStringLocalizer<SupplyOrderText> T
+@inject IStringLocalizer<CommonText> C
+@implements IDisposable
+
+<div class="fargo-create">
+    <header class="fargo-pane-header">
+        <FluentIcon Value="@(new RegularIcons.Size24.ClipboardTextLtr())" Color="Color.Custom" CustomColor="currentColor" />
+        <h1>@T["Create_Title"]</h1>
+        <InfoButton Topic="SupplyOrderHelp.Create" />
+    </header>
+
+    @if (_access is null)
+    {
+        <div class="fargo-center"><FluentProgressRing /></div>
+    }
+    else
+    {
+        <EditForm EditContext="_editContext" OnSubmit="CreateAsync" class="fargo-create-body">
+            <DataAnnotationsValidator />
+
+            <div class="fargo-create-scroll">
+                @if (_formErrors.Count > 0)
+                {
+                    <StatusMessage Kind="StatusMessage.StatusKind.Error">
+                        @foreach (var error in _formErrors)
+                        {
+                            <div>@error</div>
+                        }
+                    </StatusMessage>
+                }
+
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Create_Details"]" Help="SupplyOrderHelp.General" />
+                    <div class="fargo-field">
+                        <FluentTextField @bind-Value="_model.Reference" Label="@T["Field_Reference"]" Immediate="true" Disabled="_saving" Maxlength="100" />
+                        <ValidationMessage For="() => _model.Reference" />
+                    </div>
+                    <div class="fargo-field">
+                        <FluentTextArea @bind-Value="_model.Description" Label="@T["Field_Description"]" Immediate="true" Rows="4"
+                                        Disabled="_saving" Maxlength="500" Resize="TextAreaResize.Vertical" />
+                        <ValidationMessage For="() => _model.Description" />
+                    </div>
+                </section>
+
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_ReceivingContainer"]" Help="SupplyOrderHelp.General" />
+                    <ContainerPicker Value="_model.ReceivingContainer" ValueChanged="ChooseContainer"
+                                     NoneText="@T["Create_NoContainer"]" Disabled="_saving" />
+                    <p class="fargo-hint">@T["Create_ContainerHint"]</p>
+                </section>
+
+                <section class="fargo-section">
+                    <SectionHeader Title="@T["Section_Partitions"]" Help="SupplyOrderHelp.Partitions" />
+                    <PartitionPicker Partitions="_model.Partitions" CanChange="true" CanSearch="_access.CanReadPartitions"
+                                     Search="SearchPartitionsAsync" Disabled="_saving" EmptyText="@T["Create_PartitionsDefault"]"
+                                     OnChanged="TrackInput" />
+                </section>
+
+                <p class="fargo-hint">@T["Create_LinesHint"]</p>
+            </div>
+
+            <div class="fargo-create-actions">
+                <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Loading="_saving" Disabled="_saving">@C["Action_Create"]</FluentButton>
+                <FluentButton Class="cancel" Appearance="Appearance.Outline" Disabled="_saving" OnClick="() => Session.Cancel()">@C["Action_Cancel"]</FluentButton>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private readonly SupplyOrderCreateModel _model = new();
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _messages = default!;
+    private UserAccess? _access;
+    private List<string> _formErrors = [];
+    private bool _saving;
+
+    [Parameter, EditorRequired] public CreateSession Session { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+        _messages = new ValidationMessageStore(_editContext);
+        _editContext.OnFieldChanged += OnFieldChanged;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _access = await Access.GetAsync();
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+        }
+    }
+
+    private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        _messages.Clear(e.FieldIdentifier);
+        TrackInput();
+    }
+
+    private void TrackInput() => Session.HasInput = _model.HasInput;
+
+    private void ChooseContainer(ContainerChoice? choice)
+    {
+        _model.ReceivingContainer = choice;
+        TrackInput();
+    }
+
+    private async Task CreateAsync()
+    {
+        if (_saving || !_editContext.Validate())
+        {
+            return;
+        }
+
+        _saving = true;
+        _formErrors = [];
+
+        Guid guid;
+
+        try
+        {
+            guid = await SupplyApi.CreateAsync(_model);
+        }
+        catch (Exception ex) when (CurrentUserApi.IsSessionExpired(ex))
+        {
+            Navigation.NavigateTo("/login?error=expired", forceLoad: true);
+
+            return;
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException)
+        {
+            _formErrors = [T["Create_Failed", Errors.Message(ex)], .. Errors.FieldErrors(ex).SelectMany(e => e.Value)];
+            _saving = false;
+
+            return;
+        }
+
+        await Created.NotifyAsync(CreatedKinds.SupplyOrder, guid);
+
+        await Session.Created($"/supply-orders/{guid}");
+    }
+
+    private async Task<IReadOnlyList<NamedReference>> SearchPartitionsAsync(string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var found = await PartitionApi.SearchAsync(text, 20, cancellationToken);
+
+            return found.Where(p => _access!.Partitions.Contains(p.Guid)).Take(8).ToList();
+        }
+        catch (Exception ex) when (ex is FargoApiException or HttpRequestException && !CurrentUserApi.IsSessionExpired(ex))
+        {
+            return [];
+        }
+    }
+
+    public void Dispose() => _editContext.OnFieldChanged -= OnFieldChanged;
+}

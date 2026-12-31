@@ -58,7 +58,7 @@ public class SupplyOrderCreateCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WhenLineArticleIsEntityTracked_ShouldThrowDomainException()
+    public async Task HandleAsync_WhenLineArticleIsEntityTrackedWithWholeQuantity_ShouldAddOrderWithLine()
     {
         ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateSupplyOrder]);
         var article = Article.NewArticle(new Name("Widget"));
@@ -68,6 +68,24 @@ public class SupplyOrderCreateCommandHandlerTests
         var command = new SupplyOrderCreateCommand(new SupplyOrderCreateDto(
             new Name("PO-1"),
             Lines: [new SupplyOrderLineCreateDto(article.Guid, Qty(10))]));
+
+        var result = await CreateHandler().HandleAsync(command);
+
+        supplyOrderRepository.Received(1).Add(Arg.Is<SupplyOrder>(o =>
+            o!.Guid == result && o.Lines.Single().ArticleGuid == article.Guid));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenLineArticleIsEntityTrackedWithFractionalQuantity_ShouldThrowDomainException()
+    {
+        ActorTestFactory.ConfigureUserActor(userRepository, currentActor.Guid, [ActionType.CreateSupplyOrder]);
+        var article = Article.NewArticle(new Name("Widget"));
+        articleRepository.GetByGuidAsync(article.Guid, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Article?>(article));
+
+        var command = new SupplyOrderCreateCommand(new SupplyOrderCreateDto(
+            new Name("PO-1"),
+            Lines: [new SupplyOrderLineCreateDto(article.Guid, Qty(2.5))]));
 
         await Assert.ThrowsAsync<Core.Common.FargoCoreException>(
             () => CreateHandler().HandleAsync(command));

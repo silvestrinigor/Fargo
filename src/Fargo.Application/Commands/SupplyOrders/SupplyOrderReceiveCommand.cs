@@ -96,6 +96,12 @@ public sealed class SupplyOrderReceiveCommandHandler(
             }
         }
 
+        // One correlation groups the receipt with every stock and item event this operation produces.
+        var correlationGuid = Guid.NewGuid();
+        var receivedAt = timeProvider.GetUtcNow();
+
+        var receiptLines = new List<SupplyOrderReceiptLineInput>(receiveLines.Count);
+
         foreach (var receiveLine in receiveLines)
         {
             var orderLine = order.Lines.SingleOrDefault(l => l.ArticleGuid == receiveLine.ArticleGuid)
@@ -108,21 +114,28 @@ public sealed class SupplyOrderReceiveCommandHandler(
 
             // Effect the stock change first, then register the receipt on the
             // order. Both commit in the single transaction owned by the pipeline.
+            IReadOnlyList<Guid> createdItemGuids;
+
             if (article.TrackingMode == ArticleTrackingMode.Entity)
             {
-                ReceiveEntityTracked(article, container, receiveLine.Quantity, actor.Guid);
+                createdItemGuids = ReceiveEntityTracked(article, container, receiveLine.Quantity, actor.Guid, correlationGuid, receivedAt);
             }
             else
             {
                 stockEventRepository.Add(
-                    StockEvent.NewStockAddedEvent(article, container, receiveLine.Quantity, timeProvider.GetUtcNow(), actor.Guid));
+                    StockEvent.NewStockAddedEvent(article, container, receiveLine.Quantity, receivedAt, actor.Guid, correlationGuid));
+
+                createdItemGuids = [];
             }
 
-            order.RegisterReceipt(receiveLine.ArticleGuid, receiveLine.Quantity);
+            receiptLines.Add(new SupplyOrderReceiptLineInput(receiveLine.ArticleGuid, receiveLine.Quantity, createdItemGuids));
         }
+
+        order.RegisterReceipt(container.Guid, receivedAt, actor.Guid, correlationGuid, receiptLines);
     }
 
-    private void ReceiveEntityTracked(Article article, Item? container, Scalar quantity, Guid actorGuid)
+    private IReadOnlyList<Guid> ReceiveEntityTracked(
+        Article article, Item container, Scalar quantity, Guid actorGuid, Guid correlationGuid, DateTimeOffset receivedAt)
     {
         var units = quantity.Value;
 
@@ -136,26 +149,23 @@ public sealed class SupplyOrderReceiveCommandHandler(
                 FargoErrorType.InvalidOperation);
         }
 
+        var createdItemGuids = new List<Guid>((int)units);
+
         for (var i = 0; i < (int)units; i++)
         {
             var item = Item.CreateItem(article);
 
-            if (container is not null)
-            {
-                item.PlaceInsideContainer(container);
-            }
+            item.PlaceInsideContainer(container);
 
             itemRepository.Add(item);
-            var now = timeProvider.GetUtcNow();
 
-            var correlationGuid = Guid.NewGuid();
+            itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, receivedAt, actorGuid, correlationGuid));
 
-            itemEventRepository.Add(ItemEvent.NewCreatedEvent(item, now, actorGuid, correlationGuid));
+            stockEventRepository.Add(StockEvent.NewItemStockAddedEvent(item, container.Guid, correlationGuid, receivedAt, actorGuid));
 
-            if (container is not null)
-            {
-                stockEventRepository.Add(StockEvent.NewItemStockAddedEvent(item, container.Guid, correlationGuid, now, actorGuid));
-            }
+            createdItemGuids.Add(item.Guid);
         }
+
+        return createdItemGuids;
     }
 }

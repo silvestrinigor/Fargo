@@ -35,6 +35,18 @@ public sealed record UserAccess(IReadOnlySet<int> Permissions, IReadOnlySet<Guid
 
     public bool CanReadSupplyOrders => Has(FargoPermissions.ReadSupplyOrders);
 
+    public bool CanCreateSupplyOrders => Has(FargoPermissions.CreateSupplyOrder);
+
+    public bool CanEditSupplyOrders => Has(FargoPermissions.EditSupplyOrder);
+
+    public bool CanPlaceSupplyOrders => Has(FargoPermissions.PlaceSupplyOrder);
+
+    public bool CanReceiveSupplyOrders => Has(FargoPermissions.ReceiveSupplyOrder);
+
+    public bool CanCancelSupplyOrders => Has(FargoPermissions.CancelSupplyOrder);
+
+    public bool CanCloseSupplyOrders => Has(FargoPermissions.CloseSupplyOrder);
+
     /// <summary>Whether the user may read at least one kind of entity placed in a partition.</summary>
     public bool CanReadAnyPartitionEntity =>
         CanReadArticles || CanReadItems || CanReadUsers || CanReadUserGroups || CanReadServiceAccounts || CanReadSupplyOrders;

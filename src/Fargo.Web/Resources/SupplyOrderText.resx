@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Supply Orders</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>You do not have permission to view supply orders.</value></data>
+  <data name="Page_ListLabel" xml:space="preserve"><value>Supply order list</value></data>
+  <data name="Page_DetailsLabel" xml:space="preserve"><value>Supply order details</value></data>
+  <data name="List_SearchPlaceholder" xml:space="preserve"><value>Search by reference or description</value></data>
+  <data name="List_StatusFilter" xml:space="preserve"><value>Filter by status</value></data>
+  <data name="List_StatusAll" xml:space="preserve"><value>All statuses</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>No supply orders match.</value></data>
+  <data name="Details_SelectOne" xml:space="preserve"><value>Select a supply order to see its details.</value></data>
+  <data name="Details_NotAvailable" xml:space="preserve"><value>This supply order is not available.</value></data>
+  <data name="Details_NoAccess" xml:space="preserve"><value>You do not have access to this supply order.</value></data>
+  <data name="Tab_General" xml:space="preserve"><value>General</value></data>
+  <data name="Tab_Lines" xml:space="preserve"><value>Lines</value></data>
+  <data name="Tab_Receipts" xml:space="preserve"><value>Receipts</value></data>
+  <data name="Tab_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Section_General" xml:space="preserve"><value>General</value></data>
+  <data name="Section_Lines" xml:space="preserve"><value>Lines</value></data>
+  <data name="Section_ReceivingContainer" xml:space="preserve"><value>Receiving container</value></data>
+  <data name="Section_Receipts" xml:space="preserve"><value>Receipts</value></data>
+  <data name="Section_Partitions" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Field_Identifier" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Field_Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="Field_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Field_CreatedAt" xml:space="preserve"><value>Created</value></data>
+  <data name="Field_PlacedAt" xml:space="preserve"><value>Placed</value></data>
+  <data name="Field_ReceivingContainer" xml:space="preserve"><value>Receiving container</value></data>
+  <data name="Value_None" xml:space="preserve"><value>None</value></data>
+  <data name="Value_NotPlaced" xml:space="preserve"><value>Not placed yet</value></data>
+  <data name="Value_NoContainer" xml:space="preserve"><value>No container</value></data>
+  <data name="Container_Label" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Container_RestrictedArticle" xml:space="preserve"><value>Restricted article</value></data>
+  <data name="Container_Restricted" xml:space="preserve"><value>Restricted container</value></data>
+  <data name="Col_Article" xml:space="preserve"><value>Article</value></data>
+  <data name="Col_Ordered" xml:space="preserve"><value>Ordered</value></data>
+  <data name="Col_Received" xml:space="preserve"><value>Received</value></data>
+  <data name="Col_Outstanding" xml:space="preserve"><value>Outstanding</value></data>
+  <data name="Col_Receive" xml:space="preserve"><value>Receive</value></data>
+  <data name="Line_OverReceived" xml:space="preserve"><value>Over-received</value></data>
+  <data name="Line_ArticleInactive" xml:space="preserve"><value>Inactive article</value></data>
+  <data name="Lines_Empty" xml:space="preserve"><value>This order has no lines yet.</value></data>
+  <data name="Lines_Add" xml:space="preserve"><value>Add a line</value></data>
+  <data name="Lines_AddButton" xml:space="preserve"><value>Add line</value></data>
+  <data name="Receipts_Empty" xml:space="preserve"><value>Nothing has been received yet.</value></data>
+  <data name="Receipts_ItemsCreated" xml:space="preserve"><value>{0} items created</value></data>
+  <data name="Partitions_Empty" xml:space="preserve"><value>This order is in no partition.</value></data>
+  <data name="Article_Restricted" xml:space="preserve"><value>Restricted article</value></data>
+  <data name="Actor_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Action_Place" xml:space="preserve"><value>Place</value></data>
+  <data name="Action_Receive" xml:space="preserve"><value>Receive</value></data>
+  <data name="Action_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Action_Cancel" xml:space="preserve"><value>Cancel order</value></data>
+  <data name="Action_Failed" xml:space="preserve"><value>Could not complete the action: {0}</value></data>
+  <data name="Place_Title" xml:space="preserve"><value>Place order</value></data>
+  <data name="Place_Message" xml:space="preserve"><value>Place this supply order? Its lines will be frozen.</value></data>
+  <data name="Cancel_Title" xml:space="preserve"><value>Cancel order</value></data>
+  <data name="Cancel_Message" xml:space="preserve"><value>Cancel this supply order?</value></data>
+  <data name="Close_Title" xml:space="preserve"><value>Close order</value></data>
+  <data name="Close_Message" xml:space="preserve"><value>Close this supply order? No more goods can be received.</value></data>
+  <data name="Notice_Placed" xml:space="preserve"><value>Order placed.</value></data>
+  <data name="Notice_Cancelled" xml:space="preserve"><value>Order cancelled.</value></data>
+  <data name="Notice_Closed" xml:space="preserve"><value>Order closed.</value></data>
+  <data name="Notice_LineAdded" xml:space="preserve"><value>Line added.</value></data>
+  <data name="Notice_LineChanged" xml:space="preserve"><value>Line updated.</value></data>
+  <data name="Notice_LineRemoved" xml:space="preserve"><value>Line removed.</value></data>
+  <data name="Notice_ContainerSet" xml:space="preserve"><value>Receiving container updated.</value></data>
+  <data name="Notice_Received" xml:space="preserve"><value>Goods received.</value></data>
+  <data name="Receive_Title" xml:space="preserve"><value>Receive goods</value></data>
+  <data name="Receive_EnforceMass" xml:space="preserve"><value>Reject if over the container maximum mass</value></data>
+  <data name="Receive_EnforceVolume" xml:space="preserve"><value>Reject if over the container maximum volume</value></data>
+  <data name="Receive_Hint" xml:space="preserve"><value>Quantities default to what is still outstanding. Entity-tracked articles are received in whole units.</value></data>
+  <data name="Receive_NoQuantities" xml:space="preserve"><value>Enter a quantity for at least one line.</value></data>
+  <data name="Receive_WholeRequired" xml:space="preserve"><value>An entity-tracked article must be received in whole units.</value></data>
+  <data name="Receive_Failed" xml:space="preserve"><value>Could not receive the goods: {0}</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>New supply order</value></data>
+  <data name="Create_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Create_NoContainer" xml:space="preserve"><value>No container yet</value></data>
+  <data name="Create_ContainerHint" xml:space="preserve"><value>The order needs a receiving container before it can be placed. You can set it now or later.</value></data>
+  <data name="Create_PartitionsDefault" xml:space="preserve"><value>Your default partitions</value></data>
+  <data name="Create_LinesHint" xml:space="preserve"><value>Add the articles to order after it is created, while it is still a draft.</value></data>
+  <data name="Create_Failed" xml:space="preserve"><value>Could not create the supply order: {0}</value></data>
+  <data name="Status_Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Status_Placed" xml:space="preserve"><value>Placed</value></data>
+  <data name="Status_PartiallyReceived" xml:space="preserve"><value>Partially received</value></data>
+  <data name="Status_Received" xml:space="preserve"><value>Received</value></data>
+  <data name="Status_Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Status_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Status_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Help_List_Title" xml:space="preserve"><value>Supply orders</value></data>
+  <data name="Help_List_P1" xml:space="preserve"><value>A supply order records stock you expect to receive. It changes no stock until goods are received against it.</value></data>
+  <data name="Help_List_P2" xml:space="preserve"><value>Filter by status or search by reference to find an order.</value></data>
+  <data name="Help_General_Title" xml:space="preserve"><value>General</value></data>
+  <data name="Help_General_P1" xml:space="preserve"><value>The reference identifies the order. The status shows where it is in its lifecycle.</value></data>
+  <data name="Help_General_P2" xml:space="preserve"><value>Goods are received into the receiving container, which is fixed once the order is placed.</value></data>
+  <data name="Help_Lines_Title" xml:space="preserve"><value>Lines</value></data>
+  <data name="Help_Lines_P1" xml:space="preserve"><value>Each line is an article and the quantity ordered. Event-tracked articles may be fractional; entity-tracked articles are whole units.</value></data>
+  <data name="Help_Lines_P2" xml:space="preserve"><value>Lines can be added, changed or removed only while the order is a draft.</value></data>
+  <data name="Help_Receipts_Title" xml:space="preserve"><value>Receipts</value></data>
+  <data name="Help_Receipts_P1" xml:space="preserve"><value>Each receipt records one receiving operation: what arrived, when and by whom.</value></data>
+  <data name="Help_Receipts_P2" xml:space="preserve"><value>For entity-tracked articles it also records the items it created.</value></data>
+  <data name="Help_Create_Title" xml:space="preserve"><value>New supply order</value></data>
+  <data name="Help_Create_P1" xml:space="preserve"><value>Create the order with its reference and, optionally, a receiving container and partitions. Add its lines afterwards while it is a draft.</value></data>
+  <data name="Help_Receive_Title" xml:space="preserve"><value>Receiving</value></data>
+  <data name="Help_Receive_P1" xml:space="preserve"><value>Enter how much of each line arrived. The stock enters the receiving container.</value></data>
+  <data name="Help_Receive_P2" xml:space="preserve"><value>Receiving more than ordered is allowed. Turn on the limits to reject a receipt that would overfill the container.</value></data>
+  <data name="Help_Partitions_Title" xml:space="preserve"><value>Partitions</value></data>
+  <data name="Help_Partitions_P1" xml:space="preserve"><value>The partitions decide who can see and change the order. It always belongs to the global partition.</value></data>
+</root>

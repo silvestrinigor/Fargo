@@ -72,6 +72,8 @@ permission for the action *and* have partition access to the data it touches.
 
 - [Articles and Items](articles-and-items.md) — the catalog and the physical
   things on the shelves.
+- [Supply Orders](supply-orders.md) is the document of stock you expect to
+  receive, and the receipts that record what arrived.
 - [Partitions](partitions.md) — the hierarchy that scopes all data and the rules
   of access inheritance.
 - [Users and User Groups](users-and-groups.md) — accounts, group membership, and

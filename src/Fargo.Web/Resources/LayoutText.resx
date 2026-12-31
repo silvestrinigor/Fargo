@@ -39,6 +39,7 @@
   <data name="Nav_Partitions" xml:space="preserve"><value>Partitions</value></data>
   <data name="Nav_Users" xml:space="preserve"><value>Users</value></data>
   <data name="Nav_Items" xml:space="preserve"><value>Items</value></data>
+  <data name="Nav_SupplyOrders" xml:space="preserve"><value>Supply orders</value></data>
   <data name="Nav_Entities" xml:space="preserve"><value>Entities</value></data>
   <data name="Nav_Events" xml:space="preserve"><value>Events</value></data>
   <data name="Nav_Audit" xml:space="preserve"><value>Audit</value></data>
@@ -49,6 +50,8 @@
   <data name="Create_Option_UserGroup_Description" xml:space="preserve"><value>A set of users that share permissions and partition access.</value></data>
   <data name="Create_Option_Item" xml:space="preserve"><value>Item</value></data>
   <data name="Create_Option_Item_Description" xml:space="preserve"><value>One physical unit of an article, placed in a container or on its own.</value></data>
+  <data name="Create_Option_SupplyOrder" xml:space="preserve"><value>Supply order</value></data>
+  <data name="Create_Option_SupplyOrder_Description" xml:space="preserve"><value>A document of stock you expect to receive, with the goods recorded as they arrive.</value></data>
   <data name="Create_Option_Kit" xml:space="preserve"><value>Assembled kit</value></data>
   <data name="Create_Option_Kit_Description" xml:space="preserve"><value>A kit item assembled from component items, which it then holds.</value></data>
   <data name="Create_Option_StockEvent" xml:space="preserve"><value>Stock event</value></data>

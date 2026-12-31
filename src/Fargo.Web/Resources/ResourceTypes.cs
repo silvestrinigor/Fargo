@@ -39,6 +39,9 @@ public sealed class UserText;
 /// <summary>The items page, its forms and its help texts.</summary>
 public sealed class ItemText;
 
+/// <summary>The supply orders page, its forms, its receive dialog and their help texts.</summary>
+public sealed class SupplyOrderText;
+
 /// <summary>The service accounts page, its forms and its help texts.</summary>
 public sealed class ServiceAccountText;
 

@@ -54,6 +54,13 @@ public sealed class SupplyOrder : Entity, IConcurrencyVersioned
 
     private readonly List<SupplyOrderLine> lines = [];
 
+    /// <summary>
+    /// The receiving operations recorded against this order, each capturing what was taken in. Append-only.
+    /// </summary>
+    public IReadOnlyCollection<SupplyOrderReceipt> Receipts => receipts;
+
+    private readonly List<SupplyOrderReceipt> receipts = [];
+
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     // Required by EF Core.
     private SupplyOrder()
@@ -82,14 +89,12 @@ public sealed class SupplyOrder : Entity, IConcurrencyVersioned
     /// Only valid while the order is a draft.
     /// </summary>
     /// <remarks>
-    /// Only event-tracked articles (<see cref="ArticleTrackingMode.Event"/>) may
-    /// be ordered: a supply order records aggregate expected quantities, which is
-    /// the receiving model for event-tracked stock. Entity-tracked articles are
-    /// received as individual items and are not orderable through a supply order.
+    /// Both tracking modes may be ordered. An event-tracked article records an aggregate expected
+    /// quantity; an entity-tracked article is ordered in whole units and received as individual items.
     /// </remarks>
     /// <exception cref="FargoCoreException">
-    /// The order is not editable, the article is not event tracked or is already on the order, or the
-    /// quantity is not strictly positive.
+    /// The order is not editable, the article is already on the order, or the quantity is not valid for
+    /// the article's tracking mode.
     /// </exception>
     public SupplyOrderLine AddLine(Article article, Scalar orderedQuantity)
     {
@@ -98,14 +103,6 @@ public sealed class SupplyOrder : Entity, IConcurrencyVersioned
         ArgumentNullException.ThrowIfNull(article);
 
         article.ThrowIfInactive("on a supply order");
-
-        if (article.TrackingMode != ArticleTrackingMode.Event)
-        {
-            throw new FargoCoreException(
-                FargoErrorCodes.SupplyOrderArticleNotEventTracked,
-                $"Article '{article.Guid}' is not event tracked and cannot be added to a supply order.",
-                FargoErrorType.InvalidOperation);
-        }
 
         if (lines.Any(l => l.ArticleGuid == article.Guid))
         {
@@ -210,20 +207,26 @@ public sealed class SupplyOrder : Entity, IConcurrencyVersioned
     }
 
     /// <summary>
-    /// Records that a quantity of an article was received against the order,
-    /// advancing its status. Over-receipt is permitted, and a received order still accepts further
-    /// receipts (it stays <see cref="SupplyOrderStatus.Received"/>).
+    /// Records a receiving operation against the order: effects nothing physical itself, but captures what was
+    /// received as a <see cref="SupplyOrderReceipt"/>, advances each line's received quantity and advances the
+    /// order's status. Over-receipt is permitted, and a received order still accepts further receipts (it stays
+    /// <see cref="SupplyOrderStatus.Received"/>).
     /// </summary>
     /// <remarks>
-    /// This updates only the order's bookkeeping. The caller must have already
-    /// effected the physical stock change (created items or appended an event)
-    /// before invoking this method.
+    /// This updates only the order's bookkeeping. The caller must have already effected the physical stock change
+    /// (created items or appended events) under <paramref name="correlationGuid"/> before invoking this method, so
+    /// the receipt and those events share one correlation.
     /// </remarks>
     /// <exception cref="FargoCoreException">
-    /// The order is draft, closed or cancelled, the article is not on the order, or the quantity is
+    /// The order is draft, closed or cancelled, there are no lines, an article is not on the order, or a quantity is
     /// not strictly positive.
     /// </exception>
-    public void RegisterReceipt(Guid articleGuid, Scalar quantity)
+    public SupplyOrderReceipt RegisterReceipt(
+        Guid receivingContainerGuid,
+        DateTimeOffset receivedAt,
+        Guid actorGuid,
+        Guid correlationGuid,
+        IReadOnlyCollection<SupplyOrderReceiptLineInput> receiptLines)
     {
         if (Status is not (SupplyOrderStatus.Placed
             or SupplyOrderStatus.PartiallyReceived
@@ -232,7 +235,24 @@ public sealed class SupplyOrder : Entity, IConcurrencyVersioned
             throw new SupplyOrderNotReceivableFargoCoreException(Status);
         }
 
-        GetLineOrThrow(articleGuid).AddReceived(quantity);
+        if (receiptLines is not { Count: > 0 })
+        {
+            throw new FargoCoreException(
+                FargoErrorCodes.SupplyOrderReceiveNoLines,
+                "A receive operation must include at least one line.",
+                FargoErrorType.InvalidOperation);
+        }
+
+        var receipt = new SupplyOrderReceipt(this, receivingContainerGuid, receivedAt, actorGuid, correlationGuid);
+
+        foreach (var receiptLine in receiptLines)
+        {
+            GetLineOrThrow(receiptLine.ArticleGuid).AddReceived(receiptLine.Quantity);
+
+            receipt.AddLine(receiptLine.ArticleGuid, receiptLine.Quantity, receiptLine.CreatedItemGuids);
+        }
+
+        receipts.Add(receipt);
 
         // An order is Received once every line is fully (or over-) received.
         // IsFullyReceived never regresses once true (received only increases), so
@@ -240,6 +260,8 @@ public sealed class SupplyOrder : Entity, IConcurrencyVersioned
         Status = lines.All(l => l.IsFullyReceived)
             ? SupplyOrderStatus.Received
             : SupplyOrderStatus.PartiallyReceived;
+
+        return receipt;
     }
 
     /// <summary>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Title" xml:space="preserve"><value>Pedidos de suprimento</value></data>
+  <data name="Page_NoPermission" xml:space="preserve"><value>Você não tem permissão para ver pedidos de suprimento.</value></data>
+  <data name="Page_ListLabel" xml:space="preserve"><value>Lista de pedidos de suprimento</value></data>
+  <data name="Page_DetailsLabel" xml:space="preserve"><value>Detalhes do pedido de suprimento</value></data>
+  <data name="List_SearchPlaceholder" xml:space="preserve"><value>Buscar por referência ou descrição</value></data>
+  <data name="List_StatusFilter" xml:space="preserve"><value>Filtrar por status</value></data>
+  <data name="List_StatusAll" xml:space="preserve"><value>Todos os status</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>Nenhum pedido de suprimento corresponde.</value></data>
+  <data name="Details_SelectOne" xml:space="preserve"><value>Selecione um pedido de suprimento para ver os detalhes.</value></data>
+  <data name="Details_NotAvailable" xml:space="preserve"><value>Este pedido de suprimento não está disponível.</value></data>
+  <data name="Details_NoAccess" xml:space="preserve"><value>Você não tem acesso a este pedido de suprimento.</value></data>
+  <data name="Tab_General" xml:space="preserve"><value>Geral</value></data>
+  <data name="Tab_Lines" xml:space="preserve"><value>Linhas</value></data>
+  <data name="Tab_Receipts" xml:space="preserve"><value>Recebimentos</value></data>
+  <data name="Tab_Partitions" xml:space="preserve"><value>Partições</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Geral</value></data>
+  <data name="Section_Lines" xml:space="preserve"><value>Linhas</value></data>
+  <data name="Section_ReceivingContainer" xml:space="preserve"><value>Contêiner de recebimento</value></data>
+  <data name="Section_Receipts" xml:space="preserve"><value>Recebimentos</value></data>
+  <data name="Section_Partitions" xml:space="preserve"><value>Partições</value></data>
+  <data name="Field_Identifier" xml:space="preserve"><value>Identificador</value></data>
+  <data name="Field_Reference" xml:space="preserve"><value>Referência</value></data>
+  <data name="Field_Description" xml:space="preserve"><value>Descrição</value></data>
+  <data name="Field_CreatedAt" xml:space="preserve"><value>Criado</value></data>
+  <data name="Field_PlacedAt" xml:space="preserve"><value>Enviado</value></data>
+  <data name="Field_ReceivingContainer" xml:space="preserve"><value>Contêiner de recebimento</value></data>
+  <data name="Value_None" xml:space="preserve"><value>Nenhum</value></data>
+  <data name="Value_NotPlaced" xml:space="preserve"><value>Ainda não enviado</value></data>
+  <data name="Value_NoContainer" xml:space="preserve"><value>Sem contêiner</value></data>
+  <data name="Container_Label" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Container_RestrictedArticle" xml:space="preserve"><value>Artigo restrito</value></data>
+  <data name="Container_Restricted" xml:space="preserve"><value>Contêiner restrito</value></data>
+  <data name="Col_Article" xml:space="preserve"><value>Artigo</value></data>
+  <data name="Col_Ordered" xml:space="preserve"><value>Pedido</value></data>
+  <data name="Col_Received" xml:space="preserve"><value>Recebido</value></data>
+  <data name="Col_Outstanding" xml:space="preserve"><value>Pendente</value></data>
+  <data name="Col_Receive" xml:space="preserve"><value>Receber</value></data>
+  <data name="Line_OverReceived" xml:space="preserve"><value>Recebido a mais</value></data>
+  <data name="Line_ArticleInactive" xml:space="preserve"><value>Artigo inativo</value></data>
+  <data name="Lines_Empty" xml:space="preserve"><value>Este pedido ainda não tem linhas.</value></data>
+  <data name="Lines_Add" xml:space="preserve"><value>Adicionar uma linha</value></data>
+  <data name="Lines_AddButton" xml:space="preserve"><value>Adicionar linha</value></data>
+  <data name="Receipts_Empty" xml:space="preserve"><value>Nada foi recebido ainda.</value></data>
+  <data name="Receipts_ItemsCreated" xml:space="preserve"><value>{0} itens criados</value></data>
+  <data name="Partitions_Empty" xml:space="preserve"><value>Este pedido não está em nenhuma partição.</value></data>
+  <data name="Article_Restricted" xml:space="preserve"><value>Artigo restrito</value></data>
+  <data name="Actor_Unknown" xml:space="preserve"><value>Desconhecido</value></data>
+  <data name="Action_Place" xml:space="preserve"><value>Enviar</value></data>
+  <data name="Action_Receive" xml:space="preserve"><value>Receber</value></data>
+  <data name="Action_Close" xml:space="preserve"><value>Fechar</value></data>
+  <data name="Action_Cancel" xml:space="preserve"><value>Cancelar pedido</value></data>
+  <data name="Action_Failed" xml:space="preserve"><value>Não foi possível concluir a ação: {0}</value></data>
+  <data name="Place_Title" xml:space="preserve"><value>Enviar pedido</value></data>
+  <data name="Place_Message" xml:space="preserve"><value>Enviar este pedido de suprimento? Suas linhas serão congeladas.</value></data>
+  <data name="Cancel_Title" xml:space="preserve"><value>Cancelar pedido</value></data>
+  <data name="Cancel_Message" xml:space="preserve"><value>Cancelar este pedido de suprimento?</value></data>
+  <data name="Close_Title" xml:space="preserve"><value>Fechar pedido</value></data>
+  <data name="Close_Message" xml:space="preserve"><value>Fechar este pedido de suprimento? Nenhuma mercadoria poderá mais ser recebida.</value></data>
+  <data name="Notice_Placed" xml:space="preserve"><value>Pedido enviado.</value></data>
+  <data name="Notice_Cancelled" xml:space="preserve"><value>Pedido cancelado.</value></data>
+  <data name="Notice_Closed" xml:space="preserve"><value>Pedido fechado.</value></data>
+  <data name="Notice_LineAdded" xml:space="preserve"><value>Linha adicionada.</value></data>
+  <data name="Notice_LineChanged" xml:space="preserve"><value>Linha atualizada.</value></data>
+  <data name="Notice_LineRemoved" xml:space="preserve"><value>Linha removida.</value></data>
+  <data name="Notice_ContainerSet" xml:space="preserve"><value>Contêiner de recebimento atualizado.</value></data>
+  <data name="Notice_Received" xml:space="preserve"><value>Mercadorias recebidas.</value></data>
+  <data name="Receive_Title" xml:space="preserve"><value>Receber mercadorias</value></data>
+  <data name="Receive_EnforceMass" xml:space="preserve"><value>Recusar se ultrapassar a massa máxima do contêiner</value></data>
+  <data name="Receive_EnforceVolume" xml:space="preserve"><value>Recusar se ultrapassar o volume máximo do contêiner</value></data>
+  <data name="Receive_Hint" xml:space="preserve"><value>As quantidades vêm preenchidas com o que ainda está pendente. Artigos rastreados por entidade são recebidos em unidades inteiras.</value></data>
+  <data name="Receive_NoQuantities" xml:space="preserve"><value>Informe uma quantidade para pelo menos uma linha.</value></data>
+  <data name="Receive_WholeRequired" xml:space="preserve"><value>Um artigo rastreado por entidade deve ser recebido em unidades inteiras.</value></data>
+  <data name="Receive_Failed" xml:space="preserve"><value>Não foi possível receber as mercadorias: {0}</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>Novo pedido de suprimento</value></data>
+  <data name="Create_Details" xml:space="preserve"><value>Detalhes</value></data>
+  <data name="Create_NoContainer" xml:space="preserve"><value>Ainda sem contêiner</value></data>
+  <data name="Create_ContainerHint" xml:space="preserve"><value>O pedido precisa de um contêiner de recebimento antes de poder ser enviado. Você pode defini-lo agora ou depois.</value></data>
+  <data name="Create_PartitionsDefault" xml:space="preserve"><value>Suas partições padrão</value></data>
+  <data name="Create_LinesHint" xml:space="preserve"><value>Adicione os artigos a pedir depois de criado, enquanto ainda for um rascunho.</value></data>
+  <data name="Create_Failed" xml:space="preserve"><value>Não foi possível criar o pedido de suprimento: {0}</value></data>
+  <data name="Status_Draft" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="Status_Placed" xml:space="preserve"><value>Enviado</value></data>
+  <data name="Status_PartiallyReceived" xml:space="preserve"><value>Parcialmente recebido</value></data>
+  <data name="Status_Received" xml:space="preserve"><value>Recebido</value></data>
+  <data name="Status_Closed" xml:space="preserve"><value>Fechado</value></data>
+  <data name="Status_Cancelled" xml:space="preserve"><value>Cancelado</value></data>
+  <data name="Status_Unknown" xml:space="preserve"><value>Desconhecido</value></data>
+  <data name="Help_List_Title" xml:space="preserve"><value>Pedidos de suprimento</value></data>
+  <data name="Help_List_P1" xml:space="preserve"><value>Um pedido de suprimento registra o estoque que você espera receber. Ele não altera o estoque até que as mercadorias sejam recebidas.</value></data>
+  <data name="Help_List_P2" xml:space="preserve"><value>Filtre por status ou busque pela referência para encontrar um pedido.</value></data>
+  <data name="Help_General_Title" xml:space="preserve"><value>Geral</value></data>
+  <data name="Help_General_P1" xml:space="preserve"><value>A referência identifica o pedido. O status mostra em que ponto do ciclo de vida ele está.</value></data>
+  <data name="Help_General_P2" xml:space="preserve"><value>As mercadorias são recebidas no contêiner de recebimento, que fica fixo assim que o pedido é enviado.</value></data>
+  <data name="Help_Lines_Title" xml:space="preserve"><value>Linhas</value></data>
+  <data name="Help_Lines_P1" xml:space="preserve"><value>Cada linha é um artigo e a quantidade pedida. Artigos rastreados por evento podem ser fracionários; artigos rastreados por entidade são unidades inteiras.</value></data>
+  <data name="Help_Lines_P2" xml:space="preserve"><value>As linhas só podem ser adicionadas, alteradas ou removidas enquanto o pedido for um rascunho.</value></data>
+  <data name="Help_Receipts_Title" xml:space="preserve"><value>Recebimentos</value></data>
+  <data name="Help_Receipts_P1" xml:space="preserve"><value>Cada recebimento registra uma operação de recebimento: o que chegou, quando e por quem.</value></data>
+  <data name="Help_Receipts_P2" xml:space="preserve"><value>Para artigos rastreados por entidade, também registra os itens que criou.</value></data>
+  <data name="Help_Create_Title" xml:space="preserve"><value>Novo pedido de suprimento</value></data>
+  <data name="Help_Create_P1" xml:space="preserve"><value>Crie o pedido com sua referência e, opcionalmente, um contêiner de recebimento e partições. Adicione as linhas depois, enquanto for um rascunho.</value></data>
+  <data name="Help_Receive_Title" xml:space="preserve"><value>Recebimento</value></data>
+  <data name="Help_Receive_P1" xml:space="preserve"><value>Informe quanto de cada linha chegou. O estoque entra no contêiner de recebimento.</value></data>
+  <data name="Help_Receive_P2" xml:space="preserve"><value>É permitido receber mais do que o pedido. Ative os limites para recusar um recebimento que ultrapasse a capacidade do contêiner.</value></data>
+  <data name="Help_Partitions_Title" xml:space="preserve"><value>Partições</value></data>
+  <data name="Help_Partitions_P1" xml:space="preserve"><value>As partições decidem quem pode ver e alterar o pedido. Ele sempre pertence à partição global.</value></data>
+</root>

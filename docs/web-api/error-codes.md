@@ -49,6 +49,7 @@ Example:
 | `Generic.Conflict` | The request conflicts with the current data; no more specific code yet. | - |
 | `Request.Invalid` | The request could not be read, for example malformed JSON. | - |
 | `Request.SortFieldInvalid` | A list cannot be sorted by the requested field. | `field`, `allowedFields` |
+| `Request.EventTypeNeedsSingleKind` | The event type filter can only be used with exactly one event kind. | - |
 | `Value.Invalid` | A value is not valid for its field. | `type` |
 | `Value.NotString` | A value must be text. | `type` |
 | `Value.NotInteger` | A value must be a whole number. | `type` |
@@ -167,7 +168,6 @@ Example:
 | `Stock.BeforeHorizon` | The event is dated before the stock history horizon of the article. | `horizon` |
 | `Stock.MoveContainersRequired` | A stock move needs an origin and a destination container. | - |
 | `Stock.ContainerRequired` | Event-tracked stock must be inside a container. | - |
-| `SupplyOrder.ArticleNotEventTracked` | Only an event-tracked article can be on a supply order. | - |
 | `SupplyOrder.ArticleAlreadyOnOrder` | The article is already on the supply order. | - |
 | `SupplyOrder.NotDraft` | Only a draft order can be placed. | `status` |
 | `SupplyOrder.NoLines` | A supply order needs at least one line before it can be placed. | - |
@@ -180,6 +180,7 @@ Example:
 | `SupplyOrder.NotEditable` | An order in this status cannot be modified. | `status` |
 | `SupplyOrder.ReceivedQuantityNotPositive` | The received quantity must be greater than zero. | - |
 | `SupplyOrder.LineQuantityNotPositive` | The quantity of a supply order line must be greater than zero. | - |
+| `SupplyOrder.OrderedQuantityNotWhole` | The ordered quantity of an entity-tracked article must be a whole number. | - |
 | `SupplyOrder.ReceiveNoLines` | A receive operation must include at least one line. | - |
 | `SupplyOrder.ReceivedQuantityNotWhole` | The received quantity of an entity-tracked article must be a positive whole number. | - |
 | `Setting.RetentionOutOfRange` | A retention value is outside the allowed range. | `key`, `minDays`, `maxDays` |

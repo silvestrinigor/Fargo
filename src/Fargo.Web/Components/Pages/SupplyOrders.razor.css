@@ -1,0 +1,148 @@
+.supply-list-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 0 12px;
+}
+
+.supply-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.supply-list-item {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px;
+    text-align: left;
+    background: var(--fargo-surface);
+    color: var(--fargo-text);
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius);
+    cursor: pointer;
+}
+
+.supply-list-item:hover {
+    background: var(--fargo-surface-raised);
+}
+
+.supply-list-item.selected {
+    background: var(--fargo-inverse-bg);
+    color: var(--fargo-inverse-text);
+    border-color: var(--fargo-inverse-bg);
+}
+
+.supply-list-item:focus-visible {
+    outline: 2px solid var(--focus-stroke-outer);
+    outline-offset: 2px;
+}
+
+.supply-list-ref {
+    font-weight: 600;
+}
+
+.supply-list-status {
+    font-size: 12px;
+    color: var(--fargo-text-muted);
+}
+
+.supply-list-item.selected .supply-list-status {
+    color: var(--fargo-inverse-text);
+}
+
+.supply-status-badge {
+    margin-left: auto;
+    padding: 2px 10px;
+    font-size: 12px;
+    border: 1px solid var(--fargo-border);
+    border-radius: var(--control-corner-radius);
+    color: var(--fargo-text-muted);
+}
+
+.supply-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.supply-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+}
+
+.supply-table th,
+.supply-table td {
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid var(--fargo-border);
+    vertical-align: middle;
+}
+
+.supply-table th {
+    font-weight: 600;
+    color: var(--fargo-text-muted);
+}
+
+.supply-flag {
+    margin-left: 8px;
+    font-size: 11px;
+    padding: 1px 6px;
+    border: 1px dashed var(--fargo-border);
+    border-radius: var(--control-corner-radius);
+    color: var(--fargo-text-muted);
+}
+
+.supply-row-actions {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+}
+
+.supply-add-line {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--fargo-border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.supply-add-line-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.supply-receipt {
+    margin-bottom: 8px;
+    padding: 12px;
+}
+
+.supply-receipt-head {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    margin-bottom: 8px;
+}
+
+.supply-receipt-lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.supply-receipt-lines li {
+    display: flex;
+    gap: 12px;
+}

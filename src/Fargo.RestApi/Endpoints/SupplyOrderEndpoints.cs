@@ -30,6 +30,13 @@ public static class SupplyOrderEndpoints
             .WithDescription("Retrieves a paginated list of supply orders, optionally filtered by status and a case-insensitive search over the reference and description.")
             .Produces<PagedResult<SupplyOrderSummaryDto>>(StatusCodes.Status200OK);
 
+        group.MapGet("/{supplyOrderGuid:guid}/receipts", GetSupplyOrderReceipts)
+            .WithName("GetSupplyOrderReceipts")
+            .WithSummary("Gets the receipts of a supply order")
+            .WithDescription("Retrieves the receiving operations recorded against the order, oldest first. Each receipt lists what was taken in, when, by whom and into which container, and for entity-tracked articles the identifiers of the items it created.")
+            .Produces<IReadOnlyCollection<SupplyOrderReceiptDto>>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         group.MapPost("/", CreateSupplyOrder)
             .WithName("CreateSupplyOrder")
             .WithSummary("Creates a supply order")
@@ -95,6 +102,16 @@ public static class SupplyOrderEndpoints
         CancellationToken cancellationToken)
     {
         var response = await handler.HandleAsync(new SupplyOrderSingleQuery(supplyOrderGuid), cancellationToken);
+
+        return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
+    }
+
+    private static async Task<Results<Ok<IReadOnlyCollection<SupplyOrderReceiptDto>>, NotFound>> GetSupplyOrderReceipts(
+        Guid supplyOrderGuid,
+        IQueryHandler<SupplyOrderReceiptsQuery, IReadOnlyCollection<SupplyOrderReceiptDto>?> handler,
+        CancellationToken cancellationToken)
+    {
+        var response = await handler.HandleAsync(new SupplyOrderReceiptsQuery(supplyOrderGuid), cancellationToken);
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);
     }

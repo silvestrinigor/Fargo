@@ -166,12 +166,29 @@ public class StockEvent : Event
         Scalar quantity,
         DateTimeOffset occurredAt,
         Guid actorGuid)
+        => NewStockAddedEvent(article, container, quantity, occurredAt, actorGuid, null);
+
+    /// <summary>
+    /// Records <paramref name="quantity"/> of event-tracked stock entering <paramref name="container"/>, grouped with
+    /// the other events of the same operation by <paramref name="correlationGuid"/>.
+    /// </summary>
+    /// <exception cref="FargoCoreException">
+    /// The article is not event-tracked or is inactive, the quantity is not strictly positive, or the item is not a
+    /// container.
+    /// </exception>
+    public static StockEvent NewStockAddedEvent(
+        Article article,
+        Item container,
+        Scalar quantity,
+        DateTimeOffset occurredAt,
+        Guid actorGuid,
+        Guid? correlationGuid)
     {
         ArgumentNullException.ThrowIfNull(article);
 
         article.ThrowIfInactive("to record new stock");
 
-        return NewStock(article, container, StockEventType.StockAdded, Events.StockEffect.Increase, quantity, null, occurredAt, actorGuid);
+        return NewStock(article, container, StockEventType.StockAdded, Events.StockEffect.Increase, quantity, correlationGuid, occurredAt, actorGuid);
     }
 
     /// <summary>

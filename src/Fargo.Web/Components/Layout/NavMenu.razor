@@ -42,6 +42,14 @@
                 @T["Nav_Items"]
             </FluentNavLink>
         }
+        @if (_canReadSupplyOrders)
+        {
+            <FluentNavLink Href="/supply-orders"
+                           Match="NavLinkMatch.Prefix"
+                           Icon="@(new RegularIcons.Size20.ClipboardTextLtr())">
+                @T["Nav_SupplyOrders"]
+            </FluentNavLink>
+        }
         @if (_canReadEntities)
         {
             <FluentNavLink Href="/entities"
@@ -100,6 +108,7 @@
     private bool _canReadPartitions;
     private bool _canReadUsers;
     private bool _canReadItems;
+    private bool _canReadSupplyOrders;
     private bool _canReadServiceAccounts;
     private bool _canReadEntities;
     private bool _canReadEvents;
@@ -119,6 +128,7 @@
             _canReadPartitions = access.CanReadPartitions;
             _canReadUsers = access.CanReadUsers || access.CanReadUserGroups;
             _canReadItems = access.CanReadItems;
+            _canReadSupplyOrders = access.CanReadSupplyOrders;
             _canReadServiceAccounts = access.CanReadServiceAccounts;
             _canReadEntities = access.CanReadArticles || access.CanReadItems || access.CanReadUsers
                 || access.CanReadServiceAccounts || access.CanReadUserGroups || access.CanReadSupplyOrders;
@@ -134,6 +144,7 @@
             _canReadPartitions = false;
             _canReadUsers = false;
             _canReadItems = false;
+            _canReadSupplyOrders = false;
             _canReadServiceAccounts = false;
             _canReadEntities = false;
             _canReadEvents = false;
